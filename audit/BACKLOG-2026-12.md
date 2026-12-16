@@ -36,6 +36,8 @@ Severity scale: **S1** security or tenant isolation · **S2** crash or wrong res
 | frontend npm audit gate   | **FAIL**           | `scripts/audit-gate.mjs --audit-level=high --omit=dev`: 14 unwaived; see B-005         |
 | Playwright e2e (chromium) | PASS               | 52 passed, 1 skipped                                                                   |
 
+> Every test gate is green, yet the reviewers found confirmed cross-tenant reads, missing role checks and fail-open trust paths. The suites do not exercise these paths. Each fix in step 5 starts with the failing test that should have existed.
+
 ## Triage (step 4) — proposed fix order
 
 The order is security and tenant isolation first, then crashes and wrong results, then the rest. Within each tier, items come first if they are exploitable by an ordinary authenticated user today, small and independently testable. Items marked **DECISION** need your call before any code is written. Items marked **DEP** are dependency upgrades: test-first does not apply to them in the usual way, so the gates are the test.
