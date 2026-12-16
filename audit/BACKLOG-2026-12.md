@@ -359,4 +359,61 @@ Marked **[verified]** where I re-read the code myself after the agent reported i
 - Bare `@shared_task` on network tasks.
 - Per-tenant blast radius in the rollups, CRM writebacks, drip enrollment and knowledge-graph tasks (B-022-style one-try-for-all).
 
-_Pending: api-endpoint-reviewer._
+### From api-endpoint-reviewer
+
+About 420 of 772 routes rely on `TenantMiddleware` (JWT → `request.state`) rather than a per-route auth dependency. The reviewer's probes found no unauthenticated route returning or mutating data; the gaps are authorization, allow-list mismatches and rate limits. Its autopilot RBAC finding duplicates B-025.
+
+#### B-057 · S1 · `/api/v1/admin/compliance/*` has no role check **[verified for audit-log search]**
+- File: `backend/app/api/v1/endpoints/compliance.py:178,300,373,520,579,606,625,747`; the include at `backend/app/api/v1/__init__.py:567` adds no dependency
+- Any tenant member can search and summarise the audit log, which includes request bodies (see B-006), export a user's data (`export-data?user_id=`), change the retention policy and run purge previews. The RBAC and retention handlers also return hard-coded data and report success without saving (`compliance.py:533,557`).
+- Reproduce: as a viewer, `POST /api/v1/admin/compliance/audit-log/search {}` returns audit rows.
+
+#### B-058 · S1 · `/api/v1/audit-services/*` (40 routes) needs only an authenticated user
+- File: `backend/app/api/v1/endpoints/audit_services.py:1083` (execute), plus rollback, approve, `:1396` models/retrain, experiments and the offline-conversions upload
+- A viewer can approve, execute and roll back budget reallocation plans. `service.execute(plan_id)` runs with no tenant scoping on `plan_id`, no trust gate and no audit. 30 routes have no `response_model`.
+- Reproduce: as a viewer, approve and then execute a plan id.
+
+#### B-059 · S1 · OTP brute force and OTP bombing **[verified: no attempt counter]**
+- Files: `backend/app/api/v1/endpoints/auth.py:268,371,458,526`; `backend/app/middleware/rate_limit.py:103` (strict limits cover only login, register, refresh and forgot-password)
+- Verify: a 6-digit code valid for 5 minutes, one Redis lookup and `compare_digest`, with no failure counter and no invalidation. Send: no per-recipient cooldown, and WhatsApp sends cost money. `reset-password`, `accept-invite`, `verify-email` and `resend-verification` are also outside the strict limits. The OTP token gates registration.
+- Reproduce: loop `POST /api/v1/auth/email/verify-otp` with sequential codes from several IPs (only the global 100 rpm per IP applies); loop `POST /api/v1/auth/whatsapp/send-otp` with a victim's number.
+
+#### B-060 · S1 · `GET /ws/stats` returns connection counts for every tenant to any authenticated user **[verified]**
+- Files: `backend/app/main.py:1019-1022`, `backend/app/core/websocket.py:454` (`connections_by_tenant`)
+- Reproduce: with any tenant JWT, `GET /ws/stats`.
+
+#### B-061 · S2 · Primary WhatsApp webhook is blocked by TenantMiddleware **[verified]**
+- Routes: `GET/POST /api/v1/whatsapp/webhook` (`backend/app/api/v1/endpoints/whatsapp.py:1167,1204`); the allow-list at `backend/app/middleware/tenant.py:237` matches only `/api/v1/whatsapp/webhooks/`
+- Meta's verification handshake and inbound events get 401. Only the deprecated aliases work.
+- Reproduce: an anonymous `POST /api/v1/whatsapp/webhook` returns 401 "Tenant context required" (the reviewer's probe).
+
+#### B-062 · S2 · Newsletter unsubscribe and open/click tracking return 401 anonymously
+- File: `backend/app/api/v1/endpoints/newsletter.py:869,921,959`
+- One-click unsubscribe (RFC 8058, required by Gmail and Yahoo) fails, which is a compliance and deliverability risk. The drip equivalent is exempt.
+- Reproduce: an anonymous `GET /api/v1/newsletter/unsubscribe?...` returns 401.
+
+#### B-063 · S2 · `/public/demo-metrics` and `/public/events/stream` return 401 although documented as public
+- File: `backend/app/main.py:718,809`. If exempted, the SSE loop needs a rate limit.
+
+#### B-064 · S2 · `/api/v1/webhooks/event-types` is unreachable even for a superadmin (PLAUSIBLE)
+- Router-level `require_super_admin` (`backend/app/auth/permissions.py:727`) reads `request.state.user_id`, which the public prefix never sets. Same root cause as B-043.
+
+#### B-065 · S3 · `POST /api/v1/webhooks/sendgrid/test` is unauthenticated outside production and writes newsletter events
+- File: `backend/app/api/v1/endpoints/sendgrid_webhook.py:287`. See also B-009.
+
+#### B-066 · S3 · Exception text returned to clients (`detail=str(e)`, 33 sites)
+- `reporting.py`, `superadmin.py`, `oauth.py`, `audience_sync.py`, `integrations.py`, `mfa.py`, `cdp.py`; also `"error": str(e)` in `developer.py:550`, `outbound_integrations.py:475`, `audience_sync.py:479`.
+
+#### B-067 · S3 · Audit is middleware-only for most mutations: 2xx only, queued to Redis and dropped on failure
+- `backend/app/middleware/audit.py:80,262`. Only 30 of 383 mutation handlers write explicit audit records, and denied or failed mutations are never recorded. Related to B-027 and B-055.
+
+#### B-068 · S3 · Mutations open to any member (needs a role-policy decision)
+- campaigns create, update, delete and sync; assets; rules; WhatsApp broadcast; newsletter send; CAPI connect; Slack configure; embed widgets; developer webhooks; campaign-builder publish; `/qa-fixes/{tenant}/apply/{fix}`; `mfa/disable`.
+- Roles come from the JWT and are not re-read from the DB, except in `require_super_admin`.
+
+#### B-069 · S3 · Other API items
+- 144 routes have no `response_model`, and about 60 use `APIResponse[dict]`.
+- `POST /cms/contact` has only the global rate limit.
+- The WebSocket `/ws` skips the Redis token-revocation check that HTTP requests get.
+- Some tracking and unsubscribe endpoints mutate on GET by design.
+
