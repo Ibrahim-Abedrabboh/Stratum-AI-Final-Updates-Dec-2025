@@ -376,6 +376,47 @@ class TestSanitisation:
         assert result["client_secret"] == "[REDACTED]"
 
 
+class TestSanitisationOfCodesAndLists:
+    """B-006: live verification codes and nested secrets must not be logged."""
+
+    def setup_method(self) -> None:
+        self.mw = AuditMiddleware(MagicMock())
+
+    @pytest.mark.parametrize(
+        "field",
+        ["otp_code", "otp", "totp_code", "mfa_code", "recovery_code", "code"],
+    )
+    def test_verification_codes_redacted(self, field: str) -> None:
+        result = self.mw._sanitize_for_audit({field: "123456"})
+        assert result == {field: "[REDACTED]"}
+
+    @pytest.mark.parametrize("field", ["authorization", "Authorization", "cookie"])
+    def test_credentials_redacted(self, field: str) -> None:
+        result = self.mw._sanitize_for_audit({field: "Bearer abc"})
+        assert result == {field: "[REDACTED]"}
+
+    def test_code_suffix_fields_are_not_over_redacted(self) -> None:
+        data = {"country_code": "KW", "currency_code": "KWD"}
+        assert self.mw._sanitize_for_audit(data) == data
+
+    def test_secrets_inside_lists_are_redacted(self) -> None:
+        data = {
+            "items": [
+                {"name": "a", "password": "p1"},
+                {"name": "b", "nested": {"api_key": "k"}},
+                "plain-string",
+            ]
+        }
+        result = self.mw._sanitize_for_audit(data)
+        assert result == {
+            "items": [
+                {"name": "a", "password": "[REDACTED]"},
+                {"name": "b", "nested": {"api_key": "[REDACTED]"}},
+                "plain-string",
+            ]
+        }
+
+
 # ---------------------------------------------------------------------------
 # Tests: Error resilience
 # ---------------------------------------------------------------------------

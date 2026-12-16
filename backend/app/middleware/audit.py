@@ -34,6 +34,48 @@ EXCLUDED_ENDPOINTS = {
 }
 
 
+# Keys containing any of these substrings are redacted (case-insensitive).
+_SENSITIVE_SUBSTRINGS = (
+    "password",
+    "secret",
+    "token",
+    "api_key",
+    "credit_card",
+    "ssn",
+    "social_security",
+    # B-006: live verification codes and transport credentials.
+    "otp",
+    "totp",
+    "mfa_code",
+    "recovery_code",
+    "verification_code",
+    "authorization",
+    "cookie",
+    "private_key",
+)
+# Short, generic names matched exactly so "country_code" and similar survive.
+_SENSITIVE_EXACT = frozenset({"code", "pin", "cvv", "cvc"})
+
+
+def _is_sensitive_key(key: str) -> bool:
+    lowered = key.lower()
+    return lowered in _SENSITIVE_EXACT or any(
+        s in lowered for s in _SENSITIVE_SUBSTRINGS
+    )
+
+
+def _sanitize_value(value: Any) -> Any:
+    """Recurse into dicts and lists so nested secrets are redacted too."""
+    if isinstance(value, dict):
+        return {
+            k: "[REDACTED]" if _is_sensitive_key(str(k)) else _sanitize_value(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [_sanitize_value(item) for item in value]
+    return value
+
+
 class AuditMiddleware(BaseHTTPMiddleware):
     """
     Middleware that captures state-changing requests for audit logging.
@@ -219,28 +261,12 @@ class AuditMiddleware(BaseHTTPMiddleware):
         if not data:
             return {}
 
-        # Fields to redact
-        sensitive_fields = {
-            "password",
-            "password_hash",
-            "secret",
-            "token",
-            "access_token",
-            "refresh_token",
-            "api_key",
-            "credit_card",
-            "ssn",
-            "social_security",
-        }
-
         sanitized: dict[str, Any] = {}
         for key, value in data.items():
-            if any(field in key.lower() for field in sensitive_fields):
+            if _is_sensitive_key(key):
                 sanitized[key] = "[REDACTED]"
-            elif isinstance(value, dict):
-                sanitized[key] = self._sanitize_for_audit(value)
             else:
-                sanitized[key] = value
+                sanitized[key] = _sanitize_value(value)
 
         return sanitized
 
