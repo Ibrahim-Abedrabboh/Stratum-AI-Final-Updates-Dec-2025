@@ -190,3 +190,77 @@ class TestGDPR:
         data = resp.json()["data"]
         assert data["profiles_to_purge"] == 0
         assert data["audit_logs_to_purge"] == 0
+
+
+# =============================================================================
+# Authorization (B-057)
+# =============================================================================
+async def _compliance_member_headers(
+    db_session, tenant_id: int, role_value: str
+) -> dict:
+    from uuid import uuid4
+
+    from app.base_models import User, UserRole
+    from app.core.security import (
+        create_access_token,
+        encrypt_pii,
+        get_password_hash,
+        hash_pii_for_lookup,
+    )
+
+    email = f"compliance-{role_value}-{uuid4().hex[:8]}@example.com"
+    user = User(
+        tenant_id=tenant_id,
+        email=encrypt_pii(email),
+        email_hash=hash_pii_for_lookup(email),
+        password_hash=get_password_hash("integration-pass-123"),
+        full_name=encrypt_pii("Compliance Fixture User"),
+        role=UserRole(role_value),
+        is_active=True,
+        is_verified=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+    token = create_access_token(
+        subject=user.id, additional_claims={"tenant_id": tenant_id, "role": role_value}
+    )
+    return {"Authorization": f"Bearer {token}", "X-Tenant-ID": str(tenant_id)}
+
+
+_COMPLIANCE_ROUTES = [
+    ("POST", "/api/v1/admin/compliance/audit-log/search", {}),
+    ("GET", "/api/v1/admin/compliance/audit-log/summary", None),
+    ("GET", "/api/v1/admin/compliance/rbac/roles", None),
+    ("POST", "/api/v1/admin/compliance/rbac/roles", {"name": "x", "permissions": []}),
+    ("GET", "/api/v1/admin/compliance/gdpr/retention-policy", None),
+    ("PUT", "/api/v1/admin/compliance/gdpr/retention-policy", {}),
+    ("POST", "/api/v1/admin/compliance/gdpr/purge-preview", {}),
+    ("POST", "/api/v1/admin/compliance/gdpr/export-data?user_id=1", None),
+]
+
+
+class TestComplianceAuthorization:
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("role", ["manager", "analyst", "viewer"])
+    async def test_non_admin_members_are_forbidden(
+        self, client: AsyncClient, db_session, test_tenant: dict, role: str
+    ):
+        headers = await _compliance_member_headers(db_session, test_tenant["id"], role)
+        wrong = []
+        for method, path, body in _COMPLIANCE_ROUTES:
+            resp = await client.request(method, path, json=body, headers=headers)
+            if resp.status_code != 403:
+                wrong.append(f"{method} {path}: {role} got {resp.status_code}")
+        assert not wrong, "\n".join(wrong)
+
+    @pytest.mark.asyncio
+    async def test_admin_is_not_forbidden(
+        self, client: AsyncClient, db_session, test_tenant: dict
+    ):
+        headers = await _compliance_member_headers(
+            db_session, test_tenant["id"], "admin"
+        )
+        resp = await client.post(
+            "/api/v1/admin/compliance/audit-log/search", json={}, headers=headers
+        )
+        assert resp.status_code == 200, resp.text
