@@ -363,3 +363,74 @@ class TestEmailVerifyOtp:
             _VERIFY_EMAIL, json={"email": _unique_email(), "otp_code": "123456"}
         )
         assert resp.status_code == 500
+
+
+# =============================================================================
+# Brute-force and bombing limits (B-059)
+# =============================================================================
+
+
+class TestOtpVerifyAttemptLimit:
+    """A 6-digit code must not be guessable by repeated verify calls."""
+
+    @pytest.mark.parametrize(
+        "verify,prefix_name,field,make_id",
+        [
+            (_VERIFY_WA, "OTP_PREFIX", "phone_number", _unique_phone),
+            (_VERIFY_EMAIL, "EMAIL_OTP_PREFIX", "email", _unique_email),
+        ],
+    )
+    async def test_code_is_invalidated_after_max_failed_attempts(
+        self, client, verify, prefix_name, field, make_id
+    ):
+        import app.api.v1.endpoints.auth as auth_module
+
+        recipient = make_id()
+        key = f"{getattr(auth_module, prefix_name)}{recipient}"
+        await _redis_setex(key, "123456")
+
+        for _ in range(auth_module.OTP_MAX_VERIFY_ATTEMPTS):
+            resp = await client.post(
+                verify, json={field: recipient, "otp_code": "000000"}
+            )
+            assert resp.status_code in {400, 429}
+
+        # The correct code no longer works: the guessing window is closed.
+        resp = await client.post(verify, json={field: recipient, "otp_code": "123456"})
+        assert resp.status_code != 200
+        assert await _redis_get(key) is None
+
+
+class TestOtpSendLimits:
+    async def test_whatsapp_resend_within_cooldown_is_429(self, client, whatsapp_ready):
+        phone = _unique_phone()
+        first = await client.post(_SEND_WA, json={"phone_number": phone})
+        assert first.status_code == 200, first.text
+
+        second = await client.post(_SEND_WA, json={"phone_number": phone})
+        assert second.status_code == 429
+        assert len(whatsapp_ready.calls) == 1
+
+    async def test_email_resend_within_cooldown_is_429(self, client, email_stub):
+        email = _unique_email()
+        first = await client.post(_SEND_EMAIL, json={"email": email})
+        assert first.status_code == 200, first.text
+
+        second = await client.post(_SEND_EMAIL, json={"email": email})
+        assert second.status_code == 429
+        assert len(email_stub.otp_emails) == 1
+
+    async def test_hourly_send_cap_is_enforced(self, client, email_stub):
+        import app.api.v1.endpoints.auth as auth_module
+
+        email = _unique_email()
+        # Simulate a recipient that has already hit the hourly cap.
+        await _redis_setex(
+            f"{auth_module.OTP_SEND_COUNT_PREFIX}email:{email}",
+            str(auth_module.OTP_MAX_SENDS_PER_HOUR),
+            ttl=3600,
+        )
+
+        resp = await client.post(_SEND_EMAIL, json={"email": email})
+        assert resp.status_code == 429
+        assert email_stub.otp_emails == []
