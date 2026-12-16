@@ -19,6 +19,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.permissions import require_role
 from app.core.logging import get_logger
 from app.db.session import get_async_session
 from app.features.flags import (
@@ -26,6 +27,7 @@ from app.features.flags import (
     FEATURE_DESCRIPTIONS,
     FeatureFlags,
     FeatureFlagsUpdate,
+    entitlement_violations,
 )
 from app.features.service import FeatureFlagsService
 from app.schemas.response import APIResponse
@@ -67,7 +69,11 @@ async def get_tenant_features(
     )
 
 
-@tenant_router.put("/features", response_model=APIResponse[Dict[str, Any]])
+@tenant_router.put(
+    "/features",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(["superadmin", "admin"]))],
+)
 async def update_tenant_features(
     request: Request,
     tenant_id: int,
@@ -76,15 +82,31 @@ async def update_tenant_features(
 ):
     """
     Update feature flags for the current tenant.
-    Requires tenant_admin role.
+
+    Requires the admin role. A tenant may lower its flags and limits, but may
+    not raise them beyond its plan default or current value; granting more is
+    reserved for the superadmin routes (B-040).
     """
-    # Enforce tenant context — allow if tenant matches or no tenant set (dev mode)
-    req_tenant = getattr(request.state, "tenant_id", None)
-    if req_tenant is not None and req_tenant != tenant_id:
+    if getattr(request.state, "tenant_id", None) != tenant_id:
         raise HTTPException(status_code=403, detail="Access denied to this tenant")
 
-    user_id = getattr(request.state, "user_id", None)
     service = FeatureFlagsService(db)
+    requested = updates.model_dump(exclude_unset=True)
+    violations = entitlement_violations(
+        plan_defaults=await service.get_plan_defaults(tenant_id),
+        current=await service.get_tenant_features(tenant_id),
+        updates=requested,
+    )
+    if violations:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "These features exceed your plan and can only be raised by "
+                f"Stratum support: {', '.join(sorted(violations))}"
+            ),
+        )
+
+    user_id = getattr(request.state, "user_id", None)
     features = await service.update_tenant_features(tenant_id, updates, user_id)
 
     return APIResponse(

@@ -216,6 +216,62 @@ def merge_features(
     return merged
 
 
+# Entitlement ceilings for tenant self-service updates (B-040).
+#
+# Autopilot levels are not ordered by privilege: SUGGEST_ONLY never executes,
+# APPROVAL_REQUIRED executes after a human approves, GUARDED_AUTO executes on
+# its own. Rank them by how much they let the system do unattended.
+_AUTOPILOT_RISK_RANK: Dict[int, int] = {
+    AutopilotLevel.SUGGEST_ONLY: 0,
+    AutopilotLevel.APPROVAL_REQUIRED: 1,
+    AutopilotLevel.GUARDED_AUTO: 2,
+}
+# Plan limits where -1 means unlimited.
+_LIMIT_FIELDS = frozenset({"max_campaigns", "max_users", "data_retention_days"})
+
+
+def _entitlement_rank(field: str, value: Any) -> float:
+    """Map a feature value onto a scale where larger means more entitlement."""
+    if isinstance(value, bool):
+        return float(value)
+    if field == "autopilot_level":
+        # Unknown levels rank above everything so they can never be self-granted.
+        return float(_AUTOPILOT_RISK_RANK.get(int(value), len(_AUTOPILOT_RISK_RANK)))
+    if field in _LIMIT_FIELDS:
+        # -1 is unlimited; any other negative is nonsense and is treated the
+        # same way, so it cannot slip through as a "lower" value.
+        return float("inf") if int(value) < 0 else float(value)
+    return float(value)
+
+
+def entitlement_violations(
+    plan_defaults: Dict[str, Any],
+    current: Dict[str, Any],
+    updates: Dict[str, Any],
+) -> list[str]:
+    """
+    Return the fields a tenant update would raise beyond what it may grant itself.
+
+    A tenant may lower any flag or limit, and may restore anything up to the
+    higher of its plan default and its current effective value (so values a
+    superadmin granted can be re-sent unchanged). Raising beyond that ceiling is
+    reserved for the superadmin routes.
+    """
+    violations: list[str] = []
+    for field, value in updates.items():
+        if value is None:
+            continue
+        ceilings = [
+            _entitlement_rank(field, source[field])
+            for source in (plan_defaults, current)
+            if source.get(field) is not None
+        ]
+        ceiling = max(ceilings) if ceilings else float("-inf")
+        if _entitlement_rank(field, value) > ceiling:
+            violations.append(field)
+    return violations
+
+
 def can(features: Dict[str, Any], feature_name: str) -> bool:
     """
     Check if a feature is enabled.

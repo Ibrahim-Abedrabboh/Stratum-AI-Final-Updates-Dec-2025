@@ -139,3 +139,114 @@ class TestSuperadminFeatures:
         data = resp.json()["data"]
         assert "categories" in data
         assert "descriptions" in data
+
+
+# =============================================================================
+# Authorization and plan entitlements (B-040)
+# =============================================================================
+async def _tenant_member_headers(db_session, tenant_id: int, role_value: str) -> dict:
+    from uuid import uuid4
+
+    from app.base_models import User, UserRole
+    from app.core.security import (
+        create_access_token,
+        encrypt_pii,
+        get_password_hash,
+        hash_pii_for_lookup,
+    )
+
+    email = f"flags-{role_value}-{uuid4().hex[:8]}@example.com"
+    user = User(
+        tenant_id=tenant_id,
+        email=encrypt_pii(email),
+        email_hash=hash_pii_for_lookup(email),
+        password_hash=get_password_hash("integration-pass-123"),
+        full_name=encrypt_pii("Flags Fixture User"),
+        role=UserRole(role_value),
+        is_active=True,
+        is_verified=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+    token = create_access_token(
+        subject=user.id, additional_claims={"tenant_id": tenant_id, "role": role_value}
+    )
+    return {"Authorization": f"Bearer {token}", "X-Tenant-ID": str(tenant_id)}
+
+
+async def _starter_tenant(db_session, slug: str) -> int:
+    from app.base_models import Tenant
+
+    tenant = Tenant(name="Starter Co", slug=slug, plan="starter")
+    db_session.add(tenant)
+    await db_session.flush()
+    return tenant.id
+
+
+class TestTenantFeatureUpdateAuthorization:
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("role", ["manager", "analyst", "viewer"])
+    async def test_non_admin_members_cannot_update(
+        self, client: AsyncClient, db_session, test_tenant: dict, role: str
+    ):
+        tid = test_tenant["id"]
+        headers = await _tenant_member_headers(db_session, tid, role)
+        resp = await client.put(
+            f"/api/v1/tenant/{tid}/features",
+            json={"anomaly_alerts": False},
+            headers=headers,
+        )
+        assert resp.status_code == 403
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "escalation",
+        [
+            {"max_users": 9999},
+            {"max_campaigns": -1},  # -1 means unlimited
+            {"data_retention_days": 3650},
+            {"campaign_builder": True},
+            {"superadmin_profitability": True},
+            {"autopilot_level": 1},  # guarded auto: executes without approval
+            {"autopilot_level": 2},  # approval-required still executes
+        ],
+    )
+    async def test_admin_cannot_raise_plan_entitlements(
+        self, client: AsyncClient, db_session, escalation: dict
+    ):
+        tid = await _starter_tenant(db_session, f"flags-esc-{next(iter(escalation))}")
+        headers = await _tenant_member_headers(db_session, tid, "admin")
+
+        resp = await client.put(
+            f"/api/v1/tenant/{tid}/features", json=escalation, headers=headers
+        )
+        assert resp.status_code == 403, resp.text
+
+        feats = (
+            await client.get(f"/api/v1/tenant/{tid}/features", headers=headers)
+        ).json()["data"]["features"]
+        field, value = next(iter(escalation.items()))
+        assert feats[field] != value
+
+    @pytest.mark.asyncio
+    async def test_admin_can_lower_entitlements(self, client: AsyncClient, db_session):
+        tid = await _starter_tenant(db_session, "flags-lower")
+        headers = await _tenant_member_headers(db_session, tid, "admin")
+
+        resp = await client.put(
+            f"/api/v1/tenant/{tid}/features",
+            json={"max_users": 2, "ai_recommendations": False, "autopilot_level": 0},
+            headers=headers,
+        )
+        assert resp.status_code == 200, resp.text
+        feats = resp.json()["data"]["features"]
+        assert feats["max_users"] == 2
+        assert feats["ai_recommendations"] is False
+
+        # Turning a plan feature back on is within the plan, so allowed.
+        back = await client.put(
+            f"/api/v1/tenant/{tid}/features",
+            json={"ai_recommendations": True},
+            headers=headers,
+        )
+        assert back.status_code == 200, back.text
