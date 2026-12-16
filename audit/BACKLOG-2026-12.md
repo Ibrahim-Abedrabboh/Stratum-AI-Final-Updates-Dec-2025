@@ -155,4 +155,91 @@ Marked **[verified]** where I re-read the code myself after the agent reported i
 - `demoLogin` writes a fake token when `VITE_ENABLE_DEMO_MODE` is on.
 - Legacy `services/api.ts` logout clears localStorage only.
 
-_Pending: tenancy-auditor, trust-gate-reviewer, migration-auditor, celery-task-reviewer, api-endpoint-reviewer._
+### From migration-auditor
+
+#### B-021 · S1 · Row-level security is defined but never activated, so it enforces nothing **[verified]**
+- Files: `backend/migrations/versions/20260120_000000_032_add_row_level_security.py:94-125`, `backend/app/db/session.py:93-215`
+- The policies key on `current_tenant_id()`, which reads `app.tenant_id`. No code in `backend/app` sets `app.tenant_id`, `app.is_superadmin` or calls `set_tenant_context` (`grep -rnE "app\.tenant_id|set_config|set_tenant_context" backend/app` returns nothing). If the app role is a superuser or owner, RLS is bypassed. If it is a non-superuser, every covered query returns zero rows. Tenant isolation therefore rests entirely on application `WHERE tenant_id` filters. `app/core/launch_readiness_phases.py:307` claims RLS is enabled.
+- Reproduce: run the grep above. On a migrated DB as the app role, run `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user;`.
+- Fix needs a design decision: transaction-local `set_config('app.tenant_id', …, true)` per request (pgbouncer-safe), plus a non-BYPASSRLS app role.
+
+#### B-022 · S1 · 25 tenant-scoped tables have no RLS policy at all **[verified for a sample]**
+- Tables: `api_keys`, `campaign_metrics`, `client_requests`, `clients`, `drip_enrollments`, `drip_execution_logs`, `drip_sequence_versions`, `drip_sequences`, `emq_playbook_item_state`, `ml_predictions`, `newsletter_campaigns`, `newsletter_templates`, `notification_preferences`, `notifications`, `push_notification_log`, `push_subscriptions`, `rule_executions`, `slack_integrations`, `tenant_encryption_keys`, `user_tenant_memberships`, `webhooks`, `whatsapp_contacts`, `whatsapp_conversations`, `whatsapp_messages`, `whatsapp_templates`
+- I verified that `tenant_encryption_keys`, `api_keys` and `whatsapp_messages` appear in none of the RLS migrations (032/034/055/056). The fix is a new forward migration, and it is meaningful only together with B-021. `newsletter_*` has a nullable `tenant_id`, so its semantics need deciding first.
+- Reproduce: `grep -l "ENABLE ROW LEVEL" backend/migrations/versions/*.py`, then check the table names against those files.
+
+#### B-023 · S3 · Migration hygiene (historic, already applied)
+- 034's DO-blocks skip silently when a table is missing; a CI check comparing `pg_policies` to tenant tables is suggested.
+- 047/060 create non-concurrent indexes on large tables (relevant only to fresh installs or restores).
+- 065's downgrade drops AGE with CASCADE.
+- 063/064 downgrades narrow VARCHAR.
+- 046 and 012 are duplicated numbers.
+- Clean: single head `067_add_paddle_billing_ids`, no broken chains, all 135 model tables registered and created.
+
+### From trust-gate-reviewer
+
+#### B-024 · S1 · Missing signal data fails open to HEALTHY/PASS **[verified, ran]**
+- Files: `backend/app/stratum/core/signal_health.py:243-245,269-271,305-310,361-362`; `backend/app/tasks/signal_health_rollup.py:63-113` (`determine_status`); `backend/app/analytics/logic/signal_health.py:29-110`; `backend/app/stratum/integration.py:42-50`
+- Ran in the venv:
+  - `SignalHealthCalculator().calculate()` with no inputs returns `72.0 healthy` (above the 70 PASS line).
+  - `determine_status(None, None, None, None)` returns `OK`; NaN also returns OK, according to the agent.
+  - `signal_health(None, None)` returns `HEALTHY` with the message "automation can proceed".
+- The execution gate (`autopilot/gate.py`) allows rows whose status is `OK`. CLAUDE.md requires missing or stale data to be BLOCK.
+- Reproduce: the three calls above (`cd backend`, `PYTHONPATH=.`, test env vars).
+
+#### B-025 · S1 · Autopilot enforcement and action endpoints have no role check **[verified for kill-switch]**
+- Files: `backend/app/api/v1/endpoints/autopilot_enforcement.py`. Routes: PUT `/settings` (~190; the docstring says "Requires admin role" but no check exists), POST `/kill-switch` (347), `/freeze` (392), `/confirm` (302), `/rules` POST/DELETE (479, 548). Also `backend/app/api/v1/endpoints/autopilot.py` routes `/actions` (378), `/actions/{id}/approve` (438), rollback (481), `/confirm` (534), `/approve-all` (642).
+- The only check is `request.state.tenant_id == tenant_id`. Any authenticated member, including an analyst (the default role), can turn off enforcement guardrails (`enforcement_enabled=false` makes `check_action` allow everything), raise budget caps, toggle the kill switch, or approve actions.
+- Reproduce: as a tenant user with role `analyst`, `POST /api/v1/tenant/{id}/autopilot/enforcement/kill-switch {"enabled": false}`. Observed 200 per code reading; expected 403.
+
+#### B-026 · S1 · `execute_action_batch` task skips the gate, idempotency, tenant check and audit
+- File: `backend/app/stratum/workers/automation_runner.py:330-405` (exported in `stratum/workers/__init__.py:16`; no in-repo callers found)
+- The single `execute_action` gates and claims; the batch variant calls `adapter.execute_action` directly. `rollback_action` (~700) also has no gate or tenant, and re-submits the original action type with the previous state.
+- Reproduce: read the code. Enqueuing `execute_action_batch` with an action for a tenant whose rollup is CRITICAL would reach the adapter.
+
+#### B-027 · S1 · Automated action audit is a log line only, success-only
+- File: `backend/app/tasks/apply_actions_queue.py:1588-1620` (`log_action_audit`; the docstring says "in production, this would write to a dedicated audit_log table")
+- Blocked, failed and rollback outcomes are not audited. The rollback path (~1860-1990) skips the gate, the freeze check and the audit. No gate decision is persisted.
+- Reproduce: read the code; run an action that the gate blocks and observe that no audit record is written.
+
+#### B-028 · S1 · Gate thresholds below the CLAUDE.md policy
+- `backend/app/stratum/core/trust_gate.py:80-106`: `from_tenant_settings` clamps only to 0–100. A tenant threshold of 10 lets `update_budget` PASS at score 15 (ran by the agent). It is used today only by the preview endpoints `trust_layer.py:408-519`.
+- `trust_gate.py:50,298-305`: `conservative_threshold=60` lets `reduce_budget` PASS between 60 and 69.99, against the 40–69 = HOLD rule. This is a design choice that contradicts policy, and it needs your decision.
+- Reproduce: `TrustGate.from_tenant_settings(trust_threshold_autopilot=10, trust_threshold_alert=0)`, then evaluate `update_budget` at health 15.
+
+#### B-029 · S2 · Score is rounded after the status is computed: a true score of 69.95 reports 70.0 and PASSes
+- File: `backend/app/stratum/core/signal_health.py:182-194` (same pattern at 474-487)
+- Agent's reproduction: `emq_scores=[8.0295]` with freshness 40h gives `overall_score=70.0, status="degraded"`. `TrustGate` uses `overall_score >= 70`, so it returns PASS.
+
+#### B-030 · S2 · A future-dated `last_data_received` gives freshness 100; a naive datetime raises TypeError
+- File: `backend/app/stratum/core/signal_health.py:273-276`
+- Reproduce: pass `last_data_received = now + 30 days`; freshness becomes 100.
+
+#### B-031 · S2 · Import of a non-existent function breaks scoring **[verified, ran]**
+- Files: `backend/app/workers/tasks/scores.py:76` and `backend/app/stratum/workers/data_sync.py:575` import `calculate_signal_health` from `app.analytics.logic.signal_health`, which raises ImportError (ran).
+- In `scores.py`, the ImportError is not in the caught tuple, so it aborts the scoring run. In `data_sync.py`, a broad except swallows it, so signal health is never computed there.
+- Reproduce: `python -c "from app.analytics.logic.signal_health import calculate_signal_health"`.
+
+#### B-032 · S2 · Two gates disagree, and the execution gate uses status bands instead of 70/40
+- `autopilot/gate.py` decides only on the rollup `status` (EMQ <70 CRITICAL, <80 DEGRADED, <90 RISK; RISK passes). The `HEALTHY_THRESHOLD`/`DEGRADED_THRESHOLD` constants in `gate.py:44-45` are unused, so the CLAUDE.md line "gate.py uses 70 and 40 directly" is stale.
+- `trust_layer.py:364-405` preview scoring ignores `event_loss_pct` and `api_error_rate`, so a CRITICAL row can preview as PASS.
+- `gate.py:70-97` accepts rows up to `today-2`, looks only at the latest date (a CRITICAL Meta row is ignored if only Google reported later), and does not match the action's platform.
+- `signal_health_rollup.fetch_platform_metrics` returns placeholder EMQ 85 (PLAUSIBLE).
+
+#### B-033 · S2 · `run_autopilot_for_account` and `TrustGatedAutopilot.can_execute` always crash
+- Files: `backend/app/stratum/workers/automation_runner.py:~455-510`, `backend/app/stratum/core/autopilot.py:~805`. Both call `calculate(platform=…)`, which raises TypeError. Also, the decision strings "approved"/"queued" never match "pass".
+- This is dead but fail-closed.
+
+#### B-034 · S2 · Enforcement mode semantics
+- File: `backend/app/autopilot/enforcer.py:419-593`
+- ADVISORY returns `allowed=True`, and `enforcement_enabled=False` allows everything.
+- The idempotency claim in `automation_runner.py:239-262` is taken before the gate, so a blocked action can't retry for an hour, and a missing `action_id` hashes parameters, so identical actions collide.
+
+#### B-035 · S3 · Smaller trust-path items
+- `autopilot/service.py:97-118` queues on "unknown" health (execution re-gates).
+- `enforcer.py:~700-715` `auto_pause_campaign` falls back to the Meta executor when the platform is unknown.
+- `enforcer.py:604-625` deletes the confirmation token before the tenant check.
+- `apply_actions_queue.py:1480-1580` can strand rows in APPLYING on uncaught SQLAlchemy errors.
+- Clean: weights sum to 1.0 in both modes; `TrustGate` boundaries 39.99/40/69.99/70 behave correctly for `update_budget`; the single `execute_action` path gates, freeze-checks and fails closed on Redis failure.
+
+_Pending: tenancy-auditor, celery-task-reviewer, api-endpoint-reviewer._
