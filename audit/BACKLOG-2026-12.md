@@ -482,3 +482,8 @@ About 420 of 772 routes rely on `TenantMiddleware` (JWT → `request.state`) rat
 - The WebSocket `/ws` skips the Redis token-revocation check that HTTP requests get.
 - Some tracking and unsubscribe endpoints mutate on GET by design.
 
+### Found while fixing (step 5)
+
+#### B-070 · S2 · Failed plan execute or rollback raises 500 instead of 400
+- File: `backend/app/api/v1/endpoints/audit_services.py` (execute and rollback handlers) read `result.error`, but `ReallocationResult` (`backend/app/services/budget_reallocation_service.py:144`) has no `error` field (failures are in `changes_failed`).
+- Reproduce: as a manager, `POST /api/v1/audit-services/budget/reallocation-plan/unknown/execute`; it raises `AttributeError: 'ReallocationResult' object has no attribute 'error'`. Surfaced by the B-058 tests before the role check was added.
