@@ -7,8 +7,10 @@
 
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosError } from 'axios';
 
-// Runtime config (injected in index.html) takes priority over build-time env
-const API_BASE_URL =
+// Runtime config (injected in index.html) takes priority over build-time env.
+// Exported for the few views that still call fetch() directly, so they never
+// fall back to a hardcoded production host (B-018).
+export const API_BASE_URL =
   window.__RUNTIME_CONFIG__?.VITE_API_URL || import.meta.env.VITE_API_URL || '/api/v1';
 
 // Create axios instance with default config

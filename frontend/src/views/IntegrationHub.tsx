@@ -13,8 +13,9 @@ import {
   ArrowPathIcon,
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
+import { API_BASE_URL } from '@/api/client';
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://api.stratumai.app/api/v1';
+const API_URL = API_BASE_URL;
 const getToken = () => sessionStorage.getItem('access_token') || '';
 
 export default function IntegrationHub() {

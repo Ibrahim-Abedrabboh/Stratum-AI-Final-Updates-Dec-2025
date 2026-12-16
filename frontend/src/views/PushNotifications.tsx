@@ -15,6 +15,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { API_BASE_URL } from '@/api/client';
 
 interface Notification {
   id: string;
@@ -49,7 +50,7 @@ export default function PushNotifications() {
     sendToAll: true,
   });
 
-  const API_URL = import.meta.env.VITE_API_URL || 'https://api.stratumai.app/api/v1';
+  const API_URL = API_BASE_URL;
   const getToken = () => sessionStorage.getItem('access_token') || '';
 
   useEffect(() => {
