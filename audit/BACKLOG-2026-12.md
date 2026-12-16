@@ -36,6 +36,65 @@ Severity scale: **S1** security or tenant isolation · **S2** crash or wrong res
 | frontend npm audit gate   | **FAIL**           | `scripts/audit-gate.mjs --audit-level=high --omit=dev`: 14 unwaived; see B-005         |
 | Playwright e2e (chromium) | PASS               | 52 passed, 1 skipped                                                                   |
 
+## Status after step 5 (fixes) — 2026-12-16
+
+Fixed on this branch, one commit per issue, each with a failing test first:
+
+| ID | Fix | Commit |
+|---|---|---|
+| B-039 | COGS write checks product ownership | b53057d |
+| B-036 | CDP segment profiles scoped to tenant | 0de9b46 |
+| B-037 | Pacing history scoped to tenant | 6ba28bf |
+| B-038 | COGS history and point reads scoped to tenant | 6574312 |
+| B-025 | Admin or manager role on autopilot and enforcement mutations | 746b370 |
+| B-040 | Admin role on feature flags; tenant cannot raise above plan | 1c7d727 |
+| B-057 | Compliance routes admin-only | 12d584f |
+| B-058 | Audit-services roles, plan ownership, superadmin for shared config | 4da588e |
+| B-041 | Newsletter send/schedule/count superadmin-only | 8062fc0 |
+| B-059 | OTP guess cap and per-recipient send limits | 8b95647 |
+| B-046 | SSRF guard in competitor scraper | 87f8f5a |
+| B-006 | Audit redaction of codes and nested secrets | 8f11cd3 |
+| B-007 | Production refuses template or short secrets | 8d15ee1 |
+| B-060 | /ws/stats superadmin-only | 785dfab |
+| B-048 | sync-all scoped to the caller's tenant | 4a0c828 |
+| B-024 | Missing signal data blocks in every calculator | 15d4304 |
+| B-026 | execute_action_batch gated per item (gate before claim: df8ffb3) | becfad7 |
+| B-014 | Refresh token in sessionStorage only | 9d081a1 |
+| B-018 | Views use the resolved API base URL | 62a079a |
+| B-001 | PyJWT 2.15.1 | 1a1631d |
+| B-005 | Frontend production advisories patched (lockfile) | 24f031d |
+
+Partial fixes, with the remainder still open:
+- B-006: email and phone are still logged in clear, because an existing test asserts that; needs your decision.
+- B-059: per-IP strict limits for the OTP routes are not added, because the rate-limit middleware is active in tests and would make the existing OTP suite flaky.
+- B-018: the nine views still use fetch() rather than apiClient, so they miss the 401 refresh and the tenant header.
+
+Decisions still needed: B-021/B-022 (RLS activation), B-047 (synthetic rollup), B-028 (60 conservative threshold), B-003 (orjson has no fix), B-068 (role policy for remaining mutations), B-006 PII redaction.
+
+### Found during verification (step 7)
+
+#### B-071 · S2 · UI shows no error when the newly restricted actions return 403
+- `frontend/src/views/newsletter/NewsletterCampaignEditor.tsx:150-168,532-586`: Send Now and Schedule are shown to all roles, and the 403 is swallowed.
+- `frontend/src/components/AutopilotPanel.tsx:267-330`: Approve, Approve-all and Dismiss are shown to viewers and analysts, and the 403 is silent.
+- `frontend/src/views/ComplianceDashboard.tsx`: raw fetch with `catch {}` shows an empty table on 403 or an expired token.
+- Fix: hide the actions by role and render mutation errors in `role="alert"`.
+
+#### B-072 · S2 · Audit-services plan routes always return 404
+- `backend/app/api/v1/endpoints/audit_services.py`: create, approve, execute and rollback each build a fresh `BudgetReallocationService()`, so a plan never survives between requests. This was broken before this work (it returned 400); the new ownership check now returns 404.
+- Needs a shared plan store before the ownership check can matter.
+
+#### B-073 · S3 · Smaller follow-ups from the fix reviews
+- `features/flags.py` `_entitlement_rank`: a NaN limit raises ValueError, so the endpoint returns 500 instead of 403.
+- OTP send limits: the count is read and then INCRed (not atomic); `incr`+`expire` can leave a key with no TTL; a slot is consumed even when delivery fails.
+- Audit redaction misses `sms_code`, `auth_code`, `reset_code`, `passcode`, `passphrase`, `credential`, `bearer` and `session_id`.
+- `sync_tenant_campaigns`: no retry policy, no per-tenant lock or dedupe, and no `is_deleted` check.
+- `execute_action_batch`: the gate decision is cached per batch, so a freeze applied mid-batch takes effect late.
+- Feature-flag PUT now returns 403 to a superadmin without a tenant claim; superadmins use the superadmin routes.
+- Legacy `services/api.ts` and `tenantStore.logout` clear only the localStorage refresh token; the main logout path already clears the sessionStorage copy.
+
+#### B-074 · S3 · Non-hermetic unit test
+- `tests/unit/test_deep_features_10_12.py::TestStripeWebhook::test_stripe_webhook_valid_event` uses a fixed event id against shared Redis, so it fails on a second run against the same Redis instance ("already_processed"). CI is unaffected because each job gets a fresh Redis.
+
 > Every test gate is green, yet the reviewers found confirmed cross-tenant reads, missing role checks and fail-open trust paths. The suites do not exercise these paths. Each fix in step 5 starts with the failing test that should have existed.
 
 ## Triage (step 4) — proposed fix order
