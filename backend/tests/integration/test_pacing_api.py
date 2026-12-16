@@ -146,6 +146,46 @@ class TestPacingReads:
         assert body["count"] == 0
 
 
+class TestPacingHistoryTenantIsolation:
+    """B-037: history must not be readable by another tenant."""
+
+    async def test_cannot_read_another_tenants_history(
+        self, authenticated_client: AsyncClient, db_session
+    ):
+        from app.base_models import Tenant
+        from app.models.pacing import TargetMetric
+        from app.services.pacing.pacing_service import PacingService, TargetService
+
+        other = Tenant(name="Other Tenant", slug="pacing-iso-api", plan="professional")
+        db_session.add(other)
+        await db_session.flush()
+        target = await TargetService(db_session, other.id).create_target(
+            name="theirs",
+            metric_type=TargetMetric.SPEND,
+            target_value=3000.0,
+            period_start=date(2026, 6, 1),
+            period_end=date(2026, 6, 30),
+            platform="meta",
+        )
+        await PacingService(db_session, other.id).create_pacing_snapshot(
+            target.id, date(2026, 6, 15)
+        )
+
+        resp = await authenticated_client.get(
+            f"{_BASE}/history/{target.id}",
+            params={"start_date": "2026-06-01", "end_date": "2026-06-30"},
+        )
+
+        assert resp.status_code == 404
+        assert "2026-06-15" not in resp.text
+
+    async def test_unknown_target_history_is_404(self, authenticated_client: AsyncClient):
+        resp = await authenticated_client.get(
+            f"{_BASE}/history/00000000-0000-0000-0000-000000000000"
+        )
+        assert resp.status_code == 404
+
+
 class TestForecast:
     async def test_eom_forecast_graceful(self, authenticated_client: AsyncClient):
         resp = await authenticated_client.get(

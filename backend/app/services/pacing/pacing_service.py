@@ -504,6 +504,7 @@ class PacingService:
             select(PacingSummary)
             .where(
                 and_(
+                    PacingSummary.tenant_id == self.tenant_id,
                     PacingSummary.target_id == target_id,
                     PacingSummary.snapshot_date >= start_date,
                     PacingSummary.snapshot_date <= end_date,

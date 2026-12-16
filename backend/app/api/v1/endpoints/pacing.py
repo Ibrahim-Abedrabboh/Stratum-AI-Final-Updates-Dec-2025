@@ -408,6 +408,10 @@ async def get_pacing_history(
 
     Returns daily pacing snapshots for trend analysis.
     """
+    # Unknown and foreign targets are indistinguishable to the caller.
+    if await TargetService(db, current_user.tenant_id).get_target(target_id) is None:
+        raise HTTPException(status_code=404, detail="Target not found")
+
     service = PacingService(db, current_user.tenant_id)
     history = await service.get_pacing_history(target_id, start_date, end_date)
 

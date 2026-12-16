@@ -790,3 +790,43 @@ class TestGetMetricValue:
 
     async def test_unknown_metric_returns_none(self, pacing_service, record):
         assert pacing_service._get_metric_value(record, "not-a-metric") is None
+
+
+# =============================================================================
+# Tenant isolation (B-037)
+# =============================================================================
+
+
+async def _other_tenant_target_with_snapshot(db_session, slug: str):
+    """Another tenant owning a target that has one pacing snapshot."""
+    from app.base_models import Tenant
+
+    other = Tenant(name="Other Tenant", slug=slug, plan="professional")
+    db_session.add(other)
+    await db_session.flush()
+
+    target = await _make_target(TargetService(db_session, other.id), name=slug)
+    other_pacing = PacingService(db_session, other.id)
+    await other_pacing.create_pacing_snapshot(target.id, AS_OF)
+
+    # Precondition: the owner really can see this history.
+    own_view = await other_pacing.get_pacing_history(
+        target.id, start_date=PERIOD_START, end_date=PERIOD_END
+    )
+    assert len(own_view) == 1
+    return other, target
+
+
+class TestPacingHistoryTenantIsolation:
+    async def test_history_of_another_tenants_target_is_empty(
+        self, db_session, pacing_service
+    ):
+        _, target = await _other_tenant_target_with_snapshot(
+            db_session, "pacing-iso-svc"
+        )
+
+        history = await pacing_service.get_pacing_history(
+            target.id, start_date=PERIOD_START, end_date=PERIOD_END
+        )
+
+        assert history == []
