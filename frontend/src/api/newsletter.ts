@@ -538,10 +538,16 @@ export function useResubscribe() {
   });
 }
 
-export function useAudienceCount(filters: AudienceFilters) {
+/**
+ * Audience size for a campaign. The endpoint is superadmin-only (it counts
+ * Stratum's own subscriber list), so callers pass `enabled: false` for other
+ * roles to avoid a guaranteed 403 (B-071).
+ */
+export function useAudienceCount(filters: AudienceFilters, options: { enabled?: boolean } = {}) {
+  const { enabled = true } = options;
   return useQuery({
     queryKey: newsletterKeys.audienceCount(filters),
     queryFn: () => fetchAudienceCount(filters),
-    enabled: Object.keys(filters).length > 0,
+    enabled: enabled && Object.keys(filters).length > 0,
   });
 }
