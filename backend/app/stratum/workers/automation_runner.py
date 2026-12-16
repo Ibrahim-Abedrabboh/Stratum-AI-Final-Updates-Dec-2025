@@ -387,14 +387,6 @@ async def execute_action_batch(
                     results["actions"].append(action_result)
                     continue
 
-                if not await _claim_execution(_idempotency_key(action_data)):
-                    action_result["status"] = "skipped"
-                    action_result["reason"] = (
-                        "Action already executed or in flight (idempotency guard)"
-                    )
-                    results["actions"].append(action_result)
-                    continue
-
                 allowed, reason = await _gate_allows(tenant_id)
                 if not allowed:
                     results["blocked"] += 1
@@ -403,6 +395,16 @@ async def execute_action_batch(
                     logger.warning(
                         f"Batch {batch_id} action on {action_data['entity_id']} "
                         f"blocked: {reason}"
+                    )
+                    results["actions"].append(action_result)
+                    continue
+
+                # Claim only once the gate allows, so a blocked action stays
+                # retryable after the tenant recovers.
+                if not await _claim_execution(_idempotency_key(action_data)):
+                    action_result["status"] = "skipped"
+                    action_result["reason"] = (
+                        "Action already executed or in flight (idempotency guard)"
                     )
                     results["actions"].append(action_result)
                     continue

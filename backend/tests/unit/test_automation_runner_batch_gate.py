@@ -112,3 +112,13 @@ def test_mixed_batch_executes_only_allowed_tenants(harness):
     assert harness.executed == ["ok"]
     assert result["succeeded"] == 1
     assert result["blocked"] == 1
+
+
+def test_gate_blocked_item_does_not_consume_its_claim(harness):
+    """A blocked action must stay retryable once the tenant recovers, so the
+    one-hour idempotency claim is only taken for items the gate allows."""
+    harness.decisions[1] = GateDecision(allowed=False, reason="signal health degraded")
+
+    _run([_action(tenant_id=1)])
+
+    harness.claim.assert_not_called()
