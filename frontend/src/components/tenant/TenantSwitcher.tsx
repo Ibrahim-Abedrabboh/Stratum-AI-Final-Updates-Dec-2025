@@ -16,7 +16,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantStore } from '@/stores/tenantStore';
-import apiClient, { setAccessToken, setTenantId as setApiTenantId } from '@/api/client';
+import apiClient, {
+  setAccessToken,
+  setRefreshToken,
+  setTenantId as setApiTenantId,
+} from '@/api/client';
 import {
   BuildingOffice2Icon,
   ChevronUpDownIcon,
@@ -91,7 +95,7 @@ export default function TenantSwitcher() {
           // Store new tokens
           setAccessToken(data.access_token);
           if (data.refresh_token) {
-            localStorage.setItem('refresh_token', data.refresh_token);
+            setRefreshToken(data.refresh_token);
           }
 
           // Update tenant context
@@ -197,9 +201,7 @@ export default function TenantSwitcher() {
                   disabled={isActive || isSwitching}
                   className={cn(
                     'w-full flex items-center gap-3 px-4 py-3 text-left transition-colors',
-                    isActive
-                      ? 'bg-info/10'
-                      : 'hover:bg-foreground/5'
+                    isActive ? 'bg-info/10' : 'hover:bg-foreground/5'
                   )}
                 >
                   <div

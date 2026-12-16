@@ -33,6 +33,24 @@ export const setAccessToken = (token: string | null) => {
   }
 };
 
+/**
+ * Store or clear the refresh token.
+ *
+ * Refresh tokens live only in sessionStorage, which is where the 401
+ * interceptor below reads them. Writing them anywhere else left a persistent,
+ * XSS-reachable copy and, after a tenant switch, made the interceptor refresh
+ * with the previous tenant's token (B-014). Any copy an older build left in
+ * localStorage is removed here.
+ */
+export const setRefreshToken = (token: string | null) => {
+  localStorage.removeItem('refresh_token');
+  if (token) {
+    sessionStorage.setItem('refresh_token', token);
+  } else {
+    sessionStorage.removeItem('refresh_token');
+  }
+};
+
 export const getAccessToken = (): string | null => {
   if (!accessToken) {
     accessToken = sessionStorage.getItem('access_token');
