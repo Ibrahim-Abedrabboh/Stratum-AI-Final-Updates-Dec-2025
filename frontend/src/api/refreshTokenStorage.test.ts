@@ -51,6 +51,10 @@ describe('no module writes the refresh token to localStorage', () => {
       eager: true,
     }) as Record<string, string>;
 
+    // Guard against a glob that silently matches nothing.
+    expect(Object.keys(sources).length).toBeGreaterThan(50);
+    expect(Object.keys(sources)).toContain('/src/api/client.ts');
+
     const offenders = Object.entries(sources)
       .filter(([, code]) => /localStorage\.setItem\(\s*['"]refresh_token['"]/.test(code))
       .map(([path]) => path);

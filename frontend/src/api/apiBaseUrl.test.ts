@@ -22,6 +22,10 @@ describe('API base URL resolution', () => {
       { query: '?raw', import: 'default', eager: true }
     ) as Record<string, string>;
 
+    // Guard against a glob that silently matches nothing.
+    expect(Object.keys(sources).length).toBeGreaterThan(50);
+    expect(Object.keys(sources)).toContain('/src/api/client.ts');
+
     const offenders = Object.entries(sources)
       .filter(([, code]) => /\|\|\s*['"]https:\/\/api\.stratumai\.app/.test(code))
       .map(([path]) => path);
