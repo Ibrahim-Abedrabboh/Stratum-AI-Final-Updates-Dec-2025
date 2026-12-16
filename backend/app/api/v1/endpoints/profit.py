@@ -378,6 +378,9 @@ async def set_product_cogs(
         user_id=current_user.id,
     )
 
+    if margin is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+
     return {
         "status": "success",
         "message": "COGS set successfully",

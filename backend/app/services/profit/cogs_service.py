@@ -47,6 +47,18 @@ class COGSService:
     # Product Margin Management
     # =========================================================================
 
+    async def _owns_product(self, product_id: UUID) -> bool:
+        """Return True only if the product exists and belongs to this tenant."""
+        result = await self.db.execute(
+            select(ProductCatalog.id).where(
+                and_(
+                    ProductCatalog.id == product_id,
+                    ProductCatalog.tenant_id == self.tenant_id,
+                )
+            )
+        )
+        return result.scalar_one_or_none() is not None
+
     async def set_product_cogs(
         self,
         product_id: UUID,
@@ -59,9 +71,9 @@ class COGSService:
         payment_processing_cents: int = 0,
         source: COGSSource = COGSSource.MANUAL,
         user_id: Optional[int] = None,
-    ) -> ProductMargin:
+    ) -> Optional[ProductMargin]:
         """
-        Set COGS for a product.
+        Set COGS for a product owned by this service's tenant.
 
         Args:
             product_id: Product UUID
@@ -76,8 +88,12 @@ class COGSService:
             user_id: User making the change
 
         Returns:
-            Created ProductMargin
+            Created ProductMargin, or None when the product does not exist or
+            belongs to another tenant (callers must not distinguish the two).
         """
+        if not await self._owns_product(product_id):
+            return None
+
         if effective_date is None:
             effective_date = date.today()
 
@@ -86,6 +102,7 @@ class COGSService:
             update(ProductMargin)
             .where(
                 and_(
+                    ProductMargin.tenant_id == self.tenant_id,
                     ProductMargin.product_id == product_id,
                     ProductMargin.effective_date < effective_date,
                     or_(
