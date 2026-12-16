@@ -1,0 +1,34 @@
+{
+  "$comment": [
+    "Advisories consciously waived for the backend pip-audit gate (CI: Backend Security).",
+    "Every waiver needs a reason that argues why THIS codebase is not exposed,",
+    "and an expiry so it gets re-reviewed instead of living forever.",
+    "Enforced by scripts/pip_audit_gate.py: an expired waiver fails CI."
+  ],
+  "waivers": [
+    {
+      "id": "PYSEC-2026-4403",
+      "package": "orjson",
+      "expires": "2027-01-15",
+      "reason": "orjson.loads() key-hash collision. No fixed orjson release exists yet. Not reachable: no production code imports orjson and no installed package requires it (pip show: Required-by is empty); FastAPI parses request bodies with the stdlib json module. Only tests/integration/conftest.py uses ORJSONResponse. Preferred follow-up: remove orjson from requirements-prod.txt. Tracked as B-003."
+    },
+    {
+      "id": "PYSEC-2026-4404",
+      "package": "orjson",
+      "expires": "2027-01-15",
+      "reason": "orjson.dumps() compact list/tuple string handling. No fixed orjson release exists yet. Not reachable: no production code imports orjson or uses ORJSONResponse, and no installed package requires it; responses are serialized by FastAPI's default JSONResponse. Preferred follow-up: remove orjson from requirements-prod.txt. Tracked as B-003."
+    },
+    {
+      "id": "PYSEC-2026-4405",
+      "package": "orjson",
+      "expires": "2027-01-15",
+      "reason": "orjson.loads() on a C-contiguous memoryview. No fixed orjson release exists yet. Not reachable: no production code imports orjson or passes memoryviews to it, and no installed package requires it. Preferred follow-up: remove orjson from requirements-prod.txt. Tracked as B-003."
+    },
+    {
+      "id": "PYSEC-2026-4406",
+      "package": "orjson",
+      "expires": "2027-01-15",
+      "reason": "orjson.dumps() nested arrays in compact format. No fixed orjson release exists yet. Not reachable: no production code imports orjson or uses ORJSONResponse, and no installed package requires it; responses are serialized by FastAPI's default JSONResponse. Preferred follow-up: remove orjson from requirements-prod.txt. Tracked as B-003."
+    }
+  ]
+}

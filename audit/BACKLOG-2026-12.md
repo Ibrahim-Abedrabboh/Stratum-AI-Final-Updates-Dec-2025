@@ -63,13 +63,16 @@ Fixed on this branch, one commit per issue, each with a failing test first:
 | B-018 | Views use the resolved API base URL | 62a079a |
 | B-001 | PyJWT 2.15.1 | 1a1631d |
 | B-005 | Frontend production advisories patched (lockfile) | 24f031d |
+| B-002 | aiohttp 3.14.4 (added on request after CI) | df8f6b3 |
+| B-004 | black 26.10.1, no reformat needed (added on request) | 73512ed |
+| B-003 | orjson: 30-day reasoned waiver, expires 2027-01-15, enforced by `scripts/pip_audit_gate.py` (orjson is unused in production; removing it is the preferred follow-up) | see next commit |
 
 Partial fixes, with the remainder still open:
 - B-006: email and phone are still logged in clear, because an existing test asserts that; needs your decision.
 - B-059: per-IP strict limits for the OTP routes are not added, because the rate-limit middleware is active in tests and would make the existing OTP suite flaky.
 - B-018: the nine views still use fetch() rather than apiClient, so they miss the 401 refresh and the tenant header.
 
-Decisions still needed: B-021/B-022 (RLS activation), B-047 (synthetic rollup), B-028 (60 conservative threshold), B-003 (orjson has no fix), B-068 (role policy for remaining mutations), B-006 PII redaction.
+Decisions still needed: B-021/B-022 (RLS activation), B-047 (synthetic rollup), B-028 (60 conservative threshold), B-068 (role policy for remaining mutations), B-006 PII redaction.
 
 ### Found during verification (step 7)
 
