@@ -373,7 +373,9 @@ class TestSegmentProfilesTenantIsolation:
     async def test_unknown_segment_profiles_is_404(
         self, authenticated_client: AsyncClient
     ):
-        resp = await authenticated_client.get(f"/api/v1/cdp/segments/{_MISSING}/profiles")
+        resp = await authenticated_client.get(
+            f"/api/v1/cdp/segments/{_MISSING}/profiles"
+        )
         assert resp.status_code == 404
 
     @pytest.mark.asyncio

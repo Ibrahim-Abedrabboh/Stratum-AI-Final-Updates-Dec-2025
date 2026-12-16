@@ -179,7 +179,9 @@ class TestPacingHistoryTenantIsolation:
         assert resp.status_code == 404
         assert "2026-06-15" not in resp.text
 
-    async def test_unknown_target_history_is_404(self, authenticated_client: AsyncClient):
+    async def test_unknown_target_history_is_404(
+        self, authenticated_client: AsyncClient
+    ):
         resp = await authenticated_client.get(
             f"{_BASE}/history/00000000-0000-0000-0000-000000000000"
         )
