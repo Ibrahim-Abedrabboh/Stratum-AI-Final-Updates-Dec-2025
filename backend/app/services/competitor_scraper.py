@@ -11,6 +11,7 @@ Flow:
   3. Return results: social links + ad presence (has_ads / no_ads)
 """
 
+import asyncio
 import re
 from datetime import UTC, datetime
 from typing import Any, Optional
@@ -20,6 +21,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from app.core.logging import get_logger
+from app.core.ssrf import SSRFError, validate_outbound_url
 
 logger = get_logger(__name__)
 
@@ -150,6 +152,29 @@ def _extract_social_link(url: str, patterns: list[re.Pattern]) -> Optional[str]:
 
 
 # ── Facebook Page Name Fetcher ────────────────────────────────────────────
+MAX_REDIRECTS = 5
+
+
+async def _safe_get(client: httpx.AsyncClient, url: str) -> httpx.Response:
+    """GET ``url``, refusing any hop that resolves to a non-public address.
+
+    The URL is tenant input (B-046), so redirects are followed by hand and
+    every hop is validated with the shared SSRF guard before it is requested.
+    The guard resolves DNS synchronously, so it runs in a worker thread.
+    Raises SSRFError for a blocked hop or too many redirects.
+    """
+    for _ in range(MAX_REDIRECTS + 1):
+        await asyncio.to_thread(validate_outbound_url, url)
+        response = await client.get(url)
+        if not response.is_redirect:
+            return response
+        location = response.headers.get("location")
+        if not location:
+            return response
+        url = urljoin(str(response.url), location)
+    raise SSRFError("too many redirects")
+
+
 async def fetch_fb_page_display_name(fb_url: str) -> Optional[str]:
     """
     Fetch the actual display name of a Facebook page by loading the page
@@ -176,12 +201,12 @@ async def fetch_fb_page_display_name(fb_url: str) -> Optional[str]:
 
     try:
         async with httpx.AsyncClient(
-            follow_redirects=True,
+            follow_redirects=False,
             timeout=12.0,
             headers={"User-Agent": USER_AGENT},
             verify=True,
         ) as client:
-            response = await client.get(fb_url)
+            response = await _safe_get(client, fb_url)
             if response.status_code != 200:
                 logger.warning(
                     "fb_page_fetch_failed", url=fb_url, status=response.status_code
@@ -226,6 +251,9 @@ async def fetch_fb_page_display_name(fb_url: str) -> Optional[str]:
     except httpx.TimeoutException:
         logger.warning("fb_page_fetch_timeout", url=fb_url)
         return None
+    except SSRFError as e:
+        logger.warning("fb_page_fetch_blocked", url=fb_url, reason=str(e)[:200])
+        return None
     except (ConnectionError, OSError, ValueError, httpx.HTTPError) as e:
         logger.warning("fb_page_fetch_error", url=fb_url, error=str(e)[:200])
         return None
@@ -252,12 +280,12 @@ async def scrape_website(domain: str) -> CompetitorScanResult:
 
     try:
         async with httpx.AsyncClient(
-            follow_redirects=True,
+            follow_redirects=False,
             timeout=REQUEST_TIMEOUT,
             headers={"User-Agent": USER_AGENT},
             verify=True,  # Some sites have cert issues
         ) as client:
-            response = await client.get(url)
+            response = await _safe_get(client, url)
             response.raise_for_status()
 
             soup = BeautifulSoup(response.text, "lxml")
@@ -333,6 +361,9 @@ async def scrape_website(domain: str) -> CompetitorScanResult:
                 instagram=result.social_links.instagram,
             )
 
+    except SSRFError as e:
+        result.scrape_error = "Blocked: address not allowed"
+        logger.warning("scrape_blocked_ssrf", domain=domain, reason=str(e)[:200])
     except httpx.HTTPStatusError as e:
         result.scrape_error = f"HTTP {e.response.status_code}"
         logger.warning(
