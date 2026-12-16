@@ -242,4 +242,121 @@ Marked **[verified]** where I re-read the code myself after the agent reported i
 - `apply_actions_queue.py:1480-1580` can strand rows in APPLYING on uncaught SQLAlchemy errors.
 - Clean: weights sum to 1.0 in both modes; `TrustGate` boundaries 39.99/40/69.99/70 behave correctly for `update_budget`; the single `execute_action` path gates, freeze-checks and fails closed on Redis failure.
 
-_Pending: tenancy-auditor, celery-task-reviewer, api-endpoint-reviewer._
+### From tenancy-auditor
+
+#### B-036 · S1 · CDP segment profiles readable across tenants **[verified]**
+- Files: `backend/app/services/cdp/segment_service.py:680-709` (`get_segment_profiles`), route `backend/app/api/v1/endpoints/cdp.py:3855`
+- The count and profile queries filter on `CDPSegmentMembership.segment_id` only. `self.tenant_id` is never applied and the segment's ownership is never checked.
+- Reproduce: as a tenant A user, `GET /api/v1/cdp/segments/{tenant B segment UUID}/profiles`; it returns 200 with B's profiles, `profile_data`, `computed_traits` and the total.
+
+#### B-037 · S1 · Pacing history readable across tenants **[verified]**
+- Files: `backend/app/services/pacing/pacing_service.py:~496-515`, route `backend/app/api/v1/endpoints/pacing.py:399`
+- Filters `PacingSummary.target_id` plus dates only.
+- Reproduce: as tenant A, `GET /api/v1/pacing/history/{B target UUID}` returns B's snapshots.
+
+#### B-038 · S1 · COGS history readable across tenants **[verified]**
+- Files: `backend/app/services/profit/cogs_service.py:164-173`, route `backend/app/api/v1/endpoints/profit.py:390`
+- Reproduce: as tenant A, `GET /api/v1/profit/products/{B product UUID}/cogs/history`.
+
+#### B-039 · S1 · Cross-tenant write: setting COGS end-dates another tenant's margins **[verified]**
+- Files: `backend/app/services/profit/cogs_service.py:50-125` (the update at ~84-95 filters `product_id` only), route `backend/app/api/v1/endpoints/profit.py:352`
+- Effect: it end-dates B's active `ProductMargin` rows, then inserts a row with `tenant_id=A` for B's product, which corrupts B's profit results.
+- Reproduce: as tenant A, `POST /api/v1/profit/products/{B product UUID}/cogs` with a later `effective_date`, then read B's margins.
+
+#### B-040 · S1 · Feature flags and plan limits writable by any tenant member
+- Files: `backend/app/api/v1/endpoints/feature_flags.py:70` (the docstring says "Requires tenant_admin role"; no check exists), `backend/app/features/service.py:68` (`merge_features` does not clamp to plan)
+- Reproduce: as a viewer on a starter plan, `PUT /api/v1/tenant/{own id}/features {"autopilot_level": 2, "max_users": 9999}`.
+- Same family as B-025 (autopilot RBAC). B-025 also covers the approve, approve-all and confirm routes that this agent reported independently.
+
+#### B-041 · S1 · Any tenant user can email Stratum's global subscriber list **[verified]**
+- Files: `backend/app/workers/newsletter_tasks.py:126-175` (queries `LandingPageSubscriber`, which has no `tenant_id`), `backend/app/api/v1/endpoints/newsletter.py:199-222,518-554,838`
+- Send and `/subscribers/count` need only an authenticated user. The campaign row is tenant-scoped, but the audience is the platform-wide marketing list.
+- Reproduce: as any tenant user, create a draft campaign with empty `audience_filters`, then `POST /api/v1/newsletter/campaigns/{id}/send`; the task mails every subscribed row. Also, `GET /api/v1/newsletter/subscribers/count` leaks the list size.
+- The Celery reviewer reported this independently.
+
+#### B-042 · S2 · Forgot-password and resend-verification return 500 once an email exists in two tenants
+- Files: `backend/app/api/v1/endpoints/auth.py:1312-1320,1716-1724` (`scalar_one_or_none()` on `email_hash`; the uniqueness constraint is `(tenant_id, email_hash)`); login at `auth.py:714-725` picks the first tenant whose password matches.
+- Reproduce: a tenant B admin invites an existing tenant A user's email; `POST /auth/forgot-password {"email": …}` then returns 500 (a password-reset DoS, and an enumeration oracle).
+
+#### B-043 · S2 · Webhook CRUD by id always returns 401 (public-webhook path exemption is too broad)
+- Files: `backend/app/middleware/tenant.py:~255` (`startswith("/api/v1/webhooks/")`), `backend/app/api/v1/endpoints/webhooks.py:273,389,457,493,590`
+- It fails closed: GET, PATCH, DELETE, test and deliveries by id never work.
+- Reproduce: `GET /api/v1/webhooks/1` with a valid JWT returns 401.
+
+#### B-044 · S3 · Onboarding sessions not bound to user or tenant; `/complete` and `PATCH /tenants/{id}` write unbounded trust thresholds into settings
+- Files: `backend/app/api/v1/endpoints/onboarding_agent.py:130,285,319,369-371`, `backend/app/api/v1/endpoints/tenants.py:299`
+- Feeds B-028 (preview gate). The execution gate is unaffected.
+
+#### B-045 · S3 · Tasks that load by primary key without a tenant
+- `campaign_builder_tasks.publish_campaign/publish_retry`.
+- `apply_single_action`/`rollback_action` take `tenant_id` as optional.
+- `autopilot/service.mark_applied/mark_failed`.
+- Current callers pass the tenant, so this is not exploitable over HTTP.
+
+### From celery-task-reviewer
+
+#### B-046 · S1 · SSRF via competitor domain **[verified]**
+- Files: `backend/app/services/competitor_scraper.py:178,254` (`httpx.AsyncClient(follow_redirects=True)`, no `is_safe_outbound_url`), `backend/app/workers/tasks/competitors.py:~42`
+- The schema's `domain` is only length-checked. The fetched page's title, description and links are stored and returned to the tenant. `app/core/ssrf.is_safe_outbound_url` exists but is not used here.
+- Reproduce: `POST` a competitor with `domain="http://169.254.169.254/"` (or an internal host), trigger refresh, and read back `meta_title`.
+
+#### B-047 · S1 · Signal-health rollup that feeds the trust gate is synthetic
+- File: `backend/app/tasks/signal_health_rollup.py:~340-410` (`fetch_platform_metrics`)
+- EMQ defaults to 85, and event loss and API error are constants derived only from "connected and token not expired". A tenant with a live token gets a passing status with no real event data, so the gate's PASS is not evidence of signal health. Related to B-024 and B-032.
+- Reproduce: connect a platform, run `tasks.signal_health_rollup`, and read `FactSignalHealthDaily`; EMQ is about 85 regardless of traffic.
+
+#### B-048 · S1 · `POST /campaigns/sync-all` lets any tenant user fan out a sync across ALL tenants (PLAUSIBLE)
+- File: `backend/app/api/v1/endpoints/campaigns.py:~410-424`
+
+#### B-049 · S2 · Actions stranded in `applying` forever; one bad action retries the whole cross-tenant sweep
+- File: `backend/app/tasks/apply_actions_queue.py:1140-1159`, callers ~1495 and ~1776. Exceptions outside the caught tuple, the 600s kill, or worker loss leave `applying`, and no reaper exists.
+- Reproduce: make an executor raise `httpx.ConnectError`; the row stays `applying` and the retry skips it.
+
+#### B-050 · S2 · `rollback_action` has no claim or idempotency, so a duplicate dispatch applies the inverse twice
+- File: `backend/app/tasks/apply_actions_queue.py:1849-1960`; the endpoint `autopilot.py:~519` dispatches without a lock.
+
+#### B-051 · S2 · `evaluate_rules` ignores cooldown, duration, campaign and platform scope, and `last_triggered_at`
+- File: `backend/app/workers/tasks/rules.py:34-130`
+- An always-true `adjust_budget +10%` rule compounds every 15 minutes (×1.1⁴ per hour). Mutations are DB-only and not audited.
+- `rules.py:~262`: the WhatsApp alert call has a signature mismatch, so it always fails silently.
+
+#### B-052 · S2 · Tasks that always crash or silently do nothing
+- `workers/tasks/creative.py:~40`: missing `calculate_fatigue_score`.
+- `scores.py:~50`: missing `calculate_scaling_score`/`calculate_signal_health` (see B-031).
+- `forecast.py:~38`: missing `PacingForecaster`.
+- `ml.py:~58`: `ROASOptimizer(tenant_id)` raises TypeError, swallowed, and reports success with 0 predictions.
+- `attribution_variance_rollup.py:~170,200`: missing module `app.models.tenant` and nonexistent columns; the GA4 numbers are fabricated multipliers.
+- `cms.py:~59-134`: model fields don't exist, and the scheduled publish is not in beat.
+- `sync.py:~100-150`: the non-mock `sync_campaign_data` returns success and does nothing.
+- `cdp.py:~375-395`: count/sum traits are hard-coded 0, and the CDP tasks are not scheduled.
+- `billing.py`: in-place JSONB mutation is likely not persisted, and the allocation is discarded.
+- Reproduce, for each: import or call the task in the venv. For example, `python -c "from app.analytics.logic.signal_health import calculate_signal_health"` raises ImportError.
+
+#### B-053 · S2 · Duplicate sends: newsletter, WhatsApp scheduled and drip
+- `newsletter_tasks.py:~150-215`: `autoretry_for=Exception` plus acks_late, with no per-recipient sent check; a retry re-mails everyone. 25,000+ recipients exceed the 600s hard limit, which leaves the campaign stuck in SENDING.
+- `whatsapp.py:~122-150`: the scheduled sweep dispatches unclaimed PENDING messages each minute, and the send doesn't check SENT.
+- `drip_tasks.py`: `STALE_CLAIM_SECONDS=900` can release a live claim, and there is no unique (enrollment, step) constraint.
+
+#### B-054 · S2 · Campaign-builder beat writes fabricated data (only when `ENABLE_CAMPAIGN_BUILDER_BEAT` is on)
+- `campaign_builder_tasks.py`:
+  - `sync_ad_accounts` writes mock accounts.
+  - `connector_health_check` hardcodes healthy and erases real errors.
+  - `publish_campaign` marks drafts PUBLISHED with a fake id, with no platform call, no gate and no audit.
+
+#### B-055 · S2 · Audit queue drains lose entries
+- File: `backend/app/workers/tasks/audit.py:~38-60`. It `lpop`s 100 entries, and one malformed entry or a DB failure drops the batch; the 100/min cap lets the backlog grow without bound.
+
+#### B-056 · S3 · Celery hygiene
+- `task_routes` keys don't match the real task names, so nothing reaches the sync, rules, intel or ml queues.
+- The DLQ (`retriable_task`/`idempotent_task`) is unused.
+- DB sessions are held across external calls (apply sweep, CRM sync, platform sync, drip SMTP, token refresh, audience sync).
+- Some tasks don't dispose the engine after `asyncio.run`.
+- Unbounded loads (`check_pipeline_health`, `evaluate_rules`); `MLPrediction` is inserted every 30 minutes with no pruning.
+- Only the global 600s/540s limits exist.
+- Dead second Celery app in `stratum/workers/`; `ml.retrain_models` is never registered.
+- Stdlib f-string logging instead of structlog.
+- `task_max_retries` is not a Celery setting.
+- Bare `@shared_task` on network tasks.
+- Per-tenant blast radius in the rollups, CRM writebacks, drip enrollment and knowledge-graph tasks (B-022-style one-try-for-all).
+
+_Pending: api-endpoint-reviewer._
