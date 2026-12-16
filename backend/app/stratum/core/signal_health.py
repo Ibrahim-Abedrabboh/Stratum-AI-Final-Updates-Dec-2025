@@ -178,6 +178,16 @@ class SignalHealthCalculator:
         if include_cdp:
             overall_score += cdp_score * weights["cdp"]
 
+        # Missing core inputs must block, never pass on defaults (B-024).
+        # The component scores keep their placeholder values for display, but
+        # the decision-bearing overall score and status fail closed.
+        if not emq_scores or last_data_received is None:
+            issues.append(
+                "Required signal data missing (EMQ scores or data timestamp) "
+                "- automation blocked until data arrives"
+            )
+            overall_score = 0.0
+
         # Determine status
         if overall_score >= self.config.healthy_threshold:
             status = HealthStatus.HEALTHY.value

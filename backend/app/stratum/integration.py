@@ -49,6 +49,15 @@ class StratumIntegration:
         # Extract driver values from EMQ response
         drivers = {d["name"]: d["value"] for d in emq_data.get("drivers", [])}
 
+        # Without the core drivers there is no real signal to score. Route to
+        # the calculator's missing-data path, which blocks, rather than
+        # filling the gaps with optimistic defaults (B-024).
+        if (
+            drivers.get("Event Match Rate") is None
+            or drivers.get("Data Freshness") is None
+        ):
+            return self.health_calculator.calculate()
+
         return self.health_calculator.calculate_from_emq_drivers(
             event_match_rate=drivers.get("Event Match Rate", 75.0),
             pixel_coverage=drivers.get("Pixel Coverage", 80.0),

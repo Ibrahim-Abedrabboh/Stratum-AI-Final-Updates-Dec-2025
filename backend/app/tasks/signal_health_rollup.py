@@ -7,6 +7,7 @@ Aggregates platform metrics and calculates health status for each tenant.
 """
 
 import logging
+import math
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -64,8 +65,16 @@ def determine_status(
     """
     Determine signal health status based on metrics.
 
-    Returns the worst status among all metrics.
+    Returns the worst status among all metrics. EMQ and freshness are the
+    core signals: if either is missing or NaN the status is CRITICAL, so the
+    execution gate blocks instead of treating "no data" as healthy (B-024).
     """
+    if any(
+        value is None or (isinstance(value, float) and math.isnan(value))
+        for value in (emq_score, freshness_minutes)
+    ):
+        return SignalHealthStatus.CRITICAL
+
     # Check critical thresholds
     if any(
         [
