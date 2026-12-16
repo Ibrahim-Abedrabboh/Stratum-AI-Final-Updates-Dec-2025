@@ -180,3 +180,49 @@ class TestCampaigns:
             f"/api/v1/newsletter/campaigns/{_MISSING}"
         )
         assert resp.status_code == 404
+
+
+# =============================================================================
+# Global audience is platform-only (B-041)
+# =============================================================================
+class TestNewsletterAudienceIsPlatformOnly:
+    """The audience is Stratum's own landing-page list, not tenant data, so a
+    tenant user must not be able to mail it or measure it."""
+
+    @pytest.mark.asyncio
+    async def test_tenant_admin_cannot_send_or_schedule(
+        self, authenticated_client: AsyncClient
+    ):
+        created = await authenticated_client.post(
+            "/api/v1/newsletter/campaigns",
+            json={"name": "Blast", "subject": "Hi", "content_html": "<p>x</p>"},
+        )
+        assert created.status_code == 200, created.text
+        cid = created.json()["id"]
+
+        send = await authenticated_client.post(
+            f"/api/v1/newsletter/campaigns/{cid}/send"
+        )
+        assert send.status_code == 403
+
+        schedule = await authenticated_client.post(
+            f"/api/v1/newsletter/campaigns/{cid}/schedule",
+            json={"scheduled_at": "2030-01-01T00:00:00Z"},
+        )
+        assert schedule.status_code == 403
+
+    @pytest.mark.asyncio
+    async def test_tenant_admin_cannot_count_subscribers(
+        self, authenticated_client: AsyncClient
+    ):
+        resp = await authenticated_client.get("/api/v1/newsletter/subscribers/count")
+        assert resp.status_code == 403
+
+    @pytest.mark.asyncio
+    async def test_superadmin_can_count_subscribers(
+        self, client: AsyncClient, superadmin_headers: dict
+    ):
+        resp = await client.get(
+            "/api/v1/newsletter/subscribers/count", headers=superadmin_headers
+        )
+        assert resp.status_code == 200, resp.text
