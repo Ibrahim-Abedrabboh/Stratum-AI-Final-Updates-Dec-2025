@@ -3860,10 +3860,14 @@ async def get_segment_profiles(
     current_user=Depends(get_current_user),
     _rate_limit=Depends(check_profile_rate_limit),
 ):
-    """Get profiles in a segment."""
+    """Get profiles in a segment owned by the caller's tenant."""
     tenant_id = current_user.tenant_id
 
     service = SegmentService(db, tenant_id)
+    # Unknown and foreign segments are indistinguishable to the caller.
+    if await service.get_segment(segment_id) is None:
+        raise HTTPException(status_code=404, detail="Segment not found")
+
     profiles, total = await service.get_segment_profiles(
         segment_id=segment_id,
         limit=limit,
