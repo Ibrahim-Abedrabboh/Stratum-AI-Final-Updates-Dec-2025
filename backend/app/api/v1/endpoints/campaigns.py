@@ -414,12 +414,19 @@ async def trigger_sync_all_campaigns(
     request: Request,
 ) -> APIResponse:
     """
-    Trigger a manual sync for all campaigns across all platforms.
-    Queues a Celery task to fetch latest data from every ad platform.
-    """
-    from app.workers.tasks import sync_all_campaigns
+    Trigger a manual sync of the caller's campaigns across all platforms.
 
-    task = sync_all_campaigns.delay()
+    Queues work for the authenticated tenant only. The platform-wide sync of
+    every tenant runs on the Celery beat schedule and is not reachable here
+    (B-048).
+    """
+    from app.workers.tasks import sync_tenant_campaigns
+
+    tenant_id = getattr(request.state, "tenant_id", None)
+    if tenant_id is None:
+        raise HTTPException(status_code=401, detail="Tenant context required")
+
+    task = sync_tenant_campaigns.delay(tenant_id)
 
     return APIResponse(
         success=True,

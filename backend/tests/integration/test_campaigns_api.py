@@ -151,3 +151,44 @@ class TestCampaignDetail:
     async def test_detail_not_found(self, authenticated_client: AsyncClient):
         resp = await authenticated_client.get("/api/v1/campaigns/999999")
         assert resp.status_code == 404
+
+
+# =============================================================================
+# sync-all is tenant-scoped (B-048)
+# =============================================================================
+class TestSyncAllIsTenantScoped:
+    """POST /campaigns/sync-all used to queue the platform-wide sync, so any
+    tenant user could fan out syncs across every tenant."""
+
+    @pytest.mark.asyncio
+    async def test_sync_all_queues_only_the_callers_tenant(
+        self, authenticated_client: AsyncClient, test_tenant: dict, monkeypatch
+    ):
+        import app.workers.tasks as tasks_pkg
+
+        platform_wide: list = []
+        tenant_scoped: list = []
+
+        class _Result:
+            id = "task-123"
+
+        def _record(target):
+            def delay(*args, **kwargs):
+                target.append((args, kwargs))
+                return _Result()
+
+            return delay
+
+        monkeypatch.setattr(
+            tasks_pkg.sync_all_campaigns, "delay", _record(platform_wide)
+        )
+        tenant_task = getattr(tasks_pkg, "sync_tenant_campaigns", None)
+        if tenant_task is not None:
+            monkeypatch.setattr(tenant_task, "delay", _record(tenant_scoped))
+
+        resp = await authenticated_client.post("/api/v1/campaigns/sync-all")
+
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["data"]["task_id"] == "task-123"
+        assert platform_wide == [], "the platform-wide sync must not be reachable"
+        assert tenant_scoped == [((test_tenant["id"],), {})]

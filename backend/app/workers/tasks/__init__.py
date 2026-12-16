@@ -82,6 +82,7 @@ from app.workers.tasks.scores import (
 from app.workers.tasks.sync import (
     sync_all_campaigns,
     sync_campaign_data,
+    sync_tenant_campaigns,
 )
 from app.workers.tasks.whatsapp import (
     process_scheduled_whatsapp_messages,
@@ -137,4 +138,5 @@ __all__ = [
     "sync_campaign_data",
     # Knowledge graph tasks
     "sync_knowledge_graph_incremental",
+    "sync_tenant_campaigns",
 ]
