@@ -36,6 +36,69 @@ Severity scale: **S1** security or tenant isolation · **S2** crash or wrong res
 | frontend npm audit gate   | **FAIL**           | `scripts/audit-gate.mjs --audit-level=high --omit=dev`: 14 unwaived; see B-005         |
 | Playwright e2e (chromium) | PASS               | 52 passed, 1 skipped                                                                   |
 
+## Triage (step 4) — proposed fix order
+
+The order is security and tenant isolation first, then crashes and wrong results, then the rest. Within each tier, items come first if they are exploitable by an ordinary authenticated user today, small and independently testable. Items marked **DECISION** need your call before any code is written. Items marked **DEP** are dependency upgrades: test-first does not apply to them in the usual way, so the gates are the test.
+
+### Tier 1 — Security and tenant isolation
+
+| # | ID | What | Size | Notes |
+|---|---|---|---|---|
+| 1 | B-039 | Cross-tenant COGS write end-dates another tenant's margins | S | Write path, so first |
+| 2 | B-036 | Cross-tenant CDP segment profile read | S | |
+| 3 | B-037 | Cross-tenant pacing history read | S | |
+| 4 | B-038 | Cross-tenant COGS history read | S | |
+| 5 | B-025 | No role check on autopilot enforcement and approval routes (kill switch, settings, approve-all, rollback) | M | Needs the role matrix: proposed admin+ for enforcement, manager+ for approve |
+| 6 | B-040 | Feature flags and plan limits writable by any member | S | tenant_admin+, clamp to plan |
+| 7 | B-057 | Compliance routes (audit log, user export, retention) open to any member | S | admin+ |
+| 8 | B-058 | Audit-services execute/approve/rollback open to any member, `plan_id` not tenant-scoped, no gate | M | |
+| 9 | B-041 | Any tenant user can email the global subscriber list | S | Restrict to superadmin; **DECISION** if tenants are meant to have lists |
+| 10 | B-059 | OTP brute force (no attempt counter) and OTP bombing | M | Attempt counter + invalidate, per-recipient cooldown, add the auth routes to the strict limits |
+| 11 | B-046 | SSRF in the competitor scraper | S | Reuse `app.core.ssrf.is_safe_outbound_url`, re-check redirects |
+| 12 | B-006 | Audit middleware stores live OTPs and PII in plaintext | S | Broaden redaction, recurse into lists |
+| 13 | B-007 | Production accepts published placeholder secrets | S | Fail closed in production and staging |
+| 14 | B-060 | `/ws/stats` shows connection counts for all tenants | S | superadmin only |
+| 15 | B-048 | `sync-all` lets any tenant user fan out a sync across all tenants | S | superadmin, or scope to the caller's tenant |
+| 16 | B-024 | Missing signal data fails open to HEALTHY/PASS (three calculators) | M | Strengthens the trust gate: missing → BLOCK |
+| 17 | B-026 | `execute_action_batch` skips the gate, claim, tenant and audit | S | Gate each item, or remove the unused task |
+| 18 | B-014 | Refresh token in localStorage, and refresh after a tenant switch reverts the tenant | S | Frontend |
+| 19 | B-018 | Nine views fall back to the hardcoded production API host | S | Frontend; use the shared client |
+| 20 | B-001 | PyJWT 2.13.0 → 2.15.0 | S | **DEP** |
+| 21 | B-005 | Frontend production advisories (follow-redirects, react-router, zod…) | M | **DEP** |
+| 22 | B-021 / B-022 | RLS never activated; 25 tables without policies | L | **DECISION**: app DB role and per-request `set_config`. New forward migration only |
+| 23 | B-047 | Signal-health rollup feeding the gate is synthetic | L | **DECISION**: needs real collectors; an interim option is to treat synthetic rows as unknown → BLOCK |
+| 24 | B-027 | Automated-action audit is a log line only; failures and rollbacks unaudited | M | Write `AuditLog` rows |
+| 25 | B-028 | `conservative_threshold=60` and tenant thresholds below 70 | S | **DECISION**: the CLAUDE.md policy says 40–69 is HOLD |
+| 26 | B-008 | Standalone webhook app fails open (TikTok/internal) | S | Low priority if not deployed |
+
+### Tier 2 — Crashes and wrong results
+
+| # | ID | What |
+|---|---|---|
+| 27 | B-029 | Rounding makes a 69.95 score PASS |
+| 28 | B-030 | Future timestamp gives freshness 100; a naive datetime crashes |
+| 29 | B-031 / B-052 | Imports of missing functions abort scoring, creative, forecast, ML, attribution and CMS tasks |
+| 30 | B-049 / B-050 | Actions stranded in `applying`; rollback not idempotent |
+| 31 | B-051 | Rules re-fire every 15 minutes and compound budget changes |
+| 32 | B-053 | Duplicate newsletter, WhatsApp and drip sends |
+| 33 | B-055 | Audit queue drain loses batches |
+| 34 | B-042 | Forgot-password 500s when an email exists in two tenants |
+| 35 | B-061 | WhatsApp primary webhook blocked by middleware |
+| 36 | B-062 | Newsletter unsubscribe and tracking return 401 |
+| 37 | B-043 / B-064 | Webhook-by-id and event-types routes unreachable |
+| 38 | B-063 | `/public/*` demo endpoints return 401 |
+| 39 | B-032 / B-034 | Gate disagreement, staleness window, advisory semantics (**DECISION** in part) |
+| 40 | B-015 | Superadmin Users page sends no auth header |
+| 41 | B-016 / B-017 | Fabricated portfolio metrics; fake success on API failure |
+| 42 | B-054 | Campaign-builder beat writes mock data (flag-gated) |
+| 43 | B-033 | Dead autopilot runner crashes (fail-closed) |
+| 44 | B-002 | aiohttp → 3.14.4 (**DEP**) |
+| 45 | B-003 | orjson: no fix exists (**DECISION**: waiver or replace) |
+
+### Tier 3 — Everything else
+
+B-004, B-009 to B-013, B-019, B-020, B-023, B-035, B-044, B-045, B-056, B-065 to B-069. These are hygiene, defense-in-depth and role-policy decisions (B-068).
+
 ## Findings
 
 ### S1 — Security and tenant isolation
