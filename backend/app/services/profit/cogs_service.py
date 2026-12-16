@@ -166,6 +166,7 @@ class COGSService:
             select(ProductMargin)
             .where(
                 and_(
+                    ProductMargin.tenant_id == self.tenant_id,
                     ProductMargin.product_id == product_id,
                     ProductMargin.effective_date <= as_of_date,
                     or_(
@@ -186,7 +187,12 @@ class COGSService:
         """Get COGS history for a product."""
         result = await self.db.execute(
             select(ProductMargin)
-            .where(ProductMargin.product_id == product_id)
+            .where(
+                and_(
+                    ProductMargin.tenant_id == self.tenant_id,
+                    ProductMargin.product_id == product_id,
+                )
+            )
             .order_by(ProductMargin.effective_date.desc())
         )
         return list(result.scalars().all())
