@@ -25,6 +25,19 @@ _DEV_SECRET_KEY = f"dev-autogen-{secrets.token_urlsafe(32)}"
 _DEV_JWT_SECRET = f"jwt-autogen-{secrets.token_urlsafe(32)}"
 _DEV_PII_KEY = secrets.token_urlsafe(32)  # 43-char URL-safe string
 
+# Substrings that only appear in template/example secret values (B-007).
+_TEMPLATE_SECRET_MARKERS = (
+    "your-",
+    "your_",
+    "change-in-production",
+    "changeme",
+    "change_me",
+    "change-me",
+    "replace-me",
+    "replace_me",
+    "placeholder",
+)
+
 
 class Settings(BaseSettings):
     """Application settings with validation and type hints."""
@@ -662,6 +675,24 @@ class Settings(BaseSettings):
                 raise ValueError(
                     f"PII_ENCRYPTION_KEY must be explicitly set in {self.app_env} (do not rely on auto-generated dev defaults)"
                 )
+            # B-007: reject values copied from the env templates, and anything
+            # too short to be a real key. These values are public, so starting
+            # with one would let anyone forge JWTs or decrypt PII.
+            for label, value in (
+                ("SECRET_KEY", self.secret_key),
+                ("JWT_SECRET_KEY", self.jwt_secret_key),
+                ("PII_ENCRYPTION_KEY", self.pii_encryption_key),
+            ):
+                lowered = value.lower()
+                if len(value) < 32:
+                    raise ValueError(
+                        f"{label} must be at least 32 characters in {self.app_env}"
+                    )
+                if any(marker in lowered for marker in _TEMPLATE_SECRET_MARKERS):
+                    raise ValueError(
+                        f"{label} looks like a placeholder from an env template; "
+                        f"set a strong random value in {self.app_env}"
+                    )
             if self.whatsapp_phone_number_id and not self.whatsapp_verify_token:
                 import warnings
 
