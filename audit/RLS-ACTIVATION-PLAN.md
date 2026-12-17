@@ -143,3 +143,40 @@ These come from the tenancy and migration reviews. Each one fails closed under R
 - Migration 068 `downgrade`: the sandbox refused a downgrade on the test database because of the rule against destructive database commands. Review it on a staging copy: upgrade, downgrade, then upgrade again, comparing `pg_policies`.
 - That the production runtime role is a superuser. Compose says it is, but the real `.env` is not in the repository. Check before deploying:
   `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user;`
+
+## Progress (2026-12-17, phase 3)
+
+Branch `sweetclaude-audit-rls-phase3`.
+
+### What changed
+
+- **RLS-enforced test mode** (`682dd38`). With `STRATUM_TEST_RLS=1`, every integration-test request runs as `stratum_app_test`, a role with neither superuser nor BYPASSRLS. Fixtures still seed data as the superuser.
+  - First run: **78 failed, 2287 passed**.
+  - Latest run: **1 failed, 2369 passed**. The remaining failure is the CMS item under "Needs an owner decision" below.
+- **Pre-authentication lookups** (`81efcd3`, migration 069). Four narrow `SECURITY DEFINER` functions answer one question each and return only ids:
+  - the tenant of a user;
+  - the (user, tenant) pairs for an email hash;
+  - a user's membership tenants;
+  - the tenant of an API-key hash.
+  
+  `search_path` is pinned and `PUBLIC` has no `EXECUTE`. **The migration owner must hold `BYPASSRLS`** (phase 4).
+- **Auth wiring** (`915e045`). Login, register, MFA, refresh, password reset, invite, email verification, the tenant list and switch, API keys, `get_current_user`, `require_super_admin` and the OAuth callback now each read inside the right tenant.
+  - An active superadmin confirmed by the database row gets the verified flag.
+  - `tenancy.deps.get_db` is now the same session as `get_async_session`.
+- **Re-scoping inside a transaction** (`5b7fbdf`). A `before_cursor_execute` hook re-applies the context whenever it changes. This covers sweeps and raw engine connections.
+- **Sweeps** (`39df8d4`). Each beat sweep that loops over tenants now sets the tenant at the start of every iteration.
+- **Audit queue** (`531b982`, `33b8240`). Fixed a bug that predates this work: every queued batch had been dropped with a `TypeError`. Each row is now written under its own tenant.
+
+### Still open
+
+- **Celery tasks keyed by something other than `tenant_id`.** Examples include `publish_campaign(draft_id)`, `rollback_action`, the newsletter, drip and WhatsApp schedulers, the CMS publisher, rule evaluation and the CRM sync-all tasks.
+  - Under RLS each task must load its entity's tenant first, or be put on the cross-tenant allow-list.
+  - The allow-list is the owner question already listed above.
+- **CI.** Switch the integration job to `STRATUM_TEST_RLS=1` once the CMS decision below is made, so the gate enforces RLS.
+- **B-052 tasks.** Tasks such as `attribution_variance_rollup` are being rewritten under B-052 and get scoped in that rewrite.
+
+### Needs an owner decision
+
+- **CMS user administration.** `list_cms_users`, `assign_cms_role`, `update_cms_role` and `revoke_cms_role` act on users in every tenant. They are gated only by the CMS `manage_users` permission, not by platform superadmin.
+  - Under RLS a CMS admin sees only their own tenant.
+  - Either these routes require a verified superadmin, or CMS user administration is confined to the CMS tenant.
