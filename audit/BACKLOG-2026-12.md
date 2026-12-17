@@ -589,3 +589,33 @@ Decisions from the owner: hold budget cuts below 70; hide email and phone in aud
 #### Fixed on branch `sweetclaude-audit-rls-wiring-2`
 - `sync_all_ad_accounts` and `refresh_expiring_tokens` crashed on `conn.platform.value`. Ad accounts were never re-synced and expiring OAuth tokens were never refreshed (`36bacc3`).
 - The WhatsApp inbound webhook logged senders' full phone numbers (`87cea05`).
+
+## Broken background tasks (B-052), branch `sweetclaude-audit-b052`, 2026-12-17
+
+Decisions from the owner: disable tasks that have no real implementation; compute CDP count and sum traits from real events.
+
+| Task | Status | Commit | Note |
+|---|---|---|---|
+| Attribution variance rollup | Fixed | `347283a` | No longer stores invented GA4 figures (platform revenue × 0.75–0.88). That variance fed EMQ, which is 40% of signal health. No GA4 collector exists, so no row is written and EMQ uses its fail-closed `noData` path. Fixed the import crash and the missing `is_connected` column, and added per-tenant RLS scope. |
+| Usage rollup (`billing.py`) | Fixed | `68f755a` | In-place JSONB change was never saved. |
+| Creative fatigue | Fixed | `02c806e` | Crashed every night on `CreativeAsset.is_active`. It now shares the `/assets/{id}/calculate-fatigue` heuristic and alerts once when an asset crosses 70. |
+| Single-campaign sync (live mode) | Fixed | `e063dd5` | Hands off to the platform orchestrator and returns `delegated` or `unsupported_platform` instead of `success`. |
+| CDP computed traits | Fixed | `a1958f7` | Runs `ComputedTraitsService` against `cdp_events`. The service's in-place JSONB bug also lost recomputed traits through the API. |
+| Live predictions | Disabled | `37c6872` | `/predictions/refresh` now queues the real ROAS anomaly alerts. |
+| Daily scores, daily forecasts, cost allocation, CMS publish/version | Disabled | `6142c80` | Removed from beat where scheduled. Each raises `NotImplementedError` naming B-079. |
+| B-031 | Closed by the above | `6142c80` | `calculate_daily_scores` no longer imports the missing functions. |
+
+#### B-079 · S3 · Placeholder tasks to build for real
+- Daily scaling and health scores: decide where to store them (Campaign has no columns), then wire `scaling_score` and the portfolio health score.
+- Daily forecasts: wire `ForecastingService` and decide forecast retention.
+- Live predictions: a real model, stored in `ml_predictions` with its actual column names.
+- Cost allocation: decide the output table and the consumer.
+- CMS scheduled publish and versioning: rewrite against the real `CMSPost` and `CMSPostVersion` columns, add tenant scoping if CMS is tenant-scoped, and schedule it. `_invalidate_cdn_cache` in `cms.py` is now unused until this lands.
+
+#### B-080 · S3 · Other CDP tasks are broken and unscheduled
+- `compute_cdp_segment`, `compute_all_cdp_segments`, `compute_cdp_rfm`, `compute_cdp_funnel` and `compute_all_cdp_funnels` in `workers/tasks/cdp.py` filter on the nonexistent `CDPProfile.is_deleted`.
+- Nothing schedules or calls them; the CDP API runs its own services. Either delete them or point them at those services.
+
+#### B-081 · S2 · Old attribution variance rows may hold invented GA4 figures
+- Before `347283a` the rollup could store estimated GA4 numbers. In practice it always crashed first (missing module and missing `is_connected` column), so the table is probably empty.
+- Check `fact_attribution_variance_daily` in production. If any rows exist, they are not measurements. Removing them is a data fix that needs owner approval and a backup.
