@@ -92,3 +92,38 @@ def test_readiness_reports_missing_prerequisites(sync_engine):
     assert "notifications" in joined and "row-level security" in joined
     assert "auth_user_tenant" in joined and "PUBLIC" in joined
     assert "stratum_app" in joined and "SELECT" in joined
+
+
+def test_runtime_role_cannot_touch_migration_state(sync_engine):
+    with sync_engine.connect() as conn:
+        assert not conn.execute(
+            text(
+                "SELECT has_table_privilege('stratum_app', 'alembic_version', 'UPDATE')"
+            )
+        ).scalar()
+
+
+def test_readiness_flags_a_view_that_bypasses_rls(sync_engine):
+    from app.db.rls_readiness import check_rls_readiness
+
+    with sync_engine.connect() as conn, conn.begin() as tx:
+        conn.execute(
+            text("CREATE VIEW leaky_notifications AS SELECT * FROM notifications")
+        )
+        problems = check_rls_readiness(conn)
+        tx.rollback()
+    assert any("leaky_notifications" in p and "security_invoker" in p for p in problems)
+
+
+def test_grant_sql_repairs_lost_privileges(sync_engine):
+    """REVOKE_SQL then GRANT_SQL (the --grant command) leaves a ready database."""
+    from app.db.rls_readiness import check_rls_readiness
+    from app.db.rls_role import GRANT_SQL, REVOKE_SQL
+
+    with sync_engine.connect() as conn, conn.begin() as tx:
+        conn.execute(text(REVOKE_SQL))
+        assert check_rls_readiness(conn), "revoke should leave problems"
+        conn.execute(text(GRANT_SQL))
+        problems = check_rls_readiness(conn)
+        tx.rollback()
+    assert problems == []
