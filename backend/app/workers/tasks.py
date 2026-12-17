@@ -39,7 +39,6 @@ domain module under ``app/workers/tasks/`` instead.
 # Sync tasks
 from app.workers.tasks import (  # noqa: F401 – re-exports
     calculate_all_fatigue_scores,
-    calculate_cost_allocation,
     calculate_daily_scores,
     calculate_task_confidence,
     calculate_usage_rollup,
@@ -75,7 +74,6 @@ __all__ = [
     # Creative
     "calculate_all_fatigue_scores",
     # Billing
-    "calculate_cost_allocation",
     # Scores
     "calculate_daily_scores",
     "calculate_task_confidence",

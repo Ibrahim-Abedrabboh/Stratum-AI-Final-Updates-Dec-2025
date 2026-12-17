@@ -169,9 +169,8 @@ celery_app.conf.beat_schedule = {
     },
     # ROAS anomaly alerts every 30 minutes (the key and task name predate the
     # B-079 removal of the placeholder prediction task from this fan-out).
-    # generate_daily_forecasts, calculate_cost_allocation and
-    # calculate_daily_scores are not scheduled: they have no real
-    # implementation yet (B-079).
+    # generate_daily_forecasts and calculate_daily_scores are not scheduled:
+    # they have no real implementation yet (B-079).
     "run-all-predictions": {
         "task": "app.workers.tasks.run_all_tenant_predictions",
         "schedule": crontab(minute="*/30"),

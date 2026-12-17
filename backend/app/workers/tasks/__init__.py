@@ -28,7 +28,6 @@ from app.workers.tasks.audit import (
     process_audit_log_queue,
 )
 from app.workers.tasks.billing import (
-    calculate_cost_allocation,
     calculate_usage_rollup,
 )
 from app.workers.tasks.cdp import (
@@ -94,7 +93,6 @@ __all__ = [
     # Creative tasks
     "calculate_all_fatigue_scores",
     # Billing tasks
-    "calculate_cost_allocation",
     # Score tasks
     "calculate_daily_scores",
     "calculate_task_confidence",
