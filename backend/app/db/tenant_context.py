@@ -40,7 +40,8 @@ from contextvars import ContextVar, Token
 from typing import Any, Optional
 
 from sqlalchemy import event, text
-from sqlalchemy.engine import Connection
+from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.pool import Pool
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session, SessionTransaction
 
@@ -114,6 +115,70 @@ def _apply_rls_context(
 ) -> None:
     """Set the transaction-local RLS settings when a transaction begins."""
     connection.execute(_SET_CONTEXT_SQL, _context_params())
+
+
+# -----------------------------------------------------------------------------
+# Re-scope inside an open transaction (RLS phase 3)
+# -----------------------------------------------------------------------------
+# A sweep that loops over tenants in one transaction, or code using a raw
+# engine connection, would otherwise keep whatever context the transaction
+# began with. Before every statement, if the context differs from what this
+# connection last applied in the current transaction, it is applied again.
+# The marker lives on the pooled connection record and is cleared whenever
+# the transaction ends, so a fresh transaction always re-applies.
+_APPLIED_KEY = "stratum_rls_applied"
+_TXN_CONTROL = ("ROLLBACK", "RELEASE", "SAVEPOINT", "BEGIN", "COMMIT", "END")
+
+
+def _literal_set_sql(params: dict[str, str]) -> str:
+    """SQL with the values inlined: driver-agnostic, injection-safe here
+    because the tenant is a normalised int (or empty) and the flag a literal."""
+    tenant = params["tenant_id"]
+    if tenant and not tenant.isdigit():
+        raise ValueError("tenant id must be digits")
+    flag = "true" if params["is_superadmin"] == "true" else "false"
+    return (
+        f"SELECT set_config('app.tenant_id', '{tenant}', true), "
+        f"set_config('app.is_superadmin', '{flag}', true)"
+    )
+
+
+@event.listens_for(Engine, "before_cursor_execute")
+def _rescope_before_statement(
+    conn: Connection,
+    cursor: Any,
+    statement: str,
+    parameters: Any,
+    context: Any,
+    executemany: bool,
+) -> None:
+    if not conn.in_transaction():
+        return
+    # Transaction control runs while a failed transaction is still aborted
+    # (ROLLBACK TO SAVEPOINT); the next real statement re-applies instead.
+    if statement.lstrip()[:9].upper().startswith(_TXN_CONTROL):
+        return
+    params = _context_params()
+    marker = (params["tenant_id"], params["is_superadmin"])
+    if conn.info.get(_APPLIED_KEY) == marker:
+        return
+    cursor.execute(_literal_set_sql(params))
+    conn.info[_APPLIED_KEY] = marker
+
+
+def _forget_applied(conn: Connection, *args: Any) -> None:
+    conn.info.pop(_APPLIED_KEY, None)
+
+
+# Transaction end (and a rolled-back savepoint) discards transaction-local
+# settings, so the marker must go with them.
+for _evt in ("commit", "rollback", "rollback_savepoint"):
+    event.listen(Engine, _evt, _forget_applied)
+
+
+@event.listens_for(Pool, "reset")
+def _forget_applied_on_reset(dbapi_connection: Any, record: Any, *args: Any) -> None:
+    record.info.pop(_APPLIED_KEY, None)
 
 
 async def apply_to_session(session: AsyncSession) -> None:

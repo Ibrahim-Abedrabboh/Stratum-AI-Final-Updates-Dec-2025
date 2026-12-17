@@ -163,3 +163,32 @@ async def test_no_context_is_written_explicitly(async_engine):
     async with AsyncSession(async_engine) as s:
         raw = (await _read(s)).raw
     assert raw == ""
+
+
+def test_tenant_change_inside_one_transaction_is_applied(sync_engine):
+    """Sweeps switch tenant between iterations of one transaction (phase 3)."""
+    from sqlalchemy.orm import Session
+
+    with Session(sync_engine) as s:
+        with tc.tenant_scope(3):
+            assert s.execute(_READ).one().tenant == 3
+            with tc.tenant_scope(4):
+                assert s.execute(_READ).one().tenant == 4
+            assert s.execute(_READ).one().tenant == 3
+
+
+def test_core_connection_gets_context(sync_engine):
+    """A raw engine connection (no ORM session) is scoped too."""
+    with tc.tenant_scope(6):
+        with sync_engine.begin() as conn:
+            assert conn.execute(_READ).one().tenant == 6
+    with sync_engine.begin() as conn:
+        assert conn.execute(_READ).one().tenant == 0
+
+
+async def test_async_tenant_change_inside_one_transaction(async_engine):
+    async with AsyncSession(async_engine) as s:
+        with tc.tenant_scope(11):
+            assert (await _read(s)).tenant == 11
+            with tc.tenant_scope(12):
+                assert (await _read(s)).tenant == 12
