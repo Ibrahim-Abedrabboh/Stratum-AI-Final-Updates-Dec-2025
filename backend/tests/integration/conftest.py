@@ -140,6 +140,22 @@ async def db_session(async_engine) -> AsyncGenerator[AsyncSession, None]:
 
 
 @pytest.fixture(autouse=True)
+def _reset_db_tenant_context():
+    """Each test starts and ends with no RLS tenant or superadmin context.
+
+    Task bodies called directly (``.run()``) skip Celery's postrun hook, so a
+    tenant they set would otherwise leak into later tests in this process.
+    """
+    from app.db import tenant_context as tc
+
+    tenant_token = tc.set_current_tenant(None)
+    flag_token = tc._superadmin_verified.set(False)
+    yield
+    tc._superadmin_verified.reset(flag_token)
+    tc.reset_current_tenant(tenant_token)
+
+
+@pytest.fixture(autouse=True)
 def _reset_security_redis_pool():
     """Reset app.core.security's cached Redis pool between tests.
 

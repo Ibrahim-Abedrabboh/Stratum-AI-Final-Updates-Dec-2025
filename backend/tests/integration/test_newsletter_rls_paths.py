@@ -85,7 +85,7 @@ def test_scheduler_dispatches_with_the_campaign_tenant(sync_engine):
     try:
         delay = MagicMock()
         with patch.object(mod.send_newsletter_campaign, "delay", delay):
-            result = mod.process_scheduled_campaigns.run()
+            result = mod.process_scheduled_campaigns.apply().get()
         assert campaign_id in result["dispatched"]
         delay.assert_any_call(campaign_id, tenant_id=tenant_id)
     finally:
