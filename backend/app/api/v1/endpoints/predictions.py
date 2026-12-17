@@ -18,6 +18,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
 from app.db.session import get_async_session
+from app.ml.roas_alerts import (
+    ROAS_ALERTS_MAX_AGE,
+    ROAS_ALERTS_PREDICTION_TYPE,
+    threshold_alerts,
+)
 from app.ml.roas_optimizer import LivePredictionEngine, ROASOptimizer
 from app.models import Campaign, MLPrediction
 from app.schemas import APIResponse
@@ -338,12 +343,15 @@ async def get_prediction_alerts(
             detail="Tenant context required",
         )
 
-    # Get recent alerts from predictions
+    # Serve the alerts stored by generate_roas_alerts while they are fresh;
+    # otherwise compute threshold alerts now (B-079).
+    fresh_after = datetime.now(timezone.utc) - ROAS_ALERTS_MAX_AGE
     result = await db.execute(
         select(MLPrediction)
         .where(
             MLPrediction.tenant_id == tenant_id,
-            MLPrediction.prediction_type == "roas_alerts",
+            MLPrediction.prediction_type == ROAS_ALERTS_PREDICTION_TYPE,
+            MLPrediction.created_at >= fresh_after,
         )
         .order_by(desc(MLPrediction.created_at))
         .limit(1)
@@ -360,40 +368,12 @@ async def get_prediction_alerts(
         )
         campaigns = campaigns_result.scalars().all()
 
-        alerts = []
-        for campaign in campaigns:
-            # Check for ROAS below threshold
-            if campaign.roas and campaign.roas < 1.0:
-                alerts.append(
-                    {
-                        "campaign_id": campaign.id,
-                        "campaign_name": campaign.name,
-                        "type": "low_roas",
-                        "severity": "critical" if campaign.roas < 0.5 else "high",
-                        "message": f"ROAS is {campaign.roas:.2f}x - below break-even",
-                        "recommendation": "Consider pausing or reducing budget",
-                    }
-                )
-
-            # Check for high ROAS - scaling opportunity
-            if campaign.roas and campaign.roas > 3.0:
-                alerts.append(
-                    {
-                        "campaign_id": campaign.id,
-                        "campaign_name": campaign.name,
-                        "type": "scaling_opportunity",
-                        "severity": "info",
-                        "message": f"ROAS is {campaign.roas:.2f}x - excellent performance",
-                        "recommendation": "Consider increasing budget by 20-30%",
-                    }
-                )
-
         alert_data = {
-            "alerts": alerts,
+            "alerts": threshold_alerts(campaigns),
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
     else:
-        alert_data = alert_record.prediction_result
+        alert_data = dict(alert_record.prediction_result or {})
         alert_data["generated_at"] = alert_record.created_at.isoformat()
 
     # Filter by severity if specified
