@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.permissions import require_role
 from app.core.logging import get_logger
 from app.models import User
 from app.models.pacing import (
@@ -514,6 +515,9 @@ async def get_eom_forecast(
 # -----------------------------------------------------------------------------
 
 
+_FORECAST_WRITE_ROLES = ["superadmin", "admin", "manager"]
+
+
 class GenerateForecastRequest(BaseModel):
     """Body for POST /targets/{id}/forecast/generate."""
 
@@ -580,6 +584,8 @@ async def get_target_forecast(
 @router.post(
     "/targets/{target_id}/forecast/generate",
     response_model=APIResponse[Dict[str, Any]],
+    # Rebuilds the tenant's KPI history and replaces its stored forecast.
+    dependencies=[Depends(require_role(_FORECAST_WRITE_ROLES))],
 )
 async def generate_target_forecast(
     target_id: UUID,

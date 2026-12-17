@@ -166,3 +166,19 @@ async def test_generate_forecast_with_thin_history_is_422(authenticated_client):
     )
     assert resp.status_code == 422
     assert "insufficient" in resp.json()["detail"].lower()
+
+
+@pytest.mark.parametrize("role", ["viewer", "analyst"])
+async def test_generate_forecast_requires_manager_role(
+    client, authenticated_client, db_session, test_tenant, role
+):
+    """Review follow-up: generating rebuilds the tenant's KPI history and
+    replaces its forecast, so read-only roles may not trigger it."""
+    from tests.integration.test_autopilot_rbac import _headers_for_role
+
+    target_id = await _target(authenticated_client)
+    headers = await _headers_for_role(db_session, test_tenant["id"], role)
+    resp = await client.post(
+        f"{_BASE}/targets/{target_id}/forecast/generate", json={}, headers=headers
+    )
+    assert resp.status_code == 403
