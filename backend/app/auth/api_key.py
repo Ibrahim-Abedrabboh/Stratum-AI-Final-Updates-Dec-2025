@@ -98,6 +98,13 @@ async def get_api_key_principal(
     request.state.role = "api_key"
     request.state.is_superadmin = False
 
+    # RLS phase 1: the key lookup ran before the tenant was known; scope the
+    # rest of this request (and the open transaction) to the key's tenant.
+    from app.db.tenant_context import apply_to_session, set_current_tenant
+
+    set_current_tenant(record.tenant_id)
+    await apply_to_session(db)
+
     # Bind structured-logging context for parity with JWT-authenticated requests.
     import structlog
 

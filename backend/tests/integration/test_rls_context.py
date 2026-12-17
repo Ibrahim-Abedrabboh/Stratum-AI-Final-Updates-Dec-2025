@@ -1,0 +1,115 @@
+"""RLS phase 1: every transaction carries the authenticated tenant.
+
+Reads the transaction-local settings back from PostgreSQL, so these tests
+prove what ``current_tenant_id()`` will see once the app stops connecting
+as a superuser.
+"""
+
+import pytest
+from fastapi import Depends, FastAPI
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import tenant_context as tc
+
+pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
+
+_READ = text(
+    "SELECT current_tenant_id() AS tenant, is_superadmin() AS sa, "
+    "current_setting('app.tenant_id', true) AS raw"
+)
+
+
+async def _read(session: AsyncSession):
+    return (await session.execute(_READ)).one()
+
+
+async def test_no_context_reads_tenant_zero(async_engine):
+    async with AsyncSession(async_engine) as s:
+        row = await _read(s)
+    assert row.tenant == 0
+    assert row.sa is False
+
+
+async def test_scope_sets_transaction_local_tenant(async_engine):
+    with tc.tenant_scope(42):
+        async with AsyncSession(async_engine) as s:
+            assert (await _read(s)).tenant == 42
+            await s.commit()
+            # A new transaction in the same scope gets the context again.
+            assert (await _read(s)).tenant == 42
+    # Outside the scope a fresh transaction on a pooled connection sees nothing.
+    async with AsyncSession(async_engine) as s:
+        assert (await _read(s)).tenant == 0
+
+
+def test_sync_session_gets_context(sync_engine):
+    from sqlalchemy.orm import Session
+
+    with tc.tenant_scope(8):
+        with Session(sync_engine) as s:
+            assert s.execute(_READ).one().tenant == 8
+    with Session(sync_engine) as s:
+        assert s.execute(_READ).one().tenant == 0
+
+
+async def test_apply_to_session_updates_open_transaction(async_engine):
+    async with AsyncSession(async_engine) as s:
+        assert (await _read(s)).tenant == 0
+        with tc.tenant_scope(17):
+            await tc.apply_to_session(s)
+            assert (await _read(s)).tenant == 17
+
+
+async def test_request_runs_with_jwt_tenant(async_engine, test_user, test_tenant):
+    """TenantMiddleware puts the JWT tenant on every transaction of the request."""
+    from app.core.security import create_access_token
+    from app.middleware.tenant import TenantMiddleware
+
+    app = FastAPI()
+    app.add_middleware(TenantMiddleware)
+
+    async def _session():
+        async with AsyncSession(async_engine) as s:
+            yield s
+
+    @app.get("/api/v1/_rls_probe")
+    async def probe(db: AsyncSession = Depends(_session)):
+        row = await _read(db)
+        return {"tenant": row.tenant, "sa": row.sa}
+
+    token = create_access_token(
+        subject=test_user["id"],
+        additional_claims={"tenant_id": test_tenant["id"], "role": "superadmin"},
+    )
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        res = await client.get(
+            "/api/v1/_rls_probe", headers={"Authorization": f"Bearer {token}"}
+        )
+    assert res.status_code == 200, res.text
+    # The JWT says superadmin, but only a database check may set the flag.
+    assert res.json() == {"tenant": test_tenant["id"], "sa": False}
+    assert tc.get_current_tenant_id() is None
+
+
+async def test_db_verified_superadmin_sets_flag(
+    async_engine, db_session, superadmin_user
+):
+    """require_super_admin verifies the role in the database, then sets the flag."""
+    from unittest.mock import MagicMock
+
+    from app.auth.permissions import require_super_admin
+
+    request = MagicMock()
+    request.state.user_id = superadmin_user["id"]
+    token = tc.set_current_tenant(None)
+    try:
+        await require_super_admin(request, db_session)
+        assert tc.is_superadmin_verified() is True
+        assert (await _read(db_session)).sa is True
+    finally:
+        tc._superadmin_verified.set(False)
+        tc.reset_current_tenant(token)
