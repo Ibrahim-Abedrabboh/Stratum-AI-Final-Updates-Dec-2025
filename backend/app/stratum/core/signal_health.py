@@ -17,6 +17,7 @@ The composite score determines whether automation can proceed:
 """
 
 import logging
+import math
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import Enum
@@ -30,6 +31,15 @@ logger = logging.getLogger("stratum.signal_health")
 # Clocks on platform servers and ours drift a little; beyond this a future
 # timestamp is a data error, not fresh data (B-030).
 _MAX_CLOCK_SKEW = timedelta(minutes=5)
+
+
+def _floor_score(score: float) -> float:
+    """Truncate to one decimal so the reported score never exceeds the true one.
+
+    ``round`` turned a true 69.95 into 70.0, which a consumer comparing
+    ``overall_score >= 70`` treated as PASS (B-029).
+    """
+    return math.floor(score * 10) / 10
 
 
 class HealthStatus(str, Enum):
@@ -202,7 +212,7 @@ class SignalHealthCalculator:
             status = HealthStatus.CRITICAL.value
 
         health = SignalHealth(
-            overall_score=round(overall_score, 1),
+            overall_score=_floor_score(overall_score),
             emq_score=round(emq_score, 1),
             freshness_score=round(freshness_score, 1),
             variance_score=round(variance_score, 1),
@@ -511,7 +521,7 @@ class SignalHealthCalculator:
             status = HealthStatus.CRITICAL.value
 
         return SignalHealth(
-            overall_score=round(overall_score, 1),
+            overall_score=_floor_score(overall_score),
             emq_score=round(emq_component, 1),
             freshness_score=round(freshness_component, 1),
             variance_score=round(variance_component, 1),
