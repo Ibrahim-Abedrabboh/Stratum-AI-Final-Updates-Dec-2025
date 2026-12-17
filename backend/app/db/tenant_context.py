@@ -180,8 +180,10 @@ for _evt in ("commit", "rollback", "rollback_savepoint"):
 
 
 @event.listens_for(Pool, "reset")
-def _forget_applied_on_reset(dbapi_connection: Any, record: Any, *args: Any) -> None:
-    record.info.pop(_APPLIED_KEY, None)
+def _forget_applied_on_reset(
+    dbapi_connection: Any, connection_record: Any, reset_state: Any
+) -> None:
+    connection_record.info.pop(_APPLIED_KEY, None)
 
 
 async def apply_to_session(session: AsyncSession) -> None:
