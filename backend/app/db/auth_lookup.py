@@ -136,6 +136,6 @@ async def scope_to_entity(
 
 def scope_to_entity_sync(db: Session, kind: str, entity_id: object) -> Optional[int]:
     """Synchronous variant of :func:`scope_to_entity` for sync worker sessions."""
-    tenant_id = db.execute(_entity_tenant_sql(kind, entity_id)).scalar_one_or_none()
+    tenant_id = db.scalar(_entity_tenant_sql(kind, entity_id))
     set_current_tenant(tenant_id)
     return tenant_id

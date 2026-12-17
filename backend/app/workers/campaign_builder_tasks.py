@@ -290,6 +290,10 @@ def publish_campaign(self, draft_id: str, publish_log_id: str):
     logger.info(f"Publishing campaign draft {draft_id}")
 
     with SessionLocal() as db:
+        # RLS: dispatched with ids only; run inside the draft's tenant (070).
+        from app.db.auth_lookup import scope_to_entity_sync
+
+        scope_to_entity_sync(db, "campaign_draft", draft_id)
         draft = db.execute(
             select(CampaignDraft).where(CampaignDraft.id == UUID(draft_id))
         ).scalar_one_or_none()
@@ -376,6 +380,10 @@ def publish_retry(self, log_id: str):
     logger.info(f"Retrying publish for log {log_id}")
 
     with SessionLocal() as db:
+        # RLS: dispatched with an id only; run inside the log's tenant (070).
+        from app.db.auth_lookup import scope_to_entity_sync
+
+        scope_to_entity_sync(db, "publish_log", log_id)
         publish_log = db.execute(
             select(CampaignPublishLog).where(CampaignPublishLog.id == UUID(log_id))
         ).scalar_one_or_none()
