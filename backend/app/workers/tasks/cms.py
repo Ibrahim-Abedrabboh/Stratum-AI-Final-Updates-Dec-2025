@@ -13,122 +13,33 @@ from celery.utils.log import get_task_logger
 from sqlalchemy import select
 
 from app.db.session import SyncSessionLocal
-from app.workers.tasks.helpers import publish_event
+from app.workers.tasks.helpers import disabled_placeholder_task, publish_event
 
 logger = get_task_logger(__name__)
 
 
 @shared_task
 def publish_scheduled_cms_posts():
+    """Disabled placeholder (B-079): it was never scheduled and publish_cms_post is disabled.
+
+    CMS publishing and versioning run through the CMS API.
     """
-    Publish CMS posts that are scheduled for now or past.
-    Scheduled every minute by Celery beat.
+    disabled_placeholder_task(
+        "publish_scheduled_cms_posts",
+        "it was never scheduled and publish_cms_post is disabled",
+    )
+
+
+@shared_task
+def publish_cms_post(post_id: str, published_by_id: Optional[int] = None):
+    """Disabled placeholder (B-079): CMSPost has no tenant_id, published_by_id or metadata columns.
+
+    CMS publishing and versioning run through the CMS API.
     """
-    logger.info("Processing scheduled CMS posts")
-
-    from app.models.cms import CMSPost, CMSPostStatus
-
-    with SyncSessionLocal() as db:
-        now = datetime.now(UTC)
-
-        # Get posts scheduled for publishing
-        posts = (
-            db.execute(
-                select(CMSPost).where(
-                    CMSPost.status == CMSPostStatus.SCHEDULED,
-                    CMSPost.scheduled_at <= now,
-                )
-            )
-            .scalars()
-            .all()
-        )
-
-        published_count = 0
-        for post in posts:
-            try:
-                # Trigger individual publish task
-                publish_cms_post.delay(str(post.id))
-                published_count += 1
-            except (ConnectionError, TimeoutError, OSError) as e:
-                logger.error(f"Failed to queue post {post.id}: {e}")
-
-    logger.info(f"Queued {published_count} posts for publishing")
-    return {"queued": published_count}
-
-
-@shared_task(
-    bind=True,
-    autoretry_for=(Exception,),
-    retry_backoff=True,
-    max_retries=3,
-)
-def publish_cms_post(self, post_id: str, published_by_id: Optional[int] = None):
-    """
-    Publish a CMS post.
-
-    Args:
-        post_id: Post ID to publish
-        published_by_id: Optional user ID who triggered publish
-    """
-    logger.info(f"Publishing CMS post {post_id}")
-
-    from app.models.cms import CMSPost, CMSPostStatus, CMSPostVersion
-
-    with SyncSessionLocal() as db:
-        post = db.execute(
-            select(CMSPost).where(CMSPost.id == post_id)
-        ).scalar_one_or_none()
-
-        if not post:
-            logger.warning(f"Post {post_id} not found")
-            return {"status": "not_found"}
-
-        try:
-            # Create version snapshot before publishing
-            version = CMSPostVersion(
-                post_id=post.id,
-                tenant_id=post.tenant_id,
-                title=post.title,
-                content=post.content,
-                metadata=post.metadata,
-                version_number=post.version + 1,
-                created_by_id=published_by_id,
-                change_summary="Published",
-            )
-            db.add(version)
-
-            # Update post status
-            post.status = CMSPostStatus.PUBLISHED
-            post.published_at = datetime.now(UTC)
-            post.published_by_id = published_by_id
-            post.version += 1
-
-            db.commit()
-
-            # Publish event for real-time updates
-            publish_event(
-                post.tenant_id,
-                "cms_post_published",
-                {
-                    "post_id": post_id,
-                    "title": post.title,
-                    "slug": post.slug,
-                },
-            )
-
-            # Trigger cache invalidation if CDN is configured
-            _invalidate_cdn_cache(post)
-
-            logger.info(f"Post {post_id} published successfully")
-            return {
-                "status": "published",
-                "post_id": post_id,
-                "version": post.version,
-            }
-
-        except Exception as e:
-            logger.error(f"Failed to publish post {post_id}: {e}")
-            raise
+    disabled_placeholder_task(
+        "publish_cms_post",
+        "CMSPost has no tenant_id, published_by_id or metadata columns",
+    )
 
 
 @shared_task
@@ -137,54 +48,14 @@ def create_cms_post_version(
     created_by_id: int,
     change_summary: Optional[str] = None,
 ):
+    """Disabled placeholder (B-079): CMSPostVersion has no tenant_id or version_number columns.
+
+    CMS publishing and versioning run through the CMS API.
     """
-    Create a version snapshot of a CMS post.
-
-    Args:
-        post_id: Post ID to version
-        created_by_id: User ID creating the version
-        change_summary: Optional description of changes
-    """
-    logger.info(f"Creating version for CMS post {post_id}")
-
-    from app.models.cms import CMSPost, CMSPostVersion
-
-    with SyncSessionLocal() as db:
-        post = db.execute(
-            select(CMSPost).where(CMSPost.id == post_id)
-        ).scalar_one_or_none()
-
-        if not post:
-            logger.warning(f"Post {post_id} not found")
-            return {"status": "not_found"}
-
-        # Get current version count
-        current_version = post.version or 0
-
-        # Create version snapshot
-        version = CMSPostVersion(
-            post_id=post.id,
-            tenant_id=post.tenant_id,
-            title=post.title,
-            content=post.content,
-            metadata=post.metadata,
-            version_number=current_version + 1,
-            created_by_id=created_by_id,
-            change_summary=change_summary or "Manual version",
-        )
-        db.add(version)
-
-        # Update post version number
-        post.version = current_version + 1
-
-        db.commit()
-
-        logger.info(f"Created version {version.version_number} for post {post_id}")
-        return {
-            "status": "created",
-            "post_id": post_id,
-            "version": version.version_number,
-        }
+    disabled_placeholder_task(
+        "create_cms_post_version",
+        "CMSPostVersion has no tenant_id or version_number columns",
+    )
 
 
 def _invalidate_cdn_cache(post) -> None:

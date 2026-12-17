@@ -21,9 +21,16 @@ from app.db.session import SyncSessionLocal
 from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, CampaignMetric, Tenant
 from app.workers.locks import with_distributed_lock
-from app.workers.tasks.helpers import publish_event
+from app.workers.tasks.helpers import _get_redis_client, publish_event
 
 logger = get_task_logger(__name__)
+
+# Platforms PlatformSyncOrchestrator can pull live data for.
+LIVE_SYNC_PLATFORMS = ("meta", "tiktok", "snapchat")
+
+# How long a single-campaign sync hand-off suppresses further hand-offs for
+# the same tenant and platform.
+PLATFORM_HANDOFF_TTL_SECONDS = 300
 
 
 def _run_async(coro, timeout_seconds: int = 300):
@@ -96,8 +103,45 @@ def sync_campaign_data(self, tenant_id: int, campaign_id: int):
             logger.warning(f"Campaign {campaign_id} not found")
             return {"status": "not_found"}
 
+        if not settings.use_mock_ad_data:
+            # Live data is pulled per tenant and platform by the orchestrator;
+            # there is no single-campaign live sync. Hand off to that sync and
+            # report it as handed off, not as done.
+            platform = getattr(campaign.platform, "value", campaign.platform)
+            if platform not in LIVE_SYNC_PLATFORMS:
+                logger.warning(
+                    f"No live sync for platform {platform} (campaign {campaign_id})"
+                )
+                return {
+                    "status": "unsupported_platform",
+                    "campaign_id": campaign_id,
+                    "platform": platform,
+                }
+            # One hand-off per tenant and platform at a time: repeated
+            # clicks must not stack full platform syncs (and API quota).
+            handoff_key = f"sync:platform-handoff:{tenant_id}:{platform}"
+            if not _get_redis_client().set(
+                handoff_key, "1", nx=True, ex=PLATFORM_HANDOFF_TTL_SECONDS
+            ):
+                return {
+                    "status": "already_queued",
+                    "campaign_id": campaign_id,
+                    "platform": platform,
+                }
+            try:
+                sync_platform_campaigns.delay(tenant_id, platform)
+            except Exception:
+                # Nothing was queued: release the key so a retry can hand off.
+                _get_redis_client().delete(handoff_key)
+                raise
+            return {
+                "status": "delegated",
+                "campaign_id": campaign_id,
+                "platform": platform,
+            }
+
         try:
-            # Use mock client for development
+            # Mock mode: generated data for development
             if settings.use_mock_ad_data:
                 from app.services.mock_client import MockAdNetwork, MockAdNetworkManager
 
@@ -280,10 +324,8 @@ def _queue_tenant_sync(db: Any, tenant_id: int) -> int:
             task_count += 1
         db.expire_all()
     else:
-        from app.base_models import AdPlatform
-
-        for platform in (AdPlatform.META, AdPlatform.TIKTOK, AdPlatform.SNAPCHAT):
-            sync_platform_campaigns.delay(tenant_id, platform.value)
+        for platform in LIVE_SYNC_PLATFORMS:
+            sync_platform_campaigns.delay(tenant_id, platform)
             task_count += 1
     return task_count
 

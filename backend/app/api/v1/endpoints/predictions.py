@@ -21,7 +21,7 @@ from app.db.session import get_async_session
 from app.ml.roas_optimizer import LivePredictionEngine, ROASOptimizer
 from app.models import Campaign, MLPrediction
 from app.schemas import APIResponse
-from app.workers.tasks import generate_roas_alerts, run_live_predictions
+from app.workers.tasks import generate_roas_alerts
 
 logger = get_logger(__name__)
 router = APIRouter()
@@ -414,7 +414,7 @@ async def trigger_prediction_refresh(
     db: AsyncSession = Depends(get_async_session),
 ):
     """
-    Trigger a refresh of live predictions for the tenant.
+    Queue a refresh of the tenant's ROAS anomaly alerts.
     Queues a background task.
     """
     tenant_id = getattr(request.state, "tenant_id", None)
@@ -424,13 +424,14 @@ async def trigger_prediction_refresh(
             detail="Tenant context required",
         )
 
-    # Queue prediction task
-    task = run_live_predictions.delay(tenant_id)
+    # Queue the ROAS anomaly alerts. The prediction views are computed on
+    # read; run_live_predictions is a disabled placeholder (B-079).
+    task = generate_roas_alerts.delay(tenant_id)
 
     return APIResponse(
         success=True,
         data={
-            "message": "Prediction refresh queued",
+            "message": "ROAS alert refresh queued",
             "task_id": task.id,
         },
     )

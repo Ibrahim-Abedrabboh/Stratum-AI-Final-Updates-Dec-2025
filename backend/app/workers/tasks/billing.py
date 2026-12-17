@@ -15,6 +15,7 @@ from app.db.session import SyncSessionLocal
 from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, CampaignMetric, Tenant
 from app.workers.locks import with_distributed_lock
+from app.workers.tasks.helpers import disabled_placeholder_task
 
 logger = get_task_logger(__name__)
 
@@ -23,75 +24,15 @@ logger = get_task_logger(__name__)
 # without it the auto-generated name gains the submodule segment and the
 # beat schedule's task reference silently dispatches to nothing.
 @shared_task(name="app.workers.tasks.calculate_cost_allocation")
-@with_distributed_lock(timeout=1800)
 def calculate_cost_allocation():
+    """Disabled placeholder (B-079), removed from the beat schedule.
+
+    It summed yesterday's spend by platform (one query per metric row) and
+    then threw the result away.
     """
-    Calculate cost allocation across campaigns and channels.
-    Scheduled daily by Celery beat.
-    """
-    logger.info("Starting cost allocation calculation")
-
-    with SyncSessionLocal() as db:
-        tenants = (
-            db.execute(select(Tenant).where(Tenant.is_deleted == False)).scalars().all()
-        )
-
-        allocations = []
-        for tenant in tenants:
-            # RLS: this iteration reads and writes this tenant only.
-            set_current_tenant(tenant.id)
-            try:
-                # Get yesterday's metrics
-                yesterday = (datetime.now(UTC) - timedelta(days=1)).date()
-
-                metrics = (
-                    db.execute(
-                        select(CampaignMetric).where(
-                            CampaignMetric.tenant_id == tenant.id,
-                            CampaignMetric.date == yesterday,
-                        )
-                    )
-                    .scalars()
-                    .all()
-                )
-
-                # Calculate totals by platform
-                platform_totals = {}
-                for metric in metrics:
-                    campaign = db.execute(
-                        select(Campaign).where(Campaign.id == metric.campaign_id)
-                    ).scalar_one_or_none()
-                    if campaign:
-                        platform = campaign.platform
-                        if platform not in platform_totals:
-                            platform_totals[platform] = {
-                                "spend_cents": 0,
-                                "revenue_cents": 0,
-                                "conversions": 0,
-                            }
-                        platform_totals[platform]["spend_cents"] += (
-                            metric.spend_cents or 0
-                        )
-                        platform_totals[platform]["revenue_cents"] += (
-                            metric.revenue_cents or 0
-                        )
-                        platform_totals[platform]["conversions"] += (
-                            metric.conversions or 0
-                        )
-
-                allocations.append(
-                    {
-                        "tenant_id": tenant.id,
-                        "date": str(yesterday),
-                        "platforms": platform_totals,
-                    }
-                )
-
-            except (ValueError, TypeError, KeyError) as e:
-                logger.error(f"Cost allocation failed for tenant {tenant.id}: {e}")
-
-    logger.info(f"Calculated allocations for {len(allocations)} tenants")
-    return {"allocations": len(allocations)}
+    disabled_placeholder_task(
+        "calculate_cost_allocation", "allocations are not stored anywhere yet"
+    )
 
 
 # Explicit name: this module was split out of the old app/workers/tasks.py;
@@ -146,9 +87,13 @@ def calculate_usage_rollup():
                 }
                 rollups.append(rollup)
 
-                # Update tenant usage metrics
-                tenant.settings = tenant.settings or {}
-                tenant.settings["last_usage_rollup"] = rollup
+                # Update tenant usage metrics. settings is plain JSONB with no
+                # mutation tracking, so assign a new dict: an in-place change
+                # to the loaded dict would never be written.
+                tenant.settings = {
+                    **(tenant.settings or {}),
+                    "last_usage_rollup": rollup,
+                }
 
             except (ValueError, TypeError, KeyError) as e:
                 logger.error(f"Usage rollup failed for tenant {tenant.id}: {e}")

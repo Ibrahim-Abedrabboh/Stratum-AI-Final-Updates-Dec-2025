@@ -15,94 +15,28 @@ from app.db.session import SyncSessionLocal
 from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, MLPrediction, Tenant
 from app.workers.locks import with_distributed_lock
-from app.workers.tasks.helpers import calculate_task_confidence, publish_event
+from app.workers.tasks.helpers import (
+    calculate_task_confidence,
+    disabled_placeholder_task,
+    publish_event,
+)
 
 logger = get_task_logger(__name__)
 
 
-@shared_task(
-    bind=True,
-    autoretry_for=(Exception,),
-    retry_backoff=True,
-    max_retries=2,
-)
-def run_live_predictions(self, tenant_id: int):
+@shared_task
+def run_live_predictions(tenant_id: int):
+    """Disabled placeholder (B-079).
+
+    It constructed ROASOptimizer with an argument it does not take, called a
+    nonexistent predict_campaign and built MLPrediction with column names the
+    model does not have; the swallowed TypeError made it report success with
+    zero predictions. The predictions API computes its views on read, and
+    POST /predictions/refresh now queues generate_roas_alerts.
     """
-    Run live ML predictions for a tenant's campaigns.
-
-    Generates predictions for:
-    - ROAS trajectory
-    - Conversion probability
-    - Budget optimization recommendations
-    """
-    logger.info(f"Running live predictions for tenant {tenant_id}")
-
-    with SyncSessionLocal() as db:
-        campaigns = (
-            db.execute(
-                select(Campaign).where(
-                    Campaign.tenant_id == tenant_id,
-                    Campaign.is_deleted == False,
-                    Campaign.status == "active",
-                )
-            )
-            .scalars()
-            .all()
-        )
-
-        if not campaigns:
-            return {"status": "no_campaigns"}
-
-        # Prepare campaign data for confidence calculation
-        campaign_data = [
-            {
-                "id": c.id,
-                "spend": c.total_spend_cents or 0,
-                "roas": c.roas or 0,
-            }
-            for c in campaigns
-        ]
-        confidence = calculate_task_confidence(campaign_data, "portfolio")
-
-        predictions = []
-        for campaign in campaigns:
-            try:
-                # Use ROAS optimizer for predictions
-                from app.ml.roas_optimizer import ROASOptimizer
-
-                optimizer = ROASOptimizer(tenant_id)
-                prediction = optimizer.predict_campaign(campaign.id)
-
-                # Store prediction
-                ml_pred = MLPrediction(
-                    tenant_id=tenant_id,
-                    campaign_id=campaign.id,
-                    prediction_type="roas_trajectory",
-                    predicted_value=prediction.get("predicted_roas"),
-                    confidence=prediction.get("confidence", confidence),
-                    features=prediction.get("features"),
-                    created_at=datetime.now(UTC),
-                )
-                db.add(ml_pred)
-                predictions.append(prediction)
-
-            except (ValueError, TypeError, KeyError, RuntimeError) as e:
-                logger.error(f"Prediction failed for campaign {campaign.id}: {e}")
-
-        db.commit()
-
-        # Publish update event
-        publish_event(
-            tenant_id,
-            "predictions_updated",
-            {
-                "count": len(predictions),
-                "confidence": confidence,
-            },
-        )
-
-    logger.info(f"Generated {len(predictions)} predictions for tenant {tenant_id}")
-    return {"predictions": len(predictions), "confidence": confidence}
+    disabled_placeholder_task(
+        "run_live_predictions", "no prediction model is wired to stored predictions"
+    )
 
 
 # Explicit name: this module was split out of the old app/workers/tasks.py;
@@ -112,10 +46,10 @@ def run_live_predictions(self, tenant_id: int):
 @with_distributed_lock(timeout=1800)
 def run_all_tenant_predictions():
     """
-    Run predictions for all active tenants.
-    Scheduled every 6 hours by Celery beat.
+    Queue ROAS anomaly alerts for every live tenant.
+    Scheduled every 30 minutes by Celery beat.
     """
-    logger.info("Starting predictions for all tenants")
+    logger.info("Queueing ROAS alerts for all tenants")
 
     with SyncSessionLocal() as db:
         tenants = (
@@ -126,13 +60,12 @@ def run_all_tenant_predictions():
         for tenant in tenants:
             # RLS: this iteration reads and writes this tenant only.
             set_current_tenant(tenant.id)
-            run_live_predictions.delay(tenant.id)
-            # Fan out anomaly/ROAS alerting on the same cadence so the
-            # safety-signal alerts actually run (previously never dispatched).
+            # ROAS anomaly alerting. The placeholder run_live_predictions is
+            # no longer dispatched (B-079).
             generate_roas_alerts.delay(tenant.id)
             task_count += 1
 
-    logger.info(f"Queued predictions + ROAS alerts for {task_count} tenants")
+    logger.info(f"Queued ROAS alerts for {task_count} tenants")
     return {"tasks_queued": task_count}
 
 

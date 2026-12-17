@@ -136,12 +136,6 @@ celery_app.conf.beat_schedule = {
         "schedule": crontab(minute="*/30"),
         "options": {"queue": "default"},
     },
-    # Generate daily forecasts at 6 AM UTC
-    "generate-daily-forecasts": {
-        "task": "app.workers.tasks.generate_daily_forecasts",
-        "schedule": crontab(minute=0, hour=6),
-        "options": {"queue": "ml"},
-    },
     # Calculate creative fatigue scores daily at 3 AM UTC
     "calculate-fatigue-scores": {
         "task": "app.workers.tasks.calculate_all_fatigue_scores",
@@ -152,12 +146,6 @@ celery_app.conf.beat_schedule = {
     "process-audit-logs": {
         "task": "app.workers.tasks.process_audit_log_queue",
         "schedule": crontab(minute="*"),
-        "options": {"queue": "default"},
-    },
-    # Cost allocation daily at 2 AM UTC
-    "calculate-cost-allocation": {
-        "task": "app.workers.tasks.calculate_cost_allocation",
-        "schedule": crontab(minute=0, hour=2),
         "options": {"queue": "default"},
     },
     # Usage rollup daily at 1 AM UTC
@@ -179,13 +167,11 @@ celery_app.conf.beat_schedule = {
         "schedule": crontab(minute="*"),
         "options": {"queue": "default"},
     },
-    # Daily scoring at 4 AM UTC
-    "calculate-daily-scores": {
-        "task": "app.workers.tasks.calculate_daily_scores",
-        "schedule": crontab(minute=0, hour=4),
-        "options": {"queue": "default"},
-    },
-    # Live predictions every 30 minutes
+    # ROAS anomaly alerts every 30 minutes (the key and task name predate the
+    # B-079 removal of the placeholder prediction task from this fan-out).
+    # generate_daily_forecasts, calculate_cost_allocation and
+    # calculate_daily_scores are not scheduled: they have no real
+    # implementation yet (B-079).
     "run-all-predictions": {
         "task": "app.workers.tasks.run_all_tenant_predictions",
         "schedule": crontab(minute="*/30"),

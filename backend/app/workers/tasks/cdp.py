@@ -25,6 +25,9 @@ logger = get_task_logger(__name__)
 # Chunk size for paginated profile processing to limit memory usage
 CHUNK_SIZE = 500
 
+# Upper bound for one tenant's trait run (pages are committed as they finish).
+CDP_TRAITS_TIMEOUT_SECONDS = 1800
+
 
 @shared_task(
     bind=True,
@@ -313,101 +316,55 @@ def compute_cdp_rfm(self, tenant_id: int, config: Optional[dict] = None):
     autoretry_for=(Exception,),
     retry_backoff=True,
     max_retries=2,
+    # Override the app-wide 540s/600s limits, which would kill a large
+    # tenant's run (and each retry) well before its own budget.
+    soft_time_limit=CDP_TRAITS_TIMEOUT_SECONDS + 60,
+    time_limit=CDP_TRAITS_TIMEOUT_SECONDS + 120,
 )
 def compute_cdp_traits(self, tenant_id: int, trait_id: Optional[str] = None):
     """
-    Compute computed traits for CDP profiles.
+    Compute computed traits for a tenant's CDP profiles from their events.
+
+    Runs the same ComputedTraitsService the CDP API uses, so count, sum and
+    the other trait types are calculated from cdp_events.
 
     Args:
         tenant_id: Tenant ID for isolation
-        trait_id: Optional specific trait to compute (all if None)
+        trait_id: Optional specific trait to compute (all active if None)
     """
+    from uuid import UUID
+
+    from app.db.session import async_session_context
+    from app.services.cdp.computed_traits_service import ComputedTraitsService
+    from app.workers.tasks.sync import _run_async
+
     logger.info(f"Computing CDP traits for tenant {tenant_id}")
 
-    from app.models.cdp import CDPComputedTrait, CDPProfile
-
-    with SyncSessionLocal() as db:
-        # Get trait definitions
-        traits_query = select(CDPComputedTrait).where(
-            CDPComputedTrait.tenant_id == tenant_id,
-            CDPComputedTrait.is_active == True,
-        )
-        if trait_id:
-            traits_query = traits_query.where(CDPComputedTrait.id == trait_id)
-
-        traits = db.execute(traits_query).scalars().all()
-
-        if not traits:
-            return {"status": "no_traits"}
-
-        base_query = (
-            select(CDPProfile)
-            .where(
-                CDPProfile.tenant_id == tenant_id,
-                CDPProfile.is_deleted == False,
+    async def _compute() -> dict[str, Any]:
+        async with async_session_context() as db:
+            service = ComputedTraitsService(db, tenant_id)
+            traits, _ = await service.list_traits(active_only=True)
+            if trait_id is not None and not any(
+                str(t.id) == str(trait_id) for t in traits
+            ):
+                return {"status": "trait_not_found", "trait_id": trait_id}
+            if not traits:
+                return {"status": "no_traits"}
+            # Commit per page so a large tenant keeps its progress.
+            processed, errors = await service.compute_traits_batch(
+                trait_id=UUID(trait_id) if trait_id else None,
+                commit_each_batch=True,
             )
-            .order_by(CDPProfile.id)
-        )
+            await db.commit()
+            return {
+                "status": "partial" if errors else "success",
+                "profiles_processed": processed,
+                "errors": errors,
+            }
 
-        computed_count = 0
-        offset = 0
-        max_iterations = 10_000
-
-        for _iter in range(max_iterations):
-            chunk = (
-                db.execute(base_query.offset(offset).limit(CHUNK_SIZE)).scalars().all()
-            )
-
-            if not chunk:
-                break
-
-            for profile in chunk:
-                for trait in traits:
-                    try:
-                        value = _compute_trait_value(db, profile, trait)
-                        profile.computed_traits = profile.computed_traits or {}
-                        profile.computed_traits[trait.name] = value
-                        computed_count += 1
-                    except (ValueError, TypeError, KeyError, AttributeError) as e:
-                        logger.error(
-                            f"Trait {trait.name} failed for profile {profile.id}: {e}"
-                        )
-
-            offset += CHUNK_SIZE
-            db.commit()
-            db.expire_all()  # Free ORM objects from identity map
-
-    logger.info(f"Computed {computed_count} trait values")
-    return {"computed": computed_count}
-
-
-def _compute_trait_value(db, profile, trait) -> Any:
-    """Compute a single trait value for a profile."""
-    formula = trait.formula or {}
-    trait_type = formula.get("type")
-
-    if trait_type == "count":
-        # Count events of a certain type
-        event_type = formula.get("event_type")
-        # Implementation would query events table
-        return 0
-
-    elif trait_type == "sum":
-        # Sum a field from events
-        field = formula.get("field")
-        return 0
-
-    elif trait_type == "last":
-        # Get last value of a field
-        field = formula.get("field")
-        return getattr(profile, field, None)
-
-    elif trait_type == "first":
-        # Get first value of a field
-        field = formula.get("field")
-        return getattr(profile, field, None)
-
-    return None
+    result = _run_async(_compute(), timeout_seconds=CDP_TRAITS_TIMEOUT_SECONDS)
+    logger.info(f"CDP traits for tenant {tenant_id}: {result}")
+    return result
 
 
 @shared_task(

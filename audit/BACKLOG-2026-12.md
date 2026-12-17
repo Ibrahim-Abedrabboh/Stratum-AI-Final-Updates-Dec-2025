@@ -589,3 +589,55 @@ Decisions from the owner: hold budget cuts below 70; hide email and phone in aud
 #### Fixed on branch `sweetclaude-audit-rls-wiring-2`
 - `sync_all_ad_accounts` and `refresh_expiring_tokens` crashed on `conn.platform.value`. Ad accounts were never re-synced and expiring OAuth tokens were never refreshed (`36bacc3`).
 - The WhatsApp inbound webhook logged senders' full phone numbers (`87cea05`).
+
+## Broken background tasks (B-052), branch `sweetclaude-audit-b052`, 2026-12-17
+
+Decisions from the owner: disable tasks that have no real implementation; compute CDP count and sum traits from real events.
+
+| Task | Status | Commit | Note |
+|---|---|---|---|
+| Attribution variance rollup | Fixed | `347283a` | No longer stores invented GA4 figures (platform revenue × 0.75–0.88). That variance fed EMQ, which is 40% of signal health. No GA4 collector exists, so no row is written and EMQ uses its fail-closed `noData` path. Fixed the import crash and the missing `is_connected` column, and added per-tenant RLS scope. |
+| Usage rollup (`billing.py`) | Fixed | `68f755a` | In-place JSONB change was never saved. |
+| Creative fatigue | Fixed | `02c806e` | Crashed every night on `CreativeAsset.is_active`. It now shares the `/assets/{id}/calculate-fatigue` heuristic and alerts once when an asset crosses 70. |
+| Single-campaign sync (live mode) | Fixed | `e063dd5` | Hands off to the platform orchestrator and returns `delegated` or `unsupported_platform` instead of `success`. |
+| CDP computed traits | Fixed | `a1958f7` | Runs `ComputedTraitsService` against `cdp_events`. The service's in-place JSONB bug also lost recomputed traits through the API. |
+| Live predictions | Disabled | `37c6872` | `/predictions/refresh` now queues the real ROAS anomaly alerts. |
+| Daily scores, daily forecasts, cost allocation, CMS publish/version | Disabled | `6142c80` | Removed from beat where scheduled. Each raises `NotImplementedError` naming B-079. |
+| B-031 | Closed by the above | `6142c80` | `calculate_daily_scores` no longer imports the missing functions. |
+| Reviewer follow-ups | Fixed | `f21428e`, `8aca48b`, `56ddbbc`, `0434e0f` | CDP count and sum are exact past 1,000 events, failed traits are reported, and pages are committed. Repeated campaign syncs queue one platform sync. Fatigue alerts go out after the commit, and one bad asset no longer stops the sweep. The rollup warns when GA4 is missing. |
+
+#### B-079 · S3 · Placeholder tasks to build for real
+- Daily scaling and health scores: decide where to store them (Campaign has no columns), then wire `scaling_score` and the portfolio health score.
+- Daily forecasts: wire `ForecastingService` and decide forecast retention.
+- Live predictions: a real model, stored in `ml_predictions` with its actual column names.
+- Cost allocation: decide the output table and the consumer.
+- CMS scheduled publish and versioning: rewrite against the real `CMSPost` and `CMSPostVersion` columns, add tenant scoping if CMS is tenant-scoped, and schedule it. `_invalidate_cdn_cache` in `cms.py` is now unused until this lands.
+
+#### B-080 · S3 · Other CDP tasks are broken and unscheduled
+- `compute_cdp_segment`, `compute_all_cdp_segments`, `compute_cdp_rfm`, `compute_cdp_funnel` and `compute_all_cdp_funnels` in `workers/tasks/cdp.py` filter on the nonexistent `CDPProfile.is_deleted`.
+- Nothing schedules or calls them; the CDP API runs its own services. Either delete them or point them at those services.
+
+#### B-081 · S2 · Old attribution variance rows may hold invented GA4 figures
+- Before `347283a` the rollup could store estimated GA4 numbers. In practice it always crashed first (missing module and missing `is_connected` column), so the table is probably empty.
+- Check `fact_attribution_variance_daily` in production. If any rows exist, they are not measurements. Removing them is a data fix that needs owner approval and a backup.
+
+#### B-082 · S1 · No signal-health data reads as "automation allowed" on two endpoints (pre-existing)
+- Found by trust-gate-reviewer during B-052 and confirmed in the code.
+- `app/quality/trust_layer_service.py:~271` `_empty_response` returns `automation_blocked: False` with `status: no_data`.
+- `GET /trust-status` (`app/api/v1/endpoints/trust_layer.py:~283-295`) starts from `automation_allowed: True` and only flips it for `degraded`/`critical`.
+- `check_signal_health_for_autopilot` (`app/api/v1/endpoints/insights.py`) also only blocks on those two statuses.
+- Scenario: a new tenant, or a day the signal-health rollup did not run, has no `FactSignalHealthDaily` rows. These endpoints then report automation as allowed.
+- `/trust-gate` and `get_autopilot_state` already fail closed, so the actual enforcement depends on which endpoint a caller uses.
+- Fix: treat `no_data` and `unknown` as blocked in all three places, with tests. This tightens the gate, it does not loosen it.
+- Related latent issue: `StratumIntegration.calculate_signal_health_from_emq_response` (`app/stratum/integration.py:~50-62`) would score the `noData` EMQ placeholder (75) as healthy. It has no production caller today.
+
+#### B-083 · S3 · Smaller items noted during B-052 review (pre-existing)
+- `generate_roas_alerts` has no dedupe: a persisting anomaly re-alerts every 30 minutes and on each `/predictions/refresh`.
+- `POST /predictions/refresh` has no role check or endpoint rate limit.
+- `GET /predictions` and `/predictions/alerts` compute on read; refresh no longer implies stored predictions (see B-079).
+- The usage rollup and the fatigue sweep write without audit rows. The usage rollup catches only `ValueError`/`TypeError`/`KeyError`, so one SQL error stops the run for every tenant.
+- With no revenue inputs, the variance component of `stratum/core/signal_health.py` defaults to 80. GA4 variance does not influence the gate today.
+- From the B-052 re-review (fixed: CDP time limit `ce198e4`, sync hand-off key release `e95dc47`, fatigue tenant and publish isolation `dcf2074`). Still open:
+  - The attribution rollup returns `success` (with a warning and `skipped_no_ga4_source`) when no GA4 source exists. Consider a distinct status once a monitor reads it.
+  - CDP trait paging uses OFFSET by profile id. Profiles inserted mid-run can be skipped or repeated for that run. Keyset paging would also let a retry resume.
+  - CDP `sum` traits count only JSON numbers and plain decimal strings. Values like `"1e3"`, `".5"` or booleans are skipped; the old Python path accepted some of them.
