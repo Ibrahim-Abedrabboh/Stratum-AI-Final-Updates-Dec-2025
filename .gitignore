@@ -85,3 +85,7 @@ dump.rdb
 *.rdb
 infrastructure/prometheus/metrics_api_key
 infrastructure/prometheus/alertmanager.generated.yml
+
+# Playwright E2E output
+frontend/playwright-report/
+frontend/test-results/
