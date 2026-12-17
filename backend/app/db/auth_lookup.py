@@ -108,7 +108,9 @@ async def tenant_visit(db: AsyncSession, tenant_id: int) -> AsyncIterator[None]:
 # -----------------------------------------------------------------------------
 # Tasks keyed by an entity id (migration 070)
 # -----------------------------------------------------------------------------
-ENTITY_KINDS = frozenset({"action", "campaign_draft", "publish_log"})
+ENTITY_KINDS = frozenset(
+    {"action", "campaign_draft", "publish_log", "newsletter_campaign"}
+)
 
 
 def _entity_tenant_sql(kind: str, entity_id: object) -> Any:

@@ -247,6 +247,10 @@ async def _upsert_newsletter_event(
         return
 
     # Check campaign exists
+    # The webhook carries no tenant; act inside the campaign's own (RLS).
+    from app.db.auth_lookup import scope_to_entity
+
+    await scope_to_entity(db, "newsletter_campaign", campaign_id_int)
     result = await db.execute(
         select(NewsletterCampaign).where(NewsletterCampaign.id == campaign_id_int)
     )

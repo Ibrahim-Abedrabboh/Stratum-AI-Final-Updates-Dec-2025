@@ -140,6 +140,15 @@ def send_newsletter_campaign(
     api_base_url = settings.frontend_url.rstrip("/")
 
     try:
+        # RLS: run inside the dispatched tenant, or (older messages without
+        # one) the campaign's own tenant (migration 070).
+        from app.db.auth_lookup import scope_to_entity_sync
+        from app.db.tenant_context import set_current_tenant
+
+        if tenant_id is not None:
+            set_current_tenant(tenant_id)
+        else:
+            scope_to_entity_sync(db, "newsletter_campaign", campaign_id)
         # Load campaign (tenant-scoped when tenant_id supplied)
         campaign_query = db.query(NewsletterCampaign).filter_by(id=campaign_id)
         if tenant_id is not None:
@@ -301,24 +310,40 @@ def process_scheduled_campaigns(self) -> dict:
     from app.db.session import SyncSessionLocal
     from app.models.newsletter import CampaignStatus, NewsletterCampaign
 
+    from app.base_models import Tenant
+    from app.db.tenant_context import set_current_tenant
+
     db = SyncSessionLocal()
     try:
-        due_campaigns = (
-            db.query(NewsletterCampaign)
-            .filter(
-                NewsletterCampaign.status == CampaignStatus.SCHEDULED.value,
-                NewsletterCampaign.scheduled_at <= datetime.now(UTC),
+        # RLS: campaigns are read tenant by tenant, each in its own context.
+        tenant_ids = [
+            row[0]
+            for row in db.query(Tenant.id).filter(
+                Tenant.is_deleted == False
+            )  # noqa: E712
+        ]
+        due_campaigns = []
+        for tid in tenant_ids:
+            set_current_tenant(tid)
+            due_campaigns.extend(
+                db.query(NewsletterCampaign)
+                .filter(
+                    NewsletterCampaign.tenant_id == tid,
+                    NewsletterCampaign.status == CampaignStatus.SCHEDULED.value,
+                    NewsletterCampaign.scheduled_at <= datetime.now(UTC),
+                )
+                .all()
             )
-            .all()
-        )
 
         dispatched = []
         for campaign in due_campaigns:
+            set_current_tenant(campaign.tenant_id)
             campaign.status = CampaignStatus.SENDING.value
             campaign.sent_at = datetime.now(UTC)
             db.commit()
 
-            send_newsletter_campaign.delay(campaign.id)
+            # Pass the tenant so the send task loads it tenant-scoped.
+            send_newsletter_campaign.delay(campaign.id, tenant_id=campaign.tenant_id)
             dispatched.append(campaign.id)
             logger.info(f"Dispatched scheduled campaign {campaign.id}")
 

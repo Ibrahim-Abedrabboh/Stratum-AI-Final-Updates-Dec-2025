@@ -892,6 +892,10 @@ async def track_open(
     """Track email open via invisible pixel."""
     # Record open event
     try:
+        # No signed-in user: under RLS, act inside the campaign's own tenant.
+        from app.db.auth_lookup import scope_to_entity
+
+        await scope_to_entity(db, "newsletter_campaign", campaign_id)
         event = NewsletterEvent(
             campaign_id=campaign_id,
             subscriber_id=subscriber_id,
@@ -949,6 +953,10 @@ async def track_click(
         raise HTTPException(status_code=400, detail="Invalid destination")
     # Record click event
     try:
+        # No signed-in user: under RLS, act inside the campaign's own tenant.
+        from app.db.auth_lookup import scope_to_entity
+
+        await scope_to_entity(db, "newsletter_campaign", campaign_id)
         event = NewsletterEvent(
             campaign_id=campaign_id,
             subscriber_id=subscriber_id,

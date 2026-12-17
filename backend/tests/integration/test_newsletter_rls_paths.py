@@ -6,6 +6,9 @@ STRATUM_TEST_RLS=1, as CI does) they must scope to the campaign's own
 tenant, or the counters and sends silently stop.
 """
 
+from datetime import UTC, datetime, timedelta
+from unittest.mock import MagicMock, patch
+
 import pytest
 import pytest_asyncio
 from sqlalchemy import text
@@ -55,6 +58,44 @@ async def test_click_counts_the_click(client, db_session, campaign):
     )
     assert res.status_code == 302
     assert (await _counters(db_session, campaign["id"])).total_clicked == 1
+
+
+def test_scheduler_dispatches_with_the_campaign_tenant(sync_engine):
+    """The beat scheduler finds due campaigns in every tenant (committed rows)."""
+    from sqlalchemy.orm import Session
+
+    from app.base_models import Tenant
+    from app.models.newsletter import NewsletterCampaign
+    from app.workers import newsletter_tasks as mod
+
+    with Session(sync_engine) as s:
+        tenant = Tenant(name="NL", slug=f"nl-{datetime.now(UTC).timestamp()}")
+        s.add(tenant)
+        s.flush()
+        c = NewsletterCampaign(
+            name="Due",
+            subject="Due",
+            status="scheduled",
+            scheduled_at=datetime.now(UTC) - timedelta(minutes=1),
+            tenant_id=tenant.id,
+        )
+        s.add(c)
+        s.commit()
+        tenant_id, campaign_id = tenant.id, c.id
+    try:
+        delay = MagicMock()
+        with patch.object(mod.send_newsletter_campaign, "delay", delay):
+            result = mod.process_scheduled_campaigns.run()
+        assert campaign_id in result["dispatched"]
+        delay.assert_any_call(campaign_id, tenant_id=tenant_id)
+    finally:
+        with Session(sync_engine) as s:
+            s.execute(
+                text("DELETE FROM newsletter_campaigns WHERE id = :c"),
+                {"c": campaign_id},
+            )
+            s.execute(text("DELETE FROM tenants WHERE id = :t"), {"t": tenant_id})
+            s.commit()
 
 
 async def test_click_refuses_non_http_destinations(client, campaign):
