@@ -17,14 +17,29 @@ The composite score determines whether automation can proceed:
 """
 
 import logging
+import math
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Optional
 
 from app.stratum.models import SignalHealth
 
 logger = logging.getLogger("stratum.signal_health")
+
+
+# Clocks on platform servers and ours drift a little; beyond this a future
+# timestamp is a data error, not fresh data (B-030).
+_MAX_CLOCK_SKEW = timedelta(minutes=5)
+
+
+def _floor_score(score: float) -> float:
+    """Truncate to one decimal so the reported score never exceeds the true one.
+
+    ``round`` turned a true 69.95 into 70.0, which a consumer comparing
+    ``overall_score >= 70`` treated as PASS (B-029).
+    """
+    return math.floor(score * 10) / 10
 
 
 class HealthStatus(str, Enum):
@@ -197,7 +212,7 @@ class SignalHealthCalculator:
             status = HealthStatus.CRITICAL.value
 
         health = SignalHealth(
-            overall_score=round(overall_score, 1),
+            overall_score=_floor_score(overall_score),
             emq_score=round(emq_score, 1),
             freshness_score=round(freshness_score, 1),
             variance_score=round(variance_score, 1),
@@ -280,8 +295,17 @@ class SignalHealthCalculator:
             issues.append("No data timestamp available - assuming stale")
             return 50.0  # Moderate penalty
 
+        if last_data_received.tzinfo is None:
+            # Naive timestamps are stored as UTC in this codebase (B-030).
+            last_data_received = last_data_received.replace(tzinfo=UTC)
         now = datetime.now(UTC)
-        age_hours = (now - last_data_received).total_seconds() / 3600
+        age = now - last_data_received
+        if age < -_MAX_CLOCK_SKEW:
+            issues.append(
+                "Data timestamp is in the future - treated as stale until it is valid"
+            )
+            return 0.0
+        age_hours = max(age.total_seconds(), 0.0) / 3600
 
         if age_hours <= self.config.max_data_age_hours:
             return 100.0
@@ -497,7 +521,7 @@ class SignalHealthCalculator:
             status = HealthStatus.CRITICAL.value
 
         return SignalHealth(
-            overall_score=round(overall_score, 1),
+            overall_score=_floor_score(overall_score),
             emq_score=round(emq_component, 1),
             freshness_score=round(freshness_component, 1),
             variance_score=round(variance_component, 1),

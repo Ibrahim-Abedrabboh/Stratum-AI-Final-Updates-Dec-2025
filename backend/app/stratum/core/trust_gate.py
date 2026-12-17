@@ -36,6 +36,12 @@ class GateDecision(str, Enum):
     BLOCK = "block"
 
 
+# Policy floors (CLAUDE.md): nothing auto-executes below 70 and below 40
+# always blocks. Configuration may be stricter, never looser.
+POLICY_PASS_FLOOR = 70.0
+POLICY_HOLD_FLOOR = 40.0
+
+
 @dataclass
 class TrustGateConfig:
     """Configuration for trust gate thresholds."""
@@ -47,7 +53,10 @@ class TrustGateConfig:
 
     # Action-specific overrides
     high_risk_threshold: float = 80.0  # Higher threshold for high-risk actions
-    conservative_threshold: float = 60.0  # Lower threshold for conservative actions
+    # Conservative actions (cuts) used to pass at 60. Owner decision
+    # 2026-12-17 (B-028): nothing auto-executes below the pass line, so this
+    # can raise but never lower the bar (see _get_threshold_for_action).
+    conservative_threshold: float = 70.0
 
     # High-risk actions require higher signal health
     high_risk_actions: list[str] = field(
@@ -59,7 +68,7 @@ class TrustGateConfig:
         ]
     )
 
-    # Conservative actions can proceed with lower signal health
+    # Risk-reducing actions; still subject to the pass line (B-028)
     conservative_actions: list[str] = field(
         default_factory=lambda: [
             "pause_underperforming",
@@ -75,6 +84,28 @@ class TrustGateConfig:
             "emergency_stop",
         ]
     )
+
+    # Effective thresholds: the gate reads these, never the raw fields, so a
+    # directly built or later mutated config cannot go below the policy floors.
+    @property
+    def effective_pass(self) -> float:
+        """Pass line, never below the policy floor."""
+        return max(self.pass_threshold, POLICY_PASS_FLOOR)
+
+    @property
+    def effective_hold(self) -> float:
+        """Hold line, never below its floor and never above the pass line."""
+        return min(max(self.hold_threshold, POLICY_HOLD_FLOOR), self.effective_pass)
+
+    @property
+    def effective_high_risk(self) -> float:
+        """High-risk line, never below the (possibly stricter) pass line."""
+        return max(self.high_risk_threshold, self.effective_pass)
+
+    @property
+    def effective_conservative(self) -> float:
+        """Line for risk-reducing actions; never below the pass line (B-028)."""
+        return max(self.conservative_threshold, self.effective_pass)
 
     @classmethod
     def from_tenant_settings(cls, settings: Optional[dict] = None) -> "TrustGateConfig":
@@ -92,14 +123,23 @@ class TrustGateConfig:
         if not settings:
             return config
 
+        # Policy floors (CLAUDE.md, B-028): a tenant may make the gate
+        # stricter, never looser. Nothing auto-executes below 70; below 40
+        # always blocks.
+        pass_floor, hold_floor = config.pass_threshold, config.hold_threshold
+
         def _num(key: str, current: float) -> float:
             val = settings.get(key)
             if isinstance(val, (int, float)) and not isinstance(val, bool):
                 return max(0.0, min(100.0, float(val)))
             return current
 
-        config.pass_threshold = _num("trust_threshold_autopilot", config.pass_threshold)
-        config.hold_threshold = _num("trust_threshold_alert", config.hold_threshold)
+        config.pass_threshold = max(
+            pass_floor, _num("trust_threshold_autopilot", config.pass_threshold)
+        )
+        config.hold_threshold = max(
+            hold_floor, _num("trust_threshold_alert", config.hold_threshold)
+        )
         # Keep the invariant hold <= pass so the mode bands stay coherent.
         if config.hold_threshold > config.pass_threshold:
             config.hold_threshold = config.pass_threshold
@@ -190,10 +230,10 @@ class TrustGate:
     def get_stats(self) -> dict:
         """Return the configured thresholds for diagnostics/reporting."""
         return {
-            "pass_threshold": self.config.pass_threshold,
-            "hold_threshold": self.config.hold_threshold,
-            "high_risk_threshold": self.config.high_risk_threshold,
-            "conservative_threshold": self.config.conservative_threshold,
+            "pass_threshold": self.config.effective_pass,
+            "hold_threshold": self.config.effective_hold,
+            "high_risk_threshold": self.config.effective_high_risk,
+            "conservative_threshold": self.config.effective_conservative,
             "high_risk_actions": list(self.config.high_risk_actions),
             "conservative_actions": list(self.config.conservative_actions),
             "always_allowed_actions": list(self.config.always_allowed_actions),
@@ -266,12 +306,13 @@ class TrustGate:
         # Always allowed
         allowed = list(self.config.always_allowed_actions)
 
-        # Conservative actions allowed if above hold threshold
-        if score >= self.config.hold_threshold:
+        # Conservative actions (cuts) need the pass line like any other
+        # automatic action; 40-69 holds for review (B-028)
+        if score >= self.config.effective_conservative:
             allowed.extend(self.config.conservative_actions)
 
         # Standard actions allowed if above pass threshold
-        if score >= self.config.pass_threshold:
+        if score >= self.config.effective_pass:
             standard_actions = [
                 "update_budget",
                 "update_bid",
@@ -281,7 +322,7 @@ class TrustGate:
             allowed.extend(standard_actions)
 
         # High-risk actions only allowed if above high-risk threshold
-        if score >= self.config.high_risk_threshold:
+        if score >= self.config.effective_high_risk:
             allowed.extend(self.config.high_risk_actions)
 
         # Calculate restricted
@@ -298,11 +339,12 @@ class TrustGate:
     def _get_threshold_for_action(self, action: AutomationAction) -> float:
         """Determine the signal health threshold for a given action."""
         if action.action_type in self.config.high_risk_actions:
-            return self.config.high_risk_threshold
+            return self.config.effective_high_risk
         elif action.action_type in self.config.conservative_actions:
-            return self.config.conservative_threshold
+            # Never below the pass line (B-028)
+            return self.config.effective_conservative
         else:
-            return self.config.pass_threshold
+            return self.config.effective_pass
 
     def _make_decision(
         self,
@@ -316,7 +358,7 @@ class TrustGate:
                 GateDecision.PASS,
                 f"Signal health {score:.1f} meets threshold {threshold:.1f} for {action.action_type}",
             )
-        elif score >= self.config.hold_threshold:
+        elif score >= self.config.effective_hold:
             return (
                 GateDecision.HOLD,
                 f"Signal health {score:.1f} below threshold {threshold:.1f} - action queued for review",
@@ -452,8 +494,8 @@ def get_autopilot_mode(signal_health: SignalHealth) -> tuple[str, str]:
     elif score >= 70:
         return "normal", "Signal health good - autopilot enabled"
     elif score >= 60:
-        return "limited", "Signal health degraded - limited to conservative actions"
+        return "limited", "Signal health below 70 - automatic actions held for review"
     elif score >= 40:
-        return "cuts_only", "Signal health low - only pause/reduce actions allowed"
+        return "cuts_only", "Signal health low - automatic actions held for review"
     else:
         return "frozen", "Signal health critical - automation frozen"

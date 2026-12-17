@@ -167,6 +167,11 @@ async def get_current_user(
     # Store user info in request state for middleware/logging
     request.state.user_id = user.id
     request.state.tenant_id = user.tenant_id
+    # RLS phase 1: the database row is the authority for the tenant.
+    from app.db.tenant_context import apply_to_session, set_current_tenant
+
+    set_current_tenant(user.tenant_id)
+    await apply_to_session(db)
     request.state.role = user.role.value
     request.state.permissions = (
         list(user.permissions.keys()) if user.permissions else []

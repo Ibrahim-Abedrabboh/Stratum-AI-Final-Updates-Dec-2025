@@ -18,6 +18,7 @@ from starlette.types import ASGIApp
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.db.tenant_context import reset_current_tenant, set_current_tenant
 
 logger = get_logger(__name__)
 
@@ -153,6 +154,14 @@ class TenantMiddleware(BaseHTTPMiddleware):
         request.state.is_superadmin = role == "superadmin"
         request.state.cms_role = cms_role  # CMS role (None if not a CMS user)
 
+        # RLS phase 1: every transaction of this request carries the tenant.
+        # Only the signed JWT tenant claim is trusted here. A superadmin's
+        # X-Tenant-ID (accepted above on the role claim alone) reaches the
+        # database only after require_super_admin verifies the role.
+        db_tenant_token = set_current_tenant(
+            jwt_payload.get("tenant_id") if jwt_payload else None
+        )
+
         # Bind to structured logging context
         import structlog
 
@@ -160,7 +169,10 @@ class TenantMiddleware(BaseHTTPMiddleware):
             tenant_id=tenant_id, user_id=user_id, role=role
         )
 
-        return await call_next(request)
+        try:
+            return await call_next(request)
+        finally:
+            reset_current_tenant(db_tenant_token)
 
     def _decode_jwt_once(self, request: Request) -> Optional[dict]:
         """Decode the JWT token once and return the payload dict, or None."""

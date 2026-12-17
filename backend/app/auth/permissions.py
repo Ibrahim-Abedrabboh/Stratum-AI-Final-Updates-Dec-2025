@@ -755,6 +755,18 @@ async def require_super_admin(
             detail="Super admin access required",
         )
 
+    # RLS phase 1: only this database-verified check may lift row filtering.
+    from app.db.tenant_context import (
+        apply_to_session,
+        mark_superadmin_verified,
+        set_current_tenant,
+    )
+
+    mark_superadmin_verified()
+    # A verified superadmin may act on the tenant chosen via X-Tenant-ID.
+    set_current_tenant(getattr(request.state, "tenant_id", None))
+    await apply_to_session(db)
+
 
 # =============================================================================
 # Resource-Level Permission (PermLevel) Dependency

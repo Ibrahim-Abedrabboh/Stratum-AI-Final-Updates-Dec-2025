@@ -11,6 +11,11 @@ from celery.schedules import crontab
 from celery.signals import worker_process_init
 
 from app.core.config import settings
+from app.db.tenant_context import connect_celery_signals
+
+# RLS phase 1: each task runs scoped to the tenant_id it was called with, so
+# its database transactions carry that tenant (see app/db/tenant_context.py).
+connect_celery_signals()
 
 # Create Celery app
 celery_app = Celery(

@@ -332,7 +332,8 @@ class TestSanitisation:
         data = {"email": "a@b.com", "password": "s3cret"}
         result = self.mw._sanitize_for_audit(data)
         assert result is not None
-        assert result["email"] == "a@b.com"
+        # B-006 decision (2026-12): email is hidden in audit records too.
+        assert result["email"] == "[REDACTED]"
         assert result["password"] == "[REDACTED]"
 
     def test_access_token_redacted(self) -> None:

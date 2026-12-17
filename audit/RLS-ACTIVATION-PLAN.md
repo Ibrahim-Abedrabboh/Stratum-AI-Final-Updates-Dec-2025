@@ -1,7 +1,9 @@
 # Row-Level Security activation plan (B-021, B-022)
 
-Status: **plan, approved in principle by the owner on 2026-12-17** ("tenant data
-must be separated and isolated"). Nothing here is implemented yet.
+Status: **phases 1 and 2 implemented** on branch `sweetclaude-audit-phase2`
+(owner approval 2026-12-17: "tenant data must be separated and isolated").
+Phase 3 is partly done: isolation is proven under a non-superuser role in CI,
+but the full suite does not yet run as one. See "Progress" at the end.
 
 ## Goal
 
@@ -97,3 +99,47 @@ zero rows for every query: a full outage.** The order below avoids that.
 ## Rough effort
 
 Phases 1–3 are one PR, about 2–3 days including tests. Phase 4 is a small PR. Phases 5–6 are operational and need someone with access to staging and production.
+
+
+## Progress (2026-12-17)
+
+### Done
+
+- **Phase 1** (`83a43b3`, `94f8fd0`): `app/db/tenant_context.py`.
+  - An `after_begin` listener writes `app.tenant_id` and `app.is_superadmin` transaction-locally on every transaction. It always writes them; with no tenant the value is empty, so the database sees tenant 0.
+  - The tenant comes from:
+    - the signed JWT tenant claim (`TenantMiddleware`);
+    - the API key's tenant;
+    - the user row (`get_current_user`);
+    - Celery `task_prerun` (the task's `tenant_id` argument).
+  - The superadmin flag is set only by `require_super_admin` after its database check. A superadmin's `X-Tenant-ID` reaches the database only at that point.
+- **Phase 2** (`8a0ba52`, `3677d48`): migration 068 covers **47** tenant tables, not 25. Migration 032 had listed plural names for singular tables, so its existence check skipped them.
+  - The test `test_every_tenant_table_has_rls_and_a_policy` fails on any uncovered table.
+- **Phase 3, partial:** `tests/integration/test_rls_policy_coverage.py` switches to a `NOSUPERUSER NOBYPASSRLS` role with `SET LOCAL ROLE`. It proves:
+  - no context means no rows;
+  - tenant A cannot read, update, delete or insert tenant B's rows;
+  - a verified superadmin sees all rows;
+  - global changelog rows are read-only.
+
+### Phase 3 worklist (must be done before running the full suite as `stratum_app`)
+
+These come from the tenancy and migration reviews. Each one fails closed under RLS, which means it breaks a feature rather than leaking data.
+
+1. **Pre-authentication lookups read RLS tables with no tenant.**
+   - Login, OTP and forgot-password look users up by email hash.
+   - `get_api_key_principal` looks API keys up by hash.
+   - Paddle webhooks read `subscriptions` and `invoices`.
+   - Proposed fix: narrow `SECURITY DEFINER` lookup functions, each returning only the id and tenant of one row. Do not use a general bypass.
+2. **Cross-tenant sweeps need a tenant scope.**
+   - Sweeps such as `workers/tasks/billing.py`, `ml.py` and `cdp.py` loop over tenants without `tenant_scope(tid)` plus a commit per tenant. `signal_health_rollup` already does this.
+3. **Superadmin routes that use `require_role(SUPERADMIN)` from the JWT** never set the verified flag. They should depend on `require_super_admin` instead.
+4. **`get_current_user` replaces the tenant chosen by a verified superadmin** with the superadmin's home tenant. Keep the chosen tenant for verified superadmins.
+5. **`app.tenancy.deps.get_db` opens a second session.** Alias it to `get_async_session` so a route cannot hold two sessions with different contexts.
+6. **Celery tasks whose tenant argument is not named `tenant_id`** run unscoped (fail closed). Rename those arguments or scope them explicitly.
+7. **Then run the integration suite as `stratum_app`** in CI. Phase 4 creates that role.
+
+### Not verified here
+
+- Migration 068 `downgrade`: the sandbox refused a downgrade on the test database because of the rule against destructive database commands. Review it on a staging copy: upgrade, downgrade, then upgrade again, comparing `pg_policies`.
+- That the production runtime role is a superuser. Compose says it is, but the real `.env` is not in the repository. Check before deploying:
+  `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user;`

@@ -17,6 +17,7 @@ from sqlalchemy.pool import QueuePool
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.db import tenant_context  # noqa: F401  registers the RLS after_begin listener
 
 logger = get_logger(__name__)
 

@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analytics.logic.signal_health import SignalHealthResult, signal_health
 from app.db.session import async_session_factory
+from app.db.tenant_context import tenant_scope
 from app.models.trust_layer import FactSignalHealthDaily, SignalHealthStatus
 
 logger = logging.getLogger(__name__)
@@ -131,6 +132,12 @@ def generate_issues(
     """Generate list of issues based on metrics."""
     issues = []
 
+    # Missing core signals block automation; say so rather than stay silent.
+    if emq_score is None:
+        issues.append("No EMQ measurement collected for this day (automation blocked)")
+    if freshness_minutes is None:
+        issues.append("No successful ad-account sync recorded (automation blocked)")
+
     if emq_score is not None and emq_score < 90:
         issues.append(f"EMQ score is {emq_score:.0f}% (below 90% threshold)")
 
@@ -158,6 +165,11 @@ def generate_actions(
     """Generate recommended actions based on metrics."""
     actions = []
 
+    if emq_score is None:
+        actions.append(f"Collect {platform} EMQ measurements for this account")
+    if freshness_minutes is None:
+        actions.append(f"Run or repair the {platform} ad-account sync")
+
     if emq_score is not None and emq_score < 90:
         actions.append(f"Review {platform} pixel/CAPI implementation")
         actions.append("Check event parameter mapping")
@@ -175,6 +187,88 @@ def generate_actions(
         actions.append("Check rate limits and quotas")
 
     return actions
+
+
+async def _rollup_tenant(db: AsyncSession, tid: int, rollup_date: date) -> int:
+    """Upsert one tenant's signal-health rows for ``rollup_date``.
+
+    Runs in the caller's transaction; the caller commits or rolls back.
+    Returns the number of new rows.
+    """
+    records_created = 0
+    for platform in PLATFORMS:
+        # Fetch metrics for this tenant/platform
+        # Collected data only; see fetch_platform_metrics (B-047)
+        metrics = await fetch_platform_metrics(db, tid, platform, rollup_date)
+
+        if not metrics:
+            continue
+
+        # Calculate status
+        status = determine_status(
+            metrics.get("emq_score"),
+            metrics.get("event_loss_pct"),
+            metrics.get("freshness_minutes"),
+            metrics.get("api_error_rate"),
+        )
+
+        # Generate issues and actions
+        issues = generate_issues(
+            metrics.get("emq_score"),
+            metrics.get("event_loss_pct"),
+            metrics.get("freshness_minutes"),
+            metrics.get("api_error_rate"),
+        )
+
+        actions = generate_actions(
+            metrics.get("emq_score"),
+            metrics.get("event_loss_pct"),
+            metrics.get("freshness_minutes"),
+            metrics.get("api_error_rate"),
+            platform,
+        )
+
+        # Check if record already exists
+        existing = await db.execute(
+            select(FactSignalHealthDaily).where(
+                and_(
+                    FactSignalHealthDaily.tenant_id == tid,
+                    FactSignalHealthDaily.date == rollup_date,
+                    FactSignalHealthDaily.platform == platform,
+                )
+            )
+        )
+        existing_record = existing.scalar_one_or_none()
+
+        import json
+
+        if existing_record:
+            # Update existing record
+            existing_record.emq_score = metrics.get("emq_score")
+            existing_record.event_loss_pct = metrics.get("event_loss_pct")
+            existing_record.freshness_minutes = metrics.get("freshness_minutes")
+            existing_record.api_error_rate = metrics.get("api_error_rate")
+            existing_record.status = status
+            existing_record.issues = json.dumps(issues) if issues else None
+            existing_record.actions = json.dumps(actions) if actions else None
+            existing_record.updated_at = datetime.now(timezone.utc)
+        else:
+            # Create new record
+            record = FactSignalHealthDaily(
+                tenant_id=tid,
+                date=rollup_date,
+                platform=platform,
+                emq_score=metrics.get("emq_score"),
+                event_loss_pct=metrics.get("event_loss_pct"),
+                freshness_minutes=metrics.get("freshness_minutes"),
+                api_error_rate=metrics.get("api_error_rate"),
+                status=status,
+                issues=json.dumps(issues) if issues else None,
+                actions=json.dumps(actions) if actions else None,
+            )
+            db.add(record)
+            records_created += 1
+    return records_created
 
 
 # =============================================================================
@@ -239,109 +333,61 @@ def signal_health_rollup(
                     tenant_ids = [row[0] for row in result.all()]
 
                 records_created = 0
-
-                for tid in tenant_ids:
-                    for platform in PLATFORMS:
-                        # Fetch metrics for this tenant/platform
-                        # In production, this would query actual platform APIs or aggregated metrics
-                        metrics = await fetch_platform_metrics(
-                            db, tid, platform, rollup_date
-                        )
-
-                        if not metrics:
-                            continue
-
-                        # Calculate status
-                        status = determine_status(
-                            metrics.get("emq_score"),
-                            metrics.get("event_loss_pct"),
-                            metrics.get("freshness_minutes"),
-                            metrics.get("api_error_rate"),
-                        )
-
-                        # Generate issues and actions
-                        issues = generate_issues(
-                            metrics.get("emq_score"),
-                            metrics.get("event_loss_pct"),
-                            metrics.get("freshness_minutes"),
-                            metrics.get("api_error_rate"),
-                        )
-
-                        actions = generate_actions(
-                            metrics.get("emq_score"),
-                            metrics.get("event_loss_pct"),
-                            metrics.get("freshness_minutes"),
-                            metrics.get("api_error_rate"),
-                            platform,
-                        )
-
-                        # Check if record already exists
-                        existing = await db.execute(
-                            select(FactSignalHealthDaily).where(
-                                and_(
-                                    FactSignalHealthDaily.tenant_id == tid,
-                                    FactSignalHealthDaily.date == rollup_date,
-                                    FactSignalHealthDaily.platform == platform,
-                                )
-                            )
-                        )
-                        existing_record = existing.scalar_one_or_none()
-
-                        import json
-
-                        if existing_record:
-                            # Update existing record
-                            existing_record.emq_score = metrics.get("emq_score")
-                            existing_record.event_loss_pct = metrics.get(
-                                "event_loss_pct"
-                            )
-                            existing_record.freshness_minutes = metrics.get(
-                                "freshness_minutes"
-                            )
-                            existing_record.api_error_rate = metrics.get(
-                                "api_error_rate"
-                            )
-                            existing_record.status = status
-                            existing_record.issues = (
-                                json.dumps(issues) if issues else None
-                            )
-                            existing_record.actions = (
-                                json.dumps(actions) if actions else None
-                            )
-                            existing_record.updated_at = datetime.now(timezone.utc)
-                        else:
-                            # Create new record
-                            record = FactSignalHealthDaily(
-                                tenant_id=tid,
-                                date=rollup_date,
-                                platform=platform,
-                                emq_score=metrics.get("emq_score"),
-                                event_loss_pct=metrics.get("event_loss_pct"),
-                                freshness_minutes=metrics.get("freshness_minutes"),
-                                api_error_rate=metrics.get("api_error_rate"),
-                                status=status,
-                                issues=json.dumps(issues) if issues else None,
-                                actions=json.dumps(actions) if actions else None,
-                            )
-                            db.add(record)
-                            records_created += 1
-
+                # End the tenant-listing transaction so each tenant's work
+                # starts a fresh one inside its own RLS scope.
                 await db.commit()
 
+                failed: list[int] = []
+                for tid in tenant_ids:
+                    # One transaction per tenant under that tenant's RLS
+                    # context. A failure rolls back that tenant only; the
+                    # others still get today's rows.
+                    with tenant_scope(tid):
+                        try:
+                            records_created += await _rollup_tenant(
+                                db, tid, rollup_date
+                            )
+                            await db.commit()
+                        except Exception as exc:  # noqa: BLE001 - isolate tenants
+                            await db.rollback()
+                            failed.append(tid)
+                            logger.error(
+                                "Signal health rollup failed for tenant %s: %s",
+                                tid,
+                                type(exc).__name__,
+                            )
                 logger.info(
-                    f"Signal health rollup completed: {records_created} records created/updated"
+                    "Signal health rollup completed: %s records created, %s tenants failed",
+                    records_created,
+                    len(failed),
                 )
-
-                return {
-                    "status": "success",
+                outcome = {
+                    "status": "partial" if failed else "success",
                     "date": rollup_date.isoformat(),
                     "records_processed": records_created,
+                    "failed_tenants": failed,
                 }
 
             except Exception as e:
                 logger.error(f"Signal health rollup failed: {str(e)}")
                 await db.rollback()
                 raise self.retry(exc=e)
+
+        if failed:
+            if tenant_id:
+                # Single-tenant run: let Celery retry it (max_retries bounds it).
+                raise self.retry(
+                    exc=RuntimeError(
+                        f"signal health rollup failed for tenant {tenant_id}"
+                    )
+                )
+            # Sweep: retry only the tenants that failed, not everyone.
+            for tid in failed:
+                signal_health_rollup.apply_async(
+                    kwargs={"tenant_id": tid, "target_date": outcome["date"]},
+                    countdown=300,
+                )
+        return outcome
 
     return asyncio.run(run_rollup())
 
@@ -353,68 +399,150 @@ async def fetch_platform_metrics(
     target_date: date,
 ) -> Optional[Dict[str, Any]]:
     """
-    Fetch platform metrics for signal health calculation.
+    Collect one tenant's signal-health metrics for a platform and day (B-047).
 
-    In production, this would:
-    1. Query platform APIs for EMQ scores
-    2. Calculate event loss from fact_events vs platform reported
-    3. Check data freshness from last sync timestamp
-    4. Calculate API error rate from logs
+    Every value comes from stored, collected data; nothing is defaulted:
 
-    For now, returns placeholder data if platform connection exists.
+    * ``emq_score``: platform Event Match Quality measurements for the day
+      (``emq_measurements`` with status ``calculated``), averaged weighted by
+      events received.
+    * ``freshness_minutes``: minutes since the oldest last sync among enabled
+      ad accounts (``tenant_ad_account.last_synced_at``); unknown if any
+      enabled account never synced.
+    * ``api_error_rate``: failed or rate-limited CAPI deliveries as a share of
+      all deliveries that day (``capi_delivery_logs``), in percent.
+    * ``event_loss_pct``: events that reached the dead-letter queue that day
+      and were not recovered, as a share of all deliveries, in percent.
+
+    A metric with no source data is None. ``determine_status`` treats missing
+    EMQ or freshness as CRITICAL, so the gate blocks rather than trusting a
+    guess. Returns None when the platform is not connected.
     """
-    # Check if tenant has this platform connected. (This previously
-    # filtered on TenantPlatformConnection.is_connected and read
-    # last_sync_at / is_healthy — none of which exist on the model, so
-    # every rollup attempt died with AttributeError.)
-    from app.models.campaign_builder import ConnectionStatus, TenantPlatformConnection
+    from app.models.audit_services import EMQMeasurement, EMQStatus
+    from app.models.campaign_builder import (
+        ConnectionStatus,
+        TenantAdAccount,
+        TenantPlatformConnection,
+    )
+    from app.models.capi_delivery import CAPIDeadLetterEntry, CAPIDeliveryLog
 
-    result = await db.execute(
-        select(TenantPlatformConnection).where(
+    connected = await db.execute(
+        select(TenantPlatformConnection.id)
+        .where(
             and_(
                 TenantPlatformConnection.tenant_id == tenant_id,
                 TenantPlatformConnection.platform == platform,
-                TenantPlatformConnection.status == ConnectionStatus.CONNECTED,
+                TenantPlatformConnection.status == ConnectionStatus.CONNECTED.value,
             )
         )
+        .limit(1)
     )
-    connection = result.scalars().first()
-
-    if not connection:
+    if connected.scalar_one_or_none() is None:
         return None
 
-    is_healthy = connection.status == ConnectionStatus.CONNECTED and (
-        connection.token_expires_at is None
-        or connection.token_expires_at.replace(tzinfo=timezone.utc)
-        > datetime.now(timezone.utc)
-    )
+    day_start = datetime.combine(target_date, datetime.min.time(), tzinfo=timezone.utc)
+    day_end = day_start + timedelta(days=1)
 
-    # Freshness from the last token refresh (best available sync signal)
-    freshness_minutes = None
-    last_activity = connection.last_refreshed_at or connection.connected_at
-    if last_activity:
-        delta = datetime.now(timezone.utc) - last_activity.replace(tzinfo=timezone.utc)
-        freshness_minutes = int(delta.total_seconds() / 60)
+    # EMQ: platform-reported measurements, weighted by event volume.
+    emq_row = (
+        await db.execute(
+            select(
+                func.sum(EMQMeasurement.overall_score * EMQMeasurement.events_received),
+                func.sum(EMQMeasurement.events_received),
+                func.avg(EMQMeasurement.overall_score),
+            ).where(
+                and_(
+                    EMQMeasurement.tenant_id == tenant_id,
+                    EMQMeasurement.platform == platform,
+                    EMQMeasurement.measurement_date == target_date,
+                    EMQMeasurement.status == EMQStatus.CALCULATED,
+                    EMQMeasurement.overall_score.is_not(None),
+                )
+            )
+        )
+    ).one()
+    weighted_sum, weight, plain_avg = emq_row
+    emq_score: Optional[float] = None
+    if weight:
+        emq_score = float(weighted_sum) / float(weight)
+    elif plain_avg is not None:
+        emq_score = float(plain_avg)
 
-    # Calculate EMQ score from connection data
-    emq_score = 85.0  # Default healthy
-    if is_healthy:
-        # Adjust based on available connection metadata
-        if freshness_minutes and freshness_minutes > 120:
-            emq_score -= min(20, (freshness_minutes - 120) / 60 * 5)
-    else:
-        emq_score = max(40, 65.0 - (freshness_minutes or 0) / 60 * 2)
+    # Freshness: the OLDEST sync among enabled ad accounts, so one fresh
+    # account cannot mask a stale one. An enabled account that never synced,
+    # or a sync time in the future (clock or data error), makes freshness
+    # unknown.
+    oldest_synced, never_synced = (
+        await db.execute(
+            select(
+                func.min(TenantAdAccount.last_synced_at),
+                func.count(TenantAdAccount.id).filter(
+                    TenantAdAccount.last_synced_at.is_(None)
+                ),
+            ).where(
+                and_(
+                    TenantAdAccount.tenant_id == tenant_id,
+                    TenantAdAccount.platform == platform,
+                    TenantAdAccount.is_enabled.is_(True),
+                )
+            )
+        )
+    ).one()
+    freshness_minutes: Optional[int] = None
+    if oldest_synced is not None and not never_synced:
+        if oldest_synced.tzinfo is None:
+            oldest_synced = oldest_synced.replace(tzinfo=timezone.utc)
+        age = datetime.now(timezone.utc) - oldest_synced
+        if age >= timedelta(0):
+            freshness_minutes = int(age.total_seconds() // 60)
 
-    # Event loss and API error rate: no per-connection counters exist on
-    # the model yet, so derive conservative defaults from token health.
-    event_loss_pct = 3.5 if is_healthy else 15.0
-    api_error_rate = 0.5 if is_healthy else 8.0
+    # CAPI delivery outcomes for the day.
+    total, errored = (
+        await db.execute(
+            select(
+                func.count(CAPIDeliveryLog.id),
+                func.count(CAPIDeliveryLog.id).filter(
+                    CAPIDeliveryLog.status.in_(("failed", "rate_limited"))
+                ),
+            ).where(
+                and_(
+                    CAPIDeliveryLog.tenant_id == tenant_id,
+                    CAPIDeliveryLog.platform == platform,
+                    CAPIDeliveryLog.delivery_time >= day_start,
+                    CAPIDeliveryLog.delivery_time < day_end,
+                )
+            )
+        )
+    ).one()
+    lost = (
+        await db.execute(
+            select(func.count(CAPIDeadLetterEntry.id)).where(
+                and_(
+                    CAPIDeadLetterEntry.tenant_id == tenant_id,
+                    CAPIDeadLetterEntry.platform == platform,
+                    CAPIDeadLetterEntry.first_failure_at >= day_start,
+                    CAPIDeadLetterEntry.first_failure_at < day_end,
+                    CAPIDeadLetterEntry.status != "recovered",
+                )
+            )
+        )
+    ).scalar_one()
+
+    api_error_rate: Optional[float] = None
+    event_loss_pct: Optional[float] = None
+    if total:
+        api_error_rate = errored / total * 100
+        event_loss_pct = min(100.0, lost / total * 100)
 
     return {
-        "emq_score": round(emq_score, 1),
-        "event_loss_pct": round(event_loss_pct, 2),
-        "freshness_minutes": freshness_minutes or 30,
-        "api_error_rate": round(api_error_rate, 2),
+        "emq_score": round(emq_score, 1) if emq_score is not None else None,
+        "event_loss_pct": (
+            round(event_loss_pct, 2) if event_loss_pct is not None else None
+        ),
+        "freshness_minutes": freshness_minutes,
+        "api_error_rate": (
+            round(api_error_rate, 2) if api_error_rate is not None else None
+        ),
     }
 
 
