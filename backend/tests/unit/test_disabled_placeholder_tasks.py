@@ -9,17 +9,9 @@ import pytest
 
 from app.workers.celery_app import celery_app
 
-REMOVED_FROM_BEAT = {
-    "app.workers.tasks.generate_daily_forecasts",
-}
-
 
 def _scheduled_tasks() -> set[str]:
     return {entry["task"] for entry in celery_app.conf.beat_schedule.values()}
-
-
-def test_placeholder_tasks_are_not_scheduled():
-    assert not (REMOVED_FROM_BEAT & _scheduled_tasks())
 
 
 def test_prediction_fan_out_stays_scheduled_for_roas_alerts():
@@ -29,8 +21,6 @@ def test_prediction_fan_out_stays_scheduled_for_roas_alerts():
 # Tasks still disabled, by name -> (module, attribute, args). Each B-079
 # step that builds or removes a task deletes its entry here.
 DISABLED = {
-    "generate_daily_forecasts": ("forecast", "generate_daily_forecasts", ()),
-    "generate_forecast": ("forecast", "generate_forecast", (1,)),
     "run_live_predictions": ("ml", "run_live_predictions", (1,)),
 }
 
