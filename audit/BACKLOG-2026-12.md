@@ -656,4 +656,6 @@ Decisions from the owner: disable tasks that have no real implementation; comput
 | `POST /autopilot/actions` | `1393612` | A trust-gate block returned 500. It now returns 409 with the reason. |
 | Compact trust banner | `76f481a` | No data uses the red blocked style. |
 
-Still open, needs an owner decision: when a tenant does not have the `signal_health` feature, `/trust-status` reports `automation_allowed: true` without looking at signal data. `test_ok_when_no_features` asserts this on purpose. The real gate (`/trust-gate`) still evaluates stored signal health for those tenants.
+Owner decision (2026-12-17): when a tenant does not have the `signal_health` feature, `/trust-status` reports automation as blocked (`no_data`) with a banner saying so. `test_ok_when_no_features` was renamed `test_blocked_when_no_features` and updated to match.
+
+Still open (S3): a client-supplied `?date=` on the status endpoints can show an older day's "allowed" result. This is display only; execution always checks today (UTC).

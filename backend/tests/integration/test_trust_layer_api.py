@@ -225,13 +225,15 @@ class TestTrustStatus:
         )
         assert resp.status_code == 403
 
-    async def test_ok_when_no_features(
+    async def test_blocked_when_no_features(
         self,
         authenticated_client: AsyncClient,
         db_session: AsyncSession,
         test_tenant,
     ):
-        # Both trust features off -> bare status, automation allowed.
+        # Both trust features off -> no signal health is checked, so
+        # automation is reported blocked (owner decision, B-082). This test
+        # previously asserted "ok" and automation allowed.
         await _set_features(
             db_session,
             test_tenant["id"],
@@ -243,9 +245,31 @@ class TestTrustStatus:
         )
         assert resp.status_code == 200, resp.text
         data = resp.json()["data"]
-        assert data["overall_status"] == "ok"
-        assert data["automation_allowed"] is True
+        assert data["overall_status"] == "no_data"
+        assert data["automation_allowed"] is False
         assert data["signal_health"] is None
+        assert data["banners"]
+
+    async def test_blocked_when_signal_health_feature_off(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """Attribution variance alone never unblocks automation."""
+        await _set_features(
+            db_session,
+            test_tenant["id"],
+            signal_health=False,
+            attribution_variance=True,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/trust-status"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["automation_allowed"] is False
+        assert data["overall_status"] == "no_data"
 
     async def test_no_signal_data_blocks_automation(
         self,

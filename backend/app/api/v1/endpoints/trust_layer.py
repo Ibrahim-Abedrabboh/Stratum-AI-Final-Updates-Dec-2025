@@ -290,7 +290,25 @@ async def get_trust_status(
     }
 
     # Get signal health if enabled
-    if await can_access_feature(db, tenant_id, "signal_health"):
+    signal_health_enabled = await can_access_feature(db, tenant_id, "signal_health")
+    if not signal_health_enabled:
+        # No signal health is checked for this tenant, so nothing shows the
+        # data is safe to automate on: report automation as blocked
+        # (missing signal data fails closed; owner decision, B-082).
+        result["overall_status"] = "no_data"
+        result["automation_allowed"] = False
+        result["banners"].append(
+            {
+                "type": "info",
+                "title": "Signal health monitoring is off",
+                "message": (
+                    "Automation stays blocked until signal health "
+                    "monitoring is enabled for this workspace."
+                ),
+                "actions": ["Enable signal health monitoring"],
+            }
+        )
+    else:
         service = SignalHealthService(db)
         signal_data = await service.get_signal_health(tenant_id, target_date)
         result["signal_health"] = signal_data
