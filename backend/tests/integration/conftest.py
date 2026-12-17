@@ -32,7 +32,7 @@ import pytest_asyncio
 # RLS phase 3 (audit/RLS-ACTIVATION-PLAN.md): set STRATUM_TEST_RLS=1 to run
 # every API request as a non-superuser role with row-level security enforced.
 RLS_ENFORCED = os.environ.get("STRATUM_TEST_RLS") == "1"
-RLS_APP_ROLE = "stratum_app_test"
+RLS_APP_ROLE = "stratum_app"  # created by migration 072
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -588,25 +588,12 @@ def setup_test_database(sync_engine):
     # TEST_DATABASE_URL_SYNC before any app import.
     command.upgrade(cfg, "head")
 
-    # RLS phase 3: a runtime role with no superuser and no BYPASSRLS, so the
-    # row-level security policies are enforced on requests made as it.
-    # Roles are cluster-wide; grants are re-applied because the schema was
-    # just rebuilt.
-    with sync_engine.begin() as conn:
-        conn.execute(text(f"""
-                DO $$
-                BEGIN
-                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{RLS_APP_ROLE}') THEN
-                        CREATE ROLE {RLS_APP_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS;
-                    END IF;
-                END $$;
-                GRANT USAGE ON SCHEMA public TO {RLS_APP_ROLE};
-                GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public
-                    TO {RLS_APP_ROLE};
-                GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public
-                    TO {RLS_APP_ROLE};
-                GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO {RLS_APP_ROLE};
-                """))
+    # The runtime role and its privileges come from migration 072 only, so
+    # the RLS-enforced run proves those grants are all the app needs.
+    with sync_engine.connect() as conn:
+        assert conn.execute(
+            text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": RLS_APP_ROLE}
+        ).scalar(), f"migration 072 did not create {RLS_APP_ROLE}"
 
     if RLS_ENFORCED:
         # The app's own engines (used by webhooks, Celery tasks and anything
