@@ -192,3 +192,63 @@ async def test_async_tenant_change_inside_one_transaction(async_engine):
             assert (await _read(s)).tenant == 11
             with tc.tenant_scope(12):
                 assert (await _read(s)).tenant == 12
+
+
+async def _probe_app(db_session, dependency):
+    from fastapi import FastAPI
+
+    from app.middleware.tenant import TenantMiddleware
+
+    app = FastAPI()
+    app.add_middleware(TenantMiddleware)
+
+    async def _session():
+        yield db_session
+
+    from app.db.session import get_async_session
+
+    app.dependency_overrides[get_async_session] = _session
+
+    @app.get("/api/v1/_probe", dependencies=[Depends(dependency)])
+    async def probe(db: AsyncSession = Depends(get_async_session)):
+        return {"sa": (await _read(db)).sa}
+
+    return app
+
+
+async def _call(app, token):
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        return await client.get(
+            "/api/v1/_probe", headers={"Authorization": f"Bearer {token}"}
+        )
+
+
+async def test_plain_route_does_not_lift_rls_for_a_superadmin(
+    async_engine, db_session, superadmin_user
+):
+    """Tenancy review F1: being a superadmin is not enough; the route must ask."""
+    from app.auth.deps import get_current_user
+    from app.core.security import create_access_token
+
+    token = create_access_token(
+        subject=superadmin_user["id"], additional_claims={"role": "superadmin"}
+    )
+    res = await _call(await _probe_app(db_session, get_current_user), token)
+    assert res.status_code == 200, res.text
+    assert res.json() == {"sa": False}
+
+
+async def test_superadmin_dependency_lifts_rls(
+    async_engine, db_session, superadmin_user
+):
+    from app.auth.deps import require_superadmin
+    from app.core.security import create_access_token
+
+    token = create_access_token(
+        subject=superadmin_user["id"], additional_claims={"role": "superadmin"}
+    )
+    res = await _call(await _probe_app(db_session, require_superadmin()), token)
+    assert res.status_code == 200, res.text
+    assert res.json() == {"sa": True}

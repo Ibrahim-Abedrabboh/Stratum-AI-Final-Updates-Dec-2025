@@ -176,12 +176,9 @@ async def get_current_user(
     from app.db.tenant_context import apply_to_session, set_current_tenant
 
     set_current_tenant(user.tenant_id)
-    # A superadmin confirmed by this database row may see every tenant's rows
-    # (is_superadmin() in the RLS policies); the JWT claim alone never does.
-    if user.role == UserRole.SUPERADMIN and user.is_active:
-        from app.db.tenant_context import mark_superadmin_verified
-
-        mark_superadmin_verified()
+    # The RLS superadmin bypass is NOT granted here: a superadmin on an
+    # ordinary route keeps the tenant safety net. Only routes that depend on
+    # require_superadmin() / require_super_admin lift it.
     await apply_to_session(db)
     request.state.role = user.role.value
     request.state.permissions = (
@@ -267,8 +264,29 @@ def require_admin():
 
 
 def require_superadmin():
-    """Dependency that requires superadmin role."""
-    return require_role(UserRole.SUPERADMIN)
+    """Dependency that requires the superadmin role, verified in the database.
+
+    ``get_current_user`` reads the user row, so the role here is the
+    database's. Passing this check is what lets the request see every
+    tenant's rows under row-level security (``is_superadmin()``).
+    """
+
+    async def superadmin_checker(
+        current_user: Annotated[CurrentUser, Depends(get_current_user)],
+        db: AsyncSession = Depends(get_async_session),
+    ) -> CurrentUser:
+        if current_user.role != UserRole.SUPERADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Role {current_user.role.value} not authorized for this action",
+            )
+        from app.db.tenant_context import apply_to_session, mark_superadmin_verified
+
+        mark_superadmin_verified()
+        await apply_to_session(db)
+        return current_user
+
+    return superadmin_checker
 
 
 def require_tenant_id(user: CurrentUser) -> int:
