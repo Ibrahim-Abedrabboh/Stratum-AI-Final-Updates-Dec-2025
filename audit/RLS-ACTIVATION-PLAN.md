@@ -249,3 +249,52 @@ Branch `sweetclaude-audit-rls-wiring-2`. Every item below has a test that fails 
 - **`connector_health_check`**: see B-078.
 - **The stratum automation runner and data-sync tasks**: not on the schedule. Scope them if they are ever scheduled.
 - **Phase 4**: create the `stratum_app` role and grants, give the migration owner `BYPASSRLS`, and add a deployment check for both.
+
+## Phase 4 (2026-12-17): done on branch `sweetclaude-audit-rls-phase4`
+
+- **Migration 072** creates `stratum_app` with no superuser, no BYPASSRLS, no CREATEDB and no CREATEROLE. It has no login until cutover.
+  - Grants: `USAGE` on `public`, read/write on its tables, use of sequences, and `EXECUTE` on the five lookup functions.
+  - Default privileges cover tables and sequences that future migrations add.
+- **`MIGRATION_DATABASE_URL`**: Alembic uses the owner URL; the app can then use `stratum_app`. Production compose sets it to today's value, so it changes nothing yet.
+- **`scripts/check_rls_readiness.py`** (built on `app.db.rls_readiness`) is a read-only check that exits non-zero on any missing prerequisite.
+- **CI's RLS mode** now runs as the migration-created `stratum_app`.
+
+## Cutover runbook (phase 5 on staging, then phase 6 in production)
+
+Every step is reversible. Run staging first and soak it for one week.
+
+1. **Deploy** the release that contains migration 072, with the app still on the owner role.
+2. **Check readiness** as the owner:
+   ```bash
+   cd backend && MIGRATION_DATABASE_URL=<owner sync URL> python scripts/check_rls_readiness.py
+   ```
+   It must print `Ready`. If it reports that a lookup function's owner cannot bypass RLS, the migration owner must be a superuser or have `BYPASSRLS`.
+3. **Give `stratum_app` a login.** Take the password from the secret store and enter it in `psql` interactively. Never put it in a file or in shell history.
+   ```sql
+   ALTER ROLE stratum_app LOGIN PASSWORD :'pw';
+   ```
+4. **Let PgBouncer authenticate `stratum_app`.** The `edoburu/pgbouncer` image builds its user list only from `DATABASE_URL`. Before cutover, add `stratum_app` to a mounted `userlist.txt` (using the SCRAM secret from `pg_authid`), or switch to `auth_user`/`auth_query`. Verify it with:
+   ```bash
+   psql "postgresql://stratum_app:...@pgbouncer:6432/stratum_ai" -c 'select 1'
+   ```
+5. **Switch the app's URLs.** Point `DATABASE_URL` and `DATABASE_URL_SYNC` at `stratum_app` for the API, the workers and the scheduler. Keep `MIGRATION_DATABASE_URL` on the owner role. Restart.
+6. **Verify:**
+   - `SELECT current_user` from the app returns `stratum_app`.
+   - Smoke-test the app:
+     - sign-in;
+     - the tenant switcher;
+     - a superadmin screen;
+     - a campaign list;
+     - an autopilot approval;
+     - newsletter open/click tracking;
+     - drip unsubscribe;
+     - a Paddle test webhook;
+     - one run of each beat sweep.
+   - Watch the logs for empty results or `row-level security` errors.
+7. **Roll back** by pointing `DATABASE_URL` and `DATABASE_URL_SYNC` back at the owner role and restarting. This is a configuration change only; no data changes.
+
+## Still open
+- Phase 7: remove the owner credentials from the API, worker and scheduler. Keep them only for migrations and break-glass access, and decide who holds them (an owner question).
+- `attribution_variance_rollup`, under B-052.
+- `connector_health_check`, under B-078.
+- The stratum automation runner and data-sync tasks, if they are ever scheduled.
