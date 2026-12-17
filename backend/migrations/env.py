@@ -28,8 +28,8 @@ target_metadata = Base.metadata
 
 
 def get_url() -> str:
-    """Get database URL from settings."""
-    return settings.database_url_sync
+    """Get database URL from settings (MIGRATION_DATABASE_URL when set)."""
+    return settings.alembic_database_url
 
 
 def run_migrations_offline() -> None:
