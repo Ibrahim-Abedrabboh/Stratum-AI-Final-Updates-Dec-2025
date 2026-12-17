@@ -34,8 +34,11 @@ Production safety:
   Enforcement starts only at the staging/production role cutover.
 * Tables are skipped when absent, as in the earlier revisions; the coverage
   test in CI is what catches a skipped table.
-* ``downgrade`` drops exactly the policies created here and disables RLS on
-  these tables only.
+* ``SET LOCAL lock_timeout = '5s'`` makes a blocked ALTER fail fast rather
+  than queue traffic; rerun at a quieter moment if it times out.
+* ``downgrade`` drops the policies created here and disables RLS on these
+  tables, except the six that earlier revisions also list (see
+  ``EARLIER_LISTED``), which keep their protection.
 
 Revision ID: 068_rls_close_coverage_gaps
 Revises: 067_add_paddle_billing_ids
@@ -100,6 +103,25 @@ TABLES = [
     "whatsapp_templates",
 ]
 
+# Earlier revisions (034, 055) list these tables too. Their existence checks
+# skipped them wherever the table was created later, which is the case in a
+# database built by the migration chain, but a database built another way may
+# already hold their policies. For these tables 068 only adds the policy when
+# it is missing and never replaces it, and downgrade leaves them untouched so
+# it cannot strip protection that an earlier revision put there.
+EARLIER_LISTED = {
+    "campaign_draft",
+    "campaign_publish_log",
+    "changelog_entries",
+    "tenant_ad_account",
+    "tenant_onboarding",
+    "tenant_platform_connection",
+}
+
+# Lock waits fail fast instead of queueing traffic behind a held lock;
+# rerun the migration at a quieter moment if it times out.
+LOCK_TIMEOUT = "SET LOCAL lock_timeout = '5s'"
+
 # Tables whose NULL-tenant rows are global content every tenant may read.
 GLOBAL_READ_TABLES = ["changelog_entries"]
 
@@ -127,18 +149,36 @@ def _if_table_exists(table: str, body: str) -> str:
 
 def upgrade() -> None:
     """Enable and force RLS with a tenant policy on each uncovered table."""
+    op.execute(LOCK_TIMEOUT)
     for table in TABLES:
+        create = f"""
+                    CREATE POLICY {POLICY} ON {table}
+                        FOR ALL
+                        USING (tenant_id = current_tenant_id() OR is_superadmin())
+                        WITH CHECK (
+                            tenant_id = current_tenant_id() OR is_superadmin()
+                        );
+        """
+        if table in EARLIER_LISTED:
+            policy_sql = f"""
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_policies
+                    WHERE schemaname = 'public'
+                      AND tablename = '{table}'
+                      AND policyname = '{POLICY}'
+                ) THEN
+                    {create}
+                END IF;
+            """
+        else:
+            policy_sql = f"DROP POLICY IF EXISTS {POLICY} ON {table};\n{create}"
         op.execute(
             _if_table_exists(
                 table,
                 f"""
                 ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;
                 ALTER TABLE {table} FORCE ROW LEVEL SECURITY;
-                DROP POLICY IF EXISTS {POLICY} ON {table};
-                CREATE POLICY {POLICY} ON {table}
-                    FOR ALL
-                    USING (tenant_id = current_tenant_id() OR is_superadmin())
-                    WITH CHECK (tenant_id = current_tenant_id() OR is_superadmin());
+                {policy_sql}
                 """,
             )
         )
@@ -158,7 +198,12 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Remove the policies added here and turn RLS off on these tables."""
+    """Remove the policies added here and turn RLS off on these tables.
+
+    Tables in ``EARLIER_LISTED`` keep RLS and their tenant policy: an earlier
+    revision may own them, and leaving protection on is the safe direction.
+    """
+    op.execute(LOCK_TIMEOUT)
     for table in GLOBAL_READ_TABLES:
         op.execute(
             _if_table_exists(
@@ -166,6 +211,8 @@ def downgrade() -> None:
             )
         )
     for table in TABLES:
+        if table in EARLIER_LISTED:
+            continue
         op.execute(
             _if_table_exists(
                 table,
