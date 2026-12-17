@@ -106,3 +106,29 @@ def test_functions_are_not_executable_by_public(sync_engine):
         "auth_api_key_tenant",
     }
     assert not any(r.public_exec for r in rows)
+
+
+def test_entity_lookup_is_allow_listed(probe):
+    """Migration 070: tenant of an allow-listed entity, NULL for anything else."""
+    conn, tenants, _ = probe
+    conn.execute(text("RESET ROLE"))
+    action_id = conn.execute(
+        text(
+            "INSERT INTO fact_actions_queue (id, tenant_id, date, action_type, "
+            "entity_type, entity_id, platform, action_json, status, created_at) "
+            "VALUES (gen_random_uuid(), :t, current_date, 'budget_decrease', "
+            "'campaign', 'c1', 'meta', '{}', 'queued', now()) RETURNING id"
+        ),
+        {"t": tenants[1]},
+    ).scalar_one()
+    conn.execute(text(f"SET LOCAL ROLE {_ROLE}"))
+
+    def lookup(kind, entity_id):
+        return conn.execute(
+            text("SELECT rls_entity_tenant(:k, :i)"), {"k": kind, "i": str(entity_id)}
+        ).scalar()
+
+    assert lookup("action", action_id) == tenants[1]
+    assert lookup("users", action_id) is None  # not on the allow-list
+    assert lookup("action", "not-a-uuid") is None
+    assert lookup("action", "00000000-0000-0000-0000-000000000000") is None

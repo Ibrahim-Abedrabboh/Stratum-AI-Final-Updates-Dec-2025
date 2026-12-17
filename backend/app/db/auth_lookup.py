@@ -20,10 +20,11 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Optional
+from typing import Any, Optional
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from app.db.tenant_context import (
     apply_to_session,
@@ -102,3 +103,37 @@ async def tenant_visit(db: AsyncSession, tenant_id: int) -> AsyncIterator[None]:
         # No SQL here: if the block failed the transaction may be aborted.
         # The engine hook re-applies the restored context on the next statement.
         reset_current_tenant(token)
+
+
+# -----------------------------------------------------------------------------
+# Tasks keyed by an entity id (migration 070)
+# -----------------------------------------------------------------------------
+ENTITY_KINDS = frozenset({"action", "campaign_draft", "publish_log"})
+
+
+def _entity_tenant_sql(kind: str, entity_id: object) -> Any:
+    if kind not in ENTITY_KINDS:
+        raise ValueError(f"unknown entity kind: {kind}")
+    return text("SELECT rls_entity_tenant(:k, :i)").bindparams(k=kind, i=str(entity_id))
+
+
+async def scope_to_entity(
+    db: AsyncSession, kind: str, entity_id: object
+) -> Optional[int]:
+    """Scope to the tenant that owns an allow-listed entity (None if unknown).
+
+    For tasks dispatched with only an entity id. With an unknown entity the
+    tenant is cleared, so the task's read finds nothing (fail closed).
+    """
+    tenant_id = (
+        await db.execute(_entity_tenant_sql(kind, entity_id))
+    ).scalar_one_or_none()
+    await scope_to_tenant(db, tenant_id)
+    return tenant_id
+
+
+def scope_to_entity_sync(db: Session, kind: str, entity_id: object) -> Optional[int]:
+    """Synchronous variant of :func:`scope_to_entity` for sync worker sessions."""
+    tenant_id = db.execute(_entity_tenant_sql(kind, entity_id)).scalar_one_or_none()
+    set_current_tenant(tenant_id)
+    return tenant_id
