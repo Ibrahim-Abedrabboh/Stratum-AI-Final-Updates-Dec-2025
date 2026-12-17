@@ -604,6 +604,7 @@ Decisions from the owner: disable tasks that have no real implementation; comput
 | Live predictions | Disabled | `37c6872` | `/predictions/refresh` now queues the real ROAS anomaly alerts. |
 | Daily scores, daily forecasts, cost allocation, CMS publish/version | Disabled | `6142c80` | Removed from beat where scheduled. Each raises `NotImplementedError` naming B-079. |
 | B-031 | Closed by the above | `6142c80` | `calculate_daily_scores` no longer imports the missing functions. |
+| Reviewer follow-ups | Fixed | `f21428e`, `8aca48b`, `56ddbbc`, `0434e0f` | CDP count and sum are exact past 1,000 events, failed traits are reported, and pages are committed. Repeated campaign syncs queue one platform sync. Fatigue alerts go out after the commit, and one bad asset no longer stops the sweep. The rollup warns when GA4 is missing. |
 
 #### B-079 · S3 · Placeholder tasks to build for real
 - Daily scaling and health scores: decide where to store them (Campaign has no columns), then wire `scaling_score` and the portfolio health score.
@@ -619,3 +620,20 @@ Decisions from the owner: disable tasks that have no real implementation; comput
 #### B-081 · S2 · Old attribution variance rows may hold invented GA4 figures
 - Before `347283a` the rollup could store estimated GA4 numbers. In practice it always crashed first (missing module and missing `is_connected` column), so the table is probably empty.
 - Check `fact_attribution_variance_daily` in production. If any rows exist, they are not measurements. Removing them is a data fix that needs owner approval and a backup.
+
+#### B-082 · S1 · No signal-health data reads as "automation allowed" on two endpoints (pre-existing)
+- Found by trust-gate-reviewer during B-052 and confirmed in the code.
+- `app/quality/trust_layer_service.py:~271` `_empty_response` returns `automation_blocked: False` with `status: no_data`.
+- `GET /trust-status` (`app/api/v1/endpoints/trust_layer.py:~283-295`) starts from `automation_allowed: True` and only flips it for `degraded`/`critical`.
+- `check_signal_health_for_autopilot` (`app/api/v1/endpoints/insights.py`) also only blocks on those two statuses.
+- Scenario: a new tenant, or a day the signal-health rollup did not run, has no `FactSignalHealthDaily` rows. These endpoints then report automation as allowed.
+- `/trust-gate` and `get_autopilot_state` already fail closed, so the actual enforcement depends on which endpoint a caller uses.
+- Fix: treat `no_data` and `unknown` as blocked in all three places, with tests. This tightens the gate, it does not loosen it.
+- Related latent issue: `StratumIntegration.calculate_signal_health_from_emq_response` (`app/stratum/integration.py:~50-62`) would score the `noData` EMQ placeholder (75) as healthy. It has no production caller today.
+
+#### B-083 · S3 · Smaller items noted during B-052 review (pre-existing)
+- `generate_roas_alerts` has no dedupe: a persisting anomaly re-alerts every 30 minutes and on each `/predictions/refresh`.
+- `POST /predictions/refresh` has no role check or endpoint rate limit.
+- `GET /predictions` and `/predictions/alerts` compute on read; refresh no longer implies stored predictions (see B-079).
+- The usage rollup and the fatigue sweep write without audit rows. The usage rollup catches only `ValueError`/`TypeError`/`KeyError`, so one SQL error stops the run for every tenant.
+- With no revenue inputs, the variance component of `stratum/core/signal_health.py` defaults to 80. GA4 variance does not influence the gate today.
