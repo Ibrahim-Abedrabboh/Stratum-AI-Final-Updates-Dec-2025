@@ -24,6 +24,8 @@ def _clean_context():
         (None, None),
         ("abc", None),
         (True, None),
+        (7.9, None),
+        (object(), None),
     ],
 )
 def test_invalid_tenant_ids_fail_closed(value, expected):
@@ -40,8 +42,10 @@ def test_scope_restores_previous_tenant():
     assert tc.get_current_tenant_id() is None
 
 
-def test_no_context_means_no_settings_applied():
-    assert tc._context_params() is None
+def test_no_context_writes_explicit_fail_closed_values():
+    # Tenancy review: write the empty tenant explicitly rather than rely on
+    # the previous transaction's settings having been reset.
+    assert tc._context_params() == {"tenant_id": "", "is_superadmin": "false"}
 
 
 def test_params_are_transaction_local_strings():

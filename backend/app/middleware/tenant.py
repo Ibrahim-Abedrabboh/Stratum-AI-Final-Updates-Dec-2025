@@ -155,7 +155,12 @@ class TenantMiddleware(BaseHTTPMiddleware):
         request.state.cms_role = cms_role  # CMS role (None if not a CMS user)
 
         # RLS phase 1: every transaction of this request carries the tenant.
-        db_tenant_token = set_current_tenant(tenant_id)
+        # Only the signed JWT tenant claim is trusted here. A superadmin's
+        # X-Tenant-ID (accepted above on the role claim alone) reaches the
+        # database only after require_super_admin verifies the role.
+        db_tenant_token = set_current_tenant(
+            jwt_payload.get("tenant_id") if jwt_payload else None
+        )
 
         # Bind to structured logging context
         import structlog

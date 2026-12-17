@@ -113,3 +113,53 @@ async def test_db_verified_superadmin_sets_flag(
     finally:
         tc._superadmin_verified.set(False)
         tc.reset_current_tenant(token)
+
+
+async def test_header_tenant_is_not_trusted_from_jwt_role_alone(
+    async_engine, test_user, test_tenant
+):
+    """A superadmin JWT naming another tenant in X-Tenant-ID keeps its own DB scope.
+
+    The header is honoured for the database only after require_super_admin
+    has verified the role against the users table.
+    """
+    from app.core.security import create_access_token
+    from app.middleware.tenant import TenantMiddleware
+
+    app = FastAPI()
+    app.add_middleware(TenantMiddleware)
+
+    async def _session():
+        async with AsyncSession(async_engine) as s:
+            yield s
+
+    @app.get("/api/v1/_rls_probe")
+    async def probe(db: AsyncSession = Depends(_session)):
+        return {"tenant": (await _read(db)).tenant}
+
+    token = create_access_token(
+        subject=test_user["id"],
+        # Superadmin token without a tenant claim: the middleware then takes
+        # the tenant from X-Tenant-ID, trusting the role claim alone.
+        additional_claims={"role": "superadmin"},
+    )
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        res = await client.get(
+            "/api/v1/_rls_probe",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Tenant-ID": str(test_tenant["id"]),
+            },
+        )
+    assert res.status_code == 200, res.text
+    # Unverified, so the database context stays empty (tenant 0).
+    assert res.json() == {"tenant": 0}
+
+
+async def test_no_context_is_written_explicitly(async_engine):
+    """after_begin always writes the settings, so fail-closed never relies on reset."""
+    async with AsyncSession(async_engine) as s:
+        raw = (await _read(s)).raw
+    assert raw == ""

@@ -23,8 +23,9 @@ How it works (``audit/RLS-ACTIVATION-PLAN.md``, phase 1):
   ``true`` makes the value transaction-local, which is required behind
   PgBouncer in transaction pooling mode: a session-level ``SET`` would leak
   one tenant's context to the next client on the same server connection.
-* With no tenant in context nothing is set, ``current_tenant_id()`` returns
-  0 and a non-superuser role sees no tenant rows. That is fail-closed.
+* With no tenant in context the tenant is written as empty,
+  ``current_tenant_id()`` returns 0 and a non-superuser role sees no tenant
+  rows. That is fail-closed.
 
 While the application still connects as a superuser (phases 1-4) PostgreSQL
 ignores the policies, so this module changes no query result yet.
@@ -58,7 +59,7 @@ _SET_CONTEXT_SQL = text(
 
 def _normalise_tenant_id(tenant_id: Any) -> Optional[int]:
     """Return a positive int tenant id, or None for anything else (fail closed)."""
-    if tenant_id is None or isinstance(tenant_id, bool):
+    if isinstance(tenant_id, bool) or not isinstance(tenant_id, (int, str)):
         return None
     try:
         value = int(tenant_id)
@@ -96,11 +97,11 @@ def mark_superadmin_verified() -> Token[bool]:
     return _superadmin_verified.set(True)
 
 
-def _context_params() -> Optional[dict[str, str]]:
+def _context_params() -> dict[str, str]:
+    # Always written, even when empty: fail-closed must not depend on the
+    # previous transaction's settings having been reset.
     tenant_id = _current_tenant_id.get()
     superadmin = _superadmin_verified.get()
-    if tenant_id is None and not superadmin:
-        return None
     return {
         "tenant_id": str(tenant_id) if tenant_id is not None else "",
         "is_superadmin": "true" if superadmin else "false",
@@ -112,9 +113,7 @@ def _apply_rls_context(
     session: Session, transaction: SessionTransaction, connection: Connection
 ) -> None:
     """Set the transaction-local RLS settings when a transaction begins."""
-    params = _context_params()
-    if params is not None:
-        connection.execute(_SET_CONTEXT_SQL, params)
+    connection.execute(_SET_CONTEXT_SQL, _context_params())
 
 
 async def apply_to_session(session: AsyncSession) -> None:
@@ -124,9 +123,8 @@ async def apply_to_session(session: AsyncSession) -> None:
     they know the tenant, so the session's first transaction starts without
     context. Call this right after setting the tenant there.
     """
-    params = _context_params()
-    if params is not None and session.in_transaction():
-        await session.execute(_SET_CONTEXT_SQL, params)
+    if session.in_transaction():
+        await session.execute(_SET_CONTEXT_SQL, _context_params())
 
 
 @contextmanager
