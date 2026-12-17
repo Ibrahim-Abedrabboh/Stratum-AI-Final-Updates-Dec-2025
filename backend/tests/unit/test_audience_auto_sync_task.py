@@ -34,7 +34,27 @@ def run_sweep_with(due_audiences, service_mock):
     session = AsyncMock()
     result = MagicMock()
     result.scalars.return_value.all.return_value = due_audiences
-    session.execute = AsyncMock(return_value=result)
+    # The sweep first lists live tenants (RLS: one tenant at a time), then
+    # reads each tenant's due audiences. Answer by query, not by call order.
+    tenant_ids = sorted({a.tenant_id for a in due_audiences}) or [1]
+    tenants_result = MagicMock()
+    tenants_result.__iter__.return_value = iter([(t,) for t in tenant_ids])
+
+    async def execute(statement, *args, **kwargs):
+        if "FROM tenants" in str(statement):
+            return tenants_result
+        # Each tenant's query sees only that tenant's audiences.
+        tenant = next(
+            (v for k, v in statement.compile().params.items() if "tenant_id" in k),
+            None,
+        )
+        per_tenant = MagicMock()
+        per_tenant.scalars.return_value.all.return_value = [
+            a for a in due_audiences if tenant is None or a.tenant_id == tenant
+        ]
+        return per_tenant
+
+    session.execute = AsyncMock(side_effect=execute)
 
     @asynccontextmanager
     async def fake_factory():

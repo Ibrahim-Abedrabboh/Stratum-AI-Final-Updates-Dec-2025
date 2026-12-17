@@ -59,19 +59,30 @@ def audience_auto_sync(self, platform_audience_id: str | None = None):
         async with async_session_factory() as db:
             now = datetime.now(UTC)
 
-            query = select(PlatformAudience).where(
-                and_(
-                    PlatformAudience.auto_sync == True,  # noqa: E712
-                    PlatformAudience.is_active == True,  # noqa: E712
-                    PlatformAudience.next_sync_at != None,  # noqa: E711
-                    PlatformAudience.next_sync_at <= now,
-                )
-            )
-            if platform_audience_id:
-                query = query.where(PlatformAudience.id == UUID(platform_audience_id))
+            # Due audiences are gathered tenant by tenant, each in its own
+            # context (RLS), then synced in due order.
+            from app.db.auth_lookup import live_tenant_ids
+            from app.db.tenant_context import set_current_tenant
 
-            result = await db.execute(query.order_by(PlatformAudience.next_sync_at))
-            due = list(result.scalars().all())
+            due = []
+            for tenant_id in await live_tenant_ids(db):
+                set_current_tenant(tenant_id)
+                query = select(PlatformAudience).where(
+                    and_(
+                        PlatformAudience.tenant_id == tenant_id,
+                        PlatformAudience.auto_sync == True,  # noqa: E712
+                        PlatformAudience.is_active == True,  # noqa: E712
+                        PlatformAudience.next_sync_at != None,  # noqa: E711
+                        PlatformAudience.next_sync_at <= now,
+                    )
+                )
+                if platform_audience_id:
+                    query = query.where(
+                        PlatformAudience.id == UUID(platform_audience_id)
+                    )
+                result = await db.execute(query)
+                due.extend(result.scalars().all())
+            due.sort(key=lambda a: a.next_sync_at)
 
             if not due:
                 return {"status": "success", "synced": 0, "failed": 0}
@@ -81,6 +92,10 @@ def audience_auto_sync(self, platform_audience_id: str | None = None):
             synced = 0
             failed = 0
             for audience in due:
+                # Write the previous audience's changes under its own tenant,
+                # then switch to this one (RLS).
+                await db.flush()
+                set_current_tenant(audience.tenant_id)
                 service = AudienceSyncService(db, audience.tenant_id)
                 try:
                     await service.sync_platform_audience(
