@@ -118,3 +118,37 @@ def test_low_tenant_threshold_no_longer_passes_a_cut():
 def test_mode_reason_says_actions_are_held(score):
     _, reason = get_autopilot_mode(_health(score))
     assert "held" in reason.lower()
+
+
+# --- Trust-gate review follow-ups (F1, F2) -----------------------------------
+
+
+def _gate_with(**config_kwargs):
+    from app.stratum.core.trust_gate import TrustGate, TrustGateConfig
+
+    return TrustGate(TrustGateConfig(**config_kwargs))
+
+
+def test_direct_config_cannot_lower_the_pass_line():
+    """F2: building TrustGateConfig directly must not bypass the 70 floor."""
+    gate = _gate_with(pass_threshold=50.0, conservative_threshold=50.0)
+    assert gate._get_threshold_for_action(_action("update_budget")) == 70.0
+    assert gate._get_threshold_for_action(_action("reduce_budget")) == 70.0
+
+
+def test_direct_config_cannot_lower_the_hold_line():
+    gate = _gate_with(hold_threshold=10.0)
+    decision, _ = gate._make_decision(30.0, 70.0, _action("update_budget"))
+    assert decision.value == "block"
+
+
+def test_high_risk_never_below_a_stricter_tenant_pass_line():
+    """F1: a tenant pass line of 90 also applies to high-risk actions."""
+    gate = _gate_with(pass_threshold=90.0)
+    assert gate._get_threshold_for_action(_action("increase_budget")) == 90.0
+    decision, _ = gate._make_decision(
+        85.0,
+        gate._get_threshold_for_action(_action("increase_budget")),
+        _action("increase_budget"),
+    )
+    assert decision.value == "hold"
