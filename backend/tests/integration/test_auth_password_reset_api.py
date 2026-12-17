@@ -67,6 +67,63 @@ class TestForgotPassword:
         assert resp.status_code == 200
 
 
+class TestEmailInSeveralTenants:
+    """An email registered in two tenants must not answer differently (B-042).
+
+    It used to raise MultipleResultsFound (a 500), which told a caller that
+    the email exists in more than one tenant.
+    """
+
+    @pytest_asyncio.fixture
+    async def second_account(self, db_session, reset_user) -> None:
+        from sqlalchemy import text
+
+        from app.base_models import User, UserRole
+        from app.core.security import (
+            encrypt_pii,
+            get_password_hash,
+            hash_pii_for_lookup,
+        )
+
+        other = (
+            await db_session.execute(
+                text(
+                    "INSERT INTO tenants (name, slug, created_at, updated_at) "
+                    "VALUES ('Second', 'second-b042', now(), now()) RETURNING id"
+                )
+            )
+        ).scalar_one()
+        db_session.add(
+            User(
+                tenant_id=other,
+                email=encrypt_pii(_EMAIL),
+                email_hash=hash_pii_for_lookup(_EMAIL),
+                password_hash=get_password_hash(_OLD),
+                role=UserRole.ADMIN,
+                is_active=True,
+                is_verified=True,
+            )
+        )
+        await db_session.flush()
+
+    async def test_forgot_password_gives_the_generic_answer(
+        self, client, second_account
+    ):
+        unknown = await client.post(_FORGOT, json={"email": "nobody-here@example.com"})
+        resp = await client.post(_FORGOT, json={"email": _EMAIL})
+        assert resp.status_code == 200, resp.text
+        assert resp.json() == unknown.json()
+
+    async def test_resend_verification_gives_the_generic_answer(
+        self, client, second_account
+    ):
+        path = "/api/v1/auth/resend-verification"
+        unknown = await client.post(path, json={"email": "nobody-here@example.com"})
+        resp = await client.post(path, json={"email": _EMAIL})
+        assert resp.status_code == unknown.status_code, resp.text
+        assert resp.json() == unknown.json()
+
+
 class TestResetPassword:
     async def test_valid_token_resets_password(self, client, reset_user):
         token = await _seed_reset_token(reset_user["id"])

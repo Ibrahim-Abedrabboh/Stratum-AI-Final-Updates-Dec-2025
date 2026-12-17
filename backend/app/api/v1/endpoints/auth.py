@@ -690,19 +690,25 @@ async def _unique_user_by_email_hash(
     """The one non-deleted user with this email hash, read inside its tenant.
 
     Under row-level security the row is visible only inside its own tenant,
-    so migration 069's lookup finds it first. Behaviour is unchanged from the
-    previous ``scalar_one_or_none()``: an email that exists in several tenants
-    still raises MultipleResultsFound (tracked separately as B-042).
-    """
-    from sqlalchemy.exc import MultipleResultsFound
+    so migration 069's lookup finds it first.
 
+    An email that exists in several tenants returns None, so callers give the
+    same generic answer as for an unknown email. It used to raise (a 500),
+    which revealed the email exists in more than one tenant. Which account a
+    reset or verification should target there is still open (B-042).
+    """
     from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
 
     matches = await users_by_email_hash(db, email_hash)
     if not matches:
         return None
     if len(matches) > 1:
-        raise MultipleResultsFound("email hash matches users in several tenants")
+        logger.warning(
+            "email_in_several_tenants",
+            email_hash=email_hash[:16],
+            accounts=len(matches),
+        )
+        return None
     user_id, tenant_id = matches[0]
     await scope_to_tenant(db, tenant_id)
     return (
