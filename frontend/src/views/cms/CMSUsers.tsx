@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { CMSRole } from '@/api/cms';
+import { useOptionalAuth } from '@/contexts/AuthContext';
 import { useCMSPermissions } from '@/hooks/useCMSPermissions';
 import {
   MagnifyingGlassIcon,
@@ -58,6 +59,10 @@ function getRoleBadge(role: CMSRole) {
 export default function CMSUsers() {
   const queryClient = useQueryClient();
   const { hasPermission } = useCMSPermissions();
+  // CMS user administration acts on users in every tenant, so the API also
+  // requires a database-verified platform superadmin (owner decision).
+  const isSuperadmin = useOptionalAuth()?.user?.role === 'superadmin';
+  const canManageUsers = hasPermission('manage_users') && isSuperadmin;
   const [search, setSearch] = useState('');
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [revokeConfirm, setRevokeConfirm] = useState<string | null>(null);
@@ -86,6 +91,7 @@ export default function CMSUsers() {
       return res.data?.data?.users as CMSUser[] | undefined;
     },
     staleTime: 30_000,
+    enabled: canManageUsers,
   });
 
   const users = usersData || [];
@@ -163,12 +169,16 @@ export default function CMSUsers() {
 
   // ─── Render ─────────────────────────────────────────────────────────────
 
-  if (!hasPermission('manage_users')) {
+  if (!canManageUsers) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <UserCircleIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-          <p className="text-foreground/60">You do not have permission to manage CMS users.</p>
+          <p className="text-foreground/60" role="status">
+            {hasPermission('manage_users')
+              ? 'Managing CMS users requires a platform super admin.'
+              : 'You do not have permission to manage CMS users.'}
+          </p>
         </div>
       </div>
     );

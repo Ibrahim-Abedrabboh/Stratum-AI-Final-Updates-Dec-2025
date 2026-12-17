@@ -27,6 +27,7 @@ from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.auth.permissions import require_super_admin
 from app.base_models import User
 from app.core.client_ip import get_client_ip
 from app.core.logging import get_logger
@@ -3045,7 +3046,13 @@ async def restore_post_version(
 # =============================================================================
 
 
-@router.get("/admin/users", response_model=APIResponse)
+@router.get(
+    "/admin/users",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def list_cms_users(
     request: Request,
     db: AsyncSession = Depends(get_async_session),
@@ -3121,7 +3128,13 @@ async def get_my_cms_permissions(
     )
 
 
-@router.post("/admin/users/assign", response_model=APIResponse)
+@router.post(
+    "/admin/users/assign",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def assign_cms_role(
     request: Request,
     body: CMSAssignRoleRequest,
@@ -3153,7 +3166,13 @@ async def assign_cms_role(
     )
 
 
-@router.patch("/admin/users/{user_id}/role", response_model=APIResponse)
+@router.patch(
+    "/admin/users/{user_id}/role",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def update_cms_role(
     request: Request,
     user_id: int,
@@ -3198,7 +3217,13 @@ async def update_cms_role(
     )
 
 
-@router.delete("/admin/users/{user_id}/role", response_model=APIResponse)
+@router.delete(
+    "/admin/users/{user_id}/role",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def revoke_cms_role(
     request: Request,
     user_id: int,
@@ -3235,7 +3260,13 @@ async def revoke_cms_role(
     )
 
 
-@router.post("/admin/users/invite", response_model=APIResponse)
+@router.post(
+    "/admin/users/invite",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def invite_cms_user(
     request: Request,
     body: CMSInviteUserRequest,
