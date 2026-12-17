@@ -111,3 +111,19 @@ def test_rollup_does_not_fabricate_ga4_numbers(sync_engine, connected_tenant):
     assert result["records_processed"] == 0
     assert result["skipped_no_ga4_source"] >= 1
     assert _variance_rows(sync_engine, connected_tenant["tenant_id"]) == 0
+
+
+def test_rollup_warns_when_no_ga4_source(sync_engine, connected_tenant, caplog):
+    """A run that skips everything must say why, not just report success."""
+    import logging
+
+    from app.tasks.attribution_variance_rollup import attribution_variance_rollup
+
+    with caplog.at_level(
+        logging.WARNING, logger="app.tasks.attribution_variance_rollup"
+    ):
+        attribution_variance_rollup.apply(
+            kwargs={"tenant_id": connected_tenant["tenant_id"]}
+        ).get()
+
+    assert any("no GA4 source" in r.getMessage() for r in caplog.records)

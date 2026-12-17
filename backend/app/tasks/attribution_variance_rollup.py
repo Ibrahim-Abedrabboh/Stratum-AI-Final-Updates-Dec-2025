@@ -159,7 +159,7 @@ def attribution_variance_rollup(
                 rollup_date = (
                     date.fromisoformat(target_date)
                     if target_date
-                    else date.today() - timedelta(days=1)
+                    else datetime.now(timezone.utc).date() - timedelta(days=1)
                 )
 
                 logger.info(
@@ -268,6 +268,12 @@ def attribution_variance_rollup(
 
                 await db.commit()
 
+                if skipped_no_ga4 and not records_created:
+                    logger.warning(
+                        "Attribution variance rollup wrote nothing: no GA4 source "
+                        f"for {skipped_no_ga4} tenant-platform pairs (date={rollup_date})"
+                    )
+
                 logger.info(
                     f"Attribution variance rollup completed: {records_created} records created/updated"
                 )
@@ -284,7 +290,17 @@ def attribution_variance_rollup(
                 await db.rollback()
                 raise self.retry(exc=e)
 
-    return asyncio.run(run_rollup())
+    async def run_and_close():
+        from app.db.session import async_engine
+
+        try:
+            return await run_rollup()
+        finally:
+            # Close this loop's pooled connections while the loop is alive
+            # (see _run_async in app/workers/tasks/sync.py).
+            await async_engine.dispose()
+
+    return asyncio.run(run_and_close())
 
 
 async def fetch_ga4_metrics(
