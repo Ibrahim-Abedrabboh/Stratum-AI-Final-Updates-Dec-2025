@@ -163,3 +163,13 @@ def live_tenant_ids_sync(db: Session) -> list[int]:
             select(Tenant.id).where(Tenant.is_deleted == False)  # noqa: E712
         )
     ]
+
+
+async def live_tenant_ids(db: AsyncSession) -> list[int]:
+    """Async variant of :func:`live_tenant_ids_sync`."""
+    from app.base_models import Tenant
+
+    result = await db.execute(
+        select(Tenant.id).where(Tenant.is_deleted == False)  # noqa: E712
+    )
+    return [int(row[0]) for row in result]

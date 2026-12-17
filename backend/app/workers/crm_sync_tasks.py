@@ -288,13 +288,20 @@ async def sync_all_crm_connections() -> dict[str, Any]:
     }
 
     async with async_session_maker() as db:
-        # Get all active CRM connections
-        result = await db.execute(
-            select(CRMConnection).where(
-                CRMConnection.status == CRMConnectionStatus.CONNECTED
+        # Get all active CRM connections, tenant by tenant (RLS).
+        from app.db.auth_lookup import live_tenant_ids
+        from app.db.tenant_context import set_current_tenant
+
+        connections = []
+        for tenant_id in await live_tenant_ids(db):
+            set_current_tenant(tenant_id)
+            result = await db.execute(
+                select(CRMConnection).where(
+                    CRMConnection.tenant_id == tenant_id,
+                    CRMConnection.status == CRMConnectionStatus.CONNECTED,
+                )
             )
-        )
-        connections = result.scalars().all()
+            connections.extend(result.scalars().all())
 
         for connection in connections:
             try:
@@ -340,20 +347,31 @@ async def run_scheduled_writebacks() -> dict[str, Any]:
     }
 
     async with async_session_maker() as db:
-        # Get all writeback configs with auto_sync enabled
-        result = await db.execute(
-            select(CRMWritebackConfig).where(
-                and_(
-                    CRMWritebackConfig.enabled == True,
-                    CRMWritebackConfig.auto_sync_enabled == True,
+        # Get all writeback configs with auto_sync enabled, tenant by tenant.
+        from app.db.auth_lookup import live_tenant_ids
+        from app.db.tenant_context import set_current_tenant
+
+        configs = []
+        for tenant_id in await live_tenant_ids(db):
+            set_current_tenant(tenant_id)
+            result = await db.execute(
+                select(CRMWritebackConfig).where(
+                    and_(
+                        CRMWritebackConfig.tenant_id == tenant_id,
+                        CRMWritebackConfig.enabled == True,
+                        CRMWritebackConfig.auto_sync_enabled == True,
+                    )
                 )
             )
-        )
-        configs = result.scalars().all()
+            configs.extend(result.scalars().all())
 
         now = datetime.now(UTC)
 
         for config in configs:
+            # Write the previous config's next_sync_at under its own tenant,
+            # then switch to this one (RLS).
+            await db.flush()
+            set_current_tenant(config.tenant_id)
             # Check if writeback is due
             if config.next_sync_at and config.next_sync_at > now:
                 continue
