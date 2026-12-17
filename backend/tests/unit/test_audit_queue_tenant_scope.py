@@ -1,8 +1,9 @@
-"""The audit-log queue processor writes what the middleware queued."""
+"""RLS phase 3: queued audit rows are written under their own tenant."""
 
 import json
 from unittest.mock import MagicMock, patch
 
+from app.db import tenant_context as tc
 from app.workers.tasks import audit as mod
 
 
@@ -22,11 +23,32 @@ class _FakeSession:
 
     def flush(self):
         for obj in self.pending:
-            self.flushed_under.append(obj.tenant_id)
+            self.flushed_under.append((obj.tenant_id, tc.get_current_tenant_id()))
         self.pending = []
 
     def commit(self):
         self.flush()
+
+
+def test_each_entry_is_flushed_under_its_own_tenant():
+    entries = [
+        {"tenant_id": 1, "action": "update", "resource_type": "campaign"},
+        {"tenant_id": 2, "action": "update", "resource_type": "campaign"},
+        {"tenant_id": 1, "action": "delete", "resource_type": "rule"},
+    ]
+    queue = [json.dumps(e).encode() for e in entries]
+    fake_redis = MagicMock()
+    fake_redis.lpop.side_effect = lambda key: queue.pop(0) if queue else None
+    session = _FakeSession()
+
+    with (
+        patch("redis.from_url", return_value=fake_redis),
+        patch.object(mod, "SyncSessionLocal", return_value=session),
+    ):
+        result = mod.process_audit_log_queue.run()
+
+    assert result == {"processed": 3}
+    assert session.flushed_under == [(1, 1), (2, 2), (1, 1)]
 
 
 def test_queued_values_map_to_model_fields():
