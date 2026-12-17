@@ -10,6 +10,17 @@ from sqlalchemy.orm import Session
 pytestmark = [pytest.mark.integration]
 
 
+@pytest.fixture(autouse=True)
+def _dispose_task_loop_connections():
+    """The task runs via asyncio.run() on the app's global async engine; drop
+    the connections it pooled under that finished loop so later tests on the
+    session loop do not pick them up ("attached to a different loop")."""
+    yield
+    from app.db.session import async_engine
+
+    async_engine.sync_engine.dispose(close=False)
+
+
 @pytest.fixture
 def crm(sync_engine):
     with Session(sync_engine) as s:
