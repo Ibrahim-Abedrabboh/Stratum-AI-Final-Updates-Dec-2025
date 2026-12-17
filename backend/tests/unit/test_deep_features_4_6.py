@@ -771,27 +771,22 @@ class TestAuthLogin:
         user = _mock_user()
         user.password_hash = "hashed_pw"
 
-        # First execute: find user by email_hash -> returns user list
-        # Second execute: audit log commit -> doesn't matter
-        # Third execute: membership lookup -> return empty
-        call_count = 0
-        results = []
+        # Login reads the user inside its own tenant under RLS (migration 069):
+        # the email-hash lookup returns (user_id, tenant_id) pairs, then the
+        # user row is read in that tenant. Answer by query, not by call order.
+        lookup_row = MagicMock(user_id=user.id, tenant_id=user.tenant_id)
 
-        # Result for user lookup (scalars().all())
-        user_result = MagicMock()
-        user_result.scalars.return_value.all.return_value = [user]
-        results.append(user_result)
-
-        # Result for membership lookup (.all())
-        membership_result = MagicMock()
-        membership_result.all.return_value = []
-        results.append(membership_result)
-
-        async def side_effect(*args, **kwargs):
-            nonlocal call_count
-            idx = min(call_count, len(results) - 1)
-            call_count += 1
-            return results[idx]
+        async def side_effect(statement, *args, **kwargs):
+            sql = str(statement)
+            result = MagicMock()
+            if "auth_users_by_email_hash" in sql:
+                result.__iter__.return_value = iter([lookup_row])
+            elif "auth_user_membership_tenants" in sql:
+                result.__iter__.return_value = iter([])
+            else:
+                result.scalar_one_or_none.return_value = user
+                result.all.return_value = []
+            return result
 
         mock_db.execute = AsyncMock(side_effect=side_effect)
 
