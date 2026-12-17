@@ -72,6 +72,10 @@ class Settings(BaseSettings):
     database_url_sync: str = Field(
         default="postgresql://stratum:password@localhost:5432/stratum_ai"
     )
+    # RLS phase 4: Alembic connects as the schema owner while the app may run
+    # as the restricted stratum_app role. Unset, migrations use the app's sync
+    # URL exactly as before.
+    migration_database_url: Optional[str] = Field(default=None)
     # Pool sizing (DB-001). Each process (API worker, Celery worker, beat) opens
     # up to pool_size + max_overflow connections. On Railway, budget the total
     # across ALL processes against the Postgres plan's connection limit and set
@@ -82,6 +86,11 @@ class Settings(BaseSettings):
     # Seconds to wait for a free connection before raising instead of blocking
     # forever. Without this, pool exhaustion hangs the request/task indefinitely.
     db_pool_timeout: int = Field(default=30)
+
+    @property
+    def alembic_database_url(self) -> str:
+        """URL Alembic uses: the owner URL when set, else the app's sync URL."""
+        return self.migration_database_url or self.database_url_sync
 
     @field_validator("database_url", mode="before")
     @classmethod
