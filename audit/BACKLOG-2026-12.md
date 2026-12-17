@@ -650,6 +650,10 @@ Decisions from the owner: disable tasks that have no real implementation; comput
 | `/trust-status` | `2f06b55` | Only `ok`/`risk` allow automation; `no_data` or unknown blocks. |
 | Insights autopilot check | `2f06b55` | Same rule, with a reason. |
 | `StratumIntegration` EMQ placeholder | `38afa38` | A `noData` response takes the blocking path. |
-| Overview trust-gate KPI | `74133f0` | No data shows BLOCK, not HOLD. |
+| Overview trust-gate KPI | `74133f0`, `c7c45ea` | No data shows BLOCK, not HOLD, and the card reads "Block". |
+| Signal-health lookup date | `87d67e6` | The service read today's date, but the rollup writes yesterday's, so it always found no data. It now uses the latest rollup within 2 days; older is stale and blocks. |
+| Autopilot `queue_action` | `2f75c4d` | The execution entry point queued no_data/unknown as healthy. It now blocks them like critical. |
+| `POST /autopilot/actions` | `1393612` | A trust-gate block returned 500. It now returns 409 with the reason. |
+| Compact trust banner | `76f481a` | No data uses the red blocked style. |
 
 Still open, needs an owner decision: when a tenant does not have the `signal_health` feature, `/trust-status` reports `automation_allowed: true` without looking at signal data. `test_ok_when_no_features` asserts this on purpose. The real gate (`/trust-gate`) still evaluates stored signal health for those tenants.
