@@ -5,6 +5,8 @@ shows nothing, but the lookup functions still answer their one question with
 identifiers only.
 """
 
+import uuid
+
 import pytest
 from sqlalchemy import text
 
@@ -132,3 +134,41 @@ def test_entity_lookup_is_allow_listed(probe):
     assert lookup("users", action_id) is None  # not on the allow-list
     assert lookup("action", "not-a-uuid") is None
     assert lookup("action", "00000000-0000-0000-0000-000000000000") is None
+
+
+def test_whatsapp_lookup_fails_closed_on_an_ambiguous_wamid(probe):
+    """wamid is not unique: one tenant -> that tenant; two tenants -> NULL."""
+    conn, tenants, _ = probe
+    conn.execute(text("RESET ROLE"))
+    for t, wamid in (
+        (tenants[0], "wamid.SAME"),
+        (tenants[0], "wamid.SAME"),
+        (tenants[0], "wamid.X"),
+        (tenants[1], "wamid.X"),
+    ):
+        contact = conn.execute(
+            text(
+                "INSERT INTO whatsapp_contacts (tenant_id, phone_number, country_code, "
+                "created_at, updated_at) VALUES (:t, :p, 'US', now(), now()) "
+                "RETURNING id"
+            ),
+            {"t": t, "p": f"+1555{uuid.uuid4().int % 10**7:07d}"},
+        ).scalar_one()
+        conn.execute(
+            text(
+                "INSERT INTO whatsapp_messages (tenant_id, contact_id, message_type, "
+                "direction, status, wamid, created_at) VALUES (:t, :c, 'text', "
+                "'outbound', 'sent', :w, now())"
+            ),
+            {"t": t, "c": contact, "w": wamid},
+        )
+    conn.execute(text(f"SET LOCAL ROLE {_ROLE}"))
+
+    def lookup(wamid):
+        return conn.execute(
+            text("SELECT rls_entity_tenant('whatsapp_message', :w)"), {"w": wamid}
+        ).scalar()
+
+    assert lookup("wamid.SAME") == tenants[0]
+    assert lookup("wamid.X") is None
+    assert lookup("wamid.MISSING") is None

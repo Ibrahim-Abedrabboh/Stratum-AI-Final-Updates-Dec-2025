@@ -6,7 +6,9 @@ its id, and Meta's signed WhatsApp status webhook names a message by its
 that row's tenant, so ``rls_entity_tenant`` gains the kinds
 ``drip_execution`` and ``drip_enrollment`` (string ids, for the tracking
 routes and for advance tasks queued before they carried a tenant) and
-``whatsapp_message`` (wamid). Everything else about the function is unchanged from 070:
+``whatsapp_message`` (wamid). ``wamid`` is not unique, so that kind answers
+only when every matching row belongs to one tenant and returns NULL when
+the wamid is ambiguous across tenants. Everything else about the function is unchanged from 070:
 identifiers only, an allow-list of kinds, NULL for anything else,
 SECURITY DEFINER with schema-qualified tables and search_path
 ``pg_catalog, pg_temp``, EXECUTE revoked from PUBLIC.
@@ -58,8 +60,11 @@ _DRIP = """
             RETURN (SELECT tenant_id FROM public.drip_enrollments
                     WHERE id = p_id);
         ELSIF p_kind = 'whatsapp_message' THEN
-            RETURN (SELECT tenant_id FROM public.whatsapp_messages
-                    WHERE wamid = p_id);
+            -- wamid is not unique: answer only when every match belongs to
+            -- one tenant; ambiguous across tenants returns NULL (fail closed).
+            RETURN (SELECT min(tenant_id) FROM public.whatsapp_messages
+                    WHERE wamid = p_id
+                    HAVING count(DISTINCT tenant_id) = 1);
 """
 
 _TAIL = """
