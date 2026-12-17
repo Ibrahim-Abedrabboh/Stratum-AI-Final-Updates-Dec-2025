@@ -115,6 +115,7 @@ ENTITY_KINDS = frozenset(
         "publish_log",
         "newsletter_campaign",
         "drip_execution",
+        "whatsapp_message",
     }
 )
 

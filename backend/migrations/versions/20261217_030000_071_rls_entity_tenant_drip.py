@@ -1,9 +1,10 @@
-"""Add drip execution records to the entity-tenant lookup.
+"""Add drip executions and WhatsApp messages to the entity-tenant lookup.
 
 The drip open/click tracking routes address a ``drip_execution_logs`` row by
-its id and have no signed-in user. Under row-level security they need that
-row's tenant, so ``rls_entity_tenant`` gains the kind ``drip_execution``
-(string id). Everything else about the function is unchanged from 070:
+its id, and Meta's signed WhatsApp status webhook names a message by its
+``wamid``; neither has a signed-in user. Under row-level security they need
+that row's tenant, so ``rls_entity_tenant`` gains the kinds
+``drip_execution`` (string id) and ``whatsapp_message`` (wamid). Everything else about the function is unchanged from 070:
 identifiers only, an allow-list of kinds, NULL for anything else,
 SECURITY DEFINER with schema-qualified tables and search_path
 ``pg_catalog, pg_temp``, EXECUTE revoked from PUBLIC.
@@ -51,6 +52,9 @@ _DRIP = """
         ELSIF p_kind = 'drip_execution' THEN
             RETURN (SELECT tenant_id FROM public.drip_execution_logs
                     WHERE id = p_id);
+        ELSIF p_kind = 'whatsapp_message' THEN
+            RETURN (SELECT tenant_id FROM public.whatsapp_messages
+                    WHERE wamid = p_id);
 """
 
 _TAIL = """
@@ -64,12 +68,12 @@ _TAIL = """
 
 
 def upgrade() -> None:
-    """Replace the lookup with drip_execution added."""
+    """Replace the lookup with drip_execution and whatsapp_message added."""
     op.execute(_HEAD + _DRIP + _TAIL)
     op.execute(f"REVOKE ALL ON FUNCTION {SIGNATURE} FROM PUBLIC")
 
 
 def downgrade() -> None:
-    """Restore the 070 definition (without drip_execution)."""
+    """Restore the 070 definition (without the kinds added here)."""
     op.execute(_HEAD + _TAIL)
     op.execute(f"REVOKE ALL ON FUNCTION {SIGNATURE} FROM PUBLIC")

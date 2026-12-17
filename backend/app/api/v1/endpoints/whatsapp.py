@@ -1098,6 +1098,10 @@ async def _handle_status_updates(db: AsyncSession, value: dict) -> int:
             logger.warning("whatsapp_status_incomplete", wamid=wamid)
             continue
 
+        # The signed webhook carries no tenant; act inside the message's (RLS).
+        from app.db.auth_lookup import scope_to_entity
+
+        await scope_to_entity(db, "whatsapp_message", wamid)
         result = await db.execute(
             select(WhatsAppMessage).where(WhatsAppMessage.wamid == wamid)
         )
