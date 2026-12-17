@@ -264,11 +264,14 @@ class SignalHealthService:
         return banners
 
     def _empty_response(self, target_date: date) -> Dict[str, Any]:
-        """Return empty response when no data."""
+        """Return empty response when no data.
+
+        Missing signal data blocks automation (fail closed, B-082).
+        """
         return {
             "date": target_date.isoformat(),
             "status": "no_data",
-            "automation_blocked": False,
+            "automation_blocked": True,
             "cards": [],
             "platform_rows": [],
             "banners": [

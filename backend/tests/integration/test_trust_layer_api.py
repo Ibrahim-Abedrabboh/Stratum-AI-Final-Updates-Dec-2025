@@ -112,7 +112,8 @@ class TestSignalHealth:
         assert resp.status_code == 200, resp.text
         data = resp.json()["data"]
         assert data["status"] == "no_data"
-        assert data["automation_blocked"] is False
+        # B-082: missing signal data blocks automation.
+        assert data["automation_blocked"] is True
 
     async def test_critical_record_blocks_automation(
         self,
@@ -190,6 +191,30 @@ class TestTrustStatus:
         assert data["overall_status"] == "ok"
         assert data["automation_allowed"] is True
         assert data["signal_health"] is None
+
+    async def test_no_signal_data_blocks_automation(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """B-082: with signal health enabled but no rows for the day, the
+        combined status must not report automation as allowed."""
+        await _set_features(
+            db_session,
+            test_tenant["id"],
+            signal_health=True,
+            attribution_variance=False,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/trust-status"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["automation_allowed"] is False
+        assert data["overall_status"] == "no_data"
+        assert data["signal_health"]["status"] == "no_data"
+        assert data["banners"]
 
     async def test_degraded_signal_health_blocks_automation(
         self,

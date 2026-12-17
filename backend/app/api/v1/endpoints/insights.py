@@ -162,11 +162,18 @@ async def check_signal_health_for_autopilot(
     health_data = await service.get_signal_health(tenant_id, target_date)
 
     status = health_data.get("status", "unknown")
-    blocked = status in ["degraded", "critical"]
+    # Only measured "ok" or "risk" health is safe; missing, unknown or bad
+    # health blocks (fail closed, B-082).
+    blocked = status not in ["ok", "risk"]
     reason = None
 
-    if blocked:
+    if status in ["degraded", "critical"]:
         reason = f"Signal health is {status}. Automation blocked for data quality protection."
+    elif blocked:
+        reason = (
+            f"Signal health is {status}: no current signal data. "
+            "Automation blocked until signal health is measured."
+        )
 
     return {
         "blocked": blocked,

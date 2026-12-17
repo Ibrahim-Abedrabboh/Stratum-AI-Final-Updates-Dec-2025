@@ -295,7 +295,10 @@ async def get_trust_status(
         signal_data = await service.get_signal_health(tenant_id, target_date)
         result["signal_health"] = signal_data
 
-        if signal_data["status"] in ["degraded", "critical"]:
+        # Only measured "ok" or "risk" health lets automation proceed;
+        # degraded, critical, no_data or anything unrecognised blocks it
+        # (missing signal data fails closed, B-082).
+        if signal_data["status"] not in ["ok", "risk"]:
             result["overall_status"] = signal_data["status"]
             result["automation_allowed"] = False
             result["banners"].extend(signal_data["banners"])
