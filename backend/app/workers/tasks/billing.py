@@ -146,9 +146,13 @@ def calculate_usage_rollup():
                 }
                 rollups.append(rollup)
 
-                # Update tenant usage metrics
-                tenant.settings = tenant.settings or {}
-                tenant.settings["last_usage_rollup"] = rollup
+                # Update tenant usage metrics. settings is plain JSONB with no
+                # mutation tracking, so assign a new dict: an in-place change
+                # to the loaded dict would never be written.
+                tenant.settings = {
+                    **(tenant.settings or {}),
+                    "last_usage_rollup": rollup,
+                }
 
             except (ValueError, TypeError, KeyError) as e:
                 logger.error(f"Usage rollup failed for tenant {tenant.id}: {e}")
