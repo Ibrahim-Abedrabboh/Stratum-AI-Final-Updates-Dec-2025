@@ -25,6 +25,9 @@ logger = get_task_logger(__name__)
 # Chunk size for paginated profile processing to limit memory usage
 CHUNK_SIZE = 500
 
+# Upper bound for one tenant's trait run (pages are committed as they finish).
+CDP_TRAITS_TIMEOUT_SECONDS = 1800
+
 
 @shared_task(
     bind=True,
@@ -333,18 +336,31 @@ def compute_cdp_traits(self, tenant_id: int, trait_id: Optional[str] = None):
 
     logger.info(f"Computing CDP traits for tenant {tenant_id}")
 
-    async def _compute() -> tuple[int, int]:
+    async def _compute() -> dict[str, Any]:
         async with async_session_context() as db:
             service = ComputedTraitsService(db, tenant_id)
+            traits, _ = await service.list_traits(active_only=True)
+            if trait_id is not None and not any(
+                str(t.id) == str(trait_id) for t in traits
+            ):
+                return {"status": "trait_not_found", "trait_id": trait_id}
+            if not traits:
+                return {"status": "no_traits"}
+            # Commit per page so a large tenant keeps its progress.
             processed, errors = await service.compute_traits_batch(
-                trait_id=UUID(trait_id) if trait_id else None
+                trait_id=UUID(trait_id) if trait_id else None,
+                commit_each_batch=True,
             )
             await db.commit()
-            return processed, errors
+            return {
+                "status": "partial" if errors else "success",
+                "profiles_processed": processed,
+                "errors": errors,
+            }
 
-    processed, errors = _run_async(_compute())
-    logger.info(f"Computed traits for {processed} profiles ({errors} errors)")
-    return {"profiles_processed": processed, "errors": errors}
+    result = _run_async(_compute(), timeout_seconds=CDP_TRAITS_TIMEOUT_SECONDS)
+    logger.info(f"CDP traits for tenant {tenant_id}: {result}")
+    return result
 
 
 @shared_task(

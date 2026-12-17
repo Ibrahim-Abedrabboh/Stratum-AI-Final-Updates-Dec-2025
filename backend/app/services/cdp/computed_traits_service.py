@@ -16,7 +16,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 import structlog
-from sqlalchemy import func, select
+from sqlalchemy import Numeric, case, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.cdp import (
@@ -174,28 +174,50 @@ class ComputedTraitsService:
             cutoff = datetime.now(UTC) - timedelta(days=time_window_days)
             query = query.where(CDPEvent.event_time >= cutoff)
 
+        trait_type = trait.trait_type
+
+        # Count, sum and exists are aggregated in SQL over every matching
+        # event; the list below is capped at 1000 rows.
+        if trait_type in (
+            ComputedTraitType.COUNT.value,
+            ComputedTraitType.EXISTS.value,
+        ):
+            count = (
+                await self.db.execute(
+                    select(func.count()).select_from(query.subquery())
+                )
+            ).scalar_one()
+            if trait_type == ComputedTraitType.EXISTS.value:
+                return count > 0
+            return int(count)
+
+        if trait_type == ComputedTraitType.SUM.value:
+            if not property_name:
+                return 0
+            events_q = query.subquery()
+            value = events_q.c.properties[property_name]
+            text_value = events_q.c.properties[property_name].astext
+            # CASE keeps the cast away from non-numeric values, which are
+            # skipped (as in the Python path for missing values).
+            numeric_value = case(
+                (func.jsonb_typeof(value) == "number", cast(text_value, Numeric)),
+                (
+                    (func.jsonb_typeof(value) == "string")
+                    & text_value.op("~")(r"^\s*-?[0-9]+(\.[0-9]+)?\s*$"),
+                    cast(text_value, Numeric),
+                ),
+            )
+            total = (
+                await self.db.execute(select(func.coalesce(func.sum(numeric_value), 0)))
+            ).scalar_one()
+            return float(total)
+
         result = await self.db.execute(
             query.order_by(CDPEvent.event_time.desc()).limit(1000)
         )
         events = result.scalars().all()
 
-        # Compute based on trait type
-        trait_type = trait.trait_type
-
-        if trait_type == ComputedTraitType.COUNT.value:
-            return len(events)
-
-        elif trait_type == ComputedTraitType.SUM.value:
-            if not property_name:
-                return 0
-            total = sum(
-                float(e.properties.get(property_name, 0))
-                for e in events
-                if e.properties.get(property_name) is not None
-            )
-            return total
-
-        elif trait_type == ComputedTraitType.AVERAGE.value:
+        if trait_type == ComputedTraitType.AVERAGE.value:
             if not property_name or not events:
                 return None
             values = [
@@ -251,9 +273,6 @@ class ComputedTraitsService:
             }
             return len(unique_values)
 
-        elif trait_type == ComputedTraitType.EXISTS.value:
-            return len(events) > 0
-
         return trait.default_value
 
     async def compute_all_traits_for_profile(
@@ -268,7 +287,21 @@ class ComputedTraitsService:
             profile: Profile to compute traits for.
             traits: Traits to compute; all active traits when None.
 
-        Returns the updated computed_traits dict.
+        Returns the updated computed_traits dict. A trait that fails keeps
+        its previous value.
+        """
+        computed, _ = await self._compute_traits(profile, traits)
+        return computed
+
+    async def _compute_traits(
+        self,
+        profile: CDPProfile,
+        traits: Optional[list[CDPComputedTrait]] = None,
+    ) -> tuple[dict[str, Any], int]:
+        """Compute and store traits for a profile.
+
+        Returns the updated computed_traits dict and the number of traits
+        that failed (their previous values are kept).
         """
         if traits is None:
             traits, _ = await self.list_traits(active_only=True)
@@ -276,12 +309,14 @@ class ComputedTraitsService:
         # Copy: computed_traits is plain JSONB with no mutation tracking, so
         # changing the loaded dict in place would never be written.
         computed = dict(profile.computed_traits or {})
+        failed = 0
 
         for trait in traits:
             try:
                 value = await self.compute_trait_for_profile(profile, trait)
                 computed[trait.name] = value
             except (ValueError, TypeError, KeyError) as e:
+                failed += 1
                 logger.warning(
                     "cdp_trait_computation_error",
                     trait_name=trait.name,
@@ -293,12 +328,13 @@ class ComputedTraitsService:
         profile.computed_traits = computed
         await self.db.flush()
 
-        return computed
+        return computed, failed
 
     async def compute_traits_batch(
         self,
         batch_size: int = 500,
         trait_id: Optional[UUID] = None,
+        commit_each_batch: bool = False,
     ) -> tuple[int, int]:
         """
         Compute traits for all profiles in batches.
@@ -306,8 +342,12 @@ class ComputedTraitsService:
         Args:
             batch_size: Profiles per page.
             trait_id: Compute only this active trait; all active traits when None.
+            commit_each_batch: Commit after each page instead of flushing, so
+                a long run keeps its progress (background use; the caller
+                must own the session).
 
-        Returns: (profiles_processed, errors)
+        Returns: (profiles_processed, errors). errors counts failed profiles
+        and failed trait computations.
         """
         traits, _ = await self.list_traits(active_only=True)
         if trait_id is not None:
@@ -334,8 +374,9 @@ class ComputedTraitsService:
 
             for profile in profiles:
                 try:
-                    await self.compute_all_traits_for_profile(profile, traits)
+                    _, failed = await self._compute_traits(profile, traits)
                     processed += 1
+                    errors += failed
                 except (ValueError, TypeError, KeyError) as e:
                     errors += 1
                     logger.error(
@@ -345,7 +386,10 @@ class ComputedTraitsService:
                     )
 
             offset += batch_size
-            await self.db.flush()
+            if commit_each_batch:
+                await self.db.commit()
+            else:
+                await self.db.flush()
 
         # Update last_computed_at for all traits
         for trait in traits:
