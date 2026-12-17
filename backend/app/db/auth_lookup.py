@@ -99,5 +99,6 @@ async def tenant_visit(db: AsyncSession, tenant_id: int) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        # No SQL here: if the block failed the transaction may be aborted.
+        # The engine hook re-applies the restored context on the next statement.
         reset_current_tenant(token)
-        await apply_to_session(db)

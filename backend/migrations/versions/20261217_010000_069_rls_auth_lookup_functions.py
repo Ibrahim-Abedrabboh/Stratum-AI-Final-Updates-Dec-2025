@@ -20,11 +20,13 @@ the normal RLS-enforced path. No function returns another tenant's data.
   active membership (the tenant switcher).
 * ``auth_api_key_tenant(key_hash)``: tenant of the API key with that hash.
 
+Tables are schema-qualified and ``search_path`` is ``pg_catalog, pg_temp``
+so no other schema (including a session's temp schema) can shadow them.
+
 ``SECURITY DEFINER`` runs them as their owner. Row-level security is
 bypassed only if that owner is a superuser or has ``BYPASSRLS``; the
 migration owner (``stratum_owner`` from phase 4) must therefore hold
-``BYPASSRLS``. ``search_path`` is pinned to stop search-path hijacking, and
-``EXECUTE`` is revoked from ``PUBLIC``; phase 4 grants it to the runtime role.
+``BYPASSRLS``. ``EXECUTE`` is revoked from ``PUBLIC``; phase 4 grants it to the runtime role.
 
 Production safety: creates functions only. No table is locked or rewritten.
 ``downgrade`` drops exactly these four functions.
@@ -42,20 +44,20 @@ down_revision = "068_rls_close_coverage_gaps"
 branch_labels = None
 depends_on = None
 
-_COMMON = "LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public"
+_COMMON = "LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp"
 
 FUNCTIONS = {
     "auth_user_tenant(integer)": f"""
         CREATE OR REPLACE FUNCTION auth_user_tenant(p_user_id integer)
         RETURNS integer {_COMMON} AS $$
-            SELECT tenant_id FROM users
+            SELECT tenant_id FROM public.users
             WHERE id = p_user_id AND is_deleted = false
         $$;
     """,
     "auth_users_by_email_hash(text)": f"""
         CREATE OR REPLACE FUNCTION auth_users_by_email_hash(p_email_hash text)
         RETURNS TABLE (user_id integer, tenant_id integer) {_COMMON} AS $$
-            SELECT id, tenant_id FROM users
+            SELECT id, tenant_id FROM public.users
             WHERE email_hash = p_email_hash AND is_deleted = false
             ORDER BY id
         $$;
@@ -63,7 +65,7 @@ FUNCTIONS = {
     "auth_user_membership_tenants(integer)": f"""
         CREATE OR REPLACE FUNCTION auth_user_membership_tenants(p_user_id integer)
         RETURNS TABLE (tenant_id integer) {_COMMON} AS $$
-            SELECT tenant_id FROM user_tenant_memberships
+            SELECT tenant_id FROM public.user_tenant_memberships
             WHERE user_id = p_user_id AND is_active = true
             ORDER BY tenant_id
         $$;
@@ -71,7 +73,7 @@ FUNCTIONS = {
     "auth_api_key_tenant(text)": f"""
         CREATE OR REPLACE FUNCTION auth_api_key_tenant(p_key_hash text)
         RETURNS integer {_COMMON} AS $$
-            SELECT tenant_id FROM api_keys WHERE key_hash = p_key_hash
+            SELECT tenant_id FROM public.api_keys WHERE key_hash = p_key_hash
         $$;
     """,
 }

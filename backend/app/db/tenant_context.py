@@ -34,6 +34,7 @@ ignores the policies, so this module changes no query result yet.
 from __future__ import annotations
 
 import inspect
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
@@ -127,14 +128,16 @@ def _apply_rls_context(
 # The marker lives on the pooled connection record and is cleared whenever
 # the transaction ends, so a fresh transaction always re-applies.
 _APPLIED_KEY = "stratum_rls_applied"
-_TXN_CONTROL = ("ROLLBACK", "RELEASE", "SAVEPOINT", "BEGIN", "COMMIT", "END")
+_TXN_CONTROL = re.compile(
+    r"\s*(ROLLBACK|RELEASE|SAVEPOINT|BEGIN|COMMIT|END)\b", re.IGNORECASE
+)
 
 
 def _literal_set_sql(params: dict[str, str]) -> str:
     """SQL with the values inlined: driver-agnostic, injection-safe here
     because the tenant is a normalised int (or empty) and the flag a literal."""
     tenant = params["tenant_id"]
-    if tenant and not tenant.isdigit():
+    if tenant and not (tenant.isascii() and tenant.isdigit()):
         raise ValueError("tenant id must be digits")
     flag = "true" if params["is_superadmin"] == "true" else "false"
     return (
@@ -152,11 +155,11 @@ def _rescope_before_statement(
     context: Any,
     executemany: bool,
 ) -> None:
-    if not conn.in_transaction():
+    if conn.dialect.name != "postgresql" or not conn.in_transaction():
         return
     # Transaction control runs while a failed transaction is still aborted
     # (ROLLBACK TO SAVEPOINT); the next real statement re-applies instead.
-    if statement.lstrip()[:9].upper().startswith(_TXN_CONTROL):
+    if _TXN_CONTROL.match(statement):
         return
     params = _context_params()
     marker = (params["tenant_id"], params["is_superadmin"])

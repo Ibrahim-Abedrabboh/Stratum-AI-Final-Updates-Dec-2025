@@ -207,10 +207,10 @@ def compute_all_cdp_segments(tenant_id: Optional[int] = None):
 
         task_count = 0
         for tenant in tenants:
-            # RLS: this iteration reads and writes this tenant only.
-            set_current_tenant(tenant.id)
             if not tenant:
                 continue
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
 
             segments = (
                 db.execute(
@@ -528,10 +528,10 @@ def compute_all_cdp_funnels(tenant_id: Optional[int] = None):
 
         task_count = 0
         for tenant in tenants:
-            # RLS: this iteration reads and writes this tenant only.
-            set_current_tenant(tenant.id)
             if not tenant:
                 continue
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
 
             funnels = (
                 db.execute(

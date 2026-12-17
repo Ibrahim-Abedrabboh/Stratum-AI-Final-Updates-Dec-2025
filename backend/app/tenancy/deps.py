@@ -51,11 +51,22 @@ async def get_current_user(
         )
 
     # Under RLS the row is visible only inside its own tenant (migration 069).
-    from app.db.auth_lookup import scope_to_user
+    # Read it there, then put the request's tenant back: this dependency must
+    # not move a request (e.g. a superadmin acting on X-Tenant-ID) elsewhere.
+    from app.db.auth_lookup import user_tenant
+    from app.db.tenant_context import (
+        apply_to_session,
+        reset_current_tenant,
+        set_current_tenant,
+    )
 
-    await scope_to_user(db, user_id)
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
+    token = set_current_tenant(await user_tenant(db, user_id))
+    await apply_to_session(db)
+    try:
+        result = await db.execute(select(User).where(User.id == user_id))
+        user = result.scalar_one_or_none()
+    finally:
+        reset_current_tenant(token)
 
     if not user:
         raise HTTPException(
