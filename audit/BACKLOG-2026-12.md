@@ -641,3 +641,15 @@ Decisions from the owner: disable tasks that have no real implementation; comput
   - The attribution rollup returns `success` (with a warning and `skipped_no_ga4_source`) when no GA4 source exists. Consider a distinct status once a monitor reads it.
   - CDP trait paging uses OFFSET by profile id. Profiles inserted mid-run can be skipped or repeated for that run. Keyset paging would also let a retry resume.
   - CDP `sum` traits count only JSON numbers and plain decimal strings. Values like `"1e3"`, `".5"` or booleans are skipped; the old Python path accepted some of them.
+
+## B-082 fixed (branch `sweetclaude-audit-b082`, 2026-12-17)
+
+| Item | Commit | Note |
+|---|---|---|
+| Signal-health no-data response | `2f06b55` | `automation_blocked` is now true. |
+| `/trust-status` | `2f06b55` | Only `ok`/`risk` allow automation; `no_data` or unknown blocks. |
+| Insights autopilot check | `2f06b55` | Same rule, with a reason. |
+| `StratumIntegration` EMQ placeholder | `38afa38` | A `noData` response takes the blocking path. |
+| Overview trust-gate KPI | `74133f0` | No data shows BLOCK, not HOLD. |
+
+Still open, needs an owner decision: when a tenant does not have the `signal_health` feature, `/trust-status` reports `automation_allowed: true` without looking at signal data. `test_ok_when_no_features` asserts this on purpose. The real gate (`/trust-gate`) still evaluates stored signal health for those tenants.
