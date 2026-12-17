@@ -25,6 +25,9 @@ from app.workers.tasks.helpers import publish_event
 
 logger = get_task_logger(__name__)
 
+# Platforms PlatformSyncOrchestrator can pull live data for.
+LIVE_SYNC_PLATFORMS = ("meta", "tiktok", "snapchat")
+
 
 def _run_async(coro, timeout_seconds: int = 300):
     """Run an async coroutine from a synchronous Celery task with a timeout.
@@ -96,8 +99,29 @@ def sync_campaign_data(self, tenant_id: int, campaign_id: int):
             logger.warning(f"Campaign {campaign_id} not found")
             return {"status": "not_found"}
 
+        if not settings.use_mock_ad_data:
+            # Live data is pulled per tenant and platform by the orchestrator;
+            # there is no single-campaign live sync. Hand off to that sync and
+            # report it as handed off, not as done.
+            platform = getattr(campaign.platform, "value", campaign.platform)
+            if platform not in LIVE_SYNC_PLATFORMS:
+                logger.warning(
+                    f"No live sync for platform {platform} (campaign {campaign_id})"
+                )
+                return {
+                    "status": "unsupported_platform",
+                    "campaign_id": campaign_id,
+                    "platform": platform,
+                }
+            sync_platform_campaigns.delay(tenant_id, platform)
+            return {
+                "status": "delegated",
+                "campaign_id": campaign_id,
+                "platform": platform,
+            }
+
         try:
-            # Use mock client for development
+            # Mock mode: generated data for development
             if settings.use_mock_ad_data:
                 from app.services.mock_client import MockAdNetwork, MockAdNetworkManager
 
@@ -280,10 +304,8 @@ def _queue_tenant_sync(db: Any, tenant_id: int) -> int:
             task_count += 1
         db.expire_all()
     else:
-        from app.base_models import AdPlatform
-
-        for platform in (AdPlatform.META, AdPlatform.TIKTOK, AdPlatform.SNAPCHAT):
-            sync_platform_campaigns.delay(tenant_id, platform.value)
+        for platform in LIVE_SYNC_PLATFORMS:
+            sync_platform_campaigns.delay(tenant_id, platform)
             task_count += 1
     return task_count
 
