@@ -32,6 +32,10 @@ from app.models.trust_layer import (
 class SignalHealthService:
     """Service for signal health monitoring."""
 
+    # The rollup runs at 02:00 UTC for the previous day, so before it runs
+    # the newest rows are two days old. Anything older is stale.
+    MAX_ROLLUP_LAG_DAYS = 2
+
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -43,23 +47,44 @@ class SignalHealthService:
         """
         Get signal health summary for a tenant.
 
+        Uses the most recent daily rollup on or before ``target_date``, as
+        long as it is at most ``MAX_ROLLUP_LAG_DAYS`` old. The nightly rollup
+        writes rows dated the previous day, so an exact-date lookup for today
+        always found nothing. Older rows are stale and reported as no_data,
+        which blocks automation (fail closed, B-082).
+
         Args:
             tenant_id: Tenant ID
-            target_date: Date to query (defaults to today)
+            target_date: "As of" date (defaults to today)
 
         Returns:
-            Signal health summary with status, cards, and banners
+            Signal health summary with status, cards, and banners. ``date``
+            is the rollup date the summary comes from.
         """
         if target_date is None:
-            target_date = date.today()
+            target_date = datetime.now(timezone.utc).date()
+        earliest = target_date - timedelta(days=self.MAX_ROLLUP_LAG_DAYS)
 
-        # Get records for the date
+        latest = await self.db.execute(
+            select(func.max(FactSignalHealthDaily.date)).where(
+                and_(
+                    FactSignalHealthDaily.tenant_id == tenant_id,
+                    FactSignalHealthDaily.date <= target_date,
+                    FactSignalHealthDaily.date >= earliest,
+                )
+            )
+        )
+        as_of = latest.scalar_one_or_none()
+        if as_of is None:
+            return self._empty_response(target_date)
+
+        # Get records for that rollup date
         result = await self.db.execute(
             select(FactSignalHealthDaily)
             .where(
                 and_(
                     FactSignalHealthDaily.tenant_id == tenant_id,
-                    FactSignalHealthDaily.date == target_date,
+                    FactSignalHealthDaily.date == as_of,
                 )
             )
             .limit(1000)
@@ -68,6 +93,7 @@ class SignalHealthService:
 
         if not records:
             return self._empty_response(target_date)
+        target_date = as_of
 
         # Aggregate by platform
         platform_rows = []

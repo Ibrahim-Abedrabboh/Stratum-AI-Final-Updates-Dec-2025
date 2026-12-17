@@ -46,13 +46,14 @@ async def _seed_signal_health(
     status,
     emq_score: float = 95.0,
     event_loss_pct: float = 2.0,
+    days_ago: int = 0,
 ):
-    """Insert a fact_signal_health_daily row for today."""
+    """Insert a fact_signal_health_daily row for today (or ``days_ago``)."""
     from app.models.trust_layer import FactSignalHealthDaily
 
     record = FactSignalHealthDaily(
         tenant_id=tenant_id,
-        date=dt.date.today(),
+        date=dt.date.today() - dt.timedelta(days=days_ago),
         platform=platform,
         account_id="acct_1",
         emq_score=emq_score,
@@ -141,6 +142,60 @@ class TestSignalHealth:
         assert data["automation_blocked"] is True
         assert len(data["platform_rows"]) == 1
         assert data["platform_rows"][0]["platform"] == "meta"
+
+    async def test_yesterdays_rollup_is_current(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """The nightly rollup writes rows dated yesterday. Without a date the
+        latest recent rollup is used, so a healthy tenant is not reported as
+        no_data (and therefore blocked) every day."""
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _set_features(db_session, test_tenant["id"], signal_health=True)
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=1,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/signal-health"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["status"] == "ok"
+        assert data["automation_blocked"] is False
+        yesterday = dt.date.today() - dt.timedelta(days=1)
+        assert data["date"] == yesterday.isoformat()
+
+    async def test_stale_rollup_counts_as_no_data(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """Rows older than the allowed rollup lag are stale: blocked."""
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _set_features(db_session, test_tenant["id"], signal_health=True)
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=3,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/signal-health"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["status"] == "no_data"
+        assert data["automation_blocked"] is True
 
     async def test_history_returns_empty_envelope(
         self,
