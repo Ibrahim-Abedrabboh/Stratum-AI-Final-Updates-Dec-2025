@@ -943,6 +943,10 @@ async def track_click(
     db: AsyncSession = Depends(get_async_session),
 ) -> Response:
     """Track link click and redirect to destination URL."""
+    # Only ever redirect to http(s) (as the drip tracker does); anything else
+    # would make this public route a redirect to arbitrary schemes.
+    if not url.lower().startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="Invalid destination")
     # Record click event
     try:
         event = NewsletterEvent(

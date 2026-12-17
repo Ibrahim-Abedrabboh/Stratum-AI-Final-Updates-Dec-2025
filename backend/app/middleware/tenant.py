@@ -289,6 +289,14 @@ class TenantMiddleware(BaseHTTPMiddleware):
             return True
         if re.fullmatch(r"/api/v1/drip-campaigns/track/(open|click)/[^/]+", path):
             return True
+        # Newsletter pixel, click and one-click unsubscribe: the same situation
+        # as drip above (recipients are never signed in; Gmail and Yahoo POST
+        # the unsubscribe). The unsubscribe token is HMAC-signed; tracking
+        # addresses a campaign by its own id, scoped to that campaign's tenant.
+        if path == "/api/v1/newsletter/unsubscribe":
+            return True
+        if re.fullmatch(r"/api/v1/newsletter/track/(open|click)/\d+/\d+", path):
+            return True
         # CMS public endpoints — content is global, not tenant-scoped
         if path.startswith("/api/v1/cms/") and "/admin/" not in path:
             return True
