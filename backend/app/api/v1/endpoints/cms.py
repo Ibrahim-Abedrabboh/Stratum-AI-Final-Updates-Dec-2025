@@ -3279,13 +3279,13 @@ async def invite_cms_user(
             detail="CMS permission denied: manage_users required",
         )
 
-    import hashlib
-
     from app.base_models import UserRole
-    from app.core.security import encrypt_pii, get_password_hash
+    from app.core.security import encrypt_pii, get_password_hash, hash_pii_for_lookup
 
     # Check if email already exists
-    email_hash = hashlib.sha256(body.email.lower().strip().encode()).hexdigest()
+    # Same keyed hash login and registration use; a plain sha256 here meant
+    # an invited CMS user could never be found at sign-in.
+    email_hash = hash_pii_for_lookup(body.email.lower().strip())
     # Across all tenants: under RLS this goes through migration 069's lookup.
     from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
 

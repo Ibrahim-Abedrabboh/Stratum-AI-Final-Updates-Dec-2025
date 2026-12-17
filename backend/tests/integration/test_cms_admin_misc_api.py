@@ -815,3 +815,26 @@ class TestCmsUserManagement:
         kwargs = {"json": {}} if method in ("post", "patch") else {}
         resp = await getattr(cms_client, method)(path, **kwargs)
         assert resp.status_code == 403, resp.text
+
+    @pytest.mark.asyncio
+    async def test_invited_user_can_sign_in(
+        self, cms_superadmin_client: AsyncClient, global_cms_tenant
+    ):
+        """The invite stores the same email hash that login looks up."""
+        resp = await cms_superadmin_client.post(
+            "/api/v1/cms/admin/users/invite",
+            json={
+                "email": "Writer.Login@Example.com",
+                "full_name": "Writer Login",
+                "password": "supersecurepw123",
+                "cms_role": "author",
+            },
+        )
+        assert resp.status_code == 200, resp.text
+
+        cms_superadmin_client.headers.pop("Authorization", None)
+        login = await cms_superadmin_client.post(
+            "/api/v1/auth/login",
+            json={"email": "writer.login@example.com", "password": "supersecurepw123"},
+        )
+        assert login.status_code == 200, login.text
