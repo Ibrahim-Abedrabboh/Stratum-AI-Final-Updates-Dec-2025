@@ -27,14 +27,9 @@ logger = get_logger(__name__)
 T = TypeVar("T")
 
 
-# Re-export get_async_session as get_db for convenience
-async def get_db():
-    """
-    Dependency for database session.
-    Re-exports get_async_session for convenience.
-    """
-    async for session in get_async_session():
-        yield session
+# The same dependency object as get_async_session, so a route that uses both
+# shares one session (one transaction, one RLS context) rather than two.
+get_db = get_async_session
 
 
 async def get_current_user(
@@ -55,6 +50,10 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # Under RLS the row is visible only inside its own tenant (migration 069).
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, user_id)
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
 

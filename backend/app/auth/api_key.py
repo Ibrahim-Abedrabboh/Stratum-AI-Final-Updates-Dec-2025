@@ -63,6 +63,10 @@ async def get_api_key_principal(
         raise invalid
 
     key_hash = hash_api_key(presented_key)
+    # Under RLS the key row is visible only inside its own tenant (migration 069).
+    from app.db.auth_lookup import scope_to_api_key
+
+    await scope_to_api_key(db, key_hash)
     result = await db.execute(select(APIKey).where(APIKey.key_hash == key_hash))
     record = result.scalar_one_or_none()
 

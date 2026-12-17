@@ -112,7 +112,12 @@ async def get_current_user(
     except ValueError:
         raise credentials_exception
 
-    # Fetch user from database
+    # Fetch user from database. Under RLS the row is only visible inside its
+    # own tenant, which the token may not name (a superadmin's token), so
+    # scope to the user's tenant first (migration 069 lookup).
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, user_id)
     result = await db.execute(
         select(User).where(
             User.id == user_id,
@@ -171,6 +176,12 @@ async def get_current_user(
     from app.db.tenant_context import apply_to_session, set_current_tenant
 
     set_current_tenant(user.tenant_id)
+    # A superadmin confirmed by this database row may see every tenant's rows
+    # (is_superadmin() in the RLS policies); the JWT claim alone never does.
+    if user.role == UserRole.SUPERADMIN and user.is_active:
+        from app.db.tenant_context import mark_superadmin_verified
+
+        mark_superadmin_verified()
     await apply_to_session(db)
     request.state.role = user.role.value
     request.state.permissions = (

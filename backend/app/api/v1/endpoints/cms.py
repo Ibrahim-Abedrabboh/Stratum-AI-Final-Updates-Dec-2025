@@ -3255,10 +3255,10 @@ async def invite_cms_user(
 
     # Check if email already exists
     email_hash = hashlib.sha256(body.email.lower().strip().encode()).hexdigest()
-    existing = await db.execute(
-        select(User).where(User.email_hash == email_hash, User.is_deleted == False)
-    )
-    if existing.scalar_one_or_none():
+    # Across all tenants: under RLS this goes through migration 069's lookup.
+    from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
+
+    if await users_by_email_hash(db, email_hash):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A user with this email already exists",
@@ -3268,6 +3268,9 @@ async def invite_cms_user(
     # the row and its PII key, so this path joins the per-tenant key scheme
     # (AUTH-05) rather than silently falling back to the global key.
     cms_tenant_id = 1
+    # The new row belongs to the CMS tenant, whatever tenant the caller is in;
+    # check_cms_permission("manage_users") above authorizes that write.
+    await scope_to_tenant(db, cms_tenant_id)
 
     # Create the user
     new_user = User(

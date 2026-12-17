@@ -388,7 +388,11 @@ async def oauth_callback(
             f"{frontend_url}/connect?platform={platform.value}&error=token_exchange_failed&message=Failed to complete authorization"
         )
 
-    # Store or update connection
+    # Store or update connection. The provider's redirect carries no login, so
+    # the tenant comes from the server-issued OAuth state validated above.
+    from app.db.auth_lookup import scope_to_tenant
+
+    await scope_to_tenant(db, oauth_state.tenant_id)
     try:
         result = await db.execute(
             select(TenantPlatformConnection).where(
