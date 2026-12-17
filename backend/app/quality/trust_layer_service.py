@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analytics.logic.attribution import attribution_variance, get_attribution_health
 from app.analytics.logic.signal_health import should_suspend_automation, signal_health
+from app.autopilot.gate import SIGNAL_HEALTH_FRESHNESS_DAYS
 from app.models.trust_layer import (
     AttributionVarianceStatus,
     FactAttributionVarianceDaily,
@@ -33,8 +34,9 @@ class SignalHealthService:
     """Service for signal health monitoring."""
 
     # The rollup runs at 02:00 UTC for the previous day, so before it runs
-    # the newest rows are two days old. Anything older is stale.
-    MAX_ROLLUP_LAG_DAYS = 2
+    # the newest rows are two days old. Anything older is stale. Same window
+    # as the execution gate (app.autopilot.gate).
+    MAX_ROLLUP_LAG_DAYS = SIGNAL_HEALTH_FRESHNESS_DAYS
 
     def __init__(self, db: AsyncSession):
         self.db = db

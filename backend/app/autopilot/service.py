@@ -96,7 +96,9 @@ class AutopilotService:
         from app.quality.trust_layer_service import SignalHealthService
 
         signal_service = SignalHealthService(self.db)
-        health_data = await signal_service.get_signal_health(tenant_id, date.today())
+        health_data = await signal_service.get_signal_health(
+            tenant_id, datetime.now(timezone.utc).date()
+        )
         signal_status = health_data.get("status", "unknown")
 
         # Determine action status based on trust gate. Only measured "ok"

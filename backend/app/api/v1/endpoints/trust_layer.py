@@ -8,7 +8,7 @@ API endpoints for Trust Layer features:
 - Trust banners and status
 """
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -343,12 +343,22 @@ async def _latest_health_rows(
     db: AsyncSession, tenant_id: int, target_date: Optional[date]
 ) -> List[FactSignalHealthDaily]:
     """Fetch the tenant's platform health rows for the most recent rollup
-    date at or before ``target_date`` (default today)."""
-    upper = target_date or date.today()
+    date at or before ``target_date`` (default today, UTC).
+
+    Only rollups within the execution gate's freshness window count. An
+    older row is stale: returning nothing makes the caller report the
+    blocking no-data health instead of previewing old data as current
+    (B-082).
+    """
+    from app.autopilot.gate import SIGNAL_HEALTH_FRESHNESS_DAYS
+
+    upper = target_date or datetime.now(timezone.utc).date()
+    earliest = upper - timedelta(days=SIGNAL_HEALTH_FRESHNESS_DAYS)
     latest = await db.execute(
         select(func.max(FactSignalHealthDaily.date)).where(
             FactSignalHealthDaily.tenant_id == tenant_id,
             FactSignalHealthDaily.date <= upper,
+            FactSignalHealthDaily.date >= earliest,
         )
     )
     as_of = latest.scalar_one_or_none()

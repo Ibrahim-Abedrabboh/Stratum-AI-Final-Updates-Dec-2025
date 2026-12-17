@@ -302,3 +302,51 @@ class TestTrustStatus:
         assert data["automation_allowed"] is False
         assert data["signal_health"] is not None
         assert data["signal_health"]["status"] == "degraded"
+
+
+# =============================================================================
+# Trust gate preview — staleness
+# =============================================================================
+class TestTrustGateStaleness:
+    async def test_recent_rollup_is_used(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=1,
+        )
+        resp = await authenticated_client.get(f"{_base(test_tenant['id'])}/trust-gate")
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["data"]["data_available"] is True
+
+    async def test_stale_rollup_is_not_used(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """B-082: a healthy row from long ago must not preview as current.
+        Beyond the execution gate's freshness window the preview has no
+        data and reports the blocking (critical) health."""
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=30,
+        )
+        resp = await authenticated_client.get(f"{_base(test_tenant['id'])}/trust-gate")
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["data_available"] is False
+        assert data["signal_health"]["status"] == "critical"
