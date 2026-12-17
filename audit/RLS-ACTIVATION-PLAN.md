@@ -152,7 +152,7 @@ Branch `sweetclaude-audit-rls-phase3`.
 
 - **RLS-enforced test mode** (`682dd38`). With `STRATUM_TEST_RLS=1`, every integration-test request runs as `stratum_app_test`, a role with neither superuser nor BYPASSRLS. Fixtures still seed data as the superuser.
   - First run: **78 failed, 2287 passed**.
-  - Latest run: **1 failed, 2369 passed**. The remaining failure is the CMS item under "Needs an owner decision" below.
+  - Latest run: **1 failed, 2369 passed**. The remaining failure was the CMS item, now decided (see "Decided and done").
 - **Pre-authentication lookups** (`81efcd3`, migration 069). Four narrow `SECURITY DEFINER` functions answer one question each and return only ids:
   - the tenant of a user;
   - the (user, tenant) pairs for an email hash;
@@ -175,8 +175,14 @@ Branch `sweetclaude-audit-rls-phase3`.
 - **CI.** Switch the integration job to `STRATUM_TEST_RLS=1` once the CMS decision below is made, so the gate enforces RLS.
 - **B-052 tasks.** Tasks such as `attribution_variance_rollup` are being rewritten under B-052 and get scoped in that rewrite.
 
-### Needs an owner decision
+### Decided and done
 
-- **CMS user administration.** `list_cms_users`, `assign_cms_role`, `update_cms_role` and `revoke_cms_role` act on users in every tenant. They are gated only by the CMS `manage_users` permission, not by platform superadmin.
-  - Under RLS a CMS admin sees only their own tenant.
-  - Either these routes require a verified superadmin, or CMS user administration is confined to the CMS tenant.
+- **CMS user administration** (owner, 2026-12-17). These routes require a database-verified platform superadmin (`e5ec5ab`). The CMS Users page shows its controls only to superadmins.
+- **Superadmin bypass** (`1fc31f3`). It applies only on superadmin routes, through `require_super_admin` or `deps.require_superadmin()`. Ordinary routes keep the tenant safety net for superadmins too.
+- **CI** (`41fe93e`). The integration step runs with `STRATUM_TEST_RLS=1`. Local result: 2383 passed, 1 skipped.
+
+### Still to wire before the production role switch (fail closed until then)
+
+- **Public endpoints that resolve a tenant from a signed payload or token.** These are the Paddle, Meta, WhatsApp and HubSpot webhooks, the HubSpot callback, and the drip unsubscribe and tracking routes. Scope them only from values the server has verified: a provider signature or an HMAC-signed token.
+- **Celery tasks keyed by something other than `tenant_id`.** Each must resolve its entity's tenant first, or go on the cross-tenant allow-list.
+- **Phase 4 checks.** The migration owner must hold `BYPASSRLS`, so that the 069 lookup functions see rows; without it every login finds no user. `EXECUTE` on the four functions must be granted to the runtime role only. Add a deployment check that asserts both.
