@@ -566,3 +566,16 @@ Decisions from the owner: hold budget cuts below 70; hide email and phone in aud
 - `app/services/emq_measurement_service.py` and `emq_service.py` keep measurements in process memory. Nothing writes `emq_measurements`.
 - Since B-047, missing EMQ is CRITICAL. The gate blocks every connected platform until a collector stores daily measurements, either from Meta's dataset quality data or from the equivalent on each platform.
 - This needs platform API access and credentials, which this environment does not have.
+
+## Found during RLS wiring (2026-12-17)
+
+#### B-076 · S2 · Tracking links redirect to any http(s) URL
+- `app/api/v1/endpoints/newsletter.py` `track_click` and `drip_campaigns.py` `track_click` redirect to whatever `?url=` they receive. Both now accept http(s) only, but an attacker can still craft a link on our domain that redirects to their site.
+- Fix: sign the destination URL (HMAC over campaign, subscriber and URL) when links are rewritten, and verify the signature before redirecting.
+
+#### B-077 · S3 · Open/click counters can be inflated with guessed ids
+- The pixel and click routes take plain integer campaign and subscriber ids, so anyone can raise the counters. Signing the tracking URLs (B-076) fixes this too.
+
+#### Fixed on branch `sweetclaude-audit-rls-wiring`
+- The SendGrid webhook raised `TypeError` on every event, so no delivery or bounce was ever recorded. It also logged the first 30 characters of each email address (`c8eadf4`).
+- Newsletter tracking and unsubscribe returned 401 to every recipient (`fbfcc1d`).

@@ -140,6 +140,22 @@ async def db_session(async_engine) -> AsyncGenerator[AsyncSession, None]:
 
 
 @pytest.fixture(autouse=True)
+def _reset_db_tenant_context():
+    """Each test starts and ends with no RLS tenant or superadmin context.
+
+    Task bodies called directly (``.run()``) skip Celery's postrun hook, so a
+    tenant they set would otherwise leak into later tests in this process.
+    """
+    from app.db import tenant_context as tc
+
+    tenant_token = tc.set_current_tenant(None)
+    flag_token = tc._superadmin_verified.set(False)
+    yield
+    tc._superadmin_verified.reset(flag_token)
+    tc.reset_current_tenant(tenant_token)
+
+
+@pytest.fixture(autouse=True)
 def _reset_security_redis_pool():
     """Reset app.core.security's cached Redis pool between tests.
 
@@ -591,6 +607,23 @@ def setup_test_database(sync_engine):
                     TO {RLS_APP_ROLE};
                 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO {RLS_APP_ROLE};
                 """))
+
+    if RLS_ENFORCED:
+        # The app's own engines (used by webhooks, Celery tasks and anything
+        # that opens AsyncSessionLocal/SyncSessionLocal itself) connect as the
+        # runtime role too, so code paths outside the request session are held
+        # to row-level security as well. Test fixtures use their own engines
+        # and still seed as the superuser.
+        from app.db.session import async_engine as app_async_engine
+        from app.db.session import sync_engine as app_sync_engine
+
+        def _as_app_role(dbapi_connection, connection_record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute(f"SET ROLE {RLS_APP_ROLE}")
+            cursor.close()
+
+        event.listen(app_async_engine.sync_engine, "connect", _as_app_role)
+        event.listen(app_sync_engine, "connect", _as_app_role)
 
     yield
 

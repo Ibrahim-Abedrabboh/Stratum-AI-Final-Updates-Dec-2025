@@ -200,10 +200,13 @@ async def _process_single_event(db: AsyncSession, event: SendGridEvent) -> None:
     event_type = _event_to_newsletter_event_type(event.event)
 
     # Log all events at INFO level for observability
+    # ``event`` is structlog's own first argument, so passing it as a keyword
+    # raised TypeError and aborted every event. The address is masked: raw
+    # email addresses do not belong in logs.
     logger.info(
         "SendGrid event received",
-        event=event.event,
-        email=event.email[:30] + "..." if len(event.email) > 30 else event.email,
+        event_type=event.event,
+        email=mask_email(event.email),
         sg_message_id=event.sg_message_id,
         sg_event_id=event.sg_event_id,
     )
@@ -244,6 +247,10 @@ async def _upsert_newsletter_event(
         return
 
     # Check campaign exists
+    # The webhook carries no tenant; act inside the campaign's own (RLS).
+    from app.db.auth_lookup import scope_to_entity
+
+    await scope_to_entity(db, "newsletter_campaign", campaign_id_int)
     result = await db.execute(
         select(NewsletterCampaign).where(NewsletterCampaign.id == campaign_id_int)
     )

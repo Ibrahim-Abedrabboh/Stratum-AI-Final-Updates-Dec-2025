@@ -186,3 +186,36 @@ Branch `sweetclaude-audit-rls-phase3`.
 - **Public endpoints that resolve a tenant from a signed payload or token.** These are the Paddle, Meta, WhatsApp and HubSpot webhooks, the HubSpot callback, and the drip unsubscribe and tracking routes. Scope them only from values the server has verified: a provider signature or an HMAC-signed token.
 - **Celery tasks keyed by something other than `tenant_id`.** Each must resolve its entity's tenant first, or go on the cross-tenant allow-list.
 - **Phase 4 checks.** The migration owner must hold `BYPASSRLS`, so that the 069 lookup functions see rows; without it every login finds no user. `EXECUTE` on the four functions must be granted to the runtime role only. Add a deployment check that asserts both.
+
+## Progress (2026-12-17, pre-cutover wiring)
+
+Branch `sweetclaude-audit-rls-wiring`.
+
+### Test mode now covers more code paths
+With `STRATUM_TEST_RLS=1`, the app's own engines also connect as the restricted role. This brings webhooks, Celery tasks and any code that opens its own session under the test mode.
+
+### Fixed
+- **Autopilot action worker:** single-action apply, rollback, the queue sweep and the claim step.
+- **Newsletter:** tracking, the SendGrid webhook, the scheduler and the send task.
+- **Campaign publish:** `publish_campaign` and `publish_retry`.
+- **Lookup function:** migration 070, `rls_entity_tenant(kind, id)`, restricted to an allow-list of tables.
+- **Paddle webhook:** checked, no change needed. It writes only to `tenants`, which has no RLS.
+
+### Still to wire before the production role switch
+None of these have tests that reach the database yet, so each needs a failing test first.
+
+- **WhatsApp webhook:** HMAC-verified. Resolve the tenant from the phone-number id.
+- **Drip unsubscribe and tracking:** the unsubscribe token is HMAC-signed and carries the tenant. Tracking needs an `execution` lookup kind.
+- **HubSpot webhook and callback, and Meta inbound webhooks:** scope from the verified payload or the OAuth state.
+- **Beat sweeps that do not take a `tenant_id`:**
+  - rule evaluation;
+  - scheduled WhatsApp messages;
+  - drip due steps, stale claims and enrolment;
+  - ad-account sync and token refresh;
+  - CRM sync-all and write-backs;
+  - audience auto-sync;
+  - attribution rollup;
+  - the stratum automation runner and data sync;
+  - cleanup jobs.
+
+  Each loops per tenant, or the owner adds it to a reviewed cross-tenant allow-list.

@@ -892,6 +892,10 @@ async def track_open(
     """Track email open via invisible pixel."""
     # Record open event
     try:
+        # No signed-in user: under RLS, act inside the campaign's own tenant.
+        from app.db.auth_lookup import scope_to_entity
+
+        await scope_to_entity(db, "newsletter_campaign", campaign_id)
         event = NewsletterEvent(
             campaign_id=campaign_id,
             subscriber_id=subscriber_id,
@@ -943,8 +947,16 @@ async def track_click(
     db: AsyncSession = Depends(get_async_session),
 ) -> Response:
     """Track link click and redirect to destination URL."""
+    # Only ever redirect to http(s) (as the drip tracker does); anything else
+    # would make this public route a redirect to arbitrary schemes.
+    if not url.lower().startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="Invalid destination")
     # Record click event
     try:
+        # No signed-in user: under RLS, act inside the campaign's own tenant.
+        from app.db.auth_lookup import scope_to_entity
+
+        await scope_to_entity(db, "newsletter_campaign", campaign_id)
         event = NewsletterEvent(
             campaign_id=campaign_id,
             subscriber_id=subscriber_id,
