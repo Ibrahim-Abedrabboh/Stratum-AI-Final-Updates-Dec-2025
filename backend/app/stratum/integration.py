@@ -46,6 +46,12 @@ class StratumIntegration:
         Returns:
             SignalHealth object
         """
+        # EmqService marks its placeholder response (estimated drivers around
+        # a 75 base score) with noData. Those are not measurements, so take
+        # the blocking missing-data path (B-082).
+        if emq_data.get("noData"):
+            return self.health_calculator.calculate()
+
         # Extract driver values from EMQ response
         drivers = {d["name"]: d["value"] for d in emq_data.get("drivers", [])}
 
