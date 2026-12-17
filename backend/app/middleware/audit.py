@@ -7,6 +7,7 @@ Implements Module F: Security & Governance requirements.
 """
 
 import json
+import re
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
 
@@ -52,6 +53,11 @@ _SENSITIVE_SUBSTRINGS = (
     "authorization",
     "cookie",
     "private_key",
+    # B-006 (decision 2026-12): email and phone are PII and stay out of audit rows.
+    "email",
+    "phone",
+    "mobile_number",
+    "msisdn",
 )
 # Short, generic names matched exactly so "country_code" and similar survive.
 _SENSITIVE_EXACT = frozenset({"code", "pin", "cvv", "cvc"})
@@ -64,8 +70,16 @@ def _is_sensitive_key(key: str) -> bool:
     )
 
 
+# Email addresses travel under arbitrary keys ("to", "username", free text),
+# so string values are scanned as well as key names.
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
+_EMAIL_MASK = "[REDACTED_EMAIL]"
+
+
 def _sanitize_value(value: Any) -> Any:
-    """Recurse into dicts and lists so nested secrets are redacted too."""
+    """Recurse into dicts and lists so nested secrets and PII are redacted too."""
+    if isinstance(value, str):
+        return _EMAIL_RE.sub(_EMAIL_MASK, value)
     if isinstance(value, dict):
         return {
             k: "[REDACTED]" if _is_sensitive_key(str(k)) else _sanitize_value(v)
