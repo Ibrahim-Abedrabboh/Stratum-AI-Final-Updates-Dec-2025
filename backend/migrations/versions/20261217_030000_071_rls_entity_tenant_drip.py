@@ -4,7 +4,9 @@ The drip open/click tracking routes address a ``drip_execution_logs`` row by
 its id, and Meta's signed WhatsApp status webhook names a message by its
 ``wamid``; neither has a signed-in user. Under row-level security they need
 that row's tenant, so ``rls_entity_tenant`` gains the kinds
-``drip_execution`` (string id) and ``whatsapp_message`` (wamid). Everything else about the function is unchanged from 070:
+``drip_execution`` and ``drip_enrollment`` (string ids, for the tracking
+routes and for advance tasks queued before they carried a tenant) and
+``whatsapp_message`` (wamid). Everything else about the function is unchanged from 070:
 identifiers only, an allow-list of kinds, NULL for anything else,
 SECURITY DEFINER with schema-qualified tables and search_path
 ``pg_catalog, pg_temp``, EXECUTE revoked from PUBLIC.
@@ -51,6 +53,9 @@ _HEAD = """
 _DRIP = """
         ELSIF p_kind = 'drip_execution' THEN
             RETURN (SELECT tenant_id FROM public.drip_execution_logs
+                    WHERE id = p_id);
+        ELSIF p_kind = 'drip_enrollment' THEN
+            RETURN (SELECT tenant_id FROM public.drip_enrollments
                     WHERE id = p_id);
         ELSIF p_kind = 'whatsapp_message' THEN
             RETURN (SELECT tenant_id FROM public.whatsapp_messages
