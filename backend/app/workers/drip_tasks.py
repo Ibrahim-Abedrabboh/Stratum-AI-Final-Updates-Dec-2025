@@ -18,6 +18,7 @@ Redis lock is used only to stop two *sweeps* overlapping.
 """
 
 from datetime import UTC, datetime, timedelta
+from typing import Optional
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
@@ -54,7 +55,9 @@ def process_due_drip_steps(self) -> dict:
     committed before anything is dispatched — so an enrollment is handed to
     exactly one task even with several workers sweeping concurrently.
     """
+    from app.db.auth_lookup import live_tenant_ids_sync
     from app.db.session import SyncSessionLocal
+    from app.db.tenant_context import set_current_tenant
     from app.models.drip import (
         ENROLLMENT_ACTIVE,
         ENROLLMENT_PENDING,
@@ -64,41 +67,52 @@ def process_due_drip_steps(self) -> dict:
 
     db = SyncSessionLocal()
     try:
-        released = _release_stale_claims(db)
-
-        due_ids = (
-            db.execute(
-                select(DripEnrollment.id)
-                .where(
-                    DripEnrollment.status.in_((ENROLLMENT_PENDING, ENROLLMENT_WAITING)),
-                    DripEnrollment.next_due_at.isnot(None),
-                    DripEnrollment.next_due_at <= _now(),
-                )
-                .order_by(DripEnrollment.next_due_at)
-                .limit(CLAIM_BATCH_SIZE)
-                .with_for_update(skip_locked=True)
-            )
-            .scalars()
-            .all()
-        )
-
-        if not due_ids:
-            db.commit()
-            return {"claimed": 0, "released": released}
-
+        released = 0
+        claimed = 0
         claim_id = self.request.id or "sweep"
-        db.execute(
-            update(DripEnrollment)
-            .where(DripEnrollment.id.in_(due_ids))
-            .values(status=ENROLLMENT_ACTIVE, claimed_at=_now(), claimed_by=claim_id)
-        )
-        db.commit()
+        # RLS: claim tenant by tenant, each in its own context and its own
+        # committed transaction. The batch cap is per tenant, so one large
+        # audience cannot starve the others.
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)
+            released += _release_stale_claims(db)
 
-        for enrollment_id in due_ids:
-            advance_drip_enrollment.delay(enrollment_id)
+            due_ids = (
+                db.execute(
+                    select(DripEnrollment.id)
+                    .where(
+                        DripEnrollment.tenant_id == tenant_id,
+                        DripEnrollment.status.in_(
+                            (ENROLLMENT_PENDING, ENROLLMENT_WAITING)
+                        ),
+                        DripEnrollment.next_due_at.isnot(None),
+                        DripEnrollment.next_due_at <= _now(),
+                    )
+                    .order_by(DripEnrollment.next_due_at)
+                    .limit(CLAIM_BATCH_SIZE)
+                    .with_for_update(skip_locked=True)
+                )
+                .scalars()
+                .all()
+            )
 
-        logger.info("drip sweep claimed %d enrollments", len(due_ids))
-        return {"claimed": len(due_ids), "released": released}
+            if due_ids:
+                db.execute(
+                    update(DripEnrollment)
+                    .where(DripEnrollment.id.in_(due_ids))
+                    .values(
+                        status=ENROLLMENT_ACTIVE, claimed_at=_now(), claimed_by=claim_id
+                    )
+                )
+            db.commit()
+
+            for enrollment_id in due_ids:
+                advance_drip_enrollment.delay(enrollment_id, tenant_id=tenant_id)
+            claimed += len(due_ids)
+
+        if claimed:
+            logger.info("drip sweep claimed %d enrollments", claimed)
+        return {"claimed": claimed, "released": released}
 
     except Exception as exc:  # noqa: BLE001 - beat task must never die silently
         db.rollback()
@@ -136,12 +150,17 @@ def _release_stale_claims(db) -> int:
 @shared_task(bind=True)
 def release_stale_drip_claims(self) -> dict:
     """Stale-claim release as a task, for operators to run by hand."""
+    from app.db.auth_lookup import live_tenant_ids_sync
     from app.db.session import SyncSessionLocal
+    from app.db.tenant_context import set_current_tenant
 
     db = SyncSessionLocal()
     try:
-        released = _release_stale_claims(db)
-        db.commit()
+        released = 0
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)  # RLS: one tenant at a time
+            released += _release_stale_claims(db)
+            db.commit()
         return {"released": released}
     finally:
         db.close()
@@ -292,19 +311,31 @@ def enroll_inactive_profiles(self) -> dict:
     db = SyncSessionLocal()
     enrolled = 0
     try:
-        sequences = (
-            db.execute(
-                select(DripSequence).where(
-                    DripSequence.status == "active",
-                    DripSequence.trigger_type == TRIGGER_DAYS_SINCE_LOGIN,
-                    DripSequence.active_version_id.isnot(None),
+        # RLS: gather each tenant's sequences inside that tenant.
+        from app.db.auth_lookup import live_tenant_ids_sync
+        from app.db.tenant_context import set_current_tenant
+
+        sequences = []
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)
+            sequences.extend(
+                db.execute(
+                    select(DripSequence).where(
+                        DripSequence.tenant_id == tenant_id,
+                        DripSequence.status == "active",
+                        DripSequence.trigger_type == TRIGGER_DAYS_SINCE_LOGIN,
+                        DripSequence.active_version_id.isnot(None),
+                    )
                 )
+                .scalars()
+                .all()
             )
-            .scalars()
-            .all()
-        )
 
         for sequence in sequences:
+            # Write the previous sequence's enrollments under its own tenant,
+            # then switch to this one (RLS).
+            db.flush()
+            set_current_tenant(sequence.tenant_id)
             days = inactivity_days(sequence.trigger_config)
             if days is None:
                 # Configured with no threshold. Skipped loudly rather than
@@ -391,19 +422,31 @@ def enroll_on_roas_drop(self) -> dict:
     db = SyncSessionLocal()
     enrolled = 0
     try:
-        sequences = (
-            db.execute(
-                select(DripSequence).where(
-                    DripSequence.status == "active",
-                    DripSequence.trigger_type == TRIGGER_CAMPAIGN_ROAS_DROP,
-                    DripSequence.active_version_id.isnot(None),
+        # RLS: gather each tenant's sequences inside that tenant.
+        from app.db.auth_lookup import live_tenant_ids_sync
+        from app.db.tenant_context import set_current_tenant
+
+        sequences = []
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)
+            sequences.extend(
+                db.execute(
+                    select(DripSequence).where(
+                        DripSequence.tenant_id == tenant_id,
+                        DripSequence.status == "active",
+                        DripSequence.trigger_type == TRIGGER_CAMPAIGN_ROAS_DROP,
+                        DripSequence.active_version_id.isnot(None),
+                    )
                 )
+                .scalars()
+                .all()
             )
-            .scalars()
-            .all()
-        )
 
         for sequence in sequences:
+            # Write the previous sequence's enrollments under its own tenant,
+            # then switch to this one (RLS).
+            db.flush()
+            set_current_tenant(sequence.tenant_id)
             threshold = roas_drop_threshold(sequence.trigger_config)
             recipients = notify_recipients(sequence.trigger_config)
             if threshold is None or not recipients:
@@ -477,7 +520,9 @@ def _profile_email(db, profile) -> str | None:
     retry_backoff_max=600,
     max_retries=3,
 )
-def advance_drip_enrollment(self, enrollment_id: str) -> dict:
+def advance_drip_enrollment(
+    self, enrollment_id: str, tenant_id: Optional[int] = None
+) -> dict:
     """Execute one node for one enrollment, then park it or finish it.
 
     Exactly one node per task: the enrollment is re-read, re-locked and
@@ -508,6 +553,15 @@ def advance_drip_enrollment(self, enrollment_id: str) -> dict:
 
     db = SyncSessionLocal()
     try:
+        # RLS: run inside the dispatched tenant, or (messages queued before
+        # they carried one) the enrollment's own tenant (migration 071).
+        from app.db.auth_lookup import scope_to_entity_sync
+        from app.db.tenant_context import set_current_tenant
+
+        if tenant_id is not None:
+            set_current_tenant(tenant_id)
+        else:
+            tenant_id = scope_to_entity_sync(db, "drip_enrollment", enrollment_id)
         # FOR UPDATE serialises concurrent advances of the same enrollment, so
         # a duplicate dispatch waits and then sees a status it will not act on.
         enrollment = db.execute(
@@ -610,7 +664,9 @@ def advance_drip_enrollment(self, enrollment_id: str) -> dict:
         # correctly refuses it.
         if result.wait_seconds == 0:
             try:
-                advance_drip_enrollment.apply_async(args=[enrollment_id], countdown=1)
+                advance_drip_enrollment.apply_async(
+                    args=[enrollment_id], kwargs={"tenant_id": tenant_id}, countdown=1
+                )
             except Exception as exc:  # noqa: BLE001
                 logger.warning(
                     "drip could not chain the next step for %s (%s); the sweep "

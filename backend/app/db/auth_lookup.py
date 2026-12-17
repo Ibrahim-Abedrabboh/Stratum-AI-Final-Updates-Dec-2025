@@ -22,7 +22,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any, Optional
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
@@ -109,7 +109,15 @@ async def tenant_visit(db: AsyncSession, tenant_id: int) -> AsyncIterator[None]:
 # Tasks keyed by an entity id (migration 070)
 # -----------------------------------------------------------------------------
 ENTITY_KINDS = frozenset(
-    {"action", "campaign_draft", "publish_log", "newsletter_campaign"}
+    {
+        "action",
+        "campaign_draft",
+        "publish_log",
+        "newsletter_campaign",
+        "drip_execution",
+        "whatsapp_message",
+        "drip_enrollment",
+    }
 )
 
 
@@ -139,3 +147,29 @@ def scope_to_entity_sync(db: Session, kind: str, entity_id: object) -> Optional[
     tenant_id = db.scalar(_entity_tenant_sql(kind, entity_id))
     set_current_tenant(tenant_id)
     return tenant_id
+
+
+def live_tenant_ids_sync(db: Session) -> list[int]:
+    """Ids of live tenants, for sweeps that visit each tenant in turn.
+
+    ``tenants`` has no tenant column and no RLS policy, so this read needs no
+    context. A sweep then sets each tenant before reading that tenant's rows.
+    """
+    from app.base_models import Tenant
+
+    return [
+        int(row[0])
+        for row in db.execute(
+            select(Tenant.id).where(Tenant.is_deleted == False)  # noqa: E712
+        )
+    ]
+
+
+async def live_tenant_ids(db: AsyncSession) -> list[int]:
+    """Async variant of :func:`live_tenant_ids_sync`."""
+    from app.base_models import Tenant
+
+    result = await db.execute(
+        select(Tenant.id).where(Tenant.is_deleted == False)  # noqa: E712
+    )
+    return [int(row[0]) for row in result]

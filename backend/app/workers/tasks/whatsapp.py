@@ -130,21 +130,30 @@ def process_scheduled_whatsapp_messages():
     with SyncSessionLocal() as db:
         now = datetime.now(UTC)
 
-        # Get pending scheduled messages
-        messages = (
-            db.execute(
-                select(WhatsAppMessage).where(
-                    WhatsAppMessage.status == WhatsAppMessageStatus.PENDING,
-                    WhatsAppMessage.scheduled_at <= now,
-                    WhatsAppMessage.scheduled_at.isnot(None),
+        # Get pending scheduled messages, tenant by tenant (RLS).
+        from app.db.auth_lookup import live_tenant_ids_sync
+        from app.db.tenant_context import set_current_tenant
+
+        messages = []
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)
+            messages.extend(
+                db.execute(
+                    select(WhatsAppMessage).where(
+                        WhatsAppMessage.tenant_id == tenant_id,
+                        WhatsAppMessage.status == WhatsAppMessageStatus.PENDING,
+                        WhatsAppMessage.scheduled_at <= now,
+                        WhatsAppMessage.scheduled_at.isnot(None),
+                    )
                 )
+                .scalars()
+                .all()
             )
-            .scalars()
-            .all()
-        )
 
         task_count = 0
         for message in messages:
+            # The contact is loaded lazily; read it inside the message's tenant.
+            set_current_tenant(message.tenant_id)
             send_whatsapp_message.delay(
                 tenant_id=message.tenant_id,
                 message_id=message.id,

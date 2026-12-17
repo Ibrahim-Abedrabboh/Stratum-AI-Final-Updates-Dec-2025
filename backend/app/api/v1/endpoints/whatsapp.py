@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.security import mask_phone
 from app.db.session import get_async_session
 from app.models import (
     WhatsAppContact,
@@ -1097,6 +1098,10 @@ async def _handle_status_updates(db: AsyncSession, value: dict) -> int:
             logger.warning("whatsapp_status_incomplete", wamid=wamid)
             continue
 
+        # The signed webhook carries no tenant; act inside the message's (RLS).
+        from app.db.auth_lookup import scope_to_entity
+
+        await scope_to_entity(db, "whatsapp_message", wamid)
         result = await db.execute(
             select(WhatsAppMessage).where(WhatsAppMessage.wamid == wamid)
         )
@@ -1142,7 +1147,8 @@ async def _handle_inbound_messages(db: AsyncSession, value: dict) -> int:
         logger.warning(
             "whatsapp_inbound_message_unhandled",
             wamid=message.get("id"),
-            from_number=message.get("from"),
+            # Phone numbers are PII: log only a masked form.
+            from_number=mask_phone(message.get("from")),
             message_type=message.get("type"),
         )
 

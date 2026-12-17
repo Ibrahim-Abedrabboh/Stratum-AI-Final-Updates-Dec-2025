@@ -118,17 +118,39 @@ def check_pipeline_health():
         # Check for stale campaigns (not synced in 2+ hours)
         stale_threshold = datetime.now(UTC) - timedelta(hours=2)
 
-        stale_campaigns = (
-            db.execute(
-                select(Campaign).where(
-                    Campaign.is_deleted == False,
-                    Campaign.status == "active",
-                    Campaign.last_synced_at < stale_threshold,
+        # Campaigns are read tenant by tenant, each in its own context (RLS).
+        from app.db.auth_lookup import live_tenant_ids_sync
+        from app.db.tenant_context import set_current_tenant
+
+        tenant_ids = live_tenant_ids_sync(db)
+        stale_campaigns = []
+        error_campaigns = []
+        for tenant_id in tenant_ids:
+            set_current_tenant(tenant_id)
+            stale_campaigns.extend(
+                db.execute(
+                    select(Campaign).where(
+                        Campaign.tenant_id == tenant_id,
+                        Campaign.is_deleted == False,
+                        Campaign.status == "active",
+                        Campaign.last_synced_at < stale_threshold,
+                    )
                 )
+                .scalars()
+                .all()
             )
-            .scalars()
-            .all()
-        )
+            error_campaigns.extend(
+                db.execute(
+                    select(Campaign).where(
+                        Campaign.tenant_id == tenant_id,
+                        Campaign.is_deleted == False,
+                        Campaign.sync_error.isnot(None),
+                    )
+                )
+                .scalars()
+                .all()
+            )
+        set_current_tenant(None)
 
         if stale_campaigns:
             issues.append(
@@ -139,17 +161,7 @@ def check_pipeline_health():
                 }
             )
 
-        # Check for sync errors
-        error_campaigns = (
-            db.execute(
-                select(Campaign).where(
-                    Campaign.is_deleted == False,
-                    Campaign.sync_error.isnot(None),
-                )
-            )
-            .scalars()
-            .all()
-        )
+        # Sync errors (gathered per tenant above)
 
         if error_campaigns:
             issues.append(

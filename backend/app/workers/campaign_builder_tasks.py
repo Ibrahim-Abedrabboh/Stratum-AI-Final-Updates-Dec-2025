@@ -150,19 +150,26 @@ def sync_all_ad_accounts(self):
     logger.info("Starting daily ad accounts sync for all tenants")
 
     with SessionLocal() as db:
-        # Get all active connections
-        connections = (
-            db.execute(
-                select(TenantPlatformConnection).where(
-                    TenantPlatformConnection.status == ConnectionStatus.CONNECTED
+        # Get all active connections, tenant by tenant (RLS).
+        from app.db.auth_lookup import live_tenant_ids_sync
+        from app.db.tenant_context import set_current_tenant
+
+        connections = []
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)
+            connections.extend(
+                db.execute(
+                    select(TenantPlatformConnection).where(
+                        TenantPlatformConnection.tenant_id == tenant_id,
+                        TenantPlatformConnection.status == ConnectionStatus.CONNECTED,
+                    )
                 )
+                .scalars()
+                .all()
             )
-            .scalars()
-            .all()
-        )
 
         for conn in connections:
-            sync_ad_accounts.delay(conn.tenant_id, conn.platform.value)
+            sync_ad_accounts.delay(conn.tenant_id, conn.platform)
 
     return {"status": "triggered", "connections_count": len(connections)}
 
@@ -257,21 +264,31 @@ def refresh_expiring_tokens(self):
     with SessionLocal() as db:
         expiry_threshold = datetime.now(timezone.utc) + timedelta(hours=24)
 
-        connections = (
-            db.execute(
-                select(TenantPlatformConnection).where(
-                    and_(
-                        TenantPlatformConnection.status == ConnectionStatus.CONNECTED,
-                        TenantPlatformConnection.token_expires_at <= expiry_threshold,
+        # Tenant by tenant, each in its own context (RLS).
+        from app.db.auth_lookup import live_tenant_ids_sync
+        from app.db.tenant_context import set_current_tenant
+
+        connections = []
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)
+            connections.extend(
+                db.execute(
+                    select(TenantPlatformConnection).where(
+                        and_(
+                            TenantPlatformConnection.tenant_id == tenant_id,
+                            TenantPlatformConnection.status
+                            == ConnectionStatus.CONNECTED,
+                            TenantPlatformConnection.token_expires_at
+                            <= expiry_threshold,
+                        )
                     )
                 )
+                .scalars()
+                .all()
             )
-            .scalars()
-            .all()
-        )
 
         for conn in connections:
-            refresh_tokens.delay(conn.tenant_id, conn.platform.value)
+            refresh_tokens.delay(conn.tenant_id, conn.platform)
 
     return {"status": "triggered", "connections_count": len(connections)}
 

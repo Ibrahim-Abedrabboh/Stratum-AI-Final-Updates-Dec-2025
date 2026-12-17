@@ -219,3 +219,33 @@ None of these have tests that reach the database yet, so each needs a failing te
   - cleanup jobs.
 
   Each loops per tenant, or the owner adds it to a reviewed cross-tenant allow-list.
+
+## Progress (2026-12-17, wiring part 2)
+
+Branch `sweetclaude-audit-rls-wiring-2`. Every item below has a test that fails under `STRATUM_TEST_RLS=1` without the change.
+
+### Done
+- **Public routes**
+  - Drip unsubscribe scopes to the tenant named in its signed token.
+  - Drip open/click tracking resolves the tenant from the execution record.
+  - The WhatsApp status webhook resolves the tenant from the message's `wamid`.
+  - Migration 071 adds `drip_execution`, `drip_enrollment` and `whatsapp_message` to `rls_entity_tenant`.
+- **Beat sweeps**, each now walking tenants one at a time:
+  - drip steps, stale claims, inactivity and ROAS-drop enrolments, and the step task;
+  - scheduled WhatsApp messages;
+  - rule evaluation;
+  - ad-account sync and token refresh;
+  - CRM sync and write-backs;
+  - audience auto-sync;
+  - pipeline health.
+- **Checked, no change needed**
+  - Paddle writes only to `tenants`.
+  - HubSpot OAuth goes through the OAuth callback, which was already fixed.
+  - No inbound Meta webhook is mounted.
+  - The Stripe webhook is migration leftover and is not extended.
+
+### Remaining before the production role switch
+- **`attribution_variance_rollup`**: broken under B-052. It gets scoped in that rewrite.
+- **`connector_health_check`**: see B-078.
+- **The stratum automation runner and data-sync tasks**: not on the schedule. Scope them if they are ever scheduled.
+- **Phase 4**: create the `stratum_app` role and grants, give the migration owner `BYPASSRLS`, and add a deployment check for both.

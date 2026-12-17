@@ -801,6 +801,10 @@ async def _record_engagement(
     db: AsyncSession, execution_id: str, field: str
 ) -> Optional[DripExecutionRecord]:
     """Stamp ``opened_at`` or ``clicked_at`` once, and return the record."""
+    # No signed-in user: under RLS, act inside the record's own tenant (071).
+    from app.db.auth_lookup import scope_to_entity
+
+    await scope_to_entity(db, "drip_execution", execution_id)
     record = (
         await db.execute(
             select(DripExecutionRecord).where(DripExecutionRecord.id == execution_id)
@@ -881,6 +885,10 @@ async def drip_unsubscribe(
             detail="This unsubscribe link is not valid.",
         )
     tenant_id, recipient_hash = verified
+    # The verified token names the tenant; act inside it (RLS).
+    from app.db.auth_lookup import scope_to_tenant
+
+    await scope_to_tenant(db, tenant_id)
 
     now = datetime.now(UTC)
     result = await db.execute(

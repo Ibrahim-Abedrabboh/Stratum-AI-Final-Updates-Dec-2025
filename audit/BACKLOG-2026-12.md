@@ -579,3 +579,13 @@ Decisions from the owner: hold budget cuts below 70; hide email and phone in aud
 #### Fixed on branch `sweetclaude-audit-rls-wiring`
 - The SendGrid webhook raised `TypeError` on every event, so no delivery or bounce was ever recorded. It also logged the first 30 characters of each email address (`c8eadf4`).
 - Newsletter tracking and unsubscribe returned 401 to every recipient (`fbfcc1d`).
+
+#### B-078 · S2 · Connector health check is a placeholder that would hide real errors
+- `app/workers/campaign_builder_tasks.py` `connector_health_check` is on the beat schedule.
+- It currently raises `AttributeError` (`conn.platform.value`) before committing anything, so it does no damage today.
+- Fixing only that crash would make it reset every connection's `error_count` and `last_error` to healthy on each run, without calling any platform, and hide real token failures.
+- Fix: implement a real platform check, or remove it from the beat schedule.
+
+#### Fixed on branch `sweetclaude-audit-rls-wiring-2`
+- `sync_all_ad_accounts` and `refresh_expiring_tokens` crashed on `conn.platform.value`. Ad accounts were never re-synced and expiring OAuth tokens were never refreshed (`36bacc3`).
+- The WhatsApp inbound webhook logged senders' full phone numbers (`87cea05`).
