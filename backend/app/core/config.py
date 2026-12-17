@@ -266,6 +266,24 @@ class Settings(BaseSettings):
         return origins
 
     # -------------------------------------------------------------------------
+    # CDN cache purge (CMS publishing)
+    # -------------------------------------------------------------------------
+    # Unset provider = no purge. Used by app.workers.tasks.cms when a post is
+    # published so cached blog pages refresh.
+    cdn_provider: Optional[Literal["cloudflare", "cloudfront", "fastly"]] = Field(
+        default=None, description="CDN to purge on CMS publish"
+    )
+    cdn_api_key: Optional[str] = Field(
+        default=None, description="CDN API token (Cloudflare, Fastly)"
+    )
+    cdn_zone_id: Optional[str] = Field(
+        default=None, description="Cloudflare zone ID or CloudFront distribution ID"
+    )
+    cdn_base_url: Optional[str] = Field(
+        default=None, description="Public site base URL used to build purge URLs"
+    )
+
+    # -------------------------------------------------------------------------
     # Observability
     # -------------------------------------------------------------------------
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(

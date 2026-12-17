@@ -49,7 +49,6 @@ from app.workers.tasks import (  # noqa: F401 – re-exports
     compute_cdp_rfm,
     compute_cdp_segment,
     compute_cdp_traits,
-    create_cms_post_version,
     evaluate_all_rules,
     evaluate_rules,
     fetch_competitor_data,
@@ -58,7 +57,6 @@ from app.workers.tasks import (  # noqa: F401 – re-exports
     generate_roas_alerts,
     process_audit_log_queue,
     process_scheduled_whatsapp_messages,
-    publish_cms_post,
     publish_event,
     publish_scheduled_cms_posts,
     refresh_all_competitors,
@@ -87,7 +85,6 @@ __all__ = [
     # CDP
     "compute_cdp_segment",
     "compute_cdp_traits",
-    "create_cms_post_version",
     "evaluate_all_rules",
     # Rules
     "evaluate_rules",
@@ -100,7 +97,6 @@ __all__ = [
     # Audit
     "process_audit_log_queue",
     "process_scheduled_whatsapp_messages",
-    "publish_cms_post",
     # Helpers
     "publish_event",
     # CMS

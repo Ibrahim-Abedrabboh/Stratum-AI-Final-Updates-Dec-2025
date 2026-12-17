@@ -3,59 +3,86 @@
 # =============================================================================
 """
 Background tasks for CMS content publishing and scheduling.
+
+CMS content is platform-wide (no tenant_id), so these tasks run without a
+tenant scope. Versions are created by the CMS API (restore flow); the old
+publish_cms_post / create_cms_post_version tasks wrote columns that do not
+exist, were never called, and were removed (B-079).
 """
 
 from datetime import UTC, datetime
-from typing import Optional
 
+import httpx
 from celery import shared_task
 from celery.utils.log import get_task_logger
 from sqlalchemy import select
 
 from app.db.session import SyncSessionLocal
-from app.workers.tasks.helpers import disabled_placeholder_task, publish_event
+from app.models.cms import CMSPost, CMSPostStatus, CMSWorkflowAction, CMSWorkflowLog
 
 logger = get_task_logger(__name__)
 
+# Upper bound on posts published per sweep run (the sweep runs every minute).
+PUBLISH_BATCH_SIZE = 100
 
-@shared_task
-def publish_scheduled_cms_posts():
-    """Disabled placeholder (B-079): it was never scheduled and publish_cms_post is disabled.
 
-    CMS publishing and versioning run through the CMS API.
+# Explicit name so the beat entry matches the registered task.
+@shared_task(name="app.workers.tasks.publish_scheduled_cms_posts")
+def publish_scheduled_cms_posts() -> dict[str, int]:
+    """Publish scheduled CMS posts whose publish time has passed.
+
+    Mirrors POST /cms/admin/posts/{id}/publish: status PUBLISHED,
+    published_at set, and a PUBLISHED workflow-log entry (performed by
+    "system"). Rows are claimed with FOR UPDATE SKIP LOCKED, so overlapping
+    runs never publish a post twice. The CDN purge runs after the commit
+    and is best-effort.
     """
-    disabled_placeholder_task(
-        "publish_scheduled_cms_posts",
-        "it was never scheduled and publish_cms_post is disabled",
-    )
+    now = datetime.now(UTC)
+    published = []
 
+    with SyncSessionLocal() as db:
+        due = (
+            db.execute(
+                select(CMSPost)
+                .where(
+                    CMSPost.status == CMSPostStatus.SCHEDULED.value,
+                    CMSPost.scheduled_at.is_not(None),
+                    CMSPost.scheduled_at <= now,
+                    CMSPost.is_deleted == False,  # noqa: E712
+                )
+                .order_by(CMSPost.scheduled_at)
+                .limit(PUBLISH_BATCH_SIZE)
+                .with_for_update(skip_locked=True)
+            )
+            .scalars()
+            .all()
+        )
 
-@shared_task
-def publish_cms_post(post_id: str, published_by_id: Optional[int] = None):
-    """Disabled placeholder (B-079): CMSPost has no tenant_id, published_by_id or metadata columns.
+        for post in due:
+            post.status = CMSPostStatus.PUBLISHED.value
+            post.published_at = now
+            db.add(
+                CMSWorkflowLog(
+                    post_id=post.id,
+                    action=CMSWorkflowAction.PUBLISHED.value,
+                    from_status=CMSPostStatus.SCHEDULED.value,
+                    to_status=CMSPostStatus.PUBLISHED.value,
+                    performed_by_id=None,
+                    performed_by_role="system",
+                    comment="Published on schedule",
+                    version_number=post.version,
+                    extra_data={"scheduled_at": post.scheduled_at.isoformat()},
+                )
+            )
+            published.append(post)
 
-    CMS publishing and versioning run through the CMS API.
-    """
-    disabled_placeholder_task(
-        "publish_cms_post",
-        "CMSPost has no tenant_id, published_by_id or metadata columns",
-    )
+        db.commit()
 
+        for post in published:
+            _invalidate_cdn_cache(post)
+            logger.info(f"Published scheduled CMS post {post.id}")
 
-@shared_task
-def create_cms_post_version(
-    post_id: str,
-    created_by_id: int,
-    change_summary: Optional[str] = None,
-):
-    """Disabled placeholder (B-079): CMSPostVersion has no tenant_id or version_number columns.
-
-    CMS publishing and versioning run through the CMS API.
-    """
-    disabled_placeholder_task(
-        "create_cms_post_version",
-        "CMSPostVersion has no tenant_id or version_number columns",
-    )
+    return {"published": len(published)}
 
 
 def _invalidate_cdn_cache(post) -> None:
@@ -91,7 +118,13 @@ def _invalidate_cdn_cache(post) -> None:
             settings.cdn_provider,
             len(paths),
         )
-    except (ConnectionError, TimeoutError, OSError, RuntimeError) as e:
+    except (
+        ConnectionError,
+        TimeoutError,
+        OSError,
+        RuntimeError,
+        httpx.HTTPError,
+    ) as e:
         # Cache invalidation is best-effort; never fail the publish
         logger.warning("CDN cache invalidation failed for post '%s': %s", post.slug, e)
 

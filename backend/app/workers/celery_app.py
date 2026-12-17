@@ -176,6 +176,12 @@ celery_app.conf.beat_schedule = {
         "schedule": crontab(minute="*/30"),
         "options": {"queue": "ml"},
     },
+    # Publish CMS posts whose scheduled time has passed, every minute.
+    "publish-scheduled-cms-posts": {
+        "task": "app.workers.tasks.publish_scheduled_cms_posts",
+        "schedule": crontab(minute="*"),
+        "options": {"queue": "default"},
+    },
     # Process scheduled WhatsApp messages every minute
     "process-scheduled-whatsapp": {
         "task": "app.workers.tasks.process_scheduled_whatsapp_messages",

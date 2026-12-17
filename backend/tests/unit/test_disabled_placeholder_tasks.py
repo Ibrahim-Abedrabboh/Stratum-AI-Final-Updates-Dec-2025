@@ -34,17 +34,6 @@ DISABLED = {
     "generate_daily_forecasts": ("forecast", "generate_daily_forecasts", ()),
     "generate_forecast": ("forecast", "generate_forecast", (1,)),
     "run_live_predictions": ("ml", "run_live_predictions", (1,)),
-    "publish_scheduled_cms_posts": ("cms", "publish_scheduled_cms_posts", ()),
-    "publish_cms_post": (
-        "cms",
-        "publish_cms_post",
-        ("00000000-0000-0000-0000-000000000000",),
-    ),
-    "create_cms_post_version": (
-        "cms",
-        "create_cms_post_version",
-        ("00000000-0000-0000-0000-000000000000", 1),
-    ),
 }
 
 
@@ -68,3 +57,13 @@ def test_cost_allocation_task_is_removed():
     assert not hasattr(billing, "calculate_cost_allocation")
     assert not hasattr(tasks_pkg, "calculate_cost_allocation")
     assert "app.workers.tasks.calculate_cost_allocation" not in celery_app.tasks
+
+
+def test_unused_cms_placeholders_are_removed():
+    """B-079: publish_cms_post and create_cms_post_version were never
+    called (the CMS API publishes and versions posts) and are deleted;
+    publish_scheduled_cms_posts is now a real, scheduled task."""
+    from app.workers.tasks import cms
+
+    assert not hasattr(cms, "publish_cms_post")
+    assert not hasattr(cms, "create_cms_post_version")
