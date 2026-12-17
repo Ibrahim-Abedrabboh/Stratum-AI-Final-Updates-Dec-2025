@@ -189,6 +189,88 @@ def generate_actions(
     return actions
 
 
+async def _rollup_tenant(db: AsyncSession, tid: int, rollup_date: date) -> int:
+    """Upsert one tenant's signal-health rows for ``rollup_date``.
+
+    Runs in the caller's transaction; the caller commits or rolls back.
+    Returns the number of new rows.
+    """
+    records_created = 0
+    for platform in PLATFORMS:
+        # Fetch metrics for this tenant/platform
+        # Collected data only; see fetch_platform_metrics (B-047)
+        metrics = await fetch_platform_metrics(db, tid, platform, rollup_date)
+
+        if not metrics:
+            continue
+
+        # Calculate status
+        status = determine_status(
+            metrics.get("emq_score"),
+            metrics.get("event_loss_pct"),
+            metrics.get("freshness_minutes"),
+            metrics.get("api_error_rate"),
+        )
+
+        # Generate issues and actions
+        issues = generate_issues(
+            metrics.get("emq_score"),
+            metrics.get("event_loss_pct"),
+            metrics.get("freshness_minutes"),
+            metrics.get("api_error_rate"),
+        )
+
+        actions = generate_actions(
+            metrics.get("emq_score"),
+            metrics.get("event_loss_pct"),
+            metrics.get("freshness_minutes"),
+            metrics.get("api_error_rate"),
+            platform,
+        )
+
+        # Check if record already exists
+        existing = await db.execute(
+            select(FactSignalHealthDaily).where(
+                and_(
+                    FactSignalHealthDaily.tenant_id == tid,
+                    FactSignalHealthDaily.date == rollup_date,
+                    FactSignalHealthDaily.platform == platform,
+                )
+            )
+        )
+        existing_record = existing.scalar_one_or_none()
+
+        import json
+
+        if existing_record:
+            # Update existing record
+            existing_record.emq_score = metrics.get("emq_score")
+            existing_record.event_loss_pct = metrics.get("event_loss_pct")
+            existing_record.freshness_minutes = metrics.get("freshness_minutes")
+            existing_record.api_error_rate = metrics.get("api_error_rate")
+            existing_record.status = status
+            existing_record.issues = json.dumps(issues) if issues else None
+            existing_record.actions = json.dumps(actions) if actions else None
+            existing_record.updated_at = datetime.now(timezone.utc)
+        else:
+            # Create new record
+            record = FactSignalHealthDaily(
+                tenant_id=tid,
+                date=rollup_date,
+                platform=platform,
+                emq_score=metrics.get("emq_score"),
+                event_loss_pct=metrics.get("event_loss_pct"),
+                freshness_minutes=metrics.get("freshness_minutes"),
+                api_error_rate=metrics.get("api_error_rate"),
+                status=status,
+                issues=json.dumps(issues) if issues else None,
+                actions=json.dumps(actions) if actions else None,
+            )
+            db.add(record)
+            records_created += 1
+    return records_created
+
+
 # =============================================================================
 # Main Task
 # =============================================================================
@@ -255,111 +337,57 @@ def signal_health_rollup(
                 # starts a fresh one inside its own RLS scope.
                 await db.commit()
 
+                failed: list[int] = []
                 for tid in tenant_ids:
+                    # One transaction per tenant under that tenant's RLS
+                    # context. A failure rolls back that tenant only; the
+                    # others still get today's rows.
                     with tenant_scope(tid):
-                        for platform in PLATFORMS:
-                            # Fetch metrics for this tenant/platform
-                            # Collected data only; see fetch_platform_metrics (B-047)
-                            metrics = await fetch_platform_metrics(
-                                db, tid, platform, rollup_date
+                        try:
+                            records_created += await _rollup_tenant(
+                                db, tid, rollup_date
                             )
-
-                            if not metrics:
-                                continue
-
-                            # Calculate status
-                            status = determine_status(
-                                metrics.get("emq_score"),
-                                metrics.get("event_loss_pct"),
-                                metrics.get("freshness_minutes"),
-                                metrics.get("api_error_rate"),
+                            await db.commit()
+                        except Exception as exc:  # noqa: BLE001 - isolate tenants
+                            await db.rollback()
+                            failed.append(tid)
+                            logger.error(
+                                "Signal health rollup failed for tenant %s: %s",
+                                tid,
+                                type(exc).__name__,
                             )
-
-                            # Generate issues and actions
-                            issues = generate_issues(
-                                metrics.get("emq_score"),
-                                metrics.get("event_loss_pct"),
-                                metrics.get("freshness_minutes"),
-                                metrics.get("api_error_rate"),
-                            )
-
-                            actions = generate_actions(
-                                metrics.get("emq_score"),
-                                metrics.get("event_loss_pct"),
-                                metrics.get("freshness_minutes"),
-                                metrics.get("api_error_rate"),
-                                platform,
-                            )
-
-                            # Check if record already exists
-                            existing = await db.execute(
-                                select(FactSignalHealthDaily).where(
-                                    and_(
-                                        FactSignalHealthDaily.tenant_id == tid,
-                                        FactSignalHealthDaily.date == rollup_date,
-                                        FactSignalHealthDaily.platform == platform,
-                                    )
-                                )
-                            )
-                            existing_record = existing.scalar_one_or_none()
-
-                            import json
-
-                            if existing_record:
-                                # Update existing record
-                                existing_record.emq_score = metrics.get("emq_score")
-                                existing_record.event_loss_pct = metrics.get(
-                                    "event_loss_pct"
-                                )
-                                existing_record.freshness_minutes = metrics.get(
-                                    "freshness_minutes"
-                                )
-                                existing_record.api_error_rate = metrics.get(
-                                    "api_error_rate"
-                                )
-                                existing_record.status = status
-                                existing_record.issues = (
-                                    json.dumps(issues) if issues else None
-                                )
-                                existing_record.actions = (
-                                    json.dumps(actions) if actions else None
-                                )
-                                existing_record.updated_at = datetime.now(timezone.utc)
-                            else:
-                                # Create new record
-                                record = FactSignalHealthDaily(
-                                    tenant_id=tid,
-                                    date=rollup_date,
-                                    platform=platform,
-                                    emq_score=metrics.get("emq_score"),
-                                    event_loss_pct=metrics.get("event_loss_pct"),
-                                    freshness_minutes=metrics.get("freshness_minutes"),
-                                    api_error_rate=metrics.get("api_error_rate"),
-                                    status=status,
-                                    issues=json.dumps(issues) if issues else None,
-                                    actions=json.dumps(actions) if actions else None,
-                                )
-                                db.add(record)
-                                records_created += 1
-
-                        # One transaction per tenant: each runs under that
-                        # tenant's RLS context, and the upsert keeps a retry safe.
-                        await db.commit()
-
                 logger.info(
-                    f"Signal health rollup completed: {records_created} records created/updated"
+                    "Signal health rollup completed: %s records created, %s tenants failed",
+                    records_created,
+                    len(failed),
                 )
-
-                return {
-                    "status": "success",
+                outcome = {
+                    "status": "partial" if failed else "success",
                     "date": rollup_date.isoformat(),
                     "records_processed": records_created,
+                    "failed_tenants": failed,
                 }
 
             except Exception as e:
                 logger.error(f"Signal health rollup failed: {str(e)}")
                 await db.rollback()
                 raise self.retry(exc=e)
+
+        if failed:
+            if tenant_id:
+                # Single-tenant run: let Celery retry it (max_retries bounds it).
+                raise self.retry(
+                    exc=RuntimeError(
+                        f"signal health rollup failed for tenant {tenant_id}"
+                    )
+                )
+            # Sweep: retry only the tenants that failed, not everyone.
+            for tid in failed:
+                signal_health_rollup.apply_async(
+                    kwargs={"tenant_id": tid, "target_date": outcome["date"]},
+                    countdown=300,
+                )
+        return outcome
 
     return asyncio.run(run_rollup())
 
