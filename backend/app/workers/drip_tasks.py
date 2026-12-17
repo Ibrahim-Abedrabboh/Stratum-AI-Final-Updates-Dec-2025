@@ -55,16 +55,15 @@ def process_due_drip_steps(self) -> dict:
     committed before anything is dispatched — so an enrollment is handed to
     exactly one task even with several workers sweeping concurrently.
     """
+    from app.db.auth_lookup import live_tenant_ids_sync
     from app.db.session import SyncSessionLocal
+    from app.db.tenant_context import set_current_tenant
     from app.models.drip import (
         ENROLLMENT_ACTIVE,
         ENROLLMENT_PENDING,
         ENROLLMENT_WAITING,
         DripEnrollment,
     )
-
-    from app.db.auth_lookup import live_tenant_ids_sync
-    from app.db.tenant_context import set_current_tenant
 
     db = SyncSessionLocal()
     try:
@@ -151,9 +150,8 @@ def _release_stale_claims(db) -> int:
 @shared_task(bind=True)
 def release_stale_drip_claims(self) -> dict:
     """Stale-claim release as a task, for operators to run by hand."""
-    from app.db.session import SyncSessionLocal
-
     from app.db.auth_lookup import live_tenant_ids_sync
+    from app.db.session import SyncSessionLocal
     from app.db.tenant_context import set_current_tenant
 
     db = SyncSessionLocal()
