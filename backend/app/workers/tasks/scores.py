@@ -22,7 +22,6 @@ from celery import shared_task
 from celery.utils.log import get_task_logger
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.analytics.logic.scoring import scaling_score
 from app.analytics.logic.types import (
@@ -196,50 +195,58 @@ def _score_tenant(db: Any, tenant_id: int, day: date) -> int:
     return len(rows)
 
 
+def _default_score_day() -> date:
+    return datetime.now(UTC).date() - timedelta(days=1)
+
+
+@shared_task(
+    name="app.workers.tasks.score_tenant",
+    bind=True,
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    max_retries=2,
+)
+def score_tenant(
+    self: Any, tenant_id: int, score_date: Optional[str] = None
+) -> dict[str, Any]:
+    """Score one tenant's campaigns for a day (default: yesterday, UTC).
+
+    Runs in its own transaction under the tenant's RLS scope (the tenant_id
+    argument also scopes the task via task_prerun). Re-running a day updates
+    its rows in place; failures are retried by Celery.
+    """
+    day = date.fromisoformat(score_date) if score_date else _default_score_day()
+    with SyncSessionLocal() as db:
+        with tenant_scope(tenant_id):
+            scored = _score_tenant(db, tenant_id, day)
+            db.commit()
+
+    if scored:
+        publish_event(
+            tenant_id,
+            "scores_updated",
+            {"date": day.isoformat(), "campaigns_scored": scored},
+        )
+    logger.info(f"Scored {scored} campaigns for tenant {tenant_id} on {day}")
+    return {"tenant_id": tenant_id, "date": day.isoformat(), "campaigns_scored": scored}
+
+
 # Explicit name: the beat schedule references this exact task name.
 @shared_task(name="app.workers.tasks.calculate_daily_scores")
 @with_distributed_lock(timeout=1800)
 def calculate_daily_scores(score_date: Optional[str] = None) -> dict[str, Any]:
-    """Score every live tenant's campaigns for one day (default: yesterday).
+    """Queue ``score_tenant`` for every live tenant (nightly).
 
-    Each tenant is committed in its own transaction under its RLS scope; a
-    failing tenant is rolled back, logged and reported without stopping the
-    others. Re-running a day updates its rows in place.
+    One task per tenant, so a failing tenant is retried on its own and
+    cannot stop the others or push the run past the task time limit.
     """
-    day = (
-        date.fromisoformat(score_date)
-        if score_date
-        else datetime.now(UTC).date() - timedelta(days=1)
-    )
-    total = 0
-    failed: list[int] = []
-
+    day = date.fromisoformat(score_date) if score_date else _default_score_day()
     with SyncSessionLocal() as db:
         # The tenants table has no RLS, so listing needs no scope.
         tenant_ids = live_tenant_ids_sync(db)
-        db.commit()
 
-        for tenant_id in tenant_ids:
-            try:
-                with tenant_scope(tenant_id):
-                    scored = _score_tenant(db, tenant_id, day)
-                    db.commit()
-            except SQLAlchemyError as exc:
-                db.rollback()
-                failed.append(tenant_id)
-                logger.error(f"Daily scores failed for tenant {tenant_id}: {exc}")
-                continue
-            total += scored
-            if scored:
-                publish_event(
-                    tenant_id,
-                    "scores_updated",
-                    {"date": day.isoformat(), "campaigns_scored": scored},
-                )
+    for tenant_id in tenant_ids:
+        score_tenant.delay(tenant_id, day.isoformat())
 
-    logger.info(f"Scored {total} campaigns for {day} ({len(failed)} tenants failed)")
-    return {
-        "date": day.isoformat(),
-        "campaigns_scored": total,
-        "tenants_failed": failed,
-    }
+    logger.info(f"Queued scores for {len(tenant_ids)} tenants for {day}")
+    return {"date": day.isoformat(), "tasks_queued": len(tenant_ids)}

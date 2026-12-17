@@ -97,9 +97,9 @@ def test_scores_yesterday_against_previous_week(sync_engine, scored_tenant):
     from app.workers.tasks import scores
 
     with patch.object(scores, "publish_event"):
-        result = scores.calculate_daily_scores.apply().get()
+        result = scores.score_tenant.apply(args=(scored_tenant["tenant_id"],)).get()
 
-    assert result["campaigns_scored"] >= 1
+    assert result["campaigns_scored"] == 1
     rows = _rows(sync_engine, scored_tenant["tenant_id"])
     assert len(rows) == 1
     entity_id, day, score, action, health, recs, platform, level = rows[0]
@@ -116,7 +116,7 @@ def test_campaign_with_thin_history_is_not_scored(sync_engine, scored_tenant):
     from app.workers.tasks import scores
 
     with patch.object(scores, "publish_event"):
-        scores.calculate_daily_scores.apply().get()
+        scores.score_tenant.apply(args=(scored_tenant["tenant_id"],)).get()
 
     ids = {r[0] for r in _rows(sync_engine, scored_tenant["tenant_id"])}
     assert str(scored_tenant["thin"]) not in ids
@@ -126,10 +126,32 @@ def test_rerun_updates_instead_of_duplicating(sync_engine, scored_tenant):
     from app.workers.tasks import scores
 
     with patch.object(scores, "publish_event"):
-        scores.calculate_daily_scores.apply().get()
-        scores.calculate_daily_scores.apply().get()
+        scores.score_tenant.apply(args=(scored_tenant["tenant_id"],)).get()
+        scores.score_tenant.apply(args=(scored_tenant["tenant_id"],)).get()
 
     assert len(_rows(sync_engine, scored_tenant["tenant_id"])) == 1
+
+
+def test_daily_run_fans_out_one_task_per_tenant(sync_engine, scored_tenant):
+    """Review follow-up: one serial sweep let a single tenant's failure (or
+    the task time limit) leave every later tenant unscored. Each tenant now
+    gets its own retried task."""
+    from app.workers.tasks import scores
+
+    with patch.object(scores.score_tenant, "delay") as delay:
+        result = scores.calculate_daily_scores.apply().get()
+
+    dispatched = {c.args[0] for c in delay.call_args_list}
+    assert scored_tenant["tenant_id"] in dispatched
+    assert all(c.args[1] == YESTERDAY.isoformat() for c in delay.call_args_list)
+    assert result["tasks_queued"] == len(dispatched)
+
+
+def test_score_tenant_retries_on_failure():
+    from app.workers.tasks import scores
+
+    assert scores.score_tenant.max_retries >= 1
+    assert Exception in scores.score_tenant.autoretry_for
 
 
 def test_daily_scores_are_scheduled():
