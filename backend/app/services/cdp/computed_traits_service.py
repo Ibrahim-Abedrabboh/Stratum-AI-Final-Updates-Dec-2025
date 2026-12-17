@@ -259,15 +259,23 @@ class ComputedTraitsService:
     async def compute_all_traits_for_profile(
         self,
         profile: CDPProfile,
+        traits: Optional[list[CDPComputedTrait]] = None,
     ) -> dict[str, Any]:
         """
-        Compute all active traits for a profile and update computed_traits.
+        Compute traits for a profile and update computed_traits.
+
+        Args:
+            profile: Profile to compute traits for.
+            traits: Traits to compute; all active traits when None.
 
         Returns the updated computed_traits dict.
         """
-        traits, _ = await self.list_traits(active_only=True)
+        if traits is None:
+            traits, _ = await self.list_traits(active_only=True)
 
-        computed = profile.computed_traits or {}
+        # Copy: computed_traits is plain JSONB with no mutation tracking, so
+        # changing the loaded dict in place would never be written.
+        computed = dict(profile.computed_traits or {})
 
         for trait in traits:
             try:
@@ -290,13 +298,20 @@ class ComputedTraitsService:
     async def compute_traits_batch(
         self,
         batch_size: int = 500,
+        trait_id: Optional[UUID] = None,
     ) -> tuple[int, int]:
         """
-        Compute all traits for all profiles in batches.
+        Compute traits for all profiles in batches.
+
+        Args:
+            batch_size: Profiles per page.
+            trait_id: Compute only this active trait; all active traits when None.
 
         Returns: (profiles_processed, errors)
         """
         traits, _ = await self.list_traits(active_only=True)
+        if trait_id is not None:
+            traits = [t for t in traits if t.id == trait_id]
         if not traits:
             return 0, 0
 
@@ -308,6 +323,7 @@ class ComputedTraitsService:
             result = await self.db.execute(
                 select(CDPProfile)
                 .where(CDPProfile.tenant_id == self.tenant_id)
+                .order_by(CDPProfile.id)
                 .offset(offset)
                 .limit(batch_size)
             )
@@ -318,7 +334,7 @@ class ComputedTraitsService:
 
             for profile in profiles:
                 try:
-                    await self.compute_all_traits_for_profile(profile)
+                    await self.compute_all_traits_for_profile(profile, traits)
                     processed += 1
                 except (ValueError, TypeError, KeyError) as e:
                     errors += 1
@@ -552,6 +568,7 @@ class RFMAnalysisService:
             result = await self.db.execute(
                 select(CDPProfile)
                 .where(CDPProfile.tenant_id == self.tenant_id)
+                .order_by(CDPProfile.id)
                 .offset(offset)
                 .limit(batch_size)
             )
