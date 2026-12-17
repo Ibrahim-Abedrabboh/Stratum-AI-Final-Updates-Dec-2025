@@ -99,8 +99,10 @@ class AutopilotService:
         health_data = await signal_service.get_signal_health(tenant_id, date.today())
         signal_status = health_data.get("status", "unknown")
 
-        # Determine action status based on trust gate
-        if signal_status == "critical":
+        # Determine action status based on trust gate. Only measured "ok"
+        # or "risk" health queues normally; critical, missing (no_data) or
+        # unknown health blocks (missing data fails closed, B-082).
+        if signal_status not in ("ok", "risk", "degraded"):
             # Block — require manual approval
             action_status = ActionStatus.FAILED.value
             from app.core.logging import get_logger
@@ -118,7 +120,7 @@ class AutopilotService:
             # Hold — queue but require approval
             action_status = ActionStatus.PENDING_APPROVAL.value
         else:
-            # Healthy or unknown — proceed normally
+            # Measured ok / risk health — proceed normally
             action_status = ActionStatus.QUEUED.value
 
         action = FactActionsQueue(
