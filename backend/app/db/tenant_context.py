@@ -123,7 +123,10 @@ async def apply_to_session(session: AsyncSession) -> None:
     they know the tenant, so the session's first transaction starts without
     context. Call this right after setting the tenant there.
     """
-    if session.in_transaction():
+    # Duck-typed: anything without a live transaction (a test double, a
+    # closed session) gets nothing; its next transaction runs after_begin.
+    in_transaction = getattr(session, "in_transaction", None)
+    if callable(in_transaction) and in_transaction() is True:
         await session.execute(_SET_CONTEXT_SQL, _context_params())
 
 
