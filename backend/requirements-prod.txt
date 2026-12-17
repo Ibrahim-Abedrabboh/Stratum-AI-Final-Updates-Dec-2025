@@ -61,7 +61,6 @@ lxml==6.1.2
 
 # Validation & Serialization
 pydantic==2.13.5
-orjson==3.12.0
 email-validator==2.3.0
 
 # Logging & Monitoring

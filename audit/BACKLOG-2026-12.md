@@ -66,7 +66,7 @@ Fixed on this branch, one commit per issue, each with a failing test first:
 | B-002 | aiohttp 3.14.4 (added on request after CI) | df8f6b3 |
 | B-004 | black 26.10.1, no reformat needed (added on request) | 73512ed |
 | B-071 | UI hides actions a role cannot perform and shows refused requests (autopilot, newsletter, compliance) | see next commit |
-| B-003 | orjson: 30-day reasoned waiver, expires 2027-01-15, enforced by `scripts/pip_audit_gate.py` (orjson is unused in production; removing it is the preferred follow-up) | see next commit |
+| B-003 | orjson: 30-day reasoned waiver, expires 2027-01-15, enforced by `scripts/pip_audit_gate.py` (removed from requirements-prod.txt, so production no longer installs it; the waiver now covers only the dev/test environment) | see next commit |
 
 Partial fixes, with the remainder still open:
 - B-006: email and phone are still logged in clear, because an existing test asserts that; needs your decision.
