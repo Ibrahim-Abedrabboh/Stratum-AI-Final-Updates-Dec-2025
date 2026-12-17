@@ -60,7 +60,7 @@ class TestThresholds:
         "action_type,threshold",
         [
             ("increase_budget", 80.0),  # high-risk
-            ("reduce_budget", 60.0),  # conservative
+            ("reduce_budget", 70.0),  # conservative: held below 70 (B-028)
             ("update_budget", 70.0),  # standard
         ],
     )
@@ -94,7 +94,8 @@ class TestEvaluate:
 
     @pytest.mark.parametrize(
         "score,decision",
-        [(65, GateDecision.PASS), (50, GateDecision.HOLD), (30, GateDecision.BLOCK)],
+        # B-028 (owner decision 2026-12-17): cuts no longer auto-run at 60-69
+        [(75, GateDecision.PASS), (65, GateDecision.HOLD), (30, GateDecision.BLOCK)],
     )
     def test_conservative_action(self, gate, score, decision):
         r = gate.evaluate(_health(score), _action("reduce_budget"))
@@ -121,10 +122,12 @@ class TestAllowedActions:
         assert "update_budget" in allowed
         assert "increase_budget" in restricted
 
-    def test_degraded_allows_only_conservative(self, gate):
+    def test_degraded_allows_only_safety_actions(self, gate):
+        # B-028: 40-69 holds everything except emergency stops
         allowed, restricted = gate.get_allowed_actions(_health(50))
-        assert "reduce_budget" in allowed
+        assert "reduce_budget" in restricted
         assert "update_budget" in restricted
+        assert "pause_all" in allowed
 
     def test_critical_only_safety_actions(self, gate):
         allowed, restricted = gate.get_allowed_actions(_health(30))

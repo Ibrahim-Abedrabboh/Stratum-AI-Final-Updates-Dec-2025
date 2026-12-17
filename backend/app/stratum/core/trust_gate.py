@@ -47,7 +47,10 @@ class TrustGateConfig:
 
     # Action-specific overrides
     high_risk_threshold: float = 80.0  # Higher threshold for high-risk actions
-    conservative_threshold: float = 60.0  # Lower threshold for conservative actions
+    # Conservative actions (cuts) used to pass at 60. Owner decision
+    # 2026-12-17 (B-028): nothing auto-executes below the pass line, so this
+    # can raise but never lower the bar (see _get_threshold_for_action).
+    conservative_threshold: float = 70.0
 
     # High-risk actions require higher signal health
     high_risk_actions: list[str] = field(
@@ -59,7 +62,7 @@ class TrustGateConfig:
         ]
     )
 
-    # Conservative actions can proceed with lower signal health
+    # Risk-reducing actions; still subject to the pass line (B-028)
     conservative_actions: list[str] = field(
         default_factory=lambda: [
             "pause_underperforming",
@@ -92,14 +95,23 @@ class TrustGateConfig:
         if not settings:
             return config
 
+        # Policy floors (CLAUDE.md, B-028): a tenant may make the gate
+        # stricter, never looser. Nothing auto-executes below 70; below 40
+        # always blocks.
+        pass_floor, hold_floor = config.pass_threshold, config.hold_threshold
+
         def _num(key: str, current: float) -> float:
             val = settings.get(key)
             if isinstance(val, (int, float)) and not isinstance(val, bool):
                 return max(0.0, min(100.0, float(val)))
             return current
 
-        config.pass_threshold = _num("trust_threshold_autopilot", config.pass_threshold)
-        config.hold_threshold = _num("trust_threshold_alert", config.hold_threshold)
+        config.pass_threshold = max(
+            pass_floor, _num("trust_threshold_autopilot", config.pass_threshold)
+        )
+        config.hold_threshold = max(
+            hold_floor, _num("trust_threshold_alert", config.hold_threshold)
+        )
         # Keep the invariant hold <= pass so the mode bands stay coherent.
         if config.hold_threshold > config.pass_threshold:
             config.hold_threshold = config.pass_threshold
@@ -266,8 +278,9 @@ class TrustGate:
         # Always allowed
         allowed = list(self.config.always_allowed_actions)
 
-        # Conservative actions allowed if above hold threshold
-        if score >= self.config.hold_threshold:
+        # Conservative actions (cuts) need the pass line like any other
+        # automatic action; 40-69 holds for review (B-028)
+        if score >= max(self.config.conservative_threshold, self.config.pass_threshold):
             allowed.extend(self.config.conservative_actions)
 
         # Standard actions allowed if above pass threshold
@@ -300,7 +313,8 @@ class TrustGate:
         if action.action_type in self.config.high_risk_actions:
             return self.config.high_risk_threshold
         elif action.action_type in self.config.conservative_actions:
-            return self.config.conservative_threshold
+            # Never below the pass line (B-028)
+            return max(self.config.conservative_threshold, self.config.pass_threshold)
         else:
             return self.config.pass_threshold
 
@@ -452,8 +466,8 @@ def get_autopilot_mode(signal_health: SignalHealth) -> tuple[str, str]:
     elif score >= 70:
         return "normal", "Signal health good - autopilot enabled"
     elif score >= 60:
-        return "limited", "Signal health degraded - limited to conservative actions"
+        return "limited", "Signal health below 70 - automatic actions held for review"
     elif score >= 40:
-        return "cuts_only", "Signal health low - only pause/reduce actions allowed"
+        return "cuts_only", "Signal health low - automatic actions held for review"
     else:
         return "frozen", "Signal health critical - automation frozen"

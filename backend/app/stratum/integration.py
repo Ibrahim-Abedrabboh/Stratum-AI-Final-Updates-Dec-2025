@@ -106,10 +106,10 @@ class StratumIntegration:
             reason = "Signal health good - autopilot enabled"
         elif score >= 60:
             mode = "limited"
-            reason = "Signal health degraded - limited to conservative actions"
+            reason = "Signal health below 70 - automatic actions held for review"
         elif score >= 40:
             mode = "cuts_only"
-            reason = "Signal health low - only pause/reduce actions allowed"
+            reason = "Signal health low - automatic actions held for review"
         else:
             mode = "frozen"
             reason = "Signal health critical - automation frozen"
