@@ -1137,6 +1137,24 @@ async def _reset_async_engine() -> None:
 ENFORCEMENT_CONFIRMATION_TTL_SECONDS = 900  # 15 minutes
 
 
+async def _scope_to_action_tenant(
+    db: AsyncSession, action_id: str, tenant_id: Optional[int]
+) -> None:
+    """Set the RLS tenant for a single-action task.
+
+    A dispatched tenant_id is trusted as before (the endpoint checked
+    ownership) and the query below still filters on it. Without one, the
+    action's own tenant is looked up, which reads exactly the row the task
+    was told to act on.
+    """
+    from app.db.auth_lookup import scope_to_entity, scope_to_tenant
+
+    if tenant_id is not None:
+        await scope_to_tenant(db, tenant_id)
+    else:
+        await scope_to_entity(db, "action", action_id)
+
+
 async def claim_action_for_execution(db: AsyncSession, action_id) -> bool:
     """Atomically claim an APPROVED action for execution (CEL-001).
 
@@ -1146,7 +1164,13 @@ async def claim_action_for_execution(db: AsyncSession, action_id) -> bool:
     concurrent dispatch (the every-5-min sweep racing the direct dispatch) or a
     retry after a partial apply. A False return means the caller MUST NOT
     execute, so a budget mutation is never applied twice.
+
+    Under RLS the UPDATE runs in the action's own tenant, so the claim works
+    whatever context its caller is in (callers already scope to that tenant).
     """
+    from app.db.auth_lookup import scope_to_entity
+
+    await scope_to_entity(db, "action", action_id)
     result = await db.execute(
         update(FactActionsQueue)
         .where(
@@ -1370,19 +1394,41 @@ def apply_actions_queue(self, tenant_id: Optional[int] = None):
                     f"Starting action queue processing for tenant_id={tenant_id}"
                 )
 
-                # Build query for approved actions
-                query = select(FactActionsQueue).where(
-                    FactActionsQueue.status == ActionStatus.APPROVED.value
-                )
+                # RLS: approved actions are read tenant by tenant (each inside
+                # its own tenant context), then processed in creation order.
+                from app.db.tenant_context import set_current_tenant
+                from app.models import Tenant
 
                 if tenant_id:
-                    query = query.where(FactActionsQueue.tenant_id == tenant_id)
+                    sweep_tenant_ids = [tenant_id]
+                else:
+                    sweep_tenant_ids = list(
+                        (
+                            await db.execute(
+                                select(Tenant.id).where(
+                                    Tenant.is_deleted == False  # noqa: E712
+                                )
+                            )
+                        ).scalars()
+                    )
 
-                # Order by creation time
-                query = query.order_by(FactActionsQueue.created_at)
-
-                result = await db.execute(query)
-                actions = result.scalars().all()
+                actions = []
+                for sweep_tenant_id in sweep_tenant_ids:
+                    set_current_tenant(sweep_tenant_id)
+                    actions.extend(
+                        (
+                            await db.execute(
+                                select(FactActionsQueue)
+                                .where(
+                                    FactActionsQueue.status
+                                    == ActionStatus.APPROVED.value,
+                                    FactActionsQueue.tenant_id == sweep_tenant_id,
+                                )
+                                .order_by(FactActionsQueue.created_at)
+                            )
+                        ).scalars()
+                    )
+                actions.sort(key=lambda a: a.created_at)
 
                 if not actions:
                     logger.info("No approved actions to process")
@@ -1392,6 +1438,8 @@ def apply_actions_queue(self, tenant_id: Optional[int] = None):
                 failed = 0
 
                 for action in actions:
+                    # RLS: this action's reads and writes run in its tenant.
+                    set_current_tenant(action.tenant_id)
                     try:
                         # Emergency stop — an operator freeze halts execution
                         # before any other check. The action stays APPROVED
@@ -1562,6 +1610,8 @@ def apply_actions_queue(self, tenant_id: Optional[int] = None):
                         action.status = ActionStatus.FAILED.value
                         action.error = str(e)
                         failed += 1
+                    # Write this action's changes while its tenant is in scope.
+                    await db.flush()
 
                 await db.commit()
 
@@ -1665,6 +1715,10 @@ def apply_single_action(
         async with async_session_factory() as db:
             try:
                 uuid_id = UUID(action_id)
+                # RLS: run inside the action's tenant. With tenant_id (all new
+                # dispatches) that is the caller's tenant; older messages
+                # without it resolve the action's own tenant (migration 070).
+                await _scope_to_action_tenant(db, action_id, tenant_id)
 
                 # Defence in depth: the dispatching endpoint already checks
                 # tenant ownership, but a task reachable from anywhere should
@@ -1876,6 +1930,10 @@ def rollback_action(
         async with async_session_factory() as db:
             try:
                 uuid_id = UUID(action_id)
+                # RLS: run inside the action's tenant. With tenant_id (all new
+                # dispatches) that is the caller's tenant; older messages
+                # without it resolve the action's own tenant (migration 070).
+                await _scope_to_action_tenant(db, action_id, tenant_id)
                 # Defence in depth: the dispatching endpoint already checks
                 # tenant ownership, but a task reachable from anywhere should
                 # not rely on its caller having done so.
