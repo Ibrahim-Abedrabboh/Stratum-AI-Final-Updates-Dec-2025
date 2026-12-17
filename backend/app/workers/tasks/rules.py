@@ -152,16 +152,24 @@ def evaluate_all_rules():
 
     with SyncSessionLocal() as db:
         # Get all active rules
-        rules = (
-            db.execute(
-                select(Rule).where(
-                    Rule.status == RuleStatus.ACTIVE,
-                    Rule.is_deleted == False,
+        # Gather active rules tenant by tenant, each in its own context (RLS).
+        from app.db.auth_lookup import live_tenant_ids_sync
+        from app.db.tenant_context import set_current_tenant
+
+        rules = []
+        for tenant_id in live_tenant_ids_sync(db):
+            set_current_tenant(tenant_id)
+            rules.extend(
+                db.execute(
+                    select(Rule).where(
+                        Rule.tenant_id == tenant_id,
+                        Rule.status == RuleStatus.ACTIVE,
+                        Rule.is_deleted == False,
+                    )
                 )
+                .scalars()
+                .all()
             )
-            .scalars()
-            .all()
-        )
 
         task_count = 0
         for rule in rules:
