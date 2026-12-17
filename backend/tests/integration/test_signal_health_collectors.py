@@ -207,3 +207,45 @@ def test_missing_core_signals_are_reported_as_issues():
     assert any("sync" in i.lower() for i in issues)
     actions = generate_actions(None, None, None, None, "meta")
     assert any("EMQ" in a for a in actions)
+
+
+async def _add_account(db_session, tenant_id, conn, synced_minutes_ago, n):
+    db_session.add(
+        TenantAdAccount(
+            tenant_id=tenant_id,
+            connection_id=conn.id,
+            platform="meta",
+            platform_account_id=f"act_{tenant_id}_{n}",
+            name=f"Account {n}",
+            is_enabled=True,
+            last_synced_at=(
+                None
+                if synced_minutes_ago is None
+                else datetime.now(timezone.utc) - timedelta(minutes=synced_minutes_ago)
+            ),
+        )
+    )
+    await db_session.flush()
+
+
+async def test_stale_account_is_not_masked_by_a_fresh_one(db_session, test_tenant):
+    """Trust-gate review F6: freshness is the oldest enabled account, not the newest."""
+    tid = test_tenant["id"]
+    conn = await _connect(db_session, tid, synced_minutes_ago=10)
+    await _add_account(db_session, tid, conn, 600, 2)
+
+    m = await fetch_platform_metrics(db_session, tid, "meta", DAY)
+
+    assert 599 <= m["freshness_minutes"] <= 601
+
+
+async def test_never_synced_enabled_account_makes_freshness_unknown(
+    db_session, test_tenant
+):
+    tid = test_tenant["id"]
+    conn = await _connect(db_session, tid, synced_minutes_ago=10)
+    await _add_account(db_session, tid, conn, None, 2)
+
+    m = await fetch_platform_metrics(db_session, tid, "meta", DAY)
+
+    assert m["freshness_minutes"] is None

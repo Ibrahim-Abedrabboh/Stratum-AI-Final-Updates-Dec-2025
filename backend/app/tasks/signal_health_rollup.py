@@ -406,8 +406,9 @@ async def fetch_platform_metrics(
     * ``emq_score``: platform Event Match Quality measurements for the day
       (``emq_measurements`` with status ``calculated``), averaged weighted by
       events received.
-    * ``freshness_minutes``: minutes since the newest successful sync of an
-      enabled ad account (``tenant_ad_account.last_synced_at``).
+    * ``freshness_minutes``: minutes since the oldest last sync among enabled
+      ad accounts (``tenant_ad_account.last_synced_at``); unknown if any
+      enabled account never synced.
     * ``api_error_rate``: failed or rate-limited CAPI deliveries as a share of
       all deliveries that day (``capi_delivery_logs``), in percent.
     * ``event_loss_pct``: events that reached the dead-letter queue that day
@@ -467,11 +468,18 @@ async def fetch_platform_metrics(
     elif plain_avg is not None:
         emq_score = float(plain_avg)
 
-    # Freshness: newest successful sync of an enabled ad account. A sync time
-    # in the future is a clock or data error, so it counts as unknown.
-    last_synced = (
+    # Freshness: the OLDEST sync among enabled ad accounts, so one fresh
+    # account cannot mask a stale one. An enabled account that never synced,
+    # or a sync time in the future (clock or data error), makes freshness
+    # unknown.
+    oldest_synced, never_synced = (
         await db.execute(
-            select(func.max(TenantAdAccount.last_synced_at)).where(
+            select(
+                func.min(TenantAdAccount.last_synced_at),
+                func.count(TenantAdAccount.id).filter(
+                    TenantAdAccount.last_synced_at.is_(None)
+                ),
+            ).where(
                 and_(
                     TenantAdAccount.tenant_id == tenant_id,
                     TenantAdAccount.platform == platform,
@@ -479,12 +487,12 @@ async def fetch_platform_metrics(
                 )
             )
         )
-    ).scalar_one_or_none()
+    ).one()
     freshness_minutes: Optional[int] = None
-    if last_synced is not None:
-        if last_synced.tzinfo is None:
-            last_synced = last_synced.replace(tzinfo=timezone.utc)
-        age = datetime.now(timezone.utc) - last_synced
+    if oldest_synced is not None and not never_synced:
+        if oldest_synced.tzinfo is None:
+            oldest_synced = oldest_synced.replace(tzinfo=timezone.utc)
+        age = datetime.now(timezone.utc) - oldest_synced
         if age >= timedelta(0):
             freshness_minutes = int(age.total_seconds() // 60)
 
