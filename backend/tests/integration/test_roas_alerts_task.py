@@ -166,8 +166,8 @@ class TestGenerateRoasAlerts:
 
 class TestFanOutDispatch:
     def test_run_all_tenants_dispatches_roas_alerts(self, campaign_env):
-        """The beat fan-out must dispatch generate_roas_alerts per tenant, not
-        just run_live_predictions (previously it was never dispatched)."""
+        """The beat fan-out dispatches generate_roas_alerts per tenant and no
+        longer dispatches the disabled run_live_predictions (B-079)."""
         with (
             patch.object(ml_mod.run_live_predictions, "delay") as pred_delay,
             patch.object(ml_mod.generate_roas_alerts, "delay") as alert_delay,
@@ -176,5 +176,4 @@ class TestFanOutDispatch:
 
         dispatched = {c.args[0] for c in alert_delay.call_args_list}
         assert campaign_env["tenant_id"] in dispatched
-        # Both tasks fan out for the same tenants.
-        assert alert_delay.call_count == pred_delay.call_count
+        pred_delay.assert_not_called()

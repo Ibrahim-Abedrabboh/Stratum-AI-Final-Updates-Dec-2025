@@ -6,7 +6,7 @@ Shared helper functions for Celery tasks.
 """
 
 import json
-from typing import Any
+from typing import Any, NoReturn
 
 import redis
 from celery.utils.log import get_task_logger
@@ -90,3 +90,17 @@ def publish_event(tenant_id: int, event_type: str, payload: dict[str, Any]) -> N
 
     except (ConnectionError, TimeoutError, OSError) as e:
         logger.warning(f"Failed to publish event: {e}")
+
+
+def disabled_placeholder_task(task_name: str, reason: str) -> NoReturn:
+    """Raise for a task that has no real implementation yet (B-079).
+
+    These tasks stay registered so a queued or manual call fails visibly in
+    the worker log and the result backend, instead of reporting success
+    while doing nothing. They are not on the beat schedule.
+    """
+    logger.error(f"Disabled placeholder task called: {task_name}")
+    raise NotImplementedError(
+        f"{task_name} is disabled until it has a real implementation "
+        f"(backlog B-079): {reason}"
+    )
