@@ -550,3 +550,19 @@ About 420 of 772 routes rely on `TenantMiddleware` (JWT → `request.state`) rat
 #### B-070 · S2 · Failed plan execute or rollback raises 500 instead of 400
 - File: `backend/app/api/v1/endpoints/audit_services.py` (execute and rollback handlers) read `result.error`, but `ReallocationResult` (`backend/app/services/budget_reallocation_service.py:144`) has no `error` field (failures are in `changes_failed`).
 - Reproduce: as a manager, `POST /api/v1/audit-services/budget/reallocation-plan/unknown/execute`; it raises `AttributeError: 'ReallocationResult' object has no attribute 'error'`. Surfaced by the B-058 tests before the role check was added.
+
+## Phase 2 status (branch `sweetclaude-audit-phase2`, 2026-12-17)
+
+Decisions from the owner: hold budget cuts below 70; hide email and phone in audit logs; enforce RLS; build real signal collectors.
+
+| ID | Status | Commit | Note |
+|---|---|---|---|
+| B-028 | Fixed | `aa03098` | Conservative actions need at least 70, and a tenant can raise that bar but not lower it. Scores of 60–69 now HOLD. |
+| B-006 | Fixed | `28be611` | Audit rows redact email and phone keys, and mask email addresses inside any string value. |
+| B-021 / B-022 | Phases 1–2 fixed, phase 3 partial | `83a43b3`, `8a0ba52`, `3677d48`, `94f8fd0` | See `audit/RLS-ACTIVATION-PLAN.md` → Progress. Migration 068 covers 47 tables. |
+| B-047 | Fixed | `4025fd8` | Signal health now comes from stored data: EMQ measurements, ad-account sync time, CAPI delivery and dead-letter logs. **Nothing writes `emq_measurements` yet, so connected platforms report CRITICAL and automation stays blocked until an EMQ collector exists (new item B-075).** |
+
+#### B-075 · S1 · No collector stores platform EMQ measurements
+- `app/services/emq_measurement_service.py` and `emq_service.py` keep measurements in process memory. Nothing writes `emq_measurements`.
+- Since B-047, missing EMQ is CRITICAL. The gate blocks every connected platform until a collector stores daily measurements, either from Meta's dataset quality data or from the equivalent on each platform.
+- This needs platform API access and credentials, which this environment does not have.
