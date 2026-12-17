@@ -12,6 +12,7 @@ from celery.utils.log import get_task_logger
 from sqlalchemy import func, select
 
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, CampaignMetric, Tenant
 from app.workers.locks import with_distributed_lock
 
@@ -37,6 +38,8 @@ def calculate_cost_allocation():
 
         allocations = []
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             try:
                 # Get yesterday's metrics
                 yesterday = (datetime.now(UTC) - timedelta(days=1)).date()
@@ -110,6 +113,8 @@ def calculate_usage_rollup():
 
         rollups = []
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             try:
                 # Count active campaigns
                 active_campaigns = db.execute(

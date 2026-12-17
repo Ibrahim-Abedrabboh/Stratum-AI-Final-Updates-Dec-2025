@@ -12,6 +12,7 @@ from celery.utils.log import get_task_logger
 from sqlalchemy import select
 
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, Tenant
 from app.workers.locks import with_distributed_lock
 
@@ -80,6 +81,8 @@ def generate_daily_forecasts():
 
         task_count = 0
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             generate_forecast.delay(tenant.id)
             task_count += 1
 

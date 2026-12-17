@@ -16,6 +16,7 @@ from celery.utils.log import get_task_logger
 from sqlalchemy import func, select
 
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.workers.locks import with_distributed_lock
 from app.workers.tasks.helpers import publish_event
 
@@ -206,6 +207,8 @@ def compute_all_cdp_segments(tenant_id: Optional[int] = None):
 
         task_count = 0
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             if not tenant:
                 continue
 
@@ -525,6 +528,8 @@ def compute_all_cdp_funnels(tenant_id: Optional[int] = None):
 
         task_count = 0
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             if not tenant:
                 continue
 

@@ -18,6 +18,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, CampaignMetric, Tenant
 from app.workers.locks import with_distributed_lock
 from app.workers.tasks.helpers import publish_event
@@ -247,6 +248,8 @@ def sync_all_campaigns():
 
         task_count = 0
         for tid in tenant_ids:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tid)
             task_count += _queue_tenant_sync(db, tid)
 
     mode = "mock campaign" if settings.use_mock_ad_data else "platform"

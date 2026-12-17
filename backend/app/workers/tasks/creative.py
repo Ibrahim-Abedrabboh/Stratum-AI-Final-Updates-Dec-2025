@@ -10,6 +10,7 @@ from celery.utils.log import get_task_logger
 from sqlalchemy import select
 
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.models import CreativeAsset, Tenant
 from app.workers.tasks.helpers import publish_event
 
@@ -36,6 +37,8 @@ def calculate_all_fatigue_scores():
         alerts_sent = 0
 
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             assets = (
                 db.execute(
                     select(CreativeAsset).where(
