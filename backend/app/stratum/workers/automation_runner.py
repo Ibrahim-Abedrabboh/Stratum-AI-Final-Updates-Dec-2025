@@ -66,7 +66,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 try:
     from celery import shared_task
@@ -334,9 +334,25 @@ async def execute_action_batch(
     Execute a batch of actions for a single platform.
 
     More efficient than individual execution as it reuses the
-    adapter connection.
+    adapter connection. Every item passes the same checks as execute_action
+    before it reaches the adapter (B-026): idempotency claim, tenant_id
+    present, and the shared execution gate (signal health + emergency
+    freeze). There is no bypass.
     """
+    from app.autopilot.gate import evaluate_execution_gate
+    from app.db.session import async_session_factory
     from app.stratum.adapters.registry import get_adapter
+
+    gate_cache: dict[Any, Any] = {}
+
+    async def _gate_allows(tenant_id: Any) -> tuple[bool, Optional[str]]:
+        if tenant_id not in gate_cache:
+            async with async_session_factory() as gate_db:
+                gate_cache[tenant_id] = await evaluate_execution_gate(
+                    gate_db, tenant_id
+                )
+        decision = gate_cache[tenant_id]
+        return decision.allowed, decision.reason
 
     batch_id = str(uuid.uuid4())[:8]
     results = {
@@ -361,6 +377,38 @@ async def execute_action_batch(
             }
 
             try:
+                tenant_id = action_data.get("tenant_id")
+                if tenant_id is None:
+                    results["blocked"] += 1
+                    action_result["status"] = "blocked"
+                    action_result["reason"] = (
+                        "tenant_id missing - cannot verify signal health without it"
+                    )
+                    results["actions"].append(action_result)
+                    continue
+
+                allowed, reason = await _gate_allows(tenant_id)
+                if not allowed:
+                    results["blocked"] += 1
+                    action_result["status"] = "blocked"
+                    action_result["reason"] = reason
+                    logger.warning(
+                        f"Batch {batch_id} action on {action_data['entity_id']} "
+                        f"blocked: {reason}"
+                    )
+                    results["actions"].append(action_result)
+                    continue
+
+                # Claim only once the gate allows, so a blocked action stays
+                # retryable after the tenant recovers.
+                if not await _claim_execution(_idempotency_key(action_data)):
+                    action_result["status"] = "skipped"
+                    action_result["reason"] = (
+                        "Action already executed or in flight (idempotency guard)"
+                    )
+                    results["actions"].append(action_result)
+                    continue
+
                 action = AutomationAction(
                     platform=platform_enum,
                     account_id=action_data["account_id"],

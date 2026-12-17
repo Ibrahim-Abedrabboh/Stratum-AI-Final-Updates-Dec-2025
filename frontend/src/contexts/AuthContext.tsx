@@ -458,6 +458,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Like useAuth, but returns undefined outside an AuthProvider instead of
+ * throwing. For UI that only adapts to the user's role (B-071): the backend
+ * remains the authority on what each role may do.
+ */
+export function useOptionalAuth(): AuthContextType | undefined {
+  return useContext(AuthContext);
+}
+
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {

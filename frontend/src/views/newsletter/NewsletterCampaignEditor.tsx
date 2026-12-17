@@ -30,6 +30,9 @@ import {
   useTemplates,
   useUpdateCampaign,
 } from '@/api/newsletter';
+import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute';
+import { useOptionalAuth } from '@/contexts/AuthContext';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -96,8 +99,16 @@ export default function NewsletterCampaignEditor() {
   // ---- Content key for re-mounting editor when template loads ----
   const [editorKey, setEditorKey] = useState(0);
 
+  // ---- Platform-only actions (B-071) ----
+  // Sending, scheduling and counting target Stratum's own subscriber list, so
+  // the backend allows them for superadmins only. Outside an AuthProvider the
+  // role is unknown and nothing is hidden; the backend still enforces it.
+  const role = useOptionalAuth()?.user?.role;
+  const canSend = role === undefined || meetsRoleRequirement(role, 'superadmin');
+  const sendError = [sendCampaign, scheduleCampaign].find((mutation) => mutation.isError)?.error;
+
   // ---- Audience count ----
-  const { data: audienceCount } = useAudienceCount(audienceFilters);
+  const { data: audienceCount } = useAudienceCount(audienceFilters, { enabled: canSend });
 
   // ---- Populate form when campaign data arrives (edit mode) ----
   useEffect(() => {
@@ -434,7 +445,7 @@ export default function NewsletterCampaignEditor() {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-foreground/50">Estimated audience</span>
                 <span className="text-lg font-bold text-primary">
-                  {audienceCount !== undefined
+                  {canSend && audienceCount !== undefined
                     ? audienceCount.toLocaleString()
                     : '--'}
                 </span>
@@ -512,8 +523,25 @@ export default function NewsletterCampaignEditor() {
                 </button>
               )}
 
+              {/* Refused send or schedule (B-071) */}
+              {sendError && (
+                <p
+                  className="text-sm text-red-600 dark:text-red-400 rounded-xl bg-red-500/10 px-3 py-2"
+                  role="alert"
+                >
+                  {getApiErrorMessage(sendError)}
+                </p>
+              )}
+
+              {isEditMode && !canSend && (
+                <p className="text-sm text-foreground/60" role="note">
+                  Only Stratum platform admins can send or schedule newsletters. Save a draft and
+                  send yourself a test email to preview it.
+                </p>
+              )}
+
               {/* Schedule (only in edit mode) */}
-              {isEditMode && (
+              {isEditMode && canSend && (
                 <button
                   type="button"
                   onClick={() => setShowScheduleModal(true)}
@@ -525,7 +553,7 @@ export default function NewsletterCampaignEditor() {
               )}
 
               {/* Send Now (only in edit mode) */}
-              {isEditMode && (
+              {isEditMode && canSend && (
                 <button
                   type="button"
                   onClick={handleSendNow}

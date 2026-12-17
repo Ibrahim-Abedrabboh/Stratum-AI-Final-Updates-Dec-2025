@@ -398,7 +398,10 @@ jobs:
         continue-on-error: true
         run: |
           pip install pip-audit
-          pip-audit --strict --desc on
+          # Same pip-audit --strict --desc on, plus reasoned, expiring waivers
+          # from backend/.pip-audit-waivers.json. An expired waiver fails the
+          # gate (mirrors frontend/scripts/audit-gate.mjs).
+          python scripts/pip_audit_gate.py
 
       - name: Aggregate security gates
         env:

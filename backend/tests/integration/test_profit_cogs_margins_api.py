@@ -76,6 +76,122 @@ class TestProductCOGS:
 
 
 # =============================================================================
+# Tenant isolation (B-039)
+# =============================================================================
+async def _other_tenant_product_with_margin(db_session, slug: str):
+    """Create another tenant owning a product with one open-ended margin."""
+    from datetime import date
+
+    from app.base_models import Tenant
+    from app.models.profit import ProductCatalog, ProductMargin
+
+    other = Tenant(name="Other Tenant", slug=slug, plan="professional")
+    db_session.add(other)
+    await db_session.flush()
+
+    product = ProductCatalog(tenant_id=other.id, sku=f"{slug}-SKU", name="Theirs")
+    db_session.add(product)
+    await db_session.flush()
+
+    margin = ProductMargin(
+        tenant_id=other.id,
+        product_id=product.id,
+        effective_date=date(2026, 1, 1),
+        cogs_cents=1000,
+    )
+    db_session.add(margin)
+    await db_session.flush()
+    return other, product, margin
+
+
+class TestCOGSTenantIsolation:
+    @pytest.mark.asyncio
+    async def test_cannot_set_cogs_on_another_tenants_product(
+        self, authenticated_client: AsyncClient, test_tenant: dict, db_session
+    ):
+        from sqlalchemy import select
+
+        from app.models.profit import ProductMargin
+
+        _, product, margin = await _other_tenant_product_with_margin(
+            db_session, "cogs-iso-write"
+        )
+
+        resp = await authenticated_client.post(
+            f"/api/v1/profit/products/{product.id}/cogs",
+            json={"cogs": 1.0, "effective_date": "2026-06-01"},
+        )
+
+        # Unknown and foreign products are indistinguishable to the caller.
+        assert resp.status_code == 404
+
+        # The other tenant's active margin must not have been end-dated.
+        await db_session.refresh(margin)
+        assert margin.end_date is None
+
+        # And no row was written against the other tenant's product.
+        written = await db_session.execute(
+            select(ProductMargin).where(
+                ProductMargin.product_id == product.id,
+                ProductMargin.tenant_id == test_tenant["id"],
+            )
+        )
+        assert written.scalars().first() is None
+
+    @pytest.mark.asyncio
+    async def test_cannot_read_another_tenants_cogs_history(
+        self, authenticated_client: AsyncClient, db_session
+    ):
+        _, product, margin = await _other_tenant_product_with_margin(
+            db_session, "cogs-iso-history"
+        )
+
+        resp = await authenticated_client.get(
+            f"/api/v1/profit/products/{product.id}/cogs/history"
+        )
+
+        assert resp.status_code == 404
+        assert str(margin.id) not in resp.text
+
+    @pytest.mark.asyncio
+    async def test_unknown_product_cogs_history_is_404(
+        self, authenticated_client: AsyncClient
+    ):
+        resp = await authenticated_client.get(
+            f"/api/v1/profit/products/{_MISSING}/cogs/history"
+        )
+        assert resp.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_service_cogs_reads_ignore_another_tenants_product(
+        self, db_session, test_tenant: dict
+    ):
+        from datetime import date
+
+        from app.services.profit.cogs_service import COGSService
+
+        _, product, _ = await _other_tenant_product_with_margin(
+            db_session, "cogs-iso-svc"
+        )
+        service = COGSService(db_session, test_tenant["id"])
+
+        assert await service.get_cogs_history(product.id) == []
+        assert (
+            await service.get_product_cogs(product.id, as_of_date=date(2026, 6, 1))
+            is None
+        )
+
+    @pytest.mark.asyncio
+    async def test_set_cogs_on_unknown_product_is_404(
+        self, authenticated_client: AsyncClient
+    ):
+        resp = await authenticated_client.post(
+            f"/api/v1/profit/products/{_MISSING}/cogs", json={"cogs": 1.0}
+        )
+        assert resp.status_code == 404
+
+
+# =============================================================================
 # Margin rules
 # =============================================================================
 def _rule(name="Default 40% margin", **extra):

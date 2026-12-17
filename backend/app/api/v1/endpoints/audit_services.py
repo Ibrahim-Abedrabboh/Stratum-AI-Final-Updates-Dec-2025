@@ -43,6 +43,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.permissions import require_super_admin
 from app.core.logging import get_logger
 from app.ml.ab_testing import ModelABTestingService
 from app.ml.explainability import ModelExplainer
@@ -556,7 +557,9 @@ async def get_emq_history(
 
 
 @router.post(
-    "/offline-conversions/upload", response_model=OfflineConversionUploadResponse
+    "/offline-conversions/upload",
+    response_model=OfflineConversionUploadResponse,
+    dependencies=[Depends(require_manager_or_admin)],
 )
 async def upload_offline_conversions(
     request: OfflineConversionUploadRequest,
@@ -647,7 +650,11 @@ async def list_conversion_batches(
 # =============================================================================
 
 
-@router.post("/experiments", response_model=ExperimentResponse)
+@router.post(
+    "/experiments",
+    response_model=ExperimentResponse,
+    dependencies=[Depends(require_manager_or_admin)],
+)
 async def create_experiment(
     request: CreateExperimentRequest,
     db: AsyncSession = Depends(get_db),
@@ -714,7 +721,10 @@ async def list_experiments(
     }
 
 
-@router.post("/experiments/{experiment_id}/start")
+@router.post(
+    "/experiments/{experiment_id}/start",
+    dependencies=[Depends(require_manager_or_admin)],
+)
 async def start_experiment(
     experiment_id: str,
     db: AsyncSession = Depends(get_db),
@@ -733,7 +743,10 @@ async def start_experiment(
     return {"success": True, "message": "Experiment started"}
 
 
-@router.post("/experiments/{experiment_id}/stop")
+@router.post(
+    "/experiments/{experiment_id}/stop",
+    dependencies=[Depends(require_manager_or_admin)],
+)
 async def stop_experiment(
     experiment_id: str,
     db: AsyncSession = Depends(get_db),
@@ -1060,7 +1073,24 @@ async def create_reallocation_plan(
     )
 
 
-@router.post("/budget/reallocation-plan/{plan_id}/approve")
+def _require_plan_owner(
+    service: BudgetReallocationService, plan_id: str, tenant_id: int
+) -> None:
+    """404 unless the plan exists and belongs to the caller's tenant (B-058).
+
+    Plan ids are not tenant-scoped inside the service, so every route that
+    acts on a plan must check ownership first. Unknown and foreign plans are
+    indistinguishable to the caller.
+    """
+    plan = service.get_plan(plan_id)
+    if plan is None or str(plan.tenant_id) != str(tenant_id):
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+
+@router.post(
+    "/budget/reallocation-plan/{plan_id}/approve",
+    dependencies=[Depends(require_manager_or_admin)],
+)
 async def approve_reallocation_plan(
     plan_id: str,
     db: AsyncSession = Depends(get_db),
@@ -1071,6 +1101,7 @@ async def approve_reallocation_plan(
     Approve a budget reallocation plan.
     """
     service = BudgetReallocationService()
+    _require_plan_owner(service, plan_id, tenant_id)
     success = service.approve(plan_id, approved_by=current_user.email)
 
     if not success:
@@ -1079,7 +1110,10 @@ async def approve_reallocation_plan(
     return {"success": True, "message": "Plan approved"}
 
 
-@router.post("/budget/reallocation-plan/{plan_id}/execute")
+@router.post(
+    "/budget/reallocation-plan/{plan_id}/execute",
+    dependencies=[Depends(require_manager_or_admin)],
+)
 async def execute_reallocation_plan(
     plan_id: str,
     db: AsyncSession = Depends(get_db),
@@ -1090,6 +1124,7 @@ async def execute_reallocation_plan(
     Execute an approved reallocation plan.
     """
     service = BudgetReallocationService()
+    _require_plan_owner(service, plan_id, tenant_id)
     result = service.execute(plan_id)
 
     if not result.success:
@@ -1102,7 +1137,10 @@ async def execute_reallocation_plan(
     }
 
 
-@router.post("/budget/reallocation-plan/{plan_id}/rollback")
+@router.post(
+    "/budget/reallocation-plan/{plan_id}/rollback",
+    dependencies=[Depends(require_manager_or_admin)],
+)
 async def rollback_reallocation_plan(
     plan_id: str,
     db: AsyncSession = Depends(get_db),
@@ -1113,6 +1151,7 @@ async def rollback_reallocation_plan(
     Rollback an executed reallocation plan.
     """
     service = BudgetReallocationService()
+    _require_plan_owner(service, plan_id, tenant_id)
     result = service.rollback(plan_id)
 
     if not result.success:
@@ -1392,7 +1431,7 @@ async def explain_prediction(
 # =============================================================================
 
 
-@router.post("/models/retrain")
+@router.post("/models/retrain", dependencies=[Depends(require_admin)])
 async def trigger_model_retraining(
     model_name: str = Query(...),
     reason: str = Query(default="manual"),
@@ -1623,7 +1662,7 @@ async def get_service_config(
     }
 
 
-@router.put("/admin/config/{service_name}")
+@router.put("/admin/config/{service_name}", dependencies=[Depends(require_super_admin)])
 async def update_service_config(
     service_name: str,
     update: ServiceConfigUpdate,
@@ -1666,7 +1705,9 @@ async def update_service_config(
     }
 
 
-@router.post("/admin/services/{service_name}/enable")
+@router.post(
+    "/admin/services/{service_name}/enable", dependencies=[Depends(require_super_admin)]
+)
 async def enable_service(
     service_name: str,
     admin_user: User = Depends(require_admin),
@@ -1695,7 +1736,10 @@ async def enable_service(
     return {"success": True, "service": service_name, "enabled": True}
 
 
-@router.post("/admin/services/{service_name}/disable")
+@router.post(
+    "/admin/services/{service_name}/disable",
+    dependencies=[Depends(require_super_admin)],
+)
 async def disable_service(
     service_name: str,
     admin_user: User = Depends(require_admin),
@@ -1768,7 +1812,7 @@ async def get_audit_log(
     }
 
 
-@router.post("/admin/cache/clear")
+@router.post("/admin/cache/clear", dependencies=[Depends(require_super_admin)])
 async def clear_service_cache(
     service_name: Optional[str] = None,
     admin_user: User = Depends(require_admin),

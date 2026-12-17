@@ -37,6 +37,11 @@ from app.models.newsletter import (
 
 router = APIRouter(prefix="/newsletter")
 
+# The newsletter audience is Stratum's own landing-page subscriber list
+# (LandingPageSubscriber has no tenant_id), not tenant data. Routes that mail
+# or measure that audience are superadmin-only (B-041); tenants may still draft
+# campaigns and send tests to an address they supply.
+
 
 # ---------------------------------------------------------------------------
 # Pydantic Schemas
@@ -515,7 +520,11 @@ async def duplicate_campaign(
     return CampaignResponse.model_validate(clone)
 
 
-@router.post("/campaigns/{campaign_id}/send", tags=["Newsletter"])
+@router.post(
+    "/campaigns/{campaign_id}/send",
+    tags=["Newsletter"],
+    dependencies=[Depends(require_superadmin())],
+)
 async def send_campaign(
     campaign_id: int,
     current_user: CurrentUserDep,
@@ -562,7 +571,11 @@ async def send_campaign(
     }
 
 
-@router.post("/campaigns/{campaign_id}/schedule", tags=["Newsletter"])
+@router.post(
+    "/campaigns/{campaign_id}/schedule",
+    tags=["Newsletter"],
+    dependencies=[Depends(require_superadmin())],
+)
 async def schedule_campaign(
     campaign_id: int,
     data: ScheduleRequest,
@@ -835,7 +848,11 @@ async def resubscribe(
     return {"success": True, "message": "Subscriber re-subscribed"}
 
 
-@router.get("/subscribers/count", tags=["Newsletter"])
+@router.get(
+    "/subscribers/count",
+    tags=["Newsletter"],
+    dependencies=[Depends(require_superadmin())],
+)
 async def preview_audience_count(
     current_user: CurrentUserDep,
     db: AsyncSession = Depends(get_async_session),

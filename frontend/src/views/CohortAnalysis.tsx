@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { ArrowPathIcon, PlayIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { API_BASE_URL } from '@/api/client';
 
 interface CohortCell {
   period: number;
@@ -26,7 +27,7 @@ interface CohortResult {
   insights: string[];
 }
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://api.stratumai.app/api/v1';
+const API_URL = API_BASE_URL;
 const getToken = () => sessionStorage.getItem('access_token') || '';
 
 const PANEL_SURFACE = 'bg-card border border-border rounded-xl p-6';

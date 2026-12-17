@@ -12,7 +12,7 @@ starlette==1.6.0
 anyio==4.14.2
 httpx==0.28.1
 aiofiles==25.1.0
-aiohttp==3.14.3
+aiohttp==3.14.4
 aiosmtplib==5.1.2
 sendgrid==6.12.5
 sse-starlette==3.4.8
@@ -35,7 +35,7 @@ tzlocal==5.4.4  # required by celery.utils.time; pin explicitly so fresh install
 msgpack>=1.2.1  # transitive via celery/kombu; <1.2.1 has GHSA-6v7p-g79w-8964 (OOB read on Unpacker reuse)
 
 # Authentication & Security
-PyJWT==2.13.0
+PyJWT==2.15.1
 passlib[bcrypt]==1.7.4
 bcrypt==4.0.1  # passlib 1.7.4's bcrypt backend requires bcrypt <4.1 (5.x breaks hashing)
 cryptography==50.0.1
@@ -82,7 +82,7 @@ respx==0.23.1
 faker==40.37.0
 
 # Development
-black==26.5.1
+black==26.10.1
 isort==8.0.1
 mypy==2.3.1
 ruff==0.16.5

@@ -6,7 +6,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient, ApiResponse, setAccessToken } from './client';
+import { apiClient, ApiResponse, setAccessToken, setRefreshToken } from './client';
 
 // Types
 export interface User {
@@ -303,7 +303,7 @@ export function useLogin() {
     mutationFn: authApi.login,
     onSuccess: (data) => {
       setAccessToken(data.tokens.access_token);
-      localStorage.setItem('refresh_token', data.tokens.refresh_token);
+      setRefreshToken(data.tokens.refresh_token);
       queryClient.setQueryData(['auth', 'user'], data.user);
     },
   });
@@ -355,7 +355,7 @@ export function useLogout() {
     mutationFn: authApi.logout,
     onSuccess: () => {
       setAccessToken(null);
-      localStorage.removeItem('refresh_token');
+      setRefreshToken(null);
       queryClient.clear();
     },
   });

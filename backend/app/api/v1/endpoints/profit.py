@@ -378,6 +378,9 @@ async def set_product_cogs(
         user_id=current_user.id,
     )
 
+    if margin is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+
     return {
         "status": "success",
         "message": "COGS set successfully",
@@ -392,7 +395,12 @@ async def get_cogs_history(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Dict[str, Any]:
-    """Get COGS history for a product."""
+    """Get COGS history for a product owned by the caller's tenant."""
+    # Unknown and foreign products are indistinguishable to the caller.
+    catalog = ProductCatalogService(db, current_user.tenant_id)
+    if await catalog.get_product(product_id) is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+
     service = COGSService(db, current_user.tenant_id)
     history = await service.get_cogs_history(product_id)
 

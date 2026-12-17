@@ -1,0 +1,99 @@
+# Row-Level Security activation plan (B-021, B-022)
+
+Status: **plan, approved in principle by the owner on 2026-12-17** ("tenant data
+must be separated and isolated"). Nothing here is implemented yet.
+
+## Goal
+
+The database itself refuses to return or write another tenant's rows, even if
+application code forgets a `WHERE tenant_id = …`. Today isolation rests only on
+application filters (several of which were missing; see B-036..B-039).
+
+## Where things stand (verified 2026-12-17)
+
+| Fact | Evidence | Consequence |
+|---|---|---|
+| Policies exist on ~55 tables, keyed on `current_tenant_id()` which reads `app.tenant_id` | `migrations/versions/…032_add_row_level_security.py`, `034`, `055`, `056` | The rules are written but never fed |
+| No application code sets `app.tenant_id` or `app.is_superadmin` | `grep -rn "app.tenant_id\|set_config\|set_tenant_context" backend/app` → nothing | Every request runs with tenant 0 |
+| Policies use `FORCE ROW LEVEL SECURITY`, but **superusers bypass RLS entirely** | Postgres semantics | Nothing breaks today only because the app connects as a superuser |
+| Production and CI connect as `POSTGRES_USER` (the image's bootstrap superuser) | `docker-compose.prod.yml:78`, `ci.yml` `POSTGRES_USER=test` | RLS is inert in production |
+| PgBouncer runs in **transaction** pooling mode | `docker-compose.prod.yml` `POOL_MODE: transaction` | Tenant context must be **transaction-local** (`set_config(…, true)`); a session-level `SET` would leak between tenants on a pooled connection |
+| 25 tenant tables have no policy | migration audit (B-022): `api_keys`, `tenant_encryption_keys`, `webhooks`, `slack_integrations`, `whatsapp_*` (4), `push_*` (2), `drip_*` (4), `notifications`, `notification_preferences`, `clients`, `client_requests`, `campaign_metrics`, `ml_predictions`, `rule_executions`, `user_tenant_memberships`, `emq_playbook_item_state`, `newsletter_campaigns`, `newsletter_templates` | Even once active, these stay open |
+| ~28 modules open their own sessions (`async_session_factory()`, `SyncSessionLocal()`), mostly Celery tasks | grep | Workers must set context too, or they will see nothing |
+
+**Switching to a non-superuser role before the app sets context would return
+zero rows for every query: a full outage.** The order below avoids that.
+
+## Design
+
+1. **Two database roles**
+   - `stratum_owner`: owns the schema, runs Alembic migrations. Not used at runtime.
+   - `stratum_app`: runtime role for API and workers. `NOSUPERUSER NOBYPASSRLS`,
+     `SELECT/INSERT/UPDATE/DELETE` on tables, `USAGE` on sequences. Not the table owner.
+   - (Optional, only if a job truly must span tenants) `stratum_system` with
+     `BYPASSRLS`, used by a short, reviewed allow-list of platform jobs. Preferred
+     alternative: such jobs loop over tenants and set context per tenant, so no
+     bypass role exists at all.
+
+2. **Context per transaction**
+   - A `contextvars.ContextVar` holds the current tenant id (and a DB-verified
+     superadmin flag).
+   - It is set by the existing auth path (`TenantMiddleware` / `get_current_user`).
+     Never set from request input.
+   - A SQLAlchemy `after_begin` event on every session runs
+     `SELECT set_config('app.tenant_id', :t, true), set_config('app.is_superadmin', :s, true)`.
+     `true` makes it transaction-local, which is correct under PgBouncer transaction pooling.
+   - With no tenant in context, nothing is set, so the database returns no rows.
+     That is fail-closed by design.
+   - `app.is_superadmin` is set only after `require_super_admin`'s database
+     check, never from the JWT claim alone.
+
+3. **Workers**
+   - A `tenant_scope(tenant_id)` context manager, used by every Celery task that
+     touches tenant data. Tasks already take `tenant_id`, per the Celery rules.
+   - Sweeps that iterate tenants open one scoped transaction per tenant.
+   - Cross-tenant platform jobs (rollups, billing) are listed explicitly and each
+     gets a review.
+
+4. **Coverage**
+   - A new forward migration enables RLS on the 25 uncovered tables. Existing
+     migrations are not edited.
+   - The two `newsletter_*` tables have a nullable `tenant_id`; platform rows
+     (NULL) are visible only to superadmin.
+   - A CI test fails if any table with a `tenant_id` column has no policy in
+     `pg_policies`. That stops the silent-skip drift seen in 034 and 055.
+
+## Phases
+
+| # | Change | Proves | Risk to production |
+|---|---|---|---|
+| 1 | Context plumbing (contextvar, `after_begin` hook, `tenant_scope`) in API and workers. Still runs as superuser. | Unit and integration tests show `current_setting('app.tenant_id')` is set correctly for every route and task. | None: the superuser still bypasses RLS |
+| 2 | Migration: policies on the 25 uncovered tables, plus the `pg_policies` coverage test. | The coverage test passes. | None (superuser) |
+| 3 | **CI runs the integration suite as `stratum_app`** (non-superuser) against the pgvector + AGE image. | Every existing test passes with RLS enforced. New tests prove tenant A gets 0 rows from tenant B's tables even with the app-level filter removed. | None: CI only |
+| 4 | Migration creates the `stratum_app` role and grants (idempotent; password from env/secret). Compose and deployment config gain `DATABASE_URL_APP`, with the app still on the superuser by default. | Staging boots with either URL. | None |
+| 5 | **Staging cutover** to `stratum_app`; soak for 1 week with logs watched for empty-result anomalies. | Real traffic works under RLS. | Staging only |
+| 6 | **Production cutover**: point API and workers at `stratum_app` via PgBouncer. | — | Rollback = switch `DATABASE_URL` back to the owner role (one config change, no data change) |
+| 7 | Remove superuser credentials from app services; keep them only for migrations and break-glass. | — | — |
+
+## Verification checklist (each phase)
+
+- Backend unit and integration suites green. Integration runs as `stratum_app` from phase 3 onward.
+- New isolation tests, per sensitive table: insert as tenant A, read as tenant B → 0 rows; update/delete as B → 0 rows affected; insert with A's `tenant_id` while scoped to B → rejected by `WITH CHECK`.
+- `pg_policies` coverage test: no tenant table without a policy.
+- Celery smoke run: each scheduled task completes under `stratum_app` with tenant scope.
+- PgBouncer check: two concurrent requests for different tenants on one pooled connection never see each other's context.
+
+## Decisions taken
+
+- RLS will be enforced (owner, 2026-12-17).
+- Transaction-local context (forced by PgBouncer transaction mode).
+- Fail closed when no tenant context is set.
+
+## Open questions for the owner (needed before phase 6, not before phase 1)
+
+- Which production jobs may legitimately span tenants? Proposed allow-list: signal-health rollup, attribution-variance rollup, billing usage rollup, sync fan-out, newsletter send (platform list). Default: per-tenant loop, no bypass role.
+- Who holds the `stratum_owner` password, and how break-glass access is logged.
+
+## Rough effort
+
+Phases 1–3 are one PR, about 2–3 days including tests. Phase 4 is a small PR. Phases 5–6 are operational and need someone with access to staging and production.

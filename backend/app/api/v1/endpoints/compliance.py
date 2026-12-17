@@ -17,13 +17,21 @@ from sqlalchemy import and_, func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.permissions import require_role
 from app.base_models import AuditAction
 from app.core.logging import get_logger
 from app.db.session import get_async_session
 from app.schemas.response import APIResponse
 
 logger = get_logger(__name__)
-router = APIRouter(prefix="/admin/compliance", tags=["Enterprise Compliance"])
+# Every route here exposes or changes compliance data: the tenant audit log
+# (which records request bodies), user data exports and retention policy.
+# Admin and above only (B-057).
+router = APIRouter(
+    prefix="/admin/compliance",
+    tags=["Enterprise Compliance"],
+    dependencies=[Depends(require_role(["superadmin", "admin"]))],
+)
 
 
 # The audit_logs table does not store a severity column; severity is derived

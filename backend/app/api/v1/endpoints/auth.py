@@ -72,6 +72,17 @@ EMAIL_VERIFICATION_PREFIX = "email_verify:"
 EMAIL_VERIFICATION_EXPIRY_SECONDS = 86400  # 24 hours
 EMAIL_OTP_PREFIX = "email_otp:"
 SIGNUP_VERIFY_PREFIX = "signup_verify:"
+
+# Signup OTP abuse limits (B-059). A 6-digit code has 10^6 values, so it is
+# only safe if each issued code allows a handful of guesses; sends are capped
+# per recipient so the endpoint cannot be used to spam a phone or inbox (and,
+# for WhatsApp, to run up per-message cost).
+OTP_MAX_VERIFY_ATTEMPTS = 5
+OTP_SEND_COOLDOWN_SECONDS = 60
+OTP_MAX_SENDS_PER_HOUR = 5
+OTP_ATTEMPTS_PREFIX = "otp_attempts:"
+OTP_SEND_COOLDOWN_PREFIX = "otp_send_cooldown:"
+OTP_SEND_COUNT_PREFIX = "otp_send_count:"
 SIGNUP_VERIFY_EXPIRY_SECONDS = 1800  # 30 minutes
 
 
@@ -264,6 +275,55 @@ async def get_redis_client() -> redis.Redis:
     return redis.from_url(settings.redis_url, decode_responses=True)
 
 
+async def _enforce_otp_send_limits(redis_client: redis.Redis, recipient: str) -> None:
+    """Raise 429 if this recipient is inside its cooldown or over its hourly cap.
+
+    ``recipient`` is channel-qualified (``"whatsapp:+1555…"``, ``"email:a@b.c"``).
+    The cooldown is claimed atomically with SET NX so concurrent requests cannot
+    both pass it.
+    """
+    count_key = f"{OTP_SEND_COUNT_PREFIX}{recipient}"
+    sent = await redis_client.get(count_key)
+    if sent is not None and int(sent) >= OTP_MAX_SENDS_PER_HOUR:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many verification codes requested. Please try again later.",
+        )
+
+    claimed = await redis_client.set(
+        f"{OTP_SEND_COOLDOWN_PREFIX}{recipient}",
+        "1",
+        ex=OTP_SEND_COOLDOWN_SECONDS,
+        nx=True,
+    )
+    if not claimed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Please wait before requesting another verification code.",
+        )
+
+    count = await redis_client.incr(count_key)
+    if count == 1:
+        await redis_client.expire(count_key, 3600)
+
+
+async def _record_failed_otp_attempt(
+    redis_client: redis.Redis, recipient: str, otp_key: str
+) -> bool:
+    """Count a wrong code; on the last allowed attempt, invalidate the OTP.
+
+    Returns True when the code has just been invalidated.
+    """
+    attempts_key = f"{OTP_ATTEMPTS_PREFIX}{recipient}"
+    attempts = await redis_client.incr(attempts_key)
+    if attempts == 1:
+        await redis_client.expire(attempts_key, OTP_EXPIRY_SECONDS)
+    if attempts >= OTP_MAX_VERIFY_ATTEMPTS:
+        await redis_client.delete(otp_key, attempts_key)
+        return True
+    return False
+
+
 @router.post("/whatsapp/send-otp", response_model=APIResponse[SendOTPResponse])
 async def send_whatsapp_otp(
     request: SendOTPRequest,
@@ -304,9 +364,14 @@ async def send_whatsapp_otp(
     # Store OTP in Redis with expiry
     try:
         redis_client = await get_redis_client()
-        otp_key = f"{OTP_PREFIX}{phone_number}"
-        await redis_client.setex(otp_key, OTP_EXPIRY_SECONDS, otp_code)
-        await redis_client.close()
+        try:
+            await _enforce_otp_send_limits(redis_client, f"whatsapp:{phone_number}")
+            otp_key = f"{OTP_PREFIX}{phone_number}"
+            await redis_client.setex(otp_key, OTP_EXPIRY_SECONDS, otp_code)
+            # A fresh code gets a fresh set of guesses.
+            await redis_client.delete(f"{OTP_ATTEMPTS_PREFIX}whatsapp:{phone_number}")
+        finally:
+            await redis_client.close()
     except (ConnectionError, TimeoutError, OSError) as e:
         logger.error("redis_store_otp_failed", error=str(e))
         raise HTTPException(
@@ -405,18 +470,29 @@ async def verify_whatsapp_otp(request: VerifyOTPRequest):
             )
 
         if not hmac.compare_digest(str(stored_otp), str(request.otp_code)):
+            invalidated = await _record_failed_otp_attempt(
+                redis_client, f"whatsapp:{phone_number}", otp_key
+            )
             await redis_client.close()
             logger.warning(
                 "whatsapp_otp_verify_mismatch",
                 phone_prefix=phone_number[:6] + "***",
+                invalidated=invalidated,
             )
+            if invalidated:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="Too many incorrect codes. Please request a new code.",
+                )
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid OTP code. Please try again.",
             )
 
         # OTP is valid - delete it and create verification token
-        await redis_client.delete(otp_key)
+        await redis_client.delete(
+            otp_key, f"{OTP_ATTEMPTS_PREFIX}whatsapp:{phone_number}"
+        )
 
         # Create a verification token (valid for 30 minutes)
         verification_token = secrets.token_urlsafe(32)
@@ -479,9 +555,14 @@ async def send_email_otp(
     # Store OTP in Redis with expiry
     try:
         redis_client = await get_redis_client()
-        otp_key = f"{EMAIL_OTP_PREFIX}{email}"
-        await redis_client.setex(otp_key, OTP_EXPIRY_SECONDS, otp_code)
-        await redis_client.close()
+        try:
+            await _enforce_otp_send_limits(redis_client, f"email:{email}")
+            otp_key = f"{EMAIL_OTP_PREFIX}{email}"
+            await redis_client.setex(otp_key, OTP_EXPIRY_SECONDS, otp_code)
+            # A fresh code gets a fresh set of guesses.
+            await redis_client.delete(f"{OTP_ATTEMPTS_PREFIX}email:{email}")
+        finally:
+            await redis_client.close()
     except (ConnectionError, TimeoutError, OSError) as e:
         logger.error("redis_store_email_otp_failed", error=str(e))
         raise HTTPException(
@@ -549,18 +630,27 @@ async def verify_email_otp(request: VerifyEmailOTPRequest):
             )
 
         if not hmac.compare_digest(str(stored_otp), str(request.otp_code)):
+            invalidated = await _record_failed_otp_attempt(
+                redis_client, f"email:{email}", otp_key
+            )
             await redis_client.close()
             logger.warning(
                 "email_otp_verify_mismatch",
                 email_prefix=email[:6] + "***",
+                invalidated=invalidated,
             )
+            if invalidated:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="Too many incorrect codes. Please request a new code.",
+                )
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid OTP code. Please try again.",
             )
 
         # OTP is valid - delete it and create verification token
-        await redis_client.delete(otp_key)
+        await redis_client.delete(otp_key, f"{OTP_ATTEMPTS_PREFIX}email:{email}")
 
         # Create a verification token (valid for 30 minutes)
         verification_token = secrets.token_urlsafe(32)

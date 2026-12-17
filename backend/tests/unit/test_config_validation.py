@@ -344,3 +344,66 @@ class TestProductionCORSSafety:
     def test_production_requires_metrics_api_key(self) -> None:
         with pytest.raises(ValueError, match="METRICS_API_KEY must be explicitly set"):
             self._prod_settings(metrics_api_key="")
+
+
+@pytest.mark.unit
+class TestProductionRejectsPlaceholderSecrets:
+    """B-007: production/staging must not start with published template secrets.
+
+    Anyone who has read .env.example knows those values, so a JWT key copied
+    from it lets them forge tokens, and a copied PII key decrypts PII.
+    """
+
+    def _prod_settings(self, **overrides):
+        defaults = dict(
+            app_env="production",
+            secret_key="x" * 32,
+            jwt_secret_key="y" * 32,
+            pii_encryption_key="z" * 32,
+            use_mock_ad_data="false",
+            cors_origins="https://app.stratum.ai",
+            frontend_url="https://app.stratum.ai",
+            metrics_api_key="ci-metrics-key",
+        )
+        defaults.update(overrides)
+        return _make_settings(**defaults)
+
+    @pytest.mark.parametrize("app_env", ["production", "staging"])
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            # Values shipped in the repository's env templates.
+            ("secret_key", "your-super-secret-key-min-32-chars-long"),
+            ("secret_key", "your-super-secret-key-change-in-production-min-32-chars"),
+            ("jwt_secret_key", "your-jwt-secret-key-change-in-production"),
+            ("pii_encryption_key", "your-32-byte-base64-encoded-encryption-key"),
+            ("pii_encryption_key", "your-32-character-encryption-key"),
+            ("jwt_secret_key", "CHANGE_ME_generate_a_long_random_value_here"),
+            ("secret_key", "replace-me-with-a-long-random-production-value"),
+            # Too short to be a real key, even without a marker.
+            ("jwt_secret_key", "short-but-random-9f3k"),
+            ("pii_encryption_key", "a" * 31),
+        ],
+    )
+    def test_placeholder_or_short_key_is_rejected(
+        self, app_env: str, field: str, value: str
+    ) -> None:
+        with pytest.raises(ValueError, match=field.upper()):
+            self._prod_settings(app_env=app_env, **{field: value})
+
+    def test_strong_keys_are_accepted(self) -> None:
+        import secrets
+
+        s, _ = self._prod_settings(
+            secret_key=secrets.token_urlsafe(48),
+            jwt_secret_key=secrets.token_urlsafe(48),
+            pii_encryption_key=secrets.token_urlsafe(32),
+        )
+        assert s.is_production is True
+
+    def test_development_still_only_warns(self) -> None:
+        s, _ = _make_settings(
+            app_env="development",
+            jwt_secret_key="your-jwt-secret-key-change-in-production",
+        )
+        assert s.is_development is True

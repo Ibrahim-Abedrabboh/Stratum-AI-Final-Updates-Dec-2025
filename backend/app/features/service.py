@@ -52,6 +52,14 @@ class FeatureFlagsService:
         defaults = get_default_features(plan or "starter")
         return merge_features(defaults, overrides)
 
+    async def get_plan_defaults(self, tenant_id: int) -> Dict[str, Any]:
+        """Return the plan-tier defaults for a tenant, ignoring its overrides."""
+        result = await self.db.execute(
+            select(Tenant.plan).where(Tenant.id == tenant_id)
+        )
+        plan = result.scalar_one_or_none()
+        return get_default_features(plan or "starter")
+
     async def get_feature_flags_model(self, tenant_id: int) -> FeatureFlags:
         """
         Get feature flags as a validated Pydantic model.

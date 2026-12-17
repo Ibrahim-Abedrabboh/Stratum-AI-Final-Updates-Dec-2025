@@ -18,6 +18,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.permissions import require_role
 from app.autopilot.enforcer import (
     AutopilotEnforcer,
     EnforcementMode,
@@ -31,6 +32,12 @@ from app.schemas.response import APIResponse
 router = APIRouter(
     prefix="/tenant/{tenant_id}/autopilot/enforcement", tags=["autopilot-enforcement"]
 )
+
+# Role policy (B-025): enforcement changes and soft-block overrides bypass
+# guardrails, so they need admin; queueing, approving, dismissing and rolling
+# back actions need manager. Viewers and analysts are read-only here.
+_ADMIN_ROLES = ["superadmin", "admin"]
+_MANAGER_ROLES = ["superadmin", "admin", "manager"]
 
 
 # =============================================================================
@@ -187,7 +194,11 @@ async def get_enforcement_settings(
     )
 
 
-@router.put("/settings", response_model=APIResponse[Dict[str, Any]])
+@router.put(
+    "/settings",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_ADMIN_ROLES))],
+)
 async def update_enforcement_settings(
     request: Request,
     tenant_id: int,
@@ -299,7 +310,11 @@ async def check_enforcement(
     )
 
 
-@router.post("/confirm", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/confirm",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_ADMIN_ROLES))],
+)
 async def confirm_soft_blocked_action(
     request: Request,
     tenant_id: int,
@@ -344,7 +359,11 @@ async def confirm_soft_blocked_action(
     )
 
 
-@router.post("/kill-switch", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/kill-switch",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_ADMIN_ROLES))],
+)
 async def toggle_kill_switch(
     request: Request,
     tenant_id: int,
@@ -389,7 +408,11 @@ async def toggle_kill_switch(
     )
 
 
-@router.post("/freeze", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/freeze",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_ADMIN_ROLES))],
+)
 async def toggle_freeze(
     request: Request,
     tenant_id: int,
@@ -476,7 +499,11 @@ async def get_intervention_audit_log(
     )
 
 
-@router.post("/rules", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/rules",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_ADMIN_ROLES))],
+)
 async def add_custom_rule(
     request: Request,
     tenant_id: int,
@@ -545,7 +572,11 @@ async def add_custom_rule(
     )
 
 
-@router.delete("/rules/{rule_id}", response_model=APIResponse[Dict[str, Any]])
+@router.delete(
+    "/rules/{rule_id}",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_ADMIN_ROLES))],
+)
 async def delete_custom_rule(
     request: Request,
     tenant_id: int,

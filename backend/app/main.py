@@ -32,6 +32,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sse_starlette.sse import EventSourceResponse
 from starlette.responses import Response
 
+from app.api.realtime import realtime_router
 from app.api.v1 import api_router
 from app.core.config import settings
 from app.core.exceptions import StratumError
@@ -1016,10 +1017,9 @@ def create_application() -> FastAPI:
                 error=str(e),
             )
 
-    @app.get("/ws/stats", tags=["Real-Time"])
-    async def websocket_stats():
-        """Get WebSocket connection statistics."""
-        return ws_manager.get_stats()
+    # /ws/stats lives in app.api.realtime so it carries the superadmin guard
+    # and can be exercised by the integration test app (B-060).
+    app.include_router(realtime_router)
 
     return app
 

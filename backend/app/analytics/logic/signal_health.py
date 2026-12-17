@@ -84,8 +84,12 @@ def signal_health(
                 f"Event loss above target: {event_loss_pct:.1f}% (target: <{params.event_loss_healthy}%)"
             )
 
+    # Missing EMQ is unknown data quality: suspend rather than proceed (B-024).
+    if emq_score is None:
+        issues.append("No EMQ data available - signal quality unknown")
+
     # Determine status
-    emq_ok = emq_score is None or emq_score >= params.emq_risk
+    emq_ok = emq_score is not None and emq_score >= params.emq_risk
     loss_ok = event_loss_pct is None or event_loss_pct <= params.event_loss_risk
 
     if not emq_ok or not loss_ok:

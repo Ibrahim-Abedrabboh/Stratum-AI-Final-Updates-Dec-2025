@@ -28,6 +28,7 @@ import {
   X,
   Settings,
 } from 'lucide-react';
+import { API_BASE_URL } from '@/api/client';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -255,7 +256,7 @@ export default function DripCampaignBuilder() {
 
   const saveSequence = async () => {
     const token = sessionStorage.getItem('access_token') || '';
-    const API_URL = import.meta.env.VITE_API_URL || 'https://api.stratumai.app/api/v1';
+    const API_URL = API_BASE_URL;
 
     const body = {
       name: sequenceName,

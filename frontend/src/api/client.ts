@@ -7,8 +7,10 @@
 
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosError } from 'axios';
 
-// Runtime config (injected in index.html) takes priority over build-time env
-const API_BASE_URL =
+// Runtime config (injected in index.html) takes priority over build-time env.
+// Exported for the few views that still call fetch() directly, so they never
+// fall back to a hardcoded production host (B-018).
+export const API_BASE_URL =
   window.__RUNTIME_CONFIG__?.VITE_API_URL || import.meta.env.VITE_API_URL || '/api/v1';
 
 // Create axios instance with default config
@@ -30,6 +32,24 @@ export const setAccessToken = (token: string | null) => {
     sessionStorage.setItem('access_token', token);
   } else {
     sessionStorage.removeItem('access_token');
+  }
+};
+
+/**
+ * Store or clear the refresh token.
+ *
+ * Refresh tokens live only in sessionStorage, which is where the 401
+ * interceptor below reads them. Writing them anywhere else left a persistent,
+ * XSS-reachable copy and, after a tenant switch, made the interceptor refresh
+ * with the previous tenant's token (B-014). Any copy an older build left in
+ * localStorage is removed here.
+ */
+export const setRefreshToken = (token: string | null) => {
+  localStorage.removeItem('refresh_token');
+  if (token) {
+    sessionStorage.setItem('refresh_token', token);
+  } else {
+    sessionStorage.removeItem('refresh_token');
   }
 };
 

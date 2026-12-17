@@ -13,8 +13,45 @@ import {
   TrashIcon,
 } from '@heroicons/react/24/outline';
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://api.stratumai.app/api/v1';
+import { API_BASE_URL } from '@/api/client';
+import { getApiErrorMessage } from '@/lib/apiError';
+
+const API_URL = API_BASE_URL;
 const getToken = () => sessionStorage.getItem('access_token') || '';
+
+/**
+ * Parse a compliance API response, raising on a non-2xx status so the caller
+ * shows the error instead of an empty table (B-071).
+ */
+class ComplianceRequestError extends Error {
+  readonly isAxiosError = true;
+  readonly response: { status: number; data: unknown };
+
+  constructor(status: number, data: unknown) {
+    super(`Request failed with status ${status}`);
+    this.response = { status, data };
+  }
+}
+
+async function readJson(res: Response): Promise<any> {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ComplianceRequestError(res.status, data);
+  }
+  return data;
+}
+
+function ErrorBanner({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <div
+      className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400"
+      role="alert"
+    >
+      {message}
+    </div>
+  );
+}
 
 export default function ComplianceDashboard() {
   const [activeTab, setActiveTab] = useState<'audit' | 'rbac' | 'gdpr'>('audit');
@@ -74,11 +111,13 @@ function AuditLogPanel() {
   const [entries, setEntries] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [error, setError] = useState<string | null>(null);
 
   const search = async () => {
     const token = getToken();
     if (!token) return;
     setLoading(true);
+    setError(null);
     try {
       const body: Record<string, unknown> = {};
       if (filters.dateFrom) body.date_from = filters.dateFrom;
@@ -93,12 +132,14 @@ function AuditLogPanel() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (data.success) {
         setEntries(data.data.entries || []);
         setTotal(data.data.total || 0);
       }
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      setError(getApiErrorMessage(e));
+    }
     setLoading(false);
   };
 
@@ -110,6 +151,7 @@ function AuditLogPanel() {
 
   return (
     <div className="space-y-4">
+      <ErrorBanner message={error} />
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
           <div>
@@ -197,18 +239,22 @@ function RBACPanel() {
   
   const [roles, setRoles] = useState<any[]>([]);
   const [, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchRoles = async () => {
     const token = getToken();
     if (!token) return;
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch(`${API_URL}/admin/compliance/rbac/roles`, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (data.success) setRoles(data.data || []);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      setError(getApiErrorMessage(e));
+    }
     setLoading(false);
   };
 
@@ -273,6 +319,7 @@ function RBACPanel() {
 
   return (
     <div className="space-y-6">
+      <ErrorBanner message={error} />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {displayRoles.map((role) => (
           <div key={role.id} className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5">
@@ -315,36 +362,45 @@ function GDPRPanel() {
   });
   const [preview, setPreview] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const savePolicy = async () => {
     const token = getToken();
     if (!token) return;
+    setError(null);
     try {
-      await fetch(`${API_URL}/admin/compliance/gdpr/retention-policy`, {
+      const res = await fetch(`${API_URL}/admin/compliance/gdpr/retention-policy`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify(policy),
       });
-    } catch (e) { /* ignore */ }
+      await readJson(res);
+    } catch (e) {
+      setError(getApiErrorMessage(e));
+    }
   };
 
   const previewPurge = async () => {
     const token = getToken();
     if (!token) return;
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch(`${API_URL}/admin/compliance/gdpr/purge-preview`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${getToken()}` },
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (data.success) setPreview(data.data);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      setError(getApiErrorMessage(e));
+    }
     setLoading(false);
   };
 
   return (
     <div className="space-y-6">
+      <ErrorBanner message={error} />
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
         <h3 className="text-lg font-semibold mb-4">Data Retention Policy</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

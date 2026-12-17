@@ -10,6 +10,7 @@ duplicate execution across multiple Celery workers.
 
 import asyncio
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
@@ -245,38 +246,56 @@ def sync_all_campaigns():
         )
 
         task_count = 0
+        for tid in tenant_ids:
+            task_count += _queue_tenant_sync(db, tid)
 
-        if settings.use_mock_ad_data:
-            # Mock mode: sync individual campaigns with generated data
-            for tid in tenant_ids:
-                campaign_ids = (
-                    db.execute(
-                        select(Campaign.id).where(
-                            Campaign.tenant_id == tid,
-                            Campaign.is_deleted == False,
-                        )
-                    )
-                    .scalars()
-                    .all()
-                )
-
-                for cid in campaign_ids:
-                    sync_campaign_data.delay(tid, cid)
-                    task_count += 1
-
-                db.expire_all()
-
-            logger.info(f"Queued {task_count} mock campaign sync tasks")
-        else:
-            # Real mode: use orchestrator per tenant+platform
-            from app.base_models import AdPlatform
-
-            platforms = [AdPlatform.META, AdPlatform.TIKTOK, AdPlatform.SNAPCHAT]
-            for tid in tenant_ids:
-                for platform in platforms:
-                    sync_platform_campaigns.delay(tid, platform.value)
-                    task_count += 1
-
-            logger.info(f"Queued {task_count} platform sync tasks")
-
+    mode = "mock campaign" if settings.use_mock_ad_data else "platform"
+    logger.info(f"Queued {task_count} {mode} sync tasks")
     return {"tasks_queued": task_count}
+
+
+def _queue_tenant_sync(db: Any, tenant_id: int) -> int:
+    """Queue the sync work for one tenant and return how many tasks it queued.
+
+    Mock mode syncs each campaign with generated data; real mode runs the
+    orchestrator once per tenant and platform.
+    """
+    task_count = 0
+    if settings.use_mock_ad_data:
+        campaign_ids = (
+            db.execute(
+                select(Campaign.id).where(
+                    Campaign.tenant_id == tenant_id,
+                    Campaign.is_deleted == False,
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for cid in campaign_ids:
+            sync_campaign_data.delay(tenant_id, cid)
+            task_count += 1
+        db.expire_all()
+    else:
+        from app.base_models import AdPlatform
+
+        for platform in (AdPlatform.META, AdPlatform.TIKTOK, AdPlatform.SNAPCHAT):
+            sync_platform_campaigns.delay(tenant_id, platform.value)
+            task_count += 1
+    return task_count
+
+
+@shared_task(name="app.workers.tasks.sync_tenant_campaigns")
+def sync_tenant_campaigns(tenant_id: int) -> dict[str, int]:
+    """Sync one tenant's campaigns: the manual "sync all" a tenant user triggers.
+
+    The platform-wide sync_all_campaigns stays on the Celery beat schedule;
+    an API caller can only ever queue work for its own tenant (B-048).
+    """
+    if settings.use_mock_ad_data:
+        with SyncSessionLocal() as db:
+            task_count = _queue_tenant_sync(db, tenant_id)
+    else:
+        task_count = _queue_tenant_sync(None, tenant_id)
+    logger.info(f"Queued {task_count} sync tasks for tenant {tenant_id}")
+    return {"tenant_id": tenant_id, "tasks_queued": task_count}

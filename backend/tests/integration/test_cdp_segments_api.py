@@ -319,3 +319,77 @@ class TestSegmentMembership:
         )
         assert resp.status_code == 200
         assert resp.json()["segments"] == []
+
+
+# =============================================================================
+# Tenant isolation (B-036)
+# =============================================================================
+async def _other_tenant_segment_with_member(db_session, slug: str):
+    """Another tenant owning a static segment that has one member profile."""
+    from app.base_models import Tenant
+    from app.models.cdp import CDPProfile, CDPSegment, CDPSegmentMembership
+
+    other = Tenant(name="Other Tenant", slug=slug, plan="professional")
+    db_session.add(other)
+    await db_session.flush()
+
+    profile = CDPProfile(
+        tenant_id=other.id,
+        external_id=f"{slug}-customer",
+        profile_data={"email_domain": "victim.example"},
+    )
+    segment = CDPSegment(
+        tenant_id=other.id, name="Their VIPs", segment_type="static", rules={}
+    )
+    db_session.add_all([profile, segment])
+    await db_session.flush()
+
+    db_session.add(
+        CDPSegmentMembership(
+            tenant_id=other.id, segment_id=segment.id, profile_id=profile.id
+        )
+    )
+    await db_session.flush()
+    return other, segment, profile
+
+
+class TestSegmentProfilesTenantIsolation:
+    @pytest.mark.asyncio
+    async def test_cannot_list_another_tenants_segment_profiles(
+        self, authenticated_client: AsyncClient, db_session
+    ):
+        _, segment, profile = await _other_tenant_segment_with_member(
+            db_session, "cdp-iso-api"
+        )
+
+        resp = await authenticated_client.get(
+            f"/api/v1/cdp/segments/{segment.id}/profiles"
+        )
+
+        assert resp.status_code == 404
+        assert str(profile.id) not in resp.text
+
+    @pytest.mark.asyncio
+    async def test_unknown_segment_profiles_is_404(
+        self, authenticated_client: AsyncClient
+    ):
+        resp = await authenticated_client.get(
+            f"/api/v1/cdp/segments/{_MISSING}/profiles"
+        )
+        assert resp.status_code == 404
+
+    @pytest.mark.asyncio
+    async def test_service_returns_nothing_for_another_tenants_segment(
+        self, db_session, test_tenant: dict
+    ):
+        from app.services.cdp.segment_service import SegmentService
+
+        _, segment, _ = await _other_tenant_segment_with_member(
+            db_session, "cdp-iso-svc"
+        )
+
+        service = SegmentService(db_session, test_tenant["id"])
+        profiles, total = await service.get_segment_profiles(segment_id=segment.id)
+
+        assert profiles == []
+        assert total == 0

@@ -22,6 +22,9 @@ import {
   getPlatformIcon,
 } from '@/api/autopilot'
 import { useAutopilotLevel } from '@/stores/featureFlagsStore'
+import { useOptionalAuth } from '@/contexts/AuthContext'
+import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute'
+import { getApiErrorMessage } from '@/lib/apiError'
 
 // =============================================================================
 // Types
@@ -38,6 +41,10 @@ interface ActionRowProps {
   onConfirm: (id: string) => void
   onDismiss: (id: string) => void
   isProcessing: boolean
+  /** Manager or above: approve and dismiss (B-071). */
+  canManage: boolean
+  /** Admin or above: confirm a soft-blocked action (B-071). */
+  canOverride: boolean
 }
 
 // =============================================================================
@@ -70,6 +77,8 @@ const ActionRow: React.FC<ActionRowProps> = ({
   onConfirm,
   onDismiss,
   isProcessing,
+  canManage,
+  canOverride,
 }) => {
   const [expanded, setExpanded] = useState(false)
 
@@ -97,7 +106,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
         <div className="flex items-center space-x-3">
           <StatusBadge status={action.status} />
 
-          {action.status === 'queued' && (
+          {action.status === 'queued' && canManage && (
             <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
               <button
                 onClick={() => onApprove(action.id)}
@@ -118,8 +127,9 @@ const ActionRow: React.FC<ActionRowProps> = ({
             </div>
           )}
 
-          {action.status === 'pending_approval' && action.requires_confirmation && (
+          {action.status === 'pending_approval' && action.requires_confirmation && canManage && (
             <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
+{canOverride && (
               <button
                 onClick={() => onConfirm(action.id)}
                 disabled={isProcessing}
@@ -128,6 +138,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
               >
                 Confirm &amp; Execute
               </button>
+              )}
               <button
                 onClick={() => onDismiss(action.id)}
                 disabled={isProcessing}
@@ -269,6 +280,17 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
   const dismissAction = useDismissAction(tenantId)
   const approveAll = useApproveAllActions(tenantId)
 
+  // Hide what the backend would refuse (B-071). Outside an AuthProvider the
+  // role is unknown and nothing is hidden; the backend still enforces roles.
+  const auth = useOptionalAuth()
+  const role = auth?.user?.role
+  const canManage = role === undefined || meetsRoleRequirement(role, 'manager')
+  const canOverride = role === undefined || meetsRoleRequirement(role, 'admin')
+
+  const failedMutation = [approveAction, confirmAction, dismissAction, approveAll].find(
+    (mutation) => mutation.isError
+  )
+
   const isProcessing =
     approveAction.isPending ||
     confirmAction.isPending ||
@@ -320,7 +342,7 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
           </div>
 
           <div className="flex items-center space-x-3">
-            {queuedActions.length > 0 && (
+            {queuedActions.length > 0 && canManage && (
               <button
                 onClick={() => approveAll.mutate(queuedActions.map((a) => a.id))}
                 disabled={isProcessing}
@@ -363,6 +385,26 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
         </div>
       </div>
 
+      {/* Refused or failed action (B-071) */}
+      {failedMutation && (
+        <div
+          className="px-6 py-3 bg-red-500/10 border-b border-red-500/30 text-sm text-red-700 dark:text-red-400"
+          role="alert"
+          aria-label="Action failed"
+        >
+          {getApiErrorMessage(failedMutation.error)}
+        </div>
+      )}
+
+      {!canManage && queuedActions.length > 0 && (
+        <div
+          className="px-6 py-3 border-b border-border text-sm text-muted-foreground"
+          role="note"
+        >
+          View only: approving or dismissing actions requires the Manager role.
+        </div>
+      )}
+
       {/* Pending Actions Alert */}
       {status && status.pending_actions > 0 && (
         <div className="px-6 py-3 bg-amber-500/10 border-b border-amber-500/30" role="alert">
@@ -396,6 +438,8 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
               onConfirm={(id) => confirmAction.mutate({ actionId: id })}
               onDismiss={(id) => dismissAction.mutate(id)}
               isProcessing={isProcessing}
+              canManage={canManage}
+              canOverride={canOverride}
             />
           ))
         )}

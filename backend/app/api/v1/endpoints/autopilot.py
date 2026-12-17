@@ -17,6 +17,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.permissions import require_role
 from app.autopilot.service import ActionStatus, ActionType, AutopilotService
 from app.db.session import get_async_session
 from app.features.service import can_access_feature, get_tenant_features
@@ -25,6 +26,12 @@ from app.schemas.response import APIResponse
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/tenant/{tenant_id}/autopilot", tags=["autopilot"])
+
+# Role policy (B-025): enforcement changes and soft-block overrides bypass
+# guardrails, so they need admin; queueing, approving, dismissing and rolling
+# back actions need manager. Viewers and analysts are read-only here.
+_ADMIN_ROLES = ["superadmin", "admin"]
+_MANAGER_ROLES = ["superadmin", "admin", "manager"]
 
 
 def _dispatch_single_action(
@@ -375,7 +382,11 @@ async def get_outcomes_summary(
     return APIResponse(success=True, data=summary.to_dict())
 
 
-@router.post("/actions", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/actions",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_MANAGER_ROLES))],
+)
 async def queue_action(
     request: Request,
     tenant_id: int,
@@ -435,7 +446,11 @@ async def queue_action(
     )
 
 
-@router.post("/actions/{action_id}/approve", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/actions/{action_id}/approve",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_MANAGER_ROLES))],
+)
 async def approve_action(
     request: Request,
     tenant_id: int,
@@ -479,7 +494,9 @@ async def approve_action(
 
 
 @router.post(
-    "/actions/{action_id}/rollback", response_model=APIResponse[Dict[str, Any]]
+    "/actions/{action_id}/rollback",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_MANAGER_ROLES))],
 )
 async def rollback_applied_action(
     request: Request,
@@ -531,7 +548,11 @@ class ConfirmActionRequest(BaseModel):
     )
 
 
-@router.post("/actions/{action_id}/confirm", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/actions/{action_id}/confirm",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_ADMIN_ROLES))],
+)
 async def confirm_soft_blocked_action(
     request: Request,
     tenant_id: int,
@@ -639,7 +660,11 @@ async def confirm_soft_blocked_action(
     )
 
 
-@router.post("/actions/approve-all", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/actions/approve-all",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_MANAGER_ROLES))],
+)
 async def approve_all_actions(
     request: Request,
     tenant_id: int,
@@ -681,7 +706,11 @@ async def approve_all_actions(
     )
 
 
-@router.post("/actions/{action_id}/dismiss", response_model=APIResponse[Dict[str, Any]])
+@router.post(
+    "/actions/{action_id}/dismiss",
+    response_model=APIResponse[Dict[str, Any]],
+    dependencies=[Depends(require_role(_MANAGER_ROLES))],
+)
 async def dismiss_action(
     request: Request,
     tenant_id: int,

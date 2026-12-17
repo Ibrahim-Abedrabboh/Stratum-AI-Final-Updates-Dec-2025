@@ -688,6 +688,7 @@ class SegmentService:
         # Get total count
         count_result = await self.db.execute(
             select(func.count(CDPSegmentMembership.id)).where(
+                CDPSegmentMembership.tenant_id == self.tenant_id,
                 CDPSegmentMembership.segment_id == segment_id,
                 CDPSegmentMembership.is_active == True,
             )
@@ -699,6 +700,8 @@ class SegmentService:
             select(CDPProfile)
             .join(CDPSegmentMembership)
             .where(
+                CDPProfile.tenant_id == self.tenant_id,
+                CDPSegmentMembership.tenant_id == self.tenant_id,
                 CDPSegmentMembership.segment_id == segment_id,
                 CDPSegmentMembership.is_active == True,
             )
