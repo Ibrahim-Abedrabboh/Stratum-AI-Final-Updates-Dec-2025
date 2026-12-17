@@ -18,13 +18,18 @@ The composite score determines whether automation can proceed:
 
 import logging
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Optional
 
 from app.stratum.models import SignalHealth
 
 logger = logging.getLogger("stratum.signal_health")
+
+
+# Clocks on platform servers and ours drift a little; beyond this a future
+# timestamp is a data error, not fresh data (B-030).
+_MAX_CLOCK_SKEW = timedelta(minutes=5)
 
 
 class HealthStatus(str, Enum):
@@ -280,8 +285,17 @@ class SignalHealthCalculator:
             issues.append("No data timestamp available - assuming stale")
             return 50.0  # Moderate penalty
 
+        if last_data_received.tzinfo is None:
+            # Naive timestamps are stored as UTC in this codebase (B-030).
+            last_data_received = last_data_received.replace(tzinfo=UTC)
         now = datetime.now(UTC)
-        age_hours = (now - last_data_received).total_seconds() / 3600
+        age = now - last_data_received
+        if age < -_MAX_CLOCK_SKEW:
+            issues.append(
+                "Data timestamp is in the future - treated as stale until it is valid"
+            )
+            return 0.0
+        age_hours = max(age.total_seconds(), 0.0) / 3600
 
         if age_hours <= self.config.max_data_age_hours:
             return 100.0
