@@ -592,6 +592,23 @@ def setup_test_database(sync_engine):
                 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO {RLS_APP_ROLE};
                 """))
 
+    if RLS_ENFORCED:
+        # The app's own engines (used by webhooks, Celery tasks and anything
+        # that opens AsyncSessionLocal/SyncSessionLocal itself) connect as the
+        # runtime role too, so code paths outside the request session are held
+        # to row-level security as well. Test fixtures use their own engines
+        # and still seed as the superuser.
+        from app.db.session import async_engine as app_async_engine
+        from app.db.session import sync_engine as app_sync_engine
+
+        def _as_app_role(dbapi_connection, connection_record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute(f"SET ROLE {RLS_APP_ROLE}")
+            cursor.close()
+
+        event.listen(app_async_engine.sync_engine, "connect", _as_app_role)
+        event.listen(app_sync_engine, "connect", _as_app_role)
+
     yield
 
 
