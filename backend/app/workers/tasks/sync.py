@@ -128,7 +128,12 @@ def sync_campaign_data(self, tenant_id: int, campaign_id: int):
                     "campaign_id": campaign_id,
                     "platform": platform,
                 }
-            sync_platform_campaigns.delay(tenant_id, platform)
+            try:
+                sync_platform_campaigns.delay(tenant_id, platform)
+            except Exception:
+                # Nothing was queued: release the key so a retry can hand off.
+                _get_redis_client().delete(handoff_key)
+                raise
             return {
                 "status": "delegated",
                 "campaign_id": campaign_id,

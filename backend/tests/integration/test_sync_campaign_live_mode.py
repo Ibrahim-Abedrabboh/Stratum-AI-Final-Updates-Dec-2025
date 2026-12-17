@@ -118,3 +118,25 @@ def test_repeated_live_syncs_queue_one_platform_sync(sync_engine, make_campaign)
     first_delay.assert_called_once_with(tenant_id, "meta")
     assert second["status"] == "already_queued"
     second_delay.assert_not_called()
+
+
+def test_failed_handoff_does_not_block_the_next_sync(sync_engine, make_campaign):
+    """If queueing the platform sync fails, the dedupe key must not block a
+    retry for the next five minutes."""
+    from app.workers.tasks import sync as mod
+
+    tenant_id, campaign_id = make_campaign("meta")
+
+    with (
+        patch.object(mod.settings, "use_mock_ad_data", False),
+        patch.object(mod, "publish_event"),
+        patch.object(
+            mod.sync_platform_campaigns, "delay", side_effect=ConnectionError("broker")
+        ),
+    ):
+        mod.sync_campaign_data.apply(args=(tenant_id, campaign_id))
+
+    result, _, delay = _run(tenant_id, campaign_id)
+
+    assert result["status"] == "delegated"
+    delay.assert_called_once_with(tenant_id, "meta")
