@@ -32,6 +32,10 @@ from app.tenancy import TenantContext, get_tenant, require_tenant, tenant_query
 logger = get_logger(__name__)
 router = APIRouter()
 
+# Command Center shows stored nightly scores only while they are this fresh
+# (one missed nightly run is tolerated); older scores are not shown as current.
+COMMAND_CENTER_MAX_SCORE_AGE_DAYS = 3
+
 
 # =============================================================================
 # Request/Response Schemas
@@ -736,15 +740,13 @@ async def get_command_center(
     """
     Get Command Center data with scaling scores and recommended actions.
 
-    Returns campaigns grouped by recommended action (scale, watch, fix, pause).
+    Scores come from the nightly ``calculate_daily_scores`` run (B-079): the
+    newest stored day, if it is at most ``COMMAND_CENTER_MAX_SCORE_AGE_DAYS``
+    old. Campaigns without a stored score that day are counted as
+    ``unscored`` instead of being scored on the spot against a made-up
+    baseline.
     """
-    from app.analytics.logic.scoring import scaling_score
-    from app.analytics.logic.types import (
-        BaselineMetrics,
-        EntityLevel,
-        EntityMetrics,
-    )
-    from app.analytics.logic.types import Platform as PlatformEnum
+    from app.models import FactScalingScore
 
     # Get campaigns
     campaigns_query = tenant_query(db, Campaign, tenant_id)
@@ -754,65 +756,50 @@ async def get_command_center(
     result = await db.execute(campaigns_query)
     campaigns = result.scalars().all()
 
+    today = datetime.now(timezone.utc).date()
+    latest = await db.execute(
+        select(func.max(FactScalingScore.date)).where(
+            FactScalingScore.tenant_id == tenant_id,
+            FactScalingScore.entity_level == "campaign",
+            FactScalingScore.date
+            >= today - timedelta(days=COMMAND_CENTER_MAX_SCORE_AGE_DAYS),
+        )
+    )
+    scored_as_of = latest.scalar_one_or_none()
+
+    scores: dict[str, Any] = {}
+    if scored_as_of is not None:
+        score_rows = await db.execute(
+            select(FactScalingScore).where(
+                FactScalingScore.tenant_id == tenant_id,
+                FactScalingScore.entity_level == "campaign",
+                FactScalingScore.date == scored_as_of,
+            )
+        )
+        scores = {row.entity_id: row for row in score_rows.scalars().all()}
+
     command_center_data = []
+    unscored = 0
 
     for c in campaigns:
-        spend = c.total_spend_cents / 100 if c.total_spend_cents else 0
-        revenue = c.revenue_cents / 100 if c.revenue_cents else 0
-        impressions = c.impressions or 0
-        clicks = c.clicks or 0
-        conversions = c.conversions or 0
-
-        # Build metrics
-        entity = EntityMetrics(
-            entity_id=str(c.id),
-            entity_name=c.name,
-            entity_level=EntityLevel.CAMPAIGN,
-            platform=PlatformEnum(c.platform.value if c.platform else "meta"),
-            date=datetime.now(timezone.utc),
-            spend=spend,
-            impressions=impressions,
-            clicks=clicks,
-            conversions=conversions,
-            revenue=revenue,
-            ctr=c.ctr or 0,
-            cvr=(conversions / max(clicks, 1) * 100) if clicks > 0 else 0,
-            cpa=(spend / max(conversions, 1)) if conversions > 0 else 0,
-            roas=c.roas or 0,
-        )
-
-        baseline = BaselineMetrics(
-            spend=spend * 0.9,
-            impressions=int(impressions * 0.95),
-            clicks=int(clicks * 0.95),
-            conversions=int(conversions * 0.95),
-            revenue=revenue * 0.9,
-            ctr=c.ctr * 0.95 if c.ctr else 0,
-            cvr=0,
-            cpa=0,
-            roas=c.roas * 0.9 if c.roas else 0,
-        )
-
-        # Calculate scaling score
-        score_result = scaling_score(entity, baseline)
-
-        # Determine action
-        if score_result.score >= 0.25:
-            action = "scale"
-        elif score_result.score <= -0.25:
-            action = "fix"
-        else:
-            action = "watch"
-
+        stored = scores.get(str(c.id))
+        if stored is None:
+            unscored += 1
+            continue
+        action = stored.action or "watch"
         if action_filter and action != action_filter:
             continue
+
+        spend = c.total_spend_cents / 100 if c.total_spend_cents else 0
+        revenue = c.revenue_cents / 100 if c.revenue_cents else 0
+        conversions = c.conversions or 0
 
         command_center_data.append(
             {
                 "campaign_id": c.id,
                 "campaign_name": c.name,
-                "platform": c.platform.value if c.platform else "unknown",
-                "status": c.status.value if c.status else "unknown",
+                "platform": getattr(c.platform, "value", c.platform) or "unknown",
+                "status": getattr(c.status, "value", c.status) or "unknown",
                 "spend": round(spend, 2),
                 "revenue": round(revenue, 2),
                 "roas": round(c.roas or 0, 2),
@@ -821,15 +808,16 @@ async def get_command_center(
                 ),
                 "ctr": round(c.ctr or 0, 2),
                 "conversions": conversions,
-                "scaling_score": round(score_result.score, 2),
+                "scaling_score": round(stored.score, 2),
+                "health_score": stored.health_score,
                 "action": action,
                 "signals": {
-                    "roas_momentum": round(score_result.roas_delta, 4),
-                    "cpa_delta": round(score_result.cpa_delta, 4),
-                    "cvr_delta": round(score_result.cvr_delta, 4),
-                    "ctr_delta": round(score_result.ctr_delta, 4),
+                    "roas_momentum": round(stored.roas_delta or 0, 4),
+                    "cpa_delta": round(stored.cpa_delta or 0, 4),
+                    "cvr_delta": round(stored.cvr_delta or 0, 4),
+                    "ctr_delta": round(stored.ctr_delta or 0, 4),
                 },
-                "recommendations": score_result.recommendations,
+                "recommendations": stored.recommendations or [],
             }
         )
 
@@ -840,11 +828,13 @@ async def get_command_center(
         success=True,
         data={
             "items": command_center_data[:limit],
+            "scored_as_of": scored_as_of.isoformat() if scored_as_of else None,
             "summary": {
                 "total": len(command_center_data),
                 "scale": sum(1 for x in command_center_data if x["action"] == "scale"),
                 "watch": sum(1 for x in command_center_data if x["action"] == "watch"),
                 "fix": sum(1 for x in command_center_data if x["action"] == "fix"),
+                "unscored": unscored,
             },
         },
     )

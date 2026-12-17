@@ -184,8 +184,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
               Command Center
             </h3>
             <p className="text-sm text-muted-foreground">
-              Campaign actions based on scaling scores
+              {data?.scored_as_of
+                ? `Scores from ${data.scored_as_of}, compared with the previous 7 days`
+                : 'No scores yet. Campaigns are scored nightly once they have a week of data.'}
             </p>
+            {(data?.summary?.unscored ?? 0) > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {data?.summary?.unscored} campaign
+                {data?.summary?.unscored === 1 ? '' : 's'} not scored yet
+              </p>
+            )}
           </div>
 
           {/* Summary badges */}
@@ -299,8 +307,8 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                   <td className="px-4 py-3">
                     <div className="flex gap-3">
                       <SignalIndicator value={item.signals.roas_momentum} label="ROAS" />
-                      <SignalIndicator value={item.signals.spend_efficiency} label="Eff." />
-                      <SignalIndicator value={item.signals.conversion_trend} label="Conv." />
+                      <SignalIndicator value={-item.signals.cpa_delta} label="CPA" />
+                      <SignalIndicator value={item.signals.cvr_delta} label="Conv." />
                     </div>
                   </td>
                 </tr>
@@ -312,11 +320,19 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                       <div className="flex items-start gap-4">
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">
-                            Recommendation
+                            Recommendations
                           </p>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {item.recommendation}
-                          </p>
+                          {item.recommendations.length > 0 ? (
+                            <ul className="mt-1 list-disc ps-5 text-sm text-muted-foreground">
+                              {item.recommendations.map((rec) => (
+                                <li key={rec}>{rec}</li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              No recommendations for this campaign.
+                            </p>
+                          )}
                         </div>
                         <div className="flex gap-2">
                           <button
