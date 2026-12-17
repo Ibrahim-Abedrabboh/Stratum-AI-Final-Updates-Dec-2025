@@ -268,7 +268,10 @@ Every step is reversible. Run staging first and soak it for one week.
    ```bash
    cd backend && MIGRATION_DATABASE_URL=<owner sync URL> python scripts/check_rls_readiness.py
    ```
-   It must print `Ready`. If it reports that a lookup function's owner cannot bypass RLS, the migration owner must be a superuser or have `BYPASSRLS`.
+   It must print `Ready`.
+   - If the role or its privileges are missing (for example because 072 ran as a role without `CREATEROLE`), run it with `--grant`. That re-applies 072's grants idempotently and never sets a password.
+   - If it reports that a lookup function's owner cannot bypass RLS, the migration owner must be a superuser or have `BYPASSRLS`.
+   - `stratum_app` is a cluster-wide role, so use one database cluster per environment. Otherwise a single password applies to staging and production.
 3. **Give `stratum_app` a login.** Take the password from the secret store and enter it in `psql` interactively. Never put it in a file or in shell history.
    ```sql
    ALTER ROLE stratum_app LOGIN PASSWORD :'pw';
@@ -291,7 +294,7 @@ Every step is reversible. Run staging first and soak it for one week.
      - a Paddle test webhook;
      - one run of each beat sweep.
    - Watch the logs for empty results or `row-level security` errors.
-7. **Roll back** by pointing `DATABASE_URL` and `DATABASE_URL_SYNC` back at the owner role and restarting. This is a configuration change only; no data changes.
+7. **Roll back** by pointing `DATABASE_URL` and `DATABASE_URL_SYNC` back at the owner role and restarting. This is a configuration change only; no data changes. Downgrading 072 revokes the grants but leaves the role in place, because it is cluster-wide. Drop it by hand only once nothing uses it, running `DROP OWNED BY stratum_app` in each database and then `DROP ROLE stratum_app`.
 
 ## Still open
 - Phase 7: remove the owner credentials from the API, worker and scheduler. Keep them only for migrations and break-glass access, and decide who holds them (an owner question).
