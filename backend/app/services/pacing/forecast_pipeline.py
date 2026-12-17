@@ -7,7 +7,7 @@ every forecast came back ``insufficient_data``. This module:
   for all platforms (``platform`` NULL) and one per platform;
 - stores 30-day forecasts for the main metrics at those scopes, replacing a
   same-day run instead of duplicating it;
-- deletes forecasts generated more than ``FORECAST_RETENTION_DAYS`` ago;
+- deletes daily forecasts generated more than ``FORECAST_RETENTION_DAYS`` ago;
 - formats a stored forecast in the shape ``frontend/src/api/pacing.ts``
   expects.
 
@@ -35,6 +35,8 @@ FORECAST_METRICS = (
     TargetMetric.ROAS,
 )
 FORECAST_TYPE = "daily"
+# Advisory-lock namespace for per-tenant rollup/forecast runs.
+_LOCK_NAMESPACE = "stratum.forecast_pipeline"
 
 
 def _kpi_row(
@@ -77,6 +79,13 @@ async def rollup_daily_kpis(
     (no account or campaign) are replaced, so late metric corrections are
     picked up on the next run. Returns the number of rows written.
     """
+    # Serialise rollup + forecast runs for this tenant until the transaction
+    # ends: the rows replaced below have NULL scope columns, which the unique
+    # constraint cannot protect, so overlapping runs would duplicate them.
+    await db.execute(
+        select(func.pg_advisory_xact_lock(func.hashtext(_LOCK_NAMESPACE), tenant_id))
+    )
+
     start = through - timedelta(days=days - 1)
     platform_col = Campaign.platform
     rows = (
@@ -247,6 +256,7 @@ async def run_tenant_forecasts(db: AsyncSession, tenant_id: int) -> dict[str, in
     pruned = await db.execute(
         delete(Forecast).where(
             Forecast.tenant_id == tenant_id,
+            Forecast.forecast_type == FORECAST_TYPE,
             Forecast.forecast_date < today - timedelta(days=FORECAST_RETENTION_DAYS),
         )
     )

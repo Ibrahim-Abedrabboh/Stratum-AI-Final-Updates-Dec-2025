@@ -180,6 +180,37 @@ def test_forecasts_older_than_retention_are_deleted(sync_engine, tenants):
     )
 
 
+def test_prune_keeps_other_forecast_types(sync_engine, tenants):
+    """Retention applies to the daily forecasts this pipeline stores."""
+    from app.workers.tasks.forecast import generate_forecast
+
+    with Session(sync_engine) as s:
+        s.execute(
+            text(
+                "INSERT INTO forecasts (id, tenant_id, forecast_date, "
+                "forecast_for_date, forecast_type, metric_type, forecasted_value, "
+                "model_type) VALUES (:id, :t, :d, :d, 'eom', 'spend', 1, 'keep')"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "t": tenants["rich"],
+                "d": TODAY - timedelta(days=100),
+            },
+        )
+        s.commit()
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    assert (
+        _count(
+            sync_engine,
+            "SELECT count(*) FROM forecasts WHERE tenant_id = :t AND model_type = 'keep'",
+            t=tenants["rich"],
+        )
+        == 1
+    )
+
+
 def test_thin_history_stores_no_forecast(sync_engine, tenants):
     from app.workers.tasks.forecast import generate_forecast
 
