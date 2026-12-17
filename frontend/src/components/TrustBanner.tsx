@@ -281,7 +281,8 @@ export const TrustBannerCompact: React.FC<TrustBannerProps> = ({
   return (
     <button
       className={`w-full rounded-lg px-4 py-2 flex items-center justify-between cursor-pointer hover:opacity-90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        trustStatus.overall_status === 'critical'
+        // No signal data blocks automation like critical does (B-082).
+        trustStatus.overall_status === 'critical' || trustStatus.overall_status === 'no_data'
           ? 'bg-red-500/10 border border-red-500/30 dark:border-red-500/20'
           : trustStatus.overall_status === 'degraded'
           ? 'bg-orange-500/10 border border-orange-500/30 dark:border-orange-500/20'
