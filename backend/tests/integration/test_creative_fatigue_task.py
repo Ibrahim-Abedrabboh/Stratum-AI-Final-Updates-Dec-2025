@@ -134,3 +134,20 @@ def test_one_bad_asset_does_not_stop_the_sweep(sync_engine, assets):
             {"i": assets["worn"]},
         ).scalar_one()
     assert worn == pytest.approx(75.0)
+
+
+def test_alert_publish_failure_does_not_stop_the_sweep(sync_engine, assets):
+    """A Redis outage while publishing must not abort later tenants; the
+    failure is counted so it is visible."""
+    from app.workers.tasks import creative as mod
+
+    with patch.object(mod, "publish_event", side_effect=ConnectionError("redis")):
+        result = mod.calculate_all_fatigue_scores.apply().get()
+
+    assert result["alerts_failed"] >= 1
+    with Session(sync_engine) as s:
+        worn = s.execute(
+            text("SELECT fatigue_score FROM creative_assets WHERE id = :i"),
+            {"i": assets["worn"]},
+        ).scalar_one()
+    assert worn == pytest.approx(75.0)
