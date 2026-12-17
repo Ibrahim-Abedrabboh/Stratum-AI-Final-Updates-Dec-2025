@@ -35,6 +35,7 @@ from app.schemas import (
     CreativeAssetUpdate,
     PaginatedResponse,
 )
+from app.services.asset_fatigue import FATIGUED_THRESHOLD, asset_fatigue_score
 from app.services.storage import StorageError, get_object_storage
 
 logger = get_logger(__name__)
@@ -289,7 +290,7 @@ async def list_folders(
 async def get_fatigued_assets(
     request: Request,
     db: AsyncSession = Depends(get_async_session),
-    threshold: float = Query(70.0, ge=0, le=100),
+    threshold: float = Query(FATIGUED_THRESHOLD, ge=0, le=100),
     limit: int = Query(20, ge=1, le=100),
 ):
     """
@@ -478,29 +479,7 @@ async def calculate_fatigue_score(
             detail="Asset not found",
         )
 
-    # Calculate fatigue score
-    from datetime import datetime, timedelta, timezone
-
-    base_score = 0.0
-
-    # Factor 1: Times used (max 30 points)
-    if asset.times_used > 0:
-        base_score += min(30, asset.times_used * 3)
-
-    # Factor 2: Age since first use (max 30 points)
-    if asset.first_used_at:
-        days_active = (datetime.now(timezone.utc) - asset.first_used_at).days
-        base_score += min(30, days_active * 0.5)
-
-    # Factor 3: High impression volume (max 20 points)
-    if asset.impressions > 100000:
-        base_score += min(20, (asset.impressions / 100000) * 5)
-
-    # Factor 4: CTR below threshold (max 20 points)
-    if asset.ctr and asset.ctr < 1.0:
-        base_score += 20 - (asset.ctr * 10)
-
-    asset.fatigue_score = min(100, base_score)
+    asset.fatigue_score = asset_fatigue_score(asset)
     await db.commit()
 
     return APIResponse(
