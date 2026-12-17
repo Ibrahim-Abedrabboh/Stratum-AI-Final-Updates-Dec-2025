@@ -14,7 +14,9 @@ from celery import shared_task
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.auth_lookup import live_tenant_ids
 from app.db.session import async_session_factory
+from app.db.tenant_context import set_current_tenant
 from app.models.trust_layer import (
     AttributionVarianceStatus,
     FactAttributionVarianceDaily,
@@ -164,27 +166,30 @@ def attribution_variance_rollup(
                     f"Starting attribution variance rollup for date={rollup_date}, tenant_id={tenant_id}"
                 )
 
-                # Get list of tenants to process
+                # Get list of tenants to process (the tenants table has no
+                # RLS, so listing them needs no tenant context).
                 if tenant_id:
                     tenant_ids = [tenant_id]
                 else:
-                    from app.models.tenant import Tenant
-
-                    result = await db.execute(
-                        select(Tenant.id).where(Tenant.is_active == True)
-                    )
-                    tenant_ids = [row[0] for row in result.all()]
+                    tenant_ids = await live_tenant_ids(db)
 
                 records_created = 0
+                skipped_no_ga4 = 0
 
                 for tid in tenant_ids:
+                    # RLS: everything below reads and writes this tenant only.
+                    # Flush first so pending rows are written under the
+                    # tenant they belong to.
+                    await db.flush()
+                    set_current_tenant(tid)
                     for platform in PLATFORMS:
                         # Fetch GA4 and platform metrics
                         metrics = await fetch_attribution_metrics(
                             db, tid, platform, rollup_date
                         )
 
-                        if not metrics:
+                        if metrics is None:
+                            skipped_no_ga4 += 1
                             continue
 
                         # Calculate deltas
@@ -271,6 +276,7 @@ def attribution_variance_rollup(
                     "status": "success",
                     "date": rollup_date.isoformat(),
                     "records_processed": records_created,
+                    "skipped_no_ga4_source": skipped_no_ga4,
                 }
 
             except Exception as e:
@@ -281,86 +287,78 @@ def attribution_variance_rollup(
     return asyncio.run(run_rollup())
 
 
+async def fetch_ga4_metrics(
+    db: AsyncSession,
+    tenant_id: int,
+    platform: str,
+    target_date: date,
+) -> Optional[Dict[str, Any]]:
+    """Return measured GA4 revenue and conversions for one platform and day.
+
+    No GA4 collector exists yet, so there is no measured GA4 data to compare
+    against and this returns ``None``. It must never estimate GA4 figures from
+    platform numbers: the variance it feeds is part of EMQ and therefore of
+    signal health, so a made-up comparison would loosen the trust gate.
+    """
+    return None
+
+
+async def fetch_platform_metrics(
+    db: AsyncSession,
+    tenant_id: int,
+    platform: str,
+    target_date: date,
+) -> Dict[str, Any]:
+    """Sum platform-reported revenue and conversions for one platform and day."""
+    from app.models import Campaign, CampaignMetric
+
+    row = (
+        await db.execute(
+            select(
+                func.coalesce(func.sum(CampaignMetric.revenue_cents), 0),
+                func.coalesce(func.sum(CampaignMetric.conversions), 0),
+            )
+            .join(Campaign, Campaign.id == CampaignMetric.campaign_id)
+            .where(
+                and_(
+                    CampaignMetric.tenant_id == tenant_id,
+                    CampaignMetric.date == target_date,
+                    Campaign.tenant_id == tenant_id,
+                    Campaign.platform == platform,
+                    Campaign.is_deleted == False,  # noqa: E712
+                )
+            )
+        )
+    ).one()
+    return {
+        "platform_revenue": round(int(row[0]) / 100, 2),
+        "platform_conversions": int(row[1]),
+    }
+
+
 async def fetch_attribution_metrics(
     db: AsyncSession,
     tenant_id: int,
     platform: str,
     target_date: date,
 ) -> Optional[Dict[str, Any]]:
+    """Pair measured GA4 data with platform data for one platform and day.
+
+    Returns ``None`` when there is no measured GA4 data, in which case the
+    caller writes no variance record.
     """
-    Fetch attribution metrics from both GA4 and platform sources.
-
-    In production, this would:
-    1. Query fact_daily_metrics for platform-reported data
-    2. Query GA4 API or fact_ga4_sessions for GA4 data
-    3. Match by UTM source/medium
-
-    For now, returns placeholder data if connections exist.
-    """
-    # Check if tenant has this platform connected
-    from app.models.campaign_builder import TenantPlatformConnection
-
-    result = await db.execute(
-        select(TenantPlatformConnection).where(
-            and_(
-                TenantPlatformConnection.tenant_id == tenant_id,
-                TenantPlatformConnection.platform == platform,
-                TenantPlatformConnection.is_connected == True,
-            )
-        )
-    )
-    connection = result.scalar_one_or_none()
-
-    if not connection:
+    ga4 = await fetch_ga4_metrics(db, tenant_id, platform, target_date)
+    if ga4 is None:
         return None
 
-    # Query actual metrics from campaign data
-    from app.models import Campaign
-
-    result = await db.execute(
-        select(Campaign).where(
-            and_(
-                Campaign.tenant_id == tenant_id,
-                Campaign.platform == platform,
-                Campaign.is_deleted == False,
-            )
-        )
+    platform_metrics = await fetch_platform_metrics(
+        db, tenant_id, platform, target_date
     )
-    campaigns = result.scalars().all()
-
-    if not campaigns:
-        return None
-
-    # Aggregate campaign metrics as platform-reported data
-    platform_revenue = sum((c.revenue_cents or 0) / 100 for c in campaigns)
-    platform_conversions = sum(c.conversions or 0 for c in campaigns)
-
-    # GA4 data typically shows lower numbers due to different attribution windows
-    # Apply standard variance adjustment based on platform characteristics
-    platform_variance = {
-        "meta": 0.82,  # Meta over-reports by ~18% typically
-        "google": 0.88,  # Google over-reports by ~12%
-        "tiktok": 0.78,  # TikTok over-reports by ~22%
-        "snapchat": 0.75,  # Snapchat over-reports by ~25%
-    }
-
-    adjustment = platform_variance.get(platform, 0.85)
-
-    # Check for GA4 connection data
-    ga4_revenue = platform_revenue * adjustment
-    ga4_conversions = int(platform_conversions * adjustment)
-
-    # If connection has GA4 data cached, use that instead
-    ga4_data = getattr(connection, "ga4_metrics", None)
-    if ga4_data and isinstance(ga4_data, dict):
-        ga4_revenue = ga4_data.get("revenue", ga4_revenue)
-        ga4_conversions = ga4_data.get("conversions", ga4_conversions)
-
     return {
-        "ga4_revenue": round(ga4_revenue, 2),
-        "platform_revenue": round(platform_revenue, 2),
-        "ga4_conversions": ga4_conversions,
-        "platform_conversions": platform_conversions,
+        "ga4_revenue": round(float(ga4["revenue"]), 2),
+        "platform_revenue": platform_metrics["platform_revenue"],
+        "ga4_conversions": int(ga4["conversions"]),
+        "platform_conversions": platform_metrics["platform_conversions"],
     }
 
 
