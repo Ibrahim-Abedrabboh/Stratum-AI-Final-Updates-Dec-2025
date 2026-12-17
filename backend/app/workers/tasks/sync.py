@@ -21,12 +21,16 @@ from app.db.session import SyncSessionLocal
 from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, CampaignMetric, Tenant
 from app.workers.locks import with_distributed_lock
-from app.workers.tasks.helpers import publish_event
+from app.workers.tasks.helpers import _get_redis_client, publish_event
 
 logger = get_task_logger(__name__)
 
 # Platforms PlatformSyncOrchestrator can pull live data for.
 LIVE_SYNC_PLATFORMS = ("meta", "tiktok", "snapchat")
+
+# How long a single-campaign sync hand-off suppresses further hand-offs for
+# the same tenant and platform.
+PLATFORM_HANDOFF_TTL_SECONDS = 300
 
 
 def _run_async(coro, timeout_seconds: int = 300):
@@ -110,6 +114,17 @@ def sync_campaign_data(self, tenant_id: int, campaign_id: int):
                 )
                 return {
                     "status": "unsupported_platform",
+                    "campaign_id": campaign_id,
+                    "platform": platform,
+                }
+            # One hand-off per tenant and platform at a time: repeated
+            # clicks must not stack full platform syncs (and API quota).
+            handoff_key = f"sync:platform-handoff:{tenant_id}:{platform}"
+            if not _get_redis_client().set(
+                handoff_key, "1", nx=True, ex=PLATFORM_HANDOFF_TTL_SECONDS
+            ):
+                return {
+                    "status": "already_queued",
                     "campaign_id": campaign_id,
                     "platform": platform,
                 }

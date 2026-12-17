@@ -50,6 +50,21 @@ def make_campaign(sync_engine):
         s.commit()
 
 
+@pytest.fixture(autouse=True)
+def _clear_handoff_keys():
+    """Each test starts without a pending hand-off for its tenant."""
+    from app.workers.tasks.helpers import _get_redis_client
+
+    def _clear():
+        client = _get_redis_client()
+        for key in client.scan_iter("sync:platform-handoff:*"):
+            client.delete(key)
+
+    _clear()
+    yield
+    _clear()
+
+
 def _run(tenant_id: int, campaign_id: int):
     from app.workers.tasks import sync as mod
 
@@ -89,3 +104,17 @@ def test_live_sync_reports_unsupported_platform(sync_engine, make_campaign):
     assert result["status"] == "unsupported_platform"
     delay.assert_not_called()
     assert not any(c.args[1] == "sync_complete" for c in publish.call_args_list)
+
+
+def test_repeated_live_syncs_queue_one_platform_sync(sync_engine, make_campaign):
+    """Each click on POST /campaigns/{id}/sync must not stack another full
+    tenant-platform sync while one is already queued."""
+    tenant_id, campaign_id = make_campaign("meta")
+
+    first, _, first_delay = _run(tenant_id, campaign_id)
+    second, _, second_delay = _run(tenant_id, campaign_id)
+
+    assert first["status"] == "delegated"
+    first_delay.assert_called_once_with(tenant_id, "meta")
+    assert second["status"] == "already_queued"
+    second_delay.assert_not_called()
