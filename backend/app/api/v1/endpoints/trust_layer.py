@@ -8,7 +8,7 @@ API endpoints for Trust Layer features:
 - Trust banners and status
 """
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -290,12 +290,33 @@ async def get_trust_status(
     }
 
     # Get signal health if enabled
-    if await can_access_feature(db, tenant_id, "signal_health"):
+    signal_health_enabled = await can_access_feature(db, tenant_id, "signal_health")
+    if not signal_health_enabled:
+        # No signal health is checked for this tenant, so nothing shows the
+        # data is safe to automate on: report automation as blocked
+        # (missing signal data fails closed; owner decision, B-082).
+        result["overall_status"] = "no_data"
+        result["automation_allowed"] = False
+        result["banners"].append(
+            {
+                "type": "info",
+                "title": "Signal health monitoring is off",
+                "message": (
+                    "Automation stays blocked until signal health "
+                    "monitoring is enabled for this workspace."
+                ),
+                "actions": ["Enable signal health monitoring"],
+            }
+        )
+    else:
         service = SignalHealthService(db)
         signal_data = await service.get_signal_health(tenant_id, target_date)
         result["signal_health"] = signal_data
 
-        if signal_data["status"] in ["degraded", "critical"]:
+        # Only measured "ok" or "risk" health lets automation proceed;
+        # degraded, critical, no_data or anything unrecognised blocks it
+        # (missing signal data fails closed, B-082).
+        if signal_data["status"] not in ["ok", "risk"]:
             result["overall_status"] = signal_data["status"]
             result["automation_allowed"] = False
             result["banners"].extend(signal_data["banners"])
@@ -340,12 +361,22 @@ async def _latest_health_rows(
     db: AsyncSession, tenant_id: int, target_date: Optional[date]
 ) -> List[FactSignalHealthDaily]:
     """Fetch the tenant's platform health rows for the most recent rollup
-    date at or before ``target_date`` (default today)."""
-    upper = target_date or date.today()
+    date at or before ``target_date`` (default today, UTC).
+
+    Only rollups within the execution gate's freshness window count. An
+    older row is stale: returning nothing makes the caller report the
+    blocking no-data health instead of previewing old data as current
+    (B-082).
+    """
+    from app.autopilot.gate import SIGNAL_HEALTH_FRESHNESS_DAYS
+
+    upper = target_date or datetime.now(timezone.utc).date()
+    earliest = upper - timedelta(days=SIGNAL_HEALTH_FRESHNESS_DAYS)
     latest = await db.execute(
         select(func.max(FactSignalHealthDaily.date)).where(
             FactSignalHealthDaily.tenant_id == tenant_id,
             FactSignalHealthDaily.date <= upper,
+            FactSignalHealthDaily.date >= earliest,
         )
     )
     as_of = latest.scalar_one_or_none()

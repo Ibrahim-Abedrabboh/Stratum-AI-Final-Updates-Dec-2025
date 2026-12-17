@@ -416,17 +416,22 @@ async def queue_action(
         body.action_json,
     )
 
-    action = await service.queue_action(
-        tenant_id=tenant_id,
-        action_type=body.action_type,
-        entity_type=body.entity_type,
-        entity_id=body.entity_id,
-        entity_name=body.entity_name,
-        platform=body.platform,
-        action_json=body.action_json,
-        before_value=body.before_value,
-        created_by_user_id=user_id,
-    )
+    try:
+        action = await service.queue_action(
+            tenant_id=tenant_id,
+            action_type=body.action_type,
+            entity_type=body.entity_type,
+            entity_id=body.entity_id,
+            entity_name=body.entity_name,
+            platform=body.platform,
+            action_json=body.action_json,
+            before_value=body.before_value,
+            created_by_user_id=user_id,
+        )
+    except ValueError as exc:
+        # Trust gate block (critical, missing or unknown signal health):
+        # nothing was queued. Report it as a conflict, not a server error.
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
     # Auto-approve if allowed
     if can_auto:

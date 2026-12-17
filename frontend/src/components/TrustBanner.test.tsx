@@ -207,6 +207,26 @@ describe('TrustBannerCompact', () => {
     expect(screen.getByText('Signal health degraded')).toBeInTheDocument();
   });
 
+  // B-082: no signal data blocks automation, so the compact banner uses
+  // the same blocked (red) styling as critical, not the amber warning.
+  it('styles the compact banner as blocked when there is no signal data', () => {
+    mockUseTrustStatus.mockReturnValue({
+      data: {
+        ...healthyTrustStatus,
+        overall_status: 'no_data',
+        automation_allowed: false,
+        banners: [],
+      },
+      isLoading: false,
+      error: null,
+    });
+
+    render(<TrustBannerCompact tenantId={1} />);
+    const banner = screen.getByLabelText('View trust status details');
+    expect(banner.className).toContain('bg-red-500/10');
+    expect(banner.className).not.toContain('bg-amber-500/10');
+  });
+
   it('calls onViewDetails when compact banner is clicked', () => {
     mockUseTrustStatus.mockReturnValue({
       data: degradedTrustStatus,

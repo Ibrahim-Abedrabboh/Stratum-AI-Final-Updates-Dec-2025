@@ -641,3 +641,21 @@ Decisions from the owner: disable tasks that have no real implementation; comput
   - The attribution rollup returns `success` (with a warning and `skipped_no_ga4_source`) when no GA4 source exists. Consider a distinct status once a monitor reads it.
   - CDP trait paging uses OFFSET by profile id. Profiles inserted mid-run can be skipped or repeated for that run. Keyset paging would also let a retry resume.
   - CDP `sum` traits count only JSON numbers and plain decimal strings. Values like `"1e3"`, `".5"` or booleans are skipped; the old Python path accepted some of them.
+
+## B-082 fixed (branch `sweetclaude-audit-b082`, 2026-12-17)
+
+| Item | Commit | Note |
+|---|---|---|
+| Signal-health no-data response | `2f06b55` | `automation_blocked` is now true. |
+| `/trust-status` | `2f06b55` | Only `ok`/`risk` allow automation; `no_data` or unknown blocks. |
+| Insights autopilot check | `2f06b55` | Same rule, with a reason. |
+| `StratumIntegration` EMQ placeholder | `38afa38` | A `noData` response takes the blocking path. |
+| Overview trust-gate KPI | `74133f0`, `c7c45ea` | No data shows BLOCK, not HOLD, and the card reads "Block". |
+| Signal-health lookup date | `87d67e6` | The service read today's date, but the rollup writes yesterday's, so it always found no data. It now uses the latest rollup within 2 days; older is stale and blocks. |
+| Autopilot `queue_action` | `2f75c4d` | The execution entry point queued no_data/unknown as healthy. It now blocks them like critical. |
+| `POST /autopilot/actions` | `1393612` | A trust-gate block returned 500. It now returns 409 with the reason. |
+| Compact trust banner | `76f481a` | No data uses the red blocked style. |
+
+Owner decision (2026-12-17): when a tenant does not have the `signal_health` feature, `/trust-status` reports automation as blocked (`no_data`) with a banner saying so. `test_ok_when_no_features` was renamed `test_blocked_when_no_features` and updated to match.
+
+Still open (S3): a client-supplied `?date=` on the status endpoints can show an older day's "allowed" result. This is display only; execution always checks today (UTC).

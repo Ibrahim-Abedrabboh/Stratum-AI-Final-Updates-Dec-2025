@@ -24,6 +24,7 @@ import {
   mockKpis,
 } from '@/views/dashboard/overview/mockData';
 import type { AlertSummary, AutopilotDecisionRow } from '@/views/dashboard/overview/types';
+import { trustGateStatus } from '@/views/dashboard/overview/trustGateStatus';
 
 interface OverviewKpis {
   trustGate: { status: 'pass' | 'hold' | 'block'; holds: number; delta: number };
@@ -145,11 +146,7 @@ export function useOverviewData(): OverviewData {
     // single endpoint is unavailable.
     const kpis: OverviewKpis = {
       trustGate: {
-        status: trust?.automation_allowed
-          ? 'pass'
-          : trust?.overall_status === 'critical'
-            ? 'block'
-            : 'hold',
+        status: trustGateStatus(trust),
         holds: trust?.banners?.length ?? mockKpis.trustGate.holds,
         delta: 0,
       },

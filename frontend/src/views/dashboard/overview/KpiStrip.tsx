@@ -36,27 +36,31 @@ export function KpiStrip({ kpis, loading, error }: KpiStripProps) {
   // it leads. Else signal health if degraded. Else ROAS.
   const trustNeedsAttention = k.trustGate.status !== 'pass' || k.trustGate.holds > 0;
   const signalNeedsAttention = k.signalHealth.score < 70;
+  const trustBlocked = k.trustGate.status === 'block';
   const trustEmphasis = trustNeedsAttention ? 'glow' : 'default';
+  const trustValue = k.trustGate.status === 'pass' ? 'Pass' : trustBlocked ? 'Block' : 'Hold';
   const signalEmphasis = !trustNeedsAttention && signalNeedsAttention ? 'glow' : 'default';
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <KPI
         label="Trust Gate"
-        value={loading ? undefined : k.trustGate.status === 'pass' ? 'Pass' : 'Hold'}
+        value={loading ? undefined : trustValue}
         delta={
           k.trustGate.holds > 0
             ? { value: k.trustGate.holds, format: 'absolute', invert: true }
             : undefined
         }
         footnote={
-          k.trustGate.holds > 0
-            ? `${k.trustGate.holds} hold${k.trustGate.holds === 1 ? '' : 's'} active`
-            : 'All automations clear'
+          trustBlocked
+            ? 'Automation blocked'
+            : k.trustGate.holds > 0
+              ? `${k.trustGate.holds} hold${k.trustGate.holds === 1 ? '' : 's'} active`
+              : 'All automations clear'
         }
         status={{
           label: trustNeedsAttention ? 'Action needed' : 'Operational',
-          variant: trustNeedsAttention ? 'degraded' : 'healthy',
+          variant: trustBlocked ? 'unhealthy' : trustNeedsAttention ? 'degraded' : 'healthy',
           pulse: !trustNeedsAttention,
         }}
         emphasis={trustEmphasis}

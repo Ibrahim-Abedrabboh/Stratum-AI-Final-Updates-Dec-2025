@@ -46,13 +46,14 @@ async def _seed_signal_health(
     status,
     emq_score: float = 95.0,
     event_loss_pct: float = 2.0,
+    days_ago: int = 0,
 ):
-    """Insert a fact_signal_health_daily row for today."""
+    """Insert a fact_signal_health_daily row for today (or ``days_ago``)."""
     from app.models.trust_layer import FactSignalHealthDaily
 
     record = FactSignalHealthDaily(
         tenant_id=tenant_id,
-        date=dt.date.today(),
+        date=dt.date.today() - dt.timedelta(days=days_ago),
         platform=platform,
         account_id="acct_1",
         emq_score=emq_score,
@@ -112,7 +113,8 @@ class TestSignalHealth:
         assert resp.status_code == 200, resp.text
         data = resp.json()["data"]
         assert data["status"] == "no_data"
-        assert data["automation_blocked"] is False
+        # B-082: missing signal data blocks automation.
+        assert data["automation_blocked"] is True
 
     async def test_critical_record_blocks_automation(
         self,
@@ -140,6 +142,60 @@ class TestSignalHealth:
         assert data["automation_blocked"] is True
         assert len(data["platform_rows"]) == 1
         assert data["platform_rows"][0]["platform"] == "meta"
+
+    async def test_yesterdays_rollup_is_current(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """The nightly rollup writes rows dated yesterday. Without a date the
+        latest recent rollup is used, so a healthy tenant is not reported as
+        no_data (and therefore blocked) every day."""
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _set_features(db_session, test_tenant["id"], signal_health=True)
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=1,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/signal-health"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["status"] == "ok"
+        assert data["automation_blocked"] is False
+        yesterday = dt.date.today() - dt.timedelta(days=1)
+        assert data["date"] == yesterday.isoformat()
+
+    async def test_stale_rollup_counts_as_no_data(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """Rows older than the allowed rollup lag are stale: blocked."""
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _set_features(db_session, test_tenant["id"], signal_health=True)
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=3,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/signal-health"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["status"] == "no_data"
+        assert data["automation_blocked"] is True
 
     async def test_history_returns_empty_envelope(
         self,
@@ -169,13 +225,15 @@ class TestTrustStatus:
         )
         assert resp.status_code == 403
 
-    async def test_ok_when_no_features(
+    async def test_blocked_when_no_features(
         self,
         authenticated_client: AsyncClient,
         db_session: AsyncSession,
         test_tenant,
     ):
-        # Both trust features off -> bare status, automation allowed.
+        # Both trust features off -> no signal health is checked, so
+        # automation is reported blocked (owner decision, B-082). This test
+        # previously asserted "ok" and automation allowed.
         await _set_features(
             db_session,
             test_tenant["id"],
@@ -187,9 +245,55 @@ class TestTrustStatus:
         )
         assert resp.status_code == 200, resp.text
         data = resp.json()["data"]
-        assert data["overall_status"] == "ok"
-        assert data["automation_allowed"] is True
+        assert data["overall_status"] == "no_data"
+        assert data["automation_allowed"] is False
         assert data["signal_health"] is None
+        assert data["banners"]
+
+    async def test_blocked_when_signal_health_feature_off(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """Attribution variance alone never unblocks automation."""
+        await _set_features(
+            db_session,
+            test_tenant["id"],
+            signal_health=False,
+            attribution_variance=True,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/trust-status"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["automation_allowed"] is False
+        assert data["overall_status"] == "no_data"
+
+    async def test_no_signal_data_blocks_automation(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """B-082: with signal health enabled but no rows for the day, the
+        combined status must not report automation as allowed."""
+        await _set_features(
+            db_session,
+            test_tenant["id"],
+            signal_health=True,
+            attribution_variance=False,
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/trust-status"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["automation_allowed"] is False
+        assert data["overall_status"] == "no_data"
+        assert data["signal_health"]["status"] == "no_data"
+        assert data["banners"]
 
     async def test_degraded_signal_health_blocks_automation(
         self,
@@ -222,3 +326,51 @@ class TestTrustStatus:
         assert data["automation_allowed"] is False
         assert data["signal_health"] is not None
         assert data["signal_health"]["status"] == "degraded"
+
+
+# =============================================================================
+# Trust gate preview — staleness
+# =============================================================================
+class TestTrustGateStaleness:
+    async def test_recent_rollup_is_used(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=1,
+        )
+        resp = await authenticated_client.get(f"{_base(test_tenant['id'])}/trust-gate")
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["data"]["data_available"] is True
+
+    async def test_stale_rollup_is_not_used(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        """B-082: a healthy row from long ago must not preview as current.
+        Beyond the execution gate's freshness window the preview has no
+        data and reports the blocking (critical) health."""
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _seed_signal_health(
+            db_session,
+            test_tenant["id"],
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=30,
+        )
+        resp = await authenticated_client.get(f"{_base(test_tenant['id'])}/trust-gate")
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["data_available"] is False
+        assert data["signal_health"]["status"] == "critical"

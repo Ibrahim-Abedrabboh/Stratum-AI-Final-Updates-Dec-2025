@@ -67,3 +67,28 @@ class TestActions:
         )
         assert resp.status_code == 200, resp.text
         assert "data" in resp.json()
+
+
+class TestQueueBlockedByTrustGate:
+    async def test_missing_signal_health_is_a_409_not_a_500(
+        self, authenticated_client: AsyncClient, test_tenant
+    ):
+        """B-082: with no signal-health data the trust gate blocks queueing.
+        The block must come back as a clear client error, and nothing may be
+        queued."""
+        resp = await authenticated_client.post(
+            f"{_base(test_tenant['id'])}/actions",
+            json={
+                "action_type": "budget_increase",
+                "entity_type": "campaign",
+                "entity_id": "cmp_1",
+                "entity_name": "Campaign 1",
+                "platform": "meta",
+                "action_json": {"amount": 10},
+            },
+        )
+        assert resp.status_code == 409, resp.text
+        assert "manual intervention" in resp.text
+
+        listed = await authenticated_client.get(f"{_base(test_tenant['id'])}/actions")
+        assert listed.json()["data"]["actions"] == []

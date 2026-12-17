@@ -50,6 +50,21 @@ class TestSignalHealthFromEmq:
         )
         assert health.overall_score >= 80
 
+    def test_no_data_placeholder_is_not_scored_as_healthy(self, integ):
+        """B-082: EmqService's noData response carries placeholder drivers
+        (built from a 75.0 base score). They are not measurements, so they
+        must take the blocking missing-data path."""
+        from app.services.emq_service import EmqService
+
+        placeholder = EmqService(session=None)._get_default_emq_response()
+        assert placeholder["noData"] is True
+
+        health = integ.calculate_signal_health_from_emq_response(placeholder)
+        missing = integ.health_calculator.calculate()
+
+        assert health.overall_score == missing.overall_score
+        assert health.overall_score < 40
+
     def test_missing_drivers_use_defaults(self, integ):
         # empty drivers -> calculator uses the bridge's default values
         health = integ.calculate_signal_health_from_emq_response({"drivers": []})

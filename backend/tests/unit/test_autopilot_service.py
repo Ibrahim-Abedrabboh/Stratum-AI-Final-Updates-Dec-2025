@@ -198,11 +198,34 @@ class TestQueueAction:
         db.commit.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_unknown_signal_status_queues_action(
-        self, service, db, stub_signal_health
+    @pytest.mark.parametrize("status", [None, "no_data", "unknown"])
+    async def test_missing_signal_status_blocks_action(
+        self, service, db, stub_signal_health, status
     ):
-        """Missing signal status defaults to the healthy path."""
-        stub_signal_health(None)
+        """B-082: missing or unknown signal health blocks, like critical.
+
+        This replaces a test that asserted the opposite ("missing signal
+        status defaults to the healthy path"), which was the fail-open
+        behaviour B-082 removes.
+        """
+        stub_signal_health(status)
+
+        with pytest.raises(ValueError, match="manual intervention"):
+            await service.queue_action(
+                tenant_id=1,
+                action_type="pause_creative",
+                entity_type="creative",
+                entity_id="cr_1",
+                entity_name="Creative 1",
+                platform="tiktok",
+                action_json={},
+            )
+        db.add.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_risk_signal_queues_action(self, service, db, stub_signal_health):
+        """Risk still means measured health at or above the PASS line."""
+        stub_signal_health("risk")
 
         action = await service.queue_action(
             tenant_id=1,
