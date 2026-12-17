@@ -42,9 +42,9 @@ from typing import Any, Optional
 
 from sqlalchemy import event, text
 from sqlalchemy.engine import Connection, Engine
-from sqlalchemy.pool import Pool
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session, SessionTransaction
+from sqlalchemy.pool import Pool
 
 _current_tenant_id: ContextVar[Optional[int]] = ContextVar(
     "stratum_db_tenant_id", default=None
