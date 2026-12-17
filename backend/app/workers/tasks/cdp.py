@@ -316,6 +316,10 @@ def compute_cdp_rfm(self, tenant_id: int, config: Optional[dict] = None):
     autoretry_for=(Exception,),
     retry_backoff=True,
     max_retries=2,
+    # Override the app-wide 540s/600s limits, which would kill a large
+    # tenant's run (and each retry) well before its own budget.
+    soft_time_limit=CDP_TRAITS_TIMEOUT_SECONDS + 60,
+    time_limit=CDP_TRAITS_TIMEOUT_SECONDS + 120,
 )
 def compute_cdp_traits(self, tenant_id: int, trait_id: Optional[str] = None):
     """
