@@ -637,3 +637,7 @@ Decisions from the owner: disable tasks that have no real implementation; comput
 - `GET /predictions` and `/predictions/alerts` compute on read; refresh no longer implies stored predictions (see B-079).
 - The usage rollup and the fatigue sweep write without audit rows. The usage rollup catches only `ValueError`/`TypeError`/`KeyError`, so one SQL error stops the run for every tenant.
 - With no revenue inputs, the variance component of `stratum/core/signal_health.py` defaults to 80. GA4 variance does not influence the gate today.
+- From the B-052 re-review (fixed: CDP time limit `ce198e4`, sync hand-off key release `e95dc47`, fatigue tenant and publish isolation `dcf2074`). Still open:
+  - The attribution rollup returns `success` (with a warning and `skipped_no_ga4_source`) when no GA4 source exists. Consider a distinct status once a monitor reads it.
+  - CDP trait paging uses OFFSET by profile id. Profiles inserted mid-run can be skipped or repeated for that run. Keyset paging would also let a retry resume.
+  - CDP `sum` traits count only JSON numbers and plain decimal strings. Values like `"1e3"`, `".5"` or booleans are skipped; the old Python path accepted some of them.
