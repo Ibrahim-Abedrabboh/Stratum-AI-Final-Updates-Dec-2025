@@ -59,8 +59,11 @@ def process_audit_log_queue():
                     action=AuditAction(entry.get("action", "update")),
                     resource_type=entry.get("resource_type"),
                     resource_id=entry.get("resource_id"),
-                    old_values=entry.get("old_values"),
-                    new_values=entry.get("new_values"),
+                    # The queue carries the middleware's plural keys; the
+                    # model columns are singular. The plural keywords raised
+                    # TypeError, so every queued batch was lost.
+                    old_value=entry.get("old_values"),
+                    new_value=entry.get("new_values"),
                     ip_address=entry.get("ip_address"),
                     user_agent=entry.get("user_agent"),
                     created_at=(
