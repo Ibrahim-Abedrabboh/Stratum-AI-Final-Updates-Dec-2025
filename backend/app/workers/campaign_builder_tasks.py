@@ -162,7 +162,7 @@ def sync_all_ad_accounts(self):
         )
 
         for conn in connections:
-            sync_ad_accounts.delay(conn.tenant_id, conn.platform.value)
+            sync_ad_accounts.delay(conn.tenant_id, conn.platform)
 
     return {"status": "triggered", "connections_count": len(connections)}
 
@@ -271,7 +271,7 @@ def refresh_expiring_tokens(self):
         )
 
         for conn in connections:
-            refresh_tokens.delay(conn.tenant_id, conn.platform.value)
+            refresh_tokens.delay(conn.tenant_id, conn.platform)
 
     return {"status": "triggered", "connections_count": len(connections)}
 
