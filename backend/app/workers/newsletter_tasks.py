@@ -307,11 +307,10 @@ def process_scheduled_campaigns(self) -> dict:
     Runs every minute. Dispatches send_newsletter_campaign for each
     campaign where status='scheduled' and scheduled_at <= now.
     """
-    from app.db.session import SyncSessionLocal
-    from app.models.newsletter import CampaignStatus, NewsletterCampaign
-
     from app.base_models import Tenant
+    from app.db.session import SyncSessionLocal
     from app.db.tenant_context import set_current_tenant
+    from app.models.newsletter import CampaignStatus, NewsletterCampaign
 
     db = SyncSessionLocal()
     try:
