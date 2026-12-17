@@ -158,6 +158,9 @@ from app.models.reporting import (
     ScheduleFrequency,
 )
 
+# Stored daily campaign scores
+from app.models.scoring import FactScalingScore
+
 # Trust Layer models
 from app.models.trust_layer import (
     AttributionVarianceStatus,
@@ -250,6 +253,7 @@ __all__ = [
     "ExecutionStatus",
     "FactActionsQueue",
     "FactAttributionVarianceDaily",
+    "FactScalingScore",
     "FactSignalHealthDaily",
     "Forecast",
     # Launch Readiness (Go-Live wizard)

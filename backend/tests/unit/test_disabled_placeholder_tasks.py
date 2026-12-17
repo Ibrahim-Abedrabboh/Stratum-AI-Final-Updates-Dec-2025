@@ -10,7 +10,6 @@ import pytest
 from app.workers.celery_app import celery_app
 
 REMOVED_FROM_BEAT = {
-    "app.workers.tasks.calculate_daily_scores",
     "app.workers.tasks.generate_daily_forecasts",
 }
 
@@ -30,7 +29,6 @@ def test_prediction_fan_out_stays_scheduled_for_roas_alerts():
 # Tasks still disabled, by name -> (module, attribute, args). Each B-079
 # step that builds or removes a task deletes its entry here.
 DISABLED = {
-    "calculate_daily_scores": ("scores", "calculate_daily_scores", ()),
     "generate_daily_forecasts": ("forecast", "generate_daily_forecasts", ()),
     "generate_forecast": ("forecast", "generate_forecast", (1,)),
     "run_live_predictions": ("ml", "run_live_predictions", (1,)),
