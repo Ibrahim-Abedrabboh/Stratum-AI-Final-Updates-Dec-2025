@@ -86,3 +86,51 @@ def test_fatigue_task_scores_assets_and_alerts_on_crossing(sync_engine, assets):
         if c.args[0] == assets["tenant_id"] and c.args[1] == "creative_fatigue_alert"
     ]
     assert alerted == [assets["worn"]]
+
+
+def test_alert_is_sent_only_after_the_score_is_saved(sync_engine, assets):
+    """If the commit failed after an alert went out, the next run would see
+    the old score and alert again."""
+    from app.workers.tasks import creative as mod
+
+    saved_at_publish = []
+
+    def _record(tenant_id, event, payload):
+        if event == "creative_fatigue_alert" and tenant_id == assets["tenant_id"]:
+            with Session(sync_engine) as s:
+                saved_at_publish.append(
+                    s.execute(
+                        text("SELECT fatigue_score FROM creative_assets WHERE id = :i"),
+                        {"i": payload["asset_id"]},
+                    ).scalar_one()
+                )
+
+    with patch.object(mod, "publish_event", side_effect=_record):
+        mod.calculate_all_fatigue_scores.apply().get()
+
+    assert saved_at_publish == [pytest.approx(75.0)]
+
+
+def test_one_bad_asset_does_not_stop_the_sweep(sync_engine, assets):
+    from app.workers.tasks import creative as mod
+
+    real = mod.asset_fatigue_score
+
+    def _flaky(asset, now=None):
+        if asset.id == assets["fresh"]:
+            raise TypeError("bad stats")
+        return real(asset, now=now)
+
+    with (
+        patch.object(mod, "publish_event"),
+        patch.object(mod, "asset_fatigue_score", side_effect=_flaky),
+    ):
+        result = mod.calculate_all_fatigue_scores.apply().get()
+
+    assert result["failed"] >= 1
+    with Session(sync_engine) as s:
+        worn = s.execute(
+            text("SELECT fatigue_score FROM creative_assets WHERE id = :i"),
+            {"i": assets["worn"]},
+        ).scalar_one()
+    assert worn == pytest.approx(75.0)

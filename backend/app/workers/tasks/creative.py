@@ -38,12 +38,12 @@ def calculate_all_fatigue_scores():
 
         total_updated = 0
         alerts_sent = 0
+        failed = 0
         now = datetime.now(UTC)
 
         for tenant in tenants:
-            # RLS: this iteration reads and writes this tenant only. Flush
-            # first so the previous tenant's updates are written under it.
-            db.flush()
+            # RLS: this iteration reads and writes this tenant only. Each
+            # tenant is committed before the next one is scoped.
             set_current_tenant(tenant.id)
             assets = (
                 db.execute(
@@ -56,26 +56,39 @@ def calculate_all_fatigue_scores():
                 .all()
             )
 
+            pending_alerts = []
             for asset in assets:
-                previous = asset.fatigue_score or 0.0
-                score = asset_fatigue_score(asset, now=now)
+                try:
+                    previous = asset.fatigue_score or 0.0
+                    score = asset_fatigue_score(asset, now=now)
+                except (ValueError, TypeError, ArithmeticError) as e:
+                    # Bad stats on one asset must not stop the sweep.
+                    failed += 1
+                    logger.error(f"Fatigue calc failed for asset {asset.id}: {e}")
+                    continue
                 asset.fatigue_score = score
                 total_updated += 1
 
                 # Alert once, when the asset first crosses the threshold.
                 if previous < FATIGUED_THRESHOLD <= score:
-                    publish_event(
-                        tenant.id,
-                        "creative_fatigue_alert",
+                    pending_alerts.append(
                         {
                             "asset_id": asset.id,
                             "asset_name": asset.name,
                             "fatigue_score": score,
-                        },
+                        }
                     )
-                    alerts_sent += 1
 
-        db.commit()
+            db.commit()
 
-    logger.info(f"Updated {total_updated} fatigue scores, sent {alerts_sent} alerts")
-    return {"updated": total_updated, "alerts": alerts_sent}
+            # Alerts go out only once the scores they report are saved;
+            # otherwise a failed commit would re-alert on the next run.
+            for alert in pending_alerts:
+                publish_event(tenant.id, "creative_fatigue_alert", alert)
+                alerts_sent += 1
+
+    logger.info(
+        f"Updated {total_updated} fatigue scores, sent {alerts_sent} alerts, "
+        f"{failed} failed"
+    )
+    return {"updated": total_updated, "alerts": alerts_sent, "failed": failed}
