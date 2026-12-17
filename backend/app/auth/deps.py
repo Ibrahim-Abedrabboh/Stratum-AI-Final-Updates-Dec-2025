@@ -112,7 +112,12 @@ async def get_current_user(
     except ValueError:
         raise credentials_exception
 
-    # Fetch user from database
+    # Fetch user from database. Under RLS the row is only visible inside its
+    # own tenant, which the token may not name (a superadmin's token), so
+    # scope to the user's tenant first (migration 069 lookup).
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, user_id)
     result = await db.execute(
         select(User).where(
             User.id == user_id,
@@ -171,6 +176,9 @@ async def get_current_user(
     from app.db.tenant_context import apply_to_session, set_current_tenant
 
     set_current_tenant(user.tenant_id)
+    # The RLS superadmin bypass is NOT granted here: a superadmin on an
+    # ordinary route keeps the tenant safety net. Only routes that depend on
+    # require_superadmin() / require_super_admin lift it.
     await apply_to_session(db)
     request.state.role = user.role.value
     request.state.permissions = (
@@ -256,8 +264,29 @@ def require_admin():
 
 
 def require_superadmin():
-    """Dependency that requires superadmin role."""
-    return require_role(UserRole.SUPERADMIN)
+    """Dependency that requires the superadmin role, verified in the database.
+
+    ``get_current_user`` reads the user row, so the role here is the
+    database's. Passing this check is what lets the request see every
+    tenant's rows under row-level security (``is_superadmin()``).
+    """
+
+    async def superadmin_checker(
+        current_user: Annotated[CurrentUser, Depends(get_current_user)],
+        db: AsyncSession = Depends(get_async_session),
+    ) -> CurrentUser:
+        if current_user.role != UserRole.SUPERADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Role {current_user.role.value} not authorized for this action",
+            )
+        from app.db.tenant_context import apply_to_session, mark_superadmin_verified
+
+        mark_superadmin_verified()
+        await apply_to_session(db)
+        return current_user
+
+    return superadmin_checker
 
 
 def require_tenant_id(user: CurrentUser) -> int:

@@ -27,6 +27,7 @@ from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.auth.permissions import require_super_admin
 from app.base_models import User
 from app.core.client_ip import get_client_ip
 from app.core.logging import get_logger
@@ -3045,7 +3046,13 @@ async def restore_post_version(
 # =============================================================================
 
 
-@router.get("/admin/users", response_model=APIResponse)
+@router.get(
+    "/admin/users",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def list_cms_users(
     request: Request,
     db: AsyncSession = Depends(get_async_session),
@@ -3121,7 +3128,13 @@ async def get_my_cms_permissions(
     )
 
 
-@router.post("/admin/users/assign", response_model=APIResponse)
+@router.post(
+    "/admin/users/assign",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def assign_cms_role(
     request: Request,
     body: CMSAssignRoleRequest,
@@ -3153,7 +3166,13 @@ async def assign_cms_role(
     )
 
 
-@router.patch("/admin/users/{user_id}/role", response_model=APIResponse)
+@router.patch(
+    "/admin/users/{user_id}/role",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def update_cms_role(
     request: Request,
     user_id: int,
@@ -3198,7 +3217,13 @@ async def update_cms_role(
     )
 
 
-@router.delete("/admin/users/{user_id}/role", response_model=APIResponse)
+@router.delete(
+    "/admin/users/{user_id}/role",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def revoke_cms_role(
     request: Request,
     user_id: int,
@@ -3235,7 +3260,13 @@ async def revoke_cms_role(
     )
 
 
-@router.post("/admin/users/invite", response_model=APIResponse)
+@router.post(
+    "/admin/users/invite",
+    response_model=APIResponse,
+    # Acts on users in every tenant: owner decision 2026-12-17 requires a
+    # database-verified platform superadmin, not the CMS role alone.
+    dependencies=[Depends(require_super_admin)],
+)
 async def invite_cms_user(
     request: Request,
     body: CMSInviteUserRequest,
@@ -3248,17 +3279,17 @@ async def invite_cms_user(
             detail="CMS permission denied: manage_users required",
         )
 
-    import hashlib
-
     from app.base_models import UserRole
-    from app.core.security import encrypt_pii, get_password_hash
+    from app.core.security import encrypt_pii, get_password_hash, hash_pii_for_lookup
 
     # Check if email already exists
-    email_hash = hashlib.sha256(body.email.lower().strip().encode()).hexdigest()
-    existing = await db.execute(
-        select(User).where(User.email_hash == email_hash, User.is_deleted == False)
-    )
-    if existing.scalar_one_or_none():
+    # Same keyed hash login and registration use; a plain sha256 here meant
+    # an invited CMS user could never be found at sign-in.
+    email_hash = hash_pii_for_lookup(body.email.lower().strip())
+    # Across all tenants: under RLS this goes through migration 069's lookup.
+    from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
+
+    if await users_by_email_hash(db, email_hash):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A user with this email already exists",
@@ -3268,6 +3299,9 @@ async def invite_cms_user(
     # the row and its PII key, so this path joins the per-tenant key scheme
     # (AUTH-05) rather than silently falling back to the global key.
     cms_tenant_id = 1
+    # The new row belongs to the CMS tenant, whatever tenant the caller is in;
+    # check_cms_permission("manage_users") above authorizes that write.
+    await scope_to_tenant(db, cms_tenant_id)
 
     # Create the user
     new_user = User(

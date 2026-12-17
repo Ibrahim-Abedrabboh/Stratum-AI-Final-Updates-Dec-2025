@@ -684,6 +684,71 @@ async def verify_email_otp(request: VerifyEmailOTPRequest):
         )
 
 
+async def _unique_user_by_email_hash(
+    db: AsyncSession, email_hash: str
+) -> Optional[User]:
+    """The one non-deleted user with this email hash, read inside its tenant.
+
+    Under row-level security the row is visible only inside its own tenant,
+    so migration 069's lookup finds it first.
+
+    An email that exists in several tenants returns None, so callers give the
+    same generic answer as for an unknown email. It used to raise (a 500),
+    which revealed the email exists in more than one tenant. Which account a
+    reset or verification should target there is still open (B-042).
+    """
+    from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
+
+    matches = await users_by_email_hash(db, email_hash)
+    if not matches:
+        return None
+    if len(matches) > 1:
+        logger.warning(
+            "email_in_several_tenants",
+            email_hash=email_hash[:16],
+            accounts=len(matches),
+        )
+        return None
+    user_id, tenant_id = matches[0]
+    await scope_to_tenant(db, tenant_id)
+    return (
+        await db.execute(
+            select(User).where(
+                User.id == user_id, User.is_deleted == False
+            )  # noqa: E712
+        )
+    ).scalar_one_or_none()
+
+
+async def _active_memberships(db: AsyncSession, user_id: int) -> list:
+    """(membership, tenant) rows for a user's active memberships, default first.
+
+    Memberships live in their own tenants, so under row-level security each
+    is read inside its tenant (migration 069 lists which tenants to visit);
+    the caller's tenant context is restored afterwards.
+    """
+    from app.db.auth_lookup import membership_tenant_ids, tenant_visit
+    from app.models import Tenant as TenantModel
+    from app.models import UserTenantMembership
+
+    rows: list = []
+    for membership_tenant_id in (await membership_tenant_ids(db, user_id))[:1000]:
+        async with tenant_visit(db, membership_tenant_id):
+            result = await db.execute(
+                select(UserTenantMembership, TenantModel)
+                .join(TenantModel, UserTenantMembership.tenant_id == TenantModel.id)
+                .where(
+                    UserTenantMembership.user_id == user_id,
+                    UserTenantMembership.tenant_id == membership_tenant_id,
+                    UserTenantMembership.is_active == True,  # noqa: E712
+                    TenantModel.is_deleted == False,  # noqa: E712
+                )
+            )
+            rows.extend(result.all())
+    rows.sort(key=lambda r: (not r[0].is_default, r[1].name))
+    return rows
+
+
 async def _issue_login_tokens(request: Request, user: User, db: AsyncSession) -> dict:
     """
     Issue access/refresh tokens for a fully-authenticated user.
@@ -692,6 +757,10 @@ async def _issue_login_tokens(request: Request, user: User, db: AsyncSession) ->
     last-login, writes the LOGIN audit event, and returns the response data
     (including the multi-account tenant list).
     """
+    # The user row and the audit row belong to the user's tenant (RLS).
+    from app.db.auth_lookup import scope_to_tenant
+
+    await scope_to_tenant(db, user.tenant_id)
     user.last_login_at = datetime.now(timezone.utc)
     await db.commit()
 
@@ -720,21 +789,7 @@ async def _issue_login_tokens(request: Request, user: User, db: AsyncSession) ->
 
     logger.info("user_logged_in", user_id=user.id, tenant_id=user.tenant_id)
 
-    from app.models import Tenant as TenantModel
-    from app.models import UserTenantMembership
-
-    membership_result = await db.execute(
-        select(UserTenantMembership, TenantModel)
-        .join(TenantModel, UserTenantMembership.tenant_id == TenantModel.id)
-        .where(
-            UserTenantMembership.user_id == user.id,
-            UserTenantMembership.is_active == True,
-            TenantModel.is_deleted == False,
-        )
-        .order_by(UserTenantMembership.is_default.desc(), TenantModel.name)
-        .limit(1000)
-    )
-    membership_rows = membership_result.all()
+    membership_rows = await _active_memberships(db, user.id)
     available_tenants = [
         {
             "tenant_id": t.id,
@@ -799,18 +854,25 @@ async def login(
     # Find user(s) by email hash
     # Note: email_hash is unique per tenant, so the same email may exist
     # across multiple tenants. We match by password to find the correct user.
-    result = await db.execute(
-        select(User).where(
-            User.email_hash == email_hash,
-            User.is_deleted == False,
-            User.is_active == True,
-        )
-    )
-    candidates = result.scalars().all()
+    # Under RLS each candidate row is read inside its own tenant; migration
+    # 069 says which (user, tenant) pairs share this email hash.
+    from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
 
     user = None
-    for candidate in candidates:
-        if verify_password(login_data.password, candidate.password_hash):
+    for candidate_id, candidate_tenant_id in await users_by_email_hash(db, email_hash):
+        await scope_to_tenant(db, candidate_tenant_id)
+        candidate = (
+            await db.execute(
+                select(User).where(
+                    User.id == candidate_id,
+                    User.is_deleted == False,
+                    User.is_active == True,
+                )
+            )
+        ).scalar_one_or_none()
+        if candidate is not None and verify_password(
+            login_data.password, candidate.password_hash
+        ):
             user = candidate
             break
 
@@ -882,6 +944,10 @@ async def login_mfa(
     except (TypeError, ValueError):
         raise invalid_session
 
+    # Under RLS the user row is visible only inside its own tenant.
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, int(user_id))
     result = await db.execute(
         select(User).where(
             User.id == user_id,
@@ -951,8 +1017,10 @@ async def register(
     # 2. Check if email already exists (globally)
     email_lower = request_data.email.lower()
     email_hash = hash_pii_for_lookup(email_lower)
-    result = await db.execute(select(User).where(User.email_hash == email_hash))
-    existing = result.scalars().first()
+    # Across all tenants: under RLS this goes through migration 069's lookup.
+    from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
+
+    existing = await users_by_email_hash(db, email_hash)
 
     if existing:
         raise HTTPException(
@@ -989,6 +1057,8 @@ async def register(
     )
     db.add(tenant)
     await db.flush()  # Get tenant.id without committing
+    # The user and membership rows belong to the tenant just created here.
+    await scope_to_tenant(db, tenant.id)
 
     # 4. Create user with encrypted PII (verified = True since they passed OTP)
     user = User(
@@ -1097,6 +1167,10 @@ async def refresh_token(
     user_id = int(payload["sub"])
 
     # Verify user still exists and is active
+    # Under RLS the user row is visible only inside its own tenant.
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, int(user_id))
     result = await db.execute(
         select(User).where(
             User.id == user_id,
@@ -1221,18 +1295,7 @@ async def list_my_tenants(
             detail="Authentication required",
         )
 
-    result = await db.execute(
-        select(UserTenantMembership, Tenant)
-        .join(Tenant, UserTenantMembership.tenant_id == Tenant.id)
-        .where(
-            UserTenantMembership.user_id == user_id,
-            UserTenantMembership.is_active == True,
-            Tenant.is_deleted == False,
-        )
-        .order_by(UserTenantMembership.is_default.desc(), Tenant.name)
-        .limit(1000)
-    )
-    rows = result.all()
+    rows = await _active_memberships(db, int(user_id))
 
     tenants = []
     for membership, tenant in rows:
@@ -1291,18 +1354,22 @@ async def switch_tenant(
             detail="tenant_id is required",
         )
 
-    # Verify user has active membership in target tenant
-    result = await db.execute(
-        select(UserTenantMembership, Tenant)
-        .join(Tenant, UserTenantMembership.tenant_id == Tenant.id)
-        .where(
-            UserTenantMembership.user_id == user_id,
-            UserTenantMembership.tenant_id == target_tenant_id,
-            UserTenantMembership.is_active == True,
-            Tenant.is_deleted == False,
+    from app.db.auth_lookup import scope_to_tenant, scope_to_user, tenant_visit
+
+    # Verify user has active membership in target tenant. The membership row
+    # belongs to the target tenant, so it is read inside that tenant (RLS).
+    async with tenant_visit(db, int(target_tenant_id)):
+        result = await db.execute(
+            select(UserTenantMembership, Tenant)
+            .join(Tenant, UserTenantMembership.tenant_id == Tenant.id)
+            .where(
+                UserTenantMembership.user_id == user_id,
+                UserTenantMembership.tenant_id == target_tenant_id,
+                UserTenantMembership.is_active == True,
+                Tenant.is_deleted == False,
+            )
         )
-    )
-    row = result.first()
+        row = result.first()
 
     if not row:
         raise HTTPException(
@@ -1312,7 +1379,8 @@ async def switch_tenant(
 
     membership, tenant = row
 
-    # Get the user to access cms_role
+    # Get the user to access cms_role (the row lives in the user's own tenant)
+    await scope_to_user(db, int(user_id))
     user_result = await db.execute(select(User).where(User.id == user_id))
     user = user_result.scalar_one_or_none()
     if not user:
@@ -1339,7 +1407,8 @@ async def switch_tenant(
     )
     refresh_token = create_refresh_token(subject=user.id)
 
-    # Audit log the switch
+    # Audit log the switch, recorded in the target tenant (membership verified)
+    await scope_to_tenant(db, tenant.id)
     audit_log = AuditLog(
         tenant_id=tenant.id,
         user_id=user.id,
@@ -1397,13 +1466,7 @@ async def forgot_password(
     email_hash = hash_pii_for_lookup(email)
 
     # Look up user by email hash
-    result = await db.execute(
-        select(User).where(
-            User.email_hash == email_hash,
-            User.is_deleted == False,
-        )
-    )
-    user = result.scalar_one_or_none()
+    user = await _unique_user_by_email_hash(db, email_hash)
 
     # Always return success even if user not found (prevent email enumeration)
     if not user:
@@ -1552,6 +1615,10 @@ async def reset_password(
 
     # Find the user
     user_id = int(user_id_str)
+    # Under RLS the user row is visible only inside its own tenant.
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, int(user_id))
     result = await db.execute(
         select(User).where(
             User.id == user_id,
@@ -1636,6 +1703,10 @@ async def accept_invite(
 
     # Find the invited user
     user_id = int(user_id_str)
+    # Under RLS the user row is visible only inside its own tenant.
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, int(user_id))
     result = await db.execute(
         select(User).where(
             User.id == user_id,
@@ -1715,6 +1786,10 @@ async def verify_email(
 
     # Find and update user
     user_id = int(user_id_str)
+    # Under RLS the user row is visible only inside its own tenant.
+    from app.db.auth_lookup import scope_to_user
+
+    await scope_to_user(db, int(user_id))
     result = await db.execute(
         select(User).where(
             User.id == user_id,
@@ -1801,13 +1876,7 @@ async def resend_verification(
     email_hash = hash_pii_for_lookup(email)
 
     # Look up user
-    result = await db.execute(
-        select(User).where(
-            User.email_hash == email_hash,
-            User.is_deleted == False,
-        )
-    )
-    user = result.scalar_one_or_none()
+    user = await _unique_user_by_email_hash(db, email_hash)
 
     # Always return success (prevent enumeration)
     if not user:

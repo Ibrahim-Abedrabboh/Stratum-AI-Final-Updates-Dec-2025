@@ -14,6 +14,7 @@ from celery.utils.log import get_task_logger
 from app.core.config import settings
 from app.core.constants import AUDIT_LOG_QUEUE_KEY
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.models import AuditAction, AuditLog
 
 logger = get_task_logger(__name__)
@@ -53,14 +54,20 @@ def process_audit_log_queue():
         # Batch insert to database
         with SyncSessionLocal() as db:
             for entry in entries:
+                # RLS: each row is written under its own tenant. Flushing per
+                # entry makes the INSERT run while that tenant is in scope.
+                set_current_tenant(entry.get("tenant_id"))
                 log = AuditLog(
                     tenant_id=entry.get("tenant_id"),
                     user_id=entry.get("user_id"),
                     action=AuditAction(entry.get("action", "update")),
                     resource_type=entry.get("resource_type"),
                     resource_id=entry.get("resource_id"),
-                    old_values=entry.get("old_values"),
-                    new_values=entry.get("new_values"),
+                    # The queue carries the middleware's plural keys; the
+                    # model columns are singular. The plural keywords raised
+                    # TypeError, so every queued batch was lost.
+                    old_value=entry.get("old_values"),
+                    new_value=entry.get("new_values"),
                     ip_address=entry.get("ip_address"),
                     user_agent=entry.get("user_agent"),
                     created_at=(
@@ -70,6 +77,7 @@ def process_audit_log_queue():
                     ),
                 )
                 db.add(log)
+                db.flush()
 
             db.commit()
 

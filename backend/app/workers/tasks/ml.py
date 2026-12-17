@@ -12,6 +12,7 @@ from celery.utils.log import get_task_logger
 from sqlalchemy import select
 
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, MLPrediction, Tenant
 from app.workers.locks import with_distributed_lock
 from app.workers.tasks.helpers import calculate_task_confidence, publish_event
@@ -123,6 +124,8 @@ def run_all_tenant_predictions():
 
         task_count = 0
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             run_live_predictions.delay(tenant.id)
             # Fan out anomaly/ROAS alerting on the same cadence so the
             # safety-signal alerts actually run (previously never dispatched).

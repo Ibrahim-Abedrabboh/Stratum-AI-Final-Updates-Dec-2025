@@ -734,8 +734,11 @@ async def require_super_admin(
 
     from sqlalchemy import select
 
+    # Under RLS the row is visible only inside its own tenant (migration 069).
+    from app.db.auth_lookup import scope_to_user
     from app.models import User
 
+    await scope_to_user(db, user_id)
     result = await db.execute(
         select(User).where(User.id == user_id, User.is_deleted.is_(False))
     )

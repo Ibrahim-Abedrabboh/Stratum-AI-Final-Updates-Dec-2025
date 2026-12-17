@@ -10,6 +10,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from app.db import tenant_context as tc
+
 pytestmark = [pytest.mark.integration]
 
 # Tables with a tenant_id column that are deliberately not tenant-isolated.
@@ -91,13 +93,23 @@ def rls(sync_engine):
             text(f"GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO {_PROBE_ROLE}")
         )
         conn.execute(text(f"SET LOCAL ROLE {_PROBE_ROLE}"))
-        yield conn, ids[0], ids[1]
+        tenant_token = tc.set_current_tenant(None)
+        flag_token = tc._superadmin_verified.set(False)
+        try:
+            yield conn, ids[0], ids[1]
+        finally:
+            tc._superadmin_verified.reset(flag_token)
+            tc.reset_current_tenant(tenant_token)
     finally:
         tx.rollback()
         conn.close()
 
 
 def _scope(conn, tenant_id, superadmin=False):
+    # The app owns these settings and re-applies them from its context before
+    # each statement (RLS phase 3), so the test sets the context, not raw GUCs.
+    tc.set_current_tenant(tenant_id)
+    tc._superadmin_verified.set(superadmin)
     conn.execute(
         text(
             "SELECT set_config('app.tenant_id', :t, true), "

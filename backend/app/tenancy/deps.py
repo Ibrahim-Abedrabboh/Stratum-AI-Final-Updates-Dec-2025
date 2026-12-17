@@ -27,14 +27,9 @@ logger = get_logger(__name__)
 T = TypeVar("T")
 
 
-# Re-export get_async_session as get_db for convenience
-async def get_db():
-    """
-    Dependency for database session.
-    Re-exports get_async_session for convenience.
-    """
-    async for session in get_async_session():
-        yield session
+# The same dependency object as get_async_session, so a route that uses both
+# shares one session (one transaction, one RLS context) rather than two.
+get_db = get_async_session
 
 
 async def get_current_user(
@@ -55,8 +50,23 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
+    # Under RLS the row is visible only inside its own tenant (migration 069).
+    # Read it there, then put the request's tenant back: this dependency must
+    # not move a request (e.g. a superadmin acting on X-Tenant-ID) elsewhere.
+    from app.db.auth_lookup import user_tenant
+    from app.db.tenant_context import (
+        apply_to_session,
+        reset_current_tenant,
+        set_current_tenant,
+    )
+
+    token = set_current_tenant(await user_tenant(db, user_id))
+    await apply_to_session(db)
+    try:
+        result = await db.execute(select(User).where(User.id == user_id))
+        user = result.scalar_one_or_none()
+    finally:
+        reset_current_tenant(token)
 
     if not user:
         raise HTTPException(

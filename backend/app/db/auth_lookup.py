@@ -1,0 +1,104 @@
+# =============================================================================
+# Stratum AI - Pre-authentication lookups under row-level security
+# =============================================================================
+"""
+Find the tenant of a user, email or API key before the tenant is known.
+
+Under row-level security a transaction with no tenant context sees no tenant
+rows, but authentication must locate a user before it knows the tenant. The
+database functions from migration 069 return only identifiers (user id,
+tenant id). The helpers here call them, switch the transaction's tenant
+context to the answer, and leave the caller to read the full row through the
+normal RLS-enforced query.
+
+Every helper takes an identifier the caller already trusts for this purpose:
+a verified token subject, a hash of a secret, or an email the user typed in a
+sign-in or recovery flow. Do not call them with values from other inputs.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Optional
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.tenant_context import (
+    apply_to_session,
+    reset_current_tenant,
+    set_current_tenant,
+)
+
+
+async def scope_to_tenant(db: AsyncSession, tenant_id: Optional[int]) -> None:
+    """Scope this request/task and the open transaction to ``tenant_id``."""
+    set_current_tenant(tenant_id)
+    await apply_to_session(db)
+
+
+async def user_tenant(db: AsyncSession, user_id: int) -> Optional[int]:
+    """Tenant of a non-deleted user, or None."""
+    return (
+        await db.execute(text("SELECT auth_user_tenant(:u)").bindparams(u=int(user_id)))
+    ).scalar_one_or_none()
+
+
+async def scope_to_user(db: AsyncSession, user_id: int) -> Optional[int]:
+    """Scope to the tenant that owns ``user_id``; returns it (None if unknown).
+
+    With an unknown user the tenant is cleared, so the following read finds
+    nothing (fail closed).
+    """
+    tenant_id = await user_tenant(db, user_id)
+    await scope_to_tenant(db, tenant_id)
+    return tenant_id
+
+
+async def users_by_email_hash(
+    db: AsyncSession, email_hash: str
+) -> list[tuple[int, int]]:
+    """(user_id, tenant_id) of every non-deleted user with this email hash."""
+    rows = await db.execute(
+        text("SELECT user_id, tenant_id FROM auth_users_by_email_hash(:h)").bindparams(
+            h=email_hash
+        )
+    )
+    return [(int(r.user_id), int(r.tenant_id)) for r in rows]
+
+
+async def membership_tenant_ids(db: AsyncSession, user_id: int) -> list[int]:
+    """Tenants where ``user_id`` has an active membership."""
+    rows = await db.execute(
+        text("SELECT tenant_id FROM auth_user_membership_tenants(:u)").bindparams(
+            u=int(user_id)
+        )
+    )
+    return [int(r.tenant_id) for r in rows]
+
+
+async def scope_to_api_key(db: AsyncSession, key_hash: str) -> Optional[int]:
+    """Scope to the tenant that owns the API key with ``key_hash``."""
+    tenant_id = (
+        await db.execute(text("SELECT auth_api_key_tenant(:h)").bindparams(h=key_hash))
+    ).scalar_one_or_none()
+    await scope_to_tenant(db, tenant_id)
+    return tenant_id
+
+
+@asynccontextmanager
+async def tenant_visit(db: AsyncSession, tenant_id: int) -> AsyncIterator[None]:
+    """Read inside ``tenant_id`` for the block, then restore the previous scope.
+
+    Used when one user's data spans tenants (their memberships), so the
+    caller's own tenant context is back in place afterwards.
+    """
+    token = set_current_tenant(tenant_id)
+    await apply_to_session(db)
+    try:
+        yield
+    finally:
+        # No SQL here: if the block failed the transaction may be aborted.
+        # The engine hook re-applies the restored context on the next statement.
+        reset_current_tenant(token)

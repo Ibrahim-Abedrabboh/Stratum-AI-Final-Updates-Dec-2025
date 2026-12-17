@@ -15,6 +15,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.db.session import SyncSessionLocal
+from app.db.tenant_context import set_current_tenant
 from app.models import CompetitorBenchmark, Tenant
 from app.services.competitor_scraper import scan_competitor
 from app.workers.tasks.helpers import publish_event
@@ -108,6 +109,8 @@ def refresh_all_competitors():
 
         task_count = 0
         for tenant in tenants:
+            # RLS: this iteration reads and writes this tenant only.
+            set_current_tenant(tenant.id)
             competitors = (
                 db.execute(
                     select(CompetitorBenchmark).where(

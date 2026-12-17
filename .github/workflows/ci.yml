@@ -215,6 +215,12 @@ jobs:
       - name: Run integration tests
         id: integration
         continue-on-error: true
+        env:
+          # RLS phase 3: every API request runs as a NOSUPERUSER NOBYPASSRLS
+          # role with the request's tenant context, so the gate fails if any
+          # route or flow only works because the CI user bypasses row-level
+          # security (audit/RLS-ACTIVATION-PLAN.md).
+          STRATUM_TEST_RLS: "1"
         run: |
           # Integration tests run on a single session-scoped event loop: the
           # FastAPI test app uses Starlette BaseHTTPMiddleware (TenantMiddleware),

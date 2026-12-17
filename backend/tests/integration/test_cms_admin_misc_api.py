@@ -550,6 +550,32 @@ class TestAdminContacts:
 # =============================================================================
 # CMS user management
 # =============================================================================
+@pytest_asyncio.fixture
+async def cms_superadmin_client(client, superadmin_user, db_session) -> AsyncClient:
+    """A database-verified platform superadmin who also holds the CMS super_admin role.
+
+    Owner decision (2026-12-17): CMS user administration acts on users in
+    every tenant, so it requires a verified superadmin, not the CMS role alone.
+    """
+    from sqlalchemy import update
+
+    from app.core.security import create_access_token
+    from app.models import User
+
+    await db_session.execute(
+        update(User)
+        .where(User.id == superadmin_user["id"])
+        .values(cms_role="super_admin")
+    )
+    await db_session.flush()
+    token = create_access_token(
+        subject=superadmin_user["id"],
+        additional_claims={"role": "superadmin", "cms_role": "super_admin"},
+    )
+    client.headers["Authorization"] = f"Bearer {token}"
+    return client
+
+
 class TestCmsUserManagement:
     @pytest.mark.asyncio
     async def test_list_users_requires_permission(
@@ -559,8 +585,8 @@ class TestCmsUserManagement:
         assert resp.status_code == 403
 
     @pytest.mark.asyncio
-    async def test_list_users(self, cms_client: AsyncClient, editor_user):
-        resp = await cms_client.get("/api/v1/cms/admin/users")
+    async def test_list_users(self, cms_superadmin_client: AsyncClient, editor_user):
+        resp = await cms_superadmin_client.get("/api/v1/cms/admin/users")
         assert resp.status_code == 200, resp.text
         data = resp.json()["data"]
         assert data["total"] >= 1
@@ -604,8 +630,8 @@ class TestCmsUserManagement:
         assert "Invalid CMS role" in resp.json()["detail"]
 
     @pytest.mark.asyncio
-    async def test_assign_role(self, cms_client: AsyncClient, plain_user):
-        resp = await cms_client.post(
+    async def test_assign_role(self, cms_superadmin_client: AsyncClient, plain_user):
+        resp = await cms_superadmin_client.post(
             "/api/v1/cms/admin/users/assign",
             json={"user_id": plain_user["id"], "cms_role": "author"},
         )
@@ -615,16 +641,18 @@ class TestCmsUserManagement:
         assert data["cms_role"] == "author"
 
     @pytest.mark.asyncio
-    async def test_assign_role_user_not_found(self, cms_client: AsyncClient):
-        resp = await cms_client.post(
+    async def test_assign_role_user_not_found(self, cms_superadmin_client: AsyncClient):
+        resp = await cms_superadmin_client.post(
             "/api/v1/cms/admin/users/assign",
             json={"user_id": 99999999, "cms_role": "author"},
         )
         assert resp.status_code == 404
 
     @pytest.mark.asyncio
-    async def test_assign_invalid_role(self, cms_client: AsyncClient, plain_user):
-        resp = await cms_client.post(
+    async def test_assign_invalid_role(
+        self, cms_superadmin_client: AsyncClient, plain_user
+    ):
+        resp = await cms_superadmin_client.post(
             "/api/v1/cms/admin/users/assign",
             json={"user_id": plain_user["id"], "cms_role": "galactic_overlord"},
         )
@@ -639,8 +667,8 @@ class TestCmsUserManagement:
         assert resp.status_code == 403
 
     @pytest.mark.asyncio
-    async def test_update_role(self, cms_client: AsyncClient, editor_user):
-        resp = await cms_client.patch(
+    async def test_update_role(self, cms_superadmin_client: AsyncClient, editor_user):
+        resp = await cms_superadmin_client.patch(
             f"/api/v1/cms/admin/users/{editor_user['id']}/role",
             json={"cms_role": "author"},
         )
@@ -648,56 +676,64 @@ class TestCmsUserManagement:
         assert resp.json()["data"]["cms_role"] == "author"
 
     @pytest.mark.asyncio
-    async def test_update_own_role_rejected(self, cms_client: AsyncClient, test_user):
-        resp = await cms_client.patch(
-            f"/api/v1/cms/admin/users/{test_user['id']}/role",
+    async def test_update_own_role_rejected(
+        self, cms_superadmin_client: AsyncClient, superadmin_user
+    ):
+        resp = await cms_superadmin_client.patch(
+            f"/api/v1/cms/admin/users/{superadmin_user['id']}/role",
             json={"cms_role": "author"},
         )
         assert resp.status_code == 400
 
     @pytest.mark.asyncio
     async def test_update_role_user_without_cms_role(
-        self, cms_client: AsyncClient, plain_user
+        self, cms_superadmin_client: AsyncClient, plain_user
     ):
-        resp = await cms_client.patch(
+        resp = await cms_superadmin_client.patch(
             f"/api/v1/cms/admin/users/{plain_user['id']}/role",
             json={"cms_role": "author"},
         )
         assert resp.status_code == 400
 
     @pytest.mark.asyncio
-    async def test_update_role_user_not_found(self, cms_client: AsyncClient):
-        resp = await cms_client.patch(
+    async def test_update_role_user_not_found(self, cms_superadmin_client: AsyncClient):
+        resp = await cms_superadmin_client.patch(
             "/api/v1/cms/admin/users/99999999/role", json={"cms_role": "author"}
         )
         assert resp.status_code == 404
 
     @pytest.mark.asyncio
-    async def test_revoke_role(self, cms_client: AsyncClient, editor_user):
-        resp = await cms_client.delete(
+    async def test_revoke_role(self, cms_superadmin_client: AsyncClient, editor_user):
+        resp = await cms_superadmin_client.delete(
             f"/api/v1/cms/admin/users/{editor_user['id']}/role"
         )
         assert resp.status_code == 200, resp.text
 
-        listing = await cms_client.get("/api/v1/cms/admin/users")
+        listing = await cms_superadmin_client.get("/api/v1/cms/admin/users")
         ids = [u["id"] for u in listing.json()["data"]["users"]]
         assert editor_user["id"] not in ids
 
     @pytest.mark.asyncio
-    async def test_revoke_own_role_rejected(self, cms_client: AsyncClient, test_user):
-        resp = await cms_client.delete(
-            f"/api/v1/cms/admin/users/{test_user['id']}/role"
+    async def test_revoke_own_role_rejected(
+        self, cms_superadmin_client: AsyncClient, superadmin_user
+    ):
+        resp = await cms_superadmin_client.delete(
+            f"/api/v1/cms/admin/users/{superadmin_user['id']}/role"
         )
         assert resp.status_code == 400
 
     @pytest.mark.asyncio
-    async def test_revoke_role_user_not_found(self, cms_client: AsyncClient):
-        resp = await cms_client.delete("/api/v1/cms/admin/users/99999999/role")
+    async def test_revoke_role_user_not_found(self, cms_superadmin_client: AsyncClient):
+        resp = await cms_superadmin_client.delete(
+            "/api/v1/cms/admin/users/99999999/role"
+        )
         assert resp.status_code == 404
 
     @pytest.mark.asyncio
-    async def test_invite_user(self, cms_client: AsyncClient, global_cms_tenant):
-        resp = await cms_client.post(
+    async def test_invite_user(
+        self, cms_superadmin_client: AsyncClient, global_cms_tenant
+    ):
+        resp = await cms_superadmin_client.post(
             "/api/v1/cms/admin/users/invite",
             json={
                 "email": "invited@example.com",
@@ -711,13 +747,13 @@ class TestCmsUserManagement:
         assert data["email"] == "invited@example.com"
         assert data["cms_role"] == "contributor"
 
-        listing = await cms_client.get("/api/v1/cms/admin/users")
+        listing = await cms_superadmin_client.get("/api/v1/cms/admin/users")
         ids = [u["id"] for u in listing.json()["data"]["users"]]
         assert data["id"] in ids
 
     @pytest.mark.asyncio
     async def test_invite_duplicate_email(
-        self, cms_client: AsyncClient, global_cms_tenant
+        self, cms_superadmin_client: AsyncClient, global_cms_tenant
     ):
         body = {
             "email": "twice@example.com",
@@ -725,15 +761,19 @@ class TestCmsUserManagement:
             "password": "supersecurepw123",
             "cms_role": "viewer",
         }
-        first = await cms_client.post("/api/v1/cms/admin/users/invite", json=body)
+        first = await cms_superadmin_client.post(
+            "/api/v1/cms/admin/users/invite", json=body
+        )
         assert first.status_code == 200, first.text
 
-        second = await cms_client.post("/api/v1/cms/admin/users/invite", json=body)
+        second = await cms_superadmin_client.post(
+            "/api/v1/cms/admin/users/invite", json=body
+        )
         assert second.status_code == 409
 
     @pytest.mark.asyncio
-    async def test_invite_invalid_role(self, cms_client: AsyncClient):
-        resp = await cms_client.post(
+    async def test_invite_invalid_role(self, cms_superadmin_client: AsyncClient):
+        resp = await cms_superadmin_client.post(
             "/api/v1/cms/admin/users/invite",
             json={
                 "email": "badrole@example.com",
@@ -756,3 +796,45 @@ class TestCmsUserManagement:
             },
         )
         assert resp.status_code == 403
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "method, path",
+        [
+            ("get", "/api/v1/cms/admin/users"),
+            ("post", "/api/v1/cms/admin/users/assign"),
+            ("patch", "/api/v1/cms/admin/users/1/role"),
+            ("delete", "/api/v1/cms/admin/users/1/role"),
+            ("post", "/api/v1/cms/admin/users/invite"),
+        ],
+    )
+    async def test_cms_role_alone_cannot_manage_users(
+        self, cms_client: AsyncClient, method, path
+    ):
+        """A CMS super_admin who is not a verified platform superadmin gets 403."""
+        kwargs = {"json": {}} if method in ("post", "patch") else {}
+        resp = await getattr(cms_client, method)(path, **kwargs)
+        assert resp.status_code == 403, resp.text
+
+    @pytest.mark.asyncio
+    async def test_invited_user_can_sign_in(
+        self, cms_superadmin_client: AsyncClient, global_cms_tenant
+    ):
+        """The invite stores the same email hash that login looks up."""
+        resp = await cms_superadmin_client.post(
+            "/api/v1/cms/admin/users/invite",
+            json={
+                "email": "Writer.Login@Example.com",
+                "full_name": "Writer Login",
+                "password": "supersecurepw123",
+                "cms_role": "author",
+            },
+        )
+        assert resp.status_code == 200, resp.text
+
+        cms_superadmin_client.headers.pop("Authorization", None)
+        login = await cms_superadmin_client.post(
+            "/api/v1/auth/login",
+            json={"email": "writer.login@example.com", "password": "supersecurepw123"},
+        )
+        assert login.status_code == 200, login.text

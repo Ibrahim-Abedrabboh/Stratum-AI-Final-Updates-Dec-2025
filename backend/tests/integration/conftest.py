@@ -28,8 +28,13 @@ from typing import AsyncGenerator, Generator
 
 import pytest
 import pytest_asyncio
+
+# RLS phase 3 (audit/RLS-ACTIVATION-PLAN.md): set STRATUM_TEST_RLS=1 to run
+# every API request as a non-superuser role with row-level security enforced.
+RLS_ENFORCED = os.environ.get("STRATUM_TEST_RLS") == "1"
+RLS_APP_ROLE = "stratum_app_test"
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -217,9 +222,25 @@ async def client(app, db_session) -> AsyncGenerator[AsyncClient, None]:
     """
     from app.db.session import get_async_session
 
-    # Override the database dependency
+    # Override the database dependency. With STRATUM_TEST_RLS=1 each request
+    # runs as the non-superuser runtime role, so row-level security is
+    # enforced exactly as it will be in production after the role cutover.
+    # Fixtures still seed data as the superuser.
     async def get_test_session():
-        yield db_session
+        if not RLS_ENFORCED:
+            yield db_session
+            return
+        from app.db.tenant_context import apply_to_session
+
+        await db_session.execute(text(f"SET LOCAL ROLE {RLS_APP_ROLE}"))
+        await apply_to_session(db_session)
+        try:
+            yield db_session
+        finally:
+            try:
+                await db_session.execute(text("RESET ROLE"))
+            except Exception:  # noqa: BLE001 - aborted txn; teardown rolls back
+                pass
 
     app.dependency_overrides[get_async_session] = get_test_session
 
@@ -550,6 +571,26 @@ def setup_test_database(sync_engine):
     # os.environ lines at the top of this module already point at
     # TEST_DATABASE_URL_SYNC before any app import.
     command.upgrade(cfg, "head")
+
+    # RLS phase 3: a runtime role with no superuser and no BYPASSRLS, so the
+    # row-level security policies are enforced on requests made as it.
+    # Roles are cluster-wide; grants are re-applied because the schema was
+    # just rebuilt.
+    with sync_engine.begin() as conn:
+        conn.execute(text(f"""
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{RLS_APP_ROLE}') THEN
+                        CREATE ROLE {RLS_APP_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS;
+                    END IF;
+                END $$;
+                GRANT USAGE ON SCHEMA public TO {RLS_APP_ROLE};
+                GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public
+                    TO {RLS_APP_ROLE};
+                GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public
+                    TO {RLS_APP_ROLE};
+                GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO {RLS_APP_ROLE};
+                """))
 
     yield
 

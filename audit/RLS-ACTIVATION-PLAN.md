@@ -143,3 +143,46 @@ These come from the tenancy and migration reviews. Each one fails closed under R
 - Migration 068 `downgrade`: the sandbox refused a downgrade on the test database because of the rule against destructive database commands. Review it on a staging copy: upgrade, downgrade, then upgrade again, comparing `pg_policies`.
 - That the production runtime role is a superuser. Compose says it is, but the real `.env` is not in the repository. Check before deploying:
   `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user;`
+
+## Progress (2026-12-17, phase 3)
+
+Branch `sweetclaude-audit-rls-phase3`.
+
+### What changed
+
+- **RLS-enforced test mode** (`682dd38`). With `STRATUM_TEST_RLS=1`, every integration-test request runs as `stratum_app_test`, a role with neither superuser nor BYPASSRLS. Fixtures still seed data as the superuser.
+  - First run: **78 failed, 2287 passed**.
+  - Latest run: **1 failed, 2369 passed**. The remaining failure was the CMS item, now decided (see "Decided and done").
+- **Pre-authentication lookups** (`81efcd3`, migration 069). Four narrow `SECURITY DEFINER` functions answer one question each and return only ids:
+  - the tenant of a user;
+  - the (user, tenant) pairs for an email hash;
+  - a user's membership tenants;
+  - the tenant of an API-key hash.
+  
+  `search_path` is pinned and `PUBLIC` has no `EXECUTE`. **The migration owner must hold `BYPASSRLS`** (phase 4).
+- **Auth wiring** (`915e045`). Login, register, MFA, refresh, password reset, invite, email verification, the tenant list and switch, API keys, `get_current_user`, `require_super_admin` and the OAuth callback now each read inside the right tenant.
+  - An active superadmin confirmed by the database row gets the verified flag.
+  - `tenancy.deps.get_db` is now the same session as `get_async_session`.
+- **Re-scoping inside a transaction** (`5b7fbdf`). A `before_cursor_execute` hook re-applies the context whenever it changes. This covers sweeps and raw engine connections.
+- **Sweeps** (`39df8d4`). Each beat sweep that loops over tenants now sets the tenant at the start of every iteration.
+- **Audit queue** (`531b982`, `33b8240`). Fixed a bug that predates this work: every queued batch had been dropped with a `TypeError`. Each row is now written under its own tenant.
+
+### Still open
+
+- **Celery tasks keyed by something other than `tenant_id`.** Examples include `publish_campaign(draft_id)`, `rollback_action`, the newsletter, drip and WhatsApp schedulers, the CMS publisher, rule evaluation and the CRM sync-all tasks.
+  - Under RLS each task must load its entity's tenant first, or be put on the cross-tenant allow-list.
+  - The allow-list is the owner question already listed above.
+- **CI.** Switch the integration job to `STRATUM_TEST_RLS=1` once the CMS decision below is made, so the gate enforces RLS.
+- **B-052 tasks.** Tasks such as `attribution_variance_rollup` are being rewritten under B-052 and get scoped in that rewrite.
+
+### Decided and done
+
+- **CMS user administration** (owner, 2026-12-17). These routes require a database-verified platform superadmin (`e5ec5ab`). The CMS Users page shows its controls only to superadmins.
+- **Superadmin bypass** (`1fc31f3`). It applies only on superadmin routes, through `require_super_admin` or `deps.require_superadmin()`. Ordinary routes keep the tenant safety net for superadmins too.
+- **CI** (`41fe93e`). The integration step runs with `STRATUM_TEST_RLS=1`. Local result: 2383 passed, 1 skipped.
+
+### Still to wire before the production role switch (fail closed until then)
+
+- **Public endpoints that resolve a tenant from a signed payload or token.** These are the Paddle, Meta, WhatsApp and HubSpot webhooks, the HubSpot callback, and the drip unsubscribe and tracking routes. Scope them only from values the server has verified: a provider signature or an HMAC-signed token.
+- **Celery tasks keyed by something other than `tenant_id`.** Each must resolve its entity's tenant first, or go on the cross-tenant allow-list.
+- **Phase 4 checks.** The migration owner must hold `BYPASSRLS`, so that the 069 lookup functions see rows; without it every login finds no user. `EXECUTE` on the four functions must be granted to the runtime role only. Add a deployment check that asserts both.

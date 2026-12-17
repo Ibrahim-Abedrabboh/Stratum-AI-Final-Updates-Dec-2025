@@ -31,6 +31,7 @@ from celery.utils.log import get_task_logger
 from sqlalchemy import select
 
 from app.db.session import SyncSessionLocal, async_session_context
+from app.db.tenant_context import set_current_tenant
 from app.models import Tenant
 from app.services.knowledge_graph.sync import KnowledgeGraphSyncService
 from app.workers.locks import with_distributed_lock
@@ -94,6 +95,8 @@ def sync_knowledge_graph_incremental() -> dict[str, int]:
     total_entities = 0
 
     for tenant_id in tenant_ids:
+        # RLS: this iteration reads and writes this tenant only.
+        set_current_tenant(tenant_id)
         try:
             # _run_async, never asyncio.run: the async engine's pool is
             # module-level and outlives the loop, so closing the loop under
