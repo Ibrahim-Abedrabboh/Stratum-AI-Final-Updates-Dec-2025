@@ -12,7 +12,12 @@ from httpx import AsyncClient
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
 
 _BASE = "/api/v1/pacing"
-TODAY = datetime.now(UTC).date()
+
+
+def _today():
+    """Evaluated per use: a module-level date goes stale when a run crosses
+    midnight UTC between collection and execution."""
+    return datetime.now(UTC).date()
 
 
 async def _seed_forecast(db, tenant_id, platform=None, days=30):
@@ -22,8 +27,8 @@ async def _seed_forecast(db, tenant_id, platform=None, days=30):
         db.add(
             Forecast(
                 tenant_id=tenant_id,
-                forecast_date=TODAY,
-                forecast_for_date=TODAY + timedelta(days=i),
+                forecast_date=_today(),
+                forecast_for_date=_today() + timedelta(days=i),
                 forecast_type="daily",
                 platform=platform,
                 metric_type=TargetMetric.SPEND,
@@ -57,7 +62,7 @@ async def _seed_history(db, tenant_id, days=30):
             CampaignMetric(
                 tenant_id=tenant_id,
                 campaign_id=campaign.id,
-                date=TODAY - timedelta(days=back),
+                date=_today() - timedelta(days=back),
                 impressions=1000,
                 clicks=50,
                 conversions=5,
@@ -86,7 +91,7 @@ async def _target(client: AsyncClient, **overrides) -> str:
 
 def _assert_forecast_shape(data, metric="spend", horizon=7):
     assert data["metricType"] == metric
-    assert data["forecastDate"] == TODAY.isoformat()
+    assert data["forecastDate"] == _today().isoformat()
     assert data["horizon"] == horizon
     assert len(data["predictions"]) == horizon
     first = data["predictions"][0]

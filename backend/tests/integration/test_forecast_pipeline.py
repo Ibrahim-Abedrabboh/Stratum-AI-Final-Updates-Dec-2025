@@ -15,7 +15,11 @@ from sqlalchemy.orm import Session
 
 pytestmark = [pytest.mark.integration]
 
-TODAY = datetime.now(UTC).date()
+
+def _today():
+    """Evaluated per use: a module-level date goes stale when a run crosses
+    midnight UTC between collection and execution."""
+    return datetime.now(UTC).date()
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +61,7 @@ def _campaign_with_history(s, tenant_id, days):
             {
                 "t": tenant_id,
                 "c": cid,
-                "d": TODAY - timedelta(days=back),
+                "d": _today() - timedelta(days=back),
                 "sp": spend * 100,
                 "rv": spend * 250,
             },
@@ -120,7 +124,7 @@ def test_rollup_and_forecasts_are_stored(sync_engine, tenants):
         "SELECT count(*) FROM forecasts WHERE tenant_id = :t AND metric_type = "
         "'spend' AND platform IS NULL AND forecast_date = :d",
         t=tenants["rich"],
-        d=TODAY,
+        d=_today(),
     )
     assert spend_rows == 30
     assert result["forecasts_stored"] >= 4
@@ -163,7 +167,7 @@ def test_forecasts_older_than_retention_are_deleted(sync_engine, tenants):
             {
                 "id": uuid.uuid4(),
                 "t": tenants["rich"],
-                "d": TODAY - timedelta(days=100),
+                "d": _today() - timedelta(days=100),
             },
         )
         s.commit()
@@ -194,7 +198,7 @@ def test_prune_keeps_other_forecast_types(sync_engine, tenants):
             {
                 "id": uuid.uuid4(),
                 "t": tenants["rich"],
-                "d": TODAY - timedelta(days=100),
+                "d": _today() - timedelta(days=100),
             },
         )
         s.commit()

@@ -15,7 +15,11 @@ from sqlalchemy.orm import Session
 
 pytestmark = [pytest.mark.integration]
 
-YESTERDAY = datetime.now(UTC).date() - timedelta(days=1)
+
+def _yesterday():
+    """Evaluated per use: a module-level date goes stale when a run crosses
+    midnight UTC between collection and execution."""
+    return datetime.now(UTC).date() - timedelta(days=1)
 
 
 @pytest.fixture
@@ -62,13 +66,13 @@ def scored_tenant(sync_engine):
 
         scored = campaign("Improving")
         for days_back in range(8, 1, -1):  # 7 baseline days
-            metric(scored, YESTERDAY - timedelta(days=days_back - 1), 100, 200, 10)
-        metric(scored, YESTERDAY, 100, 400, 20)  # ROAS 2.0 -> 4.0
+            metric(scored, _yesterday() - timedelta(days=days_back - 1), 100, 200, 10)
+        metric(scored, _yesterday(), 100, 400, 20)  # ROAS 2.0 -> 4.0
 
         thin = campaign("Thin")
-        metric(thin, YESTERDAY - timedelta(days=1), 100, 200, 10)
-        metric(thin, YESTERDAY - timedelta(days=2), 100, 200, 10)
-        metric(thin, YESTERDAY, 100, 200, 10)
+        metric(thin, _yesterday() - timedelta(days=1), 100, 200, 10)
+        metric(thin, _yesterday() - timedelta(days=2), 100, 200, 10)
+        metric(thin, _yesterday(), 100, 200, 10)
         s.commit()
     yield {"tenant_id": tenant_id, "scored": scored, "thin": thin}
     with Session(sync_engine) as s:
@@ -104,7 +108,7 @@ def test_scores_yesterday_against_previous_week(sync_engine, scored_tenant):
     assert len(rows) == 1
     entity_id, day, score, action, health, recs, platform, level = rows[0]
     assert entity_id == str(scored_tenant["scored"])
-    assert day == YESTERDAY
+    assert day == _yesterday()
     assert score > 0  # ROAS doubled vs baseline
     assert action in {"scale", "watch", "fix", "pause"}
     assert 0 <= health <= 100
@@ -143,7 +147,7 @@ def test_daily_run_fans_out_one_task_per_tenant(sync_engine, scored_tenant):
 
     dispatched = {c.args[0] for c in delay.call_args_list}
     assert scored_tenant["tenant_id"] in dispatched
-    assert all(c.args[1] == YESTERDAY.isoformat() for c in delay.call_args_list)
+    assert all(c.args[1] == _yesterday().isoformat() for c in delay.call_args_list)
     assert result["tasks_queued"] == len(dispatched)
 
 
