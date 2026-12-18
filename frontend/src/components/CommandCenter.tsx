@@ -270,14 +270,24 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                   }
                 >
                   <td className="px-4 py-3">
-                    <div>
-                      <p className="font-medium text-foreground">
+                    <button
+                      type="button"
+                      className="text-start rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-expanded={expandedRow === item.campaign_id}
+                      aria-controls={`command-center-details-${item.campaign_id}`}
+                      onClick={(e) => {
+                        // The row's own click handler toggles too.
+                        e.stopPropagation()
+                        setExpandedRow(expandedRow === item.campaign_id ? null : item.campaign_id)
+                      }}
+                    >
+                      <span className="block font-medium text-foreground">
                         {item.campaign_name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
                         {item.platform} | {item.status}
-                      </p>
-                    </div>
+                      </span>
+                    </button>
                   </td>
                   <td className="px-4 py-3">
                     <ActionBadge action={item.action} />
@@ -315,7 +325,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
 
                 {/* Expanded row with recommendation */}
                 {expandedRow === item.campaign_id && (
-                  <tr className="bg-muted/30">
+                  <tr id={`command-center-details-${item.campaign_id}`} className="bg-muted/30">
                     <td colSpan={7} className="px-6 py-4">
                       <div className="flex items-start gap-4">
                         <div className="flex-1">

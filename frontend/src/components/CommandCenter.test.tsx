@@ -75,4 +75,22 @@ describe('CommandCenter (stored nightly scores, B-079)', () => {
     expect(screen.getByText('Increase budget by 15%')).toBeInTheDocument()
     expect(screen.getByText('Duplicate the top ad set')).toBeInTheDocument()
   })
+
+  it('expands a row from an accessible button', () => {
+    mockUseCommandCenter.mockReturnValue({
+      data: {
+        items: [item],
+        scored_as_of: '2026-12-16',
+        summary: { total: 1, scale: 1, watch: 0, fix: 0, unscored: 0 },
+      },
+      isLoading: false,
+      error: null,
+    })
+    render(<CommandCenter tenantId={1} />)
+    const toggle = screen.getByRole('button', { name: /Spring Sale/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Increase budget by 15%')).toBeInTheDocument()
+  })
 })
