@@ -22,6 +22,8 @@ import { FocusPane } from './overview/FocusPane';
 import { RecentAutopilot } from './overview/RecentAutopilot';
 import { useOverviewData } from './overview/useOverviewData';
 import { OutcomeNudge } from '@/components/billing/OutcomeNudge';
+import { CommandCenter } from '@/components/CommandCenter';
+import { useAuth } from '@/contexts/AuthContext';
 import type { AlertSummary, FocusKey } from './overview/types';
 
 const SEVERITY_RANK: Record<AlertSummary['severity'], number> = {
@@ -55,6 +57,8 @@ export default function Overview() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const { kpis, alertSummaries, autopilotDecisions, isLoading, error, isMock } = useOverviewData();
+  const { user } = useAuth();
+  const tenantId = user?.tenant_id ?? 0;
   const summaries = alertSummaries;
   const autopilotPending = useMemo(
     () => autopilotDecisions.filter((r) => r.result === 'pending'),
@@ -128,6 +132,10 @@ export default function Overview() {
         <OutcomeNudge />
 
         <FocusPane focus={selectedFocus} autopilotPending={autopilotPending} loading={isLoading} />
+
+        {/* Campaign actions from the nightly stored scaling scores. Needs a
+            real tenant, so the demo-data state leaves it out. */}
+        {!isMock && tenantId > 0 && <CommandCenter tenantId={tenantId} />}
 
         <RecentAutopilot
           rows={autopilotDecisions}
