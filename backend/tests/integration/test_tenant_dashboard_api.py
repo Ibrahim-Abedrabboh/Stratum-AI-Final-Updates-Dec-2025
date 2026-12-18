@@ -278,3 +278,89 @@ class TestCommandCenter:
         )
         assert resp.status_code == 200, resp.text
         assert resp.json()["success"] is True
+
+
+class TestCommandCenterStoredScores:
+    """B-079: Command Center reads the nightly stored scores instead of
+    scoring lifetime totals against a made-up baseline."""
+
+    async def test_uses_stored_scores_and_counts_unscored(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        from datetime import UTC, datetime, timedelta
+
+        from app.models import FactScalingScore
+
+        scored = await _seed_campaign(
+            db_session,
+            test_tenant["id"],
+            external_id="cc_scored",
+            name="Scored",
+            roas=4.0,
+            spend_cents=10000,
+            revenue_cents=40000,
+        )
+        await _seed_campaign(
+            db_session,
+            test_tenant["id"],
+            external_id="cc_unscored",
+            name="Unscored",
+            roas=1.0,
+        )
+        day = datetime.now(UTC).date() - timedelta(days=1)
+        db_session.add(
+            FactScalingScore(
+                tenant_id=test_tenant["id"],
+                date=day,
+                platform="meta",
+                entity_level="campaign",
+                entity_id=str(scored.id),
+                entity_name="Scored",
+                score=0.42,
+                action="scale",
+                roas_delta=0.5,
+                cpa_delta=-0.1,
+                cvr_delta=0.2,
+                ctr_delta=0.0,
+                health_score=81.5,
+                recommendations=["Increase budget"],
+            )
+        )
+        await db_session.flush()
+
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/command-center"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        names = [i["campaign_name"] for i in data["items"]]
+        assert names == ["Scored"]
+        item = data["items"][0]
+        assert item["scaling_score"] == 0.42
+        assert item["action"] == "scale"
+        assert item["health_score"] == 81.5
+        assert item["recommendations"] == ["Increase budget"]
+        assert data["summary"]["unscored"] == 1
+        assert data["summary"]["scale"] == 1
+        assert data["scored_as_of"] == day.isoformat()
+
+    async def test_no_stored_scores_returns_empty_with_reason(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        await _seed_campaign(
+            db_session, test_tenant["id"], external_id="cc_none", name="None"
+        )
+        resp = await authenticated_client.get(
+            f"{_base(test_tenant['id'])}/command-center"
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["items"] == []
+        assert data["scored_as_of"] is None
+        assert data["summary"]["unscored"] == 1

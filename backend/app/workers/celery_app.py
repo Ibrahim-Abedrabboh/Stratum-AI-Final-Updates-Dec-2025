@@ -169,13 +169,30 @@ celery_app.conf.beat_schedule = {
     },
     # ROAS anomaly alerts every 30 minutes (the key and task name predate the
     # B-079 removal of the placeholder prediction task from this fan-out).
-    # generate_daily_forecasts, calculate_cost_allocation and
-    # calculate_daily_scores are not scheduled: they have no real
-    # implementation yet (B-079).
     "run-all-predictions": {
         "task": "app.workers.tasks.run_all_tenant_predictions",
         "schedule": crontab(minute="*/30"),
         "options": {"queue": "ml"},
+    },
+    # Nightly KPI rollup + stored forecasts at 05:00 UTC (after the 04:00
+    # scores), one generate_forecast per live tenant.
+    "generate-daily-forecasts": {
+        "task": "app.workers.tasks.generate_daily_forecasts",
+        "schedule": crontab(minute=0, hour=5),
+        "options": {"queue": "ml"},
+    },
+    # Nightly campaign scores at 04:00 UTC: yesterday vs the previous 7
+    # days, stored in fact_scaling_scores for the Command Center.
+    "calculate-daily-scores": {
+        "task": "app.workers.tasks.calculate_daily_scores",
+        "schedule": crontab(minute=0, hour=4),
+        "options": {"queue": "default"},
+    },
+    # Publish CMS posts whose scheduled time has passed, every minute.
+    "publish-scheduled-cms-posts": {
+        "task": "app.workers.tasks.publish_scheduled_cms_posts",
+        "schedule": crontab(minute="*"),
+        "options": {"queue": "default"},
     },
     # Process scheduled WhatsApp messages every minute
     "process-scheduled-whatsapp": {

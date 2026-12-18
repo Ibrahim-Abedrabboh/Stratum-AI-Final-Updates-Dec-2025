@@ -11,7 +11,7 @@ Endpoints:
 - Alerts: Pacing alert management
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.permissions import require_role
 from app.core.logging import get_logger
 from app.models import User
 from app.models.pacing import (
@@ -28,11 +29,22 @@ from app.models.pacing import (
     TargetMetric,
     TargetPeriod,
 )
+from app.schemas import APIResponse
 from app.services.pacing import (
     ForecastingService,
     PacingAlertService,
     PacingService,
     TargetService,
+)
+from app.services.pacing.forecast_pipeline import (
+    FORECAST_HORIZON_DAYS,
+)
+from app.services.pacing.forecast_pipeline import (
+    generate_forecast as generate_pipeline_forecast,
+)
+from app.services.pacing.forecast_pipeline import (
+    latest_stored_forecast,
+    rollup_daily_kpis,
 )
 from app.tenancy.deps import get_current_user, get_db
 
@@ -494,6 +506,118 @@ async def get_eom_forecast(
         campaign_id=campaign_id,
         month=month,
     )
+
+
+# -----------------------------------------------------------------------------
+# Stored forecasts (B-079): the routes frontend/src/api/pacing.ts calls.
+# Responses use that client's ApiResponse envelope and camelCase Forecast
+# shape. Forecasts are stored per tenant and platform only.
+# -----------------------------------------------------------------------------
+
+
+_FORECAST_WRITE_ROLES = ["superadmin", "admin", "manager"]
+
+
+class GenerateForecastRequest(BaseModel):
+    """Body for POST /targets/{id}/forecast/generate."""
+
+    horizon: Optional[int] = Field(None, ge=1, le=90)
+
+
+def _forecastable_scope(target: Any) -> Optional[str]:
+    """The platform a target's forecast is stored under; 422 if none."""
+    if target.campaign_id or target.account_id or target.adset_id:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Forecasts are available for tenant- or platform-level targets "
+                "only, not campaign, ad set or account targets."
+            ),
+        )
+    platform: Optional[str] = target.platform
+    return platform
+
+
+@router.get("/forecast", response_model=APIResponse[Dict[str, Any]])
+async def get_metric_forecast(
+    metric_type: TargetMetric = Query(..., alias="metricType"),
+    platform: Optional[str] = Query(None),
+    horizon: int = Query(FORECAST_HORIZON_DAYS, ge=1, le=90),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> APIResponse[Dict[str, Any]]:
+    """Newest stored forecast for a metric (all platforms, or one)."""
+    forecast = await latest_stored_forecast(
+        db, current_user.tenant_id, metric_type, platform, horizon
+    )
+    if forecast is None:
+        raise HTTPException(status_code=404, detail="No stored forecast yet")
+    return APIResponse(success=True, data=forecast)
+
+
+@router.get("/targets/{target_id}/forecast", response_model=APIResponse[Dict[str, Any]])
+async def get_target_forecast(
+    target_id: UUID,
+    horizon: int = Query(FORECAST_HORIZON_DAYS, ge=1, le=90),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> APIResponse[Dict[str, Any]]:
+    """Newest stored forecast for a target's metric and platform."""
+    target = await TargetService(db, current_user.tenant_id).get_target(target_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="Target not found")
+    platform = _forecastable_scope(target)
+
+    forecast = await latest_stored_forecast(
+        db,
+        current_user.tenant_id,
+        target.metric_type,
+        platform,
+        horizon,
+        target_id=str(target.id),
+    )
+    if forecast is None:
+        raise HTTPException(status_code=404, detail="No stored forecast yet")
+    return APIResponse(success=True, data=forecast)
+
+
+@router.post(
+    "/targets/{target_id}/forecast/generate",
+    response_model=APIResponse[Dict[str, Any]],
+    # Rebuilds the tenant's KPI history and replaces its stored forecast.
+    dependencies=[Depends(require_role(_FORECAST_WRITE_ROLES))],
+)
+async def generate_target_forecast(
+    target_id: UUID,
+    body: GenerateForecastRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> APIResponse[Dict[str, Any]]:
+    """Roll up the tenant's KPIs, then forecast and store the target's metric."""
+    tenant_id = current_user.tenant_id
+    target = await TargetService(db, tenant_id).get_target(target_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="Target not found")
+    platform = _forecastable_scope(target)
+    horizon = body.horizon or FORECAST_HORIZON_DAYS
+
+    as_of = datetime.now(timezone.utc).date() - timedelta(days=1)
+    await rollup_daily_kpis(db, tenant_id, through=as_of)
+    result = await generate_pipeline_forecast(
+        db, tenant_id, target.metric_type, platform, as_of, horizon=horizon
+    )
+    if result is None:
+        await db.rollback()
+        raise HTTPException(
+            status_code=422,
+            detail="Insufficient history to forecast this metric (need 7 days).",
+        )
+    await db.commit()
+
+    forecast = await latest_stored_forecast(
+        db, tenant_id, target.metric_type, platform, horizon, target_id=str(target.id)
+    )
+    return APIResponse(success=True, data=forecast)
 
 
 # =============================================================================

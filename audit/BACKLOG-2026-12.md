@@ -659,3 +659,22 @@ Decisions from the owner: disable tasks that have no real implementation; comput
 Owner decision (2026-12-17): when a tenant does not have the `signal_health` feature, `/trust-status` reports automation as blocked (`no_data`) with a banner saying so. `test_ok_when_no_features` was renamed `test_blocked_when_no_features` and updated to match.
 
 Still open (S3): a client-supplied `?date=` on the status endpoints can show an older day's "allowed" result. This is display only; execution always checks today (UTC).
+
+## B-079 built (branch `sweetclaude-audit-b079`, 2026-12-17)
+
+Owner decisions: store scores and point Command Center at them; build the forecast pipeline; keep the synthetic-model predictor disabled and store the real ROAS alerts; delete cost allocation.
+
+| Task | Status | Commits | Note |
+|---|---|---|---|
+| Cost allocation | Deleted | `6ba7955` | No measured inputs or consumer. `fact_cost_allocation_daily` stays dormant; operating-cost tracking is a future feature. |
+| CMS scheduled publish | Built | `e2b0f31` | Runs every minute with `SKIP LOCKED` and logs a system workflow entry. CDN purge settings were missing from `Settings`, so the purge would have crashed; added. The unused `publish_cms_post` / `create_cms_post_version` are removed. |
+| ROAS alerts | Stored | `e0570cc` | Threshold and anomaly alerts are stored every 30 minutes. `/predictions/alerts` serves them if under 2 hours old, else recomputes. One-day retention. |
+| Live predictions (model) | Still disabled | — | The only models are trained on synthetic data. Needs a model trained on tenant data. |
+| Daily scores | Built | `5ce427a`, `57767ee` | Nightly at 04:00 UTC: yesterday vs the 7 days before, scaling plus health score, in `fact_scaling_scores` (migration 073 adds `health_score`, `recommendations` and a unique key). Command Center reads them (at most 3 days old) instead of a made-up baseline. |
+| Forecasts | Built | `a7f15fc`, `ab6bd5a` | Nightly at 05:00 UTC: `daily_kpis` rollup (60 days), then 30-day forecasts for spend, revenue, conversions and ROAS per tenant and platform, kept 90 days. The three forecast routes the frontend calls now exist. |
+
+#### B-084 · S3 · Smaller items found while building B-079
+- The `CommandCenter` component and the frontend forecast hooks are not mounted in any view. The API is ready for them.
+- The pacing API returns raw snake_case dicts while `frontend/src/api/pacing.ts` expects an `ApiResponse` envelope in camelCase; `/pacing/kpis/daily` (also called by the client) does not exist. Only the forecast routes were aligned.
+- `GET /dashboard/campaigns` still hardcodes `scaling_score` from ROAS bands; it could read `fact_scaling_scores`.
+- Forecast accuracy columns (`actual_value`, `error`, `mape`) are never filled.

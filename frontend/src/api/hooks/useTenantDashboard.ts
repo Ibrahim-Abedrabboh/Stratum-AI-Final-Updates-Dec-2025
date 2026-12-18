@@ -102,23 +102,32 @@ export interface CommandCenterItem {
   cpa: number
   ctr: number
   conversions: number
+  /** Stored nightly scaling score (-1 to 1), B-079. */
   scaling_score: number
+  /** Stored nightly campaign health score (0-100). */
+  health_score: number | null
   action: 'scale' | 'watch' | 'fix'
+  /** Deltas of the score day against the previous 7-day average. */
   signals: {
     roas_momentum: number
-    spend_efficiency: number
-    conversion_trend: number
+    cpa_delta: number
+    cvr_delta: number
+    ctr_delta: number
   }
-  recommendation: string
+  recommendations: string[]
 }
 
 export interface CommandCenterResponse {
   items: CommandCenterItem[]
+  /** Day the shown scores were computed for; null when none are recent. */
+  scored_as_of: string | null
   summary: {
     total: number
     scale: number
     watch: number
     fix: number
+    /** Campaigns with no stored score for that day. */
+    unscored: number
   }
 }
 

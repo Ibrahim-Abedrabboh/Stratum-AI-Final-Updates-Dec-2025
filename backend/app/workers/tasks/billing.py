@@ -2,7 +2,10 @@
 # Stratum AI - Billing & Usage Tasks
 # =============================================================================
 """
-Background tasks for cost allocation and usage tracking.
+Background tasks for usage tracking.
+
+calculate_cost_allocation was removed (B-079): it had no measured inputs
+and no consumer; spend by platform is computed live by the analytics API.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -15,24 +18,8 @@ from app.db.session import SyncSessionLocal
 from app.db.tenant_context import set_current_tenant
 from app.models import Campaign, CampaignMetric, Tenant
 from app.workers.locks import with_distributed_lock
-from app.workers.tasks.helpers import disabled_placeholder_task
 
 logger = get_task_logger(__name__)
-
-
-# Explicit name: this module was split out of the old app/workers/tasks.py;
-# without it the auto-generated name gains the submodule segment and the
-# beat schedule's task reference silently dispatches to nothing.
-@shared_task(name="app.workers.tasks.calculate_cost_allocation")
-def calculate_cost_allocation():
-    """Disabled placeholder (B-079), removed from the beat schedule.
-
-    It summed yesterday's spend by platform (one query per metric row) and
-    then threw the result away.
-    """
-    disabled_placeholder_task(
-        "calculate_cost_allocation", "allocations are not stored anywhere yet"
-    )
 
 
 # Explicit name: this module was split out of the old app/workers/tasks.py;

@@ -5,14 +5,24 @@
 Background tasks for ML predictions and ROAS alerts.
 """
 
+import hashlib
+import json
 from datetime import UTC, datetime
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.db.session import SyncSessionLocal
 from app.db.tenant_context import set_current_tenant
+from app.ml.roas_alerts import (
+    ROAS_ALERTS_MODEL_TYPE,
+    ROAS_ALERTS_MODEL_VERSION,
+    ROAS_ALERTS_PREDICTION_TYPE,
+    ROAS_ALERTS_RETENTION,
+    anomaly_alert,
+    threshold_alerts,
+)
 from app.models import Campaign, MLPrediction, Tenant
 from app.workers.locks import with_distributed_lock
 from app.workers.tasks.helpers import (
@@ -159,22 +169,15 @@ def generate_roas_alerts(self, tenant_id: int):
                     if severity not in ("high", "critical"):
                         continue
 
-                    alert = {
-                        "campaign_id": campaign.id,
-                        "campaign_name": campaign.name,
-                        "metric": anomaly.metric,
-                        "severity": severity,
-                        "z_score": anomaly.zscore,
-                        "current_value": anomaly.current_value,
-                        "baseline": anomaly.baseline_mean,
-                    }
-                    alerts.append(alert)
-
-                    # Publish real-time alert
-                    publish_event(
-                        tenant_id,
-                        "roas_alert",
-                        alert,
+                    alerts.append(
+                        anomaly_alert(
+                            campaign,
+                            metric=anomaly.metric,
+                            severity=severity,
+                            zscore=anomaly.zscore,
+                            current_value=anomaly.current_value,
+                            baseline=anomaly.baseline_mean,
+                        )
                     )
 
             # Narrow catch: data-shape issues skip one campaign. A call-signature
@@ -183,5 +186,38 @@ def generate_roas_alerts(self, tenant_id: int):
             except (ValueError, KeyError, ZeroDivisionError) as e:
                 logger.error(f"Alert generation failed for campaign {campaign.id}: {e}")
 
+        # Store the full set for GET /predictions/alerts (B-079): ROAS
+        # threshold alerts plus the anomalies, and drop expired sets.
+        stored = threshold_alerts(campaigns) + alerts
+        now = datetime.now(UTC)
+        result = {"alerts": stored, "generated_at": now.isoformat()}
+        db.execute(
+            delete(MLPrediction).where(
+                MLPrediction.tenant_id == tenant_id,
+                MLPrediction.prediction_type == ROAS_ALERTS_PREDICTION_TYPE,
+                MLPrediction.expires_at < now,
+            )
+        )
+        db.add(
+            MLPrediction(
+                tenant_id=tenant_id,
+                prediction_type=ROAS_ALERTS_PREDICTION_TYPE,
+                model_type=ROAS_ALERTS_MODEL_TYPE,
+                model_version=ROAS_ALERTS_MODEL_VERSION,
+                input_hash=hashlib.sha256(
+                    json.dumps(stored, sort_keys=True, default=str).encode()
+                ).hexdigest(),
+                prediction_result=result,
+                prediction_value=float(len(stored)),
+                predicted_at=now,
+                expires_at=now + ROAS_ALERTS_RETENTION,
+            )
+        )
+        db.commit()
+
+    # Publish real-time anomaly alerts once they are stored.
+    for alert in alerts:
+        publish_event(tenant_id, "roas_alert", alert)
+
     logger.info(f"Generated {len(alerts)} ROAS alerts for tenant {tenant_id}")
-    return {"alerts": len(alerts)}
+    return {"alerts": len(alerts), "stored": len(stored)}

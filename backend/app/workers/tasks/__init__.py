@@ -28,7 +28,6 @@ from app.workers.tasks.audit import (
     process_audit_log_queue,
 )
 from app.workers.tasks.billing import (
-    calculate_cost_allocation,
     calculate_usage_rollup,
 )
 from app.workers.tasks.cdp import (
@@ -40,8 +39,6 @@ from app.workers.tasks.cdp import (
     compute_cdp_traits,
 )
 from app.workers.tasks.cms import (
-    create_cms_post_version,
-    publish_cms_post,
     publish_scheduled_cms_posts,
 )
 from app.workers.tasks.competitors import (
@@ -94,7 +91,6 @@ __all__ = [
     # Creative tasks
     "calculate_all_fatigue_scores",
     # Billing tasks
-    "calculate_cost_allocation",
     # Score tasks
     "calculate_daily_scores",
     "calculate_task_confidence",
@@ -108,7 +104,6 @@ __all__ = [
     # CDP tasks
     "compute_cdp_segment",
     "compute_cdp_traits",
-    "create_cms_post_version",
     "evaluate_all_rules",
     # Rules tasks
     "evaluate_rules",
@@ -121,7 +116,6 @@ __all__ = [
     # Audit tasks
     "process_audit_log_queue",
     "process_scheduled_whatsapp_messages",
-    "publish_cms_post",
     # Helpers
     "publish_event",
     # CMS tasks

@@ -2,42 +2,65 @@
 # Stratum AI - Forecasting Tasks
 # =============================================================================
 """
-Background tasks for ML-based forecasting and predictions.
+Nightly KPI rollup and stored forecasts (B-079).
+
+``generate_daily_forecasts`` fans out one ``generate_forecast`` per live
+tenant. Each rolls campaign metrics into ``daily_kpis``, stores 30-day
+forecasts for the main metrics and prunes old ones (see
+``app.services.pacing.forecast_pipeline``).
 """
 
-from typing import Optional
+from typing import Any
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
-from sqlalchemy import select
 
+from app.db.auth_lookup import live_tenant_ids_sync
 from app.db.session import SyncSessionLocal
-from app.db.tenant_context import set_current_tenant
-from app.models import Campaign, Tenant
 from app.workers.locks import with_distributed_lock
-from app.workers.tasks.helpers import disabled_placeholder_task
 
 logger = get_task_logger(__name__)
 
 
-@shared_task
-def generate_forecast(tenant_id: int, campaign_ids: Optional[list[int]] = None):
-    """Disabled placeholder (B-079).
+@shared_task(
+    name="app.workers.tasks.generate_forecast",
+    bind=True,
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    max_retries=2,
+)
+def generate_forecast(self, tenant_id: int) -> dict[str, Any]:
+    """Roll up KPIs and store forecasts for one tenant.
 
-    It imported a PacingForecaster that does not exist and discarded every
-    result, returning only a count.
+    Idempotent: a re-run replaces that day's KPI rows and forecasts. The
+    tenant_id argument scopes the task for RLS (task_prerun hook).
     """
-    disabled_placeholder_task(
-        "generate_forecast", "forecasts are not stored anywhere yet"
-    )
+    from app.db.session import async_session_context
+    from app.services.pacing.forecast_pipeline import run_tenant_forecasts
+    from app.workers.tasks.sync import _run_async
+
+    async def _run() -> dict[str, Any]:
+        async with async_session_context() as db:
+            result = await run_tenant_forecasts(db, tenant_id)
+            await db.commit()
+            return result
+
+    result = _run_async(_run())
+    logger.info(f"Forecasts for tenant {tenant_id}: {result}")
+    return {"tenant_id": tenant_id, **result}
 
 
-# Explicit name: this module was split out of the old app/workers/tasks.py;
-# without it the auto-generated name gains the submodule segment and the
-# beat schedule's task reference silently dispatches to nothing.
+# Explicit name: the beat schedule references this exact task name.
 @shared_task(name="app.workers.tasks.generate_daily_forecasts")
-def generate_daily_forecasts():
-    """Disabled placeholder (B-079), removed from the beat schedule."""
-    disabled_placeholder_task(
-        "generate_daily_forecasts", "forecasts are not stored anywhere yet"
-    )
+@with_distributed_lock(timeout=1800)
+def generate_daily_forecasts() -> dict[str, int]:
+    """Queue ``generate_forecast`` for every live tenant (nightly)."""
+    with SyncSessionLocal() as db:
+        # The tenants table has no RLS, so listing needs no scope.
+        tenant_ids = live_tenant_ids_sync(db)
+
+    for tenant_id in tenant_ids:
+        generate_forecast.delay(tenant_id)
+
+    logger.info(f"Queued forecasts for {len(tenant_ids)} tenants")
+    return {"tasks_queued": len(tenant_ids)}

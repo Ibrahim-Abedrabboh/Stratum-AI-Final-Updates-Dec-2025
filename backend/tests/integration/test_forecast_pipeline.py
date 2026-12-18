@@ -1,0 +1,249 @@
+"""Nightly KPI rollup and stored forecasts (B-079).
+
+ForecastingService reads daily_kpis, which nothing wrote, so every forecast
+returned "insufficient_data" and nothing was ever stored. generate_forecast
+now rolls campaign metrics into daily_kpis and stores 30-day forecasts.
+"""
+
+import uuid
+from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+pytestmark = [pytest.mark.integration]
+
+
+def _today():
+    """Evaluated per use: a module-level date goes stale when a run crosses
+    midnight UTC between collection and execution."""
+    return datetime.now(UTC).date()
+
+
+@pytest.fixture(autouse=True)
+def _dispose_task_loop_connections():
+    """The task runs via asyncio.run() on the app's global async engine."""
+    yield
+    from app.db.session import async_engine
+
+    async_engine.sync_engine.dispose(close=False)
+
+
+def _tenant(s, label):
+    return s.execute(
+        text(
+            "INSERT INTO tenants (name, slug, created_at, updated_at) "
+            "VALUES (:n, :slug, now(), now()) RETURNING id"
+        ),
+        {"n": label, "slug": f"{label}-{uuid.uuid4().hex[:8]}"},
+    ).scalar_one()
+
+
+def _campaign_with_history(s, tenant_id, days):
+    cid = s.execute(
+        text(
+            "INSERT INTO campaigns (tenant_id, platform, external_id, account_id, "
+            "name, status, created_at, updated_at) VALUES (:t, 'meta', :ext, "
+            "'act_1', 'Fc', 'active', now(), now()) RETURNING id"
+        ),
+        {"t": tenant_id, "ext": uuid.uuid4().hex},
+    ).scalar_one()
+    for back in range(1, days + 1):
+        spend = 100 + (back % 7) * 10
+        s.execute(
+            text(
+                "INSERT INTO campaign_metrics (tenant_id, campaign_id, date, "
+                "impressions, clicks, conversions, spend_cents, revenue_cents) "
+                "VALUES (:t, :c, :d, 1000, 50, 5, :sp, :rv)"
+            ),
+            {
+                "t": tenant_id,
+                "c": cid,
+                "d": _today() - timedelta(days=back),
+                "sp": spend * 100,
+                "rv": spend * 250,
+            },
+        )
+    return cid
+
+
+@pytest.fixture
+def tenants(sync_engine):
+    with Session(sync_engine) as s:
+        rich = _tenant(s, "fc-rich")
+        _campaign_with_history(s, rich, 30)
+        thin = _tenant(s, "fc-thin")
+        _campaign_with_history(s, thin, 3)
+        s.commit()
+    yield {"rich": rich, "thin": thin}
+    with Session(sync_engine) as s:
+        for tid in (rich, thin):
+            for table in ("forecasts", "daily_kpis", "campaign_metrics", "campaigns"):
+                s.execute(
+                    text(f"DELETE FROM {table} WHERE tenant_id = :t"),  # nosec B608
+                    {"t": tid},
+                )
+            s.execute(text("DELETE FROM tenants WHERE id = :t"), {"t": tid})
+        s.commit()
+
+
+def _count(sync_engine, sql, **params):
+    with Session(sync_engine) as s:
+        return s.execute(text(sql), params).scalar_one()
+
+
+def test_rollup_and_forecasts_are_stored(sync_engine, tenants):
+    from app.workers.tasks.forecast import generate_forecast
+
+    result = generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    assert result["kpi_rows"] > 0
+    # 30 days x (all platforms + meta)
+    assert (
+        _count(
+            sync_engine,
+            "SELECT count(*) FROM daily_kpis WHERE tenant_id = :t "
+            "AND platform IS NULL",
+            t=tenants["rich"],
+        )
+        == 30
+    )
+    assert (
+        _count(
+            sync_engine,
+            "SELECT count(*) FROM daily_kpis WHERE tenant_id = :t "
+            "AND platform = 'meta'",
+            t=tenants["rich"],
+        )
+        == 30
+    )
+    spend_rows = _count(
+        sync_engine,
+        "SELECT count(*) FROM forecasts WHERE tenant_id = :t AND metric_type = "
+        "'spend' AND platform IS NULL AND forecast_date = :d",
+        t=tenants["rich"],
+        d=_today(),
+    )
+    assert spend_rows == 30
+    assert result["forecasts_stored"] >= 4
+
+
+def test_rerun_replaces_todays_forecasts(sync_engine, tenants):
+    from app.workers.tasks.forecast import generate_forecast
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+    first = _count(
+        sync_engine,
+        "SELECT count(*) FROM forecasts WHERE tenant_id = :t",
+        t=tenants["rich"],
+    )
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+    second = _count(
+        sync_engine,
+        "SELECT count(*) FROM forecasts WHERE tenant_id = :t",
+        t=tenants["rich"],
+    )
+    kpis = _count(
+        sync_engine,
+        "SELECT count(*) FROM daily_kpis WHERE tenant_id = :t",
+        t=tenants["rich"],
+    )
+    assert first == second
+    assert kpis == 60
+
+
+def test_forecasts_older_than_retention_are_deleted(sync_engine, tenants):
+    from app.workers.tasks.forecast import generate_forecast
+
+    with Session(sync_engine) as s:
+        s.execute(
+            text(
+                "INSERT INTO forecasts (id, tenant_id, forecast_date, "
+                "forecast_for_date, forecast_type, metric_type, forecasted_value, "
+                "model_type) VALUES (:id, :t, :d, :d, 'daily', 'spend', 1, 'old')"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "t": tenants["rich"],
+                "d": _today() - timedelta(days=100),
+            },
+        )
+        s.commit()
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    assert (
+        _count(
+            sync_engine,
+            "SELECT count(*) FROM forecasts WHERE tenant_id = :t AND model_type = 'old'",
+            t=tenants["rich"],
+        )
+        == 0
+    )
+
+
+def test_prune_keeps_other_forecast_types(sync_engine, tenants):
+    """Retention applies to the daily forecasts this pipeline stores."""
+    from app.workers.tasks.forecast import generate_forecast
+
+    with Session(sync_engine) as s:
+        s.execute(
+            text(
+                "INSERT INTO forecasts (id, tenant_id, forecast_date, "
+                "forecast_for_date, forecast_type, metric_type, forecasted_value, "
+                "model_type) VALUES (:id, :t, :d, :d, 'eom', 'spend', 1, 'keep')"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "t": tenants["rich"],
+                "d": _today() - timedelta(days=100),
+            },
+        )
+        s.commit()
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    assert (
+        _count(
+            sync_engine,
+            "SELECT count(*) FROM forecasts WHERE tenant_id = :t AND model_type = 'keep'",
+            t=tenants["rich"],
+        )
+        == 1
+    )
+
+
+def test_thin_history_stores_no_forecast(sync_engine, tenants):
+    from app.workers.tasks.forecast import generate_forecast
+
+    result = generate_forecast.apply(args=(tenants["thin"],)).get()
+
+    assert result["forecasts_stored"] == 0
+    assert result["insufficient_data"] > 0
+    assert (
+        _count(
+            sync_engine,
+            "SELECT count(*) FROM forecasts WHERE tenant_id = :t",
+            t=tenants["thin"],
+        )
+        == 0
+    )
+
+
+def test_daily_run_fans_out_per_tenant(sync_engine, tenants):
+    from app.workers.tasks import forecast
+
+    with patch.object(forecast.generate_forecast, "delay") as delay:
+        forecast.generate_daily_forecasts.apply().get()
+
+    dispatched = {c.args[0] for c in delay.call_args_list}
+    assert {tenants["rich"], tenants["thin"]} <= dispatched
+
+
+def test_daily_forecasts_are_scheduled():
+    from app.workers.celery_app import celery_app
+
+    tasks = {e["task"] for e in celery_app.conf.beat_schedule.values()}
+    assert "app.workers.tasks.generate_daily_forecasts" in tasks

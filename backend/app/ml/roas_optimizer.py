@@ -40,6 +40,61 @@ class Priority(str, Enum):
     LOW = "low"
 
 
+# ROAS thresholds by platform, used by the health score.
+PLATFORM_ROAS_TARGETS: Dict[str, Dict[str, float]] = {
+    "meta": {"min": 1.5, "good": 2.5, "excellent": 4.0},
+    "google": {"min": 2.0, "good": 3.0, "excellent": 5.0},
+    "tiktok": {"min": 1.2, "good": 2.0, "excellent": 3.5},
+    "snapchat": {"min": 1.0, "good": 1.8, "excellent": 3.0},
+    "linkedin": {"min": 1.5, "good": 2.5, "excellent": 4.0},
+}
+
+
+def campaign_health_score(campaign: Dict, thresholds: Dict) -> float:
+    """Campaign health score (0-100) from ROAS, CTR and CPA.
+
+    ROAS against the platform thresholds (up to 50 points), CTR against a
+    1.5% benchmark (up to 25) and CPA against a $50 target (up to 25).
+    """
+    roas = campaign.get("roas", 0)
+    ctr = campaign.get("ctr", 0)
+    cvr = campaign.get("cvr", 0)
+
+    # ROAS score (0-50 points)
+    if roas >= thresholds["excellent"]:
+        roas_score = 50
+    elif roas >= thresholds["good"]:
+        roas_score = (
+            35
+            + (roas - thresholds["good"])
+            / (thresholds["excellent"] - thresholds["good"])
+            * 15
+        )
+    elif roas >= thresholds["min"]:
+        roas_score = (
+            20
+            + (roas - thresholds["min"]) / (thresholds["good"] - thresholds["min"]) * 15
+        )
+    else:
+        roas_score = max(0, roas / thresholds["min"] * 20)
+
+    # CTR score (0-25 points)
+    ctr_benchmark = 1.5  # Average CTR benchmark
+    ctr_score = min(25, (ctr / ctr_benchmark) * 25) if ctr_benchmark > 0 else 0
+
+    # Conversion score (0-25 points)
+    conversions = campaign.get("conversions", 0)
+    spend = campaign.get("spend", 0)
+    if spend > 0 and conversions > 0:
+        cpa = spend / conversions
+        target_cpa = 50  # Default target CPA
+        conversion_score = min(25, (target_cpa / cpa) * 25) if cpa > 0 else 0
+    else:
+        conversion_score = 0
+
+    return round(roas_score + ctr_score + conversion_score, 1)
+
+
 class ROASOptimizer:
     """
     Analyzes campaign performance and generates recommendations for higher ROAS.
@@ -55,13 +110,7 @@ class ROASOptimizer:
         self.registry = ModelRegistry()
 
         # ROAS thresholds by platform
-        self.platform_targets = {
-            "meta": {"min": 1.5, "good": 2.5, "excellent": 4.0},
-            "google": {"min": 2.0, "good": 3.0, "excellent": 5.0},
-            "tiktok": {"min": 1.2, "good": 2.0, "excellent": 3.5},
-            "snapchat": {"min": 1.0, "good": 1.8, "excellent": 3.0},
-            "linkedin": {"min": 1.5, "good": 2.5, "excellent": 4.0},
-        }
+        self.platform_targets = PLATFORM_ROAS_TARGETS
 
     async def analyze_campaign(self, campaign_data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -226,45 +275,7 @@ class ROASOptimizer:
 
     def _calculate_health_score(self, campaign: Dict, thresholds: Dict) -> float:
         """Calculate campaign health score (0-100)."""
-        roas = campaign.get("roas", 0)
-        ctr = campaign.get("ctr", 0)
-        cvr = campaign.get("cvr", 0)
-
-        # ROAS score (0-50 points)
-        if roas >= thresholds["excellent"]:
-            roas_score = 50
-        elif roas >= thresholds["good"]:
-            roas_score = (
-                35
-                + (roas - thresholds["good"])
-                / (thresholds["excellent"] - thresholds["good"])
-                * 15
-            )
-        elif roas >= thresholds["min"]:
-            roas_score = (
-                20
-                + (roas - thresholds["min"])
-                / (thresholds["good"] - thresholds["min"])
-                * 15
-            )
-        else:
-            roas_score = max(0, roas / thresholds["min"] * 20)
-
-        # CTR score (0-25 points)
-        ctr_benchmark = 1.5  # Average CTR benchmark
-        ctr_score = min(25, (ctr / ctr_benchmark) * 25) if ctr_benchmark > 0 else 0
-
-        # Conversion score (0-25 points)
-        conversions = campaign.get("conversions", 0)
-        spend = campaign.get("spend", 0)
-        if spend > 0 and conversions > 0:
-            cpa = spend / conversions
-            target_cpa = 50  # Default target CPA
-            conversion_score = min(25, (target_cpa / cpa) * 25) if cpa > 0 else 0
-        else:
-            conversion_score = 0
-
-        return round(roas_score + ctr_score + conversion_score, 1)
+        return campaign_health_score(campaign, thresholds)
 
     def _get_status_from_score(self, score: float) -> str:
         """Convert health score to status label."""
