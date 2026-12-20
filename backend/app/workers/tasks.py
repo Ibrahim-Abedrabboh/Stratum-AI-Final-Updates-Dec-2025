@@ -43,11 +43,6 @@ from app.workers.tasks import (  # noqa: F401 – re-exports
     calculate_task_confidence,
     calculate_usage_rollup,
     check_pipeline_health,
-    compute_all_cdp_funnels,
-    compute_all_cdp_segments,
-    compute_cdp_funnel,
-    compute_cdp_rfm,
-    compute_cdp_segment,
     compute_cdp_traits,
     evaluate_all_rules,
     evaluate_rules,
@@ -78,12 +73,7 @@ __all__ = [
     "calculate_usage_rollup",
     # Monitoring
     "check_pipeline_health",
-    "compute_all_cdp_funnels",
-    "compute_all_cdp_segments",
-    "compute_cdp_funnel",
-    "compute_cdp_rfm",
     # CDP
-    "compute_cdp_segment",
     "compute_cdp_traits",
     "evaluate_all_rules",
     # Rules
