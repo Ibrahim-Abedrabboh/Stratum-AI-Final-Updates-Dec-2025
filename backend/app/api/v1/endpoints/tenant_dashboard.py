@@ -27,14 +27,11 @@ from app.core.logging import get_logger
 from app.db.session import get_async_session
 from app.models import Campaign, CreativeAsset, Tenant
 from app.schemas import APIResponse
+from app.services.campaign_scores import latest_campaign_scores
 from app.tenancy import TenantContext, get_tenant, require_tenant, tenant_query
 
 logger = get_logger(__name__)
 router = APIRouter()
-
-# Command Center shows stored nightly scores only while they are this fresh
-# (one missed nightly run is tolerated); older scores are not shown as current.
-COMMAND_CENTER_MAX_SCORE_AGE_DAYS = 3
 
 
 # =============================================================================
@@ -741,13 +738,11 @@ async def get_command_center(
     Get Command Center data with scaling scores and recommended actions.
 
     Scores come from the nightly ``calculate_daily_scores`` run (B-079): the
-    newest stored day, if it is at most ``COMMAND_CENTER_MAX_SCORE_AGE_DAYS``
-    old. Campaigns without a stored score that day are counted as
+    newest stored day, if recent enough (see
+    ``app.services.campaign_scores``). Campaigns without a stored score that day are counted as
     ``unscored`` instead of being scored on the spot against a made-up
     baseline.
     """
-    from app.models import FactScalingScore
-
     # Get campaigns
     campaigns_query = tenant_query(db, Campaign, tenant_id)
     if platform:
@@ -756,27 +751,7 @@ async def get_command_center(
     result = await db.execute(campaigns_query)
     campaigns = result.scalars().all()
 
-    today = datetime.now(timezone.utc).date()
-    latest = await db.execute(
-        select(func.max(FactScalingScore.date)).where(
-            FactScalingScore.tenant_id == tenant_id,
-            FactScalingScore.entity_level == "campaign",
-            FactScalingScore.date
-            >= today - timedelta(days=COMMAND_CENTER_MAX_SCORE_AGE_DAYS),
-        )
-    )
-    scored_as_of = latest.scalar_one_or_none()
-
-    scores: dict[str, Any] = {}
-    if scored_as_of is not None:
-        score_rows = await db.execute(
-            select(FactScalingScore).where(
-                FactScalingScore.tenant_id == tenant_id,
-                FactScalingScore.entity_level == "campaign",
-                FactScalingScore.date == scored_as_of,
-            )
-        )
-        scores = {row.entity_id: row for row in score_rows.scalars().all()}
+    scored_as_of, scores = await latest_campaign_scores(db, tenant_id)
 
     command_center_data = []
     unscored = 0
