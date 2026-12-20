@@ -73,7 +73,13 @@ describe('CommandCenterPanel Apply', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Queue budget increase' }));
 
-    await waitFor(() => expect(hooks.mutateAsync).toHaveBeenCalledWith(7));
+    await waitFor(() =>
+      expect(hooks.mutateAsync).toHaveBeenCalledWith({
+        campaignId: 7,
+        expectedAction: 'scale',
+        scoreDate: '2026-12-19',
+      })
+    );
     const status = await screen.findByText(/Spring Sale: queued and waiting for approval/i);
     expect(status.closest('[role="status"]')).not.toBeNull();
   });

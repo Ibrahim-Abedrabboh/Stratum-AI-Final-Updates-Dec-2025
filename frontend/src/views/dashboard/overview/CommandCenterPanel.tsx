@@ -13,6 +13,7 @@ import { CommandCenter } from '@/components/CommandCenter';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
 import {
   useApplyCommandCenterAction,
+  useCommandCenter,
   type CommandCenterItem,
 } from '@/api/hooks/useTenantDashboard';
 
@@ -44,6 +45,9 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const apply = useApplyCommandCenterAction(tenantId);
+  // Same query the table uses (served from cache): the day of the shown
+  // scores, sent with Apply so a changed score is refused.
+  const { data } = useCommandCenter(tenantId);
 
   const copy = pending ? ACTION_COPY[pending.action] : undefined;
 
@@ -51,7 +55,11 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
     if (!pending) return;
     const name = pending.campaign_name;
     try {
-      const result = await apply.mutateAsync(pending.campaign_id);
+      const result = await apply.mutateAsync({
+        campaignId: pending.campaign_id,
+        expectedAction: pending.action,
+        scoreDate: data?.scored_as_of ?? null,
+      });
       setErrorMsg(null);
       setStatusMsg(
         result.auto_approved

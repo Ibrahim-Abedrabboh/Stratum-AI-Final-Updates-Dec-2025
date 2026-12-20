@@ -393,6 +393,14 @@ export function useResolveAlert(tenantId: number) {
 /**
  * Hook to fetch command center data.
  */
+export interface ApplyCommandCenterRequest {
+  campaignId: number
+  /** The action the page showed for this campaign. */
+  expectedAction: string
+  /** The day of the scores the page showed. */
+  scoreDate: string | null
+}
+
 export interface ApplyCommandCenterResult {
   auto_approved: boolean
   requires_approval: boolean
@@ -407,9 +415,11 @@ export interface ApplyCommandCenterResult {
 export function useApplyCommandCenterAction(tenantId: number) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (campaignId: number) => {
+    mutationFn: async ({ campaignId, expectedAction, scoreDate }: ApplyCommandCenterRequest) => {
+      // Send what the page showed; the server refuses if the score changed.
       const response = await apiClient.post<ApiResponse<ApplyCommandCenterResult>>(
-        `/tenant/${tenantId}/command-center/${campaignId}/apply`
+        `/tenant/${tenantId}/command-center/${campaignId}/apply`,
+        { expected_action: expectedAction, score_date: scoreDate }
       )
       return response.data.data
     },
