@@ -200,7 +200,6 @@ export {
   useMetricForecast,
   useGenerateForecast,
   usePacingAlerts,
-  usePacingAlert,
   useAcknowledgeAlert,
   useResolveAlert,
   useDismissAlert,

@@ -15,11 +15,10 @@ import {
   useAcknowledgeAlert,
   useResolveAlert,
 } from '@/api/hooks'
+import type { PacingState } from '@/api/pacing'
 import {
   ChartBarIcon,
   BellAlertIcon,
-  ArrowTrendingUpIcon,
-  ArrowTrendingDownIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
   PlusIcon,
@@ -29,24 +28,42 @@ import { cn } from '@/lib/utils'
 
 type TabType = 'overview' | 'targets' | 'alerts' | 'forecasts'
 
-const statusColors = {
+const statusColors: Record<PacingState, string> = {
   on_track: 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-  ahead: 'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-  behind: 'bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
-  at_risk: 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300',
-  missed: 'bg-gray-100 dark:bg-gray-900/20 text-foreground',
+  at_risk: 'bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
+  will_miss: 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300',
 }
+
+const statusBar: Record<PacingState, string> = {
+  on_track: 'bg-emerald-500',
+  at_risk: 'bg-amber-500',
+  will_miss: 'bg-red-500',
+}
+
+const statusLabels: Record<PacingState, string> = {
+  on_track: 'On track',
+  at_risk: 'At risk',
+  will_miss: 'Will miss',
+}
+
+const fmt = (value: number | null) => (value == null ? '—' : value.toLocaleString())
 
 export default function Pacing() {
   const { tenantId: _tenantId } = useParams<{ tenantId: string }>()
   const [activeTab, setActiveTab] = useState<TabType>('overview')
   const [_showNewTargetModal, setShowNewTargetModal] = useState(false)
 
-  const { data: targets } = useTargets()
-  const { data: pacingStatus } = useAllPacingStatus()
-  const { data: summary } = usePacingSummary()
-  const { data: alerts } = usePacingAlerts({ status: 'active' })
+  const targetsQuery = useTargets()
+  const pacingQuery = useAllPacingStatus()
+  const summaryQuery = usePacingSummary()
+  const alertsQuery = usePacingAlerts({ status: 'active' })
   const { data: alertStats } = useAlertStats()
+  const targets = targetsQuery.data
+  const pacingStatus = pacingQuery.data
+  const summary = summaryQuery.data
+  const alerts = alertsQuery.data
+  const loadError =
+    targetsQuery.isError || pacingQuery.isError || summaryQuery.isError || alertsQuery.isError
   const acknowledgeAlert = useAcknowledgeAlert()
   const resolveAlert = useResolveAlert()
 
@@ -75,6 +92,15 @@ export default function Pacing() {
           New Target
         </button>
       </div>
+
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+        >
+          Some pacing data could not be loaded. Try again shortly.
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="border-b">
@@ -106,57 +132,51 @@ export default function Pacing() {
         <div className="space-y-6">
           {/* Health Score */}
           {summary && (
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Health Score</p>
-                <p className="text-3xl font-bold text-primary">{summary.overallHealthScore}%</p>
+                <p className="text-sm text-muted-foreground">Active targets</p>
+                <p className="text-3xl font-bold text-primary">{summary.total}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <p className="text-sm text-muted-foreground">On Track</p>
                 <p className="text-2xl font-bold text-emerald-600">{summary.onTrack}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Ahead</p>
-                <p className="text-2xl font-bold text-blue-600">{summary.ahead}</p>
-              </div>
-              <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Behind</p>
-                <p className="text-2xl font-bold text-amber-600">{summary.behind}</p>
-              </div>
-              <div className="rounded-xl border bg-card p-6 shadow-card">
                 <p className="text-sm text-muted-foreground">At Risk</p>
-                <p className="text-2xl font-bold text-red-600">{summary.atRisk}</p>
+                <p className="text-2xl font-bold text-amber-600">{summary.atRisk}</p>
+              </div>
+              <div className="rounded-xl border bg-card p-6 shadow-card">
+                <p className="text-sm text-muted-foreground">Will Miss</p>
+                <p className="text-2xl font-bold text-red-600">{summary.willMiss}</p>
               </div>
             </div>
           )}
 
           {/* Pacing Cards */}
+          {pacingStatus?.length === 0 && (
+            <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
+              No active targets in their period yet.
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {pacingStatus?.map((status) => (
               <div key={status.targetId} className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-medium truncate">{status.targetName}</h3>
                   <span className={cn('px-2 py-1 rounded-full text-xs', statusColors[status.status])}>
-                    {status.status.replace('_', ' ')}
+                    {statusLabels[status.status]}
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   <div>
                     <div className="flex justify-between text-sm mb-1">
-                      <span className="text-muted-foreground">Progress</span>
+                      <span className="text-muted-foreground">Pacing vs plan</span>
                       <span className="font-medium">{status.pacingPct.toFixed(1)}%</span>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">
                       <div
-                        className={cn(
-                          'h-2 rounded-full',
-                          status.status === 'on_track' && 'bg-emerald-500',
-                          status.status === 'ahead' && 'bg-blue-500',
-                          status.status === 'behind' && 'bg-amber-500',
-                          status.status === 'at_risk' && 'bg-red-500',
-                          status.status === 'missed' && 'bg-gray-500'
-                        )}
+                        className={cn('h-2 rounded-full', statusBar[status.status])}
                         style={{ width: `${Math.min(status.pacingPct, 100)}%` }}
                       />
                     </div>
@@ -181,14 +201,9 @@ export default function Pacing() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 text-sm">
-                    {status.trend === 'improving' ? (
-                      <ArrowTrendingUpIcon className="h-4 w-4 text-emerald-500" />
-                    ) : status.trend === 'declining' ? (
-                      <ArrowTrendingDownIcon className="h-4 w-4 text-red-500" />
-                    ) : null}
-                    <span className="text-muted-foreground capitalize">{status.trend}</span>
-                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Daily avg {fmt(status.dailyAverage)} · needed {fmt(status.dailyNeeded)}/day
+                  </p>
                 </div>
               </div>
             ))}
@@ -210,6 +225,13 @@ export default function Pacing() {
               </tr>
             </thead>
             <tbody className="divide-y">
+              {targets?.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                    No targets yet.
+                  </td>
+                </tr>
+              )}
               {targets?.map((target) => (
                 <tr key={target.id} className="hover:bg-muted/30">
                   <td className="px-4 py-3">
@@ -282,13 +304,15 @@ export default function Pacing() {
                     <BellAlertIcon className="h-5 w-5 text-blue-500 mt-0.5" />
                   )}
                   <div>
-                    <p className="font-medium">{alert.message}</p>
+                    <p className="font-medium">{alert.title}</p>
+                    <p className="text-sm mt-1">{alert.message}</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Deviation: {alert.deviationPct.toFixed(1)}% | Expected: {alert.expectedValue.toLocaleString()} |
-                      Actual: {alert.currentValue.toLocaleString()}
+                      {alert.deviationPct != null && <>Deviation: {alert.deviationPct.toFixed(1)}% | </>}
+                      Target: {fmt(alert.targetValue)} | Projected: {fmt(alert.projectedValue)} | Actual:{' '}
+                      {fmt(alert.currentValue)}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {new Date(alert.triggeredAt).toLocaleString()}
+                      {new Date(alert.createdAt).toLocaleString()}
                     </p>
                   </div>
                 </div>

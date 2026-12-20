@@ -94,7 +94,6 @@ export {
   useMetricForecast,
   useGenerateForecast,
   usePacingAlerts,
-  usePacingAlert,
   useAcknowledgeAlert as useAcknowledgePacingAlert,
   useResolveAlert as useResolvePacingAlert,
   useDismissAlert as useDismissPacingAlert,
@@ -113,4 +112,7 @@ export {
   type PacingSummary,
   type DailyKPI,
   type CreateTargetRequest,
+  type UpdateTargetRequest,
+  type PacingState,
+  type PacingAlertStats,
 } from '../pacing'
