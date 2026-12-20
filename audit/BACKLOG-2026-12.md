@@ -678,3 +678,14 @@ Owner decisions: store scores and point Command Center at them; build the foreca
 - The pacing API returns raw snake_case dicts while `frontend/src/api/pacing.ts` expects an `ApiResponse` envelope in camelCase; `/pacing/kpis/daily` (also called by the client) does not exist. Only the forecast routes were aligned.
 - `GET /dashboard/campaigns` still hardcodes `scaling_score` from ROAS bands; it could read `fact_scaling_scores`.
 - Forecast accuracy columns (`actual_value`, `error`, `mape`) are never filled.
+
+## B-080 / B-084 progress (branch `sweetclaude-audit-b084`, 2026-12-20)
+
+| Item | Status | Commit | Note |
+|---|---|---|---|
+| B-084 `/dashboard/campaigns` scores | Fixed | `16aec72` | Uses stored nightly scores; no score shown instead of the hard-coded 0.8 / 0.2 / -0.3. The rule-based recommendation remains as a fallback. Score lookup shared with Command Center (`app/services/campaign_scores.py`). |
+| B-080 broken CDP tasks | Removed | `140853a` | Segment, RFM and funnel tasks deleted; `compute_cdp_traits` kept. |
+| B-084 forecast accuracy | Built | `5cc14fe` | Nightly actual / error / MAPE on past forecast days; the API reports accuracy over the last 30 measured days. |
+| B-084 Command Center not mounted | Done | PR #814 | On the Overview board. |
+
+Still open from B-084: the pacing API's response format vs `frontend/src/api/pacing.ts` (only the forecast routes are aligned) and the missing `/pacing/kpis/daily`. Command Center's Apply and Dismiss buttons are not wired.
