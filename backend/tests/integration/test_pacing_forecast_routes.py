@@ -187,3 +187,46 @@ async def test_generate_forecast_requires_manager_role(
         f"{_BASE}/targets/{target_id}/forecast/generate", json={}, headers=headers
     )
     assert resp.status_code == 403
+
+
+async def test_forecast_reports_accuracy_from_measured_days(
+    authenticated_client, db_session, test_tenant
+):
+    """accuracy = 100 - mean absolute percentage error over measured days."""
+    from app.models.pacing import Forecast, TargetMetric
+
+    await _seed_forecast(db_session, test_tenant["id"])
+    for days_back, mape in ((2, 10.0), (3, 20.0)):
+        db_session.add(
+            Forecast(
+                tenant_id=test_tenant["id"],
+                forecast_date=_today() - timedelta(days=10),
+                forecast_for_date=_today() - timedelta(days=days_back),
+                forecast_type="daily",
+                metric_type=TargetMetric.SPEND,
+                forecasted_value=100.0,
+                actual_value=100.0,
+                error=0.0,
+                error_pct=mape,
+                mape=mape,
+                model_type="ewma_dow",
+            )
+        )
+    await db_session.flush()
+
+    resp = await authenticated_client.get(
+        _BASE + "/forecast", params={"metricType": "spend", "horizon": 7}
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["accuracy"] == pytest.approx(85.0)
+
+
+async def test_forecast_accuracy_is_null_without_measured_days(
+    authenticated_client, db_session, test_tenant
+):
+    await _seed_forecast(db_session, test_tenant["id"])
+    resp = await authenticated_client.get(
+        _BASE + "/forecast", params={"metricType": "spend", "horizon": 7}
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["accuracy"] is None

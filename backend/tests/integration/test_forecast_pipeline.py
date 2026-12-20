@@ -215,6 +215,54 @@ def test_prune_keeps_other_forecast_types(sync_engine, tenants):
     )
 
 
+def test_past_forecasts_get_their_actuals(sync_engine, tenants):
+    """B-084: forecasts for days that have passed get the actual value, the
+    error and the absolute percentage error."""
+    from app.workers.tasks.forecast import generate_forecast
+
+    day = _today() - timedelta(days=2)
+    with Session(sync_engine) as s:
+        s.execute(
+            text(
+                "INSERT INTO forecasts (id, tenant_id, forecast_date, "
+                "forecast_for_date, forecast_type, metric_type, forecasted_value, "
+                "model_type) VALUES (:id, :t, :g, :d, 'daily', 'spend', 100, 'ewma_dow')"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "t": tenants["rich"],
+                "g": day - timedelta(days=5),
+                "d": day,
+            },
+        )
+        actual_spend = s.execute(
+            text(
+                "SELECT sum(spend_cents) / 100.0 FROM campaign_metrics "
+                "WHERE tenant_id = :t AND date = :d"
+            ),
+            {"t": tenants["rich"], "d": day},
+        ).scalar_one()
+        s.commit()
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    with Session(sync_engine) as s:
+        actual, error, error_pct, mape = s.execute(
+            text(
+                "SELECT actual_value, error, error_pct, mape FROM forecasts "
+                "WHERE tenant_id = :t AND forecast_for_date = :d "
+                "AND forecast_date = :g"
+            ),
+            {"t": tenants["rich"], "d": day, "g": day - timedelta(days=5)},
+        ).one()
+    assert actual == pytest.approx(float(actual_spend))
+    assert error == pytest.approx(float(actual_spend) - 100)
+    assert error_pct == pytest.approx(
+        (float(actual_spend) - 100) / float(actual_spend) * 100
+    )
+    assert mape == pytest.approx(abs(error_pct))
+
+
 def test_thin_history_stores_no_forecast(sync_engine, tenants):
     from app.workers.tasks.forecast import generate_forecast
 
