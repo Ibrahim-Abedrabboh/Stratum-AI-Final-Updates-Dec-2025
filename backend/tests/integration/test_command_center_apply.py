@@ -21,12 +21,15 @@ def _url(tenant_id: int, campaign_id: int) -> str:
     return f"/api/v1/tenant/{tenant_id}/command-center/{campaign_id}/apply"
 
 
-async def _campaign(db, tenant_id, *, daily_budget_cents=10_000):
+async def _campaign(
+    db, tenant_id, *, daily_budget_cents=10_000, platform="meta", currency="USD"
+):
     from app.models import Campaign
 
     campaign = Campaign(
         tenant_id=tenant_id,
-        platform="meta",
+        platform=platform,
+        currency=currency,
         external_id=f"ext_{uuid.uuid4().hex[:8]}",
         account_id="act_1",
         name="Spring Sale",
@@ -56,8 +59,10 @@ async def _score(db, tenant_id, campaign, action):
     await db.flush()
 
 
-async def _healthy_signal(db, tenant_id):
+async def _healthy_signal(db, tenant_id, status=None):
     from app.models.trust_layer import FactSignalHealthDaily, SignalHealthStatus
+
+    status = status or SignalHealthStatus.OK
 
     db.add(
         FactSignalHealthDaily(
@@ -69,7 +74,7 @@ async def _healthy_signal(db, tenant_id):
             event_loss_pct=1.0,
             freshness_minutes=10,
             api_error_rate=0.1,
-            status=SignalHealthStatus.OK,
+            status=status,
         )
     )
     await db.flush()
@@ -208,3 +213,141 @@ async def test_requires_manager_role(
     resp = await client.post(_url(tid, campaign.id), headers=headers)
 
     assert resp.status_code == 403
+
+
+# -----------------------------------------------------------------------------
+# Review follow-ups (trust-gate-reviewer)
+# -----------------------------------------------------------------------------
+
+
+async def test_second_apply_while_first_is_open_is_409(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    """Repeated clicks must not stack +20% changes."""
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "scale")
+    await _healthy_signal(db_session, tid)
+
+    first = await authenticated_client.post(_url(tid, campaign.id))
+    second = await authenticated_client.post(_url(tid, campaign.id))
+
+    assert first.status_code == 200, first.text
+    assert second.status_code == 409
+    assert "already" in second.json()["detail"].lower()
+    assert len(await _queued(db_session, tid)) == 1
+
+
+async def test_reapply_on_the_same_score_after_it_ran_is_409(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "scale")
+    await _healthy_signal(db_session, tid)
+
+    first = await authenticated_client.post(_url(tid, campaign.id))
+    assert first.status_code == 200, first.text
+    row = (await _queued(db_session, tid))[0]
+    row.status = "applied"
+    await db_session.flush()
+
+    again = await authenticated_client.post(_url(tid, campaign.id))
+    assert again.status_code == 409
+    assert len(await _queued(db_session, tid)) == 1
+
+
+@pytest.mark.parametrize("platform", ["google", "tiktok", "snapchat"])
+async def test_budget_apply_is_meta_only_for_now(
+    authenticated_client: AsyncClient, db_session, test_tenant, platform
+):
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid, platform=platform)
+    await _score(db_session, tid, campaign, "scale")
+    await _healthy_signal(db_session, tid)
+
+    resp = await authenticated_client.post(_url(tid, campaign.id))
+
+    assert resp.status_code == 422
+    assert "meta" in resp.json()["detail"].lower()
+    assert await _queued(db_session, tid) == []
+
+
+async def test_pause_apply_works_on_other_platforms(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid, platform="google")
+    await _score(db_session, tid, campaign, "pause")
+    await _healthy_signal(db_session, tid)
+
+    resp = await authenticated_client.post(_url(tid, campaign.id))
+
+    assert resp.status_code == 200, resp.text
+
+
+async def test_budget_apply_refuses_non_usd(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid, currency="EUR")
+    await _score(db_session, tid, campaign, "scale")
+    await _healthy_signal(db_session, tid)
+
+    resp = await authenticated_client.post(_url(tid, campaign.id))
+
+    assert resp.status_code == 422
+    assert "usd" in resp.json()["detail"].lower()
+
+
+async def test_score_the_user_saw_must_still_be_current(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    """The page sends the action and score day it showed; if the stored
+    score has changed since, nothing is queued."""
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "scale")
+    await _healthy_signal(db_session, tid)
+
+    stale = await authenticated_client.post(
+        _url(tid, campaign.id),
+        json={"expected_action": "fix", "score_date": "2026-01-01"},
+    )
+    assert stale.status_code == 409
+    assert await _queued(db_session, tid) == []
+
+    day = (dt.datetime.now(dt.UTC).date() - dt.timedelta(days=1)).isoformat()
+    ok = await authenticated_client.post(
+        _url(tid, campaign.id), json={"expected_action": "scale", "score_date": day}
+    )
+    assert ok.status_code == 200, ok.text
+
+
+async def test_degraded_health_with_guarded_auto_returns_pending_not_500(
+    authenticated_client: AsyncClient, db_session, test_tenant, monkeypatch
+):
+    """Level 1 would auto-approve a budget decrease, but degraded health
+    holds it for approval; the response must say so instead of a 500."""
+    from unittest.mock import AsyncMock
+
+    from app.api.v1.endpoints import autopilot as autopilot_mod
+    from app.models.trust_layer import SignalHealthStatus
+
+    monkeypatch.setattr(
+        autopilot_mod,
+        "get_tenant_features",
+        AsyncMock(return_value={"autopilot_level": 1}),
+    )
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "fix")
+    await _healthy_signal(db_session, tid, status=SignalHealthStatus.DEGRADED)
+
+    resp = await authenticated_client.post(_url(tid, campaign.id))
+
+    assert resp.status_code == 200, resp.text
+    data = resp.json()["data"]
+    assert data["auto_approved"] is False
+    assert data["requires_approval"] is True
+    assert (await _queued(db_session, tid))[0].status == "pending_approval"

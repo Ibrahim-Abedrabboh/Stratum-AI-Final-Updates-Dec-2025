@@ -819,6 +819,22 @@ async def get_command_center(
 # daily budget by this percentage, Apply on "fix" lowers it by the same.
 COMMAND_CENTER_BUDGET_STEP_PCT = 20
 _COMMAND_CENTER_APPLY_ROLES = ["superadmin", "admin", "manager"]
+# Budget changes are executed reliably only on Meta today: the Google executor
+# needs a campaign budget id we do not store, and TikTok/Snapchat use a
+# global advertiser id rather than the tenant's.
+_COMMAND_CENTER_BUDGET_PLATFORMS = {"meta"}
+# Statuses of an action that has not finished yet.
+_OPEN_ACTION_STATUSES = {"queued", "pending_approval", "approved", "applying"}
+# Statuses that mean an action ran (or is running) and must not be repeated
+# for the same score.
+_DONE_OR_RUNNING_STATUSES = {"approved", "applying", "applied"}
+
+
+class ApplyCommandCenterRequest(BaseModel):
+    """What the page showed when Apply was clicked (both optional)."""
+
+    expected_action: Optional[str] = Field(None, description="scale, fix or pause")
+    score_date: Optional[date] = Field(None, description="Day of the shown score")
 
 
 @router.post(
@@ -830,6 +846,7 @@ async def apply_command_center_action(
     request: Request,
     tenant_id: int,
     campaign_id: int,
+    body: Optional[ApplyCommandCenterRequest] = None,
     db: AsyncSession = Depends(get_async_session),
     ctx: TenantContext = Depends(require_tenant("tenant_id")),
 ):
@@ -868,6 +885,21 @@ async def apply_command_center_action(
         )
 
     action = stored.action or "watch"
+
+    # The page sends what it showed; if the stored score has changed since,
+    # the user would be approving something they did not see.
+    if body is not None and (
+        (body.expected_action is not None and body.expected_action != action)
+        or (body.score_date is not None and body.score_date != stored.date)
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="The campaign's score has changed since the page loaded; refresh and review it again.",
+        )
+
+    platform = str(getattr(campaign.platform, "value", campaign.platform))
+    await _refuse_duplicate_apply(db, tenant_id, campaign, platform, stored.date)
+
     action_json: dict[str, Any] = {
         "source": "command_center",
         "scaling_score": stored.score,
@@ -875,6 +907,22 @@ async def apply_command_center_action(
         "reason": f"Command Center: {action} (scaling score {stored.score:+.2f})",
     }
     if action in ("scale", "fix"):
+        if platform not in _COMMAND_CENTER_BUDGET_PLATFORMS:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "Budget changes from Command Center are available for Meta "
+                    "campaigns only for now."
+                ),
+            )
+        if (campaign.currency or "USD").upper() != "USD":
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "Budget changes from Command Center are available for USD "
+                    "campaigns only; budget caps are set in dollars."
+                ),
+            )
         if not campaign.daily_budget_cents:
             raise HTTPException(
                 status_code=422,
@@ -904,7 +952,7 @@ async def apply_command_center_action(
         entity_type="campaign",
         entity_id=campaign.external_id,
         entity_name=campaign.name,
-        platform=str(getattr(campaign.platform, "value", campaign.platform)),
+        platform=platform,
         action_json=action_json,
         before_value=(
             {"daily_budget_cents": campaign.daily_budget_cents}
@@ -913,3 +961,52 @@ async def apply_command_center_action(
         ),
     )
     return APIResponse(success=True, data=data)
+
+
+async def _refuse_duplicate_apply(
+    db: AsyncSession,
+    tenant_id: int,
+    campaign: Campaign,
+    platform: str,
+    score_date: date,
+) -> None:
+    """409 if this campaign already has an unfinished action, or Apply
+    already ran for the same score.
+
+    Repeated clicks (or two managers) would otherwise stack +20% changes
+    computed from the same stored budget.
+    """
+    import json
+
+    from app.models.trust_layer import FactActionsQueue
+
+    recent = (
+        await db.execute(
+            select(FactActionsQueue).where(
+                FactActionsQueue.tenant_id == tenant_id,
+                FactActionsQueue.entity_type == "campaign",
+                FactActionsQueue.entity_id == campaign.external_id,
+                FactActionsQueue.platform == platform,
+                FactActionsQueue.date >= score_date - timedelta(days=7),
+            )
+        )
+    ).scalars()
+    for queued in recent:
+        if queued.status in _OPEN_ACTION_STATUSES:
+            raise HTTPException(
+                status_code=409,
+                detail="This campaign already has an action waiting or running.",
+            )
+        try:
+            details = json.loads(queued.action_json or "{}")
+        except (TypeError, ValueError):
+            details = {}
+        if (
+            queued.status in _DONE_OR_RUNNING_STATUSES
+            and details.get("source") == "command_center"
+            and details.get("score_date") == score_date.isoformat()
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="This campaign's current score has already been applied.",
+            )
