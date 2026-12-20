@@ -203,7 +203,22 @@ class MetaExecutor(PlatformExecutor):
                     ActionType.BUDGET_DECREASE.value,
                 ]:
                     amount = action_details.get("amount", 0)
-                    current_budget = int(before_value.get("daily_budget", 0))
+                    current_budget = int(before_value.get("daily_budget", 0) or 0)
+
+                    # No campaign-level budget (budgets live on ad sets, or
+                    # none is set): an increment computed from 0 would
+                    # replace the budget with the increment alone. Refuse.
+                    if current_budget <= 0:
+                        return {
+                            "success": False,
+                            "before_value": before_value,
+                            "after_value": None,
+                            "platform_response": None,
+                            "error": (
+                                "Campaign has no campaign-level daily budget on Meta; "
+                                "budget changes must be made on its ad sets"
+                            ),
+                        }
 
                     if action_type == ActionType.BUDGET_INCREASE.value:
                         new_budget = current_budget + int(
