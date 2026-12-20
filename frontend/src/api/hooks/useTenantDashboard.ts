@@ -393,6 +393,43 @@ export function useResolveAlert(tenantId: number) {
 /**
  * Hook to fetch command center data.
  */
+export interface ApplyCommandCenterRequest {
+  campaignId: number
+  /** The action the page showed for this campaign. */
+  expectedAction: string
+  /** The day of the scores the page showed. */
+  scoreDate: string | null
+}
+
+export interface ApplyCommandCenterResult {
+  auto_approved: boolean
+  requires_approval: boolean
+  reason: string | null
+}
+
+/**
+ * Queue a campaign's scored Command Center action (B-079 follow-up).
+ * The server builds the action from the stored score and queues it through
+ * the autopilot queue, so the trust gate and approval rules apply.
+ */
+export function useApplyCommandCenterAction(tenantId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ campaignId, expectedAction, scoreDate }: ApplyCommandCenterRequest) => {
+      // Send what the page showed; the server refuses if the score changed.
+      const response = await apiClient.post<ApiResponse<ApplyCommandCenterResult>>(
+        `/tenant/${tenantId}/command-center/${campaignId}/apply`,
+        { expected_action: expectedAction, score_date: scoreDate }
+      )
+      return response.data.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['autopilot-actions', tenantId] })
+      queryClient.invalidateQueries({ queryKey: ['autopilot-status', tenantId] })
+    },
+  })
+}
+
 export function useCommandCenter(
   tenantId: number,
   filters?: {

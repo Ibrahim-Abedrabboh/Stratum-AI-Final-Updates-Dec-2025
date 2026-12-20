@@ -44,6 +44,7 @@ from app.models import (
 from app.models.campaign_builder import ConnectionStatus, TenantPlatformConnection
 from app.models.onboarding import OnboardingStatus, TenantOnboarding
 from app.schemas import APIResponse
+from app.services.campaign_scores import latest_campaign_scores
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -861,26 +862,39 @@ async def get_campaign_performance(
     result = await db.execute(query)
     campaigns = result.scalars().all()
 
+    # Nightly stored scores (B-079); a campaign without one gets no score
+    # rather than a made-up number (B-084).
+    _, stored_scores = await latest_campaign_scores(db, tenant_id)
+
     # Build response
     campaign_items = []
     for c in campaigns:
         spend = (c.total_spend_cents or 0) / 100
         revenue = (c.revenue_cents or 0) / 100
-
-        # Determine recommendation based on ROAS
         roas = revenue / spend if spend > 0 else 0
-        if roas >= 3:
-            recommendation = "scale"
-            scaling_score = 0.8
-        elif roas >= 1.5:
-            recommendation = "watch"
-            scaling_score = 0.2
-        elif roas > 0:
-            recommendation = "fix"
-            scaling_score = -0.3
+
+        stored = stored_scores.get(str(c.id))
+        scaling_score: Optional[float] = None
+        if stored is not None:
+            scaling_score = round(stored.score, 2)
+            recommendation: Optional[str] = stored.action
+            delta = stored.roas_delta or 0
+            trend = (
+                TrendDirection.UP
+                if delta > 0.05
+                else TrendDirection.DOWN if delta < -0.05 else TrendDirection.STABLE
+            )
         else:
-            recommendation = None
-            scaling_score = None
+            # Rule-based fallback from lifetime ROAS until a score exists.
+            if roas >= 3:
+                recommendation = "scale"
+            elif roas >= 1.5:
+                recommendation = "watch"
+            elif roas > 0:
+                recommendation = "fix"
+            else:
+                recommendation = None
+            trend = TrendDirection.UP if roas >= 2 else TrendDirection.STABLE
 
         campaign_items.append(
             CampaignSummaryItem(
@@ -892,7 +906,7 @@ async def get_campaign_performance(
                 revenue=revenue,
                 roas=roas if spend > 0 else None,
                 conversions=c.conversions or 0,
-                trend=TrendDirection.UP if roas >= 2 else TrendDirection.STABLE,
+                trend=trend,
                 scaling_score=scaling_score,
                 recommendation=recommendation,
             )

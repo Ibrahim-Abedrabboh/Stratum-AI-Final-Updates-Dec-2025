@@ -37,8 +37,8 @@ vi.mock('@/api/autopilot', () => ({
   useDismissAction: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
 }))
 
-vi.mock('@/components/CommandCenter', () => ({
-  CommandCenter: ({ tenantId }: { tenantId: number }) => (
+vi.mock('./overview/CommandCenterPanel', () => ({
+  CommandCenterPanel: ({ tenantId }: { tenantId: number }) => (
     <div data-testid="command-center">tenant {tenantId}</div>
   ),
 }))

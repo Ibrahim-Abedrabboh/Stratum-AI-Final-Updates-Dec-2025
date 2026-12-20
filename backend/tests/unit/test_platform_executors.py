@@ -1636,3 +1636,40 @@ class TestSnapchatExecutorLive:
         assert_result_contract(result)
         assert result["success"] is False
         assert result["error"] == "broken pipe"
+
+
+class TestMetaLiveBudgetGuard:
+    """Review follow-up: when Meta reports no campaign-level daily budget
+    (budgets set on ad sets), a budget change must fail instead of setting
+    the campaign budget to the increment alone."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "payload", [{"status": "ACTIVE"}, {"status": "ACTIVE", "daily_budget": "0"}]
+    )
+    async def test_no_campaign_budget_fails_without_writing(self, payload):
+        from unittest.mock import AsyncMock, MagicMock, patch
+
+        from app.tasks.apply_actions_queue import MetaExecutor
+
+        get_resp = MagicMock(status_code=200)
+        get_resp.json.return_value = payload
+        client = MagicMock()
+        client.get = AsyncMock(return_value=get_resp)
+        client.post = AsyncMock()
+        client.__aenter__ = AsyncMock(return_value=client)
+        client.__aexit__ = AsyncMock(return_value=False)
+
+        with (
+            patch("httpx.AsyncClient", return_value=client),
+            patch("app.core.config.settings") as settings,
+        ):
+            settings.meta_api_version = "v19.0"
+            settings.meta_access_token = "token"
+            result = await MetaExecutor()._live_execute(
+                "budget_increase", "campaign", "123", {"amount": 20.0}
+            )
+
+        assert result["success"] is False
+        assert "budget" in result["error"].lower()
+        client.post.assert_not_called()

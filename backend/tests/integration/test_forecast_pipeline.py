@@ -215,6 +215,119 @@ def test_prune_keeps_other_forecast_types(sync_engine, tenants):
     )
 
 
+def _insert_forecast(
+    sync_engine, tenant_id, generated_on, for_day, value, metric="spend"
+):
+    with Session(sync_engine) as s:
+        s.execute(
+            text(
+                "INSERT INTO forecasts (id, tenant_id, forecast_date, "
+                "forecast_for_date, forecast_type, metric_type, forecasted_value, "
+                "model_type) VALUES (:id, :t, :g, :d, 'daily', :m, :v, 'ewma_dow')"
+            ),
+            {
+                "id": uuid.uuid4(),
+                "t": tenant_id,
+                "g": generated_on,
+                "d": for_day,
+                "m": metric,
+                "v": value,
+            },
+        )
+        s.commit()
+
+
+def _scored(sync_engine, tenant_id, generated_on, for_day, metric="spend"):
+    with Session(sync_engine) as s:
+        return s.execute(
+            text(
+                "SELECT actual_value, error, error_pct, mape FROM forecasts "
+                "WHERE tenant_id = :t AND forecast_for_date = :d "
+                "AND forecast_date = :g AND metric_type = :m"
+            ),
+            {"t": tenant_id, "d": for_day, "g": generated_on, "m": metric},
+        ).one()
+
+
+def test_next_day_forecasts_get_their_actuals(sync_engine, tenants):
+    """B-084: a forecast for the day it was generated (next-day forecast,
+    made at 05:00 from data through yesterday) is measured once that day's
+    actuals exist: actual, error, error % and absolute % error."""
+    from app.workers.tasks.forecast import generate_forecast
+
+    day = _today() - timedelta(days=2)
+    _insert_forecast(sync_engine, tenants["rich"], day, day, 100)
+    with Session(sync_engine) as s:
+        actual_spend = float(
+            s.execute(
+                text(
+                    "SELECT sum(spend_cents) / 100.0 FROM campaign_metrics "
+                    "WHERE tenant_id = :t AND date = :d"
+                ),
+                {"t": tenants["rich"], "d": day},
+            ).scalar_one()
+        )
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    actual, error, error_pct, mape = _scored(sync_engine, tenants["rich"], day, day)
+    assert actual == pytest.approx(actual_spend)
+    assert error == pytest.approx(actual_spend - 100)
+    assert error_pct == pytest.approx((actual_spend - 100) / actual_spend * 100)
+    assert mape == pytest.approx(min(100.0, abs(error_pct)))
+
+
+def test_longer_lead_forecasts_are_not_scored(sync_engine, tenants):
+    """Accuracy is next-day accuracy; forecasts made days ahead are left
+    unscored rather than blended in (review follow-up)."""
+    from app.workers.tasks.forecast import generate_forecast
+
+    day = _today() - timedelta(days=2)
+    _insert_forecast(sync_engine, tenants["rich"], day - timedelta(days=5), day, 100)
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    assert _scored(sync_engine, tenants["rich"], day - timedelta(days=5), day) == (
+        None,
+        None,
+        None,
+        None,
+    )
+
+
+def test_zero_actual_counts_as_a_full_miss(sync_engine, tenants):
+    """A non-zero forecast for a day with zero actual is a 100% miss, not
+    skipped (it used to be left out of the accuracy average)."""
+    from app.workers.tasks.forecast import generate_forecast
+
+    day = _today() - timedelta(days=40)  # inside the rollup window, no metrics
+    with Session(sync_engine) as s:
+        cid = s.execute(
+            text("SELECT id FROM campaigns WHERE tenant_id = :t LIMIT 1"),
+            {"t": tenants["rich"]},
+        ).scalar_one()
+        s.execute(
+            text(
+                "INSERT INTO campaign_metrics (tenant_id, campaign_id, date, "
+                "impressions, clicks, conversions, spend_cents, revenue_cents) "
+                "VALUES (:t, :c, :d, 100, 5, 0, 1000, 0)"
+            ),
+            {"t": tenants["rich"], "c": cid, "d": day},
+        )
+        s.commit()
+    _insert_forecast(sync_engine, tenants["rich"], day, day, 5, metric="conversions")
+
+    generate_forecast.apply(args=(tenants["rich"],)).get()
+
+    actual, error, error_pct, mape = _scored(
+        sync_engine, tenants["rich"], day, day, metric="conversions"
+    )
+    assert actual == 0
+    assert error == -5
+    assert error_pct is None
+    assert mape == 100
+
+
 def test_thin_history_stores_no_forecast(sync_engine, tenants):
     from app.workers.tasks.forecast import generate_forecast
 

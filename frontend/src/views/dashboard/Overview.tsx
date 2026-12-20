@@ -22,7 +22,7 @@ import { FocusPane } from './overview/FocusPane';
 import { RecentAutopilot } from './overview/RecentAutopilot';
 import { useOverviewData } from './overview/useOverviewData';
 import { OutcomeNudge } from '@/components/billing/OutcomeNudge';
-import { CommandCenter } from '@/components/CommandCenter';
+import { CommandCenterPanel } from './overview/CommandCenterPanel';
 import { useAuth } from '@/contexts/AuthContext';
 import type { AlertSummary, FocusKey } from './overview/types';
 
@@ -135,7 +135,7 @@ export default function Overview() {
 
         {/* Campaign actions from the nightly stored scaling scores. Needs a
             real tenant, so the demo-data state leaves it out. */}
-        {!isMock && tenantId > 0 && <CommandCenter tenantId={tenantId} />}
+        {!isMock && tenantId > 0 && <CommandCenterPanel tenantId={tenantId} />}
 
         <RecentAutopilot
           rows={autopilotDecisions}

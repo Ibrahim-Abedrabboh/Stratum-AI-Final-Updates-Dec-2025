@@ -367,6 +367,50 @@ class TestCampaigns:
         assert by_name["Scale Meta"]["roas"] == pytest.approx(4.0)
         assert by_name["Scale Meta"]["trend"] == "up"
 
+    async def test_no_made_up_scaling_scores(
+        self, authenticated_client: AsyncClient, seeded_campaigns
+    ):
+        """B-084: scaling_score was hard-coded per ROAS band (0.8 / 0.2 /
+        -0.3). Without a stored nightly score the score is now empty; the
+        rule-based recommendation remains as a fallback."""
+        resp = await authenticated_client.get(f"{_BASE}/campaigns")
+        assert resp.status_code == 200, resp.text
+        assert all(c["scaling_score"] is None for c in resp.json()["data"]["campaigns"])
+
+    async def test_stored_nightly_score_is_used(
+        self,
+        authenticated_client: AsyncClient,
+        db_session,
+        test_tenant,
+        seeded_campaigns,
+    ):
+        from datetime import UTC, datetime, timedelta
+
+        from app.models import FactScalingScore
+
+        fix = next(c for c in seeded_campaigns if c["name"] == "Fix Google")
+        db_session.add(
+            FactScalingScore(
+                tenant_id=test_tenant["id"],
+                date=datetime.now(UTC).date() - timedelta(days=1),
+                platform="google",
+                entity_level="campaign",
+                entity_id=str(fix["id"]),
+                entity_name="Fix Google",
+                score=0.31,
+                action="scale",
+                roas_delta=0.4,
+            )
+        )
+        await db_session.flush()
+
+        resp = await authenticated_client.get(f"{_BASE}/campaigns")
+        assert resp.status_code == 200, resp.text
+        by_name = {c["name"]: c for c in resp.json()["data"]["campaigns"]}
+        assert by_name["Fix Google"]["scaling_score"] == pytest.approx(0.31)
+        assert by_name["Fix Google"]["recommendation"] == "scale"
+        assert by_name["Fix Google"]["trend"] == "up"
+
     async def test_platform_filter(
         self, authenticated_client: AsyncClient, seeded_campaigns
     ):

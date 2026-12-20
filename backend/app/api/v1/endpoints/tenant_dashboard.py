@@ -22,19 +22,16 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.permissions import Permission, require_permissions
+from app.auth.permissions import Permission, require_permissions, require_role
 from app.core.logging import get_logger
 from app.db.session import get_async_session
 from app.models import Campaign, CreativeAsset, Tenant
 from app.schemas import APIResponse
+from app.services.campaign_scores import latest_campaign_scores
 from app.tenancy import TenantContext, get_tenant, require_tenant, tenant_query
 
 logger = get_logger(__name__)
 router = APIRouter()
-
-# Command Center shows stored nightly scores only while they are this fresh
-# (one missed nightly run is tolerated); older scores are not shown as current.
-COMMAND_CENTER_MAX_SCORE_AGE_DAYS = 3
 
 
 # =============================================================================
@@ -741,13 +738,11 @@ async def get_command_center(
     Get Command Center data with scaling scores and recommended actions.
 
     Scores come from the nightly ``calculate_daily_scores`` run (B-079): the
-    newest stored day, if it is at most ``COMMAND_CENTER_MAX_SCORE_AGE_DAYS``
-    old. Campaigns without a stored score that day are counted as
+    newest stored day, if recent enough (see
+    ``app.services.campaign_scores``). Campaigns without a stored score that day are counted as
     ``unscored`` instead of being scored on the spot against a made-up
     baseline.
     """
-    from app.models import FactScalingScore
-
     # Get campaigns
     campaigns_query = tenant_query(db, Campaign, tenant_id)
     if platform:
@@ -756,27 +751,7 @@ async def get_command_center(
     result = await db.execute(campaigns_query)
     campaigns = result.scalars().all()
 
-    today = datetime.now(timezone.utc).date()
-    latest = await db.execute(
-        select(func.max(FactScalingScore.date)).where(
-            FactScalingScore.tenant_id == tenant_id,
-            FactScalingScore.entity_level == "campaign",
-            FactScalingScore.date
-            >= today - timedelta(days=COMMAND_CENTER_MAX_SCORE_AGE_DAYS),
-        )
-    )
-    scored_as_of = latest.scalar_one_or_none()
-
-    scores: dict[str, Any] = {}
-    if scored_as_of is not None:
-        score_rows = await db.execute(
-            select(FactScalingScore).where(
-                FactScalingScore.tenant_id == tenant_id,
-                FactScalingScore.entity_level == "campaign",
-                FactScalingScore.date == scored_as_of,
-            )
-        )
-        scores = {row.entity_id: row for row in score_rows.scalars().all()}
+    scored_as_of, scores = await latest_campaign_scores(db, tenant_id)
 
     command_center_data = []
     unscored = 0
@@ -838,3 +813,200 @@ async def get_command_center(
             },
         },
     )
+
+
+# Owner decisions (B-079 follow-up): Apply on a "scale" campaign raises its
+# daily budget by this percentage, Apply on "fix" lowers it by the same.
+COMMAND_CENTER_BUDGET_STEP_PCT = 20
+_COMMAND_CENTER_APPLY_ROLES = ["superadmin", "admin", "manager"]
+# Budget changes are executed reliably only on Meta today: the Google executor
+# needs a campaign budget id we do not store, and TikTok/Snapchat use a
+# global advertiser id rather than the tenant's.
+_COMMAND_CENTER_BUDGET_PLATFORMS = {"meta"}
+# Statuses of an action that has not finished yet.
+_OPEN_ACTION_STATUSES = {"queued", "pending_approval", "approved", "applying"}
+# Statuses that mean an action ran (or is running) and must not be repeated
+# for the same score.
+_DONE_OR_RUNNING_STATUSES = {"approved", "applying", "applied"}
+
+
+class ApplyCommandCenterRequest(BaseModel):
+    """What the page showed when Apply was clicked (both optional)."""
+
+    expected_action: Optional[str] = Field(None, description="scale, fix or pause")
+    score_date: Optional[date] = Field(None, description="Day of the shown score")
+
+
+@router.post(
+    "/{tenant_id}/command-center/{campaign_id}/apply",
+    response_model=APIResponse,
+    dependencies=[Depends(require_role(_COMMAND_CENTER_APPLY_ROLES))],
+)
+async def apply_command_center_action(
+    request: Request,
+    tenant_id: int,
+    campaign_id: int,
+    body: Optional[ApplyCommandCenterRequest] = None,
+    db: AsyncSession = Depends(get_async_session),
+    ctx: TenantContext = Depends(require_tenant("tenant_id")),
+):
+    """
+    Queue the stored score's action for one campaign.
+
+    The action comes from the campaign's current stored score: ``scale``
+    raises the daily budget by ``COMMAND_CENTER_BUDGET_STEP_PCT``, ``fix``
+    lowers it by the same, ``pause`` pauses the campaign; ``watch`` has
+    nothing to apply. It is queued through the autopilot queue, so the trust
+    gate (409 when signal health is critical, missing or unknown), the
+    autopilot level and the approval rules decide whether and when it runs.
+    """
+    # Mutations act only on the caller's own tenant.
+    if getattr(request.state, "tenant_id", None) != tenant_id:
+        raise HTTPException(status_code=403, detail="Access denied to this tenant")
+
+    campaign = (
+        await db.execute(
+            select(Campaign).where(
+                Campaign.id == campaign_id,
+                Campaign.tenant_id == tenant_id,
+                Campaign.is_deleted == False,  # noqa: E712
+            )
+        )
+    ).scalar_one_or_none()
+    if campaign is None:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+
+    _, scores = await latest_campaign_scores(db, tenant_id)
+    stored = scores.get(str(campaign.id))
+    if stored is None:
+        raise HTTPException(
+            status_code=422,
+            detail="This campaign has no current score to act on yet.",
+        )
+
+    action = stored.action or "watch"
+
+    # The page sends what it showed; if the stored score has changed since,
+    # the user would be approving something they did not see.
+    if body is not None and (
+        (body.expected_action is not None and body.expected_action != action)
+        or (body.score_date is not None and body.score_date != stored.date)
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="The campaign's score has changed since the page loaded; refresh and review it again.",
+        )
+
+    platform = str(getattr(campaign.platform, "value", campaign.platform))
+    await _refuse_duplicate_apply(db, tenant_id, campaign, platform, stored.date)
+
+    action_json: dict[str, Any] = {
+        "source": "command_center",
+        "scaling_score": stored.score,
+        "score_date": stored.date.isoformat(),
+        "reason": f"Command Center: {action} (scaling score {stored.score:+.2f})",
+    }
+    if action in ("scale", "fix"):
+        if platform not in _COMMAND_CENTER_BUDGET_PLATFORMS:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "Budget changes from Command Center are available for Meta "
+                    "campaigns only for now."
+                ),
+            )
+        if (campaign.currency or "USD").upper() != "USD":
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "Budget changes from Command Center are available for USD "
+                    "campaigns only; budget caps are set in dollars."
+                ),
+            )
+        if not campaign.daily_budget_cents:
+            raise HTTPException(
+                status_code=422,
+                detail="This campaign has no daily budget to adjust.",
+            )
+        action_type = "budget_increase" if action == "scale" else "budget_decrease"
+        # Dollars, the unit the executor expects for budget changes.
+        action_json["amount"] = round(
+            campaign.daily_budget_cents / 100 * COMMAND_CENTER_BUDGET_STEP_PCT / 100, 2
+        )
+        action_json["percentage"] = COMMAND_CENTER_BUDGET_STEP_PCT
+    elif action == "pause":
+        action_type = "pause_campaign"
+    else:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Nothing to apply for a '{action}' campaign.",
+        )
+
+    from app.api.v1.endpoints.autopilot import queue_action_with_policy
+
+    data = await queue_action_with_policy(
+        db,
+        tenant_id=tenant_id,
+        user_id=getattr(request.state, "user_id", None),
+        action_type=action_type,
+        entity_type="campaign",
+        entity_id=campaign.external_id,
+        entity_name=campaign.name,
+        platform=platform,
+        action_json=action_json,
+        before_value=(
+            {"daily_budget_cents": campaign.daily_budget_cents}
+            if campaign.daily_budget_cents
+            else None
+        ),
+    )
+    return APIResponse(success=True, data=data)
+
+
+async def _refuse_duplicate_apply(
+    db: AsyncSession,
+    tenant_id: int,
+    campaign: Campaign,
+    platform: str,
+    score_date: date,
+) -> None:
+    """409 if this campaign already has an unfinished action, or Apply
+    already ran for the same score.
+
+    Repeated clicks (or two managers) would otherwise stack +20% changes
+    computed from the same stored budget.
+    """
+    import json
+
+    from app.models.trust_layer import FactActionsQueue
+
+    recent = (
+        await db.execute(
+            select(FactActionsQueue).where(
+                FactActionsQueue.tenant_id == tenant_id,
+                FactActionsQueue.entity_type == "campaign",
+                FactActionsQueue.entity_id == campaign.external_id,
+                FactActionsQueue.platform == platform,
+                FactActionsQueue.date >= score_date - timedelta(days=7),
+            )
+        )
+    ).scalars()
+    for queued in recent:
+        if queued.status in _OPEN_ACTION_STATUSES:
+            raise HTTPException(
+                status_code=409,
+                detail="This campaign already has an action waiting or running.",
+            )
+        try:
+            details = json.loads(queued.action_json or "{}")
+        except (TypeError, ValueError):
+            details = {}
+        if (
+            queued.status in _DONE_OR_RUNNING_STATUSES
+            and details.get("source") == "command_center"
+            and details.get("score_date") == score_date.isoformat()
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="This campaign's current score has already been applied.",
+            )

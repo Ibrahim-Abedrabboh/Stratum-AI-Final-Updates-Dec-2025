@@ -99,7 +99,7 @@ celery_app.conf.update(
 | `rules` | Rule evaluation | High |
 | `intel` | Competitor intelligence | Low |
 | `ml` | ML predictions | Normal |
-| `cdp` | CDP segment computation | Normal |
+| `cdp` | CDP computed traits (`compute_cdp_traits`, on demand) | Normal |
 
 ### Task Routing
 
@@ -109,7 +109,6 @@ task_routes = {
     "app.workers.tasks.evaluate_rules": {"queue": "rules"},
     "app.workers.tasks.fetch_competitor_data": {"queue": "intel"},
     "app.workers.tasks.generate_forecast": {"queue": "ml"},
-    "app.workers.tasks.compute_cdp_segment": {"queue": "cdp"},
 }
 ```
 
@@ -122,17 +121,14 @@ task_routes = {
 | `evaluate_all_rules` | Every 15 min | rules | Evaluate automation rules |
 | `sync_all_campaigns` | Hourly (0 min) | sync | Sync campaign data from platforms |
 | `refresh_all_competitors` | Every 6 hours | intel | Refresh competitor data |
-| `generate_daily_forecasts` | 6:00 AM UTC | ml | Generate ML forecasts |
+| `generate_daily_forecasts` | 5:00 AM UTC | ml | Per tenant: roll up `daily_kpis`, measure next-day forecasts, store 30-day forecasts (kept 90 days) |
 | `calculate_fatigue_scores` | 3:00 AM UTC | default | Calculate creative fatigue |
 | `process_audit_logs` | Every minute | default | Process audit log queue |
-| `calculate_cost_allocation` | 2:00 AM UTC | default | Calculate cost allocation |
 | `calculate_usage_rollup` | 1:00 AM UTC | default | Calculate usage metrics |
 | `check_pipeline_health` | Every hour (30 min) | default | Check data pipeline health |
-| `calculate_daily_scores` | 4:00 AM UTC | default | Calculate daily scores |
-| `run_all_predictions` | Every 30 min | ml | Run ML predictions |
+| `calculate_daily_scores` | 4:00 AM UTC | default | Queue `score_tenant` per tenant: yesterday vs the previous 7 days into `fact_scaling_scores` |
+| `run_all_predictions` | Every 30 min | ml | Queue `generate_roas_alerts` per tenant (stores threshold and anomaly alerts) |
 | `process_scheduled_whatsapp` | Every minute | default | Process WhatsApp queue |
-| `compute_all_cdp_segments` | Hourly (0 min) | cdp | Compute CDP segments |
-| `compute_all_cdp_funnels` | Every 2 hours | cdp | Compute CDP funnels |
 | `publish_scheduled_cms_posts` | Every minute | default | Publish scheduled CMS posts |
 
 ---
@@ -232,30 +228,6 @@ def evaluate_rules(tenant_id: int) -> dict:
             results.append({"rule_id": rule.id, "triggered": False})
 
     return {"tenant_id": tenant_id, "results": results}
-```
-
-### CDP Segment Computation
-
-```python
-@celery_app.task
-def compute_cdp_segment(segment_id: int) -> dict:
-    """Compute profiles matching a segment."""
-    segment = get_segment(segment_id)
-
-    # Find matching profiles
-    profile_ids = find_matching_profiles(segment.conditions)
-
-    # Update segment membership
-    update_segment_membership(segment_id, profile_ids)
-
-    # Update count
-    segment.profile_count = len(profile_ids)
-    segment.last_computed_at = datetime.utcnow()
-
-    return {
-        "segment_id": segment_id,
-        "profile_count": len(profile_ids),
-    }
 ```
 
 ---

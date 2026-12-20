@@ -403,29 +403,61 @@ async def queue_action(
     # Get current user ID from request state if available
     user_id = getattr(request.state, "user_id", None)
 
+    data = await queue_action_with_policy(
+        db,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        action_type=body.action_type,
+        entity_type=body.entity_type,
+        entity_id=body.entity_id,
+        entity_name=body.entity_name,
+        platform=body.platform,
+        action_json=body.action_json,
+        before_value=body.before_value,
+    )
+    return APIResponse(success=True, data=data)
+
+
+async def queue_action_with_policy(
+    db: AsyncSession,
+    *,
+    tenant_id: int,
+    user_id: Optional[int],
+    action_type: str,
+    entity_type: str,
+    entity_id: str,
+    entity_name: str,
+    platform: str,
+    action_json: Dict[str, Any],
+    before_value: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Queue an action under the tenant's autopilot policy.
+
+    The single queueing path: the trust gate (AutopilotService.queue_action
+    blocks critical, missing or unknown signal health with a 409), the
+    autopilot level (auto-approve and dispatch only when allowed), and the
+    response shape. Used by POST /autopilot/actions and by Command Center's
+    Apply, so the two cannot drift apart. Callers check auth and roles.
+    """
     service = AutopilotService(db)
 
-    # Get autopilot level
     features = await get_tenant_features(db, tenant_id)
     autopilot_level = features.get("autopilot_level", 0)
 
-    # Check if action can be auto-executed
     can_auto, reason = service.can_auto_execute(
-        autopilot_level,
-        body.action_type,
-        body.action_json,
+        autopilot_level, action_type, action_json
     )
 
     try:
         action = await service.queue_action(
             tenant_id=tenant_id,
-            action_type=body.action_type,
-            entity_type=body.entity_type,
-            entity_id=body.entity_id,
-            entity_name=body.entity_name,
-            platform=body.platform,
-            action_json=body.action_json,
-            before_value=body.before_value,
+            action_type=action_type,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            entity_name=entity_name,
+            platform=platform,
+            action_json=action_json,
+            before_value=before_value,
             created_by_user_id=user_id,
         )
     except ValueError as exc:
@@ -433,22 +465,26 @@ async def queue_action(
         # nothing was queued. Report it as a conflict, not a server error.
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    # Auto-approve if allowed
-    if can_auto:
-        action = await service.approve_action(action.id, tenant_id, user_id or 0)
-        # Auto-approved actions execute immediately (trust gate already passed).
-        if action:
+    # Auto-approve if allowed. The trust gate may already have held the
+    # action for approval (degraded signal health), and approve_action only
+    # accepts queued actions, so check what was actually approved.
+    auto_approved = False
+    if can_auto and action.status == ActionStatus.QUEUED.value:
+        approved = await service.approve_action(action.id, tenant_id, user_id or 0)
+        if approved:
+            action = approved
+            auto_approved = True
+            # Auto-approved actions execute immediately (trust gate passed).
             _dispatch_single_action(str(action.id), user_id, tenant_id)
+    elif can_auto:
+        reason = "Held for approval by the trust gate (signal health is degraded)"
 
-    return APIResponse(
-        success=True,
-        data={
-            "action": action_to_response(action).dict(),
-            "auto_approved": can_auto,
-            "requires_approval": not can_auto,
-            "reason": reason,
-        },
-    )
+    return {
+        "action": action_to_response(action).dict(),
+        "auto_approved": auto_approved,
+        "requires_approval": not auto_approved,
+        "reason": reason,
+    }
 
 
 @router.post(

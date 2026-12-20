@@ -18,7 +18,7 @@ per tenant and platform.
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Optional
 
-from sqlalchemy import and_, delete, func, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Campaign, CampaignMetric
@@ -146,6 +146,88 @@ async def rollup_daily_kpis(
     return written
 
 
+# Days of measured forecasts the reported accuracy is averaged over.
+ACCURACY_WINDOW_DAYS = 30
+
+
+def _actual_value(kpi: DailyKPI, metric: Any) -> Optional[float]:
+    """The measured value of a forecast metric on a KPI row."""
+    key = getattr(metric, "value", metric)
+    if key == TargetMetric.SPEND.value:
+        return (kpi.spend_cents or 0) / 100
+    if key == TargetMetric.REVENUE.value:
+        return (kpi.revenue_cents or 0) / 100
+    if key == TargetMetric.CONVERSIONS.value:
+        return float(kpi.conversions or 0)
+    if key == TargetMetric.ROAS.value:
+        return kpi.roas
+    return None
+
+
+def _absolute_pct_error(actual: float, forecast: float) -> float:
+    """Absolute percentage error for one day, capped at 100.
+
+    A zero actual counts as a full miss unless the forecast was zero too, so
+    days with nothing happening cannot drop out of the average; the cap
+    keeps one near-zero day from swamping it.
+    """
+    if actual == 0:
+        return 0.0 if forecast == 0 else 100.0
+    return min(100.0, abs(actual - forecast) / abs(actual) * 100)
+
+
+async def score_past_forecasts(db: AsyncSession, tenant_id: int, through: date) -> int:
+    """Measure next-day forecasts against the actuals once they exist.
+
+    Only the forecast made on the morning of the day it is for (from data
+    through the day before) is scored, so accuracy means one thing: next-day
+    accuracy. Covers days inside the KPI rollup window ending at ``through``,
+    so corrected actuals are picked up on later runs. A day with no KPI row,
+    or no measured value, is left unscored. Returns the rows scored.
+    """
+    start = through - timedelta(days=KPI_ROLLUP_DAYS - 1)
+    pairs = (
+        await db.execute(
+            select(Forecast, DailyKPI)
+            .join(
+                DailyKPI,
+                and_(
+                    DailyKPI.tenant_id == Forecast.tenant_id,
+                    DailyKPI.date == Forecast.forecast_for_date,
+                    DailyKPI.account_id.is_(None),
+                    DailyKPI.campaign_id.is_(None),
+                    or_(
+                        and_(Forecast.platform.is_(None), DailyKPI.platform.is_(None)),
+                        DailyKPI.platform == Forecast.platform,
+                    ),
+                ),
+            )
+            .where(
+                Forecast.tenant_id == tenant_id,
+                Forecast.forecast_type == FORECAST_TYPE,
+                Forecast.campaign_id.is_(None),
+                Forecast.forecast_for_date >= start,
+                Forecast.forecast_for_date <= through,
+                Forecast.forecast_date == Forecast.forecast_for_date,
+                Forecast.metric_type.in_(FORECAST_METRICS),
+            )
+        )
+    ).all()
+
+    scored = 0
+    for forecast, kpi in pairs:
+        actual = _actual_value(kpi, forecast.metric_type)
+        if actual is None:
+            continue
+        error = actual - forecast.forecasted_value
+        forecast.actual_value = actual
+        forecast.error = error
+        forecast.error_pct = error / actual * 100 if actual else None
+        forecast.mape = _absolute_pct_error(actual, forecast.forecasted_value)
+        scored += 1
+    return scored
+
+
 async def _replace_forecast(
     db: AsyncSession,
     tenant_id: int,
@@ -226,6 +308,8 @@ async def run_tenant_forecasts(db: AsyncSession, tenant_id: int) -> dict[str, in
     as_of = today - timedelta(days=1)
 
     kpi_rows = await rollup_daily_kpis(db, tenant_id, through=as_of)
+    await db.flush()
+    scored = await score_past_forecasts(db, tenant_id, through=as_of)
 
     platforms = (
         (
@@ -262,6 +346,7 @@ async def run_tenant_forecasts(db: AsyncSession, tenant_id: int) -> dict[str, in
     )
     return {
         "kpi_rows": kpi_rows,
+        "forecast_days_scored": scored,
         "forecasts_stored": stored,
         "insufficient_data": insufficient,
         "forecasts_pruned": int(getattr(pruned, "rowcount", 0) or 0),
@@ -320,6 +405,24 @@ async def latest_stored_forecast(
 
     first = points[0]
     level = first.confidence_level or ForecastingService.DEFAULT_CONFIDENCE_LEVEL
+
+    # Next-day accuracy: 100 minus the mean capped absolute percentage error
+    # of this scope's measured next-day forecasts in the window (only those
+    # are scored); None until any are measured.
+    mean_mape = (
+        await db.execute(
+            select(func.avg(Forecast.mape)).where(
+                and_(*scope),
+                Forecast.mape.is_not(None),
+                Forecast.forecast_for_date
+                >= today - timedelta(days=ACCURACY_WINDOW_DAYS),
+                Forecast.forecast_for_date < today,
+            )
+        )
+    ).scalar_one_or_none()
+    accuracy = (
+        round(max(0.0, 100.0 - float(mean_mape)), 1) if mean_mape is not None else None
+    )
     return {
         "id": str(first.id),
         "tenantId": tenant_id,
@@ -341,6 +444,6 @@ async def latest_stored_forecast(
             for p in points
         ],
         "modelType": first.model_type,
-        "accuracy": None,
+        "accuracy": accuracy,
         "confidenceLevel": level,
     }

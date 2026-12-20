@@ -347,7 +347,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                         <div className="flex gap-2">
                           <button
                             className={`px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg transition-opacity ${
-                              onApply ? 'hover:opacity-90 cursor-pointer' : 'opacity-50 cursor-not-allowed'
+                              onApply && item.action !== 'watch'
+                                ? 'hover:opacity-90 cursor-pointer'
+                                : 'opacity-50 cursor-not-allowed'
                             }`}
                             onClick={(e) => {
                               e.stopPropagation()
@@ -355,8 +357,14 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                                 onApply(item)
                               }
                             }}
-                            disabled={!onApply}
-                            title={onApply ? 'Apply this action' : 'Action handler not configured'}
+                            disabled={!onApply || item.action === 'watch'}
+                            title={
+                              item.action === 'watch'
+                                ? 'Nothing to apply for a watch campaign'
+                                : onApply
+                                  ? 'Apply this action'
+                                  : 'Action handler not configured'
+                            }
                           >
                             Apply Action
                           </button>

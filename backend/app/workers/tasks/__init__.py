@@ -31,11 +31,6 @@ from app.workers.tasks.billing import (
     calculate_usage_rollup,
 )
 from app.workers.tasks.cdp import (
-    compute_all_cdp_funnels,
-    compute_all_cdp_segments,
-    compute_cdp_funnel,
-    compute_cdp_rfm,
-    compute_cdp_segment,
     compute_cdp_traits,
 )
 from app.workers.tasks.cms import (
@@ -97,12 +92,7 @@ __all__ = [
     "calculate_usage_rollup",
     # Monitoring tasks
     "check_pipeline_health",
-    "compute_all_cdp_funnels",
-    "compute_all_cdp_segments",
-    "compute_cdp_funnel",
-    "compute_cdp_rfm",
     # CDP tasks
-    "compute_cdp_segment",
     "compute_cdp_traits",
     "evaluate_all_rules",
     # Rules tasks
