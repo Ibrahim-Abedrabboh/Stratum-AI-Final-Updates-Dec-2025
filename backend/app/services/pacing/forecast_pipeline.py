@@ -164,10 +164,24 @@ def _actual_value(kpi: DailyKPI, metric: Any) -> Optional[float]:
     return None
 
 
-async def score_past_forecasts(db: AsyncSession, tenant_id: int, through: date) -> int:
-    """Fill actual, error, error % and MAPE on forecast days that have passed.
+def _absolute_pct_error(actual: float, forecast: float) -> float:
+    """Absolute percentage error for one day, capped at 100.
 
-    Covers forecast days inside the KPI rollup window ending at ``through``,
+    A zero actual counts as a full miss unless the forecast was zero too, so
+    days with nothing happening cannot drop out of the average; the cap
+    keeps one near-zero day from swamping it.
+    """
+    if actual == 0:
+        return 0.0 if forecast == 0 else 100.0
+    return min(100.0, abs(actual - forecast) / abs(actual) * 100)
+
+
+async def score_past_forecasts(db: AsyncSession, tenant_id: int, through: date) -> int:
+    """Measure next-day forecasts against the actuals once they exist.
+
+    Only the forecast made on the morning of the day it is for (from data
+    through the day before) is scored, so accuracy means one thing: next-day
+    accuracy. Covers days inside the KPI rollup window ending at ``through``,
     so corrected actuals are picked up on later runs. A day with no KPI row,
     or no measured value, is left unscored. Returns the rows scored.
     """
@@ -194,6 +208,7 @@ async def score_past_forecasts(db: AsyncSession, tenant_id: int, through: date) 
                 Forecast.campaign_id.is_(None),
                 Forecast.forecast_for_date >= start,
                 Forecast.forecast_for_date <= through,
+                Forecast.forecast_date == Forecast.forecast_for_date,
                 Forecast.metric_type.in_(FORECAST_METRICS),
             )
         )
@@ -208,9 +223,7 @@ async def score_past_forecasts(db: AsyncSession, tenant_id: int, through: date) 
         forecast.actual_value = actual
         forecast.error = error
         forecast.error_pct = error / actual * 100 if actual else None
-        forecast.mape = (
-            abs(forecast.error_pct) if forecast.error_pct is not None else None
-        )
+        forecast.mape = _absolute_pct_error(actual, forecast.forecasted_value)
         scored += 1
     return scored
 
@@ -393,8 +406,9 @@ async def latest_stored_forecast(
     first = points[0]
     level = first.confidence_level or ForecastingService.DEFAULT_CONFIDENCE_LEVEL
 
-    # Accuracy: 100 minus the mean absolute percentage error of this scope's
-    # measured forecast days in the window; None until any are measured.
+    # Next-day accuracy: 100 minus the mean capped absolute percentage error
+    # of this scope's measured next-day forecasts in the window (only those
+    # are scored); None until any are measured.
     mean_mape = (
         await db.execute(
             select(func.avg(Forecast.mape)).where(

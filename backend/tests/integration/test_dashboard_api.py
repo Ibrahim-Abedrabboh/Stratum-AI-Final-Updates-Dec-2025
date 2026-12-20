@@ -371,7 +371,8 @@ class TestCampaigns:
         self, authenticated_client: AsyncClient, seeded_campaigns
     ):
         """B-084: scaling_score was hard-coded per ROAS band (0.8 / 0.2 /
-        -0.3). Without a stored nightly score it is now empty."""
+        -0.3). Without a stored nightly score the score is now empty; the
+        rule-based recommendation remains as a fallback."""
         resp = await authenticated_client.get(f"{_BASE}/campaigns")
         assert resp.status_code == 200, resp.text
         assert all(c["scaling_score"] is None for c in resp.json()["data"]["campaigns"])
