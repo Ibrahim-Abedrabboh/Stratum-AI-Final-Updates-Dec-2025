@@ -1,0 +1,116 @@
+/**
+ * CommandCenterPanel — the Command Center on the Overview board, with Apply.
+ *
+ * Apply asks for confirmation, then queues the campaign's scored action
+ * through the server (owner decisions: scale = +20% daily budget, fix =
+ * -20%, pause = pause). The server sends it through the autopilot queue, so
+ * the trust gate and approval rules decide whether and when it runs; the
+ * panel reports what happened.
+ */
+
+import { useState } from 'react';
+import { CommandCenter } from '@/components/CommandCenter';
+import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
+import {
+  useApplyCommandCenterAction,
+  type CommandCenterItem,
+} from '@/api/hooks/useTenantDashboard';
+
+const BUDGET_STEP_PCT = 20;
+
+const ACTION_COPY: Record<string, { summary: string; confirm: string }> = {
+  scale: {
+    summary: `Raise the daily budget by ${BUDGET_STEP_PCT}%`,
+    confirm: 'Queue budget increase',
+  },
+  fix: {
+    summary: `Lower the daily budget by ${BUDGET_STEP_PCT}%`,
+    confirm: 'Queue budget decrease',
+  },
+  pause: { summary: 'Pause the campaign', confirm: 'Queue pause' },
+};
+
+function errorDetail(err: unknown): string {
+  const e = err as { response?: { data?: { detail?: string } }; message?: string };
+  return e?.response?.data?.detail ?? e?.message ?? 'The action could not be queued.';
+}
+
+interface CommandCenterPanelProps {
+  tenantId: number;
+}
+
+export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
+  const [pending, setPending] = useState<CommandCenterItem | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const apply = useApplyCommandCenterAction(tenantId);
+
+  const copy = pending ? ACTION_COPY[pending.action] : undefined;
+
+  const handleConfirm = async () => {
+    if (!pending) return;
+    const name = pending.campaign_name;
+    try {
+      const result = await apply.mutateAsync(pending.campaign_id);
+      setErrorMsg(null);
+      setStatusMsg(
+        result.auto_approved
+          ? `${name}: applied automatically under your autopilot settings.`
+          : `${name}: queued and waiting for approval${result.reason ? ` (${result.reason})` : ''}.`
+      );
+    } catch (err) {
+      setStatusMsg(null);
+      setErrorMsg(`${name}: ${errorDetail(err)}`);
+    } finally {
+      setPending(null);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      {statusMsg && (
+        <div
+          role="status"
+          className="px-4 py-2 rounded-xl border border-border bg-muted/40 text-meta text-foreground"
+        >
+          {statusMsg}
+        </div>
+      )}
+      {errorMsg && (
+        <div
+          role="alert"
+          className="px-4 py-2 rounded-xl border border-danger/30 bg-danger/8 text-meta text-foreground"
+        >
+          <span className="font-medium text-danger">Not queued.</span> {errorMsg}
+        </div>
+      )}
+
+      <CommandCenter
+        tenantId={tenantId}
+        onApply={(item) => {
+          setStatusMsg(null);
+          setErrorMsg(null);
+          setPending(item);
+        }}
+      />
+
+      <ConfirmDrawer
+        open={pending !== null && copy !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setPending(null);
+        }}
+        title={pending ? `${copy?.summary} for ${pending.campaign_name}?` : 'Confirm action'}
+        description={
+          copy
+            ? `${copy.summary}. The action goes through the trust gate and your autopilot approval rules: it is blocked if signal health is not current, and it may wait for approval before it reaches the ad platform.`
+            : ''
+        }
+        variant={pending?.action === 'scale' ? 'warning' : 'default'}
+        confirmLabel={copy?.confirm ?? 'Confirm'}
+        cancelLabel="Cancel"
+        onConfirm={handleConfirm}
+        loading={apply.isPending}
+      />
+    </div>
+  );
+}
