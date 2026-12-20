@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.permissions import Permission, require_permissions
+from app.auth.permissions import Permission, require_permissions, require_role
 from app.core.logging import get_logger
 from app.db.session import get_async_session
 from app.models import Campaign, CreativeAsset, Tenant
@@ -813,3 +813,103 @@ async def get_command_center(
             },
         },
     )
+
+
+# Owner decisions (B-079 follow-up): Apply on a "scale" campaign raises its
+# daily budget by this percentage, Apply on "fix" lowers it by the same.
+COMMAND_CENTER_BUDGET_STEP_PCT = 20
+_COMMAND_CENTER_APPLY_ROLES = ["superadmin", "admin", "manager"]
+
+
+@router.post(
+    "/{tenant_id}/command-center/{campaign_id}/apply",
+    response_model=APIResponse,
+    dependencies=[Depends(require_role(_COMMAND_CENTER_APPLY_ROLES))],
+)
+async def apply_command_center_action(
+    request: Request,
+    tenant_id: int,
+    campaign_id: int,
+    db: AsyncSession = Depends(get_async_session),
+    ctx: TenantContext = Depends(require_tenant("tenant_id")),
+):
+    """
+    Queue the stored score's action for one campaign.
+
+    The action comes from the campaign's current stored score: ``scale``
+    raises the daily budget by ``COMMAND_CENTER_BUDGET_STEP_PCT``, ``fix``
+    lowers it by the same, ``pause`` pauses the campaign; ``watch`` has
+    nothing to apply. It is queued through the autopilot queue, so the trust
+    gate (409 when signal health is critical, missing or unknown), the
+    autopilot level and the approval rules decide whether and when it runs.
+    """
+    # Mutations act only on the caller's own tenant.
+    if getattr(request.state, "tenant_id", None) != tenant_id:
+        raise HTTPException(status_code=403, detail="Access denied to this tenant")
+
+    campaign = (
+        await db.execute(
+            select(Campaign).where(
+                Campaign.id == campaign_id,
+                Campaign.tenant_id == tenant_id,
+                Campaign.is_deleted == False,  # noqa: E712
+            )
+        )
+    ).scalar_one_or_none()
+    if campaign is None:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+
+    _, scores = await latest_campaign_scores(db, tenant_id)
+    stored = scores.get(str(campaign.id))
+    if stored is None:
+        raise HTTPException(
+            status_code=422,
+            detail="This campaign has no current score to act on yet.",
+        )
+
+    action = stored.action or "watch"
+    action_json: dict[str, Any] = {
+        "source": "command_center",
+        "scaling_score": stored.score,
+        "score_date": stored.date.isoformat(),
+        "reason": f"Command Center: {action} (scaling score {stored.score:+.2f})",
+    }
+    if action in ("scale", "fix"):
+        if not campaign.daily_budget_cents:
+            raise HTTPException(
+                status_code=422,
+                detail="This campaign has no daily budget to adjust.",
+            )
+        action_type = "budget_increase" if action == "scale" else "budget_decrease"
+        # Dollars, the unit the executor expects for budget changes.
+        action_json["amount"] = round(
+            campaign.daily_budget_cents / 100 * COMMAND_CENTER_BUDGET_STEP_PCT / 100, 2
+        )
+        action_json["percentage"] = COMMAND_CENTER_BUDGET_STEP_PCT
+    elif action == "pause":
+        action_type = "pause_campaign"
+    else:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Nothing to apply for a '{action}' campaign.",
+        )
+
+    from app.api.v1.endpoints.autopilot import queue_action_with_policy
+
+    data = await queue_action_with_policy(
+        db,
+        tenant_id=tenant_id,
+        user_id=getattr(request.state, "user_id", None),
+        action_type=action_type,
+        entity_type="campaign",
+        entity_id=campaign.external_id,
+        entity_name=campaign.name,
+        platform=str(getattr(campaign.platform, "value", campaign.platform)),
+        action_json=action_json,
+        before_value=(
+            {"daily_budget_cents": campaign.daily_budget_cents}
+            if campaign.daily_budget_cents
+            else None
+        ),
+    )
+    return APIResponse(success=True, data=data)
