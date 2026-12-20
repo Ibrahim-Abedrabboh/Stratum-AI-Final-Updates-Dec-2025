@@ -82,7 +82,7 @@ describe('targets', () => {
       })
     );
 
-    const targets = await pacingApi.getTargets({ isActive: false, metricType: 'spend' });
+    const targets = await pacingApi.getTargets({ includeInactive: true, metricType: 'spend' });
 
     expect(get).toHaveBeenCalledWith('/pacing/targets', {
       params: { active_only: false, metric_type: 'spend' },
@@ -338,3 +338,34 @@ describe('alerts', () => {
     });
   });
 });
+
+describe('shared pacing query', () => {
+  it('fetches /pacing/status once for both the summary and the status list', async () => {
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+    const { renderHook, waitFor } = await import('@testing-library/react')
+    const { createElement } = await import('react')
+    const { useAllPacingStatus, usePacingSummary } = await import('./pacing')
+
+    get.mockReturnValue(
+      reply({
+        status: 'success',
+        as_of_date: '2026-12-20',
+        summary: { on_track: 1, at_risk: 0, will_miss: 0, total: 1 },
+        targets: [pacingSuccess()],
+      })
+    )
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children)
+
+    const { result } = renderHook(() => ({ s: usePacingSummary(), l: useAllPacingStatus() }), {
+      wrapper,
+    })
+
+    await waitFor(() => expect(result.current.l.data).toHaveLength(1))
+    expect(result.current.s.data?.onTrack).toBe(1)
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(get).toHaveBeenCalledWith('/pacing/status')
+    client.clear()
+  })
+})

@@ -283,6 +283,30 @@ function mapPacing(p: Raw): PacingStatus | null {
   }
 }
 
+function toStatuses(all: Raw): PacingStatus[] {
+  return (all.targets ?? [])
+    .map(mapPacing)
+    .filter((p: PacingStatus | null): p is PacingStatus => p !== null)
+}
+
+function toSummary(all: Raw): PacingSummary {
+  const s = all.summary ?? {}
+  return {
+    asOfDate: all.as_of_date,
+    total: s.total ?? 0,
+    onTrack: s.on_track ?? 0,
+    atRisk: s.at_risk ?? 0,
+    willMiss: s.will_miss ?? 0,
+  }
+}
+
+/** /status and /summary are one backend handler that forecasts every target; fetch it once. */
+const allPacingQuery = {
+  queryKey: ['pacing', 'all'] as const,
+  queryFn: async (): Promise<Raw> => (await apiClient.get<Raw>('/pacing/status')).data,
+  refetchInterval: 60000,
+}
+
 function mapAlert(a: Raw): PacingAlert {
   return {
     id: a.id,
@@ -310,14 +334,15 @@ function mapAlert(a: Raw): PacingAlert {
 
 export const pacingApi = {
   // Targets
+  /** Active targets only, unless includeInactive is set (then all targets). */
   getTargets: async (params?: {
-    isActive?: boolean
+    includeInactive?: boolean
     metricType?: TargetMetric
     periodType?: TargetPeriod
     platform?: string
   }): Promise<Target[]> => {
     const query = toSnake({
-      active_only: params?.isActive,
+      active_only: params?.includeInactive ? false : undefined,
       metric_type: params?.metricType,
       period_type: params?.periodType,
       platform: params?.platform,
@@ -353,21 +378,12 @@ export const pacingApi = {
 
   getAllPacingStatus: async (): Promise<PacingStatus[]> => {
     const response = await apiClient.get<Raw>('/pacing/status')
-    return (response.data.targets ?? [])
-      .map(mapPacing)
-      .filter((p: PacingStatus | null): p is PacingStatus => p !== null)
+    return toStatuses(response.data)
   },
 
   getPacingSummary: async (): Promise<PacingSummary> => {
     const response = await apiClient.get<Raw>('/pacing/summary')
-    const s = response.data.summary ?? {}
-    return {
-      asOfDate: response.data.as_of_date,
-      total: s.total ?? 0,
-      onTrack: s.on_track ?? 0,
-      atRisk: s.at_risk ?? 0,
-      willMiss: s.will_miss ?? 0,
-    }
+    return toSummary(response.data)
   },
 
   // Daily KPIs (all-platform rollup, or one platform)
@@ -444,7 +460,7 @@ export const pacingApi = {
 // =============================================================================
 
 // Targets
-export function useTargets(params?: { isActive?: boolean; metricType?: TargetMetric; periodType?: TargetPeriod }) {
+export function useTargets(params?: { includeInactive?: boolean; metricType?: TargetMetric; periodType?: TargetPeriod }) {
   return useQuery({
     queryKey: ['pacing', 'targets', params],
     queryFn: () => pacingApi.getTargets(params),
@@ -501,19 +517,11 @@ export function usePacingStatus(targetId: string) {
 }
 
 export function useAllPacingStatus() {
-  return useQuery({
-    queryKey: ['pacing', 'status', 'all'],
-    queryFn: pacingApi.getAllPacingStatus,
-    refetchInterval: 60000,
-  })
+  return useQuery({ ...allPacingQuery, select: toStatuses })
 }
 
 export function usePacingSummary() {
-  return useQuery({
-    queryKey: ['pacing', 'summary'],
-    queryFn: pacingApi.getPacingSummary,
-    refetchInterval: 60000,
-  })
+  return useQuery({ ...allPacingQuery, select: toSummary })
 }
 
 // Daily KPIs

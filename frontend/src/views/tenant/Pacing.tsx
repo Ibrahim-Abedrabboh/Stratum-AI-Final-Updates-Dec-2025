@@ -15,7 +15,7 @@ import {
   useAcknowledgeAlert,
   useResolveAlert,
 } from '@/api/hooks'
-import type { PacingState } from '@/api/pacing'
+import type { PacingAlert, PacingState } from '@/api/pacing'
 import {
   ChartBarIcon,
   BellAlertIcon,
@@ -46,6 +46,12 @@ const statusLabels: Record<PacingState, string> = {
   will_miss: 'Will miss',
 }
 
+const severityLabels: Record<PacingAlert['severity'], string> = {
+  info: 'Info',
+  warning: 'Warning',
+  critical: 'Critical',
+}
+
 const fmt = (value: number | null) => (value == null ? '—' : value.toLocaleString())
 
 export default function Pacing() {
@@ -53,7 +59,8 @@ export default function Pacing() {
   const [activeTab, setActiveTab] = useState<TabType>('overview')
   const [_showNewTargetModal, setShowNewTargetModal] = useState(false)
 
-  const targetsQuery = useTargets()
+  // Inactive targets too, so the Targets tab can show them as Inactive.
+  const targetsQuery = useTargets({ includeInactive: true })
   const pacingQuery = useAllPacingStatus()
   const summaryQuery = usePacingSummary()
   const alertsQuery = usePacingAlerts({ status: 'active' })
@@ -62,6 +69,7 @@ export default function Pacing() {
   const pacingStatus = pacingQuery.data
   const summary = summaryQuery.data
   const alerts = alertsQuery.data
+  const loading = targetsQuery.isPending || pacingQuery.isPending || summaryQuery.isPending
   const loadError =
     targetsQuery.isError || pacingQuery.isError || summaryQuery.isError || alertsQuery.isError
   const acknowledgeAlert = useAcknowledgeAlert()
@@ -102,6 +110,12 @@ export default function Pacing() {
         </div>
       )}
 
+      {loading && !loadError && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading pacing data…
+        </p>
+      )}
+
       {/* Tabs */}
       <div className="border-b">
         <nav className="flex gap-4">
@@ -117,7 +131,7 @@ export default function Pacing() {
               )}
             >
               {tab.label}
-              {tab.badge && tab.badge > 0 && (
+              {tab.badge != null && tab.badge > 0 && (
                 <span className="px-2 py-0.5 text-xs rounded-full bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300">
                   {tab.badge}
                 </span>
@@ -304,6 +318,9 @@ export default function Pacing() {
                     <BellAlertIcon className="h-5 w-5 text-blue-500 mt-0.5" />
                   )}
                   <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide">
+                      {severityLabels[alert.severity]}
+                    </p>
                     <p className="font-medium">{alert.title}</p>
                     <p className="text-sm mt-1">{alert.message}</p>
                     <p className="text-sm text-muted-foreground mt-1">
@@ -319,13 +336,17 @@ export default function Pacing() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => acknowledgeAlert.mutate({ alertId: alert.id })}
-                    className="px-3 py-1 text-sm rounded-lg border hover:bg-muted"
+                    disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
+                    aria-label={`Acknowledge ${alert.title}`}
+                    className="px-3 py-1 text-sm rounded-lg border hover:bg-muted disabled:opacity-50"
                   >
                     Acknowledge
                   </button>
                   <button
                     onClick={() => resolveAlert.mutate({ alertId: alert.id })}
-                    className="px-3 py-1 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+                    disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
+                    aria-label={`Resolve ${alert.title}`}
+                    className="px-3 py-1 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                   >
                     Resolve
                   </button>
