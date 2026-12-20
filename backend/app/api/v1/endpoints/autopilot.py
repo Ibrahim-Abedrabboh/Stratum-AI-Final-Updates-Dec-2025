@@ -465,17 +465,24 @@ async def queue_action_with_policy(
         # nothing was queued. Report it as a conflict, not a server error.
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    # Auto-approve if allowed
-    if can_auto:
-        action = await service.approve_action(action.id, tenant_id, user_id or 0)
-        # Auto-approved actions execute immediately (trust gate already passed).
-        if action:
+    # Auto-approve if allowed. The trust gate may already have held the
+    # action for approval (degraded signal health), and approve_action only
+    # accepts queued actions, so check what was actually approved.
+    auto_approved = False
+    if can_auto and action.status == ActionStatus.QUEUED.value:
+        approved = await service.approve_action(action.id, tenant_id, user_id or 0)
+        if approved:
+            action = approved
+            auto_approved = True
+            # Auto-approved actions execute immediately (trust gate passed).
             _dispatch_single_action(str(action.id), user_id, tenant_id)
+    elif can_auto:
+        reason = "Held for approval by the trust gate (signal health is degraded)"
 
     return {
         "action": action_to_response(action).dict(),
-        "auto_approved": can_auto,
-        "requires_approval": not can_auto,
+        "auto_approved": auto_approved,
+        "requires_approval": not auto_approved,
         "reason": reason,
     }
 
