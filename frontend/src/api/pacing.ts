@@ -8,106 +8,142 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient, ApiResponse } from './client'
 
 // =============================================================================
-// Types
+// Types (aligned with backend/app/models/pacing.py and endpoints/pacing.py)
 // =============================================================================
 
-export type TargetPeriod = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom'
-export type TargetMetric = 'spend' | 'revenue' | 'roas' | 'conversions' | 'cpa' | 'ctr' | 'impressions' | 'clicks'
+export type TargetPeriod = 'monthly' | 'quarterly' | 'yearly' | 'custom'
+export type TargetMetric =
+  | 'spend'
+  | 'revenue'
+  | 'roas'
+  | 'conversions'
+  | 'leads'
+  | 'pipeline_value'
+  | 'won_revenue'
+  | 'cpa'
+  | 'cpl'
 export type AlertSeverity = 'info' | 'warning' | 'critical'
-export type AlertType = 'underpacing' | 'overpacing' | 'target_at_risk' | 'target_missed' | 'target_exceeded'
+export type AlertType =
+  | 'underpacing_spend'
+  | 'overpacing_spend'
+  | 'roas_below_target'
+  | 'conversions_below_target'
+  | 'revenue_below_target'
+  | 'pipeline_below_target'
+  | 'pacing_cliff'
+  | 'budget_exhaustion'
 export type AlertStatus = 'active' | 'acknowledged' | 'resolved' | 'dismissed'
 
+/** A target. The list route returns the core fields; GET /targets/{id} adds the rest. */
 export interface Target {
   id: string
-  tenantId: number
   name: string
-  description?: string
+  description?: string | null
   metricType: TargetMetric
   targetValue: number
   periodType: TargetPeriod
   periodStart: string
   periodEnd: string
-  platform?: string
-  campaignId?: string
-  minValue?: number
-  maxValue?: number
-  warningThresholdPct: number
-  criticalThresholdPct: number
+  platform: string | null
+  accountId: string | null
+  campaignId: string | null
   isActive: boolean
-  notifySlack: boolean
-  notifyEmail: boolean
-  notifyWhatsapp: boolean
-  notificationRecipients: string[]
-  createdAt: string
-  updatedAt: string
+  minValue?: number | null
+  maxValue?: number | null
+  warningThresholdPct?: number
+  criticalThresholdPct?: number
+  notifySlack?: boolean
+  notifyEmail?: boolean
+  notifyWhatsapp?: boolean
+  notificationRecipients?: string[] | null
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface DailyKPI {
   id: string
   tenantId: number
   date: string
-  platform?: string
-  campaignId?: string
+  platform: string | null
+  campaignId: string | null
   spend: number
   revenue: number
   conversions: number
   impressions: number
   clicks: number
-  roas: number
-  cpa: number
-  ctr: number
+  roas: number | null
+  cpa: number | null
+  ctr: number | null
 }
+
+/** Pacing state, in the order the backend summary counts it: will_miss > at_risk > on_track. */
+export type PacingState = 'on_track' | 'at_risk' | 'will_miss'
 
 export interface PacingStatus {
   targetId: string
   targetName: string
   metricType: TargetMetric
   targetValue: number
+  status: PacingState
+  /** Period-to-date actual. */
   currentValue: number
+  /** Period-to-date value expected if pacing were linear. */
+  expectedValue: number
+  /** Actual as a % of expected-to-date. */
   pacingPct: number
+  /** Actual as a % of the full target. */
+  completionPct: number
   projectedValue: number
-  projectedPct: number
-  daysRemaining: number
+  projectedLower: number
+  projectedUpper: number
   daysElapsed: number
-  dailyTarget: number
-  dailyActual: number
-  status: 'on_track' | 'ahead' | 'behind' | 'at_risk' | 'missed'
-  trend: 'improving' | 'declining' | 'stable'
+  daysRemaining: number
+  dailyAverage: number
+  dailyNeeded: number
 }
 
 export interface PacingAlert {
   id: string
-  tenantId: number
-  targetId: string
-  target?: Target
+  targetId: string | null
   alertType: AlertType
   severity: AlertSeverity
   status: AlertStatus
+  title: string
   message: string
-  currentValue: number
-  expectedValue: number
-  deviationPct: number
-  triggeredAt: string
-  acknowledgedAt?: string
-  resolvedAt?: string
-  acknowledgedBy?: string
-  resolvedBy?: string
-  notes?: string
+  pacingDate: string
+  currentValue: number | null
+  targetValue: number | null
+  projectedValue: number | null
+  deviationPct: number | null
+  daysRemaining: number | null
+  platform: string | null
+  campaignId: string | null
+  createdAt: string
+}
+
+export interface PacingAlertStats {
+  total: number
+  active: number
+  acknowledged: number
+  resolved: number
+  dismissed: number
+  bySeverity: Partial<Record<AlertSeverity, number>>
+  byType: Partial<Record<AlertType, number>>
 }
 
 export interface Forecast {
   id: string
   tenantId: number
-  targetId?: string
+  targetId?: string | null
   metricType: TargetMetric
-  platform?: string
-  campaignId?: string
+  platform?: string | null
+  campaignId?: string | null
   forecastDate: string
-  generatedAt: string
+  generatedAt: string | null
   horizon: number
   predictions: ForecastPrediction[]
   modelType: string
-  accuracy?: number
+  accuracy?: number | null
   confidenceLevel: number
 }
 
@@ -119,20 +155,13 @@ export interface ForecastPrediction {
   confidencePct: number
 }
 
+/** Counts of active targets whose period includes the as-of date. */
 export interface PacingSummary {
-  id: string
-  tenantId: number
-  date: string
-  period: TargetPeriod
-  totalTargets: number
+  asOfDate: string
+  total: number
   onTrack: number
-  ahead: number
-  behind: number
   atRisk: number
-  missed: number
-  overallHealthScore: number
-  topPerformers: string[]
-  needsAttention: string[]
+  willMiss: number
 }
 
 export interface CreateTargetRequest {
@@ -144,6 +173,7 @@ export interface CreateTargetRequest {
   periodStart: string
   periodEnd: string
   platform?: string
+  accountId?: string
   campaignId?: string
   minValue?: number
   maxValue?: number
@@ -155,55 +185,209 @@ export interface CreateTargetRequest {
   notificationRecipients?: string[]
 }
 
+/** Fields PATCH /pacing/targets/{id} accepts. */
+export interface UpdateTargetRequest {
+  name?: string
+  description?: string
+  targetValue?: number
+  minValue?: number
+  maxValue?: number
+  warningThresholdPct?: number
+  criticalThresholdPct?: number
+  isActive?: boolean
+  notifySlack?: boolean
+  notifyEmail?: boolean
+  notifyWhatsapp?: boolean
+  notificationRecipients?: string[]
+}
+
+// =============================================================================
+// Backend payload mapping
+// Most pacing routes answer with {status, ...} in snake_case; the forecast
+// and daily-KPI routes use the ApiResponse envelope in camelCase.
+// =============================================================================
+
+type Raw = Record<string, any>
+
+const snake = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
+
+/** camelCase request object -> snake_case, dropping undefined values. */
+function toSnake(obj: object): Raw {
+  const out: Raw = {}
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) out[snake(k)] = v
+  }
+  return out
+}
+
+function mapTarget(t: Raw): Target {
+  const target: Target = {
+    id: t.id,
+    name: t.name,
+    metricType: t.metric_type,
+    targetValue: t.target_value,
+    periodType: t.period_type,
+    periodStart: t.period_start,
+    periodEnd: t.period_end,
+    platform: t.platform ?? null,
+    accountId: t.account_id ?? null,
+    campaignId: t.campaign_id ?? null,
+    isActive: t.is_active,
+  }
+  const optional: Array<[keyof Target, string]> = [
+    ['description', 'description'],
+    ['minValue', 'min_value'],
+    ['maxValue', 'max_value'],
+    ['warningThresholdPct', 'warning_threshold_pct'],
+    ['criticalThresholdPct', 'critical_threshold_pct'],
+    ['notifySlack', 'notify_slack'],
+    ['notifyEmail', 'notify_email'],
+    ['notifyWhatsapp', 'notify_whatsapp'],
+    ['notificationRecipients', 'notification_recipients'],
+    ['createdAt', 'created_at'],
+    ['updatedAt', 'updated_at'],
+  ]
+  for (const [key, raw] of optional) {
+    if (raw in t) (target as unknown as Raw)[key] = t[raw]
+  }
+  return target
+}
+
+function pacingState(flags: Raw | undefined): PacingState {
+  if (flags?.will_miss) return 'will_miss'
+  if (flags?.at_risk) return 'at_risk'
+  if (flags?.on_track) return 'on_track'
+  return 'at_risk'
+}
+
+/** One target's pacing, or null when the backend has none (inactive, not started, ended). */
+function mapPacing(p: Raw): PacingStatus | null {
+  if (p?.status !== 'success') return null
+  return {
+    targetId: p.target_id,
+    targetName: p.target_name,
+    metricType: p.metric_type,
+    targetValue: p.target_value,
+    status: pacingState(p.status_flags),
+    currentValue: p.mtd.actual,
+    expectedValue: p.mtd.expected,
+    pacingPct: p.pacing.pct,
+    completionPct: p.pacing.completion_pct,
+    projectedValue: p.projection.eom,
+    projectedLower: p.projection.lower,
+    projectedUpper: p.projection.upper,
+    daysElapsed: p.period.days_elapsed,
+    daysRemaining: p.period.days_remaining,
+    dailyAverage: p.daily.average,
+    dailyNeeded: p.daily.needed,
+  }
+}
+
+function toStatuses(all: Raw): PacingStatus[] {
+  return (all.targets ?? [])
+    .map(mapPacing)
+    .filter((p: PacingStatus | null): p is PacingStatus => p !== null)
+}
+
+function toSummary(all: Raw): PacingSummary {
+  const s = all.summary ?? {}
+  return {
+    asOfDate: all.as_of_date,
+    total: s.total ?? 0,
+    onTrack: s.on_track ?? 0,
+    atRisk: s.at_risk ?? 0,
+    willMiss: s.will_miss ?? 0,
+  }
+}
+
+/** /status and /summary are one backend handler that forecasts every target; fetch it once. */
+const allPacingQuery = {
+  queryKey: ['pacing', 'all'] as const,
+  queryFn: async (): Promise<Raw> => (await apiClient.get<Raw>('/pacing/status')).data,
+  refetchInterval: 60000,
+}
+
+function mapAlert(a: Raw): PacingAlert {
+  return {
+    id: a.id,
+    targetId: a.target_id ?? null,
+    alertType: a.alert_type,
+    severity: a.severity,
+    status: a.status,
+    title: a.title,
+    message: a.message,
+    pacingDate: a.pacing_date,
+    currentValue: a.current_value ?? null,
+    targetValue: a.target_value ?? null,
+    projectedValue: a.projected_value ?? null,
+    deviationPct: a.deviation_pct ?? null,
+    daysRemaining: a.days_remaining ?? null,
+    platform: a.platform ?? null,
+    campaignId: a.campaign_id ?? null,
+    createdAt: a.created_at,
+  }
+}
+
 // =============================================================================
 // API Functions
 // =============================================================================
 
 export const pacingApi = {
   // Targets
-  getTargets: async (params?: { isActive?: boolean; metricType?: TargetMetric; periodType?: TargetPeriod }) => {
-    const response = await apiClient.get<ApiResponse<Target[]>>('/pacing/targets', { params })
-    return response.data.data
+  /** Active targets only, unless includeInactive is set (then all targets). */
+  getTargets: async (params?: {
+    includeInactive?: boolean
+    metricType?: TargetMetric
+    periodType?: TargetPeriod
+    platform?: string
+  }): Promise<Target[]> => {
+    const query = toSnake({
+      active_only: params?.includeInactive ? false : undefined,
+      metric_type: params?.metricType,
+      period_type: params?.periodType,
+      platform: params?.platform,
+    })
+    const response = await apiClient.get<Raw>('/pacing/targets', { params: query })
+    return (response.data.targets ?? []).map(mapTarget)
   },
 
-  getTarget: async (targetId: string) => {
-    const response = await apiClient.get<ApiResponse<Target>>(`/pacing/targets/${targetId}`)
-    return response.data.data
+  getTarget: async (targetId: string): Promise<Target> => {
+    const response = await apiClient.get<Raw>(`/pacing/targets/${targetId}`)
+    return mapTarget(response.data.target)
   },
 
-  createTarget: async (data: CreateTargetRequest) => {
-    const response = await apiClient.post<ApiResponse<Target>>('/pacing/targets', data)
-    return response.data.data
+  createTarget: async (data: CreateTargetRequest): Promise<{ id: string }> => {
+    const response = await apiClient.post<Raw>('/pacing/targets', toSnake(data))
+    return { id: response.data.target.id }
   },
 
-  updateTarget: async (targetId: string, data: Partial<CreateTargetRequest>) => {
-    const response = await apiClient.patch<ApiResponse<Target>>(`/pacing/targets/${targetId}`, data)
-    return response.data.data
+  updateTarget: async (targetId: string, data: UpdateTargetRequest): Promise<{ id: string }> => {
+    const response = await apiClient.patch<Raw>(`/pacing/targets/${targetId}`, toSnake(data))
+    return { id: response.data.target.id }
   },
 
-  deleteTarget: async (targetId: string) => {
-    const response = await apiClient.delete<ApiResponse<void>>(`/pacing/targets/${targetId}`)
-    return response.data
+  deleteTarget: async (targetId: string): Promise<void> => {
+    await apiClient.delete(`/pacing/targets/${targetId}`)
   },
 
   // Pacing
-  getPacingStatus: async (targetId: string) => {
-    const response = await apiClient.get<ApiResponse<PacingStatus>>(`/pacing/targets/${targetId}/pacing`)
-    return response.data.data
+  getPacingStatus: async (targetId: string): Promise<PacingStatus | null> => {
+    const response = await apiClient.get<Raw>(`/pacing/targets/${targetId}/pacing`)
+    return mapPacing(response.data)
   },
 
-  getAllPacingStatus: async () => {
-    const response = await apiClient.get<ApiResponse<PacingStatus[]>>('/pacing/status')
-    return response.data.data
+  getAllPacingStatus: async (): Promise<PacingStatus[]> => {
+    const response = await apiClient.get<Raw>('/pacing/status')
+    return toStatuses(response.data)
   },
 
-  getPacingSummary: async (period?: TargetPeriod) => {
-    const response = await apiClient.get<ApiResponse<PacingSummary>>('/pacing/summary', { params: { period } })
-    return response.data.data
+  getPacingSummary: async (): Promise<PacingSummary> => {
+    const response = await apiClient.get<Raw>('/pacing/summary')
+    return toSummary(response.data)
   },
 
-  // Daily KPIs
-  getDailyKPIs: async (params: { startDate: string; endDate: string; platform?: string; campaignId?: string }) => {
+  // Daily KPIs (all-platform rollup, or one platform)
+  getDailyKPIs: async (params: { startDate: string; endDate: string; platform?: string }) => {
     const response = await apiClient.get<ApiResponse<DailyKPI[]>>('/pacing/kpis/daily', { params })
     return response.data.data
   },
@@ -229,40 +413,45 @@ export const pacingApi = {
   },
 
   // Alerts
-  getAlerts: async (params?: { status?: AlertStatus; severity?: AlertSeverity; targetId?: string }) => {
-    const response = await apiClient.get<ApiResponse<PacingAlert[]>>('/pacing/alerts', { params })
-    return response.data.data
+  getAlerts: async (params?: {
+    status?: AlertStatus
+    severity?: AlertSeverity
+    targetId?: string
+  }): Promise<PacingAlert[]> => {
+    const query = toSnake({
+      status: params?.status,
+      severity: params?.severity,
+      target_id: params?.targetId,
+    })
+    const response = await apiClient.get<Raw>('/pacing/alerts', { params: query })
+    return (response.data.alerts ?? []).map(mapAlert)
   },
 
-  getAlert: async (alertId: string) => {
-    const response = await apiClient.get<ApiResponse<PacingAlert>>(`/pacing/alerts/${alertId}`)
-    return response.data.data
+  acknowledgeAlert: async (alertId: string): Promise<void> => {
+    await apiClient.post(`/pacing/alerts/${alertId}/acknowledge`)
   },
 
-  acknowledgeAlert: async (alertId: string, notes?: string) => {
-    const response = await apiClient.post<ApiResponse<PacingAlert>>(`/pacing/alerts/${alertId}/acknowledge`, { notes })
-    return response.data.data
+  resolveAlert: async (alertId: string, notes?: string): Promise<void> => {
+    await apiClient.post(`/pacing/alerts/${alertId}/resolve`, { resolution_notes: notes })
   },
 
-  resolveAlert: async (alertId: string, notes?: string) => {
-    const response = await apiClient.post<ApiResponse<PacingAlert>>(`/pacing/alerts/${alertId}/resolve`, { notes })
-    return response.data.data
+  dismissAlert: async (alertId: string, notes?: string): Promise<void> => {
+    await apiClient.post(`/pacing/alerts/${alertId}/dismiss`, { reason: notes })
   },
 
-  dismissAlert: async (alertId: string, notes?: string) => {
-    const response = await apiClient.post<ApiResponse<PacingAlert>>(`/pacing/alerts/${alertId}/dismiss`, { notes })
-    return response.data.data
-  },
-
-  getAlertStats: async () => {
-    const response = await apiClient.get<ApiResponse<{
-      total: number
-      active: number
-      acknowledged: number
-      bySeverity: Record<AlertSeverity, number>
-      byType: Record<AlertType, number>
-    }>>('/pacing/alerts/stats')
-    return response.data.data
+  getAlertStats: async (): Promise<PacingAlertStats> => {
+    const response = await apiClient.get<Raw>('/pacing/alerts/stats')
+    const d = response.data
+    const byStatus = d.by_status ?? {}
+    return {
+      total: d.total_alerts ?? 0,
+      active: byStatus.active ?? 0,
+      acknowledged: byStatus.acknowledged ?? 0,
+      resolved: byStatus.resolved ?? 0,
+      dismissed: byStatus.dismissed ?? 0,
+      bySeverity: d.by_severity ?? {},
+      byType: d.by_type ?? {},
+    }
   },
 }
 
@@ -271,7 +460,7 @@ export const pacingApi = {
 // =============================================================================
 
 // Targets
-export function useTargets(params?: { isActive?: boolean; metricType?: TargetMetric; periodType?: TargetPeriod }) {
+export function useTargets(params?: { includeInactive?: boolean; metricType?: TargetMetric; periodType?: TargetPeriod }) {
   return useQuery({
     queryKey: ['pacing', 'targets', params],
     queryFn: () => pacingApi.getTargets(params),
@@ -291,7 +480,7 @@ export function useCreateTarget() {
   return useMutation({
     mutationFn: pacingApi.createTarget,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['pacing', 'targets'] })
+      queryClient.invalidateQueries({ queryKey: ['pacing'] })
     },
   })
 }
@@ -299,10 +488,10 @@ export function useCreateTarget() {
 export function useUpdateTarget() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ targetId, data }: { targetId: string; data: Partial<CreateTargetRequest> }) =>
+    mutationFn: ({ targetId, data }: { targetId: string; data: UpdateTargetRequest }) =>
       pacingApi.updateTarget(targetId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['pacing', 'targets'] })
+      queryClient.invalidateQueries({ queryKey: ['pacing'] })
     },
   })
 }
@@ -312,7 +501,7 @@ export function useDeleteTarget() {
   return useMutation({
     mutationFn: pacingApi.deleteTarget,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['pacing', 'targets'] })
+      queryClient.invalidateQueries({ queryKey: ['pacing'] })
     },
   })
 }
@@ -328,23 +517,15 @@ export function usePacingStatus(targetId: string) {
 }
 
 export function useAllPacingStatus() {
-  return useQuery({
-    queryKey: ['pacing', 'status', 'all'],
-    queryFn: pacingApi.getAllPacingStatus,
-    refetchInterval: 60000,
-  })
+  return useQuery({ ...allPacingQuery, select: toStatuses })
 }
 
-export function usePacingSummary(period?: TargetPeriod) {
-  return useQuery({
-    queryKey: ['pacing', 'summary', period],
-    queryFn: () => pacingApi.getPacingSummary(period),
-    refetchInterval: 60000,
-  })
+export function usePacingSummary() {
+  return useQuery({ ...allPacingQuery, select: toSummary })
 }
 
 // Daily KPIs
-export function useDailyKPIs(params: { startDate: string; endDate: string; platform?: string; campaignId?: string }) {
+export function useDailyKPIs(params: { startDate: string; endDate: string; platform?: string }) {
   return useQuery({
     queryKey: ['pacing', 'kpis', 'daily', params],
     queryFn: () => pacingApi.getDailyKPIs(params),
@@ -388,19 +569,10 @@ export function usePacingAlerts(params?: { status?: AlertStatus; severity?: Aler
   })
 }
 
-export function usePacingAlert(alertId: string) {
-  return useQuery({
-    queryKey: ['pacing', 'alerts', alertId],
-    queryFn: () => pacingApi.getAlert(alertId),
-    enabled: !!alertId,
-  })
-}
-
 export function useAcknowledgeAlert() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ alertId, notes }: { alertId: string; notes?: string }) =>
-      pacingApi.acknowledgeAlert(alertId, notes),
+    mutationFn: ({ alertId }: { alertId: string }) => pacingApi.acknowledgeAlert(alertId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pacing', 'alerts'] })
     },

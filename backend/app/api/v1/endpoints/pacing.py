@@ -36,6 +36,10 @@ from app.services.pacing import (
     PacingService,
     TargetService,
 )
+from app.services.pacing.daily_kpis import (
+    MAX_DAILY_KPI_RANGE_DAYS,
+    list_daily_kpis,
+)
 from app.services.pacing.forecast_pipeline import (
     FORECAST_HORIZON_DAYS,
 )
@@ -618,6 +622,33 @@ async def generate_target_forecast(
         db, tenant_id, target.metric_type, platform, horizon, target_id=str(target.id)
     )
     return APIResponse(success=True, data=forecast)
+
+
+# =============================================================================
+# Daily KPI Endpoints
+# =============================================================================
+
+
+@router.get("/kpis/daily", response_model=APIResponse[List[Dict[str, Any]]])
+async def get_daily_kpis(
+    start_date: date = Query(..., alias="startDate"),
+    end_date: date = Query(..., alias="endDate"),
+    platform: Optional[str] = Query(None, description="Platform; omit for all"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> APIResponse[List[Dict[str, Any]]]:
+    """The tenant's rolled-up daily KPIs (all platforms, or one platform)."""
+    if end_date < start_date:
+        raise HTTPException(status_code=422, detail="endDate is before startDate")
+    if (end_date - start_date).days + 1 > MAX_DAILY_KPI_RANGE_DAYS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Date range is limited to {MAX_DAILY_KPI_RANGE_DAYS} days",
+        )
+    rows = await list_daily_kpis(
+        db, current_user.tenant_id, start_date, end_date, platform
+    )
+    return APIResponse(success=True, data=rows)
 
 
 # =============================================================================
