@@ -40,9 +40,18 @@ export interface UpdateTeamMemberRequest {
 
 // API functions
 export const teamApi = {
+  /** Every member: GET /users returns at most 200 per page, ordered by ID. */
   list: async (): Promise<TeamMember[]> => {
-    const response = await apiClient.get<ApiResponse<TeamMember[]>>('/users')
-    return response.data.data
+    const pageSize = 200
+    const members: TeamMember[] = []
+    for (let skip = 0; ; skip += pageSize) {
+      const response = await apiClient.get<ApiResponse<TeamMember[]>>('/users', {
+        params: { skip, limit: pageSize },
+      })
+      const page = response.data.data ?? []
+      members.push(...page)
+      if (page.length < pageSize) return members
+    }
   },
 
   invite: async (data: InviteTeamMemberRequest): Promise<TeamMember> => {

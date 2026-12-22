@@ -26,15 +26,19 @@ vi.mock('@/api/pacing', () => ({
   useCreateTarget: () => create,
 }))
 
+const team = vi.hoisted(() => ({
+  data: [] as Array<Record<string, unknown>>,
+  isLoading: false,
+  isError: false,
+  refetch: vi.fn(),
+}))
+
+const ACTIVE_OPS = { id: 5, tenant_id: 1, email: 'ops@example.com', full_name: 'Ops Lead', role: 'manager', is_active: true }
+const ACTIVE_FIN = { id: 7, tenant_id: 1, email: 'fin@example.com', full_name: 'Finance', role: 'analyst', is_active: true }
+const INACTIVE = { id: 6, tenant_id: 1, email: 'gone@example.com', full_name: 'Gone User', role: 'analyst', is_active: false }
+
 vi.mock('@/api/team', () => ({
-  useTeamMembers: () => ({
-    data: [
-      { id: 5, tenant_id: 1, email: 'ops@example.com', full_name: 'Ops Lead', role: 'manager', is_active: true },
-      { id: 6, tenant_id: 1, email: 'gone@example.com', full_name: 'Gone User', role: 'analyst', is_active: false },
-    ],
-    isLoading: false,
-    isError: false,
-  }),
+  useTeamMembers: () => team,
 }))
 
 import { NewTargetDialog } from './NewTargetDialog'
@@ -53,6 +57,10 @@ function fillValidForm() {
 describe('NewTargetDialog', () => {
   beforeEach(() => {
     create.mutateAsync.mockReset()
+    team.data = [ACTIVE_OPS, INACTIVE, ACTIVE_FIN]
+    team.isLoading = false
+    team.isError = false
+    team.refetch.mockReset()
   })
 
   it('refuses to submit without the required fields', () => {
@@ -62,7 +70,9 @@ describe('NewTargetDialog', () => {
 
     expect(screen.getByText('Enter a name.')).toBeInTheDocument()
     expect(screen.getByText('Enter a value above 0.')).toBeInTheDocument()
-    expect(screen.getByText('Choose a start and end date.')).toBeInTheDocument()
+    expect(screen.getByText('Choose a start date.')).toBeInTheDocument()
+    expect(screen.getByText('Choose an end date.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Name/)).toHaveFocus()
     expect(create.mutateAsync).not.toHaveBeenCalled()
   })
 
@@ -122,10 +132,70 @@ describe('NewTargetDialog', () => {
     })
     render(<NewTargetDialog open onOpenChange={() => {}} />)
     fillValidForm()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ops Lead/ }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Create target' }))
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Alert recipients must be active users')
+    // The member list may be stale (someone was deactivated): reload it.
+    expect(team.refetch).toHaveBeenCalled()
+  })
+
+  it('marks the end date itself when it is before the start date', () => {
+    render(<NewTargetDialog open onOpenChange={() => {}} />)
+    fillValidForm()
+    fill(/^End date/, '2026-11-01')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create target' }))
+
+    expect(screen.getByLabelText(/^End date/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/^End date/)).toHaveFocus()
+  })
+
+  it('refuses empty thresholds instead of saving 0', () => {
+    render(<NewTargetDialog open onOpenChange={() => {}} />)
+    fillValidForm()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ops Lead/ }))
+    fill(/^Warning at/, '')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create target' }))
+
+    expect(screen.getByLabelText(/^Warning at/)).toHaveAttribute('aria-invalid', 'true')
+    expect(create.mutateAsync).not.toHaveBeenCalled()
+  })
+
+  it('needs a recipient when e-mail or WhatsApp alerts are on', () => {
+    render(<NewTargetDialog open onOpenChange={() => {}} />)
+    fillValidForm()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create target' }))
+
+    expect(screen.getByText('Choose at least one recipient for email or WhatsApp alerts.')).toBeInTheDocument()
+    expect(create.mutateAsync).not.toHaveBeenCalled()
+  })
+
+  it('sends only recipients who are still active', async () => {
+    create.mutateAsync.mockResolvedValue({ id: 't-1' })
+    const { rerender } = render(<NewTargetDialog open onOpenChange={() => {}} />)
+    fillValidForm()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ops Lead/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Finance/ }))
+
+    // Finance is deactivated while the dialog is open and the list reloads.
+    team.data = [ACTIVE_OPS, { ...ACTIVE_FIN, is_active: false }]
+    rerender(<NewTargetDialog open onOpenChange={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Create target' }))
+
+    await waitFor(() => expect(create.mutateAsync).toHaveBeenCalled())
+    expect(create.mutateAsync.mock.calls[0][0].notificationRecipients).toEqual([5])
+  })
+
+  it('says when members are still loading', () => {
+    team.data = []
+    team.isLoading = true
+    render(<NewTargetDialog open onOpenChange={() => {}} />)
+
+    expect(screen.getByText('Loading workspace members…')).toBeInTheDocument()
   })
 })

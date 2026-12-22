@@ -6,7 +6,7 @@
  * each member's email or phone only when an alert goes out.
  */
 
-import { useId, useMemo, useState, type FormEvent } from 'react'
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Dialog,
@@ -34,7 +34,10 @@ const METRICS: TargetMetric[] = [
 const PERIODS: TargetPeriod[] = ['monthly', 'quarterly', 'yearly', 'custom']
 const PLATFORMS = ['meta', 'google', 'tiktok', 'snapchat', 'linkedin'] as const
 
-type Errors = Partial<Record<'name' | 'value' | 'dates' | 'thresholds', string>>
+type Field = 'name' | 'value' | 'start' | 'end' | 'warning' | 'critical' | 'recipients'
+type Errors = Partial<Record<Field, string>>
+// Order in which the first invalid field receives focus.
+const FIELD_ORDER: Field[] = ['name', 'value', 'start', 'end', 'warning', 'critical']
 
 function serverDetail(err: unknown): string | undefined {
   const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
@@ -70,10 +73,22 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
   const [errors, setErrors] = useState<Errors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  const fieldRefs = {
+    name: useRef<HTMLInputElement>(null),
+    value: useRef<HTMLInputElement>(null),
+    start: useRef<HTMLInputElement>(null),
+    end: useRef<HTMLInputElement>(null),
+    warning: useRef<HTMLInputElement>(null),
+    critical: useRef<HTMLInputElement>(null),
+  }
+
   const activeMembers = useMemo(
     () => (members.data ?? []).filter((m) => m.is_active),
     [members.data]
   )
+  // Members deactivated since they were ticked are dropped: they have no
+  // checkbox any more and the server would refuse them.
+  const activeRecipients = recipients.filter((id) => activeMembers.some((m) => m.id === id))
 
   const validate = (): Errors => {
     const next: Errors = {}
@@ -82,18 +97,21 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
     if (!targetValue || !Number.isFinite(value) || value <= 0) {
       next.value = t('pacing.newTarget.errors.valueRequired')
     }
-    if (!periodStart || !periodEnd) next.dates = t('pacing.newTarget.errors.datesRequired')
-    else if (periodEnd < periodStart) next.dates = t('pacing.newTarget.errors.endBeforeStart')
-    const warning = Number(warningPct)
-    const critical = Number(criticalPct)
-    if (
-      !Number.isFinite(warning) ||
-      !Number.isFinite(critical) ||
-      warning < 0 ||
-      critical > 100 ||
-      warning > critical
-    ) {
-      next.thresholds = t('pacing.newTarget.errors.thresholds')
+    if (!periodStart) next.start = t('pacing.newTarget.errors.startRequired')
+    if (!periodEnd) next.end = t('pacing.newTarget.errors.endRequired')
+    else if (periodStart && periodEnd < periodStart) {
+      next.end = t('pacing.newTarget.errors.endBeforeStart')
+    }
+    const pct = (raw: string) => (raw.trim() === '' ? NaN : Number(raw))
+    const warning = pct(warningPct)
+    const critical = pct(criticalPct)
+    const inRange = (v: number) => Number.isFinite(v) && v >= 0 && v <= 100
+    if (!inRange(warning)) next.warning = t('pacing.newTarget.errors.thresholds')
+    if (!inRange(critical) || (inRange(warning) && warning > critical)) {
+      next.critical = t('pacing.newTarget.errors.thresholds')
+    }
+    if ((notifyEmail || notifyWhatsapp) && activeRecipients.length === 0) {
+      next.recipients = t('pacing.newTarget.errors.recipientRequired')
     }
     return next
   }
@@ -103,7 +121,11 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
     setSubmitError(null)
     const found = validate()
     setErrors(found)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      const first = FIELD_ORDER.find((field) => found[field])
+      if (first) fieldRefs[first as keyof typeof fieldRefs].current?.focus()
+      return
+    }
 
     const trimmed = name.trim()
     try {
@@ -120,12 +142,14 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
         notifySlack,
         notifyEmail,
         notifyWhatsapp,
-        notificationRecipients: recipients,
+        notificationRecipients: activeRecipients,
       })
       onCreated?.(trimmed)
       onOpenChange(false)
     } catch (err) {
       setSubmitError(serverDetail(err) ?? t('pacing.newTarget.errors.failed'))
+      // A refusal can mean the member list is stale (someone was deactivated).
+      void members.refetch()
     }
   }
 
@@ -162,6 +186,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
           )}
 
           <FormField
+            ref={fieldRefs.name}
             label={t('pacing.newTarget.name')}
             required
             value={name}
@@ -189,6 +214,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
               </select>
             </div>
             <FormField
+              ref={fieldRefs.value}
               label={t('pacing.newTarget.value')}
               required
               type="number"
@@ -220,19 +246,22 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
               </select>
             </div>
             <FormField
+              ref={fieldRefs.start}
               label={t('pacing.newTarget.startDate')}
               required
               type="date"
               value={periodStart}
               onChange={(e) => setPeriodStart(e.target.value)}
-              error={errors.dates}
+              error={errors.start}
             />
             <FormField
+              ref={fieldRefs.end}
               label={t('pacing.newTarget.endDate')}
               required
               type="date"
               value={periodEnd}
               onChange={(e) => setPeriodEnd(e.target.value)}
+              error={errors.end}
             />
           </div>
 
@@ -256,21 +285,26 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
               </select>
             </div>
             <FormField
+              ref={fieldRefs.warning}
               label={t('pacing.newTarget.warningPct')}
+              required
               type="number"
               min="0"
               max="100"
               value={warningPct}
               onChange={(e) => setWarningPct(e.target.value)}
-              error={errors.thresholds}
+              error={errors.warning}
             />
             <FormField
+              ref={fieldRefs.critical}
               label={t('pacing.newTarget.criticalPct')}
+              required
               type="number"
               min="0"
               max="100"
               value={criticalPct}
               onChange={(e) => setCriticalPct(e.target.value)}
+              error={errors.critical}
             />
           </div>
 
@@ -296,12 +330,29 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
             </div>
           </fieldset>
 
-          <fieldset aria-describedby={`${ids}-recipients-help`}>
+          <fieldset
+            aria-describedby={[
+              `${ids}-recipients-help`,
+              errors.recipients ? `${ids}-recipients-error` : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-invalid={errors.recipients ? true : undefined}
+          >
             <legend className={labelClass}>{t('pacing.newTarget.recipients')}</legend>
             <p id={`${ids}-recipients-help`} className="text-xs text-muted-foreground mb-2">
               {t('pacing.newTarget.recipientsHelp')}
             </p>
-            {members.isError ? (
+            {errors.recipients && (
+              <p id={`${ids}-recipients-error`} className="text-sm text-red-600 mb-2">
+                {errors.recipients}
+              </p>
+            )}
+            {members.isLoading ? (
+              <p className="text-sm text-muted-foreground">
+                {t('pacing.newTarget.loadingMembers')}
+              </p>
+            ) : members.isError ? (
               <p className="text-sm text-red-600">{t('pacing.newTarget.membersError')}</p>
             ) : activeMembers.length === 0 && !members.isLoading ? (
               <p className="text-sm text-muted-foreground">{t('pacing.newTarget.noMembers')}</p>

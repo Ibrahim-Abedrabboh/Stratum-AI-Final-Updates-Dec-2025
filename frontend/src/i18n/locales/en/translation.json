@@ -487,10 +487,12 @@
       "errors": {
         "nameRequired": "Enter a name.",
         "valueRequired": "Enter a value above 0.",
-        "datesRequired": "Choose a start and end date.",
         "endBeforeStart": "The end date must be on or after the start date.",
         "thresholds": "Use percentages from 0 to 100, with warning no higher than critical.",
-        "failed": "The target could not be created."
+        "failed": "The target could not be created.",
+        "recipientRequired": "Choose at least one recipient for email or WhatsApp alerts.",
+        "startRequired": "Choose a start date.",
+        "endRequired": "Choose an end date."
       },
       "metrics": {
         "spend": "Spend",
@@ -508,7 +510,8 @@
         "quarterly": "Quarterly",
         "yearly": "Yearly",
         "custom": "Custom"
-      }
+      },
+      "loadingMembers": "Loading workspace members…"
     },
     "page": {
       "title": "Pacing & Forecasting",

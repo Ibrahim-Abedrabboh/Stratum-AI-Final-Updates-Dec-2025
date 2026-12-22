@@ -1,7 +1,7 @@
 /**
  * The Pacing page renders the backend's pacing states and alert fields.
  */
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import en from '@/i18n/locales/en/translation.json'
@@ -98,14 +98,21 @@ vi.mock('./pacing/NewTargetDialog', () => ({
   NewTargetDialog: ({
     open,
     onCreated,
+    onOpenChange,
   }: {
     open: boolean
     onCreated?: (name: string) => void
+    onOpenChange: (open: boolean) => void
   }) =>
     open ? (
-      <button type="button" onClick={() => onCreated?.('Q1 revenue')}>
-        stub-create
-      </button>
+      <div>
+        <button type="button" onClick={() => onCreated?.('Q1 revenue')}>
+          stub-create
+        </button>
+        <button type="button" onClick={() => onOpenChange(false)}>
+          stub-close
+        </button>
+      </div>
     ) : null,
 }))
 
@@ -200,5 +207,18 @@ describe('Pacing page', () => {
     expect(screen.getByText('الأهداف النشطة')).toBeInTheDocument()
     expect(screen.queryByText(/MISSING:/)).not.toBeInTheDocument()
     lang.current = 'en'
+  })
+
+  it('returns focus to New Target when the dialog closes', async () => {
+    auth.role = 'manager'
+    hookState.pacing = ok([])
+    renderPage()
+    const newTarget = screen.getByRole('button', { name: /New Target/ })
+
+    fireEvent.click(newTarget)
+    fireEvent.click(screen.getByRole('button', { name: 'stub-close' }))
+
+    await waitFor(() => expect(newTarget).toHaveFocus())
+    expect(screen.queryByRole('button', { name: 'stub-close' })).not.toBeInTheDocument()
   })
 })

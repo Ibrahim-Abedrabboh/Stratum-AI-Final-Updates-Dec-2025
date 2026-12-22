@@ -353,7 +353,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Backend unavailable — fall through to client-side fallback
       }
 
-      // Client-side fallback: set user directly without API
+      // Client-side fallback: set user directly without API. Like a real
+      // login, it never shows data cached by the previous session.
+      queryClient.clear();
       const demoUser = { ...demo.user };
 
       setUser(demoUser);

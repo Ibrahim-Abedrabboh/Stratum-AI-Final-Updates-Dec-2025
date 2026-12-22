@@ -439,6 +439,25 @@ describe('AuthContext', () => {
     expect(mockSessionStorage.setItem).toHaveBeenCalledWith('access_token', 'demo-token');
   });
 
+  it('demo fallback login drops data cached by the previous session', async () => {
+    const { queryClient } = await import('@/lib/queryClient');
+    queryClient.setQueryData(['pacing', 'summary'], { onTrack: 9 });
+    mockFetch.mockRejectedValue(new TypeError('fetch failed'));
+
+    const onRender = vi.fn();
+    renderAuthConsumer(onRender);
+    await waitFor(() => {
+      expect(onRender.mock.calls[onRender.mock.calls.length - 1][0].isLoading).toBe(false);
+    });
+    const auth = onRender.mock.calls[onRender.mock.calls.length - 1][0];
+
+    await act(async () => {
+      await auth.demoLogin('admin');
+    });
+
+    expect(queryClient.getQueryData(['pacing', 'summary'])).toBeUndefined();
+  });
+
   it('demoLogin returns error for unknown role', async () => {
     const onRender = vi.fn();
     renderAuthConsumer(onRender);

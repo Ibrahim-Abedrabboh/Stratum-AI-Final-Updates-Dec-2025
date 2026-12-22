@@ -4,7 +4,7 @@
  * Manages targets, pacing status, forecasts, and alerts.
  */
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -51,11 +51,14 @@ export default function Pacing() {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const fmt = (value: number | null) => (value == null ? '—' : value.toLocaleString(locale))
-  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale)
+  // Period dates are calendar days ("2026-01-01"); show them in UTC so they
+  // do not move a day for users west of UTC.
+  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' })
   const statusLabel = (state: PacingState) => t(`pacing.page.status.${state}`)
   const severityLabel = (severity: Severity) => t(`pacing.page.severity.${severity}`)
   const [activeTab, setActiveTab] = useState<TabType>('overview')
   const [showNewTarget, setShowNewTarget] = useState(false)
+  const newTargetButton = useRef<HTMLButtonElement>(null)
   const [createdName, setCreatedName] = useState<string | null>(null)
   const { user } = useAuth()
   // The server accepts target changes from managers and above only.
@@ -94,6 +97,7 @@ export default function Pacing() {
         </div>
         {canManageTargets && (
           <button
+            ref={newTargetButton}
             onClick={() => {
               setCreatedName(null)
               setShowNewTarget(true)
@@ -121,11 +125,21 @@ export default function Pacing() {
         </p>
       )}
 
-      <NewTargetDialog
-        open={showNewTarget}
-        onOpenChange={setShowNewTarget}
-        onCreated={setCreatedName}
-      />
+      {/* Mounted only while open: every opening starts from an empty form,
+          and other roles never load the member list. */}
+      {canManageTargets && showNewTarget && (
+        <NewTargetDialog
+          open
+          onOpenChange={(open) => {
+            setShowNewTarget(open)
+            if (!open) {
+              // The dialog has no trigger to return focus to; do it here.
+              requestAnimationFrame(() => newTargetButton.current?.focus())
+            }
+          }}
+          onCreated={setCreatedName}
+        />
+      )}
 
       {loading && !loadError && (
         <p role="status" className="text-sm text-muted-foreground">
