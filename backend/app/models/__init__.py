@@ -159,7 +159,7 @@ from app.models.reporting import (
 )
 
 # Stored daily campaign scores
-from app.models.scoring import FactScalingScore
+from app.models.scoring import CommandCenterDismissal, FactScalingScore
 
 # Trust Layer models
 from app.models.trust_layer import (
@@ -227,6 +227,7 @@ __all__ = [
     # Client (Agency → Brand)
     "ClientRequestStatus",
     "ClientRequestType",
+    "CommandCenterDismissal",
     "CompetitorBenchmark",
     "ConnectionStatus",
     "ConversionPath",

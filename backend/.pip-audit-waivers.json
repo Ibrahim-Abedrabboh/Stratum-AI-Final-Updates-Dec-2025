@@ -29,6 +29,12 @@
       "package": "orjson",
       "expires": "2027-01-15",
       "reason": "orjson.dumps() nested arrays in compact format. No fixed orjson release exists yet. Not reachable: no production code imports orjson or uses ORJSONResponse, and no installed package requires it; responses are serialized by FastAPI's default JSONResponse. Since this PR orjson is no longer in requirements-prod.txt, so the production image does not install it; it remains in requirements.txt only because the integration test app (tests/integration/conftest.py) uses ORJSONResponse. Tracked as B-003."
+    },
+    {
+      "id": "CVE-2026-137940",
+      "package": "pillow",
+      "expires": "2027-01-15",
+      "reason": "PIL.ImageMath integer divide/modulo overflow (INT32_MIN / -1) on a crafted mode-I image. No fixed Pillow release exists yet. Not reachable: app/ never imports PIL; Pillow is installed only as a dependency of matplotlib and weasyprint, and no installed package calls ImageMath (the only reference outside PIL is a comment in qrcode/image/styles/colormasks.py, and app/services/mfa_service.py uses qrcode's default image, not colour masks). Re-check when Pillow ships a fix."
     }
   ]
 }

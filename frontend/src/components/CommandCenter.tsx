@@ -23,8 +23,11 @@ import { useCommandCenter, type CommandCenterItem } from '@/api/hooks/useTenantD
 interface CommandCenterProps {
   tenantId: number
   className?: string
-  onApply?: (item: CommandCenterItem) => void
-  onDismiss?: (item: CommandCenterItem) => void
+  /** Called with the row and the day of the scores this table shows. */
+  onApply?: (item: CommandCenterItem, scoredAsOf: string | null) => void
+  onDismiss?: (item: CommandCenterItem, scoredAsOf: string | null) => void
+  /** Tooltip for Apply and Dismiss when no handler is given. */
+  actionsDisabledReason?: string
 }
 
 type ActionFilter = 'all' | 'scale' | 'watch' | 'fix'
@@ -102,7 +105,13 @@ const SignalIndicator: React.FC<{ value: number; label: string }> = ({ value, la
   )
 }
 
-export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, className = '', onApply, onDismiss }) => {
+export const CommandCenter: React.FC<CommandCenterProps> = ({
+  tenantId,
+  className = '',
+  onApply,
+  onDismiss,
+  actionsDisabledReason,
+}) => {
   const [actionFilter, setActionFilter] = useState<ActionFilter>('all')
   const [sortField, setSortField] = useState<SortField>('scaling_score')
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
@@ -354,7 +363,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                             onClick={(e) => {
                               e.stopPropagation()
                               if (onApply) {
-                                onApply(item)
+                                onApply(item, data?.scored_as_of ?? null)
                               }
                             }}
                             disabled={!onApply || item.action === 'watch'}
@@ -363,7 +372,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                                 ? 'Nothing to apply for a watch campaign'
                                 : onApply
                                   ? 'Apply this action'
-                                  : 'Action handler not configured'
+                                  : (actionsDisabledReason ?? 'Action handler not configured')
                             }
                           >
                             Apply Action
@@ -375,11 +384,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ tenantId, classNam
                             onClick={(e) => {
                               e.stopPropagation()
                               if (onDismiss) {
-                                onDismiss(item)
+                                onDismiss(item, data?.scored_as_of ?? null)
                               }
                             }}
                             disabled={!onDismiss}
-                            title={onDismiss ? 'Dismiss this recommendation' : 'Dismiss handler not configured'}
+                            title={
+                              onDismiss
+                                ? 'Dismiss this recommendation'
+                                : (actionsDisabledReason ?? 'Dismiss handler not configured')
+                            }
                           >
                             Dismiss
                           </button>

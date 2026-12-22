@@ -28,6 +28,11 @@ from app.db.session import get_async_session
 from app.models import Campaign, CreativeAsset, Tenant
 from app.schemas import APIResponse
 from app.services.campaign_scores import latest_campaign_scores
+from app.services.command_center_dismissals import (
+    hidden_campaign_ids,
+    is_dismissed,
+    new_dismissal,
+)
 from app.tenancy import TenantContext, get_tenant, require_tenant, tenant_query
 
 logger = get_logger(__name__)
@@ -752,14 +757,19 @@ async def get_command_center(
     campaigns = result.scalars().all()
 
     scored_as_of, scores = await latest_campaign_scores(db, tenant_id)
+    dismissed_ids = await hidden_campaign_ids(db, tenant_id, scores)
 
     command_center_data = []
     unscored = 0
+    dismissed = 0
 
     for c in campaigns:
         stored = scores.get(str(c.id))
         if stored is None:
             unscored += 1
+            continue
+        if str(c.id) in dismissed_ids:
+            dismissed += 1
             continue
         action = stored.action or "watch"
         if action_filter and action != action_filter:
@@ -810,6 +820,7 @@ async def get_command_center(
                 "watch": sum(1 for x in command_center_data if x["action"] == "watch"),
                 "fix": sum(1 for x in command_center_data if x["action"] == "fix"),
                 "unscored": unscored,
+                "dismissed": dismissed,
             },
         },
     )
@@ -897,6 +908,14 @@ async def apply_command_center_action(
             detail="The campaign's score has changed since the page loaded; refresh and review it again.",
         )
 
+    # A dismissed recommendation is hidden from the Command Center; a page
+    # loaded before the dismissal must not queue a change for it.
+    if await is_dismissed(db, tenant_id, campaign.id, stored):
+        raise HTTPException(
+            status_code=409,
+            detail="This recommendation was dismissed; it is offered again when it changes.",
+        )
+
     platform = str(getattr(campaign.platform, "value", campaign.platform))
     await _refuse_duplicate_apply(db, tenant_id, campaign, platform, stored.date)
 
@@ -961,6 +980,119 @@ async def apply_command_center_action(
         ),
     )
     return APIResponse(success=True, data=data)
+
+
+@router.post(
+    "/{tenant_id}/command-center/{campaign_id}/dismiss",
+    response_model=APIResponse,
+    dependencies=[Depends(require_role(_COMMAND_CENTER_APPLY_ROLES))],
+)
+async def dismiss_command_center_recommendation(
+    request: Request,
+    tenant_id: int,
+    campaign_id: int,
+    body: Optional[ApplyCommandCenterRequest] = None,
+    db: AsyncSession = Depends(get_async_session),
+    ctx: TenantContext = Depends(require_tenant("tenant_id")),
+):
+    """
+    Dismiss one campaign's current recommendation.
+
+    Nothing changes on the ad platform, so the trust gate does not apply. The
+    dismissal is recorded in ``command_center_dismissals`` and hides the
+    campaign from the Command Center until its nightly recommendation
+    changes (owner decision). Refused (409) while an action for the campaign
+    is still waiting or running, so a dismissal never hides a pending change.
+    """
+    # Mutations act only on the caller's own tenant.
+    if getattr(request.state, "tenant_id", None) != tenant_id:
+        raise HTTPException(status_code=403, detail="Access denied to this tenant")
+
+    campaign = (
+        await db.execute(
+            select(Campaign).where(
+                Campaign.id == campaign_id,
+                Campaign.tenant_id == tenant_id,
+                Campaign.is_deleted == False,  # noqa: E712
+            )
+        )
+    ).scalar_one_or_none()
+    if campaign is None:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+
+    _, scores = await latest_campaign_scores(db, tenant_id)
+    stored = scores.get(str(campaign.id))
+    if stored is None:
+        raise HTTPException(
+            status_code=422,
+            detail="This campaign has no current recommendation to dismiss.",
+        )
+
+    action = stored.action or "watch"
+    if body is not None and (
+        (body.expected_action is not None and body.expected_action != action)
+        or (body.score_date is not None and body.score_date != stored.date)
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="The campaign's score has changed since the page loaded; refresh and review it again.",
+        )
+
+    result = {
+        "campaign_id": campaign.id,
+        "dismissed_action": action,
+        "score_date": stored.date.isoformat(),
+    }
+    if await is_dismissed(db, tenant_id, campaign.id, stored):
+        return APIResponse(success=True, data={**result, "already_dismissed": True})
+
+    if await _has_open_action(db, tenant_id, campaign, stored.date):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "This campaign has an action waiting or running; approve, "
+                "dismiss or wait for it before dismissing the recommendation."
+            ),
+        )
+
+    db.add(
+        new_dismissal(
+            tenant_id=tenant_id,
+            campaign_id=campaign.id,
+            user_id=getattr(request.state, "user_id", None),
+            score=stored,
+        )
+    )
+    await db.commit()
+    return APIResponse(success=True, data={**result, "already_dismissed": False})
+
+
+async def _has_open_action(
+    db: AsyncSession, tenant_id: int, campaign: Campaign, score_date: date
+) -> bool:
+    """Whether an autopilot action for this campaign has not finished yet.
+
+    Uses the same window as Apply's duplicate check (score day - 7 days), so
+    an old row stuck in ``applying`` does not block Dismiss forever.
+    """
+    from app.models.trust_layer import FactActionsQueue
+
+    platform = str(getattr(campaign.platform, "value", campaign.platform))
+    found = (
+        await db.execute(
+            select(FactActionsQueue.id)
+            .where(
+                FactActionsQueue.tenant_id == tenant_id,
+                FactActionsQueue.entity_type == "campaign",
+                FactActionsQueue.entity_id == campaign.external_id,
+                FactActionsQueue.platform == platform,
+                FactActionsQueue.status.in_(_OPEN_ACTION_STATUSES),
+                FactActionsQueue.date >= score_date - timedelta(days=7),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    return found is not None
 
 
 async def _refuse_duplicate_apply(

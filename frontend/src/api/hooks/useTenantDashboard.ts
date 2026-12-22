@@ -128,6 +128,8 @@ export interface CommandCenterResponse {
     fix: number
     /** Campaigns with no stored score for that day. */
     unscored: number
+    /** Campaigns hidden because their current recommendation was dismissed. */
+    dismissed?: number
   }
 }
 
@@ -426,6 +428,43 @@ export function useApplyCommandCenterAction(tenantId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['autopilot-actions', tenantId] })
       queryClient.invalidateQueries({ queryKey: ['autopilot-status', tenantId] })
+    },
+    // A 409 means the shown score is stale: reload the table either way.
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: [...tenantQueryKeys.all, 'commandCenter', tenantId],
+      })
+    },
+  })
+}
+
+export interface DismissCommandCenterResult {
+  campaign_id: number
+  dismissed_action: string
+  score_date: string
+  already_dismissed: boolean
+}
+
+/**
+ * Dismiss a campaign's current Command Center recommendation. The server
+ * records it (nothing executes) and hides the campaign until its nightly
+ * recommendation changes.
+ */
+export function useDismissCommandCenterRecommendation(tenantId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ campaignId, expectedAction, scoreDate }: ApplyCommandCenterRequest) => {
+      const response = await apiClient.post<ApiResponse<DismissCommandCenterResult>>(
+        `/tenant/${tenantId}/command-center/${campaignId}/dismiss`,
+        { expected_action: expectedAction, score_date: scoreDate }
+      )
+      return response.data.data
+    },
+    // Refresh on failure too: a 409 means the shown score is stale.
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: [...tenantQueryKeys.all, 'commandCenter', tenantId],
+      })
     },
   })
 }

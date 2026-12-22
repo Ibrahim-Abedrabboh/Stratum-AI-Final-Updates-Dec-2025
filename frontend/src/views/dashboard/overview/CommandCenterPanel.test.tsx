@@ -3,7 +3,15 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const hooks = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
+  dismissAsync: vi.fn(),
   isPending: false,
+  role: 'manager',
+  dismissedCount: 0,
+}));
+
+// The panel offers Apply and Dismiss only to the roles the server accepts.
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { tenant_id: 1, role: hooks.role } }),
 }));
 
 const scaleItem = {
@@ -35,7 +43,14 @@ vi.mock('@/api/hooks/useTenantDashboard', () => ({
     data: {
       items: [scaleItem, watchItem],
       scored_as_of: '2026-12-19',
-      summary: { total: 2, scale: 1, watch: 1, fix: 0, unscored: 0 },
+      summary: {
+        total: 2,
+        scale: 1,
+        watch: 1,
+        fix: 0,
+        unscored: 0,
+        dismissed: hooks.dismissedCount,
+      },
     },
     isLoading: false,
     error: null,
@@ -43,6 +58,10 @@ vi.mock('@/api/hooks/useTenantDashboard', () => ({
   useApplyCommandCenterAction: () => ({
     mutateAsync: hooks.mutateAsync,
     isPending: hooks.isPending,
+  }),
+  useDismissCommandCenterRecommendation: () => ({
+    mutateAsync: hooks.dismissAsync,
+    isPending: false,
   }),
 }));
 
@@ -55,6 +74,9 @@ function openRow(name: string) {
 describe('CommandCenterPanel Apply', () => {
   beforeEach(() => {
     hooks.mutateAsync.mockReset();
+    hooks.dismissAsync.mockReset();
+    hooks.role = 'manager';
+    hooks.dismissedCount = 0;
   });
 
   it('confirms the budget change, then queues it and reports approval needed', async () => {
@@ -107,5 +129,68 @@ describe('CommandCenterPanel Apply', () => {
     openRow('Steady');
     const apply = screen.getByRole('button', { name: 'Apply Action' });
     expect(apply).toBeDisabled();
+  });
+
+  it('confirms Dismiss, then hides the recommendation until it changes', async () => {
+    hooks.dismissAsync.mockResolvedValue({ already_dismissed: false });
+    render(<CommandCenterPanel tenantId={1} />);
+    openRow('Spring Sale');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+
+    expect(screen.getAllByText(/until its recommendation changes/i).length).toBeGreaterThan(0);
+    expect(hooks.dismissAsync).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss recommendation' }));
+
+    await waitFor(() =>
+      expect(hooks.dismissAsync).toHaveBeenCalledWith({
+        campaignId: 7,
+        expectedAction: 'scale',
+        scoreDate: '2026-12-19',
+      })
+    );
+    const status = await screen.findByText(/Spring Sale: dismissed until its recommendation changes/i);
+    expect(status.closest('[role="status"]')).not.toBeNull();
+    expect(hooks.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('can dismiss a watch campaign and reports a refused dismissal', async () => {
+    hooks.dismissAsync.mockRejectedValue({
+      response: { status: 409, data: { detail: 'The campaign\'s score has changed.' } },
+    });
+    render(<CommandCenterPanel tenantId={1} />);
+    openRow('Steady');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss recommendation' }));
+
+    const message = await screen.findByText(/score has changed/);
+    expect(message.closest('[role="alert"]')).not.toBeNull();
+  });
+
+  it('offers no Apply or Dismiss to roles the server would refuse', () => {
+    hooks.role = 'analyst';
+    render(<CommandCenterPanel tenantId={1} />);
+    openRow('Spring Sale');
+
+    const dismiss = screen.getByRole('button', { name: 'Dismiss' });
+    expect(dismiss).toBeDisabled();
+    expect(dismiss).toHaveAttribute('title', 'Managers and admins only');
+    expect(screen.getByRole('button', { name: 'Apply Action' })).toBeDisabled();
+    // The reason is visible text too, not only a tooltip on a disabled button.
+    expect(screen.getByText(/Apply and Dismiss are available to managers and admins/)).toBeInTheDocument();
+  });
+
+  it('uses the singular for one dismissed recommendation', () => {
+    hooks.dismissedCount = 1;
+    render(<CommandCenterPanel tenantId={1} />);
+
+    expect(screen.getByText('1 recommendation dismissed until it changes.')).toBeInTheDocument();
+  });
+
+  it('says how many recommendations are dismissed', () => {
+    hooks.dismissedCount = 2;
+    render(<CommandCenterPanel tenantId={1} />);
+
+    expect(screen.getByText(/2 recommendations dismissed until they change/)).toBeInTheDocument();
   });
 });
