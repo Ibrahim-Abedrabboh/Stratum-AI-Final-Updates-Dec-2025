@@ -5,6 +5,13 @@ const hooks = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
   dismissAsync: vi.fn(),
   isPending: false,
+  role: 'manager',
+  dismissedCount: 0,
+}));
+
+// The panel offers Apply and Dismiss only to the roles the server accepts.
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { tenant_id: 1, role: hooks.role } }),
 }));
 
 const scaleItem = {
@@ -36,7 +43,14 @@ vi.mock('@/api/hooks/useTenantDashboard', () => ({
     data: {
       items: [scaleItem, watchItem],
       scored_as_of: '2026-12-19',
-      summary: { total: 2, scale: 1, watch: 1, fix: 0, unscored: 0 },
+      summary: {
+        total: 2,
+        scale: 1,
+        watch: 1,
+        fix: 0,
+        unscored: 0,
+        dismissed: hooks.dismissedCount,
+      },
     },
     isLoading: false,
     error: null,
@@ -61,6 +75,8 @@ describe('CommandCenterPanel Apply', () => {
   beforeEach(() => {
     hooks.mutateAsync.mockReset();
     hooks.dismissAsync.mockReset();
+    hooks.role = 'manager';
+    hooks.dismissedCount = 0;
   });
 
   it('confirms the budget change, then queues it and reports approval needed', async () => {
@@ -149,5 +165,23 @@ describe('CommandCenterPanel Apply', () => {
 
     const message = await screen.findByText(/score has changed/);
     expect(message.closest('[role="alert"]')).not.toBeNull();
+  });
+
+  it('offers no Apply or Dismiss to roles the server would refuse', () => {
+    hooks.role = 'analyst';
+    render(<CommandCenterPanel tenantId={1} />);
+    openRow('Spring Sale');
+
+    const dismiss = screen.getByRole('button', { name: 'Dismiss' });
+    expect(dismiss).toBeDisabled();
+    expect(dismiss).toHaveAttribute('title', 'Managers and admins only');
+    expect(screen.getByRole('button', { name: 'Apply Action' })).toBeDisabled();
+  });
+
+  it('says how many recommendations are dismissed', () => {
+    hooks.dismissedCount = 2;
+    render(<CommandCenterPanel tenantId={1} />);
+
+    expect(screen.getByText(/2 recommendations dismissed until they change/)).toBeInTheDocument();
   });
 });

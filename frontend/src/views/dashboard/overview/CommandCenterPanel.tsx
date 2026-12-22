@@ -16,6 +16,8 @@
 import { useState } from 'react';
 import { CommandCenter } from '@/components/CommandCenter';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
+import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   useApplyCommandCenterAction,
   useCommandCenter,
@@ -52,6 +54,11 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [errorTitle, setErrorTitle] = useState('Not queued.');
   const [dismissing, setDismissing] = useState<CommandCenterItem | null>(null);
+  // Day of the scores in the table the user acted on (it may be filtered).
+  const [actedScoreDate, setActedScoreDate] = useState<string | null>(null);
+  const { user } = useAuth();
+  // The server accepts Apply and Dismiss from managers and above only.
+  const canAct = !!user?.role && meetsRoleRequirement(user.role, 'manager');
   const apply = useApplyCommandCenterAction(tenantId);
   const dismiss = useDismissCommandCenterRecommendation(tenantId);
   // Same query the table uses (served from cache): the day of the shown
@@ -67,7 +74,7 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
       const result = await apply.mutateAsync({
         campaignId: pending.campaign_id,
         expectedAction: pending.action,
-        scoreDate: data?.scored_as_of ?? null,
+        scoreDate: actedScoreDate ?? data?.scored_as_of ?? null,
       });
       setErrorMsg(null);
       setStatusMsg(
@@ -91,7 +98,7 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
       await dismiss.mutateAsync({
         campaignId: dismissing.campaign_id,
         expectedAction: dismissing.action,
-        scoreDate: data?.scored_as_of ?? null,
+        scoreDate: actedScoreDate ?? data?.scored_as_of ?? null,
       });
       setErrorMsg(null);
       setStatusMsg(`${name}: dismissed until its recommendation changes.`);
@@ -123,24 +130,41 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
         </div>
       )}
 
+      {(data?.summary.dismissed ?? 0) > 0 && (
+        <p className="text-meta text-muted-foreground">
+          {data?.summary.dismissed} recommendations dismissed until they change.
+        </p>
+      )}
+
       <CommandCenter
         tenantId={tenantId}
-        onApply={(item) => {
-          setStatusMsg(null);
-          setErrorMsg(null);
-          setPending(item);
-        }}
-        onDismiss={(item) => {
-          setStatusMsg(null);
-          setErrorMsg(null);
-          setDismissing(item);
-        }}
+        actionsDisabledReason={canAct ? undefined : 'Managers and admins only'}
+        onApply={
+          canAct
+            ? (item, scoredAsOf) => {
+                setStatusMsg(null);
+                setErrorMsg(null);
+                setActedScoreDate(scoredAsOf);
+                setPending(item);
+              }
+            : undefined
+        }
+        onDismiss={
+          canAct
+            ? (item, scoredAsOf) => {
+                setStatusMsg(null);
+                setErrorMsg(null);
+                setActedScoreDate(scoredAsOf);
+                setDismissing(item);
+              }
+            : undefined
+        }
       />
 
       <ConfirmDrawer
         open={dismissing !== null}
         onOpenChange={(open) => {
-          if (!open) setDismissing(null);
+          if (!open && !dismiss.isPending) setDismissing(null);
         }}
         title={dismissing ? `Dismiss the recommendation for ${dismissing.campaign_name}?` : 'Dismiss'}
         description="The campaign is hidden from the Command Center until its recommendation changes. Nothing changes on the ad platform."
@@ -153,7 +177,7 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
       <ConfirmDrawer
         open={pending !== null && copy !== undefined}
         onOpenChange={(open) => {
-          if (!open) setPending(null);
+          if (!open && !apply.isPending) setPending(null);
         }}
         title={pending ? `${copy?.summary} for ${pending.campaign_name}?` : 'Confirm action'}
         description={

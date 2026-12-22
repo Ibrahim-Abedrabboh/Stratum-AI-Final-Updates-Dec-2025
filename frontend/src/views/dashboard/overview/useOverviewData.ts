@@ -182,11 +182,7 @@ export function useOverviewData(): OverviewData {
     const apActions = Array.isArray(autopilotQuery.data)
       ? autopilotQuery.data
       : (autopilotQuery.data?.actions ?? []);
-    // Command Center dismissals sit in the actions queue but are not
-    // autopilot decisions.
-    const decisions: AutopilotDecisionRow[] = apActions
-      .filter((a) => a.action_type !== 'dismiss_recommendation')
-      .map((a) => ({
+    const decisions: AutopilotDecisionRow[] = apActions.map((a) => ({
       id: a.id,
       time: formatTime(a.created_at),
       campaign: a.entity_name ?? `${a.entity_type} ${a.entity_id}`,
