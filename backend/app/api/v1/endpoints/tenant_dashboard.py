@@ -28,6 +28,11 @@ from app.db.session import get_async_session
 from app.models import Campaign, CreativeAsset, Tenant
 from app.schemas import APIResponse
 from app.services.campaign_scores import latest_campaign_scores
+from app.services.command_center_dismissals import (
+    dismissal_row,
+    hidden_campaign_ids,
+    is_dismissed,
+)
 from app.tenancy import TenantContext, get_tenant, require_tenant, tenant_query
 
 logger = get_logger(__name__)
@@ -752,14 +757,19 @@ async def get_command_center(
     campaigns = result.scalars().all()
 
     scored_as_of, scores = await latest_campaign_scores(db, tenant_id)
+    dismissed_ids = await hidden_campaign_ids(db, tenant_id, scores)
 
     command_center_data = []
     unscored = 0
+    dismissed = 0
 
     for c in campaigns:
         stored = scores.get(str(c.id))
         if stored is None:
             unscored += 1
+            continue
+        if str(c.id) in dismissed_ids:
+            dismissed += 1
             continue
         action = stored.action or "watch"
         if action_filter and action != action_filter:
@@ -810,6 +820,7 @@ async def get_command_center(
                 "watch": sum(1 for x in command_center_data if x["action"] == "watch"),
                 "fix": sum(1 for x in command_center_data if x["action"] == "fix"),
                 "unscored": unscored,
+                "dismissed": dismissed,
             },
         },
     )
@@ -961,6 +972,84 @@ async def apply_command_center_action(
         ),
     )
     return APIResponse(success=True, data=data)
+
+
+@router.post(
+    "/{tenant_id}/command-center/{campaign_id}/dismiss",
+    response_model=APIResponse,
+    dependencies=[Depends(require_role(_COMMAND_CENTER_APPLY_ROLES))],
+)
+async def dismiss_command_center_recommendation(
+    request: Request,
+    tenant_id: int,
+    campaign_id: int,
+    body: Optional[ApplyCommandCenterRequest] = None,
+    db: AsyncSession = Depends(get_async_session),
+    ctx: TenantContext = Depends(require_tenant("tenant_id")),
+):
+    """
+    Dismiss one campaign's current recommendation.
+
+    Nothing changes on the ad platform, so the trust gate does not apply. The
+    dismissal is recorded in the actions queue with status ``dismissed`` and
+    hides the campaign from the Command Center until its nightly
+    recommendation changes (owner decision).
+    """
+    # Mutations act only on the caller's own tenant.
+    if getattr(request.state, "tenant_id", None) != tenant_id:
+        raise HTTPException(status_code=403, detail="Access denied to this tenant")
+
+    campaign = (
+        await db.execute(
+            select(Campaign).where(
+                Campaign.id == campaign_id,
+                Campaign.tenant_id == tenant_id,
+                Campaign.is_deleted == False,  # noqa: E712
+            )
+        )
+    ).scalar_one_or_none()
+    if campaign is None:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+
+    _, scores = await latest_campaign_scores(db, tenant_id)
+    stored = scores.get(str(campaign.id))
+    if stored is None:
+        raise HTTPException(
+            status_code=422,
+            detail="This campaign has no current recommendation to dismiss.",
+        )
+
+    action = stored.action or "watch"
+    if body is not None and (
+        (body.expected_action is not None and body.expected_action != action)
+        or (body.score_date is not None and body.score_date != stored.date)
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="The campaign's score has changed since the page loaded; refresh and review it again.",
+        )
+
+    result = {
+        "campaign_id": campaign.id,
+        "dismissed_action": action,
+        "score_date": stored.date.isoformat(),
+    }
+    if await is_dismissed(db, tenant_id, campaign.id, stored):
+        return APIResponse(success=True, data={**result, "already_dismissed": True})
+
+    db.add(
+        dismissal_row(
+            tenant_id=tenant_id,
+            user_id=getattr(request.state, "user_id", None),
+            campaign_id=campaign.id,
+            entity_id=campaign.external_id,
+            entity_name=campaign.name,
+            platform=str(getattr(campaign.platform, "value", campaign.platform)),
+            score=stored,
+        )
+    )
+    await db.commit()
+    return APIResponse(success=True, data={**result, "already_dismissed": False})
 
 
 async def _refuse_duplicate_apply(
