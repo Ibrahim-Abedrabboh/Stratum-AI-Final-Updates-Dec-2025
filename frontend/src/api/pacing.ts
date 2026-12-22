@@ -55,7 +55,8 @@ export interface Target {
   notifySlack?: boolean
   notifyEmail?: boolean
   notifyWhatsapp?: boolean
-  notificationRecipients?: string[] | null
+  /** User IDs; targets saved before recipients became user IDs may hold old addresses. */
+  notificationRecipients?: Array<number | string> | null
   createdAt?: string
   updatedAt?: string
 }
@@ -182,7 +183,8 @@ export interface CreateTargetRequest {
   notifySlack?: boolean
   notifyEmail?: boolean
   notifyWhatsapp?: boolean
-  notificationRecipients?: string[]
+  /** User IDs of active members of this workspace. */
+  notificationRecipients?: number[]
 }
 
 /** Fields PATCH /pacing/targets/{id} accepts. */
@@ -198,7 +200,8 @@ export interface UpdateTargetRequest {
   notifySlack?: boolean
   notifyEmail?: boolean
   notifyWhatsapp?: boolean
-  notificationRecipients?: string[]
+  /** User IDs of active members of this workspace. */
+  notificationRecipients?: number[]
 }
 
 // =============================================================================

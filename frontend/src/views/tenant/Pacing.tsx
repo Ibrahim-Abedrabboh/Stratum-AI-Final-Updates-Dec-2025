@@ -16,6 +16,9 @@ import {
   useResolveAlert,
 } from '@/api/hooks'
 import type { PacingAlert, PacingState } from '@/api/pacing'
+import { useAuth } from '@/contexts/AuthContext'
+import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute'
+import { NewTargetDialog } from './pacing/NewTargetDialog'
 import {
   ChartBarIcon,
   BellAlertIcon,
@@ -57,7 +60,11 @@ const fmt = (value: number | null) => (value == null ? '—' : value.toLocaleStr
 export default function Pacing() {
   const { tenantId: _tenantId } = useParams<{ tenantId: string }>()
   const [activeTab, setActiveTab] = useState<TabType>('overview')
-  const [_showNewTargetModal, setShowNewTargetModal] = useState(false)
+  const [showNewTarget, setShowNewTarget] = useState(false)
+  const [createdName, setCreatedName] = useState<string | null>(null)
+  const { user } = useAuth()
+  // The server accepts target changes from managers and above only.
+  const canManageTargets = !!user?.role && meetsRoleRequirement(user.role, 'manager')
 
   // Inactive targets too, so the Targets tab can show them as Inactive.
   const targetsQuery = useTargets({ includeInactive: true })
@@ -92,13 +99,18 @@ export default function Pacing() {
             Track campaign targets, pacing, and AI-powered forecasts
           </p>
         </div>
-        <button
-          onClick={() => setShowNewTargetModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
-        >
-          <PlusIcon className="h-4 w-4" />
-          New Target
-        </button>
+        {canManageTargets && (
+          <button
+            onClick={() => {
+              setCreatedName(null)
+              setShowNewTarget(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            <PlusIcon className="h-4 w-4" />
+            New Target
+          </button>
+        )}
       </div>
 
       {loadError && (
@@ -109,6 +121,18 @@ export default function Pacing() {
           Some pacing data could not be loaded. Try again shortly.
         </div>
       )}
+
+      {createdName && (
+        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
+          Target “{createdName}” created.
+        </p>
+      )}
+
+      <NewTargetDialog
+        open={showNewTarget}
+        onOpenChange={setShowNewTarget}
+        onCreated={setCreatedName}
+      />
 
       {loading && !loadError && (
         <p role="status" className="text-sm text-muted-foreground">

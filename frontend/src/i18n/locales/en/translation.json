@@ -458,5 +458,57 @@
     "deleteAccount": "Delete Account",
     "deleteAccountDesc": "Permanently delete your account and all associated data. This action cannot be undone.",
     "deleteAccountButton": "Delete My Account"
+  },
+  "pacing": {
+    "newTarget": {
+      "title": "New target",
+      "description": "Set a goal for one metric over a period. Pacing alerts go to the people you choose.",
+      "name": "Name",
+      "metric": "Metric",
+      "value": "Target value",
+      "period": "Period",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "platform": "Platform",
+      "allPlatforms": "All platforms",
+      "warningPct": "Warning at (% off plan)",
+      "criticalPct": "Critical at (% off plan)",
+      "notifyVia": "Send alerts by",
+      "slack": "Slack",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "recipients": "Alert recipients",
+      "recipientsHelp": "Only active members of this workspace can receive alerts.",
+      "noMembers": "No active members to choose from.",
+      "membersError": "Workspace members could not be loaded.",
+      "create": "Create target",
+      "creating": "Creating…",
+      "cancel": "Cancel",
+      "errors": {
+        "nameRequired": "Enter a name.",
+        "valueRequired": "Enter a value above 0.",
+        "datesRequired": "Choose a start and end date.",
+        "endBeforeStart": "The end date must be on or after the start date.",
+        "thresholds": "Use percentages from 0 to 100, with warning no higher than critical.",
+        "failed": "The target could not be created."
+      },
+      "metrics": {
+        "spend": "Spend",
+        "revenue": "Revenue",
+        "roas": "ROAS",
+        "conversions": "Conversions",
+        "leads": "Leads",
+        "pipeline_value": "Pipeline value",
+        "won_revenue": "Won revenue",
+        "cpa": "CPA",
+        "cpl": "CPL"
+      },
+      "periods": {
+        "monthly": "Monthly",
+        "quarterly": "Quarterly",
+        "yearly": "Yearly",
+        "custom": "Custom"
+      }
+    }
   }
 }

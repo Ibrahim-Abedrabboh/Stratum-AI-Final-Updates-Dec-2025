@@ -68,6 +68,27 @@ vi.mock('@/api/hooks', () => ({
   useResolveAlert: () => mutation,
 }))
 
+const auth = vi.hoisted(() => ({ role: 'manager' }))
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { tenant_id: 1, role: auth.role } }),
+}))
+
+// The dialog has its own tests; here only its wiring matters.
+vi.mock('./pacing/NewTargetDialog', () => ({
+  NewTargetDialog: ({
+    open,
+    onCreated,
+  }: {
+    open: boolean
+    onCreated?: (name: string) => void
+  }) =>
+    open ? (
+      <button type="button" onClick={() => onCreated?.('Q1 revenue')}>
+        stub-create
+      </button>
+    ) : null,
+}))
+
 import Pacing from './Pacing'
 
 const renderPage = () =>
@@ -129,5 +150,24 @@ describe('Pacing page', () => {
     renderPage()
 
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded')
+  })
+
+  it('lets managers open the New Target dialog and confirms the new target', () => {
+    auth.role = 'manager'
+    hookState.pacing = ok([])
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: /New Target/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'stub-create' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Q1 revenue')
+  })
+
+  it('does not offer New Target to roles that cannot create targets', () => {
+    auth.role = 'analyst'
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: /New Target/ })).not.toBeInTheDocument()
+    auth.role = 'manager'
   })
 })
