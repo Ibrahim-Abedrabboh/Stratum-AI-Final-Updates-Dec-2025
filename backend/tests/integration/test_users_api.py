@@ -77,3 +77,48 @@ class TestListAndInvite:
             "/api/v1/users/invite", json={"email": "not-an-email", "role": "user"}
         )
         assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_list_users_pages_in_a_stable_order(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    """Clients page through every user (e.g. the pacing recipient picker);
+    pages need a stable order so nobody is skipped or repeated."""
+    import uuid
+
+    from app.base_models import User, UserRole
+    from app.core.security import encrypt_pii, get_password_hash
+
+    for _ in range(4):
+        db_session.add(
+            User(
+                tenant_id=test_tenant["id"],
+                email=encrypt_pii(
+                    f"p{uuid.uuid4().hex[:6]}@example.com", test_tenant["id"]
+                ),
+                email_hash=uuid.uuid4().hex,
+                password_hash=get_password_hash("pw-123456789"),
+                role=UserRole.ANALYST,
+                is_active=True,
+            )
+        )
+    await db_session.flush()
+
+    first = (await authenticated_client.get("/api/v1/users?limit=2&skip=0")).json()[
+        "data"
+    ]
+    rest = (await authenticated_client.get("/api/v1/users?limit=50&skip=2")).json()[
+        "data"
+    ]
+    every = (await authenticated_client.get("/api/v1/users?limit=50")).json()["data"]
+
+    ids = [u["id"] for u in first + rest]
+    assert ids == [u["id"] for u in every]
+    assert ids == sorted(ids)
+
+
+@pytest.mark.asyncio
+async def test_list_users_page_size_is_bounded(authenticated_client: AsyncClient):
+    resp = await authenticated_client.get("/api/v1/users?limit=100000")
+    assert resp.status_code == 422
