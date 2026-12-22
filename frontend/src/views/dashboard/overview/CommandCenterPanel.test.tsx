@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const hooks = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
+  dismissAsync: vi.fn(),
   isPending: false,
 }));
 
@@ -44,6 +45,10 @@ vi.mock('@/api/hooks/useTenantDashboard', () => ({
     mutateAsync: hooks.mutateAsync,
     isPending: hooks.isPending,
   }),
+  useDismissCommandCenterRecommendation: () => ({
+    mutateAsync: hooks.dismissAsync,
+    isPending: false,
+  }),
 }));
 
 import { CommandCenterPanel } from './CommandCenterPanel';
@@ -55,6 +60,7 @@ function openRow(name: string) {
 describe('CommandCenterPanel Apply', () => {
   beforeEach(() => {
     hooks.mutateAsync.mockReset();
+    hooks.dismissAsync.mockReset();
   });
 
   it('confirms the budget change, then queues it and reports approval needed', async () => {
@@ -107,5 +113,41 @@ describe('CommandCenterPanel Apply', () => {
     openRow('Steady');
     const apply = screen.getByRole('button', { name: 'Apply Action' });
     expect(apply).toBeDisabled();
+  });
+
+  it('confirms Dismiss, then hides the recommendation until it changes', async () => {
+    hooks.dismissAsync.mockResolvedValue({ already_dismissed: false });
+    render(<CommandCenterPanel tenantId={1} />);
+    openRow('Spring Sale');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+
+    expect(screen.getAllByText(/until its recommendation changes/i).length).toBeGreaterThan(0);
+    expect(hooks.dismissAsync).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss recommendation' }));
+
+    await waitFor(() =>
+      expect(hooks.dismissAsync).toHaveBeenCalledWith({
+        campaignId: 7,
+        expectedAction: 'scale',
+        scoreDate: '2026-12-19',
+      })
+    );
+    const status = await screen.findByText(/Spring Sale: dismissed until its recommendation changes/i);
+    expect(status.closest('[role="status"]')).not.toBeNull();
+    expect(hooks.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('can dismiss a watch campaign and reports a refused dismissal', async () => {
+    hooks.dismissAsync.mockRejectedValue({
+      response: { status: 409, data: { detail: 'The campaign\'s score has changed.' } },
+    });
+    render(<CommandCenterPanel tenantId={1} />);
+    openRow('Steady');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss recommendation' }));
+
+    const message = await screen.findByText(/score has changed/);
+    expect(message.closest('[role="alert"]')).not.toBeNull();
   });
 });

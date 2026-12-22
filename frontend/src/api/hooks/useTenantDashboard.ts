@@ -430,6 +430,36 @@ export function useApplyCommandCenterAction(tenantId: number) {
   })
 }
 
+export interface DismissCommandCenterResult {
+  campaign_id: number
+  dismissed_action: string
+  score_date: string
+  already_dismissed: boolean
+}
+
+/**
+ * Dismiss a campaign's current Command Center recommendation. The server
+ * records it (nothing executes) and hides the campaign until its nightly
+ * recommendation changes.
+ */
+export function useDismissCommandCenterRecommendation(tenantId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ campaignId, expectedAction, scoreDate }: ApplyCommandCenterRequest) => {
+      const response = await apiClient.post<ApiResponse<DismissCommandCenterResult>>(
+        `/tenant/${tenantId}/command-center/${campaignId}/dismiss`,
+        { expected_action: expectedAction, score_date: scoreDate }
+      )
+      return response.data.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [...tenantQueryKeys.all, 'commandCenter', tenantId],
+      })
+    },
+  })
+}
+
 export function useCommandCenter(
   tenantId: number,
   filters?: {
