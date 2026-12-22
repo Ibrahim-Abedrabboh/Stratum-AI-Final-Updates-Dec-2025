@@ -1,7 +1,8 @@
 """Command Center Dismiss hides a recommendation until it changes.
 
 POST /tenant/{id}/command-center/{campaign_id}/dismiss records the
-dismissal in the actions queue (status ``dismissed``, nothing executes).
+dismissal in ``command_center_dismissals`` (nothing executes, and nothing is
+added to the autopilot actions queue).
 Owner decision: the campaign stays hidden from GET .../command-center while
 its nightly recommendation stays the same, and comes back as soon as the
 recommendation changes.
@@ -87,6 +88,22 @@ async def _queue_rows(db, tenant_id):
     )
 
 
+async def _dismissals(db, tenant_id):
+    from app.models import CommandCenterDismissal
+
+    return (
+        (
+            await db.execute(
+                select(CommandCenterDismissal).where(
+                    CommandCenterDismissal.tenant_id == tenant_id
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+
 async def test_dismiss_records_it_and_hides_the_campaign(
     authenticated_client: AsyncClient, db_session, test_tenant
 ):
@@ -106,16 +123,14 @@ async def test_dismiss_records_it_and_hides_the_campaign(
 
     assert resp.status_code == 200, resp.text
     assert resp.json()["data"]["dismissed_action"] == "scale"
-    rows = await _queue_rows(db_session, tid)
+    assert await _queue_rows(db_session, tid) == []
+    rows = await _dismissals(db_session, tid)
     assert len(rows) == 1
     row = rows[0]
-    assert row.status == "dismissed"
-    assert row.action_type == "dismiss_recommendation"
-    assert row.entity_id == dismissed.external_id
-    details = json.loads(row.action_json)
-    assert details["source"] == "command_center"
-    assert details["dismissed_action"] == "scale"
-    assert details["campaign_id"] == dismissed.id
+    assert row.campaign_id == dismissed.id
+    assert row.dismissed_action == "scale"
+    assert row.score_date == _today() - dt.timedelta(days=1)
+    assert row.scaling_score == 0.5
 
     ids, summary = await _listed_ids(authenticated_client, tid)
     assert ids == {kept.id}
@@ -184,7 +199,7 @@ async def test_dismissing_twice_records_one_dismissal(
     assert first.status_code == 200
     assert second.status_code == 200
     assert second.json()["data"]["already_dismissed"] is True
-    assert len(await _queue_rows(db_session, tid)) == 1
+    assert len(await _dismissals(db_session, tid)) == 1
 
 
 async def test_dismiss_needs_no_signal_health(
@@ -213,7 +228,43 @@ async def test_score_the_user_saw_must_still_be_current(
     )
 
     assert resp.status_code == 409
-    assert await _queue_rows(db_session, tid) == []
+    assert await _dismissals(db_session, tid) == []
+
+
+@pytest.mark.parametrize(
+    "status", ["queued", "pending_approval", "approved", "applying"]
+)
+async def test_refused_while_an_action_is_open(
+    authenticated_client: AsyncClient, db_session, test_tenant, status
+):
+    # A dismissal must not hide a budget change that is still waiting or
+    # running for the same campaign.
+    from app.models.trust_layer import FactActionsQueue
+
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "scale")
+    db_session.add(
+        FactActionsQueue(
+            tenant_id=tid,
+            date=_today(),
+            action_type="budget_increase",
+            entity_type="campaign",
+            entity_id=campaign.external_id,
+            entity_name=campaign.name,
+            platform="meta",
+            action_json=json.dumps({"source": "command_center"}),
+            status=status,
+        )
+    )
+    await db_session.flush()
+
+    resp = await authenticated_client.post(_dismiss_url(tid, campaign.id))
+
+    assert resp.status_code == 409
+    assert await _dismissals(db_session, tid) == []
+    ids, _ = await _listed_ids(authenticated_client, tid)
+    assert campaign.id in ids
 
 
 async def test_no_current_score_is_422(
@@ -252,7 +303,7 @@ async def test_other_tenants_campaign_cannot_be_dismissed(
 
     assert via_own_tenant.status_code == 404
     assert via_other_tenant.status_code == 403
-    assert await _queue_rows(db_session, other.id) == []
+    assert await _dismissals(db_session, other.id) == []
 
 
 @pytest.mark.parametrize("role", ["viewer", "analyst"])

@@ -29,9 +29,9 @@ from app.models import Campaign, CreativeAsset, Tenant
 from app.schemas import APIResponse
 from app.services.campaign_scores import latest_campaign_scores
 from app.services.command_center_dismissals import (
-    dismissal_row,
     hidden_campaign_ids,
     is_dismissed,
+    new_dismissal,
 )
 from app.tenancy import TenantContext, get_tenant, require_tenant, tenant_query
 
@@ -991,9 +991,10 @@ async def dismiss_command_center_recommendation(
     Dismiss one campaign's current recommendation.
 
     Nothing changes on the ad platform, so the trust gate does not apply. The
-    dismissal is recorded in the actions queue with status ``dismissed`` and
-    hides the campaign from the Command Center until its nightly
-    recommendation changes (owner decision).
+    dismissal is recorded in ``command_center_dismissals`` and hides the
+    campaign from the Command Center until its nightly recommendation
+    changes (owner decision). Refused (409) while an action for the campaign
+    is still waiting or running, so a dismissal never hides a pending change.
     """
     # Mutations act only on the caller's own tenant.
     if getattr(request.state, "tenant_id", None) != tenant_id:
@@ -1037,19 +1038,48 @@ async def dismiss_command_center_recommendation(
     if await is_dismissed(db, tenant_id, campaign.id, stored):
         return APIResponse(success=True, data={**result, "already_dismissed": True})
 
+    if await _has_open_action(db, tenant_id, campaign):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "This campaign has an action waiting or running; approve, "
+                "dismiss or wait for it before dismissing the recommendation."
+            ),
+        )
+
     db.add(
-        dismissal_row(
+        new_dismissal(
             tenant_id=tenant_id,
-            user_id=getattr(request.state, "user_id", None),
             campaign_id=campaign.id,
-            entity_id=campaign.external_id,
-            entity_name=campaign.name,
-            platform=str(getattr(campaign.platform, "value", campaign.platform)),
+            user_id=getattr(request.state, "user_id", None),
             score=stored,
         )
     )
     await db.commit()
     return APIResponse(success=True, data={**result, "already_dismissed": False})
+
+
+async def _has_open_action(
+    db: AsyncSession, tenant_id: int, campaign: Campaign
+) -> bool:
+    """Whether an autopilot action for this campaign has not finished yet."""
+    from app.models.trust_layer import FactActionsQueue
+
+    platform = str(getattr(campaign.platform, "value", campaign.platform))
+    found = (
+        await db.execute(
+            select(FactActionsQueue.id)
+            .where(
+                FactActionsQueue.tenant_id == tenant_id,
+                FactActionsQueue.entity_type == "campaign",
+                FactActionsQueue.entity_id == campaign.external_id,
+                FactActionsQueue.platform == platform,
+                FactActionsQueue.status.in_(_OPEN_ACTION_STATUSES),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    return found is not None
 
 
 async def _refuse_duplicate_apply(

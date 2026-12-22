@@ -6,6 +6,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     Float,
+    ForeignKey,
     Index,
     Integer,
     String,
@@ -57,5 +58,41 @@ class FactScalingScore(Base):
             "entity_level",
             "entity_id",
             unique=True,
+        ),
+    )
+
+
+class CommandCenterDismissal(Base):
+    """A user's dismissal of one campaign's Command Center recommendation.
+
+    The campaign stays hidden while its nightly recommendation
+    (``FactScalingScore.action``) stays ``dismissed_action`` and shows again
+    once it changes (owner decision). Kept apart from ``fact_actions_queue``
+    because a dismissal is not an automation action. RLS-scoped by
+    tenant_id (migration 074).
+    """
+
+    __tablename__ = "command_center_dismissals"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    tenant_id = Column(
+        Integer, ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    campaign_id = Column(
+        Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False
+    )
+    dismissed_action = Column(String(20), nullable=False)
+    score_date = Column(Date, nullable=False)
+    scaling_score = Column(Float, nullable=True)
+    dismissed_by_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        Index(
+            "ix_command_center_dismissals_tenant_campaign", "tenant_id", "campaign_id"
         ),
     )

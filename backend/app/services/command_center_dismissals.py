@@ -1,67 +1,42 @@
-"""Command Center dismissals.
-
-A dismissal is a ``fact_actions_queue`` row with status ``dismissed`` and
-action type ``dismiss_recommendation``: nothing is executed, and the row is
-the audit record of who dismissed which recommendation and when.
+"""Command Center dismissals (``command_center_dismissals``).
 
 Owner decision: a dismissed campaign stays hidden while its nightly
-recommendation (``fact_scaling_scores.action``) stays the same as the one
-dismissed, and comes back as soon as the recommendation changes, even if it
-later changes back.
+recommendation (``fact_scaling_scores.action``) stays the one dismissed,
+and comes back as soon as the recommendation changes, even if it later
+changes back.
+
+Known limit: ``calculate_daily_scores`` updates a day's score in place, so
+if an already-dismissed day is re-scored to another action and then back,
+the change in between leaves no trace and the dismissal still holds.
 """
 
-import json
-from datetime import date
-from typing import Any, Optional
+from typing import Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import FactScalingScore
-from app.models.trust_layer import FactActionsQueue
-
-DISMISS_ACTION_TYPE = "dismiss_recommendation"
-DISMISSED_STATUS = "dismissed"
+from app.models import CommandCenterDismissal, FactScalingScore
 
 
 def _action_of(score: FactScalingScore) -> str:
     return score.action or "watch"
 
 
-def _details(row: FactActionsQueue) -> dict[str, Any]:
-    try:
-        details = json.loads(row.action_json or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return details if isinstance(details, dict) else {}
-
-
 async def _latest_dismissals(
-    db: AsyncSession, tenant_id: int
-) -> dict[str, tuple[str, date]]:
-    """Newest dismissal per campaign: ``{str(campaign_id): (action, score_date)}``."""
+    db: AsyncSession, tenant_id: int, campaign_ids: list[int]
+) -> dict[str, CommandCenterDismissal]:
+    """Newest dismissal per campaign, keyed by ``str(campaign_id)``."""
     rows = (
         await db.execute(
-            select(FactActionsQueue)
+            select(CommandCenterDismissal)
             .where(
-                FactActionsQueue.tenant_id == tenant_id,
-                FactActionsQueue.action_type == DISMISS_ACTION_TYPE,
-                FactActionsQueue.status == DISMISSED_STATUS,
+                CommandCenterDismissal.tenant_id == tenant_id,
+                CommandCenterDismissal.campaign_id.in_(campaign_ids),
             )
-            .order_by(FactActionsQueue.created_at)
+            .order_by(CommandCenterDismissal.created_at, CommandCenterDismissal.id)
         )
     ).scalars()
-    latest: dict[str, tuple[str, date]] = {}
-    for row in rows:
-        details = _details(row)
-        try:
-            campaign_id = str(details["campaign_id"])
-            action = str(details["dismissed_action"])
-            score_date = date.fromisoformat(details["score_date"])
-        except (KeyError, TypeError, ValueError):
-            continue
-        latest[campaign_id] = (action, score_date)
-    return latest
+    return {str(row.campaign_id): row for row in rows}
 
 
 async def hidden_campaign_ids(
@@ -74,17 +49,19 @@ async def hidden_campaign_ids(
     A dismissal holds only while every score since the dismissed one has
     recommended the same action.
     """
-    dismissals = await _latest_dismissals(db, tenant_id)
+    campaign_ids = [int(cid) for cid in current_scores if cid.isdigit()]
+    if not campaign_ids:
+        return set()
+    dismissals = await _latest_dismissals(db, tenant_id, campaign_ids)
     candidates = {
-        campaign_id: dismissal
-        for campaign_id, dismissal in dismissals.items()
-        if campaign_id in current_scores
-        and _action_of(current_scores[campaign_id]) == dismissal[0]
+        cid: row
+        for cid, row in dismissals.items()
+        if _action_of(current_scores[cid]) == row.dismissed_action
     }
     if not candidates:
         return set()
 
-    earliest = min(score_date for _, score_date in candidates.values())
+    earliest = min(row.score_date for row in candidates.values())
     history = (
         await db.execute(
             select(FactScalingScore).where(
@@ -97,8 +74,8 @@ async def hidden_campaign_ids(
     ).scalars()
     changed: set[str] = set()
     for score in history:
-        action, score_date = candidates[score.entity_id]
-        if score.date > score_date and _action_of(score) != action:
+        row = candidates[score.entity_id]
+        if score.date > row.score_date and _action_of(score) != row.dismissed_action:
             changed.add(score.entity_id)
     return set(candidates) - changed
 
@@ -114,36 +91,19 @@ async def is_dismissed(
     return str(campaign_id) in hidden
 
 
-def dismissal_row(
+def new_dismissal(
     *,
     tenant_id: int,
-    user_id: Optional[int],
     campaign_id: int,
-    entity_id: str,
-    entity_name: Optional[str],
-    platform: str,
+    user_id: Optional[int],
     score: FactScalingScore,
-) -> FactActionsQueue:
-    """The queue row that records one dismissal (never executed)."""
-    action = _action_of(score)
-    return FactActionsQueue(
+) -> CommandCenterDismissal:
+    """The row that records one dismissal."""
+    return CommandCenterDismissal(
         tenant_id=tenant_id,
-        date=score.date,
-        action_type=DISMISS_ACTION_TYPE,
-        entity_type="campaign",
-        entity_id=entity_id,
-        entity_name=entity_name,
-        platform=platform,
-        action_json=json.dumps(
-            {
-                "source": "command_center",
-                "campaign_id": campaign_id,
-                "dismissed_action": action,
-                "scaling_score": score.score,
-                "score_date": score.date.isoformat(),
-                "reason": f"Command Center: dismissed '{action}' recommendation",
-            }
-        ),
-        status=DISMISSED_STATUS,
-        created_by_user_id=user_id,
+        campaign_id=campaign_id,
+        dismissed_action=_action_of(score),
+        score_date=score.date,
+        scaling_score=score.score,
+        dismissed_by_user_id=user_id,
     )
