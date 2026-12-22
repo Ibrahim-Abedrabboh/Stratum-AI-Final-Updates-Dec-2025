@@ -4,6 +4,26 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import en from '@/i18n/locales/en/translation.json'
+import ar from '@/i18n/locales/ar/translation.json'
+
+// Real translation files, so a missing key fails and Arabic can be checked.
+const lang = vi.hoisted(() => ({ current: 'en' }))
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, vars?: Record<string, unknown>) => {
+      const value = key
+        .split('.')
+        .reduce<unknown>(
+          (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+          lang.current === 'ar' ? ar : en
+        )
+      if (typeof value !== 'string') return `MISSING:${key}`
+      return value.replace(/\{\{(\w+)\}\}/g, (_, name) => String(vars?.[name] ?? ''))
+    },
+    i18n: { language: lang.current },
+  }),
+}))
 
 const ok = (data: unknown) => ({ data, isError: false, isPending: false })
 const mutation = { mutate: vi.fn(), isPending: false }
@@ -169,5 +189,16 @@ describe('Pacing page', () => {
 
     expect(screen.queryByRole('button', { name: /New Target/ })).not.toBeInTheDocument()
     auth.role = 'manager'
+  })
+
+  it('renders in Arabic', () => {
+    lang.current = 'ar'
+    hookState.pacing = ok([])
+    renderPage()
+
+    expect(screen.getByRole('heading', { name: 'الوتيرة والتوقعات' })).toBeInTheDocument()
+    expect(screen.getByText('الأهداف النشطة')).toBeInTheDocument()
+    expect(screen.queryByText(/MISSING:/)).not.toBeInTheDocument()
+    lang.current = 'en'
   })
 })

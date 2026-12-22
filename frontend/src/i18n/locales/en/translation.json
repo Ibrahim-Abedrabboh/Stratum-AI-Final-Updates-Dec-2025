@@ -509,6 +509,63 @@
         "yearly": "Yearly",
         "custom": "Custom"
       }
+    },
+    "page": {
+      "title": "Pacing & Forecasting",
+      "subtitle": "Track targets, pacing and forecasts",
+      "newTarget": "New Target",
+      "loadError": "Some pacing data could not be loaded. Try again shortly.",
+      "created": "Target “{{name}}” created.",
+      "loading": "Loading pacing data…",
+      "tabs": {
+        "overview": "Overview",
+        "targets": "Targets",
+        "alerts": "Alerts",
+        "forecasts": "Forecasts"
+      },
+      "summary": {
+        "activeTargets": "Active targets",
+        "onTrack": "On Track",
+        "atRisk": "At Risk",
+        "willMiss": "Will Miss"
+      },
+      "status": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "will_miss": "Will miss"
+      },
+      "severity": {
+        "info": "Info",
+        "warning": "Warning",
+        "critical": "Critical"
+      },
+      "noActiveTargets": "No active targets in their period yet.",
+      "pacingVsPlan": "Pacing vs plan",
+      "current": "Current",
+      "target": "Target",
+      "projected": "Projected",
+      "daysLeft": "Days Left",
+      "daily": "Daily avg {{average}} · needed {{needed}}/day",
+      "table": {
+        "target": "Target",
+        "metric": "Metric",
+        "period": "Period",
+        "value": "Value",
+        "status": "Status"
+      },
+      "noTargets": "No targets yet.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "noAlerts": "No Active Alerts",
+      "noAlertsHelp": "All targets are on track",
+      "deviation": "Deviation: {{value}}%",
+      "alertValues": "Target: {{target}} | Projected: {{projected}} | Actual: {{actual}}",
+      "acknowledge": "Acknowledge",
+      "resolve": "Resolve",
+      "acknowledgeLabel": "Acknowledge {{title}}",
+      "resolveLabel": "Resolve {{title}}",
+      "forecastsTitle": "Forecasts",
+      "forecastsHelp": "Daily forecasts are built from your recent daily results, adjusted for the day of the week. Active targets:"
     }
   }
 }

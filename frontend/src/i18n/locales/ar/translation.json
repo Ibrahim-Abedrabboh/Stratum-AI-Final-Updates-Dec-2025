@@ -513,6 +513,63 @@
         "yearly": "سنوي",
         "custom": "مخصص"
       }
+    },
+    "page": {
+      "title": "الوتيرة والتوقعات",
+      "subtitle": "تتبّع الأهداف والوتيرة والتوقعات",
+      "newTarget": "هدف جديد",
+      "loadError": "تعذّر تحميل بعض بيانات الوتيرة. حاول مرة أخرى بعد قليل.",
+      "created": "تم إنشاء الهدف «{{name}}».",
+      "loading": "جارٍ تحميل بيانات الوتيرة…",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "targets": "الأهداف",
+        "alerts": "التنبيهات",
+        "forecasts": "التوقعات"
+      },
+      "summary": {
+        "activeTargets": "الأهداف النشطة",
+        "onTrack": "على المسار",
+        "atRisk": "معرّض للخطر",
+        "willMiss": "لن يتحقق"
+      },
+      "status": {
+        "on_track": "على المسار",
+        "at_risk": "معرّض للخطر",
+        "will_miss": "لن يتحقق"
+      },
+      "severity": {
+        "info": "معلومة",
+        "warning": "تحذير",
+        "critical": "حرج"
+      },
+      "noActiveTargets": "لا توجد أهداف نشطة ضمن فترتها بعد.",
+      "pacingVsPlan": "الوتيرة مقابل الخطة",
+      "current": "الحالي",
+      "target": "الهدف",
+      "projected": "المتوقع",
+      "daysLeft": "الأيام المتبقية",
+      "daily": "المتوسط اليومي {{average}} · المطلوب {{needed}} يوميًا",
+      "table": {
+        "target": "الهدف",
+        "metric": "المقياس",
+        "period": "الفترة",
+        "value": "القيمة",
+        "status": "الحالة"
+      },
+      "noTargets": "لا توجد أهداف بعد.",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "noAlerts": "لا توجد تنبيهات نشطة",
+      "noAlertsHelp": "جميع الأهداف على المسار",
+      "deviation": "الانحراف: {{value}}%",
+      "alertValues": "الهدف: {{target}} | المتوقع: {{projected}} | الفعلي: {{actual}}",
+      "acknowledge": "إقرار",
+      "resolve": "حل",
+      "acknowledgeLabel": "إقرار {{title}}",
+      "resolveLabel": "حل {{title}}",
+      "forecastsTitle": "التوقعات",
+      "forecastsHelp": "تُبنى التوقعات اليومية من نتائجك اليومية الأخيرة مع مراعاة يوم الأسبوع. الأهداف النشطة:"
     }
   }
 }
