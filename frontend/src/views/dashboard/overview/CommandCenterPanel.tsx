@@ -64,6 +64,7 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
   // Same query the table uses (served from cache): the day of the shown
   // scores, sent with Apply so a changed score is refused.
   const { data } = useCommandCenter(tenantId);
+  const dismissedCount = data?.summary.dismissed ?? 0;
 
   const copy = pending ? ACTION_COPY[pending.action] : undefined;
 
@@ -130,9 +131,16 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
         </div>
       )}
 
-      {(data?.summary.dismissed ?? 0) > 0 && (
+      {dismissedCount > 0 && (
         <p className="text-meta text-muted-foreground">
-          {data?.summary.dismissed} recommendations dismissed until they change.
+          {dismissedCount === 1
+            ? '1 recommendation dismissed until it changes.'
+            : `${dismissedCount} recommendations dismissed until they change.`}
+        </p>
+      )}
+      {!canAct && (
+        <p className="text-meta text-muted-foreground">
+          Apply and Dismiss are available to managers and admins.
         </p>
       )}
 

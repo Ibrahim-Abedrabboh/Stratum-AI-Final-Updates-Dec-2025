@@ -176,6 +176,15 @@ describe('CommandCenterPanel Apply', () => {
     expect(dismiss).toBeDisabled();
     expect(dismiss).toHaveAttribute('title', 'Managers and admins only');
     expect(screen.getByRole('button', { name: 'Apply Action' })).toBeDisabled();
+    // The reason is visible text too, not only a tooltip on a disabled button.
+    expect(screen.getByText(/Apply and Dismiss are available to managers and admins/)).toBeInTheDocument();
+  });
+
+  it('uses the singular for one dismissed recommendation', () => {
+    hooks.dismissedCount = 1;
+    render(<CommandCenterPanel tenantId={1} />);
+
+    expect(screen.getByText('1 recommendation dismissed until it changes.')).toBeInTheDocument();
   });
 
   it('says how many recommendations are dismissed', () => {
