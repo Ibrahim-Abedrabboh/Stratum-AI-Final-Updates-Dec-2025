@@ -44,9 +44,9 @@ async def _user(db, tenant_id, *, email=None, phone=None, active=True, deleted=F
         email_hash=uuid.uuid4().hex,
         password_hash=get_password_hash("pw-123456789"),
         full_name="Recipient",
-        # Stored as existing rows store it: users.phone (VARCHAR 100) cannot
-        # hold an encrypted number today, so phones are plaintext legacy values.
-        phone=phone,
+        # Profile phones are encrypted like emails (migration 075 widened the
+        # column so the ciphertext fits).
+        phone=encrypt_pii(phone, tenant_id) if phone else None,
         role=UserRole.ANALYST,
         is_active=active,
         is_verified=True,
@@ -251,3 +251,57 @@ async def test_alert_goes_to_the_recipients_current_contact_details(
 
     assert sent["email"] == ["legacy@example.com", "ops@example.com"]
     assert sent["whatsapp"] == ["+15550001111"]
+
+
+async def test_target_detail_hides_legacy_addresses(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    """Older targets may still hold free-form addresses (unencrypted). Any
+    signed-in user can read a target, so only user IDs are returned."""
+    from datetime import date
+
+    from app.models.pacing import Target, TargetMetric, TargetPeriod
+
+    colleague = await _user(db_session, test_tenant["id"])
+    target = Target(
+        tenant_id=test_tenant["id"],
+        name="Legacy",
+        metric_type=TargetMetric.SPEND,
+        target_value=1000.0,
+        period_type=TargetPeriod.MONTHLY,
+        period_start=date(2026, 12, 1),
+        period_end=date(2026, 12, 31),
+        notification_recipients=[colleague.id, "old@outside.example", "+15550002222"],
+    )
+    db_session.add(target)
+    await db_session.flush()
+
+    resp = await authenticated_client.get(f"{_URL}/{target.id}")
+
+    assert resp.status_code == 200
+    body = resp.text
+    assert "old@outside.example" not in body
+    assert "+15550002222" not in body
+    assert resp.json()["target"]["notification_recipients"] == [colleague.id]
+
+
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("post", "/api/v1/pacing/alerts/check"),
+        ("post", "/api/v1/pacing/snapshot"),
+        ("post", f"/api/v1/pacing/alerts/check-cliff/{uuid.uuid4()}"),
+    ],
+)
+async def test_alert_runs_that_send_notifications_require_manager_role(
+    client: AsyncClient, db_session, test_tenant, method, path
+):
+    # These create alerts (and e-mail or message the recipients) or write
+    # snapshots; viewers must not be able to trigger them.
+    from tests.integration.test_autopilot_rbac import _headers_for_role
+
+    headers = await _headers_for_role(db_session, test_tenant["id"], "viewer")
+
+    resp = await getattr(client, method)(path, headers=headers)
+
+    assert resp.status_code == 403

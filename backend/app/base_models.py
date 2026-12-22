@@ -413,7 +413,8 @@ class User(Base, TimestampMixin, SoftDeleteMixin, TenantMixin):
 
     # Profile (PII - encrypted)
     full_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    phone: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    # Encrypted; sized for the ciphertext (migration 075).
+    phone: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     avatar_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
 
     # Org unit shown on accountability surfaces (autopilot "accepted by",

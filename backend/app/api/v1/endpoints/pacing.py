@@ -313,7 +313,11 @@ async def get_target(
             "notify_slack": target.notify_slack,
             "notify_email": target.notify_email,
             "notify_whatsapp": target.notify_whatsapp,
-            "notification_recipients": target.notification_recipients,
+            # User IDs only: older targets may still hold free-form
+            # addresses, which are not shown to callers.
+            "notification_recipients": [
+                r for r in (target.notification_recipients or []) if isinstance(r, int)
+            ],
             "created_at": target.created_at.isoformat(),
             "updated_at": target.updated_at.isoformat(),
         },
@@ -482,7 +486,12 @@ async def get_pacing_history(
     }
 
 
-@router.post("/snapshot", response_model=Dict[str, Any])
+@router.post(
+    "/snapshot",
+    response_model=Dict[str, Any],
+    # Creates alerts (and notifies recipients) or writes snapshots.
+    dependencies=[Depends(require_role(_TARGET_WRITE_ROLES))],
+)
 async def create_pacing_snapshots(
     as_of_date: Optional[date] = Query(None, description="Date for snapshots"),
     db: AsyncSession = Depends(get_db),
@@ -768,7 +777,12 @@ async def get_alert_summary(
     return await service.get_alert_summary(start_date, end_date)
 
 
-@router.post("/alerts/check", response_model=Dict[str, Any])
+@router.post(
+    "/alerts/check",
+    response_model=Dict[str, Any],
+    # Creates alerts (and notifies recipients) or writes snapshots.
+    dependencies=[Depends(require_role(_TARGET_WRITE_ROLES))],
+)
 async def check_all_alerts(
     as_of_date: Optional[date] = Query(None, description="Date to check"),
     db: AsyncSession = Depends(get_db),
@@ -854,7 +868,12 @@ async def dismiss_alert(
     }
 
 
-@router.post("/alerts/check-cliff/{target_id}", response_model=Dict[str, Any])
+@router.post(
+    "/alerts/check-cliff/{target_id}",
+    response_model=Dict[str, Any],
+    # Creates alerts (and notifies recipients) or writes snapshots.
+    dependencies=[Depends(require_role(_TARGET_WRITE_ROLES))],
+)
 async def check_pacing_cliff(
     target_id: UUID,
     lookback_days: int = Query(7, ge=3, le=30, description="Days to look back"),

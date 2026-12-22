@@ -36,6 +36,7 @@ from app.services.email_service import get_email_service
 from app.services.notifications.slack_service import SlackNotificationService
 from app.services.pacing.pacing_service import PacingService
 from app.services.whatsapp_client import (
+    WhatsAppAPIError,
     WhatsAppClient,
     get_whatsapp_client,
     is_whatsapp_configured,
@@ -643,11 +644,18 @@ class PacingAlertService:
         try:
             notification_service = AlertNotificationService(self.db, self.tenant_id)
             await notification_service.notify_alert(alert)
-        except (ConnectionError, TimeoutError, OSError, ValueError) as exc:
+        except (
+            ConnectionError,
+            TimeoutError,
+            OSError,
+            ValueError,
+            WhatsAppAPIError,
+        ) as exc:
+            # error_type only: exception text can carry recipient addresses.
             logger.error(
                 "Failed to dispatch alert notifications",
                 alert_id=str(alert.id),
-                error=str(exc),
+                error_type=type(exc).__name__,
             )
 
         return alert
@@ -1011,8 +1019,10 @@ class AlertNotificationService:
             f"View in Dashboard: {dashboard_url}\n"
         )
 
+        # Recipients are decrypted user emails: log their position, never the
+        # address or any part of it.
         all_sent = True
-        for recipient in recipients:
+        for number, recipient in enumerate(recipients, start=1):
             try:
                 message = email_service._create_message(
                     to_email=recipient,
@@ -1025,13 +1035,13 @@ class AlertNotificationService:
                     logger.info(
                         "Email pacing alert sent",
                         alert_id=str(alert.id),
-                        recipient=recipient[:20] + "...",
+                        recipient_number=number,
                     )
                 else:
                     logger.error(
                         "Email pacing alert delivery failed",
                         alert_id=str(alert.id),
-                        recipient=recipient[:20] + "...",
+                        recipient_number=number,
                     )
                     all_sent = False
             except (
@@ -1040,11 +1050,12 @@ class AlertNotificationService:
                 OSError,
                 smtplib.SMTPException,
             ) as exc:
+                # str(exc) can carry the address (SMTPRecipientsRefused).
                 logger.error(
                     "Email notification error",
                     alert_id=str(alert.id),
-                    recipient=recipient[:20] + "...",
-                    error=str(exc),
+                    recipient_number=number,
+                    error_type=type(exc).__name__,
                 )
                 all_sent = False
 
@@ -1097,8 +1108,10 @@ class AlertNotificationService:
             text_body += f"\nDays Remaining: {alert.days_remaining}"
 
         wa_client: WhatsAppClient = get_whatsapp_client()
+        # Numbers come from users' profiles: log their position only. One
+        # rejected number (WhatsAppAPIError) must not stop the others.
         all_sent = True
-        for phone in phone_numbers:
+        for number, phone in enumerate(phone_numbers, start=1):
             try:
                 await wa_client.send_text_message(
                     recipient_phone=phone,
@@ -1107,14 +1120,20 @@ class AlertNotificationService:
                 logger.info(
                     "WhatsApp pacing alert sent",
                     alert_id=str(alert.id),
-                    phone=phone[:6] + "****",
+                    recipient_number=number,
                 )
-            except (ConnectionError, TimeoutError, OSError, ValueError) as exc:
+            except (
+                ConnectionError,
+                TimeoutError,
+                OSError,
+                ValueError,
+                WhatsAppAPIError,
+            ) as exc:
                 logger.error(
                     "WhatsApp notification error",
                     alert_id=str(alert.id),
-                    phone=phone[:6] + "****",
-                    error=str(exc),
+                    recipient_number=number,
+                    error_type=type(exc).__name__,
                 )
                 all_sent = False
 
@@ -1275,11 +1294,17 @@ class AlertNotificationService:
                     results["whatsapp"] = await self.send_whatsapp_notification(
                         alert, phone_numbers
                     )
-                except (ConnectionError, TimeoutError, OSError, ValueError) as exc:
+                except (
+                    ConnectionError,
+                    TimeoutError,
+                    OSError,
+                    ValueError,
+                    WhatsAppAPIError,
+                ) as exc:
                     logger.error(
                         "WhatsApp notification dispatch failed",
                         alert_id=str(alert.id),
-                        error=str(exc),
+                        error_type=type(exc).__name__,
                     )
                     results["whatsapp"] = False
             else:

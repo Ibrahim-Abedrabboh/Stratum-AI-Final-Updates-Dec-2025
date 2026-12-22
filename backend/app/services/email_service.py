@@ -93,13 +93,11 @@ class EmailService:
         # 3. Nothing configured — log and return
         logger.warning(
             "No email provider configured (SENDGRID_API_KEY or SMTP credentials required)",
-            to_email=to_email[:20] + "...",
         )
         if settings.is_development:
             logger.info(
                 "Development mode: Email would be sent",
                 subject=message["Subject"],
-                to=to_email,
             )
             return True
         return False
@@ -125,11 +123,7 @@ class EmailService:
 
             response = self._sg.send(sg_mail)
             if response.status_code in (200, 201, 202):
-                logger.info(
-                    "Email sent via SendGrid",
-                    to_email=to_email[:20] + "...",
-                    status=response.status_code,
-                )
+                logger.info("Email sent via SendGrid", status=response.status_code)
                 return True
             logger.error(
                 "SendGrid API returned non-success status",
@@ -138,7 +132,10 @@ class EmailService:
             )
             return False
         except Exception as e:
-            logger.error("SendGrid API error sending email", error=str(e))
+            # Exception text can echo the recipient address; log the type only.
+            logger.error(
+                "SendGrid API error sending email", error_type=type(e).__name__
+            )
             return False
 
     def _send_smtp(self, to_email: str, message: MIMEMultipart) -> bool:
@@ -157,14 +154,20 @@ class EmailService:
                     server.login(self.user, self.password)
                     server.sendmail(self.from_address, to_email, message.as_string())
 
-            logger.info("Email sent via SMTP", to_email=to_email[:20] + "...")
+            logger.info("Email sent via SMTP")
             return True
 
         except smtplib.SMTPException as e:
-            logger.error("SMTP error sending email", error=str(e))
+            # str(SMTPRecipientsRefused) is a dict keyed by the address; log
+            # the type and SMTP code only.
+            logger.error(
+                "SMTP error sending email",
+                error_type=type(e).__name__,
+                smtp_code=getattr(e, "smtp_code", None),
+            )
             return False
         except (ConnectionError, TimeoutError, OSError) as e:
-            logger.error("Unexpected error sending email", error=str(e))
+            logger.error("Unexpected error sending email", error_type=type(e).__name__)
             return False
 
     def send_verification_email(
