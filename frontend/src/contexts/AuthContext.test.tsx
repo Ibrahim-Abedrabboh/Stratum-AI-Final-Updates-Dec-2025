@@ -276,6 +276,39 @@ describe('AuthContext', () => {
     expect(mockSessionStorage.setItem).toHaveBeenCalledWith('refresh_token', 'ref_xyz');
   });
 
+  it('login drops data cached by the previous session', async () => {
+    const { queryClient } = await import('@/lib/queryClient');
+    // Left over from someone else, e.g. a session that expired without logout.
+    queryClient.setQueryData(['pacing', 'summary'], { onTrack: 9 });
+
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: { access_token: 'tok_new', refresh_token: 'ref_new' } }),
+        status: 200,
+        headers: new Headers(),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          data: { id: 7, email: 'b@example.com', role: 'viewer', tenant_id: 2 },
+        }),
+      });
+
+    const onRender = vi.fn();
+    renderAuthConsumer(onRender);
+    await waitFor(() => {
+      expect(onRender.mock.calls[onRender.mock.calls.length - 1][0].isLoading).toBe(false);
+    });
+    const auth = onRender.mock.calls[onRender.mock.calls.length - 1][0];
+
+    await act(async () => {
+      await auth.login('b@example.com', 'password123');
+    });
+
+    expect(queryClient.getQueryData(['pacing', 'summary'])).toBeUndefined();
+  });
+
   it('login returns error on 401', async () => {
     mockFetch.mockResolvedValue({
       ok: false,
@@ -404,6 +437,25 @@ describe('AuthContext', () => {
     expect(result.success).toBe(true);
     expect(mockLocalStorage.setItem).toHaveBeenCalledWith('stratum_demo_mode', 'true');
     expect(mockSessionStorage.setItem).toHaveBeenCalledWith('access_token', 'demo-token');
+  });
+
+  it('demo fallback login drops data cached by the previous session', async () => {
+    const { queryClient } = await import('@/lib/queryClient');
+    queryClient.setQueryData(['pacing', 'summary'], { onTrack: 9 });
+    mockFetch.mockRejectedValue(new TypeError('fetch failed'));
+
+    const onRender = vi.fn();
+    renderAuthConsumer(onRender);
+    await waitFor(() => {
+      expect(onRender.mock.calls[onRender.mock.calls.length - 1][0].isLoading).toBe(false);
+    });
+    const auth = onRender.mock.calls[onRender.mock.calls.length - 1][0];
+
+    await act(async () => {
+      await auth.demoLogin('admin');
+    });
+
+    expect(queryClient.getQueryData(['pacing', 'summary'])).toBeUndefined();
   });
 
   it('demoLogin returns error for unknown role', async () => {

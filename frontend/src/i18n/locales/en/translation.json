@@ -458,5 +458,117 @@
     "deleteAccount": "Delete Account",
     "deleteAccountDesc": "Permanently delete your account and all associated data. This action cannot be undone.",
     "deleteAccountButton": "Delete My Account"
+  },
+  "pacing": {
+    "newTarget": {
+      "title": "New target",
+      "description": "Set a goal for one metric over a period. Pacing alerts go to the people you choose.",
+      "name": "Name",
+      "metric": "Metric",
+      "value": "Target value",
+      "period": "Period",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "platform": "Platform",
+      "allPlatforms": "All platforms",
+      "warningPct": "Warning at (% off plan)",
+      "criticalPct": "Critical at (% off plan)",
+      "notifyVia": "Send alerts by",
+      "slack": "Slack",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "recipients": "Alert recipients",
+      "recipientsHelp": "Only active members of this workspace can receive alerts.",
+      "noMembers": "No active members to choose from.",
+      "membersError": "Workspace members could not be loaded.",
+      "create": "Create target",
+      "creating": "Creating…",
+      "cancel": "Cancel",
+      "errors": {
+        "nameRequired": "Enter a name.",
+        "valueRequired": "Enter a value above 0.",
+        "endBeforeStart": "The end date must be on or after the start date.",
+        "thresholds": "Use percentages from 0 to 100, with warning no higher than critical.",
+        "failed": "The target could not be created.",
+        "recipientRequired": "Choose at least one recipient for email or WhatsApp alerts.",
+        "startRequired": "Choose a start date.",
+        "endRequired": "Choose an end date."
+      },
+      "metrics": {
+        "spend": "Spend",
+        "revenue": "Revenue",
+        "roas": "ROAS",
+        "conversions": "Conversions",
+        "leads": "Leads",
+        "pipeline_value": "Pipeline value",
+        "won_revenue": "Won revenue",
+        "cpa": "CPA",
+        "cpl": "CPL"
+      },
+      "periods": {
+        "monthly": "Monthly",
+        "quarterly": "Quarterly",
+        "yearly": "Yearly",
+        "custom": "Custom"
+      },
+      "loadingMembers": "Loading workspace members…"
+    },
+    "page": {
+      "title": "Pacing & Forecasting",
+      "subtitle": "Track targets, pacing and forecasts",
+      "newTarget": "New Target",
+      "loadError": "Some pacing data could not be loaded. Try again shortly.",
+      "created": "Target “{{name}}” created.",
+      "loading": "Loading pacing data…",
+      "tabs": {
+        "overview": "Overview",
+        "targets": "Targets",
+        "alerts": "Alerts",
+        "forecasts": "Forecasts"
+      },
+      "summary": {
+        "activeTargets": "Active targets",
+        "onTrack": "On Track",
+        "atRisk": "At Risk",
+        "willMiss": "Will Miss"
+      },
+      "status": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "will_miss": "Will miss"
+      },
+      "severity": {
+        "info": "Info",
+        "warning": "Warning",
+        "critical": "Critical"
+      },
+      "noActiveTargets": "No active targets in their period yet.",
+      "pacingVsPlan": "Pacing vs plan",
+      "current": "Current",
+      "target": "Target",
+      "projected": "Projected",
+      "daysLeft": "Days Left",
+      "daily": "Daily avg {{average}} · needed {{needed}}/day",
+      "table": {
+        "target": "Target",
+        "metric": "Metric",
+        "period": "Period",
+        "value": "Value",
+        "status": "Status"
+      },
+      "noTargets": "No targets yet.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "noAlerts": "No Active Alerts",
+      "noAlertsHelp": "All targets are on track",
+      "deviation": "Deviation: {{value}}%",
+      "alertValues": "Target: {{target}} | Projected: {{projected}} | Actual: {{actual}}",
+      "acknowledge": "Acknowledge",
+      "resolve": "Resolve",
+      "acknowledgeLabel": "Acknowledge {{title}}",
+      "resolveLabel": "Resolve {{title}}",
+      "forecastsTitle": "Forecasts",
+      "forecastsHelp": "Daily forecasts are built from your recent daily results, adjusted for the day of the week. Active targets:"
+    }
   }
 }

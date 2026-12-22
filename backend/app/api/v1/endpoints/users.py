@@ -9,7 +9,15 @@ import secrets
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    status,
+)
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -193,11 +201,11 @@ async def update_current_user(
 async def list_users(
     request: Request,
     db: AsyncSession = Depends(get_async_session),
-    skip: int = 0,
-    limit: int = 50,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
 ):
     """
-    List all users in the tenant.
+    List all users in the tenant, ordered by ID so clients can page through.
     Requires admin or manager role.
     """
     tenant_id = getattr(request.state, "tenant_id", None)
@@ -213,6 +221,7 @@ async def list_users(
     result = await db.execute(
         select(User)
         .where(User.tenant_id == tenant_id, User.is_deleted == False)
+        .order_by(User.id)
         .offset(skip)
         .limit(limit)
     )

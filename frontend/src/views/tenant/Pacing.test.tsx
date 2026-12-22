@@ -1,9 +1,29 @@
 /**
  * The Pacing page renders the backend's pacing states and alert fields.
  */
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import en from '@/i18n/locales/en/translation.json'
+import ar from '@/i18n/locales/ar/translation.json'
+
+// Real translation files, so a missing key fails and Arabic can be checked.
+const lang = vi.hoisted(() => ({ current: 'en' }))
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, vars?: Record<string, unknown>) => {
+      const value = key
+        .split('.')
+        .reduce<unknown>(
+          (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+          lang.current === 'ar' ? ar : en
+        )
+      if (typeof value !== 'string') return `MISSING:${key}`
+      return value.replace(/\{\{(\w+)\}\}/g, (_, name) => String(vars?.[name] ?? ''))
+    },
+    i18n: { language: lang.current },
+  }),
+}))
 
 const ok = (data: unknown) => ({ data, isError: false, isPending: false })
 const mutation = { mutate: vi.fn(), isPending: false }
@@ -68,6 +88,34 @@ vi.mock('@/api/hooks', () => ({
   useResolveAlert: () => mutation,
 }))
 
+const auth = vi.hoisted(() => ({ role: 'manager' }))
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { tenant_id: 1, role: auth.role } }),
+}))
+
+// The dialog has its own tests; here only its wiring matters.
+vi.mock('./pacing/NewTargetDialog', () => ({
+  NewTargetDialog: ({
+    open,
+    onCreated,
+    onOpenChange,
+  }: {
+    open: boolean
+    onCreated?: (name: string) => void
+    onOpenChange: (open: boolean) => void
+  }) =>
+    open ? (
+      <div>
+        <button type="button" onClick={() => onCreated?.('Q1 revenue')}>
+          stub-create
+        </button>
+        <button type="button" onClick={() => onOpenChange(false)}>
+          stub-close
+        </button>
+      </div>
+    ) : null,
+}))
+
 import Pacing from './Pacing'
 
 const renderPage = () =>
@@ -129,5 +177,48 @@ describe('Pacing page', () => {
     renderPage()
 
     expect(screen.getByRole('alert')).toHaveTextContent('could not be loaded')
+  })
+
+  it('lets managers open the New Target dialog and confirms the new target', () => {
+    auth.role = 'manager'
+    hookState.pacing = ok([])
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: /New Target/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'stub-create' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Q1 revenue')
+  })
+
+  it('does not offer New Target to roles that cannot create targets', () => {
+    auth.role = 'analyst'
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: /New Target/ })).not.toBeInTheDocument()
+    auth.role = 'manager'
+  })
+
+  it('renders in Arabic', () => {
+    lang.current = 'ar'
+    hookState.pacing = ok([])
+    renderPage()
+
+    expect(screen.getByRole('heading', { name: 'الوتيرة والتوقعات' })).toBeInTheDocument()
+    expect(screen.getByText('الأهداف النشطة')).toBeInTheDocument()
+    expect(screen.queryByText(/MISSING:/)).not.toBeInTheDocument()
+    lang.current = 'en'
+  })
+
+  it('returns focus to New Target when the dialog closes', async () => {
+    auth.role = 'manager'
+    hookState.pacing = ok([])
+    renderPage()
+    const newTarget = screen.getByRole('button', { name: /New Target/ })
+
+    fireEvent.click(newTarget)
+    fireEvent.click(screen.getByRole('button', { name: 'stub-close' }))
+
+    await waitFor(() => expect(newTarget).toHaveFocus())
+    expect(screen.queryByRole('button', { name: 'stub-close' })).not.toBeInTheDocument()
   })
 })

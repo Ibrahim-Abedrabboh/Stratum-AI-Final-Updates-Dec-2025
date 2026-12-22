@@ -125,6 +125,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Establish the client session from a successful token response. Shared by
   // password login and the MFA second-factor exchange.
   const establishSession = async (data: any, email: string): Promise<void> => {
+    // A new session never sees data cached by the previous one (e.g. a
+    // session that expired without logout, then another user signed in).
+    queryClient.clear();
     if (data.data?.access_token) {
       sessionStorage.setItem(ACCESS_TOKEN_KEY, data.data.access_token);
     }
@@ -350,7 +353,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Backend unavailable — fall through to client-side fallback
       }
 
-      // Client-side fallback: set user directly without API
+      // Client-side fallback: set user directly without API. Like a real
+      // login, it never shows data cached by the previous session.
+      queryClient.clear();
       const demoUser = { ...demo.user };
 
       setUser(demoUser);

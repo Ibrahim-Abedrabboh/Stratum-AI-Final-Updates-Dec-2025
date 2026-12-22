@@ -4,8 +4,9 @@
  * Manages targets, pacing status, forecasts, and alerts.
  */
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   useTargets,
   useAllPacingStatus,
@@ -16,6 +17,9 @@ import {
   useResolveAlert,
 } from '@/api/hooks'
 import type { PacingAlert, PacingState } from '@/api/pacing'
+import { useAuth } from '@/contexts/AuthContext'
+import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute'
+import { NewTargetDialog } from './pacing/NewTargetDialog'
 import {
   ChartBarIcon,
   BellAlertIcon,
@@ -40,24 +44,25 @@ const statusBar: Record<PacingState, string> = {
   will_miss: 'bg-red-500',
 }
 
-const statusLabels: Record<PacingState, string> = {
-  on_track: 'On track',
-  at_risk: 'At risk',
-  will_miss: 'Will miss',
-}
-
-const severityLabels: Record<PacingAlert['severity'], string> = {
-  info: 'Info',
-  warning: 'Warning',
-  critical: 'Critical',
-}
-
-const fmt = (value: number | null) => (value == null ? '—' : value.toLocaleString())
+type Severity = PacingAlert['severity']
 
 export default function Pacing() {
   const { tenantId: _tenantId } = useParams<{ tenantId: string }>()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language
+  const fmt = (value: number | null) => (value == null ? '—' : value.toLocaleString(locale))
+  // Period dates are calendar days ("2026-01-01"); show them in UTC so they
+  // do not move a day for users west of UTC.
+  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' })
+  const statusLabel = (state: PacingState) => t(`pacing.page.status.${state}`)
+  const severityLabel = (severity: Severity) => t(`pacing.page.severity.${severity}`)
   const [activeTab, setActiveTab] = useState<TabType>('overview')
-  const [_showNewTargetModal, setShowNewTargetModal] = useState(false)
+  const [showNewTarget, setShowNewTarget] = useState(false)
+  const newTargetButton = useRef<HTMLButtonElement>(null)
+  const [createdName, setCreatedName] = useState<string | null>(null)
+  const { user } = useAuth()
+  // The server accepts target changes from managers and above only.
+  const canManageTargets = !!user?.role && meetsRoleRequirement(user.role, 'manager')
 
   // Inactive targets too, so the Targets tab can show them as Inactive.
   const targetsQuery = useTargets({ includeInactive: true })
@@ -76,10 +81,10 @@ export default function Pacing() {
   const resolveAlert = useResolveAlert()
 
   const tabs = [
-    { id: 'overview' as TabType, label: 'Overview' },
-    { id: 'targets' as TabType, label: 'Targets' },
-    { id: 'alerts' as TabType, label: 'Alerts', badge: alertStats?.active },
-    { id: 'forecasts' as TabType, label: 'Forecasts' },
+    { id: 'overview' as TabType, label: t('pacing.page.tabs.overview') },
+    { id: 'targets' as TabType, label: t('pacing.page.tabs.targets') },
+    { id: 'alerts' as TabType, label: t('pacing.page.tabs.alerts'), badge: alertStats?.active },
+    { id: 'forecasts' as TabType, label: t('pacing.page.tabs.forecasts') },
   ]
 
   return (
@@ -87,18 +92,22 @@ export default function Pacing() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Pacing & Forecasting</h1>
-          <p className="text-muted-foreground">
-            Track campaign targets, pacing, and AI-powered forecasts
-          </p>
+          <h1 className="text-2xl font-bold">{t('pacing.page.title')}</h1>
+          <p className="text-muted-foreground">{t('pacing.page.subtitle')}</p>
         </div>
-        <button
-          onClick={() => setShowNewTargetModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
-        >
-          <PlusIcon className="h-4 w-4" />
-          New Target
-        </button>
+        {canManageTargets && (
+          <button
+            ref={newTargetButton}
+            onClick={() => {
+              setCreatedName(null)
+              setShowNewTarget(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            <PlusIcon className="h-4 w-4" />
+            {t('pacing.page.newTarget')}
+          </button>
+        )}
       </div>
 
       {loadError && (
@@ -106,13 +115,35 @@ export default function Pacing() {
           role="alert"
           className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 px-4 py-3 text-sm text-red-700 dark:text-red-300"
         >
-          Some pacing data could not be loaded. Try again shortly.
+          {t('pacing.page.loadError')}
         </div>
+      )}
+
+      {createdName && (
+        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
+          {t('pacing.page.created', { name: createdName })}
+        </p>
+      )}
+
+      {/* Mounted only while open: every opening starts from an empty form,
+          and other roles never load the member list. */}
+      {canManageTargets && showNewTarget && (
+        <NewTargetDialog
+          open
+          onOpenChange={(open) => {
+            setShowNewTarget(open)
+            if (!open) {
+              // The dialog has no trigger to return focus to; do it here.
+              requestAnimationFrame(() => newTargetButton.current?.focus())
+            }
+          }}
+          onCreated={setCreatedName}
+        />
       )}
 
       {loading && !loadError && (
         <p role="status" className="text-sm text-muted-foreground">
-          Loading pacing data…
+          {t('pacing.page.loading')}
         </p>
       )}
 
@@ -148,19 +179,19 @@ export default function Pacing() {
           {summary && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Active targets</p>
+                <p className="text-sm text-muted-foreground">{t('pacing.page.summary.activeTargets')}</p>
                 <p className="text-3xl font-bold text-primary">{summary.total}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">On Track</p>
+                <p className="text-sm text-muted-foreground">{t('pacing.page.summary.onTrack')}</p>
                 <p className="text-2xl font-bold text-emerald-600">{summary.onTrack}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">At Risk</p>
+                <p className="text-sm text-muted-foreground">{t('pacing.page.summary.atRisk')}</p>
                 <p className="text-2xl font-bold text-amber-600">{summary.atRisk}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Will Miss</p>
+                <p className="text-sm text-muted-foreground">{t('pacing.page.summary.willMiss')}</p>
                 <p className="text-2xl font-bold text-red-600">{summary.willMiss}</p>
               </div>
             </div>
@@ -169,7 +200,7 @@ export default function Pacing() {
           {/* Pacing Cards */}
           {pacingStatus?.length === 0 && (
             <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
-              No active targets in their period yet.
+              {t('pacing.page.noActiveTargets')}
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -178,15 +209,17 @@ export default function Pacing() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-medium truncate">{status.targetName}</h3>
                   <span className={cn('px-2 py-1 rounded-full text-xs', statusColors[status.status])}>
-                    {statusLabels[status.status]}
+                    {statusLabel(status.status)}
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   <div>
                     <div className="flex justify-between text-sm mb-1">
-                      <span className="text-muted-foreground">Pacing vs plan</span>
-                      <span className="font-medium">{status.pacingPct.toFixed(1)}%</span>
+                      <span className="text-muted-foreground">{t('pacing.page.pacingVsPlan')}</span>
+                      <span className="font-medium">
+                        {status.pacingPct.toLocaleString(locale, { maximumFractionDigits: 1 })}%
+                      </span>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">
                       <div
@@ -198,25 +231,28 @@ export default function Pacing() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="text-muted-foreground">Current</p>
-                      <p className="font-medium">{status.currentValue.toLocaleString()}</p>
+                      <p className="text-muted-foreground">{t('pacing.page.current')}</p>
+                      <p className="font-medium">{fmt(status.currentValue)}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Target</p>
-                      <p className="font-medium">{status.targetValue.toLocaleString()}</p>
+                      <p className="text-muted-foreground">{t('pacing.page.target')}</p>
+                      <p className="font-medium">{fmt(status.targetValue)}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Projected</p>
-                      <p className="font-medium">{status.projectedValue.toLocaleString()}</p>
+                      <p className="text-muted-foreground">{t('pacing.page.projected')}</p>
+                      <p className="font-medium">{fmt(status.projectedValue)}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Days Left</p>
-                      <p className="font-medium">{status.daysRemaining}</p>
+                      <p className="text-muted-foreground">{t('pacing.page.daysLeft')}</p>
+                      <p className="font-medium">{fmt(status.daysRemaining)}</p>
                     </div>
                   </div>
 
                   <p className="text-sm text-muted-foreground">
-                    Daily avg {fmt(status.dailyAverage)} · needed {fmt(status.dailyNeeded)}/day
+                    {t('pacing.page.daily', {
+                      average: fmt(status.dailyAverage),
+                      needed: fmt(status.dailyNeeded),
+                    })}
                   </p>
                 </div>
               </div>
@@ -231,18 +267,18 @@ export default function Pacing() {
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium">Target</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Metric</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Period</th>
-                <th className="px-4 py-3 text-right text-sm font-medium">Value</th>
-                <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{t('pacing.page.table.target')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{t('pacing.page.table.metric')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{t('pacing.page.table.period')}</th>
+                <th className="px-4 py-3 text-end text-sm font-medium">{t('pacing.page.table.value')}</th>
+                <th className="px-4 py-3 text-center text-sm font-medium">{t('pacing.page.table.status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {targets?.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                    No targets yet.
+                    {t('pacing.page.noTargets')}
                   </td>
                 </tr>
               )}
@@ -256,29 +292,30 @@ export default function Pacing() {
                       </p>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-sm capitalize">{target.metricType}</td>
+                  <td className="px-4 py-3 text-sm">
+                    {t(`pacing.newTarget.metrics.${target.metricType}`)}
+                  </td>
                   <td className="px-4 py-3 text-sm">
                     <div className="flex items-center gap-1">
                       <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                      {new Date(target.periodStart).toLocaleDateString()} -{' '}
-                      {new Date(target.periodEnd).toLocaleDateString()}
+                      {fmtDate(target.periodStart)} – {fmtDate(target.periodEnd)}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right font-medium">
+                  <td className="px-4 py-3 text-end font-medium">
                     {target.metricType === 'spend' || target.metricType === 'revenue'
-                      ? `$${target.targetValue.toLocaleString()}`
+                      ? `$${fmt(target.targetValue)}`
                       : target.metricType === 'roas'
-                      ? `${target.targetValue}x`
-                      : target.targetValue.toLocaleString()}
+                      ? `${fmt(target.targetValue)}x`
+                      : fmt(target.targetValue)}
                   </td>
                   <td className="px-4 py-3 text-center">
                     {target.isActive ? (
                       <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
-                        Active
+                        {t('pacing.page.active')}
                       </span>
                     ) : (
                       <span className="px-2 py-1 rounded-full text-xs bg-gray-100 dark:bg-gray-900/20 text-foreground">
-                        Inactive
+                        {t('pacing.page.inactive')}
                       </span>
                     )}
                   </td>
@@ -295,8 +332,8 @@ export default function Pacing() {
           {alerts?.length === 0 ? (
             <div className="rounded-xl border bg-card p-12 text-center">
               <CheckCircleIcon className="h-12 w-12 mx-auto text-emerald-500 mb-3" />
-              <p className="text-lg font-medium">No Active Alerts</p>
-              <p className="text-muted-foreground">All targets are on track</p>
+              <p className="text-lg font-medium">{t('pacing.page.noAlerts')}</p>
+              <p className="text-muted-foreground">{t('pacing.page.noAlertsHelp')}</p>
             </div>
           ) : (
             alerts?.map((alert) => (
@@ -319,17 +356,29 @@ export default function Pacing() {
                   )}
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide">
-                      {severityLabels[alert.severity]}
+                      {severityLabel(alert.severity)}
                     </p>
                     <p className="font-medium">{alert.title}</p>
                     <p className="text-sm mt-1">{alert.message}</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {alert.deviationPct != null && <>Deviation: {alert.deviationPct.toFixed(1)}% | </>}
-                      Target: {fmt(alert.targetValue)} | Projected: {fmt(alert.projectedValue)} | Actual:{' '}
-                      {fmt(alert.currentValue)}
+                      {alert.deviationPct != null && (
+                        <>
+                          {t('pacing.page.deviation', {
+                            value: alert.deviationPct.toLocaleString(locale, {
+                              maximumFractionDigits: 1,
+                            }),
+                          })}{' '}
+                          |{' '}
+                        </>
+                      )}
+                      {t('pacing.page.alertValues', {
+                        target: fmt(alert.targetValue),
+                        projected: fmt(alert.projectedValue),
+                        actual: fmt(alert.currentValue),
+                      })}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {new Date(alert.createdAt).toLocaleString()}
+                      {new Date(alert.createdAt).toLocaleString(locale)}
                     </p>
                   </div>
                 </div>
@@ -337,18 +386,18 @@ export default function Pacing() {
                   <button
                     onClick={() => acknowledgeAlert.mutate({ alertId: alert.id })}
                     disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
-                    aria-label={`Acknowledge ${alert.title}`}
+                    aria-label={t('pacing.page.acknowledgeLabel', { title: alert.title })}
                     className="px-3 py-1 text-sm rounded-lg border hover:bg-muted disabled:opacity-50"
                   >
-                    Acknowledge
+                    {t('pacing.page.acknowledge')}
                   </button>
                   <button
                     onClick={() => resolveAlert.mutate({ alertId: alert.id })}
                     disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
-                    aria-label={`Resolve ${alert.title}`}
+                    aria-label={t('pacing.page.resolveLabel', { title: alert.title })}
                     className="px-3 py-1 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                   >
-                    Resolve
+                    {t('pacing.page.resolve')}
                   </button>
                 </div>
               </div>
@@ -362,25 +411,20 @@ export default function Pacing() {
         <div className="rounded-xl border bg-card p-6 shadow-card">
           <div className="flex items-center gap-3 mb-6">
             <ChartBarIcon className="h-6 w-6 text-primary" />
-            <h2 className="text-lg font-semibold">AI-Powered Forecasts</h2>
+            <h2 className="text-lg font-semibold">{t('pacing.page.forecastsTitle')}</h2>
           </div>
-          <p className="text-muted-foreground">
-            Select a target to view its forecast predictions. Forecasts use machine learning models
-            trained on your historical data to predict future performance.
-          </p>
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {targets?.filter((t) => t.isActive).map((target) => (
-              <button
-                key={target.id}
-                className="p-4 rounded-lg border text-left hover:bg-muted/50 transition-colors"
-              >
+          <p className="text-muted-foreground">{t('pacing.page.forecastsHelp')}</p>
+          <ul className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {targets?.filter((target) => target.isActive).map((target) => (
+              <li key={target.id} className="p-4 rounded-lg border">
                 <p className="font-medium">{target.name}</p>
-                <p className="text-sm text-muted-foreground capitalize">
-                  {target.metricType} | {target.periodType}
+                <p className="text-sm text-muted-foreground">
+                  {t(`pacing.newTarget.metrics.${target.metricType}`)} ·{' '}
+                  {t(`pacing.newTarget.periods.${target.periodType}`)}
                 </p>
-              </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
     </div>

@@ -26,6 +26,9 @@ from app.models.pacing import DailyKPI, Forecast, TargetMetric
 from app.services.pacing.forecasting import ForecastingService
 
 KPI_ROLLUP_DAYS = 60  # matches the forecaster's history window
+# The nightly run rolls up a full year so GET /pacing/kpis/daily (which
+# allows up to 366 days) reads complete history, not only the last 60 days.
+NIGHTLY_KPI_ROLLUP_DAYS = 366
 FORECAST_HORIZON_DAYS = 30
 FORECAST_RETENTION_DAYS = 90
 FORECAST_METRICS = (
@@ -307,7 +310,9 @@ async def run_tenant_forecasts(db: AsyncSession, tenant_id: int) -> dict[str, in
     today = datetime.now(UTC).date()
     as_of = today - timedelta(days=1)
 
-    kpi_rows = await rollup_daily_kpis(db, tenant_id, through=as_of)
+    kpi_rows = await rollup_daily_kpis(
+        db, tenant_id, through=as_of, days=NIGHTLY_KPI_ROLLUP_DAYS
+    )
     await db.flush()
     scored = await score_past_forecasts(db, tenant_id, through=as_of)
 

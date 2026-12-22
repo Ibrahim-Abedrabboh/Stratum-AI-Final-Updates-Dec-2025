@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.security import decrypt_pii, looks_like_pii_ciphertext
 from app.models.pacing import (
     AlertSeverity,
     AlertStatus,
@@ -35,6 +36,7 @@ from app.services.email_service import get_email_service
 from app.services.notifications.slack_service import SlackNotificationService
 from app.services.pacing.pacing_service import PacingService
 from app.services.whatsapp_client import (
+    WhatsAppAPIError,
     WhatsAppClient,
     get_whatsapp_client,
     is_whatsapp_configured,
@@ -642,11 +644,18 @@ class PacingAlertService:
         try:
             notification_service = AlertNotificationService(self.db, self.tenant_id)
             await notification_service.notify_alert(alert)
-        except (ConnectionError, TimeoutError, OSError, ValueError) as exc:
+        except (
+            ConnectionError,
+            TimeoutError,
+            OSError,
+            ValueError,
+            WhatsAppAPIError,
+        ) as exc:
+            # error_type only: exception text can carry recipient addresses.
             logger.error(
                 "Failed to dispatch alert notifications",
                 alert_id=str(alert.id),
-                error=str(exc),
+                error_type=type(exc).__name__,
             )
 
         return alert
@@ -1010,8 +1019,10 @@ class AlertNotificationService:
             f"View in Dashboard: {dashboard_url}\n"
         )
 
+        # Recipients are decrypted user emails: log their position, never the
+        # address or any part of it.
         all_sent = True
-        for recipient in recipients:
+        for number, recipient in enumerate(recipients, start=1):
             try:
                 message = email_service._create_message(
                     to_email=recipient,
@@ -1024,13 +1035,13 @@ class AlertNotificationService:
                     logger.info(
                         "Email pacing alert sent",
                         alert_id=str(alert.id),
-                        recipient=recipient[:20] + "...",
+                        recipient_number=number,
                     )
                 else:
                     logger.error(
                         "Email pacing alert delivery failed",
                         alert_id=str(alert.id),
-                        recipient=recipient[:20] + "...",
+                        recipient_number=number,
                     )
                     all_sent = False
             except (
@@ -1039,11 +1050,12 @@ class AlertNotificationService:
                 OSError,
                 smtplib.SMTPException,
             ) as exc:
+                # str(exc) can carry the address (SMTPRecipientsRefused).
                 logger.error(
                     "Email notification error",
                     alert_id=str(alert.id),
-                    recipient=recipient[:20] + "...",
-                    error=str(exc),
+                    recipient_number=number,
+                    error_type=type(exc).__name__,
                 )
                 all_sent = False
 
@@ -1096,8 +1108,10 @@ class AlertNotificationService:
             text_body += f"\nDays Remaining: {alert.days_remaining}"
 
         wa_client: WhatsAppClient = get_whatsapp_client()
+        # Numbers come from users' profiles: log their position only. One
+        # rejected number (WhatsAppAPIError) must not stop the others.
         all_sent = True
-        for phone in phone_numbers:
+        for number, phone in enumerate(phone_numbers, start=1):
             try:
                 await wa_client.send_text_message(
                     recipient_phone=phone,
@@ -1106,18 +1120,82 @@ class AlertNotificationService:
                 logger.info(
                     "WhatsApp pacing alert sent",
                     alert_id=str(alert.id),
-                    phone=phone[:6] + "****",
+                    recipient_number=number,
                 )
-            except (ConnectionError, TimeoutError, OSError, ValueError) as exc:
+            except (
+                ConnectionError,
+                TimeoutError,
+                OSError,
+                ValueError,
+                WhatsAppAPIError,
+            ) as exc:
                 logger.error(
                     "WhatsApp notification error",
                     alert_id=str(alert.id),
-                    phone=phone[:6] + "****",
-                    error=str(exc),
+                    recipient_number=number,
+                    error_type=type(exc).__name__,
                 )
                 all_sent = False
 
         return all_sent
+
+    # -----------------------------------------------------------------
+    # Recipients
+    # -----------------------------------------------------------------
+
+    @staticmethod
+    def _decrypted(value: Optional[str], tenant_id: int) -> Optional[str]:
+        """Decrypt user PII; fail closed for undecryptable ciphertext."""
+        if not value:
+            return None
+        try:
+            return decrypt_pii(value, tenant_id)
+        except (ValueError, TypeError, KeyError, OSError):
+            # Pre-encryption plaintext rows are used as-is; ciphertext that
+            # cannot be decrypted is never sent anywhere.
+            return None if looks_like_pii_ciphertext(value) else value
+
+    async def _recipient_contacts(
+        self, raw_recipients: List[Any]
+    ) -> tuple[List[str], List[str]]:
+        """Emails and phone numbers for a target's alert recipients.
+
+        Recipients are user IDs (owner decision): only users who are still
+        active in this tenant are contacted, with their current, decrypted
+        email and phone. Free-form strings saved before that change are
+        still honoured until the target is edited.
+        """
+        from app.base_models import User
+
+        emails: List[str] = []
+        phones: List[str] = []
+        user_ids = [r for r in raw_recipients if isinstance(r, int)]
+        if user_ids:
+            result = await self.db.execute(
+                select(User).where(
+                    User.tenant_id == self.tenant_id,
+                    User.id.in_(user_ids),
+                    User.is_active == True,  # noqa: E712
+                    User.is_deleted == False,  # noqa: E712
+                )
+            )
+            for user in result.scalars().all():
+                email = self._decrypted(user.email, user.tenant_id)
+                if email and "@" in email:
+                    emails.append(email)
+                phone = self._decrypted(user.phone, user.tenant_id)
+                if phone and phone.startswith("+"):
+                    phones.append(phone)
+
+        for legacy in raw_recipients:
+            if not isinstance(legacy, str):
+                continue
+            if "@" in legacy:
+                emails.append(legacy)
+            elif legacy.startswith("+"):
+                phones.append(legacy)
+
+        return list(dict.fromkeys(emails)), list(dict.fromkeys(phones))
 
     # -----------------------------------------------------------------
     # Orchestrator
@@ -1180,13 +1258,12 @@ class AlertNotificationService:
                     tenant_id=self.tenant_id,
                 )
 
+        email_recipients, phone_numbers = await self._recipient_contacts(
+            target.notification_recipients or []
+        )
+
         # -- Email --------------------------------------------------------
         if target.notify_email:
-            raw_recipients = target.notification_recipients or []
-            # Filter to only strings that look like email addresses
-            email_recipients = [
-                r for r in raw_recipients if isinstance(r, str) and "@" in r
-            ]
             if email_recipients:
                 try:
                     results["email"] = await self.send_email_notification(
@@ -1212,23 +1289,22 @@ class AlertNotificationService:
 
         # -- WhatsApp -----------------------------------------------------
         if target.notify_whatsapp:
-            raw_recipients = target.notification_recipients or []
-            # Phone numbers start with '+' and do not contain '@'
-            phone_numbers = [
-                r
-                for r in raw_recipients
-                if isinstance(r, str) and r.startswith("+") and "@" not in r
-            ]
             if phone_numbers:
                 try:
                     results["whatsapp"] = await self.send_whatsapp_notification(
                         alert, phone_numbers
                     )
-                except (ConnectionError, TimeoutError, OSError, ValueError) as exc:
+                except (
+                    ConnectionError,
+                    TimeoutError,
+                    OSError,
+                    ValueError,
+                    WhatsAppAPIError,
+                ) as exc:
                     logger.error(
                         "WhatsApp notification dispatch failed",
                         alert_id=str(alert.id),
-                        error=str(exc),
+                        error_type=type(exc).__name__,
                     )
                     results["whatsapp"] = False
             else:
