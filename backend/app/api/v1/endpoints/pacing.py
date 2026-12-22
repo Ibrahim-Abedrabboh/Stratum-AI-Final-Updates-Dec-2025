@@ -83,7 +83,11 @@ class TargetCreate(BaseModel):
     notify_slack: bool = True
     notify_email: bool = True
     notify_whatsapp: bool = False
-    notification_recipients: Optional[List[str]] = None
+    notification_recipients: Optional[List[int]] = Field(
+        None,
+        max_length=50,
+        description="User IDs of active users in this tenant who receive alerts",
+    )
 
 
 class TargetUpdate(BaseModel):
@@ -100,7 +104,11 @@ class TargetUpdate(BaseModel):
     notify_slack: Optional[bool] = None
     notify_email: Optional[bool] = None
     notify_whatsapp: Optional[bool] = None
-    notification_recipients: Optional[List[str]] = None
+    notification_recipients: Optional[List[int]] = Field(
+        None,
+        max_length=50,
+        description="User IDs of active users in this tenant who receive alerts",
+    )
 
 
 class TargetResponse(BaseModel):
@@ -163,7 +171,15 @@ class AlertDismiss(BaseModel):
 # =============================================================================
 
 
-@router.post("/targets", response_model=Dict[str, Any])
+# Target changes drive alerts to colleagues; same roles as forecast generation.
+_TARGET_WRITE_ROLES = ["superadmin", "admin", "manager"]
+
+
+@router.post(
+    "/targets",
+    response_model=Dict[str, Any],
+    dependencies=[Depends(require_role(_TARGET_WRITE_ROLES))],
+)
 async def create_target(
     target_data: TargetCreate,
     db: AsyncSession = Depends(get_db),
@@ -176,6 +192,7 @@ async def create_target(
     over a specific period (monthly, quarterly, etc.).
     """
     service = TargetService(db, current_user.tenant_id)
+    recipients = await _checked_recipients(service, target_data.notification_recipients)
 
     target = await service.create_target(
         name=target_data.name,
@@ -192,6 +209,10 @@ async def create_target(
         max_value=target_data.max_value,
         warning_threshold_pct=target_data.warning_threshold_pct,
         critical_threshold_pct=target_data.critical_threshold_pct,
+        notify_slack=target_data.notify_slack,
+        notify_email=target_data.notify_email,
+        notify_whatsapp=target_data.notify_whatsapp,
+        notification_recipients=recipients,
         created_by_user_id=current_user.id,
     )
 
@@ -299,7 +320,11 @@ async def get_target(
     }
 
 
-@router.patch("/targets/{target_id}", response_model=Dict[str, Any])
+@router.patch(
+    "/targets/{target_id}",
+    response_model=Dict[str, Any],
+    dependencies=[Depends(require_role(_TARGET_WRITE_ROLES))],
+)
 async def update_target(
     target_id: UUID,
     target_data: TargetUpdate,
@@ -308,11 +333,13 @@ async def update_target(
 ) -> Dict[str, Any]:
     """Update a target."""
     service = TargetService(db, current_user.tenant_id)
+    changes = target_data.model_dump(exclude_unset=True)
+    if "notification_recipients" in changes:
+        changes["notification_recipients"] = await _checked_recipients(
+            service, target_data.notification_recipients
+        )
 
-    target = await service.update_target(
-        target_id,
-        **target_data.model_dump(exclude_unset=True),
-    )
+    target = await service.update_target(target_id, **changes)
 
     if not target:
         raise HTTPException(status_code=404, detail="Target not found")
@@ -329,7 +356,11 @@ async def update_target(
     }
 
 
-@router.delete("/targets/{target_id}", response_model=Dict[str, Any])
+@router.delete(
+    "/targets/{target_id}",
+    response_model=Dict[str, Any],
+    dependencies=[Depends(require_role(_TARGET_WRITE_ROLES))],
+)
 async def delete_target(
     target_id: UUID,
     db: AsyncSession = Depends(get_db),
@@ -346,6 +377,18 @@ async def delete_target(
         "status": "success",
         "message": "Target deleted successfully",
     }
+
+
+async def _checked_recipients(
+    service: TargetService, user_ids: Optional[List[int]]
+) -> Optional[List[int]]:
+    """Recipients as tenant user IDs; 422 for any user not active in this tenant."""
+    if user_ids is None:
+        return None
+    try:
+        return await service.validate_recipient_ids(user_ids)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 # =============================================================================

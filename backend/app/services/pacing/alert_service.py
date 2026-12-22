@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.security import decrypt_pii, looks_like_pii_ciphertext
 from app.models.pacing import (
     AlertSeverity,
     AlertStatus,
@@ -1120,6 +1121,64 @@ class AlertNotificationService:
         return all_sent
 
     # -----------------------------------------------------------------
+    # Recipients
+    # -----------------------------------------------------------------
+
+    @staticmethod
+    def _decrypted(value: Optional[str], tenant_id: int) -> Optional[str]:
+        """Decrypt user PII; fail closed for undecryptable ciphertext."""
+        if not value:
+            return None
+        try:
+            return decrypt_pii(value, tenant_id)
+        except (ValueError, TypeError, KeyError, OSError):
+            # Pre-encryption plaintext rows are used as-is; ciphertext that
+            # cannot be decrypted is never sent anywhere.
+            return None if looks_like_pii_ciphertext(value) else value
+
+    async def _recipient_contacts(
+        self, raw_recipients: List[Any]
+    ) -> tuple[List[str], List[str]]:
+        """Emails and phone numbers for a target's alert recipients.
+
+        Recipients are user IDs (owner decision): only users who are still
+        active in this tenant are contacted, with their current, decrypted
+        email and phone. Free-form strings saved before that change are
+        still honoured until the target is edited.
+        """
+        from app.base_models import User
+
+        emails: List[str] = []
+        phones: List[str] = []
+        user_ids = [r for r in raw_recipients if isinstance(r, int)]
+        if user_ids:
+            result = await self.db.execute(
+                select(User).where(
+                    User.tenant_id == self.tenant_id,
+                    User.id.in_(user_ids),
+                    User.is_active == True,  # noqa: E712
+                    User.is_deleted == False,  # noqa: E712
+                )
+            )
+            for user in result.scalars().all():
+                email = self._decrypted(user.email, user.tenant_id)
+                if email and "@" in email:
+                    emails.append(email)
+                phone = self._decrypted(user.phone, user.tenant_id)
+                if phone and phone.startswith("+"):
+                    phones.append(phone)
+
+        for legacy in raw_recipients:
+            if not isinstance(legacy, str):
+                continue
+            if "@" in legacy:
+                emails.append(legacy)
+            elif legacy.startswith("+"):
+                phones.append(legacy)
+
+        return list(dict.fromkeys(emails)), list(dict.fromkeys(phones))
+
+    # -----------------------------------------------------------------
     # Orchestrator
     # -----------------------------------------------------------------
 
@@ -1180,13 +1239,12 @@ class AlertNotificationService:
                     tenant_id=self.tenant_id,
                 )
 
+        email_recipients, phone_numbers = await self._recipient_contacts(
+            target.notification_recipients or []
+        )
+
         # -- Email --------------------------------------------------------
         if target.notify_email:
-            raw_recipients = target.notification_recipients or []
-            # Filter to only strings that look like email addresses
-            email_recipients = [
-                r for r in raw_recipients if isinstance(r, str) and "@" in r
-            ]
             if email_recipients:
                 try:
                     results["email"] = await self.send_email_notification(
@@ -1212,13 +1270,6 @@ class AlertNotificationService:
 
         # -- WhatsApp -----------------------------------------------------
         if target.notify_whatsapp:
-            raw_recipients = target.notification_recipients or []
-            # Phone numbers start with '+' and do not contain '@'
-            phone_numbers = [
-                r
-                for r in raw_recipients
-                if isinstance(r, str) and r.startswith("+") and "@" not in r
-            ]
             if phone_numbers:
                 try:
                     results["whatsapp"] = await self.send_whatsapp_notification(

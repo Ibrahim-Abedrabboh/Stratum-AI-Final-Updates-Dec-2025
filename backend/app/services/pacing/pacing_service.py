@@ -625,9 +625,17 @@ class TargetService:
         max_value: Optional[float] = None,
         warning_threshold_pct: float = 10.0,
         critical_threshold_pct: float = 20.0,
+        notify_slack: bool = True,
+        notify_email: bool = True,
+        notify_whatsapp: bool = False,
+        notification_recipients: Optional[List[int]] = None,
         created_by_user_id: Optional[int] = None,
     ) -> Target:
-        """Create a new target."""
+        """Create a new target.
+
+        ``notification_recipients`` are user IDs already checked with
+        ``validate_recipient_ids``.
+        """
         # Convert monetary values to cents if applicable
         target_value_cents = None
         if metric_type in [
@@ -655,6 +663,10 @@ class TargetService:
             max_value=max_value,
             warning_threshold_pct=warning_threshold_pct,
             critical_threshold_pct=critical_threshold_pct,
+            notify_slack=notify_slack,
+            notify_email=notify_email,
+            notify_whatsapp=notify_whatsapp,
+            notification_recipients=notification_recipients,
             created_by_user_id=created_by_user_id,
         )
 
@@ -664,6 +676,34 @@ class TargetService:
 
         logger.info(f"Created target {target.id}: {name} ({metric_type.value})")
         return target
+
+    async def validate_recipient_ids(self, user_ids: List[int]) -> List[int]:
+        """Alert recipients must be active, non-deleted users of this tenant.
+
+        Returns the IDs de-duplicated in their given order; raises
+        ``ValueError`` naming the IDs that are not allowed.
+        """
+        from app.base_models import User
+
+        wanted = list(dict.fromkeys(user_ids))
+        if not wanted:
+            return []
+        result = await self.db.execute(
+            select(User.id).where(
+                User.tenant_id == self.tenant_id,
+                User.id.in_(wanted),
+                User.is_active == True,  # noqa: E712
+                User.is_deleted == False,  # noqa: E712
+            )
+        )
+        allowed = set(result.scalars().all())
+        rejected = [uid for uid in wanted if uid not in allowed]
+        if rejected:
+            raise ValueError(
+                "Alert recipients must be active users of this workspace; "
+                f"not allowed: {rejected}"
+            )
+        return wanted
 
     async def get_target(self, target_id: UUID) -> Optional[Target]:
         """Get a target by ID."""
