@@ -320,3 +320,54 @@ async def test_requires_manager_role(
     resp = await client.post(_dismiss_url(tid, campaign.id), headers=headers)
 
     assert resp.status_code == 403
+
+
+async def test_apply_is_refused_on_a_dismissed_recommendation(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    # A page loaded before the dismissal must not queue a change for a
+    # campaign that is now hidden from the Command Center.
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "scale")
+    resp = await authenticated_client.post(_dismiss_url(tid, campaign.id))
+    assert resp.status_code == 200, resp.text
+
+    applied = await authenticated_client.post(
+        f"/api/v1/tenant/{tid}/command-center/{campaign.id}/apply",
+        json={"expected_action": "scale"},
+    )
+
+    assert applied.status_code == 409
+    assert "dismissed" in applied.json()["detail"]
+    assert await _queue_rows(db_session, tid) == []
+
+
+async def test_old_open_action_outside_the_apply_window_does_not_block(
+    authenticated_client: AsyncClient, db_session, test_tenant
+):
+    # Same window as Apply's duplicate check (score day - 7 days): an older
+    # row stuck in "applying" must not block Dismiss forever.
+    from app.models.trust_layer import FactActionsQueue
+
+    tid = test_tenant["id"]
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "scale")
+    db_session.add(
+        FactActionsQueue(
+            tenant_id=tid,
+            date=_today() - dt.timedelta(days=30),
+            action_type="budget_increase",
+            entity_type="campaign",
+            entity_id=campaign.external_id,
+            entity_name=campaign.name,
+            platform="meta",
+            action_json=json.dumps({"source": "command_center"}),
+            status="applying",
+        )
+    )
+    await db_session.flush()
+
+    resp = await authenticated_client.post(_dismiss_url(tid, campaign.id))
+
+    assert resp.status_code == 200, resp.text

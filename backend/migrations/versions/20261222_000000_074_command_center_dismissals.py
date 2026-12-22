@@ -7,8 +7,16 @@ they are not automation actions.
 
 Production safety: creates a new, empty table with its index, enables and
 forces row-level security and adds the tenant policy used by every tenant
-table (migration 068). No existing table or row is touched. The runtime
-role gets access through the default privileges set in migration 072.
+table (migration 068). No existing row is read or changed, but the foreign
+keys take SHARE ROW EXCLUSIVE locks on tenants, campaigns and users (writes
+wait, reads do not) for the few milliseconds the DDL takes; lock_timeout
+makes the migration fail fast instead of queueing writes behind a long
+transaction, and it can simply be retried. The runtime role gets access
+through the default privileges set in migration 072.
+
+Rollback: downgrade drops the table and every recorded dismissal (the
+campaigns simply show again); it takes ACCESS EXCLUSIVE locks on the three
+referenced tables, also bounded by lock_timeout.
 
 Revision ID: 074_command_center_dismissals
 Revises: 073_scaling_scores_health_unique
@@ -26,9 +34,12 @@ depends_on = None
 _TABLE = "command_center_dismissals"
 _INDEX = "ix_command_center_dismissals_tenant_campaign"
 _POLICY = "tenant_isolation_policy"
+# Fail fast rather than queue writes behind a long transaction (as in 068).
+_LOCK_TIMEOUT = "SET LOCAL lock_timeout = '5s'"
 
 
 def upgrade() -> None:
+    op.execute(_LOCK_TIMEOUT)
     op.create_table(
         _TABLE,
         sa.Column("id", sa.BigInteger(), primary_key=True, autoincrement=True),
@@ -72,6 +83,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute(_LOCK_TIMEOUT)
     op.execute(f"DROP POLICY IF EXISTS {_POLICY} ON {_TABLE}")
     op.drop_index(_INDEX, table_name=_TABLE)
     op.drop_table(_TABLE)

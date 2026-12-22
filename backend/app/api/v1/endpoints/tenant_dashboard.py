@@ -908,6 +908,14 @@ async def apply_command_center_action(
             detail="The campaign's score has changed since the page loaded; refresh and review it again.",
         )
 
+    # A dismissed recommendation is hidden from the Command Center; a page
+    # loaded before the dismissal must not queue a change for it.
+    if await is_dismissed(db, tenant_id, campaign.id, stored):
+        raise HTTPException(
+            status_code=409,
+            detail="This recommendation was dismissed; it is offered again when it changes.",
+        )
+
     platform = str(getattr(campaign.platform, "value", campaign.platform))
     await _refuse_duplicate_apply(db, tenant_id, campaign, platform, stored.date)
 
@@ -1038,7 +1046,7 @@ async def dismiss_command_center_recommendation(
     if await is_dismissed(db, tenant_id, campaign.id, stored):
         return APIResponse(success=True, data={**result, "already_dismissed": True})
 
-    if await _has_open_action(db, tenant_id, campaign):
+    if await _has_open_action(db, tenant_id, campaign, stored.date):
         raise HTTPException(
             status_code=409,
             detail=(
@@ -1060,9 +1068,13 @@ async def dismiss_command_center_recommendation(
 
 
 async def _has_open_action(
-    db: AsyncSession, tenant_id: int, campaign: Campaign
+    db: AsyncSession, tenant_id: int, campaign: Campaign, score_date: date
 ) -> bool:
-    """Whether an autopilot action for this campaign has not finished yet."""
+    """Whether an autopilot action for this campaign has not finished yet.
+
+    Uses the same window as Apply's duplicate check (score day - 7 days), so
+    an old row stuck in ``applying`` does not block Dismiss forever.
+    """
     from app.models.trust_layer import FactActionsQueue
 
     platform = str(getattr(campaign.platform, "value", campaign.platform))
@@ -1075,6 +1087,7 @@ async def _has_open_action(
                 FactActionsQueue.entity_id == campaign.external_id,
                 FactActionsQueue.platform == platform,
                 FactActionsQueue.status.in_(_OPEN_ACTION_STATUSES),
+                FactActionsQueue.date >= score_date - timedelta(days=7),
             )
             .limit(1)
         )
