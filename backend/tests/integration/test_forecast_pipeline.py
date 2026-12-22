@@ -360,3 +360,48 @@ def test_daily_forecasts_are_scheduled():
 
     tasks = {e["task"] for e in celery_app.conf.beat_schedule.values()}
     assert "app.workers.tasks.generate_daily_forecasts" in tasks
+
+
+def test_nightly_rollup_covers_a_year_for_daily_kpis(sync_engine):
+    """GET /pacing/kpis/daily allows a 366-day range; the nightly run must
+    roll up that far, not just the forecaster's 60-day window."""
+    from app.workers.tasks.forecast import generate_forecast
+
+    days_back = (200, 365, 400)
+    with Session(sync_engine) as s:
+        tid = _tenant(s, "fc-year")
+        cid = _campaign_with_history(s, tid, 0)
+        for back in days_back:
+            s.execute(
+                text(
+                    "INSERT INTO campaign_metrics (tenant_id, campaign_id, date, "
+                    "impressions, clicks, conversions, spend_cents, revenue_cents) "
+                    "VALUES (:t, :c, :d, 1000, 50, 5, 10000, 25000)"
+                ),
+                {"t": tid, "c": cid, "d": _today() - timedelta(days=back)},
+            )
+        s.commit()
+    try:
+        generate_forecast.apply(args=(tid,)).get()
+
+        def has_row(back):
+            return _count(
+                sync_engine,
+                "SELECT count(*) FROM daily_kpis WHERE tenant_id = :t "
+                "AND platform IS NULL AND date = :d",
+                t=tid,
+                d=_today() - timedelta(days=back),
+            )
+
+        assert has_row(200) == 1
+        assert has_row(365) == 1
+        assert has_row(400) == 0
+    finally:
+        with Session(sync_engine) as s:
+            for table in ("forecasts", "daily_kpis", "campaign_metrics", "campaigns"):
+                s.execute(
+                    text(f"DELETE FROM {table} WHERE tenant_id = :t"),  # nosec B608
+                    {"t": tid},
+                )
+            s.execute(text("DELETE FROM tenants WHERE id = :t"), {"t": tid})
+            s.commit()

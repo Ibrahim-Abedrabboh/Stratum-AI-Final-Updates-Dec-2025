@@ -121,7 +121,7 @@ task_routes = {
 | `evaluate_all_rules` | Every 15 min | rules | Evaluate automation rules |
 | `sync_all_campaigns` | Hourly (0 min) | sync | Sync campaign data from platforms |
 | `refresh_all_competitors` | Every 6 hours | intel | Refresh competitor data |
-| `generate_daily_forecasts` | 5:00 AM UTC | ml | Per tenant: roll up `daily_kpis`, measure next-day forecasts, store 30-day forecasts (kept 90 days) |
+| `generate_daily_forecasts` | 5:00 AM UTC | ml | Per tenant: roll up the last 366 days of `daily_kpis` (read by `GET /pacing/kpis/daily`), measure next-day forecasts, store 30-day forecasts (kept 90 days) |
 | `calculate_fatigue_scores` | 3:00 AM UTC | default | Calculate creative fatigue |
 | `process_audit_logs` | Every minute | default | Process audit log queue |
 | `calculate_usage_rollup` | 1:00 AM UTC | default | Calculate usage metrics |
