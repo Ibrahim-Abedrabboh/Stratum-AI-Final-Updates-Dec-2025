@@ -63,6 +63,8 @@ export default function Pacing() {
   const { user } = useAuth()
   // The server accepts target changes from managers and above only.
   const canManageTargets = !!user?.role && meetsRoleRequirement(user.role, 'manager')
+  // Acknowledge/Resolve: analyst and above (owner decision); viewers are read-only.
+  const canActOnAlerts = !!user?.role && meetsRoleRequirement(user.role, 'analyst')
 
   // Inactive targets too, so the Targets tab can show them as Inactive.
   const targetsQuery = useTargets({ includeInactive: true })
@@ -382,24 +384,26 @@ export default function Pacing() {
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => acknowledgeAlert.mutate({ alertId: alert.id })}
-                    disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
-                    aria-label={t('pacing.page.acknowledgeLabel', { title: alert.title })}
-                    className="px-3 py-1 text-sm rounded-lg border hover:bg-muted disabled:opacity-50"
-                  >
-                    {t('pacing.page.acknowledge')}
-                  </button>
-                  <button
-                    onClick={() => resolveAlert.mutate({ alertId: alert.id })}
-                    disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
-                    aria-label={t('pacing.page.resolveLabel', { title: alert.title })}
-                    className="px-3 py-1 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    {t('pacing.page.resolve')}
-                  </button>
-                </div>
+                {canActOnAlerts && (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => acknowledgeAlert.mutate({ alertId: alert.id })}
+                      disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
+                      aria-label={t('pacing.page.acknowledgeLabel', { title: alert.title })}
+                      className="px-3 py-1 text-sm rounded-lg border hover:bg-muted disabled:opacity-50"
+                    >
+                      {t('pacing.page.acknowledge')}
+                    </button>
+                    <button
+                      onClick={() => resolveAlert.mutate({ alertId: alert.id })}
+                      disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
+                      aria-label={t('pacing.page.resolveLabel', { title: alert.title })}
+                      className="px-3 py-1 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    >
+                      {t('pacing.page.resolve')}
+                    </button>
+                  </div>
+                )}
               </div>
             ))
           )}
