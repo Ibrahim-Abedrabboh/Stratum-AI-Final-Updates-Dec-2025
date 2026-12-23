@@ -77,11 +77,26 @@ async def export_user_data(
     )
     requesting_user = requesting_result.scalar_one_or_none()
 
+    # The token can outlive the account (removal whose revocation failed).
+    if (
+        not requesting_user
+        or requesting_user.is_deleted
+        or not requesting_user.is_active
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to export this user's data",
+        )
     if requesting_user_id != export_request.user_id:
-        if not requesting_user or requesting_user.role.value != "admin":
+        if requesting_user.role.value != "admin":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to export this user's data",
+            )
+        if getattr(user.role, "value", user.role) == "superadmin":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="A superadmin account's data cannot be exported by a tenant admin",
             )
 
     # Collect user data
@@ -252,11 +267,11 @@ async def anonymize_user_data(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to anonymize this user's data",
             )
-        # Irreversible; only a superadmin may do this to a superadmin.
+        # Irreversible; a tenant admin may not do this to a superadmin.
         if getattr(user.role, "value", user.role) == "superadmin":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Only a superadmin can anonymize a superadmin account",
+                detail="A superadmin account cannot be anonymized by a tenant admin",
             )
 
     tables_affected = []

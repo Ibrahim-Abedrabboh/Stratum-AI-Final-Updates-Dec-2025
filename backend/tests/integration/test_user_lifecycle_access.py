@@ -282,3 +282,44 @@ async def test_reinviting_a_deactivated_invitee_is_refused(
 
     # Re-inviting would send a link accept-invite now refuses.
     assert resp.status_code == 409, resp.text
+
+
+async def _enterprise(db_session, tenant_id):
+    from sqlalchemy import update
+
+    from app.base_models import Tenant
+
+    # GDPR tools are an enterprise feature (tier gate answers 403 first).
+    await db_session.execute(
+        update(Tenant).where(Tenant.id == tenant_id).values(plan="enterprise")
+    )
+
+
+async def test_removed_admin_cannot_export_users_data(client, db_session, test_tenant):
+    await _enterprise(db_session, test_tenant["id"])
+    gone = await _user(
+        db_session, test_tenant["id"], "admin", deleted=True, active=False
+    )
+    member = await _user(db_session, test_tenant["id"], "analyst")
+    headers = _headers(gone.id, test_tenant["id"], "admin")
+
+    resp = await client.post(
+        "/api/v1/gdpr/export", json={"user_id": member.id}, headers=headers
+    )
+
+    assert resp.status_code in (401, 403), resp.text
+    assert "profile" not in resp.text
+
+
+async def test_tenant_admin_cannot_export_a_superadmin(
+    authenticated_client, db_session, test_tenant
+):
+    await _enterprise(db_session, test_tenant["id"])
+    boss = await _user(db_session, test_tenant["id"], "superadmin")
+
+    resp = await authenticated_client.post(
+        "/api/v1/gdpr/export", json={"user_id": boss.id}
+    )
+
+    assert resp.status_code == 403, resp.text
+    assert "superadmin" in resp.text.lower()

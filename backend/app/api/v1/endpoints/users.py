@@ -376,7 +376,12 @@ async def invite_user(
     if existing_user:
         # accept-invite refuses deactivated invitees, so a new link would
         # not work; reactivating is an explicit admin action.
-        if not existing_user.is_active or existing_user.is_deleted:
+        if existing_user.is_deleted:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This person's pending invitation was removed and cannot be resent.",
+            )
+        if not existing_user.is_active:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="This invitation was deactivated; reactivate the user first.",
