@@ -407,12 +407,14 @@ class User(Base, TimestampMixin, SoftDeleteMixin, TenantMixin):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 
     # Authentication
-    email: Mapped[str] = mapped_column(String(255), nullable=False)  # Encrypted
+    # Encrypted; sized for the ciphertext (migration 076).
+    email: Mapped[str] = mapped_column(String(2048), nullable=False)
     email_hash: Mapped[str] = mapped_column(String(64), nullable=False)  # For lookups
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
 
     # Profile (PII - encrypted)
-    full_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    # Encrypted; sized for the ciphertext (migration 076).
+    full_name: Mapped[Optional[str]] = mapped_column(String(2048), nullable=True)
     # Encrypted; sized for the ciphertext (migration 075).
     phone: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     avatar_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)

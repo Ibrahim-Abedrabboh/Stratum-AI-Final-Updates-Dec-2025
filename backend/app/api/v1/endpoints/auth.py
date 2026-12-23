@@ -1038,11 +1038,12 @@ async def register(
     # flow already implemented in core/subscription.py.
     slug_base = re.sub(r"[^a-z0-9]+", "-", email_lower.split("@")[0]).strip("-")
     slug = f"{slug_base}-{secrets.token_hex(4)}"
-    tenant_name = (
-        f"{request_data.full_name}'s Workspace"
-        if request_data.full_name
-        else f"{slug_base}'s Workspace"
-    )
+    # Shorten the owner's name so the whole tenant name fits tenants.name: a
+    # name at full_name's 255-character limit would otherwise overflow it.
+    suffix = "'s Workspace"
+    owner = (request_data.full_name or "").strip() or slug_base
+    owner = owner[: Tenant.__table__.c.name.type.length - len(suffix)].rstrip()
+    tenant_name = f"{owner}{suffix}"
 
     trial_end = datetime.now(timezone.utc) + timedelta(days=14)
 

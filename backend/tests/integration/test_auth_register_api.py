@@ -64,6 +64,31 @@ class TestRegister:
         assert data["is_verified"] is True
         assert data["tenant_id"]
 
+    async def test_register_accepts_maximum_length_email_and_arabic_name(
+        self, client, verification_token
+    ):
+        """Long inputs the API accepts must also fit their encrypted columns.
+
+        users.email and users.full_name hold encrypt_pii output, which is far
+        longer than the input: VARCHAR(255) only fit 79 ASCII characters (39
+        Arabic), so these registrations failed with a truncation error.
+        Migration 076 widened both columns.
+        """
+        # 64-char local part + three 60-char labels + ".com": a 251-char valid address.
+        local = "s" + uuid.uuid4().hex[:8] + "a" * 55
+        email = f"{local}@{'b' * 60}.{'c' * 60}.{'d' * 60}.com"
+        full_name = "م" * 255
+        assert len(email) == 251
+
+        resp = await client.post(
+            _URL,
+            json=_payload(verification_token, email=email, full_name=full_name),
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()["data"]
+        assert data["email"] == email
+        assert data["full_name"] == full_name
+
     async def test_duplicate_email_rejected(self, client, verification_token):
         payload = _payload(verification_token)
 
