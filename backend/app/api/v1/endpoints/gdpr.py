@@ -12,6 +12,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
+from redis.exceptions import RedisError
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -236,11 +237,26 @@ async def anonymize_user_data(
     )
     requesting_user = requesting_result.scalar_one_or_none()
 
+    if (
+        not requesting_user
+        or requesting_user.is_deleted
+        or not requesting_user.is_active
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to anonymize this user's data",
+        )
     if requesting_user_id != anonymize_request.user_id:
-        if not requesting_user or requesting_user.role.value != "admin":
+        if requesting_user.role.value != "admin":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to anonymize this user's data",
+            )
+        # Irreversible; only a superadmin may do this to a superadmin.
+        if getattr(user.role, "value", user.role) == "superadmin":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only a superadmin can anonymize a superadmin account",
             )
 
     tables_affected = []
@@ -319,7 +335,7 @@ async def anonymize_user_data(
     # rolled back because Redis is down.
     try:
         await revoke_user_tokens(user.id)
-    except (ConnectionError, TimeoutError, OSError) as exc:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
         logger.error(
             "gdpr_session_revocation_failed",
             user_id=user.id,

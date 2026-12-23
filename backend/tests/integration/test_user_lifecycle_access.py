@@ -153,3 +153,132 @@ async def test_deactivated_invitee_cannot_accept_the_invite(
         await db_session.execute(select(User).where(User.id == invitee_id))
     ).scalar_one()
     assert row.is_active is False
+
+
+# ---------------------------------------------------------------------------
+# Re-review follow-ups
+# ---------------------------------------------------------------------------
+
+
+async def test_removal_succeeds_when_redis_is_down(
+    authenticated_client, db_session, test_tenant, monkeypatch
+):
+    # redis.exceptions errors are not the Python builtins; a Redis outage
+    # must not turn a committed removal into a 500.
+    import redis.exceptions
+
+    from app.api.v1.endpoints import users as users_module
+
+    async def redis_down(_user_id):
+        raise redis.exceptions.ConnectionError("redis down (test)")
+
+    monkeypatch.setattr(users_module, "revoke_user_tokens", redis_down)
+    member = await _user(db_session, test_tenant["id"], "analyst")
+
+    resp = await authenticated_client.delete(f"/api/v1/users/{member.id}")
+
+    assert resp.status_code == 200, resp.text
+
+
+async def test_repeating_a_role_change_still_ends_sessions(
+    authenticated_client, db_session, test_tenant, monkeypatch
+):
+    # A retry after a failed revocation finds the role already changed; it
+    # must still revoke, so retrying repairs the failure.
+    from app.api.v1.endpoints import users as users_module
+
+    revoked: list[int] = []
+
+    async def spy(user_id):
+        revoked.append(user_id)
+
+    monkeypatch.setattr(users_module, "revoke_user_tokens", spy)
+    member = await _user(db_session, test_tenant["id"], "viewer")
+
+    resp = await authenticated_client.patch(
+        f"/api/v1/users/{member.id}", json={"role": "viewer"}
+    )
+
+    assert resp.status_code == 200, resp.text
+    assert revoked == [member.id]
+
+
+@pytest.mark.parametrize("state", ["deleted", "demoted"])
+async def test_stale_admin_token_cannot_manage_users(
+    client, db_session, test_tenant, state
+):
+    # The account was removed or demoted but its old admin token was not
+    # revoked (e.g. Redis was down). User management checks the caller's
+    # current account, not the token's role.
+    if state == "deleted":
+        caller = await _user(
+            db_session, test_tenant["id"], "admin", deleted=True, active=False
+        )
+    else:
+        caller = await _user(db_session, test_tenant["id"], "viewer")
+    victim = await _user(db_session, test_tenant["id"], "admin")
+    headers = _headers(caller.id, test_tenant["id"], "admin")
+
+    invite = await client.post(
+        "/api/v1/users/invite",
+        json={"email": f"new-{uuid.uuid4().hex[:6]}@example.com", "role": "admin"},
+        headers=headers,
+    )
+    demote = await client.patch(
+        f"/api/v1/users/{victim.id}", json={"role": "viewer"}, headers=headers
+    )
+    remove = await client.delete(f"/api/v1/users/{victim.id}", headers=headers)
+
+    for resp in (invite, demote, remove):
+        assert resp.status_code in (401, 403), resp.text
+
+
+async def test_tenant_admin_cannot_anonymise_a_superadmin(
+    authenticated_client, db_session, test_tenant
+):
+    from sqlalchemy import update
+
+    from app.base_models import Tenant
+
+    # GDPR tools are an enterprise feature; without this the tier gate
+    # answers 403 before the role check is reached.
+    await db_session.execute(
+        update(Tenant).where(Tenant.id == test_tenant["id"]).values(plan="enterprise")
+    )
+    boss = await _user(db_session, test_tenant["id"], "superadmin")
+
+    resp = await authenticated_client.post(
+        "/api/v1/gdpr/anonymize",
+        json={"user_id": boss.id, "confirmation": "CONFIRM_DELETE"},
+    )
+
+    assert resp.status_code == 403, resp.text
+    assert "superadmin" in resp.text.lower()
+
+
+async def test_reinviting_a_deactivated_invitee_is_refused(
+    authenticated_client, db_session, test_tenant
+):
+    from app.base_models import User, UserRole
+    from app.core.security import encrypt_pii, get_password_hash, hash_pii_for_lookup
+
+    email = f"pending-{uuid.uuid4().hex[:6]}@example.com"
+    db_session.add(
+        User(
+            tenant_id=test_tenant["id"],
+            email=encrypt_pii(email),
+            email_hash=hash_pii_for_lookup(email),
+            password_hash=get_password_hash("integration-pass-123"),
+            role=UserRole.ANALYST,
+            is_active=False,
+            is_verified=False,
+        )
+    )
+    await db_session.flush()
+
+    resp = await authenticated_client.post(
+        "/api/v1/users/invite", json={"email": email, "role": "analyst"}
+    )
+
+    # Re-inviting would send a link accept-invite now refuses.
+    assert resp.status_code == 409, resp.text

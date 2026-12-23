@@ -19,6 +19,7 @@ from fastapi import (
     status,
 )
 from pydantic import BaseModel, EmailStr, Field
+from redis.exceptions import RedisError
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -63,6 +64,43 @@ def _safe_decrypt(value: Optional[str], tenant_id: Optional[int]) -> Optional[st
         return None if looks_like_pii_ciphertext(value) else value
 
 
+async def _current_admin_role(request: Request, db: AsyncSession) -> str:
+    """The caller's current role, read from the database, for user management.
+
+    The token's role can be stale (a removed or demoted admin whose token
+    was not revoked), so invite, update and remove check the account: it
+    must be active and not deleted (get_current_user), and an admin in this
+    tenant (users.role at home, the membership role elsewhere) or a
+    superadmin.
+    """
+    from app.db.auth_lookup import tenant_visit
+    from app.tenancy.deps import get_current_user
+
+    caller = await get_current_user(request, db)
+    role: Optional[str] = getattr(caller.role, "value", caller.role)
+    tenant_id = getattr(request.state, "tenant_id", None)
+    if role != "superadmin" and tenant_id is not None and tenant_id != caller.tenant_id:
+        async with tenant_visit(db, int(tenant_id)):
+            membership = (
+                await db.execute(
+                    select(UserTenantMembership).where(
+                        UserTenantMembership.user_id == caller.id,
+                        UserTenantMembership.tenant_id == tenant_id,
+                        UserTenantMembership.is_active == True,  # noqa: E712
+                    )
+                )
+            ).scalar_one_or_none()
+        role = (
+            getattr(membership.role, "value", membership.role) if membership else None
+        )
+    if role not in ("admin", "superadmin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+    return str(role)
+
+
 def _refuse_superadmin_target(target: User, requester_role: Optional[str]) -> None:
     """Only a superadmin may change a superadmin's role, status or account."""
     target_role = getattr(target.role, "value", target.role)
@@ -82,7 +120,7 @@ async def _end_sessions(user_id: int) -> None:
     """
     try:
         await revoke_user_tokens(user_id)
-    except (ConnectionError, TimeoutError, OSError) as exc:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
         logger.error(
             "user_session_revocation_failed",
             user_id=user_id,
@@ -319,6 +357,7 @@ async def invite_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can invite users",
         )
+    requester_role = await _current_admin_role(request, db)
 
     # Check if email already exists
     email_hash = hash_pii_for_lookup(invite_data.email.lower())
@@ -334,6 +373,15 @@ async def invite_user(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="User with this email already exists",
         )
+    if existing_user:
+        # accept-invite refuses deactivated invitees, so a new link would
+        # not work; reactivating is an explicit admin action.
+        if not existing_user.is_active or existing_user.is_deleted:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This invitation was deactivated; reactivate the user first.",
+            )
+        _refuse_superadmin_target(existing_user, requester_role)
 
     # Tier-limit gate — raises 402 with structured upgrade payload
     # when the tenant's max_users ceiling is hit (see services/
@@ -418,6 +466,8 @@ async def invite_user(
         )
 
     await db.commit()
+    if existing_user:
+        await _end_sessions(user.id)
 
     # Get inviter name and tenant name for the email
     inviter_name = "An administrator"
@@ -512,6 +562,7 @@ async def update_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can update users",
         )
+    requester_role = await _current_admin_role(request, db)
 
     result = await db.execute(
         select(User).where(
@@ -538,7 +589,6 @@ async def update_user(
                 detail="You cannot change your own role or status",
             )
         _refuse_superadmin_target(user, requester_role)
-    previous_access = (user.role, user.is_active)
 
     # Update fields
     if update_data.full_name is not None:
@@ -568,7 +618,9 @@ async def update_user(
     await _sync_home_membership(db, user)
     await db.commit()
 
-    if (user.role, user.is_active) != previous_access:
+    # Also when nothing changed: a retry after a failed revocation finds
+    # the role already updated and must still end the old sessions.
+    if changes_access:
         await _end_sessions(user.id)
 
     logger.info(f"Updated user {user_id} in tenant {tenant_id}")
@@ -619,6 +671,7 @@ async def delete_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can remove users",
         )
+    requester_role = await _current_admin_role(request, db)
 
     # Cannot delete yourself
     if user_id == requester_id:
