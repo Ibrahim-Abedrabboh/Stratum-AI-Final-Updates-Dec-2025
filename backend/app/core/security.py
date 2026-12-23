@@ -154,6 +154,12 @@ def decode_token(token: str) -> Optional[dict[str, Any]]:
     Returns:
         Decoded token payload or None if invalid
     """
+    # A JWT is unpadded base64url (RFC 7515), but PyJWT also accepts "="
+    # padding. The blacklist is keyed on the token's text, so a padded copy of
+    # a signed-out token would verify and not be found there.
+    if "=" in token:
+        return None
+
     try:
         payload = jwt.decode(
             token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]

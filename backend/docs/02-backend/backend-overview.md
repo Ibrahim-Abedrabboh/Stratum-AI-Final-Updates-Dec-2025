@@ -354,8 +354,22 @@ raise HTTPException(
 ### WebSocket Endpoint
 
 ```
-WS /ws?tenant_id=1&token=jwt_token
+WS /ws
+Sec-WebSocket-Protocol: bearer.<access_jwt>
 ```
+
+The token goes in the subprotocol, never the query string. `?tenant_id=` is
+honoured for superadmins only.
+
+The server checks token revocation, account status and tenant access when the
+socket opens and at least every 30 seconds after that. It closes the socket when a check
+fails or the access token expires:
+
+- `4001`: not authorized any more. Get a new token before reconnecting.
+- `1013`: the check could not be made (Redis or database unavailable). Retry later.
+
+A connection refused during the handshake appears to clients as HTTP 403, not
+as one of these codes.
 
 **Message Types:**
 - `emq_update` - EMQ score changes

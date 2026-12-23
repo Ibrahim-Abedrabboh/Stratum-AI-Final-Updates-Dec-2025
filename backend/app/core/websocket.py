@@ -222,8 +222,14 @@ class WebSocketManager:
 
         return client_id
 
-    async def disconnect(self, client_id: str) -> None:
-        """Disconnect and cleanup a WebSocket client."""
+    async def disconnect(
+        self, client_id: str, code: int = 1000, reason: Optional[str] = None
+    ) -> None:
+        """Disconnect and cleanup a WebSocket client.
+
+        The client is removed from every index before the socket is closed, so
+        it receives nothing more even if the close itself is slow or fails.
+        """
         client = self._connections.pop(client_id, None)
         if not client:
             return
@@ -242,7 +248,7 @@ class WebSocketManager:
         # Close the connection — use try/except instead of state check to
         # avoid TOCTOU race where state changes between check and close().
         try:
-            await client.websocket.close()
+            await client.websocket.close(code=code, reason=reason)
         except (ConnectionError, OSError, RuntimeError, WebSocketDisconnect):
             pass  # Client already disconnected or connection reset
 
