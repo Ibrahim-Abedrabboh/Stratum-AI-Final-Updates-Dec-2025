@@ -61,7 +61,8 @@ async def pacing_tenant_id(request: Request, db: AsyncSession = Depends(get_db))
 
     That is the token's tenant claim (``/auth/switch-tenant`` changes it,
     together with the role), or, for a superadmin, the X-Tenant-ID tenant once
-    the superadmin role is confirmed in the database. Never the user's home
+    the superadmin role is confirmed in the database (only tokens without a
+    tenant claim use X-Tenant-ID). Never the user's home
     tenant, which can differ after a switch.
     """
     tenant_id = getattr(request.state, "tenant_id", None)
@@ -72,7 +73,9 @@ async def pacing_tenant_id(request: Request, db: AsyncSession = Depends(get_db))
     claims = getattr(request.state, "_jwt_payload", None) or {}
     if claims.get("tenant_id") != tenant_id:
         # Only a superadmin's X-Tenant-ID reaches here (TenantMiddleware); a
-        # role claim is not enough, so confirm it and scope RLS to the tenant.
+        # role claim is not enough, so confirm the role in the database. A
+        # verified superadmin may read every tenant under RLS, so isolation
+        # on this path rests on pacing filtering by this tenant_id.
         await require_super_admin(request, db)
     return int(tenant_id)
 
