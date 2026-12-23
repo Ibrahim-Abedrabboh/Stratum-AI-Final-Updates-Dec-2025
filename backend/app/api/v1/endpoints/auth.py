@@ -1727,11 +1727,17 @@ async def accept_invite(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User account not found.",
         )
+    # Invitees are created active; one an admin has since deactivated must
+    # not reactivate themself with a still-valid link.
+    if not user.is_active or user.gdpr_anonymized_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This invitation is no longer valid.",
+        )
 
     # Activate: set the chosen password + name, mark verified
     user.password_hash = get_password_hash(request_data.password)
     user.full_name = encrypt_pii(request_data.full_name.strip(), user.tenant_id)
-    user.is_active = True
     user.is_verified = True
     user.updated_at = datetime.now(timezone.utc)
     await db.commit()
