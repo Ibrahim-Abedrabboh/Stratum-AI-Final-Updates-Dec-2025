@@ -221,4 +221,22 @@ describe('Pacing page', () => {
     await waitFor(() => expect(newTarget).toHaveFocus())
     expect(screen.queryByRole('button', { name: 'stub-close' })).not.toBeInTheDocument()
   })
+
+  it('shows alert actions to analysts but not to viewers', () => {
+    auth.role = 'viewer'
+    const { unmount } = renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /Alerts/ }))
+
+    expect(screen.getByText('Spend underpacing')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Acknowledge/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Resolve/ })).not.toBeInTheDocument()
+    unmount()
+
+    auth.role = 'analyst'
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /Alerts/ }))
+
+    expect(screen.getByRole('button', { name: 'Acknowledge Spend underpacing' })).toBeInTheDocument()
+    auth.role = 'manager'
+  })
 })

@@ -15,11 +15,11 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.permissions import require_role
+from app.auth.permissions import require_role, require_super_admin
 from app.core.logging import get_logger
 from app.models import User
 from app.models.pacing import (
@@ -54,6 +54,30 @@ from app.tenancy.deps import get_current_user, get_db
 
 logger = get_logger(__name__)
 router = APIRouter()
+
+
+async def pacing_tenant_id(request: Request, db: AsyncSession = Depends(get_db)) -> int:
+    """The tenant this request acts on, the one its role was checked against.
+
+    That is the token's tenant claim (``/auth/switch-tenant`` changes it,
+    together with the role), or, for a superadmin, the X-Tenant-ID tenant once
+    the superadmin role is confirmed in the database (only tokens without a
+    tenant claim use X-Tenant-ID). Never the user's home
+    tenant, which can differ after a switch.
+    """
+    tenant_id = getattr(request.state, "tenant_id", None)
+    if tenant_id is None:
+        raise HTTPException(
+            status_code=400, detail="Choose a workspace (X-Tenant-ID) to use pacing."
+        )
+    claims = getattr(request.state, "_jwt_payload", None) or {}
+    if claims.get("tenant_id") != tenant_id:
+        # Only a superadmin's X-Tenant-ID reaches here (TenantMiddleware); a
+        # role claim is not enough, so confirm the role in the database. A
+        # verified superadmin may read every tenant under RLS, so isolation
+        # on this path rests on pacing filtering by this tenant_id.
+        await require_super_admin(request, db)
+    return int(tenant_id)
 
 
 # =============================================================================
@@ -173,6 +197,9 @@ class AlertDismiss(BaseModel):
 
 # Target changes drive alerts to colleagues; same roles as forecast generation.
 _TARGET_WRITE_ROLES = ["superadmin", "admin", "manager"]
+# Owner decision: acknowledging, resolving and dismissing alerts changes only
+# the alert's status; analysts may do it, viewers are read-only.
+_ALERT_ACTION_ROLES = ["superadmin", "admin", "manager", "analyst"]
 
 
 @router.post(
@@ -184,6 +211,7 @@ async def create_target(
     target_data: TargetCreate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Create a new target.
@@ -191,7 +219,7 @@ async def create_target(
     Targets define goals for metrics like spend, revenue, or ROAS
     over a specific period (monthly, quarterly, etc.).
     """
-    service = TargetService(db, current_user.tenant_id)
+    service = TargetService(db, tenant_id)
     recipients = await _checked_recipients(service, target_data.notification_recipients)
 
     target = await service.create_target(
@@ -243,9 +271,10 @@ async def list_targets(
     ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """List all targets with optional filters."""
-    service = TargetService(db, current_user.tenant_id)
+    service = TargetService(db, tenant_id)
 
     targets = await service.list_targets(
         active_only=active_only,
@@ -282,9 +311,10 @@ async def get_target(
     target_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Get a specific target by ID."""
-    service = TargetService(db, current_user.tenant_id)
+    service = TargetService(db, tenant_id)
     target = await service.get_target(target_id)
 
     if not target:
@@ -334,9 +364,10 @@ async def update_target(
     target_data: TargetUpdate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Update a target."""
-    service = TargetService(db, current_user.tenant_id)
+    service = TargetService(db, tenant_id)
     changes = target_data.model_dump(exclude_unset=True)
     if "notification_recipients" in changes:
         changes["notification_recipients"] = await _checked_recipients(
@@ -369,9 +400,10 @@ async def delete_target(
     target_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Delete (deactivate) a target."""
-    service = TargetService(db, current_user.tenant_id)
+    service = TargetService(db, tenant_id)
     success = await service.delete_target(target_id)
 
     if not success:
@@ -410,6 +442,7 @@ async def get_target_pacing(
     ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Get pacing metrics for a specific target.
@@ -417,7 +450,7 @@ async def get_target_pacing(
     Returns MTD actual vs expected, pacing percentage, EOM projections,
     and status flags (on_track, at_risk, will_miss).
     """
-    service = PacingService(db, current_user.tenant_id)
+    service = PacingService(db, tenant_id)
     pacing = await service.get_target_pacing(target_id, as_of_date)
 
     if pacing.get("status") == "error":
@@ -442,6 +475,7 @@ async def get_all_pacing(
     account_id: Optional[str] = Query(None, description="Filter by ad account ID"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Get pacing for all active targets.
@@ -449,7 +483,7 @@ async def get_all_pacing(
     Returns a summary of targets on track, at risk, and will miss,
     along with individual pacing details for each target.
     """
-    service = PacingService(db, current_user.tenant_id)
+    service = PacingService(db, tenant_id)
     return await service.get_all_targets_pacing(
         as_of_date=as_of_date,
         metric_type=metric_type,
@@ -465,6 +499,7 @@ async def get_pacing_history(
     end_date: Optional[date] = Query(None, description="End of date range"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Get historical pacing snapshots for a target.
@@ -472,10 +507,10 @@ async def get_pacing_history(
     Returns daily pacing snapshots for trend analysis.
     """
     # Unknown and foreign targets are indistinguishable to the caller.
-    if await TargetService(db, current_user.tenant_id).get_target(target_id) is None:
+    if await TargetService(db, tenant_id).get_target(target_id) is None:
         raise HTTPException(status_code=404, detail="Target not found")
 
-    service = PacingService(db, current_user.tenant_id)
+    service = PacingService(db, tenant_id)
     history = await service.get_pacing_history(target_id, start_date, end_date)
 
     return {
@@ -496,13 +531,14 @@ async def create_pacing_snapshots(
     as_of_date: Optional[date] = Query(None, description="Date for snapshots"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Create pacing snapshots for all active targets.
 
     Used for historical trend tracking. Should be run daily via cron.
     """
-    service = PacingService(db, current_user.tenant_id)
+    service = PacingService(db, tenant_id)
     return await service.create_all_snapshots(as_of_date)
 
 
@@ -516,6 +552,7 @@ async def create_forecast(
     request: ForecastRequest,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Generate a forecast for a metric.
@@ -524,7 +561,7 @@ async def create_forecast(
     seasonality adjustment. Returns daily point forecasts with confidence
     intervals.
     """
-    service = ForecastingService(db, current_user.tenant_id)
+    service = ForecastingService(db, tenant_id)
 
     forecast = await service.forecast_metric(
         metric=request.metric_type,
@@ -547,6 +584,7 @@ async def get_eom_forecast(
     ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Get end-of-month forecast for a metric.
@@ -554,7 +592,7 @@ async def get_eom_forecast(
     Returns MTD actual, remaining forecast, and projected EOM value
     with confidence intervals.
     """
-    service = ForecastingService(db, current_user.tenant_id)
+    service = ForecastingService(db, tenant_id)
 
     return await service.forecast_eom(
         metric=metric_type,
@@ -601,10 +639,11 @@ async def get_metric_forecast(
     horizon: int = Query(FORECAST_HORIZON_DAYS, ge=1, le=90),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> APIResponse[Dict[str, Any]]:
     """Newest stored forecast for a metric (all platforms, or one)."""
     forecast = await latest_stored_forecast(
-        db, current_user.tenant_id, metric_type, platform, horizon
+        db, tenant_id, metric_type, platform, horizon
     )
     if forecast is None:
         raise HTTPException(status_code=404, detail="No stored forecast yet")
@@ -617,16 +656,17 @@ async def get_target_forecast(
     horizon: int = Query(FORECAST_HORIZON_DAYS, ge=1, le=90),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> APIResponse[Dict[str, Any]]:
     """Newest stored forecast for a target's metric and platform."""
-    target = await TargetService(db, current_user.tenant_id).get_target(target_id)
+    target = await TargetService(db, tenant_id).get_target(target_id)
     if not target:
         raise HTTPException(status_code=404, detail="Target not found")
     platform = _forecastable_scope(target)
 
     forecast = await latest_stored_forecast(
         db,
-        current_user.tenant_id,
+        tenant_id,
         target.metric_type,
         platform,
         horizon,
@@ -648,9 +688,9 @@ async def generate_target_forecast(
     body: GenerateForecastRequest,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> APIResponse[Dict[str, Any]]:
     """Roll up the tenant's KPIs, then forecast and store the target's metric."""
-    tenant_id = current_user.tenant_id
     target = await TargetService(db, tenant_id).get_target(target_id)
     if not target:
         raise HTTPException(status_code=404, detail="Target not found")
@@ -688,6 +728,7 @@ async def get_daily_kpis(
     platform: Optional[str] = Query(None, description="Platform; omit for all"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> APIResponse[List[Dict[str, Any]]]:
     """The tenant's rolled-up daily KPIs (all platforms, or one platform)."""
     if end_date < start_date:
@@ -697,9 +738,7 @@ async def get_daily_kpis(
             status_code=422,
             detail=f"Date range is limited to {MAX_DAILY_KPI_RANGE_DAYS} days",
         )
-    rows = await list_daily_kpis(
-        db, current_user.tenant_id, start_date, end_date, platform
-    )
+    rows = await list_daily_kpis(db, tenant_id, start_date, end_date, platform)
     return APIResponse(success=True, data=rows)
 
 
@@ -716,9 +755,10 @@ async def get_alerts(
     target_id: Optional[UUID] = Query(None, description="Filter by target"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Get alerts with optional filters."""
-    service = PacingAlertService(db, current_user.tenant_id)
+    service = PacingAlertService(db, tenant_id)
 
     # Filter alerts by status (default: ACTIVE)
     if status is None or status == AlertStatus.ACTIVE:
@@ -771,9 +811,10 @@ async def get_alert_summary(
     end_date: Optional[date] = Query(None, description="End of period"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Get alert summary statistics for a time period."""
-    service = PacingAlertService(db, current_user.tenant_id)
+    service = PacingAlertService(db, tenant_id)
     return await service.get_alert_summary(start_date, end_date)
 
 
@@ -787,6 +828,7 @@ async def check_all_alerts(
     as_of_date: Optional[date] = Query(None, description="Date to check"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Check all targets for alert conditions.
@@ -794,18 +836,23 @@ async def check_all_alerts(
     Creates new alerts for any targets that are underpacing, overpacing,
     or at risk of missing their targets.
     """
-    service = PacingAlertService(db, current_user.tenant_id)
+    service = PacingAlertService(db, tenant_id)
     return await service.check_all_targets(as_of_date)
 
 
-@router.post("/alerts/{alert_id}/acknowledge", response_model=Dict[str, Any])
+@router.post(
+    "/alerts/{alert_id}/acknowledge",
+    response_model=Dict[str, Any],
+    dependencies=[Depends(require_role(_ALERT_ACTION_ROLES))],
+)
 async def acknowledge_alert(
     alert_id: UUID,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Acknowledge an alert."""
-    service = PacingAlertService(db, current_user.tenant_id)
+    service = PacingAlertService(db, tenant_id)
     alert = await service.acknowledge_alert(alert_id, current_user.id)
 
     if not alert:
@@ -818,15 +865,20 @@ async def acknowledge_alert(
     }
 
 
-@router.post("/alerts/{alert_id}/resolve", response_model=Dict[str, Any])
+@router.post(
+    "/alerts/{alert_id}/resolve",
+    response_model=Dict[str, Any],
+    dependencies=[Depends(require_role(_ALERT_ACTION_ROLES))],
+)
 async def resolve_alert(
     alert_id: UUID,
     request: AlertResolve,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Resolve an alert."""
-    service = PacingAlertService(db, current_user.tenant_id)
+    service = PacingAlertService(db, tenant_id)
     alert = await service.resolve_alert(
         alert_id,
         current_user.id,
@@ -843,15 +895,20 @@ async def resolve_alert(
     }
 
 
-@router.post("/alerts/{alert_id}/dismiss", response_model=Dict[str, Any])
+@router.post(
+    "/alerts/{alert_id}/dismiss",
+    response_model=Dict[str, Any],
+    dependencies=[Depends(require_role(_ALERT_ACTION_ROLES))],
+)
 async def dismiss_alert(
     alert_id: UUID,
     request: AlertDismiss,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """Dismiss an alert (false positive or not actionable)."""
-    service = PacingAlertService(db, current_user.tenant_id)
+    service = PacingAlertService(db, tenant_id)
     alert = await service.dismiss_alert(
         alert_id,
         current_user.id,
@@ -882,6 +939,7 @@ async def check_pacing_cliff(
     ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    tenant_id: int = Depends(pacing_tenant_id),
 ) -> Dict[str, Any]:
     """
     Check for sudden performance drops (pacing cliff).
@@ -889,7 +947,7 @@ async def check_pacing_cliff(
     Compares recent day to lookback average and creates alert if
     drop exceeds threshold.
     """
-    service = PacingAlertService(db, current_user.tenant_id)
+    service = PacingAlertService(db, tenant_id)
     alert = await service.check_pacing_cliff(
         target_id,
         lookback_days=lookback_days,
