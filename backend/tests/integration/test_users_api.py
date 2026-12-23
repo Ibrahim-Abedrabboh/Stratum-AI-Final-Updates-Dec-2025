@@ -40,6 +40,36 @@ class TestProfile:
         assert data["full_name"] == "Renamed User"
         assert data["timezone"] == "America/New_York"
 
+    @pytest.mark.asyncio
+    async def test_update_me_phone_round_trips_encrypted(
+        self, authenticated_client: AsyncClient, db_session, test_user: dict
+    ):
+        """A saved phone is stored encrypted and reads back decrypted.
+
+        Regression: users.phone was VARCHAR(100) but holds encrypt_pii output
+        (136 characters even for "+15550001111"), so the update raised
+        StringDataRightTruncationError. Migration 075 widened it.
+        """
+        from sqlalchemy import select
+
+        from app.base_models import User
+
+        phone = "+15550001111"
+        resp = await authenticated_client.patch(
+            "/api/v1/users/me", json={"phone": phone}
+        )
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["data"]["phone"] == phone
+
+        read_back = await authenticated_client.get("/api/v1/users/me")
+        assert read_back.status_code == 200
+        assert read_back.json()["data"]["phone"] == phone
+
+        stored = await db_session.scalar(
+            select(User.phone).where(User.id == test_user["id"])
+        )
+        assert stored and stored != phone  # ciphertext at rest, not plaintext
+
 
 class TestListAndInvite:
     @pytest.mark.asyncio
