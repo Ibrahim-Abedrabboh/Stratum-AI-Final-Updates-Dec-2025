@@ -19,7 +19,7 @@ from fastapi import (
     status,
 )
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
@@ -32,7 +32,7 @@ from app.core.security import (
     mask_email,
 )
 from app.db.session import get_async_session
-from app.models import Tenant, User, UserRole
+from app.models import Tenant, User, UserRole, UserTenantMembership
 from app.schemas import APIResponse, UserProfileResponse, UserResponse, UserUpdate
 from app.services.email_service import get_email_service
 
@@ -60,6 +60,22 @@ def _safe_decrypt(value: Optional[str], tenant_id: Optional[int]) -> Optional[st
         return decrypt_pii(value, tenant_id)
     except (ValueError, TypeError, KeyError, OSError):
         return None if looks_like_pii_ciphertext(value) else value
+
+
+async def _sync_home_membership(db: AsyncSession, user: User) -> None:
+    """Mirror the user's role and status onto their home-tenant membership.
+
+    /auth/switch-tenant reads memberships; without this, a demoted user's
+    membership kept the old role and a removed user's stayed active.
+    """
+    await db.execute(
+        update(UserTenantMembership)
+        .where(
+            UserTenantMembership.user_id == user.id,
+            UserTenantMembership.tenant_id == user.tenant_id,
+        )
+        .values(role=user.role, is_active=bool(user.is_active and not user.is_deleted))
+    )
 
 
 class UpdateUserRequest(BaseModel):
@@ -509,6 +525,7 @@ async def update_user(
     if "department" in update_data.model_fields_set:
         user.department = update_data.department
 
+    await _sync_home_membership(db, user)
     await db.commit()
 
     logger.info(f"Updated user {user_id} in tenant {tenant_id}")
@@ -587,6 +604,7 @@ async def delete_user(
     user.is_active = False
     user.deleted_at = datetime.now(timezone.utc)
 
+    await _sync_home_membership(db, user)
     await db.commit()
 
     logger.info(f"Deleted user {user_id} from tenant {tenant_id}")

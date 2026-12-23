@@ -1388,12 +1388,19 @@ async def switch_tenant(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found",
         )
+    # A removed or deactivated account keeps no access: a token issued
+    # before that must not be exchanged here for fresh tokens.
+    if user.is_deleted or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account is no longer active",
+        )
 
-    # Use the role from the membership for the target tenant
+    # In the user's own tenant users.role is authoritative (it is what login
+    # issues and what role changes update); elsewhere the membership role.
+    role_source = user.role if tenant.id == user.tenant_id else membership.role
     target_role = (
-        membership.role.value
-        if hasattr(membership.role, "value")
-        else str(membership.role)
+        role_source.value if hasattr(role_source, "value") else str(role_source)
     )
 
     # Issue new tokens scoped to the target tenant
