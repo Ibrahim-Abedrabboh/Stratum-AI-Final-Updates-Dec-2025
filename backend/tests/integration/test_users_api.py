@@ -70,6 +70,31 @@ class TestProfile:
         )
         assert stored and stored != phone  # ciphertext at rest, not plaintext
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "full_name",
+        ["م" * 255, "😀" * 255],
+        ids=["arabic-255", "emoji-255"],
+    )
+    async def test_update_me_accepts_maximum_length_full_name(
+        self, authenticated_client: AsyncClient, full_name: str
+    ):
+        """A name at the schema's 255-character limit saves and reads back.
+
+        users.full_name holds encrypt_pii output: 255 Arabic characters
+        encrypt to 1016 characters and 255 emoji (the worst case, 4 bytes
+        each) to 1928, far past the original VARCHAR(255). Migration 076
+        widened it.
+        """
+        resp = await authenticated_client.patch(
+            "/api/v1/users/me", json={"full_name": full_name}
+        )
+        assert resp.status_code == 200, resp.text
+
+        read_back = await authenticated_client.get("/api/v1/users/me")
+        assert read_back.status_code == 200
+        assert read_back.json()["data"]["full_name"] == full_name
+
 
 class TestListAndInvite:
     @pytest.mark.asyncio
