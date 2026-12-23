@@ -34,6 +34,7 @@ from starlette.responses import Response
 
 from app.api.realtime import realtime_router
 from app.api.v1 import api_router
+from app.auth.ws import WSAuthError, authorize_ws_token, close_when_unauthorized
 from app.core.config import settings
 from app.core.exceptions import StratumError
 from app.core.logging import get_logger, setup_logging
@@ -314,21 +315,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
 # =============================================================================
 # Application Factory
 # =============================================================================
-def _resolve_ws_tenant(payload: dict, requested_tenant: Optional[int]) -> Optional[int]:
-    """
-    Resolve the tenant for a WebSocket connection from the VERIFIED token (TEN-001).
-
-    The client-supplied ``?tenant_id=`` query param is not trusted: a
-    non-superadmin is always pinned to their token's ``tenant_id``, so it is
-    impossible to subscribe to another tenant's real-time stream by spoofing
-    the param. Only a superadmin may explicitly target a different tenant.
-    """
-    token_tenant = payload.get("tenant_id")
-    if payload.get("role") == "superadmin" and requested_tenant is not None:
-        return requested_tenant
-    return token_tenant
-
-
 def create_application() -> FastAPI:
     """
     Create and configure the FastAPI application.
@@ -951,48 +937,37 @@ def create_application() -> FastAPI:
         # Anonymous connections could receive tenant-scoped data without auth.
         offered = list(websocket.scope.get("subprotocols") or [])
         token = extract_ws_access_token(offered)
-        user_id = None
         if not token:
             await websocket.close(code=4001, reason="Authentication required")
             return
+        # SECURITY: revocation, account status, role and tenant (TEN-001) are
+        # all checked here, because TenantMiddleware only runs for HTTP.
         try:
-            import jwt as pyjwt
-
-            payload = pyjwt.decode(
-                token,
-                settings.jwt_secret_key,
-                algorithms=[settings.jwt_algorithm],
-            )
-            # Reject refresh/other token types used as a WS credential.
-            if payload.get("type") != "access":
-                await websocket.close(code=4001, reason="Invalid token type")
-                return
-            user_id = payload.get("sub")
-            # SECURITY (TEN-001): tenant comes from the VERIFIED token claim,
-            # never the client-supplied query param (see _resolve_ws_tenant).
-            tenant_id = _resolve_ws_tenant(payload, tenant_id)
-        except (
-            pyjwt.InvalidTokenError,
-            ValueError,
-            TypeError,
-            KeyError,
-        ):
-            await websocket.close(code=4001, reason="Invalid or expired token")
+            identity = await authorize_ws_token(token, tenant_id)
+        except WSAuthError as exc:
+            await websocket.close(code=exc.code, reason=exc.reason)
             return
 
         # Connect the client (echo the bearer subprotocol so the handshake
         # completes — browsers require the server to pick one offered value).
         client_id = await ws_manager.connect(
             websocket=websocket,
-            tenant_id=tenant_id,
-            user_id=user_id,
+            tenant_id=identity.tenant_id,
+            user_id=identity.user_id,
             subprotocol=f"{WS_BEARER_PREFIX}{token}",
         )
 
         logger.info(
             "websocket_connection_established",
             client_id=client_id,
-            tenant_id=tenant_id,
+            tenant_id=identity.tenant_id,
+        )
+
+        # A socket outlives the check above, so keep re-checking it.
+        recheck = asyncio.create_task(
+            close_when_unauthorized(
+                ws_manager, client_id, token, tenant_id, identity.expires_at
+            )
         )
 
         try:
@@ -1016,6 +991,9 @@ def create_application() -> FastAPI:
                 client_id=client_id,
                 error=str(e),
             )
+
+        finally:
+            recheck.cancel()
 
     # /ws/stats lives in app.api.realtime so it carries the superadmin guard
     # and can be exercised by the integration test app (B-060).
