@@ -68,7 +68,9 @@ async def get_current_user(
     finally:
         reset_current_tenant(token)
 
-    if not user:
+    # A removed or deactivated account keeps no access, even with a token
+    # that has not expired yet.
+    if not user or user.is_deleted or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found",

@@ -19,7 +19,8 @@ from fastapi import (
     status,
 )
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select
+from redis.exceptions import RedisError
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
@@ -30,9 +31,10 @@ from app.core.security import (
     hash_pii_for_lookup,
     looks_like_pii_ciphertext,
     mask_email,
+    revoke_user_tokens,
 )
 from app.db.session import get_async_session
-from app.models import Tenant, User, UserRole
+from app.models import Tenant, User, UserRole, UserTenantMembership
 from app.schemas import APIResponse, UserProfileResponse, UserResponse, UserUpdate
 from app.services.email_service import get_email_service
 
@@ -60,6 +62,86 @@ def _safe_decrypt(value: Optional[str], tenant_id: Optional[int]) -> Optional[st
         return decrypt_pii(value, tenant_id)
     except (ValueError, TypeError, KeyError, OSError):
         return None if looks_like_pii_ciphertext(value) else value
+
+
+async def _current_admin_role(request: Request, db: AsyncSession) -> str:
+    """The caller's current role, read from the database, for user management.
+
+    The token's role can be stale (a removed or demoted admin whose token
+    was not revoked), so invite, update and remove check the account: it
+    must be active and not deleted (get_current_user), and an admin in this
+    tenant (users.role at home, the membership role elsewhere) or a
+    superadmin.
+    """
+    from app.db.auth_lookup import tenant_visit
+    from app.tenancy.deps import get_current_user
+
+    caller = await get_current_user(request, db)
+    role: Optional[str] = getattr(caller.role, "value", caller.role)
+    tenant_id = getattr(request.state, "tenant_id", None)
+    if role != "superadmin" and tenant_id is not None and tenant_id != caller.tenant_id:
+        async with tenant_visit(db, int(tenant_id)):
+            membership = (
+                await db.execute(
+                    select(UserTenantMembership).where(
+                        UserTenantMembership.user_id == caller.id,
+                        UserTenantMembership.tenant_id == tenant_id,
+                        UserTenantMembership.is_active == True,  # noqa: E712
+                    )
+                )
+            ).scalar_one_or_none()
+        role = (
+            getattr(membership.role, "value", membership.role) if membership else None
+        )
+    if role not in ("admin", "superadmin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+    return str(role)
+
+
+def _refuse_superadmin_target(target: User, requester_role: Optional[str]) -> None:
+    """Only a superadmin may change a superadmin's role, status or account."""
+    target_role = getattr(target.role, "value", target.role)
+    if target_role == "superadmin" and requester_role != "superadmin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a superadmin can change a superadmin account",
+        )
+
+
+async def _end_sessions(user_id: int) -> None:
+    """Revoke every access token issued to the user before now.
+
+    Best effort, like GDPR anonymisation: the change is already committed and
+    must not be rolled back because Redis is down. The database checks in
+    get_current_user and at login, refresh and switch-tenant still apply.
+    """
+    try:
+        await revoke_user_tokens(user_id)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.error(
+            "user_session_revocation_failed",
+            user_id=user_id,
+            error_type=type(exc).__name__,
+        )
+
+
+async def _sync_home_membership(db: AsyncSession, user: User) -> None:
+    """Mirror the user's role and status onto their home-tenant membership.
+
+    /auth/switch-tenant reads memberships; without this, a demoted user's
+    membership kept the old role and a removed user's stayed active.
+    """
+    await db.execute(
+        update(UserTenantMembership)
+        .where(
+            UserTenantMembership.user_id == user.id,
+            UserTenantMembership.tenant_id == user.tenant_id,
+        )
+        .values(role=user.role, is_active=bool(user.is_active and not user.is_deleted))
+    )
 
 
 class UpdateUserRequest(BaseModel):
@@ -275,6 +357,7 @@ async def invite_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can invite users",
         )
+    requester_role = await _current_admin_role(request, db)
 
     # Check if email already exists
     email_hash = hash_pii_for_lookup(invite_data.email.lower())
@@ -290,6 +373,20 @@ async def invite_user(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="User with this email already exists",
         )
+    if existing_user:
+        # accept-invite refuses deactivated invitees, so a new link would
+        # not work; reactivating is an explicit admin action.
+        if existing_user.is_deleted:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This person's pending invitation was removed and cannot be resent.",
+            )
+        if not existing_user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This invitation was deactivated; reactivate the user first.",
+            )
+        _refuse_superadmin_target(existing_user, requester_role)
 
     # Tier-limit gate — raises 402 with structured upgrade payload
     # when the tenant's max_users ceiling is hit (see services/
@@ -374,6 +471,8 @@ async def invite_user(
         )
 
     await db.commit()
+    if existing_user:
+        await _end_sessions(user.id)
 
     # Get inviter name and tenant name for the email
     inviter_name = "An administrator"
@@ -468,6 +567,7 @@ async def update_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can update users",
         )
+    requester_role = await _current_admin_role(request, db)
 
     result = await db.execute(
         select(User).where(
@@ -483,6 +583,17 @@ async def update_user(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
+
+    changes_access = update_data.role is not None or update_data.is_active is not None
+    if changes_access:
+        # Tokens carry the role, so a deactivated or demoted admin could
+        # otherwise restore themself with the token they still hold.
+        if user.id == getattr(request.state, "user_id", None):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You cannot change your own role or status",
+            )
+        _refuse_superadmin_target(user, requester_role)
 
     # Update fields
     if update_data.full_name is not None:
@@ -509,7 +620,13 @@ async def update_user(
     if "department" in update_data.model_fields_set:
         user.department = update_data.department
 
+    await _sync_home_membership(db, user)
     await db.commit()
+
+    # Also when nothing changed: a retry after a failed revocation finds
+    # the role already updated and must still end the old sessions.
+    if changes_access:
+        await _end_sessions(user.id)
 
     logger.info(f"Updated user {user_id} in tenant {tenant_id}")
 
@@ -559,6 +676,7 @@ async def delete_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can remove users",
         )
+    requester_role = await _current_admin_role(request, db)
 
     # Cannot delete yourself
     if user_id == requester_id:
@@ -582,12 +700,16 @@ async def delete_user(
             detail="User not found",
         )
 
+    _refuse_superadmin_target(user, requester_role)
+
     # Soft delete
     user.is_deleted = True
     user.is_active = False
     user.deleted_at = datetime.now(timezone.utc)
 
+    await _sync_home_membership(db, user)
     await db.commit()
+    await _end_sessions(user.id)
 
     logger.info(f"Deleted user {user_id} from tenant {tenant_id}")
 

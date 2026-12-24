@@ -1389,12 +1389,19 @@ async def switch_tenant(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found",
         )
+    # A removed or deactivated account keeps no access: a token issued
+    # before that must not be exchanged here for fresh tokens.
+    if user.is_deleted or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account is no longer active",
+        )
 
-    # Use the role from the membership for the target tenant
+    # In the user's own tenant users.role is authoritative (it is what login
+    # issues and what role changes update); elsewhere the membership role.
+    role_source = user.role if tenant.id == user.tenant_id else membership.role
     target_role = (
-        membership.role.value
-        if hasattr(membership.role, "value")
-        else str(membership.role)
+        role_source.value if hasattr(role_source, "value") else str(role_source)
     )
 
     # Issue new tokens scoped to the target tenant
@@ -1721,11 +1728,17 @@ async def accept_invite(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User account not found.",
         )
+    # Invitees are created active; one an admin has since deactivated must
+    # not reactivate themself with a still-valid link.
+    if not user.is_active or user.gdpr_anonymized_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This invitation is no longer valid.",
+        )
 
     # Activate: set the chosen password + name, mark verified
     user.password_hash = get_password_hash(request_data.password)
     user.full_name = encrypt_pii(request_data.full_name.strip(), user.tenant_id)
-    user.is_active = True
     user.is_verified = True
     user.updated_at = datetime.now(timezone.utc)
     await db.commit()
