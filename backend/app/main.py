@@ -34,7 +34,13 @@ from starlette.responses import Response
 
 from app.api.realtime import realtime_router
 from app.api.v1 import api_router
-from app.auth.ws import WSAuthError, authorize_ws_token, close_when_unauthorized
+from app.auth.ws import (
+    WS_CLOSE_TRY_AGAIN,
+    WSAuthError,
+    authorize_ws_token,
+    close_when_unauthorized,
+    next_recheck,
+)
 from app.core.config import settings
 from app.core.exceptions import StratumError
 from app.core.logging import get_logger, setup_logging
@@ -44,7 +50,7 @@ from app.middleware.audit import AuditMiddleware
 from app.middleware.csrf import CSRFMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.security import SecurityHeadersMiddleware
-from app.middleware.tenant import TenantMiddleware
+from app.middleware.tenant import TenantMiddleware, bearer_token
 
 # HTTP request metrics come from the prometheus-fastapi-instrumentator wired
 # in create_application() (stratum_http_* series, templated-path labels).
@@ -868,16 +874,30 @@ def create_application() -> FastAPI:
         tokens in URLs leak via server logs, Referer headers, and
         browser history.
         """
-        import asyncio
-
         import redis.asyncio as redis
+
+        # SECURITY: TenantMiddleware checks revocation once, when the request
+        # arrives, and never loads the user. A stream outlives that, so check
+        # the account here and keep re-checking below.
+        token = bearer_token(request) or ""
+        requested_tenant = getattr(request.state, "tenant_id", None)
+        try:
+            identity = await authorize_ws_token(token, requested_tenant)
+        except WSAuthError as exc:
+            raise HTTPException(
+                status_code=(
+                    status.HTTP_503_SERVICE_UNAVAILABLE
+                    if exc.code == WS_CLOSE_TRY_AGAIN
+                    else status.HTTP_401_UNAUTHORIZED
+                ),
+                detail=exc.reason,
+            ) from exc
 
         async def event_generator():
             redis_client = redis.from_url(settings.redis_url)
             pubsub = redis_client.pubsub()
 
-            # Get tenant from request context
-            tenant_id = getattr(request.state, "tenant_id", None)
+            tenant_id = identity.tenant_id
             channel = f"events:tenant:{tenant_id}" if tenant_id else "events:global"
 
             await pubsub.subscribe(channel)
@@ -898,9 +918,15 @@ def create_application() -> FastAPI:
                             "data": message["data"].decode("utf-8"),
                         }
 
-                    # Send heartbeat every 30 seconds
+                    # Heartbeat at least every 30 seconds, then wait for the
+                    # next check. Nothing is sent once access has ended.
                     yield {"event": "heartbeat", "data": "ping"}
-                    await asyncio.sleep(30)
+                    ended = await next_recheck(
+                        token, requested_tenant, identity.expires_at
+                    )
+                    if ended is not None:
+                        logger.info("sse_authorization_ended", reason=ended.reason)
+                        break
             finally:
                 await pubsub.unsubscribe(channel)
                 await redis_client.close()

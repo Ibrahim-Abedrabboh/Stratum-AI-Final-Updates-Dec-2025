@@ -9,15 +9,13 @@ Implements Row-Level Security at the application level.
 import re
 from typing import Callable, Optional
 
-import jwt
 from fastapi import Request, Response, status
 from fastapi.responses import JSONResponse
-from jwt.exceptions import PyJWTError as JWTError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
 
-from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.security import decode_token
 from app.db.tenant_context import reset_current_tenant, set_current_tenant
 
 logger = get_logger(__name__)
@@ -50,6 +48,17 @@ PUBLIC_ENDPOINTS = {
     "/api/v1/auth/whatsapp/send-otp",
     "/api/v1/auth/whatsapp/verify-otp",
 }
+
+
+def bearer_token(request: Request) -> Optional[str]:
+    """Return everything after ``Bearer `` in the Authorization header.
+
+    The signature check and the revocation check must see the same text: the
+    blacklist is keyed on it. Decoding only the first word while looking up the
+    whole header let ``Bearer <signed-out token> x`` through.
+    """
+    header = request.headers.get("Authorization", "")
+    return header[len("Bearer ") :] if header.startswith("Bearer ") else None
 
 
 class TenantMiddleware(BaseHTTPMiddleware):
@@ -176,20 +185,8 @@ class TenantMiddleware(BaseHTTPMiddleware):
 
     def _decode_jwt_once(self, request: Request) -> Optional[dict]:
         """Decode the JWT token once and return the payload dict, or None."""
-        auth_header = request.headers.get("Authorization")
-        if not auth_header or not auth_header.startswith("Bearer "):
-            return None
-
-        token = auth_header.split(" ")[1]
-
-        try:
-            return jwt.decode(
-                token,
-                settings.jwt_secret_key,
-                algorithms=[settings.jwt_algorithm],
-            )
-        except JWTError:
-            return None
+        token = bearer_token(request)
+        return decode_token(token) if token else None
 
     @staticmethod
     def _reject(error: str, message: str) -> JSONResponse:
@@ -225,9 +222,7 @@ class TenantMiddleware(BaseHTTPMiddleware):
         """
         from app.core.security import is_token_blacklisted
 
-        auth_header = request.headers.get("Authorization", "")
-        token = auth_header.split(" ", 1)[1] if " " in auth_header else ""
-        return await is_token_blacklisted(payload, token)
+        return await is_token_blacklisted(payload, bearer_token(request) or "")
 
     def _is_public_endpoint(self, path: str) -> bool:
         """Check if the endpoint is public (no tenant context needed)."""

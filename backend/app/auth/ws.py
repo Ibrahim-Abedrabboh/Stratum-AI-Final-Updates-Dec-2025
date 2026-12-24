@@ -2,7 +2,8 @@
 # Stratum AI - WebSocket authorization
 # =============================================================================
 """
-Authorize ``/ws`` connections, when they open and while they stay open.
+Authorize ``/ws`` connections, when they open and while they stay open. The
+event stream (``GET /api/v1/events/stream``) uses the same checks.
 
 ``TenantMiddleware`` and ``get_current_user`` only see HTTP requests, so the
 WebSocket has to repeat their checks itself: token type, revocation, and the
@@ -153,6 +154,29 @@ async def _authorize(token: str, requested_tenant: Optional[int]) -> WSIdentity:
     return WSIdentity(user_id=user_id, tenant_id=tenant_id, expires_at=expires_at)
 
 
+async def next_recheck(
+    token: str, requested_tenant: Optional[int], expires_at: float
+) -> Optional[WSAuthError]:
+    """Wait until the next check is due, run it, and return why access ended.
+
+    Returns None while the token may keep streaming. Never raises an ordinary
+    error: a caller that died here would leave a stream nothing checks, so an
+    unexpected failure ends access as well.
+    """
+    # Jittered, so connections that reconnected together after a deploy do not
+    # all check at once and exhaust the shared Redis pool.
+    interval = WS_RECHECK_SECONDS * random.uniform(0.7, 1.0)
+    await asyncio.sleep(max(0.05, min(interval, expires_at - time.time())))
+    try:
+        await authorize_ws_token(token, requested_tenant)
+    except WSAuthError as exc:
+        return exc
+    except Exception as exc:  # noqa: BLE001 - see docstring
+        logger.exception("stream_recheck_failed", error=type(exc).__name__)
+        return WSAuthError("Authentication check failed", WS_CLOSE_TRY_AGAIN)
+    return None
+
+
 async def close_when_unauthorized(
     manager: WebSocketManager,
     client_id: str,
@@ -165,24 +189,11 @@ async def close_when_unauthorized(
     Runs as one task per connection and returns once the socket is closed. The
     token's own expiry ends the socket too, as it ends HTTP access.
     """
-    while True:
-        remaining = expires_at - time.time()
-        # Jittered, so sockets that reconnected together after a deploy do not
-        # all check at once and exhaust the shared Redis pool.
-        interval = WS_RECHECK_SECONDS * random.uniform(0.7, 1.0)
-        await asyncio.sleep(max(0.05, min(interval, remaining)))
-        try:
-            await authorize_ws_token(token, requested_tenant)
-        except WSAuthError as exc:
-            code, reason = exc.code, exc.reason
-        except Exception as exc:  # noqa: BLE001 - see below
-            # If this task died the socket would stay open with nothing left
-            # to check it, so an unexpected error closes it as well.
-            logger.exception("websocket_recheck_failed", error=type(exc).__name__)
-            code, reason = WS_CLOSE_TRY_AGAIN, "Authentication check failed"
-        else:
-            continue
+    ended = None
+    while ended is None:
+        ended = await next_recheck(token, requested_tenant, expires_at)
 
-        logger.info("websocket_authorization_ended", client_id=client_id, reason=reason)
-        await manager.disconnect(client_id, code=code, reason=reason)
-        return
+    logger.info(
+        "websocket_authorization_ended", client_id=client_id, reason=ended.reason
+    )
+    await manager.disconnect(client_id, code=ended.code, reason=ended.reason)
