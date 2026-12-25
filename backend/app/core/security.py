@@ -423,6 +423,21 @@ async def revoke_user_tokens(user_id: int) -> None:
     await client.setex(key, ttl, str(datetime.now(timezone.utc).timestamp()))
 
 
+# Same idea for a whole tenant: deleting one must end every session in it, on
+# routes that never load the user. Matched on the token's ``tenant_id`` claim.
+TENANT_REVOCATION_PREFIX = "tenant_revoked_at:"
+
+
+async def revoke_tenant_tokens(tenant_id: int) -> None:
+    """Invalidate every access token issued for ``tenant_id`` before now."""
+    client = await get_redis_pool()
+    await client.setex(
+        f"{TENANT_REVOCATION_PREFIX}{tenant_id}",
+        settings.access_token_expire_minutes * 60,
+        str(datetime.now(timezone.utc).timestamp()),
+    )
+
+
 async def blacklist_token(token: str, payload: dict[str, Any]) -> None:
     """
     Add a JWT token to the Redis blacklist.
@@ -472,24 +487,31 @@ async def is_token_blacklisted(payload: dict[str, Any], token: str) -> bool:
         if await client.exists(key) == 1:
             return True
 
-        # Per-user cutoff (see revoke_user_tokens). Checked here rather than at
-        # the call sites so both enforcement points — TenantMiddleware and
-        # app.auth.deps.get_current_user — inherit it and cannot drift apart.
+        # Per-user and per-tenant cutoffs (see revoke_user_tokens and
+        # revoke_tenant_tokens). Checked here rather than at the call sites so
+        # both enforcement points — TenantMiddleware and
+        # app.auth.deps.get_current_user — inherit them and cannot drift apart.
         subject = payload.get("sub")
         issued_at = payload.get("iat")
         if subject is None or issued_at is None:
             return False
 
-        cutoff = await client.get(f"{USER_REVOCATION_PREFIX}{subject}")
-        if not cutoff:
-            return False
+        keys = [f"{USER_REVOCATION_PREFIX}{subject}"]
+        if payload.get("tenant_id") is not None:
+            keys.append(f"{TENANT_REVOCATION_PREFIX}{payload['tenant_id']}")
 
-        try:
-            return float(issued_at) < float(cutoff)
-        except (TypeError, ValueError):
-            # Unparseable cutoff or iat: fail closed. A malformed marker must
-            # not be the reason a revoked session keeps working.
-            return True
+        for cutoff_key in keys:
+            cutoff = await client.get(cutoff_key)
+            if not cutoff:
+                continue
+            try:
+                if float(issued_at) < float(cutoff):
+                    return True
+            except (TypeError, ValueError):
+                # Unparseable cutoff or iat: fail closed. A malformed marker
+                # must not be the reason a revoked session keeps working.
+                return True
+        return False
     except (ConnectionError, TimeoutError, OSError) as exc:
         raise ConnectionError(
             f"Redis unavailable during token blacklist check: {type(exc).__name__}"

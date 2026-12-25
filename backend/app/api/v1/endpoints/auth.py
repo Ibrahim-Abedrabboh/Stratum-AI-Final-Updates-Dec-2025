@@ -856,7 +856,11 @@ async def login(
     # across multiple tenants. We match by password to find the correct user.
     # Under RLS each candidate row is read inside its own tenant; migration
     # 069 says which (user, tenant) pairs share this email hash.
-    from app.db.auth_lookup import scope_to_tenant, users_by_email_hash
+    from app.db.auth_lookup import (
+        account_in_live_tenant,
+        scope_to_tenant,
+        users_by_email_hash,
+    )
 
     user = None
     for candidate_id, candidate_tenant_id in await users_by_email_hash(db, email_hash):
@@ -867,6 +871,7 @@ async def login(
                     User.id == candidate_id,
                     User.is_deleted == False,
                     User.is_active == True,
+                    account_in_live_tenant(),
                 )
             )
         ).scalar_one_or_none()
@@ -945,7 +950,7 @@ async def login_mfa(
         raise invalid_session
 
     # Under RLS the user row is visible only inside its own tenant.
-    from app.db.auth_lookup import scope_to_user
+    from app.db.auth_lookup import account_in_live_tenant, scope_to_user
 
     await scope_to_user(db, int(user_id))
     result = await db.execute(
@@ -953,6 +958,7 @@ async def login_mfa(
             User.id == user_id,
             User.is_deleted == False,
             User.is_active == True,
+            account_in_live_tenant(),
         )
     )
     user = result.scalar_one_or_none()
@@ -1169,7 +1175,7 @@ async def refresh_token(
 
     # Verify user still exists and is active
     # Under RLS the user row is visible only inside its own tenant.
-    from app.db.auth_lookup import scope_to_user
+    from app.db.auth_lookup import account_in_live_tenant, scope_to_user
 
     await scope_to_user(db, int(user_id))
     result = await db.execute(
@@ -1177,6 +1183,7 @@ async def refresh_token(
             User.id == user_id,
             User.is_deleted == False,
             User.is_active == True,
+            account_in_live_tenant(),
         )
     )
     user = result.scalar_one_or_none()
@@ -1355,7 +1362,12 @@ async def switch_tenant(
             detail="tenant_id is required",
         )
 
-    from app.db.auth_lookup import scope_to_tenant, scope_to_user, tenant_visit
+    from app.db.auth_lookup import (
+        account_in_live_tenant,
+        scope_to_tenant,
+        scope_to_user,
+        tenant_visit,
+    )
 
     # Verify user has active membership in target tenant. The membership row
     # belongs to the target tenant, so it is read inside that tenant (RLS).
@@ -1382,7 +1394,9 @@ async def switch_tenant(
 
     # Get the user to access cms_role (the row lives in the user's own tenant)
     await scope_to_user(db, int(user_id))
-    user_result = await db.execute(select(User).where(User.id == user_id))
+    user_result = await db.execute(
+        select(User).where(User.id == user_id, account_in_live_tenant())
+    )
     user = user_result.scalar_one_or_none()
     if not user:
         raise HTTPException(

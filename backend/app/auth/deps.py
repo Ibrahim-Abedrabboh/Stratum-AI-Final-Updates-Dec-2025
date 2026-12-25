@@ -115,13 +115,14 @@ async def get_current_user(
     # Fetch user from database. Under RLS the row is only visible inside its
     # own tenant, which the token may not name (a superadmin's token), so
     # scope to the user's tenant first (migration 069 lookup).
-    from app.db.auth_lookup import scope_to_user
+    from app.db.auth_lookup import account_in_live_tenant, scope_to_user
 
     await scope_to_user(db, user_id)
     result = await db.execute(
         select(User).where(
             User.id == user_id,
             User.is_deleted == False,
+            account_in_live_tenant(),
         )
     )
     user = result.scalar_one_or_none()
