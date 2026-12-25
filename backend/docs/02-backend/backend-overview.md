@@ -362,8 +362,8 @@ The token goes in the subprotocol, never the query string. `?tenant_id=` is
 honoured for superadmins only.
 
 The server checks token revocation, account status and tenant access when the
-socket opens and at least every 30 seconds after that. It closes the socket when a check
-fails or the access token expires:
+socket opens and at least every 30 seconds after that. It closes the socket when
+a check fails or the access token expires:
 
 - `4001`: not authorized any more. Get a new token before reconnecting.
 - `1013`: the check could not be made (Redis or database unavailable). Retry later.
@@ -384,7 +384,13 @@ as one of these codes.
 GET /api/v1/events/stream
 ```
 
-Unidirectional server-to-client streaming for dashboard updates.
+Unidirectional server-to-client streaming for dashboard updates. Send the access
+token in the `Authorization` header.
+
+The stream is checked like the WebSocket above: when it opens (`401` if not
+authorized, `503` if the check could not be made) and at least every 30 seconds.
+It ends when a check fails or the access token expires. Reconnect with a new
+token.
 
 ---
 

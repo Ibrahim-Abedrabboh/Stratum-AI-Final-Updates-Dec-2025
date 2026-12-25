@@ -104,3 +104,21 @@ async def test_redis_outage_fails_closed_with_503():
     assert resp.status_code == 503
     # The request must not reach the endpoint.
     call_next.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("suffix", ["", "=", "==", " x", " ", "\t"])
+async def test_no_altered_copy_of_a_signed_out_token_passes(suffix):
+    """The blacklist is keyed on token text, so both checks must use the same."""
+    token = create_access_token(
+        subject=9, additional_claims={"tenant_id": 1, "role": "admin"}
+    )
+
+    async def is_token_blacklisted(payload, presented):
+        return presented == token
+
+    call_next = AsyncMock(side_effect=_call_next)
+    with patch("app.core.security.is_token_blacklisted", new=is_token_blacklisted):
+        resp = await _mw().dispatch(_request(token + suffix), call_next)
+    assert resp.status_code == 401
+    call_next.assert_not_awaited()
