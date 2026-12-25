@@ -23,3 +23,8 @@
 # NB: do not quote the offending source line in this file. Doing so reproduces
 # the pattern here and the rule then fires on .gitleaksignore itself.
 2e744dcf3485e6e82d408acf45ab5c844b80e889:backend/tests/unit/test_paddle_service.py:generic-api-key:113
+
+# False positive in the deleted-tenant access tests: the made-up password given
+# to throwaway users in the test database. Other integration tests use the same
+# value inline. It opens no real account.
+174cae833351738cc1b877c0002545660c15fe4c:backend/tests/integration/test_deleted_tenant_access.py:generic-api-key:35

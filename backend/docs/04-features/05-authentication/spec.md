@@ -322,6 +322,25 @@ def hash_pii_for_lookup(value: str) -> str:
 | `password_reset:{token}` | Password reset | Configurable |
 | `mfa_session:{token}` | MFA login step | 5 min |
 | `phone_verified:{phone}` | Phone verification token | 30 min |
+| `token_blacklist:{jti or token suffix}` | One signed-out token | Token's remaining life |
+| `user_revoked_at:{user_id}` | Ends every session of a user | Access-token lifetime |
+| `tenant_revoked_at:{tenant_id}` | Ends every session in a deleted tenant | Access-token lifetime |
+
+### Deleted Tenants
+
+Deleting a tenant ends its users' access:
+
+- Sign-in, MFA, refresh, switch-tenant, `/ws`, the event stream and both
+  `get_current_user` dependencies refuse accounts whose home tenant is deleted.
+- The tenant's API keys stop working.
+- Access tokens already issued for the tenant are revoked through
+  `tenant_revoked_at`. If Redis is down at that moment, routes that trust the
+  token alone accept it until it expires.
+
+An account belongs to its home tenant, so a user whose home tenant is deleted
+also loses access to other tenants they were a member of. Superadmins are
+exempt. New queries that load a user to authenticate them must include
+`account_in_live_tenant()` (`app/db/auth_lookup.py`).
 
 ---
 

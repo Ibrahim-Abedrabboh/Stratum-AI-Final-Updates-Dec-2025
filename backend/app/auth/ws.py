@@ -28,10 +28,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.logging import get_logger
 from app.core.security import decode_token, is_token_blacklisted
 from app.core.websocket import WebSocketManager
-from app.db.auth_lookup import membership_tenant_ids, scope_to_user
+from app.db.auth_lookup import (
+    account_in_live_tenant,
+    membership_tenant_ids,
+    scope_to_user,
+)
 from app.db.session import async_session_context
 from app.db.tenant_context import tenant_scope
-from app.models import User, UserRole
+from app.models import Tenant, User, UserRole
 
 logger = get_logger(__name__)
 
@@ -132,6 +136,7 @@ async def _authorize(token: str, requested_tenant: Optional[int]) -> WSIdentity:
                         User.id == user_id,
                         User.is_deleted == False,  # noqa: E712
                         User.is_active == True,  # noqa: E712
+                        account_in_live_tenant(),
                     )
                 )
             ).one_or_none()
@@ -149,6 +154,9 @@ async def _authorize(token: str, requested_tenant: Optional[int]) -> WSIdentity:
                 if tenant_id is None or tenant_id not in await membership_tenant_ids(
                     db, user_id
                 ):
+                    raise WSAuthError("No access to this tenant")
+                visited = await db.get(Tenant, tenant_id)
+                if visited is None or visited.is_deleted:
                     raise WSAuthError("No access to this tenant")
 
     return WSIdentity(user_id=user_id, tenant_id=tenant_id, expires_at=expires_at)

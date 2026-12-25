@@ -53,7 +53,7 @@ async def get_current_user(
     # Under RLS the row is visible only inside its own tenant (migration 069).
     # Read it there, then put the request's tenant back: this dependency must
     # not move a request (e.g. a superadmin acting on X-Tenant-ID) elsewhere.
-    from app.db.auth_lookup import user_tenant
+    from app.db.auth_lookup import account_in_live_tenant, user_tenant
     from app.db.tenant_context import (
         apply_to_session,
         reset_current_tenant,
@@ -63,13 +63,15 @@ async def get_current_user(
     token = set_current_tenant(await user_tenant(db, user_id))
     await apply_to_session(db)
     try:
-        result = await db.execute(select(User).where(User.id == user_id))
+        result = await db.execute(
+            select(User).where(User.id == user_id, account_in_live_tenant())
+        )
         user = result.scalar_one_or_none()
     finally:
         reset_current_tenant(token)
 
     # A removed or deactivated account keeps no access, even with a token
-    # that has not expired yet.
+    # that has not expired yet. Nor does an account in a deleted tenant.
     if not user or user.is_deleted or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

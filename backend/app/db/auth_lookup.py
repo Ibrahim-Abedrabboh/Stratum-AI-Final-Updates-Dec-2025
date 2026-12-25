@@ -22,7 +22,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any, Optional
 
-from sqlalchemy import select, text
+from sqlalchemy import ColumnElement, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
@@ -31,6 +31,36 @@ from app.db.tenant_context import (
     reset_current_tenant,
     set_current_tenant,
 )
+
+
+def in_live_tenant(tenant_id_column: Any) -> ColumnElement[bool]:
+    """SQL condition: the row's tenant exists and is not deleted.
+
+    ``tenants`` has no RLS policy, so this works before the tenant is known.
+    """
+    from sqlalchemy.orm import aliased
+
+    from app.base_models import Tenant
+
+    # Aliased so the subquery never correlates with a Tenant in the outer query.
+    live = aliased(Tenant)
+    return (
+        select(live.id)
+        .where(live.id == tenant_id_column, live.is_deleted == False)  # noqa: E712
+        .exists()
+    )
+
+
+def account_in_live_tenant() -> ColumnElement[bool]:
+    """SQL condition for ``User`` rows: the account may still be used.
+
+    Deleting a tenant leaves its users active, so every query that loads a user
+    to authenticate them must include this. Superadmins are platform accounts:
+    deleting the tenant they happen to live in must not lock them out.
+    """
+    from app.base_models import User, UserRole
+
+    return or_(User.role == UserRole.SUPERADMIN, in_live_tenant(User.tenant_id))
 
 
 async def scope_to_tenant(db: AsyncSession, tenant_id: Optional[int]) -> None:

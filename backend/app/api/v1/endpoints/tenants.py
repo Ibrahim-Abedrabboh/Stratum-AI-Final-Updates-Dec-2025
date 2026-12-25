@@ -10,10 +10,12 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict
+from redis.exceptions import RedisError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
+from app.core.security import revoke_tenant_tokens
 from app.db.session import get_async_session
 from app.models import Tenant, User, UserRole
 from app.schemas import (
@@ -388,7 +390,7 @@ async def delete_tenant(
     db: AsyncSession = Depends(get_async_session),
 ):
     """
-    Soft delete a tenant.
+    Soft delete a tenant and end its users' access.
     Requires superadmin role (platform-level cross-tenant operation).
     """
     require_superadmin(request)
@@ -416,6 +418,19 @@ async def delete_tenant(
     # Soft delete
     tenant.is_deleted = True
     await db.commit()
+
+    # Sign-in, refresh, API keys and get_current_user read is_deleted. Routes
+    # that trust the token alone need the live tokens revoked. Best effort, as
+    # in users._end_sessions: the deletion is committed, and without Redis
+    # those tokens still expire within access_token_expire_minutes.
+    try:
+        await revoke_tenant_tokens(tenant_id)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.error(
+            "tenant_session_revocation_failed",
+            tenant_id=tenant_id,
+            error_type=type(exc).__name__,
+        )
 
     logger.info(f"Tenant deleted: {tenant.slug} (ID: {tenant.id})")
 

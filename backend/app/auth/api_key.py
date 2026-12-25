@@ -52,7 +52,8 @@ async def get_api_key_principal(
     """
     Resolve the ``X-API-Key`` header to an authenticated principal.
 
-    Raises 401 when the key is missing, unknown, inactive, or expired.
+    Raises 401 when the key is missing, unknown, inactive or expired, or its
+    tenant is deleted.
     """
     invalid = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -64,10 +65,14 @@ async def get_api_key_principal(
 
     key_hash = hash_api_key(presented_key)
     # Under RLS the key row is visible only inside its own tenant (migration 069).
-    from app.db.auth_lookup import scope_to_api_key
+    from app.db.auth_lookup import in_live_tenant, scope_to_api_key
 
     await scope_to_api_key(db, key_hash)
-    result = await db.execute(select(APIKey).where(APIKey.key_hash == key_hash))
+    result = await db.execute(
+        select(APIKey).where(
+            APIKey.key_hash == key_hash, in_live_tenant(APIKey.tenant_id)
+        )
+    )
     record = result.scalar_one_or_none()
 
     if record is None or not record.is_active:
