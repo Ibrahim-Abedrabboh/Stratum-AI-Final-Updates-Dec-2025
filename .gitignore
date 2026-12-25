@@ -14,6 +14,7 @@ build/
 .env
 .env.local
 .env.*.local
+.env.tunnel
 # Backups and in-flight writes from scripts/set-integration-env.sh and the
 # deploy scripts. These hold the same production secrets as .env itself.
 .env.bak.*
@@ -89,3 +90,6 @@ infrastructure/prometheus/alertmanager.generated.yml
 # Playwright E2E output
 frontend/playwright-report/
 frontend/test-results/
+
+# Database dumps from scripts/deploy-oracle.sh
+/backups/

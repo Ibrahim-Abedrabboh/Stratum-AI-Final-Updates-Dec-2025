@@ -739,6 +739,8 @@ jobs:
             docker compose $stack config >/dev/null
             echo "::endgroup::"
           done
+          docker compose -f docker-compose.staging.yml -f docker-compose.oracle.yml \
+            --profile tunnel config >/dev/null
           rm -f .env
 
       - name: Shell syntax

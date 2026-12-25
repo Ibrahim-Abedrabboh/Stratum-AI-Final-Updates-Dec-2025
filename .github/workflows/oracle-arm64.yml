@@ -1,0 +1,67 @@
+# Builds the Oracle demo stack on a native Arm runner and boots it from an
+# empty database, which is what a new Always Free server does.
+name: Oracle Arm64
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/Dockerfile*"
+      - "backend/requirements-prod.txt"
+      - "backend/start.sh"
+      - "backend/release.sh"
+      - "docker-compose.staging.yml"
+      - "docker-compose.oracle.yml"
+      - ".env.oracle.template"
+      - "scripts/deploy-oracle.sh"
+      - ".github/workflows/oracle-arm64.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  boot:
+    name: Build and boot on arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    env:
+      # The tunnel profile stays off: it needs a real Cloudflare token.
+      COMPOSE_FILE: docker-compose.staging.yml:docker-compose.oracle.yml
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create environment
+        run: ./scripts/deploy-oracle.sh init admin@example.com
+
+      - name: Build
+        run: |
+          docker compose build db
+          docker compose build api
+
+      - name: Boot from an empty database
+        run: docker compose up -d --no-build --wait --wait-timeout 900
+
+      - name: Check the running stack
+        run: |
+          set -euo pipefail
+          docker compose ps
+          docker stats --no-stream
+          test "$(docker compose exec -T api uname -m)" = aarch64
+          curl -fsS http://127.0.0.1:8000/health/ready
+          docker compose exec -T db sh -c \
+            'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "select extname from pg_extension"' \
+            | tee extensions.txt
+          grep -qx age extensions.txt
+          grep -qx vector extensions.txt
+
+      - name: Check the backup command
+        run: ./scripts/deploy-oracle.sh backup
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 150
