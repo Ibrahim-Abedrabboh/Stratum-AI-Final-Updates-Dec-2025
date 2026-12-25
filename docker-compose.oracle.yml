@@ -1,0 +1,126 @@
+# =============================================================================
+# Stratum AI - Demo on an Oracle Cloud Always Free Arm server
+# =============================================================================
+# Usage (normally through scripts/deploy-oracle.sh):
+#   docker compose -f docker-compose.staging.yml -f docker-compose.oracle.yml \
+#                  --profile tunnel up -d
+#
+# Layered on staging: same images, built natively for arm64 on the server.
+# What changes:
+#   * limits sized for 2 OCPUs / 12 GB
+#   * no public ports; Cloudflare Tunnel makes an outbound connection instead,
+#     so neither the Oracle security list nor the host firewall needs opening
+#   * frontend is not started here; Cloudflare serves it (wrangler.demo.jsonc)
+#
+# Demo use only. See backend/docs/06-deploy/oracle-free-demo.md.
+# =============================================================================
+
+name: stratum-demo
+
+services:
+  db:
+    container_name: stratum_demo_db
+    command: >
+      postgres
+      -c shared_buffers=512MB
+      -c effective_cache_size=2GB
+      -c work_mem=16MB
+      -c maintenance_work_mem=256MB
+      -c max_connections=60
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+
+  redis:
+    container_name: stratum_demo_redis
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  api:
+    image: stratum-demo-backend:local
+    container_name: stratum_demo_api
+    env_file:
+      - .env
+    environment:
+      - PAYMENT_GATEWAY=paddle
+      - PADDLE_ENVIRONMENT=sandbox
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - UVICORN_WORKERS=2
+      - SEED_SUPERADMIN=true
+    # Drop staging's `alembic upgrade head && uvicorn`: it bypasses start.sh,
+    # which widens alembic_version before migrating. A new database needs that
+    # because later revision ids exceed the default VARCHAR(32).
+    command: !reset null
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      # The first boot runs every migration before the API listens.
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+
+  worker:
+    image: stratum-demo-backend:local
+    container_name: stratum_demo_worker
+    env_file:
+      - .env
+    environment:
+      - PAYMENT_GATEWAY=paddle
+      - PADDLE_ENVIRONMENT=sandbox
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  scheduler:
+    image: stratum-demo-backend:local
+    container_name: stratum_demo_scheduler
+    env_file:
+      - .env
+    environment:
+      - PAYMENT_GATEWAY=paddle
+      - PADDLE_ENVIRONMENT=sandbox
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+    # Without this the image's HTTP healthcheck applies, and beat serves no
+    # HTTP, so it would report unhealthy forever.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import glob,sys; sys.exit(0 if glob.glob('/tmp/celerybeat-schedule*') else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  frontend:
+    profiles:
+      - unused
+    ports: !reset []
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    container_name: stratum_demo_tunnel
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run
+    # Separate from .env so the token never reaches the application containers.
+    env_file:
+      - path: .env.tunnel
+        required: false
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - stratum_staging
+    deploy:
+      resources:
+        limits:
+          memory: 128M

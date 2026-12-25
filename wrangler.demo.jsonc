@@ -1,0 +1,12 @@
+// Demo frontend on Cloudflare Workers static assets. Separate Worker name and
+// hostname from wrangler.jsonc, so deploying this never touches production.
+// Guide: backend/docs/06-deploy/oracle-free-demo.md
+{
+  "name": "stratumai-demo",
+  "compatibility_date": "2026-08-15",
+  "routes": [{ "pattern": "demo.stratumai.app", "custom_domain": true }],
+  "assets": {
+    "directory": "./frontend/dist",
+    "not_found_handling": "single-page-application"
+  }
+}
