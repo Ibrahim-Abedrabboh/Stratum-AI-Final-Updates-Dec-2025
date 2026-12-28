@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.build.json && vite build",
+    "build:demo": "tsc --noEmit -p tsconfig.build.json && vite build --mode demo",
     "lint": "eslint --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest",
