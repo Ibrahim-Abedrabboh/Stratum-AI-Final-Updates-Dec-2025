@@ -8,6 +8,7 @@ venv/
 # Build outputs
 dist/
 dist-demo/
+.wrangler/
 build/
 *.egg-info/
 
