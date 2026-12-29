@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   X,
   BookOpen,
@@ -10,9 +11,7 @@ import {
   GraduationCap,
   Lightbulb,
   Zap,
-  CheckCircle2,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { useJoyride } from './JoyrideWrapper'
 
 interface LearningHubProps {
@@ -21,12 +20,10 @@ interface LearningHubProps {
 }
 
 interface LearningResource {
-  id: string
-  type: 'video' | 'article' | 'tip'
+  /** Route of an existing public page. */
+  href: string
   title: string
   description: string
-  duration?: string
-  completed?: boolean
 }
 
 interface LearningCategory {
@@ -49,24 +46,19 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
       icon: <GraduationCap className="w-5 h-5" />,
       resources: [
         {
-          id: 'gs-1',
-          type: 'video',
-          title: t('learningHub.resources.platformOverview'),
-          description: t('learningHub.resources.platformOverviewDesc'),
-          duration: '5 min',
+          href: '/docs/quickstart',
+          title: t('learningHub.resources.quickStart'),
+          description: t('learningHub.resources.quickStartDesc'),
         },
         {
-          id: 'gs-2',
-          type: 'article',
+          href: '/docs/first-campaign',
           title: t('learningHub.resources.firstCampaign'),
           description: t('learningHub.resources.firstCampaignDesc'),
-          duration: '3 min read',
         },
         {
-          id: 'gs-3',
-          type: 'tip',
-          title: t('learningHub.resources.dashboardTips'),
-          description: t('learningHub.resources.dashboardTipsDesc'),
+          href: '/docs/tutorials/troubleshooting',
+          title: t('learningHub.resources.troubleshooting'),
+          description: t('learningHub.resources.troubleshootingDesc'),
         },
       ],
     },
@@ -76,18 +68,14 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
       icon: <Lightbulb className="w-5 h-5" />,
       resources: [
         {
-          id: 'an-1',
-          type: 'video',
-          title: t('learningHub.resources.understandingKPIs'),
-          description: t('learningHub.resources.understandingKPIsDesc'),
-          duration: '8 min',
+          href: '/docs/signal-health',
+          title: t('learningHub.resources.signalHealth'),
+          description: t('learningHub.resources.signalHealthDesc'),
         },
         {
-          id: 'an-2',
-          type: 'article',
-          title: t('learningHub.resources.roasGuide'),
-          description: t('learningHub.resources.roasGuideDesc'),
-          duration: '5 min read',
+          href: '/glossary',
+          title: t('learningHub.resources.glossary'),
+          description: t('learningHub.resources.glossaryDesc'),
         },
       ],
     },
@@ -97,33 +85,18 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
       icon: <Zap className="w-5 h-5" />,
       resources: [
         {
-          id: 'au-1',
-          type: 'video',
-          title: t('learningHub.resources.rulesEngine'),
-          description: t('learningHub.resources.rulesEngineDesc'),
-          duration: '10 min',
+          href: '/docs/autopilot',
+          title: t('learningHub.resources.autopilotRules'),
+          description: t('learningHub.resources.autopilotRulesDesc'),
         },
         {
-          id: 'au-2',
-          type: 'article',
-          title: t('learningHub.resources.automationBestPractices'),
-          description: t('learningHub.resources.automationBestPracticesDesc'),
-          duration: '7 min read',
+          href: '/docs/tutorials/best-practices',
+          title: t('learningHub.resources.bestPractices'),
+          description: t('learningHub.resources.bestPracticesDesc'),
         },
       ],
     },
   ]
-
-  const getResourceIcon = (type: LearningResource['type']) => {
-    switch (type) {
-      case 'video':
-        return <PlayCircle className="w-4 h-4 text-primary" />
-      case 'article':
-        return <FileText className="w-4 h-4 text-primary" />
-      case 'tip':
-        return <Lightbulb className="w-4 h-4 text-amber-500" />
-    }
-  }
 
   const filteredCategories = categories
     .map((category) => ({
@@ -139,7 +112,7 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-y-0 right-0 w-96 bg-background border-l shadow-xl z-50 flex flex-col">
+    <div className="fixed inset-y-0 end-0 w-96 max-w-full bg-background border-s shadow-xl z-50 flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b">
         <div className="flex items-center gap-2">
@@ -148,7 +121,7 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
         </div>
         <button
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('learningHub.close')}
           className="p-1.5 rounded-lg hover:bg-muted transition-colors"
         >
           <X className="w-5 h-5" />
@@ -158,13 +131,14 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
       {/* Search */}
       <div className="p-4 border-b">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={t('learningHub.searchPlaceholder')}
+            aria-label={t('learningHub.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
       </div>
@@ -176,7 +150,7 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
             startTour()
             onClose()
           }}
-          className="w-full flex items-center gap-3 p-3 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors text-left"
+          className="w-full flex items-center gap-3 p-3 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors text-start"
         >
           <div className="p-2 rounded-lg bg-primary/20">
             <PlayCircle className="w-5 h-5 text-primary" />
@@ -187,7 +161,7 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
               {t('learningHub.restartTourDesc')}
             </p>
           </div>
-          <ChevronRight className="w-4 h-4 ml-auto text-muted-foreground" />
+          <ChevronRight className="w-4 h-4 ms-auto text-muted-foreground rtl:rotate-180" />
         </button>
       </div>
 
@@ -200,14 +174,20 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
               onClick={() => setSelectedCategory(null)}
               className="text-sm text-primary hover:underline mb-4 flex items-center gap-1"
             >
-              ← {t('learningHub.backToCategories')}
+              <ChevronRight className="w-4 h-4 rotate-180 rtl:rotate-0" />
+              {t('learningHub.backToCategories')}
             </button>
             {categories
               .find((c) => c.id === selectedCategory)
               ?.resources.map((resource) => (
-                <ResourceCard key={resource.id} resource={resource} />
+                <ResourceCard key={resource.href} resource={resource} />
               ))}
+            <p className="text-xs text-muted-foreground">{t('learningHub.linkNote')}</p>
           </div>
+        ) : filteredCategories.length === 0 ? (
+          <p role="status" className="text-sm text-muted-foreground text-center">
+            {t('learningHub.noResults')}
+          </p>
         ) : (
           // Show categories
           filteredCategories.map((category) => (
@@ -218,24 +198,24 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
               >
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10">{category.icon}</div>
-                  <div className="text-left">
+                  <div className="text-start">
                     <p className="font-medium">{category.title}</p>
                     <p className="text-xs text-muted-foreground">
-                      {category.resources.length} {t('learningHub.resources.count')}
+                      {t('learningHub.guideCount', { total: category.resources.length })}
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                <ChevronRight className="w-4 h-4 text-muted-foreground rtl:rotate-180" />
               </button>
 
               {/* Preview first 2 resources */}
-              <div className="ml-12 mt-2 space-y-2">
+              <div className="ms-12 mt-2 space-y-2">
                 {category.resources.slice(0, 2).map((resource) => (
                   <div
-                    key={resource.id}
+                    key={resource.href}
                     className="flex items-center gap-2 text-sm text-muted-foreground"
                   >
-                    {getResourceIcon(resource.type)}
+                    <FileText className="w-4 h-4 text-primary flex-shrink-0" />
                     <span className="truncate">{resource.title}</span>
                   </div>
                 ))}
@@ -249,9 +229,14 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
       <div className="p-4 border-t bg-muted/30">
         <p className="text-xs text-muted-foreground text-center">
           {t('learningHub.needHelp')}{' '}
-          <button type="button" className="text-primary hover:underline">
+          <Link
+            to="/contact"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
             {t('learningHub.contactSupport')}
-          </button>
+          </Link>
         </p>
       </div>
     </div>
@@ -259,53 +244,23 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
 }
 
 function ResourceCard({ resource }: { resource: LearningResource }) {
-  const getIcon = () => {
-    switch (resource.type) {
-      case 'video':
-        return <PlayCircle className="w-5 h-5" />
-      case 'article':
-        return <FileText className="w-5 h-5" />
-      case 'tip':
-        return <Lightbulb className="w-5 h-5" />
-    }
-  }
-
   return (
-    <div
-      className={cn(
-        'p-4 rounded-lg border bg-card hover:shadow-md transition-shadow cursor-pointer mb-3',
-        resource.completed && 'border-green-500/30 bg-green-500/5'
-      )}
+    <Link
+      to={resource.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block p-4 rounded-lg border bg-card hover:shadow-md transition-shadow mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start gap-3">
-        <div
-          className={cn(
-            'p-2 rounded-lg',
-            resource.type === 'video' && 'bg-primary/10 text-primary',
-            resource.type === 'article' && 'bg-blue-500/10 text-blue-500',
-            resource.type === 'tip' && 'bg-amber-500/10 text-amber-500'
-          )}
-        >
-          {getIcon()}
+        <div className="p-2 rounded-lg bg-primary/10 text-primary">
+          <FileText className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <h4 className="font-medium text-sm truncate">{resource.title}</h4>
-            {resource.completed && (
-              <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
-            )}
-          </div>
-          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-            {resource.description}
-          </p>
-          {resource.duration && (
-            <span className="text-xs text-muted-foreground mt-2 inline-block">
-              {resource.duration}
-            </span>
-          )}
+          <h4 className="font-medium text-sm">{resource.title}</h4>
+          <p className="text-xs text-muted-foreground mt-1">{resource.description}</p>
         </div>
       </div>
-    </div>
+    </Link>
   )
 }
 

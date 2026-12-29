@@ -10,6 +10,7 @@ const SOURCES = import.meta.glob<string>(
     '../views/Predictions.tsx',
     '../views/tenant/Console.tsx',
     '../views/tenant/SignalHub.tsx',
+    '../components/guide/LearningHub.tsx',
     '../components/widgets/WidgetState.tsx',
     '../components/widgets/SimulateSlider.tsx',
     '../components/notifications/NotificationCenter.tsx',
