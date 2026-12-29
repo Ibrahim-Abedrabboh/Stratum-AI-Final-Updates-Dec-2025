@@ -200,15 +200,25 @@ def test_signal_health_calculator():
     )
     calculator_custom = SignalHealthCalculator(config=custom_config)
 
-    health_custom = calculator_custom.calculate(emq_scores=[7.5])
+    health_custom = calculator_custom.calculate(
+        emq_scores=[5.0],
+        last_data_received=datetime.now(UTC) - timedelta(hours=2),
+    )
     print(
         f"\n  Custom Config - Score: {health_custom.overall_score}, Status: {health_custom.status}"
     )
 
-    # With threshold 80, a score of 75 should be degraded
-    if health_custom.overall_score < 80:
-        assert health_custom.status == "degraded"
-        print("[OK] Custom thresholds work correctly")
+    # Healthy by default, but degraded against a threshold of 80
+    assert 70 <= health_custom.overall_score < 80
+    assert health_custom.status == "degraded"
+    print("[OK] Custom thresholds work correctly")
+
+    # Test 5: Missing data blocks, whatever the other inputs say (B-024)
+    health_missing = calculator.calculate(emq_scores=[9.0])
+
+    assert health_missing.overall_score == 0.0
+    assert health_missing.status == "critical"
+    print("[OK] A missing data timestamp scores 0")
 
     print("\n[PASS] All signal health calculator tests passed!")
     return True
@@ -276,7 +286,7 @@ def test_trust_gate():
     assert result_hold.decision == GateDecision.HOLD
     print("[OK] HOLD decision for degraded signal + high-risk action")
 
-    # Test 3: PASS for conservative action with degraded signal
+    # Test 3: HOLD for a conservative action too. Nothing passes below 70 (B-028)
     action_reduce_budget = AutomationAction(
         platform=Platform.META,
         account_id="act_123",
@@ -292,8 +302,8 @@ def test_trust_gate():
     print(f"  Signal Score: {degraded_signal.overall_score}")
     print(f"  Decision: {result_conservative.decision.value}")
 
-    assert result_conservative.decision == GateDecision.PASS
-    print("[OK] PASS decision for degraded signal + conservative action")
+    assert result_conservative.decision == GateDecision.HOLD
+    print("[OK] HOLD decision for degraded signal + conservative action")
 
     # Test 4: BLOCK decision with critical signal
     critical_signal = SignalHealth(
@@ -322,8 +332,9 @@ def test_trust_gate():
     print(f"\n  Allowed actions (degraded): {allowed}")
     print(f"  Restricted actions (degraded): {restricted}")
 
-    assert "reduce_budget" in allowed
-    assert "increase_budget" in restricted
+    # Below 70 only the always-allowed safety actions remain (B-028)
+    assert set(allowed) == {"pause_all", "emergency_stop"}
+    assert {"reduce_budget", "increase_budget"} <= set(restricted)
     print("[OK] Allowed/restricted actions calculated correctly")
 
     # Test 6: Emergency action always passes
