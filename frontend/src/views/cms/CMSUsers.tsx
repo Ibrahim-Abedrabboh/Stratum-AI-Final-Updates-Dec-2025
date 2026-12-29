@@ -133,7 +133,7 @@ export default function CMSUsers() {
 
   const revokeMutation = useMutation({
     mutationFn: async (userId: string) => {
-      const res = await apiClient.delete(`/cms/admin/users/${userId}`);
+      const res = await apiClient.delete(`/cms/admin/users/${userId}/role`);
       return res.data;
     },
     onSuccess: () => {

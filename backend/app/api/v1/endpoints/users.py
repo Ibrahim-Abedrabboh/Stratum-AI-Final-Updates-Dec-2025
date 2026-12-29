@@ -7,7 +7,7 @@ User profile and management endpoints.
 
 import secrets
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Annotated, List, Optional
 
 from fastapi import (
     APIRouter,
@@ -18,23 +18,36 @@ from fastapi import (
     Request,
     status,
 )
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 from redis.exceptions import RedisError
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.deps import CurrentUser
+from app.auth.deps import get_current_user as load_home_user
 from app.core.logging import get_logger
 from app.core.security import (
+    check_login_rate_limit,
+    clear_login_attempts,
     decrypt_pii,
     encrypt_pii,
     get_password_hash,
     hash_pii_for_lookup,
     looks_like_pii_ciphertext,
     mask_email,
+    record_failed_login,
     revoke_user_tokens,
+    verify_password,
 )
 from app.db.session import get_async_session
-from app.models import Tenant, User, UserRole, UserTenantMembership
+from app.models import (
+    AuditAction,
+    AuditLog,
+    Tenant,
+    User,
+    UserRole,
+    UserTenantMembership,
+)
 from app.schemas import APIResponse, UserProfileResponse, UserResponse, UserUpdate
 from app.services.email_service import get_email_service
 
@@ -151,6 +164,30 @@ class UpdateUserRequest(BaseModel):
     role: Optional[str] = None
     is_active: Optional[bool] = None
     department: Optional[str] = Field(None, max_length=100)
+
+
+class ChangePasswordRequest(BaseModel):
+    """Change your own password. Same rules as registration."""
+
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def _strong_enough(cls, v: str) -> str:
+        if not any(c.isupper() for c in v):
+            raise ValueError("Password must contain at least one uppercase letter")
+        if not any(c.islower() for c in v):
+            raise ValueError("Password must contain at least one lowercase letter")
+        if not any(c.isdigit() for c in v):
+            raise ValueError("Password must contain at least one digit")
+        return v
+
+    @model_validator(mode="after")
+    def _is_different(self) -> "ChangePasswordRequest":
+        if self.current_password == self.new_password:
+            raise ValueError("The new password must be different")
+        return self
 
 
 logger = get_logger(__name__)
@@ -277,6 +314,59 @@ async def update_current_user(
         ),
         message="Profile updated successfully",
     )
+
+
+@router.post("/me/password", response_model=APIResponse[dict])
+async def change_my_password(
+    body: ChangePasswordRequest,
+    current_user: Annotated[CurrentUser, Depends(load_home_user)],
+    db: AsyncSession = Depends(get_async_session),
+):
+    """Change your own password and sign out everywhere, this session included."""
+    # load_home_user scopes the request to the account's own tenant, where its
+    # row lives, even if the person has switched to another one.
+    user = current_user.user
+
+    # A stolen session must not be able to guess the password without limit.
+    # Fails closed: without Redis the change is refused, unlike sign-in.
+    attempts_key = f"password-change:{user.id}"
+    try:
+        allowed, retry_after = await check_login_rate_limit(attempts_key)
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Too many attempts. Try again in {retry_after} seconds.",
+                headers={"Retry-After": str(retry_after)},
+            )
+        if not verify_password(body.current_password, user.password_hash):
+            await record_failed_login(attempts_key)
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Current password is incorrect",
+            )
+        await clear_login_attempts(attempts_key)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.error("password_change_unavailable", error_type=type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password change is temporarily unavailable",
+        )
+
+    user.password_hash = get_password_hash(body.new_password)
+    db.add(
+        AuditLog(
+            tenant_id=user.tenant_id,
+            user_id=user.id,
+            action=AuditAction.UPDATE,
+            resource_type="password",
+            resource_id=str(user.id),
+        )
+    )
+    await db.commit()
+    await _end_sessions(user.id)
+    logger.info("password_changed", user_id=user.id)
+
+    return APIResponse(success=True, data={}, message="Password changed")
 
 
 @router.get("", response_model=APIResponse[List[UserResponse]])

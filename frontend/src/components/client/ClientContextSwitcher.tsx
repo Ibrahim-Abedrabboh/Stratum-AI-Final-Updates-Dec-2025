@@ -108,11 +108,20 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
   // Load assigned clients on mount from API
   useEffect(() => {
     if (shouldShow && assignedClients.length === 0) {
-      apiClient.get('/users/me/assigned-clients')
+      // The API returns only the clients this person may see.
+      apiClient.get('/clients', { params: { page_size: 100 } })
         .then((res) => {
-          const clients = res.data?.data || res.data || [];
-          if (Array.isArray(clients) && clients.length > 0) {
-            setAssignedClients(clients);
+          const clients: Array<{ id: number; name: string; domain?: string | null }> =
+            res.data?.data?.items ?? [];
+          if (clients.length > 0) {
+            setAssignedClients(
+              clients.map((c) => ({
+                id: c.id,
+                name: c.name,
+                domain: c.domain ?? null,
+                is_primary: false,
+              }))
+            );
           }
         })
         .catch(() => {

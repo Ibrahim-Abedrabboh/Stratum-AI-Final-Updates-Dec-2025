@@ -1,101 +1,22 @@
-/**
- * KG Revenue Attribution - Knowledge Graph revenue attribution view
- *
- * Shows attributed revenue across channels with model comparison
- * and channel breakdown visualization.
- */
+/** Revenue and transactions per channel, as recorded in the knowledge graph. */
 
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
-import {
-  CurrencyDollarIcon,
-  MapPinIcon,
-  ArrowsRightLeftIcon,
-  ClockIcon,
-} from '@heroicons/react/24/outline';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-  Cell,
-} from 'recharts';
-import { cn } from '@/lib/utils';
+import { useKGRevenueByChannel } from '@/api/knowledgeGraph';
+import { LoadError } from '@/components/ui/LoadError';
 import { usePriceMetrics } from '@/hooks/usePriceMetrics';
-import { useKGRevenueAttribution, useKGChannelBreakdown } from '@/api/knowledgeGraph';
+import { cn, formatCurrency } from '@/lib/utils';
 
-const fadeIn = {
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.3 },
-};
-
-const periods = [
-  { value: '7d', label: '7 Days' },
-  { value: '30d', label: '30 Days' },
-  { value: '90d', label: '90 Days' },
-];
+const PERIODS = [7, 30, 90];
 
 export default function KGRevenueAttribution() {
-  const { showPriceMetrics } = usePriceMetrics()
-  const [period, setPeriod] = useState('30d');
+  const { showPriceMetrics } = usePriceMetrics();
+  const [days, setDays] = useState(30);
+  const { data, isLoading, isError } = useKGRevenueByChannel(days);
 
-  const { data: revenueData, isLoading: revenueLoading } = useKGRevenueAttribution(period);
-  const { data: channelData, isLoading: channelsLoading } = useKGChannelBreakdown(period);
-
-  const isLoading = revenueLoading || channelsLoading;
-
-  const formatCurrency = (value: number): string =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-
-  const formatCompact = (value: number): string => {
-    if (value >= 1000) return `${(value / 1000).toFixed(1)}k`;
-    return value.toString();
-  };
-
-  const metricCards = [
-    {
-      label: 'Attributed Revenue',
-      value: formatCurrency(revenueData?.attributedRevenue ?? 0),
-      icon: CurrencyDollarIcon,
-      color: 'text-green-500',
-    },
-    {
-      label: 'Touchpoints Tracked',
-      value: formatCompact(revenueData?.touchpointsTracked ?? 0),
-      icon: MapPinIcon,
-      color: 'text-blue-500',
-    },
-    {
-      label: 'Avg Path Length',
-      value: `${revenueData?.avgPathLength ?? 0} steps`,
-      icon: ArrowsRightLeftIcon,
-      color: 'text-purple-500',
-    },
-    {
-      label: 'Conversion Window',
-      value: revenueData?.conversionWindow ?? '-',
-      icon: ClockIcon,
-      color: 'text-amber-500',
-    },
-  ];
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
+  const rows = [...(data ?? [])].sort((a, b) => b.revenue - a.revenue);
+  const total = rows.reduce((sum, row) => sum + row.revenue, 0);
+  const share = (revenue: number) => (total > 0 ? Math.round((revenue / total) * 100) : 0);
 
   return (
     <>
@@ -103,170 +24,86 @@ export default function KGRevenueAttribution() {
         <title>Revenue Attribution - Knowledge Graph | Stratum AI</title>
       </Helmet>
 
-      <div className="space-y-6 max-w-7xl mx-auto">
-        {/* Header + Period Filter */}
-        <motion.div className="flex items-center justify-between" {...fadeIn}>
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">Revenue Attribution</h1>
-            <p className="text-muted-foreground">
-              Multi-touch attribution across all channels
-            </p>
+            <p className="text-muted-foreground">Revenue by acquisition channel</p>
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-foreground/5 border border-foreground/10">
-            {periods.map((p) => (
+          <div className="flex gap-1 rounded-lg border bg-card p-1" role="group" aria-label="Period">
+            {PERIODS.map((period) => (
               <button
-                key={p.value}
-                onClick={() => setPeriod(p.value)}
+                key={period}
+                type="button"
+                aria-pressed={days === period}
+                onClick={() => setDays(period)}
                 className={cn(
-                  'px-3 py-1.5 text-sm rounded-md transition-colors',
-                  period === p.value
+                  'rounded-md px-3 py-1.5 text-sm transition-colors',
+                  days === period
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                {p.label}
+                {period} Days
               </button>
             ))}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Metric Cards */}
-        <motion.div
-          className={cn(
-            'grid grid-cols-1 sm:grid-cols-2 gap-4',
-            (showPriceMetrics ? metricCards.length : metricCards.filter(c => c.label !== 'Attributed Revenue').length) >= 4 && 'lg:grid-cols-4',
-            (showPriceMetrics ? metricCards.length : metricCards.filter(c => c.label !== 'Attributed Revenue').length) === 3 && 'lg:grid-cols-3'
-          )}
-          {...fadeIn}
-          transition={{ delay: 0.1 }}
-        >
-          {metricCards.filter(card => showPriceMetrics || card.label !== 'Attributed Revenue').map((card) => (
-            <div
-              key={card.label}
-              className="rounded-xl border bg-card p-4"
-            >
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-foreground/5">
-                  <card.icon className={cn('h-5 w-5', card.color)} />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">{card.label}</p>
-                  <p className="text-lg font-bold">{card.value}</p>
-                </div>
+        {isLoading && (
+          <div role="status" aria-label="Loading" className="h-64 animate-pulse rounded-xl bg-muted" />
+        )}
+        {isError && <LoadError what="Revenue by channel" />}
+
+        {data && rows.length === 0 && (
+          <p className="py-12 text-center text-muted-foreground">
+            No revenue recorded in the last {days} days.
+          </p>
+        )}
+
+        {rows.length > 0 && (
+          <>
+            {showPriceMetrics && (
+              <div className="rounded-xl border bg-card p-5">
+                <p className="text-xs text-muted-foreground">Total revenue</p>
+                <p className="text-2xl font-bold tabular-nums">{formatCurrency(total)}</p>
               </div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Channel Breakdown + Model Comparison */}
-        <div className={cn('grid grid-cols-1 gap-6', showPriceMetrics && 'lg:grid-cols-2')}>
-          {/* Channel Breakdown Chart */}
-          {showPriceMetrics && (
-          <motion.div
-            className="rounded-xl border bg-card p-6"
-            {...fadeIn}
-            transition={{ delay: 0.15 }}
-          >
-            <h3 className="font-semibold mb-4">Channel Breakdown</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart
-                data={channelData || []}
-                layout="vertical"
-                margin={{ top: 0, right: 20, bottom: 0, left: 80 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,0.05)"
-                  horizontal={false}
-                />
-                <XAxis
-                  type="number"
-                  tick={{ fontSize: 11, fill: 'rgba(245,245,247,0.4)' }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="channel"
-                  tick={{ fontSize: 12, fill: 'rgba(245,245,247,0.7)' }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={80}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: 'rgba(11, 18, 21, 0.95)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: '8px',
-                    fontSize: 12,
-                    color: 'rgba(245,245,247,0.92)',
-                  }}
-                  formatter={(value) => [formatCurrency(Number(value)), 'Revenue']}
-                />
-                <Bar dataKey="revenue" radius={[0, 4, 4, 0]}>
-                  {(channelData || []).map((entry, index) => (
-                    <Cell key={index} fill={entry.color} fillOpacity={0.8} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </motion.div>
-          )}
-
-          {/* Model Comparison Table */}
-          <motion.div
-            className="rounded-xl border bg-card p-6"
-            {...fadeIn}
-            transition={{ delay: 0.2 }}
-          >
-            <h3 className="font-semibold mb-4">Attribution Model Comparison</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-foreground/10">
-                    <th scope="col" className="text-left py-2 px-3 text-sm font-medium text-muted-foreground">
-                      Channel
-                    </th>
-                    <th scope="col" className="text-right py-2 px-3 text-sm font-medium text-muted-foreground">
-                      First Touch
-                    </th>
-                    <th scope="col" className="text-right py-2 px-3 text-sm font-medium text-muted-foreground">
-                      Last Touch
-                    </th>
-                    <th scope="col" className="text-right py-2 px-3 text-sm font-medium text-muted-foreground">
-                      Linear
-                    </th>
-                    <th scope="col" className="text-right py-2 px-3 text-sm font-medium text-primary">
-                      Data-Driven
-                    </th>
+            )}
+            <div className="overflow-x-auto rounded-xl border bg-card">
+              <table className="w-full text-sm">
+                <thead className="border-b text-muted-foreground">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 text-start font-medium">Channel</th>
+                    <th scope="col" className="px-4 py-3 text-end font-medium">Transactions</th>
+                    {showPriceMetrics && (
+                      <>
+                        <th scope="col" className="px-4 py-3 text-end font-medium">Revenue</th>
+                        <th scope="col" className="px-4 py-3 text-end font-medium">Avg order</th>
+                      </>
+                    )}
+                    <th scope="col" className="px-4 py-3 text-end font-medium">Share</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {(revenueData?.modelComparison || []).map((row) => (
-                    <tr key={row.channel} className="border-b border-foreground/5 hover:bg-foreground/5">
-                      <td className="py-3 px-3 text-sm font-medium">{row.channel}</td>
-                      <td className="py-3 px-3 text-sm text-right text-muted-foreground">
-                        {row.firstTouch}%
-                      </td>
-                      <td className="py-3 px-3 text-sm text-right text-muted-foreground">
-                        {row.lastTouch}%
-                      </td>
-                      <td className="py-3 px-3 text-sm text-right text-muted-foreground">
-                        {row.linear}%
-                      </td>
-                      <td className="py-3 px-3 text-sm text-right font-medium text-primary">
-                        {row.dataDriven}%
-                      </td>
+                <tbody className="divide-y tabular-nums">
+                  {rows.map((row) => (
+                    <tr key={row.channel}>
+                      <td className="px-4 py-3 font-medium capitalize">{row.channel}</td>
+                      <td className="px-4 py-3 text-end">{row.transaction_count}</td>
+                      {showPriceMetrics && (
+                        <>
+                          <td className="px-4 py-3 text-end">{formatCurrency(row.revenue)}</td>
+                          <td className="px-4 py-3 text-end">{formatCurrency(row.avg_order_value)}</td>
+                        </>
+                      )}
+                      <td className="px-4 py-3 text-end">{share(row.revenue)}%</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </motion.div>
-        </div>
+          </>
+        )}
       </div>
     </>
   );
 }
-

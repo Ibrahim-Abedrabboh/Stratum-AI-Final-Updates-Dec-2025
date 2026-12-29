@@ -19,6 +19,7 @@ import {
   ClockIcon,
   UsersIcon,
 } from '@heroicons/react/24/outline';
+import { LoadError } from '@/components/ui/LoadError';
 import { cn } from '@/lib/utils';
 import {
   useTenantAuditLogs,
@@ -54,7 +55,7 @@ export default function TenantAuditLog() {
   const [page, setPage] = useState(1);
   const limit = 20;
 
-  const { data: logs, isLoading: logsLoading } = useTenantAuditLogs(tenantIdNum, {
+  const { data: logs, isLoading: logsLoading, isError } = useTenantAuditLogs(tenantIdNum, {
     page,
     limit,
     action: actionFilter || undefined,
@@ -102,6 +103,15 @@ export default function TenantAuditLog() {
       color: 'text-purple-500',
     },
   ];
+
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-7xl space-y-6">
+        <h1 className="text-2xl font-bold">Audit Log</h1>
+        <LoadError what="The audit log" />
+      </div>
+    );
+  }
 
   return (
     <>

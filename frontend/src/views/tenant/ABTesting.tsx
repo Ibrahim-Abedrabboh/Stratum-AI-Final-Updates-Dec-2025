@@ -33,6 +33,7 @@ import {
   CalculatorIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline'
+import { LoadError } from '@/components/ui/LoadError'
 import { cn } from '@/lib/utils'
 
 type TabType = 'active' | 'completed' | 'drafts' | 'power-analysis'
@@ -65,7 +66,7 @@ export default function ABTesting() {
     dailyTraffic: 10000,
   })
 
-  const { data: activeTests } = useABTests({ status: 'running' })
+  const { data: activeTests, isError } = useABTests({ status: 'running' })
   const { data: completedTests } = useABTests({ status: 'completed' })
   const { data: draftTests } = useABTests({ status: 'draft' })
   const { data: _selectedTest } = useABTest(selectedTestId || '')
@@ -195,6 +196,15 @@ export default function ABTesting() {
       )}
     </div>
   )
+
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold">A/B Testing</h1>
+        <LoadError what="Tests" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">

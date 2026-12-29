@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { cn, formatCurrency, formatPercent, formatCompactNumber, getPlatformColor } from '@/lib/utils'
 import { useCampaign, usePauseCampaign, useActivateCampaign, useSyncCampaign } from '@/api/hooks'
+import { toast } from '@/components/ui/use-toast'
 import { usePriceMetrics } from '@/hooks/usePriceMetrics'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 
@@ -39,10 +40,18 @@ function CampaignDetail() {
 
   const handleToggleStatus = async () => {
     if (!campaign) return
-    if (campaign.status === 'active') {
-      await pauseCampaign.mutateAsync(campaign.id)
-    } else if (campaign.status === 'paused') {
-      await activateCampaign.mutateAsync(campaign.id)
+    try {
+      if (campaign.status === 'active') {
+        await pauseCampaign.mutateAsync(campaign.id)
+      } else if (campaign.status === 'paused') {
+        await activateCampaign.mutateAsync(campaign.id)
+      }
+    } catch (error) {
+      toast({
+        title: 'Campaign not changed',
+        description: error instanceof Error ? error.message : 'Try again.',
+        variant: 'destructive',
+      })
     }
   }
 

@@ -9,6 +9,7 @@ All endpoints enforce tenant isolation and client-scope RBAC.
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -795,6 +796,69 @@ async def delete_assignment(
         )
 
 
+class ClientAssignmentUpdate(BaseModel):
+    """Make an assigned person the client's primary contact, or stop that."""
+
+    is_primary: bool
+
+
+@router.patch(
+    "/{client_id}/assignments/{user_id}",
+    response_model=APIResponse[ClientAssignmentResponse],
+    dependencies=[Depends(require_resource_level("clients", PermLevel.FULL))],
+)
+async def update_assignment(
+    client_id: int,
+    user_id: int,
+    payload: ClientAssignmentUpdate,
+    current_user: VerifiedUserDep,
+    db: AsyncSession = Depends(get_async_session),
+):
+    """Change who is the primary contact. A client has at most one."""
+    # Locking every assignment of the client keeps two changes made at once
+    # from leaving two primaries.
+    result = await db.execute(
+        select(ClientAssignment)
+        .join(Client, ClientAssignment.client_id == Client.id)
+        .where(
+            Client.id == client_id,
+            Client.tenant_id == current_user.tenant_id,
+            Client.is_deleted == False,
+        )
+        .order_by(ClientAssignment.id)
+        .with_for_update(of=ClientAssignment)
+    )
+    assignments = result.scalars().all()
+    target = next((a for a in assignments if a.user_id == user_id), None)
+    if target is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found"
+        )
+    if payload.is_primary:
+        for assignment in assignments:
+            assignment.is_primary = False
+    target.is_primary = payload.is_primary
+    await db.commit()
+    await db.refresh(target)
+    logger.info(
+        "client_primary_contact_changed",
+        client_id=client_id,
+        user_id=user_id,
+        is_primary=payload.is_primary,
+        changed_by=current_user.id,
+    )
+    return APIResponse(
+        data=ClientAssignmentResponse(
+            id=target.id,
+            user_id=target.user_id,
+            client_id=target.client_id,
+            assigned_by=target.assigned_by,
+            is_primary=target.is_primary,
+            created_at=target.created_at,
+        )
+    )
+
+
 # =============================================================================
 # Portal Invitations
 # =============================================================================
@@ -900,8 +964,6 @@ async def invite_portal_user(
 from datetime import datetime
 from datetime import timezone as tz
 
-from pydantic import BaseModel, Field
-
 
 class PortalRequestCreate(BaseModel):
     """Create a portal request."""
@@ -944,7 +1006,9 @@ async def create_portal_request(
         "pause_campaign": ClientRequestType.PAUSE_CAMPAIGN,
         "resume_campaign": ClientRequestType.RESUME_CAMPAIGN,
         "adjust_budget": ClientRequestType.ADJUST_BUDGET,
+        "budget_change": ClientRequestType.ADJUST_BUDGET,
         "change_targeting": ClientRequestType.CHANGE_TARGETING,
+        "targeting_change": ClientRequestType.CHANGE_TARGETING,
         "new_campaign": ClientRequestType.NEW_CAMPAIGN,
         "general": ClientRequestType.OTHER,
         "other": ClientRequestType.OTHER,
@@ -952,15 +1016,23 @@ async def create_portal_request(
 
     request_type = type_map.get(payload.type, ClientRequestType.OTHER)
 
-    # Find the client this portal user belongs to
-    assignment = await db.execute(
-        select(ClientAssignment).where(
-            ClientAssignment.user_id == current_user.id,
+    # Portal users are linked through users.client_id (see invite_portal_user);
+    # agency staff testing the portal fall back to their first assignment.
+    client_id = current_user.user.client_id
+    if client_id is None:
+        assignment = await db.execute(
+            select(ClientAssignment.client_id)
+            .join(Client, ClientAssignment.client_id == Client.id)
+            .where(
+                ClientAssignment.user_id == current_user.id,
+                Client.tenant_id == current_user.tenant_id,
+            )
+            .order_by(ClientAssignment.id)
+            .limit(1)
         )
-    )
-    client_assignment = assignment.scalar_one_or_none()
+        client_id = assignment.scalar_one_or_none()
 
-    if not client_assignment:
+    if client_id is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No client assignment found for this user",
@@ -970,7 +1042,7 @@ async def create_portal_request(
 
     client_request = ClientRequest(
         tenant_id=current_user.tenant_id,
-        client_id=client_assignment.client_id,
+        client_id=client_id,
         requested_by=current_user.id,
         request_type=request_type,
         title=title,
@@ -987,7 +1059,7 @@ async def create_portal_request(
     logger.info(
         "portal_request_created",
         request_id=client_request.id,
-        client_id=client_assignment.client_id,
+        client_id=client_id,
         type=request_type.value,
         user_id=current_user.id,
     )

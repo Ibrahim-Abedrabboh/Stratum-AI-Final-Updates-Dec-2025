@@ -18,6 +18,7 @@ import {
   ClockIcon,
   DocumentMagnifyingGlassIcon,
 } from '@heroicons/react/24/outline'
+import { LoadError } from '@/components/ui/LoadError'
 import { cn } from '@/lib/utils'
 
 // Types
@@ -177,7 +178,7 @@ export default function DeadLetterQueue() {
   const [showPayloadModal, setShowPayloadModal] = useState(false)
 
   const { data: stats, isLoading: _loadingStats } = useDLQStats()
-  const { data: entries, isLoading: _loadingEntries } = useDLQEntries({
+  const { data: entries, isError } = useDLQEntries({
     status: filterStatus || undefined,
     platform: filterPlatform || undefined,
     limit: 100,
@@ -208,6 +209,15 @@ export default function DeadLetterQueue() {
     if (window.confirm('Are you sure you want to delete this entry? This cannot be undone.')) {
       deleteEntry.mutate(entry.id)
     }
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold">Dead Letter Queue</h1>
+        <LoadError what="Failed events" />
+      </div>
+    )
   }
 
   return (
