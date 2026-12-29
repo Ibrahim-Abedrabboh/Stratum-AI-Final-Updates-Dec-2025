@@ -412,6 +412,109 @@ describe('AuthContext', () => {
   });
 
   // -------------------------------------------------------------------------
+  // Logout ends the session on the server
+  // -------------------------------------------------------------------------
+
+  function fakeJwt(expSecondsFromNow: number): string {
+    const b64 = (o: object) =>
+      btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const exp = Math.floor(Date.now() / 1000) + expSecondsFromNow;
+    return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: '1', exp, type: 'access' })}.sig`;
+  }
+
+  async function loggedInThenLogout(access: string | null, refresh: string | null) {
+    mockStore['stratum_auth'] = JSON.stringify({
+      id: '1',
+      email: 'test@example.com',
+      name: 'Test',
+      role: 'admin',
+      permissions: ['all'],
+      tenant_id: 1,
+    });
+    if (access) mockSessionStore['access_token'] = access;
+    if (refresh) mockSessionStore['refresh_token'] = refresh;
+    mockFetch.mockResolvedValue({ ok: true, json: async () => ({ success: true }) });
+
+    const onRender = vi.fn();
+    renderAuthConsumer(onRender);
+    await waitFor(() => {
+      expect(onRender.mock.calls[onRender.mock.calls.length - 1][0].isAuthenticated).toBe(true);
+    });
+    mockFetch.mockClear();
+    const auth = onRender.mock.calls[onRender.mock.calls.length - 1][0];
+    await act(async () => {
+      auth.logout();
+    });
+  }
+
+  function sessionCalls() {
+    return mockFetch.mock.calls.filter(([url]) =>
+      /\/auth\/(logout|revoke)$/.test(String(url))
+    );
+  }
+
+  it('logout revokes the refresh token and ends a still-valid access token', async () => {
+    const access = fakeJwt(600);
+    await loggedInThenLogout(access, 'refresh-abc');
+
+    const calls = sessionCalls();
+    expect(calls).toHaveLength(2);
+    const revoke = calls.find(([url]) => /\/auth\/revoke$/.test(String(url)));
+    const logout = calls.find(([url]) => /\/auth\/logout$/.test(String(url)));
+    expect(revoke).toBeDefined();
+    expect(logout).toBeDefined();
+    // The refresh token never depends on /auth/logout accepting the request.
+    expect(JSON.parse(revoke![1].body)).toEqual({ refresh_token: 'refresh-abc' });
+    expect(revoke![1].keepalive).toBe(true);
+    expect(revoke![1].headers.Authorization).toBeUndefined();
+    expect(logout![1].method).toBe('POST');
+    expect(logout![1].keepalive).toBe(true);
+    expect(logout![1].headers.Authorization).toBe(`Bearer ${access}`);
+    expect(logout![1].body).toBeUndefined();
+  });
+
+  it('logout only revokes the refresh token once the access token has expired', async () => {
+    await loggedInThenLogout(fakeJwt(-60), 'refresh-abc');
+
+    const calls = sessionCalls();
+    expect(calls).toHaveLength(1);
+    const [url, init] = calls[0];
+    expect(String(url)).toMatch(/\/auth\/revoke$/);
+    expect(init.keepalive).toBe(true);
+    expect(init.headers.Authorization).toBeUndefined();
+    expect(JSON.parse(init.body)).toEqual({ refresh_token: 'refresh-abc' });
+  });
+
+  it('logout clears local state even when the server cannot be reached', async () => {
+    mockStore['stratum_auth'] = JSON.stringify({
+      id: '1',
+      email: 'test@example.com',
+      name: 'Test',
+      role: 'admin',
+      permissions: ['all'],
+      tenant_id: 1,
+    });
+    mockSessionStore['refresh_token'] = 'refresh-abc';
+    const onRender = vi.fn();
+    renderAuthConsumer(onRender);
+    await waitFor(() => {
+      expect(onRender.mock.calls[onRender.mock.calls.length - 1][0].isAuthenticated).toBe(true);
+    });
+    mockFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    const auth = onRender.mock.calls[onRender.mock.calls.length - 1][0];
+    await act(async () => {
+      auth.logout();
+    });
+    expect(mockSessionStorage.removeItem).toHaveBeenCalledWith('refresh_token');
+    expect(onRender.mock.calls[onRender.mock.calls.length - 1][0].isAuthenticated).toBe(false);
+  });
+
+  it('logout makes no server call when there are no tokens', async () => {
+    await loggedInThenLogout(null, null);
+    expect(sessionCalls()).toHaveLength(0);
+  });
+
+  // -------------------------------------------------------------------------
   // Demo login
   // -------------------------------------------------------------------------
 

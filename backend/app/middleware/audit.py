@@ -32,6 +32,9 @@ EXCLUDED_ENDPOINTS = {
     "/docs",
     "/redoc",
     "/openapi.json",
+    # Public and audits itself (only real revocations); excluded so anonymous
+    # bodies are not queued into the audit pipeline.
+    "/api/v1/auth/revoke",
 }
 
 
