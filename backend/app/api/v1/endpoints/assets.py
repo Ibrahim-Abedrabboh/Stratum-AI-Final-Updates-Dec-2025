@@ -21,6 +21,8 @@ from fastapi import (
     UploadFile,
     status,
 )
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,7 +38,7 @@ from app.schemas import (
     PaginatedResponse,
 )
 from app.services.asset_fatigue import FATIGUED_THRESHOLD, asset_fatigue_score
-from app.services.storage import StorageError, get_object_storage
+from app.services.storage import LocalObjectStorage, StorageError, get_object_storage
 
 logger = get_logger(__name__)
 router = APIRouter()
@@ -344,6 +346,61 @@ async def get_asset(
     return APIResponse(
         success=True,
         data=CreativeAssetResponse.model_validate(asset),
+    )
+
+
+@router.get("/{asset_id}/file", response_class=FileResponse)
+async def get_asset_file(
+    request: Request,
+    asset_id: int,
+    db: AsyncSession = Depends(get_async_session),
+) -> FileResponse:
+    """Return an uploaded asset's file to the tenant that owns it.
+
+    Only files held by the local storage backend are served. Assets whose
+    ``file_url`` is an external link (S3/R2, a CDN) are loaded from there.
+    """
+    tenant_id = getattr(request.state, "tenant_id", None)
+
+    result = await db.execute(
+        select(CreativeAsset).where(
+            CreativeAsset.id == asset_id,
+            CreativeAsset.tenant_id == tenant_id,
+            CreativeAsset.is_deleted == False,
+        )
+    )
+    asset = result.scalar_one_or_none()
+    path = (
+        await run_in_threadpool(
+            LocalObjectStorage().resolve, asset.file_url, asset.tenant_id
+        )
+        if asset
+        else None
+    )
+
+    # One answer for "not yours", "not stored here" and "file missing", so the
+    # reply does not reveal which asset IDs exist.
+    if asset is None or path is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Asset file not found",
+        )
+
+    media_type = ALLOWED_EXTENSIONS.get(path.suffix.lower(), "application/octet-stream")
+    # HTML and SVG can carry scripts, so they are only ever offered as downloads.
+    can_run_scripts = media_type in ("text/html", "image/svg+xml")
+    is_media = media_type.startswith(("image/", "video/"))
+    return FileResponse(
+        path,
+        media_type=media_type,
+        filename=asset.name,
+        content_disposition_type=(
+            "inline" if is_media and not can_run_scripts else "attachment"
+        ),
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 

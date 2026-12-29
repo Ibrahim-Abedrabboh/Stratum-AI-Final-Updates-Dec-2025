@@ -24,6 +24,10 @@ import { toast } from '@/components/ui/use-toast'
 import { cn, formatCompactNumber, formatPercent } from '@/lib/utils'
 import { useAssets, useBulkDeleteAssets, useBulkTagAssets, useUploadAsset } from '@/api/hooks'
 
+import { isStoredFile } from '@/api/assetFiles'
+import { AssetMedia, AssetPreviewDialog } from '@/components/assets/AssetMedia'
+import { downloadAsset } from '@/components/assets/downloadAsset'
+
 type AssetType = 'image' | 'video' | 'copy'
 type AssetStatus = 'active' | 'paused' | 'fatigued' | 'draft'
 
@@ -32,7 +36,8 @@ interface Asset {
   name: string
   type: AssetType
   status: AssetStatus
-  thumbnail: string
+  fileUrl: string
+  thumbnailUrl?: string
   impressions: number
   ctr: number
   fatigueScore: number
@@ -79,21 +84,7 @@ function getFatigueColor(score: number) {
 }
 
 function handleCopyLink(asset: Asset) {
-  if (asset.thumbnail) {
-    navigator.clipboard.writeText(asset.thumbnail)
-  }
-}
-
-function handleDownload(asset: Asset) {
-  if (asset.thumbnail) {
-    const link = document.createElement('a')
-    link.href = asset.thumbnail
-    link.download = asset.name || 'asset'
-    link.target = '_blank'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+  navigator.clipboard.writeText(asset.fileUrl)
 }
 
 const AssetGridCard = memo(function AssetGridCard({
@@ -118,12 +109,7 @@ const AssetGridCard = memo(function AssetGridCard({
     >
       {/* Thumbnail */}
       <div className="relative aspect-video bg-muted">
-        <img
-          src={asset.thumbnail}
-          alt={asset.name}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
+        <AssetMedia asset={asset} className="w-full h-full object-cover" />
         <div className="absolute top-2 left-2">
           <input
             type="checkbox"
@@ -184,16 +170,19 @@ const AssetGridCard = memo(function AssetGridCard({
             >
               <Eye className="w-4 h-4" />
             </button>
+            {/* An uploaded file is private, so it has no link to share. */}
+            {asset.fileUrl && !isStoredFile(asset.fileUrl) && (
+              <button
+                onClick={() => handleCopyLink(asset)}
+                className="p-2.5 rounded hover:bg-muted transition-colors"
+                title="Copy link"
+                aria-label="Copy link"
+              >
+                <Copy className="w-4 h-4" />
+              </button>
+            )}
             <button
-              onClick={() => handleCopyLink(asset)}
-              className="p-2.5 rounded hover:bg-muted transition-colors"
-              title="Copy link"
-              aria-label="Copy link"
-            >
-              <Copy className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => handleDownload(asset)}
+              onClick={() => downloadAsset(asset)}
               className="p-2.5 rounded hover:bg-muted transition-colors"
               title="Download"
               aria-label="Download asset"
@@ -231,12 +220,7 @@ const AssetListRow = memo(function AssetListRow({
       </td>
       <td className="p-4">
         <div className="flex items-center gap-3">
-          <img
-            src={asset.thumbnail}
-            alt={asset.name}
-            className="w-12 h-12 rounded object-cover"
-            loading="lazy"
-          />
+          <AssetMedia asset={asset} className="w-12 h-12 shrink-0 rounded object-cover bg-muted" />
           <div>
             <p className="font-medium text-sm">{asset.name}</p>
             <p className="text-xs text-muted-foreground">
@@ -289,7 +273,7 @@ export function Assets() {
   const [selectedAssets, setSelectedAssets] = useState<number[]>([])
 
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [, setPreviewAsset] = useState<Asset | null>(null)
+  const [previewAsset, setPreviewAsset] = useState<Asset | null>(null)
 
   // Fetch assets from API
   const { data: assetsData, isLoading, isError } = useAssets()
@@ -309,7 +293,7 @@ export function Assets() {
   // Handle bulk download
   const handleBulkDownload = () => {
     const selectedItems = assets.filter((a) => selectedAssets.includes(a.id))
-    selectedItems.forEach((asset) => handleDownload(asset))
+    selectedItems.forEach((asset) => downloadAsset(asset))
   }
 
   const handlePreview = useCallback((asset: Asset) => setPreviewAsset(asset), [])
@@ -322,7 +306,8 @@ export function Assets() {
       name: String(a.name || a.filename || ''),
       type: String(a.type || a.asset_type || 'image') as Asset['type'],
       status: String(a.status || 'active') as Asset['status'],
-      thumbnail: String(a.thumbnail_url || a.url || `https://placehold.co/300x250/0ea5e9/white?text=${encodeURIComponent(String(a.name || 'Asset'))}`),
+      fileUrl: String(a.file_url || ''),
+      thumbnailUrl: a.thumbnail_url ? String(a.thumbnail_url) : undefined,
       impressions: Number(a.impressions) || 0,
       ctr: Number(a.ctr) || 0,
       fatigueScore: Number(a.fatigue_score || a.fatigueScore) || 0,
@@ -596,6 +581,8 @@ export function Assets() {
           <p className="text-muted-foreground">{t('assets.noResults')}</p>
         </div>
       )}
+
+      <AssetPreviewDialog asset={previewAsset} onClose={() => setPreviewAsset(null)} />
     </div>
   )
 }

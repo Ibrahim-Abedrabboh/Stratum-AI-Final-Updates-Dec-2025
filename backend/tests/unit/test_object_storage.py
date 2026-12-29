@@ -128,3 +128,56 @@ async def test_s3_save_returns_presigned_url_without_public_base():
 
     assert url == "https://presigned/url"
     fake_s3.generate_presigned_url.assert_awaited_once()
+
+
+class TestLocalResolve:
+    """Reading a stored file back is limited to the tenant that owns it."""
+
+    @staticmethod
+    def _stored(tmp_path, tenant="7"):
+        folder = tmp_path / tenant
+        folder.mkdir()
+        (folder / "a.png").write_bytes(b"x")
+        return LocalObjectStorage(base_dir=str(tmp_path))
+
+    def test_returns_own_file(self, tmp_path):
+        storage = self._stored(tmp_path)
+        path = storage.resolve("/uploads/assets/7/a.png", tenant_id=7)
+        assert path == (tmp_path / "7" / "a.png").resolve()
+
+    @pytest.mark.parametrize("tenant_id", [8, 70])
+    def test_refuses_another_tenants_file(self, tmp_path, tenant_id):
+        storage = self._stored(tmp_path)
+        assert storage.resolve("/uploads/assets/7/a.png", tenant_id) is None
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "/uploads/assets/8/../7/a.png",
+            "/uploads/assets/8/../../etc/passwd",
+            "/uploads/assets/8//etc/passwd",
+            "/uploads/assets/8/",
+            "/uploads/assets/8/missing.png",
+            "https://cdn.example.com/hero.png",
+            "",
+        ],
+    )
+    def test_refuses_anything_else(self, tmp_path, url):
+        storage = self._stored(tmp_path)
+        (tmp_path / "8").mkdir()
+        assert storage.resolve(url, tenant_id=8) is None
+
+    def test_refuses_symlink_out_of_the_tenant_folder(self, tmp_path):
+        storage = self._stored(tmp_path)
+        (tmp_path / "8").mkdir()
+        (tmp_path / "8" / "link.png").symlink_to(tmp_path / "7" / "a.png")
+        assert storage.resolve("/uploads/assets/8/link.png", tenant_id=8) is None
+
+
+def test_uploads_are_not_served_without_a_tenant_check():
+    """A static mount would hand any file to any signed-in user."""
+    from app.main import app
+
+    assert not [
+        r.path for r in app.routes if getattr(r, "path", "").startswith("/uploads")
+    ]
