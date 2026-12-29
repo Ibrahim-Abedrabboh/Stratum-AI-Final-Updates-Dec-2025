@@ -136,7 +136,7 @@ let sessionGeneration = 0;
 export function endClientSession(): void {
   sessionGeneration += 1;
   setAccessToken(null);
-  isRefreshing = false;
+  endRefresh();
   refreshSubscribers = [];
 }
 
@@ -147,10 +147,16 @@ export function endClientSession(): void {
 // rejected as they are, and the page reloads after the switch.
 let tenantSwitchInProgress = false;
 
-/** Call before posting /auth/switch-tenant. Also discards any refresh in flight. */
-export function beginTenantSwitch(): void {
+/**
+ * Await before posting /auth/switch-tenant. Waits for a refresh already in
+ * flight: it has rotated the refresh token the switch is about to send, so the
+ * switch has to use the tokens that refresh brings back.
+ */
+export async function beginTenantSwitch(): Promise<void> {
+  while (isRefreshing) {
+    await new Promise<void>((resolve) => refreshSettledWaiters.push(resolve));
+  }
   tenantSwitchInProgress = true;
-  sessionGeneration += 1;
 }
 
 /** Call if the switch fails; on success the page reloads. */
@@ -163,6 +169,15 @@ export function endTenantSwitch(): void {
 // subsequent 401s wait for the same promise to resolve.
 let isRefreshing = false;
 let refreshSubscribers: ((token: string) => void)[] = [];
+let refreshSettledWaiters: (() => void)[] = [];
+
+/** Release the mutex. Every way out of a refresh must call this. */
+function endRefresh() {
+  isRefreshing = false;
+  const waiters = refreshSettledWaiters;
+  refreshSettledWaiters = [];
+  waiters.forEach((resolve) => resolve());
+}
 
 function subscribeTokenRefresh(cb: (token: string) => void) {
   refreshSubscribers.push(cb);
@@ -239,7 +254,7 @@ apiClient.interceptors.response.use(
             sessionStorage.setItem('refresh_token', newRefreshToken);
           }
 
-          isRefreshing = false;
+          endRefresh();
           onTokenRefreshed(newAccessToken);
 
           if (originalRequest.headers) {
@@ -247,13 +262,15 @@ apiClient.interceptors.response.use(
           }
           return apiClient(originalRequest);
         }
+        // Nothing to refresh with: the 401 is handed back below.
+        endRefresh();
       } catch (refreshError) {
         // Logged out meanwhile: logout already cleared the session, ended the
         // tokens and owns the navigation.
         if (generation !== sessionGeneration) {
           return Promise.reject(error);
         }
-        isRefreshing = false;
+        endRefresh();
         refreshSubscribers = [];
         // A 429, a 503, a network error or a malformed reply does not mean the
         // refresh token is dead, and it is about to be thrown away, so end it

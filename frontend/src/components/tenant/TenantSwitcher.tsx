@@ -88,7 +88,8 @@ export default function TenantSwitcher() {
       setIsSwitching(true);
       // The switch ends the current access token; keep requests still in
       // flight with it from refreshing or redirecting until the page reloads.
-      beginTenantSwitch();
+      // Waits for a running refresh, so the tokens read below are current.
+      await beginTenantSwitch();
       let reloading = false;
       try {
         // Send the refresh token this switch replaces so the server ends it;

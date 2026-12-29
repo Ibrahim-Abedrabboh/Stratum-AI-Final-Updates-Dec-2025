@@ -36,7 +36,7 @@ describe('401s during a workspace switch', () => {
   });
 
   it('rejects a 401 from another request without refreshing or redirecting', async () => {
-    beginTenantSwitch();
+    await beginTenantSwitch();
     const error = { response: { status: 401 }, config: { url: '/dashboard/summary', headers: {} } };
 
     await expect(errorHandler(error)).rejects.toBe(error);
@@ -46,7 +46,7 @@ describe('401s during a workspace switch', () => {
   });
 
   it('still refreshes for the switch request itself', async () => {
-    beginTenantSwitch();
+    await beginTenantSwitch();
     postSpy.mockRejectedValueOnce({ response: { status: 401 } });
     await errorHandler({
       response: { status: 401 },
@@ -57,7 +57,7 @@ describe('401s during a workspace switch', () => {
   });
 
   it('refreshes normally again once the switch has ended', async () => {
-    beginTenantSwitch();
+    await beginTenantSwitch();
     endTenantSwitch();
     postSpy.mockRejectedValueOnce({ response: { status: 401 } });
     await errorHandler({
@@ -66,5 +66,42 @@ describe('401s during a workspace switch', () => {
     }).catch(() => undefined);
 
     expect(postSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for a refresh already in flight, so the switch uses the new tokens', async () => {
+    let reply!: (value: unknown) => void;
+    postSpy.mockReturnValueOnce(new Promise((resolve) => (reply = resolve)) as never);
+    const adapter = apiClient.defaults.adapter;
+    apiClient.defaults.adapter = async (config) =>
+      ({ data: {}, status: 200, statusText: 'OK', headers: {}, config }) as never;
+    try {
+      const request = errorHandler({
+        response: { status: 401 },
+        config: { url: '/dashboard/summary', headers: {} },
+      });
+      let started = false;
+      const begin = beginTenantSwitch().then(() => (started = true));
+      await Promise.resolve();
+      expect(started).toBe(false);
+
+      reply({ data: { data: { access_token: 'at-new', refresh_token: 'rt-new' } } });
+      await begin;
+      await request;
+      expect(sessionStorage.getItem('refresh_token')).toBe('rt-new');
+    } finally {
+      apiClient.defaults.adapter = adapter;
+    }
+  });
+
+  it('does not wait forever after a 401 with no refresh token', async () => {
+    sessionStorage.removeItem('refresh_token');
+    const error = { response: { status: 401 }, config: { url: '/dashboard/summary', headers: {} } };
+    await errorHandler(error).catch(() => undefined);
+
+    const outcome = await Promise.race([
+      beginTenantSwitch().then(() => 'started'),
+      new Promise((resolve) => setTimeout(() => resolve('stuck'), 200)),
+    ]);
+    expect(outcome).toBe('started');
   });
 });
