@@ -133,7 +133,7 @@ export default function DashboardLayout() {
         />
 
         <main className="flex flex-1 flex-col overflow-hidden">
-          <header className="flex h-16 items-center justify-between px-6 bg-background border-b border-border">
+          <header className="flex min-h-16 flex-wrap min-[1440px]:flex-nowrap items-center justify-between px-4 sm:px-6 bg-background border-b border-border">
             <div className="flex items-center gap-4">
               <button
                 className={cn(
@@ -177,11 +177,15 @@ export default function DashboardLayout() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            {/* Below 1440px these take their own row: beside the icons they do not fit. */}
+            <div className="order-last basis-full flex flex-col sm:flex-row items-start gap-2 pb-3 empty:hidden min-[1440px]:order-none min-[1440px]:basis-auto min-[1440px]:ms-auto min-[1440px]:me-2 min-[1440px]:pb-0">
               <TenantSwitcher />
               <ClientContextSwitcher />
+            </div>
 
-              <ThemeToggle />
+            <div className="flex items-center gap-2">
+              {/* Below lg the theme control is in the profile menu. */}
+              <ThemeToggle className="hidden lg:inline-flex" />
 
               <button
                 onClick={() => setLearningHubOpen(!learningHubOpen)}
@@ -238,13 +242,15 @@ export default function DashboardLayout() {
 
               <div className="relative">
                 <button
+                  data-tour="settings"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className={cn(
                     'flex items-center gap-2 p-1.5 rounded-lg transition-colors duration-200 hover:bg-muted/40',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                   )}
                 >
-                  <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                  {/* The spacing scale makes h-6 32px. */}
+                  <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center">
                     <span className="text-xs font-semibold text-primary font-mono">
                       {getUserInitials()}
                     </span>
@@ -260,7 +266,7 @@ export default function DashboardLayout() {
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="absolute right-0 mt-2 w-52 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
+                        className="absolute end-0 mt-2 w-52 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
                       >
                         <div className="px-3 py-2 border-b border-border">
                           <p className="text-sm font-medium text-foreground">{user?.name}</p>
@@ -270,6 +276,9 @@ export default function DashboardLayout() {
                               Platform owner
                             </p>
                           )}
+                        </div>
+                        <div className="px-3 py-2 lg:hidden">
+                          <ThemeToggle />
                         </div>
                         {role === 'superadmin' && (
                           <NavLink

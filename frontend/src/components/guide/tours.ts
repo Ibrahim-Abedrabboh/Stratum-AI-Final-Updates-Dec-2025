@@ -9,12 +9,17 @@ import { Step } from 'react-joyride'
 
 export type TourRole = 'superadmin' | 'account_manager' | 'tenant_admin' | 'media_buyer' | 'data_team' | 'general'
 
+export interface TourStep extends Step {
+  /** Translation key for the copy. Takes the place of `content`. */
+  contentKey?: string
+}
+
 export interface TourConfig {
   id: string
   role: TourRole
   name: string
   description: string
-  steps: Step[]
+  steps: TourStep[]
 }
 
 /**
@@ -258,24 +263,28 @@ export const generalTour: TourConfig = {
   steps: [
     {
       target: 'body',
-      content: 'Welcome to Stratum AI! Let\'s take a quick tour of the platform.',
+      content: '',
+      contentKey: 'tour.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="sidebar"]',
-      content: 'The sidebar gives you access to all major features. Your available options depend on your role.',
+      content: '',
+      contentKey: 'tour.sidebar',
       placement: 'right',
     },
     {
       target: '[data-tour="overview"]',
-      content: 'The Overview page shows your key metrics and performance at a glance.',
-      placement: 'bottom',
+      content: '',
+      contentKey: 'tour.overview',
+      placement: 'right',
     },
     {
       target: '[data-tour="settings"]',
-      content: 'Access your settings, integrations, and preferences from here.',
-      placement: 'left',
+      content: '',
+      contentKey: 'tour.settings',
+      placement: 'bottom',
     },
   ],
 }

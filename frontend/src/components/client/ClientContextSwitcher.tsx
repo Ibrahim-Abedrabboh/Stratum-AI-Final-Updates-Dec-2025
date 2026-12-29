@@ -170,7 +170,7 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden">
+        <div className="absolute top-full start-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden">
           {/* Search */}
           {assignedClients.length > 3 && (
             <div className="p-2 border-b border-border">
