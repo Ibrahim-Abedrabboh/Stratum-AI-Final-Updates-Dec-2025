@@ -98,14 +98,14 @@ export default function Contact() {
                 <EnvelopeIcon className="w-8 h-8 mb-4 text-secondary" />
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Email Us')}</h3>
                 <p className="text-body text-muted-foreground">
-                  <a href="mailto:hello@stratum.ai" className="hover:text-foreground transition-colors">
-                    hello@stratum.ai
+                  <a href="mailto:hello@stratumai.app" className="hover:text-foreground transition-colors">
+                    hello@stratumai.app
                   </a>
                 </p>
                 <p className="text-meta uppercase text-muted-foreground mt-2">{tx('For sales inquiries')}</p>
                 <p className="text-body text-muted-foreground">
-                  <a href="mailto:sales@stratum.ai" className="hover:text-foreground transition-colors">
-                    sales@stratum.ai
+                  <a href="mailto:sales@stratumai.app" className="hover:text-foreground transition-colors">
+                    sales@stratumai.app
                   </a>
                 </p>
               </MktCard>
@@ -131,8 +131,8 @@ export default function Contact() {
                     {tx('Help Center')}
                   </a>{' '}
                   {tx('or email')}{' '}
-                  <a href="mailto:support@stratum.ai" className="text-secondary hover:underline">
-                    support@stratum.ai
+                  <a href="mailto:support@stratumai.app" className="text-secondary hover:underline">
+                    support@stratumai.app
                   </a>
                 </p>
               </MktCard>

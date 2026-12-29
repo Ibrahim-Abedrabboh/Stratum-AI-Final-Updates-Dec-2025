@@ -138,7 +138,7 @@ export function Pricing() {
               {tx('Check our FAQ')}
             </button>{' '}
             {tx('or')}{' '}
-            <a href="mailto:sales@stratum.ai" className="text-stratum-400 hover:text-stratum-300 transition-colors">
+            <a href="mailto:sales@stratumai.app" className="text-stratum-400 hover:text-stratum-300 transition-colors">
               {tx('contact sales')}
             </a>
           </p>

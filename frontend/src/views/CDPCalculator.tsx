@@ -110,7 +110,7 @@ export default function CDPCalculator() {
               {tx('Start Free Pilot')}
             </Link>
             <a
-              href="mailto:sales@stratum.ai"
+              href="mailto:sales@stratumai.app"
               className="px-6 py-3 border border-border rounded-lg font-medium hover:bg-muted transition-colors"
             >
               {tx('Contact Sales')}
