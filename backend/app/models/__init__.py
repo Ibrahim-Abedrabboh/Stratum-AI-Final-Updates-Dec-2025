@@ -110,6 +110,9 @@ from app.models.drip import (
 # EMQ fix-playbook progress
 from app.models.emq_playbook import EmqPlaybookItemState
 
+# GDPR requests
+from app.models.gdpr import DataDeletionRequest, DeletionRequestStatus
+
 # Launch Readiness (Go-Live wizard)
 from app.models.launch_readiness import LaunchReadinessEvent, LaunchReadinessItemState
 
@@ -238,9 +241,11 @@ __all__ = [
     "DailyKPI",
     "DailyPipelineMetrics",
     "DailyProfitMetrics",
+    "DataDeletionRequest",
     # Data-Driven Attribution
     "DataDrivenModelType",
     "DealStage",
+    "DeletionRequestStatus",
     "DeliveryChannel",
     "DeliveryChannelConfig",
     "DeliveryStatus",

@@ -38,6 +38,7 @@ from app.api.v1.endpoints import (  # Previously unregistered endpoints; Gap end
     emq_v2,
     feature_flags,
     gdpr,
+    gdpr_deletion,
     insights,
     integrations,
     intelligence,
@@ -154,6 +155,14 @@ api_router.include_router(
     prefix="/gdpr",
     tags=["GDPR Compliance"],
     dependencies=[Depends(FeatureGate(Feature.GDPR_TOOLS))],
+)
+
+# Deletion requests stay outside that gate: the right to erasure does not
+# depend on the customer's plan.
+api_router.include_router(
+    gdpr_deletion.router,
+    prefix="/gdpr",
+    tags=["GDPR Compliance"],
 )
 
 # WhatsApp Integration (Module G)

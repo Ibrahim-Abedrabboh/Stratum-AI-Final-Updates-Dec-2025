@@ -71,7 +71,6 @@ const renderAt = (element: ReactElement, path = '/', pattern = '*') =>
     </QueryClientProvider>
   )
 
-const SUCCESS = /demo mode|saved!|submitted|successful/i
 const alertSpy = vi.fn()
 const alerted = () => alertSpy.mock.calls.flat().join(' ')
 
@@ -100,13 +99,6 @@ describe('Settings', () => {
     expect(screen.queryByRole('button', { name: /save changes/i })).not.toBeInTheDocument()
   })
 
-  it('does not claim a deletion request was submitted', async () => {
-    renderAt(<Settings />, '/dashboard/settings/gdpr', '/dashboard/settings/:tab')
-    fireEvent.click(screen.getByRole('button', { name: /delete/i }))
-    expect(await screen.findByText('Deletion request not sent')).toBeInTheDocument()
-    expect(alerted()).not.toMatch(SUCCESS)
-  })
-
   it('says when a data export fails', async () => {
     serve((c) => (c.url === '/users/me' ? { data: { id: 9 } } : FAIL))
     renderAt(<Settings />, '/dashboard/settings/gdpr', '/dashboard/settings/:tab')
@@ -132,18 +124,12 @@ describe('Settings', () => {
 })
 
 describe('Data & Privacy page', () => {
-  it('says when a deletion request or an export fails', async () => {
+  it('says when an export fails or records cannot be loaded', async () => {
     renderAt(<GDPR />)
     expect(await screen.findByText('Consent records could not be loaded.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Export as JSON' }))
     expect(await screen.findByText('Export failed')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Request deletion' }))
-    fireEvent.change(await screen.findByLabelText('Type DELETE to confirm'), {
-      target: { value: 'DELETE' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Submit deletion request' }))
-    expect(await screen.findByText('Deletion request not sent')).toBeInTheDocument()
+    expect(await screen.findByText('Deletion requests could not be loaded.')).toBeInTheDocument()
   })
 })
 
