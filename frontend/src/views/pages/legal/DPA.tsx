@@ -180,7 +180,7 @@ export default function DPA() {
                       {tx('For questions about this DPA, please contact our Data Protection Officer at:')}
                     </p>
                     <p className="mt-4 text-body text-muted-foreground leading-relaxed">
-                      <strong className="text-foreground">{tx('Email:')}</strong> dpo@stratum.ai
+                      <strong className="text-foreground">{tx('Email:')}</strong> dpo@stratumai.app
                       <br />
                       <strong className="text-foreground">{tx('Address:')}</strong> {tx('548 Market Street, Suite 35000, San Francisco, CA 94104')}
                     </p>

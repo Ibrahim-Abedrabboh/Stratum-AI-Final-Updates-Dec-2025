@@ -162,8 +162,8 @@ export default function Security() {
                 </p>
                 <p className="text-body text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">{tx('Email:')}</strong>{' '}
-                  <a href="mailto:security@stratum.ai" className="text-secondary hover:underline">
-                    security@stratum.ai
+                  <a href="mailto:security@stratumai.app" className="text-secondary hover:underline">
+                    security@stratumai.app
                   </a>
                 </p>
               </MktCard>

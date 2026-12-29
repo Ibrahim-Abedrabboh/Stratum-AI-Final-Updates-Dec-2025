@@ -142,7 +142,7 @@ export default function Terms() {
                   <p className="text-body text-muted-foreground leading-relaxed">
                     {tx('For questions about these terms, please contact us at:')}
                     <br />
-                    <strong className="text-foreground">{tx('Email:')}</strong> legal@stratum.ai
+                    <strong className="text-foreground">{tx('Email:')}</strong> legal@stratumai.app
                   </p>
                 </section>
               </div>

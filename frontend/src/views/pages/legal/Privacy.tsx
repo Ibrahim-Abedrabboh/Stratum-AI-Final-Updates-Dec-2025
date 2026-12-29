@@ -143,7 +143,7 @@ export default function Privacy() {
                     {tx('For questions about this privacy policy or our data practices, please contact our Data Protection Officer at:')}
                   </p>
                   <p className="mt-4 text-body text-muted-foreground leading-relaxed">
-                    <strong className="text-foreground">{tx('Email:')}</strong> privacy@stratum.ai
+                    <strong className="text-foreground">{tx('Email:')}</strong> privacy@stratumai.app
                     <br />
                     <strong className="text-foreground">{tx('Address:')}</strong> {tx('548 Market Street, Suite 35000, San Francisco, CA 94104')}
                   </p>
