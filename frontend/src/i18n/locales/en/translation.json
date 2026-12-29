@@ -744,5 +744,39 @@
       "optimization": "Budget split",
       "scenarios": "Budget scenarios"
     }
+  },
+  "learningHub": {
+    "title": "Learning Hub",
+    "close": "Close Learning Hub",
+    "searchPlaceholder": "Search guides",
+    "noResults": "No guides match your search.",
+    "restartTour": "Restart tour",
+    "restartTourDesc": "Replay the short welcome introduction",
+    "backToCategories": "Back to categories",
+    "guideCount": "Guides: {{total}}",
+    "linkNote": "Guides open in a new tab.",
+    "needHelp": "Need more help?",
+    "contactSupport": "Contact us",
+    "categories": {
+      "gettingStarted": "Getting started",
+      "analytics": "Analytics",
+      "automation": "Automation"
+    },
+    "resources": {
+      "quickStart": "Quick start guide",
+      "quickStartDesc": "Connect a platform, check signal health and set up your first automation",
+      "firstCampaign": "Your first campaign",
+      "firstCampaignDesc": "Take an automation from advisory mode to autopilot",
+      "troubleshooting": "Troubleshooting",
+      "troubleshootingDesc": "Fix common problems with signals, gates, integrations and webhooks",
+      "signalHealth": "Signal health",
+      "signalHealthDesc": "What the 0–100 score measures and how to read a drop",
+      "glossary": "Glossary",
+      "glossaryDesc": "Definitions of ROAS, EMQ and other platform terms",
+      "autopilotRules": "Autopilot rules",
+      "autopilotRulesDesc": "Enforcement modes, available actions and safety guarantees",
+      "bestPractices": "Best practices",
+      "bestPracticesDesc": "Run trust-gated automation, the CDP and integrations safely"
+    }
   }
 }
