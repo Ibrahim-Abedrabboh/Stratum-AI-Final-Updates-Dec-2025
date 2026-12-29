@@ -50,7 +50,7 @@ export default function Refund() {
         badgeIcon={ReceiptRefundIcon}
         title={tx('Refund &')}
         highlight={tx('Cancellation')}
-        subtitle={tx('Last updated: September 2, 2026')}
+        subtitle={tx('Last updated: December 29, 2026')}
       />
 
       {/* Content */}
@@ -134,13 +134,13 @@ export default function Refund() {
                 <section>
                   <h2 className="text-h2 text-foreground font-semibold mb-4">{tx('6. Failed Payments')}</h2>
                   <p className="text-body text-muted-foreground leading-relaxed">
-                    {tx('If a payment fails, we retry it over a short dunning period and email the account administrator. Your access continues during this window so a expired card does not interrupt live campaign automation. If payment is not recovered, the subscription is cancelled and the account returns to the free plan; your data is retained and access is restored on resubscription.')}
+                    {tx('If a payment fails, we retry it over a short dunning period and email the account administrator. Your access continues during this window so an expired card does not interrupt live campaign automation. If payment is not recovered, the subscription is cancelled and the account returns to the free plan; your data is retained and access is restored on resubscription.')}
                   </p>
                 </section>
 
                 <section>
                   <h2 className="text-h2 text-foreground font-semibold mb-4">
-                    {tx('7. Annual and Enterprise Agreements')}
+                    {tx('7. Enterprise Agreements')}
                   </h2>
                   <p className="text-body text-muted-foreground leading-relaxed">
                     {tx('Enterprise plans are billed under a separate written agreement. Where its refund or cancellation terms differ from this page, that agreement governs.')}

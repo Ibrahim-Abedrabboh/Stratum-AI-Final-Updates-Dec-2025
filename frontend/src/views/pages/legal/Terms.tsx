@@ -27,7 +27,7 @@ export default function Terms() {
         badgeIcon={DocumentTextIcon}
         title={tx('Terms of')}
         highlight={tx('Service')}
-        subtitle={tx('Last updated: January 15, 2026')}
+        subtitle={tx('Last updated: December 29, 2026')}
       />
 
       {/* Content */}
@@ -88,8 +88,8 @@ export default function Terms() {
                 <section>
                   <h2 className="text-h2 text-foreground font-semibold mb-4">{tx('5. Payment Terms')}</h2>
                   <ul className="list-disc ps-6 space-y-2 text-body text-muted-foreground">
-                    <li>{tx('Fees are billed in advance on a monthly or annual basis')}</li>
-                    <li>{tx('All fees are non-refundable unless otherwise stated')}</li>
+                    <li>{tx('Subscription fees are billed monthly in advance; Enterprise plans are billed under a separate written agreement')}</li>
+                    <li>{tx('Fees are non-refundable except as set out in our Refund & Cancellation Policy')}</li>
                     <li>{tx('We may change pricing with 30 days notice')}</li>
                     <li>{tx('You are responsible for all applicable taxes')}</li>
                   </ul>
@@ -126,7 +126,7 @@ export default function Terms() {
                 <section>
                   <h2 className="text-h2 text-foreground font-semibold mb-4">{tx('10. Termination')}</h2>
                   <p className="text-body text-muted-foreground leading-relaxed">
-                    {tx('Either party may terminate this agreement with 30 days written notice. We may suspend or terminate your access immediately for violation of these terms. Upon termination, you may request export of your data within 30 days.')}
+                    {tx('You may cancel at any time as described in our Refund & Cancellation Policy. We may terminate this agreement with 30 days written notice, and may suspend or terminate your access immediately for violation of these terms. Upon termination, you may request export of your data within 30 days.')}
                   </p>
                 </section>
 

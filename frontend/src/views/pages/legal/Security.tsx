@@ -126,7 +126,7 @@ export default function Security() {
                   <div>
                     <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Incident Response')}</h3>
                     <p className="text-body text-muted-foreground leading-relaxed">
-                      {tx('We maintain a 24/7 security operations team and have a documented incident response plan. Customers are notified within 72 hours of any security incident affecting their data.')}
+                      {tx('We maintain a 24/7 security operations team and have a documented incident response plan. Customers are notified within 48 hours after we become aware of a security incident affecting their data.')}
                     </p>
                   </div>
                   <div>
