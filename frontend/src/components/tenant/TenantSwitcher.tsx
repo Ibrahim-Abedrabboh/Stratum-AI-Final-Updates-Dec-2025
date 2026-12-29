@@ -17,6 +17,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantStore } from '@/stores/tenantStore';
 import apiClient, {
+  beginTenantSwitch,
+  endTenantSwitch,
   setAccessToken,
   setRefreshToken,
   setTenantId as setApiTenantId,
@@ -84,6 +86,10 @@ export default function TenantSwitcher() {
       if (targetTenant.tenant_id === tenantId || isSwitching) return;
 
       setIsSwitching(true);
+      // The switch ends the current access token; keep requests still in
+      // flight with it from refreshing or redirecting until the page reloads.
+      beginTenantSwitch();
+      let reloading = false;
       try {
         // Send the refresh token this switch replaces so the server ends it;
         // otherwise it stays usable for up to 7 days after we overwrite it.
@@ -129,11 +135,15 @@ export default function TenantSwitcher() {
           setIsOpen(false);
 
           // Reload page to reset all data queries for the new tenant
+          reloading = true;
           window.location.reload();
         }
       } catch (err) {
         // no-op
       } finally {
+        if (!reloading) {
+          endTenantSwitch();
+        }
         setIsSwitching(false);
       }
     },

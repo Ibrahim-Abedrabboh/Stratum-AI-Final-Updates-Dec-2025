@@ -140,6 +140,24 @@ export function endClientSession(): void {
   refreshSubscribers = [];
 }
 
+// True while POST /auth/switch-tenant is in flight. The switch ends the
+// access token it was made with, so other requests still running with it get
+// 401; refreshing then would use the refresh token the switch just ended
+// (signing the user out) or bring back home-workspace tokens. Those 401s are
+// rejected as they are, and the page reloads after the switch.
+let tenantSwitchInProgress = false;
+
+/** Call before posting /auth/switch-tenant. Also discards any refresh in flight. */
+export function beginTenantSwitch(): void {
+  tenantSwitchInProgress = true;
+  sessionGeneration += 1;
+}
+
+/** Call if the switch fails; on success the page reloads. */
+export function endTenantSwitch(): void {
+  tenantSwitchInProgress = false;
+}
+
 // Token refresh mutex — prevents multiple concurrent 401s from each
 // attempting their own refresh.  The first 401 triggers the refresh;
 // subsequent 401s wait for the same promise to resolve.
@@ -162,6 +180,14 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
     // Handle 401 - try to refresh token
+    if (
+      error.response?.status === 401 &&
+      tenantSwitchInProgress &&
+      !String(originalRequest?.url ?? '').endsWith('/auth/switch-tenant')
+    ) {
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 

@@ -194,7 +194,9 @@ async def test_switch_refuses_when_the_old_access_token_cannot_be_ended(
     async def unavailable(_token, _payload):
         raise redis.exceptions.ConnectionError("redis down")
 
-    monkeypatch.setattr("app.api.v1.endpoints.auth.blacklist_token", unavailable)
+    # The switch claims tokens atomically (claim_token_once) rather than
+    # plain-blacklisting them; Redis failing there must still refuse it.
+    monkeypatch.setattr("app.api.v1.endpoints.auth.claim_token_once", unavailable)
     resp = await client.post(_SWITCH, json={"tenant_id": other.id}, headers=headers)
     assert resp.status_code == 503, resp.text
     assert "access_token" not in resp.text
@@ -282,3 +284,104 @@ async def test_revoke_without_a_workspace_claim_audits_in_the_home_workspace(
         .all()
     )
     assert [r.tenant_id for r in rows] == [home.id]
+
+
+# ---------------------------------------------------------------------------
+# Review follow-ups: switch is atomic too; redis-py errors elsewhere
+# ---------------------------------------------------------------------------
+
+
+async def test_racing_switches_with_one_session_give_exactly_one(client, db_session):
+    """Parallel switches with the same tokens must not fork the session."""
+    from app.core.security import create_refresh_token
+
+    user, home, other = await _two_workspaces(db_session)
+    headers = {"Authorization": f"Bearer {_access(user.id, home.id)}"}
+    refresh = create_refresh_token(subject=user.id, tenant_id=home.id)
+
+    results = await asyncio.gather(
+        *(
+            client.post(
+                _SWITCH,
+                json={"tenant_id": other.id, "refresh_token": refresh},
+                headers=headers,
+            )
+            for _ in range(5)
+        )
+    )
+    statuses = sorted(r.status_code for r in results)
+    assert statuses.count(200) == 1, statuses
+    assert all(s == 401 for s in statuses if s != 200), statuses
+
+
+async def test_switch_racing_a_refresh_lets_only_one_use_the_token(client, db_session):
+    from app.core.security import create_refresh_token
+
+    user, home, other = await _two_workspaces(db_session)
+    refresh = create_refresh_token(subject=user.id, tenant_id=home.id)
+    switch, refreshed = await asyncio.gather(
+        client.post(
+            _SWITCH,
+            json={"tenant_id": other.id, "refresh_token": refresh},
+            headers={"Authorization": f"Bearer {_access(user.id, home.id)}"},
+        ),
+        client.post(_REFRESH, json={"refresh_token": refresh}),
+    )
+    assert sorted([switch.status_code, refreshed.status_code]) == [200, 401], (
+        switch.text,
+        refreshed.text,
+    )
+
+
+async def test_login_still_works_when_the_rate_limiter_hits_a_redis_py_error(
+    client, db_session, monkeypatch
+):
+    """The handler means to allow login during a Redis outage, not 500."""
+    from app.base_models import User, UserRole
+    from app.core.security import encrypt_pii, get_password_hash, hash_pii_for_lookup
+
+    email = f"login-redis-{uuid.uuid4().hex[:8]}@example.com"
+    home = await _tenant(db_session, "login")
+    db_session.add(
+        User(
+            tenant_id=home.id,
+            email=encrypt_pii(email),
+            email_hash=hash_pii_for_lookup(email),
+            password_hash=get_password_hash("integration-pass-123"),
+            role=UserRole.ADMIN,
+            is_active=True,
+            is_verified=True,
+        )
+    )
+    await db_session.flush()
+
+    async def down(*_a, **_kw):
+        raise redis.exceptions.ConnectionError("redis down")
+
+    for name in (
+        "check_login_rate_limit",
+        "clear_login_attempts",
+        "record_failed_login",
+    ):
+        monkeypatch.setattr(f"app.api.v1.endpoints.auth.{name}", down)
+    resp = await client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "integration-pass-123"},
+    )
+    assert resp.status_code == 200, resp.text
+
+
+async def test_logout_degrades_instead_of_500_on_a_redis_py_error(
+    client, db_session, monkeypatch
+):
+    user, home, _ = await _two_workspaces(db_session)
+
+    async def down(*_a, **_kw):
+        raise redis.exceptions.ConnectionError("redis down")
+
+    monkeypatch.setattr("app.api.v1.endpoints.auth.blacklist_token", down)
+    resp = await client.post(
+        "/api/v1/auth/logout",
+        headers={"Authorization": f"Bearer {_access(user.id, home.id)}"},
+    )
+    assert resp.status_code == 200, resp.text
