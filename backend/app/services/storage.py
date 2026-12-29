@@ -10,8 +10,9 @@ records (and file_url) survive, leaving broken links. This module abstracts
 persistence behind ``ObjectStorage.save`` with two backends:
 
 - ``LocalObjectStorage`` — writes under ``settings.asset_upload_dir`` and returns
-  a ``/uploads/assets/...`` path served by the static mount. Durable ONLY when
-  that path is a mounted persistent volume.
+  a ``/uploads/assets/...`` path. That path is a storage reference, not a public
+  link: files are read back through ``GET /assets/{id}/file``, which checks the
+  tenant. Durable ONLY when the directory is a mounted persistent volume.
 - ``S3ObjectStorage`` — streams to an S3-compatible bucket (AWS S3 or Cloudflare
   R2) via aioboto3. Durable across restarts; the natural production choice.
 
@@ -59,7 +60,7 @@ def _reject_traversal(key: str) -> None:
 class LocalObjectStorage(ObjectStorage):
     """Filesystem-backed storage (dev default / Railway volume)."""
 
-    # Public URL prefix — the static mount in main.py serves asset_upload_dir here.
+    # Marks a file_url as held here. Nothing serves this path directly.
     URL_PREFIX = "/uploads/assets"
 
     def __init__(self, base_dir: Optional[str] = None):
@@ -80,6 +81,26 @@ class LocalObjectStorage(ObjectStorage):
         with open(dest, "wb") as f:
             f.write(data)
         return f"{self.URL_PREFIX}/{key}"
+
+    def resolve(self, file_url: str, tenant_id: int) -> Optional[Path]:
+        """Return the stored file behind ``file_url`` if ``tenant_id`` owns it.
+
+        ``None`` for anything else: an external URL, another tenant's folder, a
+        path that leaves the storage root, or a file that is no longer there.
+        """
+        prefix = f"{self.URL_PREFIX}/{tenant_id}/"
+        if not file_url.startswith(prefix):
+            return None
+        key = file_url[len(self.URL_PREFIX) + 1 :]
+        try:
+            _reject_traversal(key)
+        except StorageError:
+            return None
+        path = (self._base / key).resolve()
+        # A symlink inside the tenant folder must not lead out of it.
+        if not path.is_relative_to((self._base / str(tenant_id)).resolve()):
+            return None
+        return path if path.is_file() else None
 
 
 class S3ObjectStorage(ObjectStorage):
