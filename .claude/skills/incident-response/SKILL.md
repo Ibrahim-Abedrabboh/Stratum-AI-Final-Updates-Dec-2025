@@ -131,7 +131,7 @@ docker compose ps worker
 
 ## Scenario 4: Signal health degraded for many tenants at once
 
-**Symptoms**: cross-tenant degradation in EMQ or platform stability components.
+**Symptoms**: cross-tenant degradation in EMQ or freshness components.
 
 **Diagnose**
 

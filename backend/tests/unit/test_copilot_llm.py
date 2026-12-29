@@ -20,6 +20,7 @@ Covers the contract from PR2:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, List
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -27,11 +28,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.agents.copilot_llm import (
+    SYSTEM_PROMPT,
     Citation,
     LLMResult,
     _format_doc_excerpts,
     generate_llm_message,
 )
+from app.stratum.core.signal_health import SignalHealthConfig
 
 # =============================================================================
 # Fixtures
@@ -321,6 +324,29 @@ class TestPromptRendering:
         # so this just verifies the helper itself handles the edge.
         rendered = _format_doc_excerpts([])
         assert rendered == "Stratum doc excerpts (most relevant first):"
+
+
+# =============================================================================
+# System prompt facts
+# =============================================================================
+
+
+class TestSystemPromptSignalHealthWeights:
+    def test_prompt_states_the_configured_weights(self) -> None:
+        """Every percentage in the prompt is a real signal-health weight."""
+        config = SignalHealthConfig()
+        expected = {
+            **config.get_weights(include_cdp=False),
+            "cdp": config.cdp_weight,
+        }
+
+        stated = re.findall(r"(\w+)(?: takes)? (\d+)%", SYSTEM_PROMPT)
+
+        # A percentage the pattern missed would otherwise go unchecked.
+        assert len(stated) == SYSTEM_PROMPT.count("%")
+        assert sorted((name.lower(), int(pct)) for name, pct in stated) == sorted(
+            (name, round(weight * 100)) for name, weight in expected.items()
+        )
 
 
 # =============================================================================
