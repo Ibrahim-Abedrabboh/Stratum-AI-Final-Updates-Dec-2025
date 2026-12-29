@@ -73,6 +73,19 @@
     }
   },
   "simulator": {
+    "budget": "Budget",
+    "budgetTooltip": "Change the total ad budget",
+    "bid": "Bids",
+    "bidTooltip": "Change how much you bid per click",
+    "audience": "Audience size",
+    "audienceTooltip": "Make the target audience larger or smaller",
+    "projectedResults": "Rough estimate",
+    "spend": "Spend",
+    "revenue": "Revenue",
+    "impressions": "Impressions",
+    "clicks": "Clicks",
+    "conversions": "Conversions",
+    "adjustSliders": "Move a slider to see an estimate",
     "title": "What-If Simulator",
     "description": "Predict the impact of budget changes",
     "budgetChange": "Budget Change",
@@ -213,6 +226,8 @@
     "anomalyDetection": "Anomaly Detection"
   },
   "benchmarks": {
+    "competitorComparison": "Competitor Comparison",
+    "performanceRadar": "Performance Radar",
     "title": "Competitor Intelligence",
     "subtitle": "Compare your performance against industry benchmarks and competitors",
     "shareOfVoice": "Share of Voice",
@@ -320,6 +335,12 @@
     "createRule": "Create Rule",
     "saveRule": "Save Rule",
     "searchRules": "Search rules...",
+    "searchPlaceholder": "Search rules...",
+    "allStatuses": "All statuses",
+    "active": "Active",
+    "paused": "Paused",
+    "draft": "Draft",
+    "description": "Description",
     "allRules": "All Rules",
     "activeRules": "Active Rules",
     "pausedRules": "Paused Rules",
@@ -607,6 +628,121 @@
       "resolveLabel": "Resolve {{title}}",
       "forecastsTitle": "Forecasts",
       "forecastsHelp": "Daily forecasts are built from your recent daily results, adjusted for the day of the week. Active targets:"
+    }
+  },
+  "overviewPage": {
+    "noData": "No data yet",
+    "noWorkspace": "No workspace is linked to your account, so there is nothing to show yet.",
+    "noAlerts": {
+      "title": "No open alerts",
+      "description": "Nothing is flagged, but system health is not fully confirmed. Check the cards above."
+    },
+    "kpi": {
+      "trustUnavailable": "Trust status unavailable",
+      "automationOnHold": "Automation on hold",
+      "noSpendToday": "No spend recorded today",
+      "noTargets": "No active targets"
+    },
+    "holds": {
+      "campaign": "Campaign",
+      "platform": "Platform",
+      "reason": "Reason",
+      "noReason": "Held for manual review",
+      "action": "Action",
+      "created": "Created",
+      "empty": "No actions are being held.",
+      "dismissLabel": "Dismiss: {{name}}",
+      "review": "Review",
+      "reviewLabel": "Review: {{name}}",
+      "drawerTitle": "Override the hold on {{name}}?",
+      "drawerDescription": "This runs the held action on the live ad platform and can change spend immediately. The override is recorded in the audit log.",
+      "override": "Override and run",
+      "keep": "Keep holding"
+    },
+    "signal": {
+      "noDrop": "No signal drop detected in the latest check.",
+      "noData": "No signal data yet. Connect a platform and send events to see signal health.",
+      "status": {
+        "ok": "Healthy",
+        "risk": "At risk",
+        "degraded": "Degraded",
+        "critical": "Critical",
+        "no_data": "No data"
+      }
+    },
+    "pacing": {
+      "actualVsTarget": "Actual / target",
+      "pctOfPlan": "% of plan to date",
+      "empty": "No targets are off plan."
+    },
+    "daily": {
+      "empty": "No daily results in the last 30 days.",
+      "error": "Daily results could not be loaded."
+    }
+  },
+  "trustPage": {
+    "noSignalData": "No signal data yet, so data quality cannot be scored",
+    "trustUnknown": "Unknown until signal data arrives",
+    "autopilotUnavailable": "Autopilot status unavailable",
+    "playbookEmpty": "No fixes recommended right now.",
+    "playbookNoData": "Fixes appear once signal data arrives.",
+    "playbookError": "Fixes could not be loaded.",
+    "incidentsEmpty": "No incidents in this period.",
+    "incidentsError": "Incidents could not be loaded.",
+    "actionsError": "Actions could not be loaded."
+  },
+  "trustGateIndicator": {
+    "label": "Trust gate: {{status}}. Signal health: {{score}}",
+    "signalHealth": "Signal health",
+    "noData": "No signal data",
+    "dismiss": "Dismiss trust gate indicator",
+    "autopilot": "Autopilot: {{mode}}",
+    "mode": {
+      "normal": "Normal",
+      "limited": "Limited",
+      "cuts_only": "Cuts only",
+      "frozen": "Frozen"
+    }
+  },
+  "dataState": {
+    "loading": "Loading…",
+    "empty": "No data yet",
+    "error": "Could not be loaded. Try again.",
+    "noCampaigns": "No campaigns yet. Connect an ad platform to see results.",
+    "noRecommendations": "No recommendations right now.",
+    "noBaseline": "Needs spend, clicks and conversions from the last 30 days before it can estimate anything."
+  },
+  "signalHub": {
+    "emq": "EMQ",
+    "eventLoss": "Event loss",
+    "dataAge": "Data age",
+    "apiErrors": "API errors",
+    "noVolatility": "No volatility data",
+    "issues": "Issues found",
+    "actions": "Recommended actions"
+  },
+  "predictionsPage": {
+    "subtitle": "Estimates from your own campaign results",
+    "generated": "Estimated from your campaigns at {{time}}",
+    "campaign": "Campaign",
+    "health": "Health (0-100)",
+    "currentRoas": "Current ROAS",
+    "suggestedBudget": "Suggested budget change",
+    "expectedRoas": "Estimated ROAS after change",
+    "confidence": "Confidence",
+    "currentSpend": "Current spend",
+    "suggestedSpend": "Suggested spend",
+    "change": "Change",
+    "budgetChange": "Budget change",
+    "current": "Current",
+    "spend": "Spend",
+    "estimatedRoas": "Estimated ROAS",
+    "estimatedRevenue": "Estimated revenue",
+    "scenarioNote": "Rough estimates. They assume ROAS falls at a fixed rate as budget grows.",
+    "tabs": {
+      "predictions": "Campaign estimates",
+      "optimization": "Budget split",
+      "scenarios": "Budget scenarios"
     }
   }
 }

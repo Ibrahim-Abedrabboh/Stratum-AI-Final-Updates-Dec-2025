@@ -1,6 +1,8 @@
 import { TrendingUp, TrendingDown, DollarSign, ShoppingCart, Eye, Target, Percent } from 'lucide-react'
 import { cn, formatCurrency, formatCompactNumber, formatPercent } from '@/lib/utils'
-import { useDashboardSimulation } from '@/contexts/DashboardSimulationContext'
+import { useDashboardData } from '@/contexts/DashboardDataContext'
+import { changePercent } from '@/lib/dashboardMetrics'
+import { WidgetState } from './WidgetState'
 
 interface KPIWidgetProps {
   type: 'spend' | 'revenue' | 'roas' | 'conversions' | 'ctr' | 'impressions'
@@ -16,40 +18,24 @@ const config = {
   impressions: { label: 'Impressions', icon: Eye, format: (v: number) => formatCompactNumber(v), color: 'text-pink-500' },
 }
 
-function getKPIData(type: string, kpis: NonNullable<ReturnType<typeof useDashboardSimulation>['kpis']>): { value: number; change: number } {
-  switch (type) {
-    case 'spend':
-      return { value: kpis.totalSpend, change: kpis.spendDelta ?? 0 }
-    case 'revenue':
-      return { value: kpis.totalRevenue, change: kpis.revenueDelta ?? 0 }
-    case 'roas':
-      return { value: kpis.overallROAS, change: kpis.roasDelta ?? 0 }
-    case 'conversions':
-      return { value: kpis.totalConversions, change: kpis.conversionsDelta ?? 0 }
-    case 'ctr':
-      return { value: kpis.avgCTR, change: Math.round((kpis.avgCTR * 0.05) * 10) / 10 }
-    case 'impressions':
-      return { value: kpis.totalImpressions, change: Math.round((kpis.totalImpressions > 0 ? 8.7 : 0) * 10) / 10 }
-    default:
-      return { value: 0, change: 0 }
-  }
-}
-
 export function KPIWidget({ type, className }: KPIWidgetProps) {
-  const { kpis } = useDashboardSimulation()
+  const { overview } = useDashboardData()
   const cfg = config[type]
   const Icon = cfg.icon
 
-  if (!kpis) {
-    return (
-      <div className={cn('h-full p-4 flex items-center justify-center', className)}>
-        <div className="animate-pulse h-12 w-24 bg-muted rounded" />
-      </div>
-    )
+  const metrics = overview.data?.has_campaigns ? overview.data.metrics : undefined
+  // ROAS without spend and CTR without impressions are undefined; the API sends 0.
+  const undefinedRatio =
+    (type === 'roas' && metrics?.spend.value === 0) ||
+    (type === 'ctr' && metrics?.impressions.value === 0)
+
+  if (!metrics || undefinedRatio) {
+    return <WidgetState query={overview} className={className} />
   }
 
-  const data = getKPIData(type, kpis)
-  const trend = data.change >= 0 ? 'up' : 'down'
+  const metric = metrics[type]
+  const change = changePercent(metric)
+  const trend = change !== null && change < 0 ? 'down' : 'up'
 
   return (
     <div className={cn('h-full p-4 flex flex-col justify-between', className)}>
@@ -59,7 +45,8 @@ export function KPIWidget({ type, className }: KPIWidgetProps) {
       </div>
 
       <div className="mt-2">
-        <p className="text-2xl font-bold tabular-nums">{cfg.format(data.value)}</p>
+        <p className="text-2xl font-bold tabular-nums">{cfg.format(metric.value)}</p>
+        {change !== null && (
         <div className="flex items-center gap-1 mt-1">
           {trend === 'up' ? (
             <TrendingUp className="w-4 h-4 text-green-500" />
@@ -67,10 +54,11 @@ export function KPIWidget({ type, className }: KPIWidgetProps) {
             <TrendingDown className="w-4 h-4 text-red-500" />
           )}
           <span className={cn('text-sm font-medium', trend === 'up' ? 'text-green-500' : 'text-red-500')}>
-            {data.change > 0 ? '+' : ''}{data.change}%
+            {change > 0 ? '+' : ''}{change.toFixed(1)}%
           </span>
-          <span className="text-xs text-muted-foreground">vs last period</span>
+          <span className="text-xs text-muted-foreground">vs previous 30 days</span>
         </div>
+        )}
       </div>
     </div>
   )

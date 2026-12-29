@@ -1,70 +1,45 @@
 /**
- * Trust Gate Indicator Component
- * Fixed position status indicator showing signal health score
- * Part of Stratum AI Dashboard Theme (NN/g Glassmorphism Compliant)
+ * Trust Gate Indicator
  *
- * Now powered by the live simulation engine for realistic
- * platform-aware signal health with weighted components.
+ * Floating status chip on every dashboard page. Shows the tenant's real trust
+ * gate from GET /trust/tenant/{id}/trust-gate. With no signal data it reads
+ * BLOCK with no score, and while the status is unknown it shows nothing: it
+ * must never suggest automation is safe without a measurement.
  */
 
-import { memo, useState, useEffect } from 'react';
+import { memo, useState } from 'react';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useTrustGateStatus, type TrustGateStatusData } from '@/api/trustLayer';
 import { cn } from '@/lib/utils';
-import { getSignalHealth } from '@/lib/liveSimulation';
-import type { SignalHealthDetail } from '@/lib/liveSimulation';
 
 interface TrustGateIndicatorProps {
+  tenantId: number;
   className?: string;
 }
 
-// Trust gate thresholds from CLAUDE.md
-const HEALTHY_THRESHOLD = 70;
-const DEGRADED_THRESHOLD = 40;
+type GateStatus = 'PASS' | 'HOLD' | 'BLOCK';
 
-type TrustStatus = 'PASS' | 'HOLD' | 'BLOCK';
+const TONE: Record<GateStatus, { border: string; text: string; dot: string }> = {
+  PASS: { border: 'border-success', text: 'text-success', dot: 'bg-success' },
+  HOLD: { border: 'border-warning', text: 'text-warning', dot: 'bg-warning' },
+  BLOCK: { border: 'border-danger', text: 'text-danger', dot: 'bg-danger' },
+};
 
-interface TrustState {
-  score: number;
-  status: TrustStatus;
-  color: string;
-  bgColor: string;
-}
-
-function getTrustState(score: number): TrustState {
-  const root = document.documentElement;
-  const style = getComputedStyle(root);
-
-  if (score >= HEALTHY_THRESHOLD) {
-    return {
-      score,
-      status: 'PASS',
-      color: style.getPropertyValue('--teal').trim() || 'hsl(var(--accent))',
-      bgColor: style.getPropertyValue('--teal-light').trim() || 'hsl(var(--accent) / 0.15)',
-    };
-  } else if (score >= DEGRADED_THRESHOLD) {
-    return {
-      score,
-      status: 'HOLD',
-      color: style.getPropertyValue('--status-warning').trim() || 'hsl(var(--warning))',
-      bgColor: style.getPropertyValue('--status-warning-bg').trim() || 'hsl(var(--warning) / 0.15)',
-    };
-  } else {
-    return {
-      score,
-      status: 'BLOCK',
-      color: style.getPropertyValue('--coral').trim() || 'hsl(var(--destructive))',
-      bgColor: 'hsl(var(--destructive) / 0.15)',
-    };
-  }
+function gateStatus({ data_available, signal_health, thresholds }: TrustGateStatusData): GateStatus {
+  if (!data_available) return 'BLOCK';
+  if (signal_health.score >= thresholds.pass_threshold) return 'PASS';
+  return signal_health.score >= thresholds.hold_threshold ? 'HOLD' : 'BLOCK';
 }
 
 const DISMISS_STORAGE_KEY = 'stratum-trust-gate-dismissed';
 
 export const TrustGateIndicator = memo(function TrustGateIndicator({
+  tenantId,
   className,
 }: TrustGateIndicatorProps) {
-  const [signalHealth, setSignalHealth] = useState(85);
-  const [healthDetail, setHealthDetail] = useState<SignalHealthDetail | null>(null);
+  const { t } = useTranslation();
+  const { data } = useTrustGateStatus(tenantId);
   const [expanded, setExpanded] = useState(false);
   const [dismissed, setDismissed] = useState(() => {
     try {
@@ -74,23 +49,7 @@ export const TrustGateIndicator = memo(function TrustGateIndicator({
     }
   });
 
-  // Use the simulation engine for realistic health updates
-  useEffect(() => {
-    const updateHealth = () => {
-      const detail = getSignalHealth();
-      setSignalHealth(detail.overall);
-      setHealthDetail(detail);
-    };
-
-    updateHealth();
-
-    // Update every 5 seconds for live feel
-    const interval = setInterval(updateHealth, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const handleDismiss = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDismiss = () => {
     setDismissed(true);
     try {
       sessionStorage.setItem(DISMISS_STORAGE_KEY, '1');
@@ -99,10 +58,18 @@ export const TrustGateIndicator = memo(function TrustGateIndicator({
     }
   };
 
-  if (dismissed) return null;
+  if (dismissed || !data) return null;
 
-  const state = getTrustState(signalHealth);
-  const isHealthy = state.status === 'PASS';
+  const status = gateStatus(data);
+  const tone = TONE[status];
+  // Round down, so a score just under a threshold never reads as reaching it.
+  const score = data.data_available ? String(Math.floor(data.signal_health.score)) : '—';
+  // The API sends null for a component it did not measure.
+  const components = data.data_available
+    ? Object.entries(data.signal_health.components).filter(
+        (entry): entry is [string, number] => typeof entry[1] === 'number'
+      )
+    : [];
 
   return (
     <div
@@ -113,159 +80,66 @@ export const TrustGateIndicator = memo(function TrustGateIndicator({
         //   bottom-36  FeedbackWidget button (48×48)
         //   bottom-52  TrustGateIndicator    ← here
         // Each row leaves a ~16-24px gap above the row below.
-        'fixed bottom-52 right-6 z-50',
-        'flex flex-col gap-0 rounded-2xl',
-        'transition-colors duration-300',
-        // Solid card surface — semantic token, themed correctly in
-        // dark + light. The previous `var(--bg-primary)` resolved to
-        // the page background which read as transparent over the
-        // dashboard surface.
-        'bg-card',
+        'fixed bottom-52 end-6 z-50',
+        'flex flex-col rounded-2xl border-2 bg-card shadow-lg',
+        tone.border,
         className
       )}
-      style={{
-        border: `2px solid ${state.color}`,
-        boxShadow: `0 0 20px ${state.color}40, 0 8px 32px rgba(0, 0, 0, 0.3)`,
-      }}
     >
       {/* Close button — dismisses for the rest of the session */}
       <button
         type="button"
         onClick={handleDismiss}
-        aria-label="Dismiss trust gate indicator"
+        aria-label={t('trustGateIndicator.dismiss')}
         className={cn(
-          'absolute -top-2 -right-2 z-10',
+          'absolute -top-2 -end-2 z-10',
           'w-6 h-6 rounded-full bg-card border-2 flex items-center justify-center',
           'text-muted-foreground hover:text-foreground transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          tone.border
         )}
-        style={{ borderColor: state.color }}
       >
-        <X className="w-3 h-3" />
+        <X className="w-3 h-3" aria-hidden="true" />
       </button>
 
-      {/* Expanded Detail Panel */}
-      {expanded && healthDetail && (
-        <div className="px-4 pt-3 pb-2 space-y-2 min-w-56">
-          <div
-            className="text-xs font-semibold uppercase tracking-wider"
-            style={{ color: 'hsl(var(--foreground) / 0.4)' }}
-          >
-            Signal Components
-          </div>
-          {[
-            { label: 'EMQ Score', value: healthDetail.emq, weight: '35%' },
-            { label: 'API Health', value: healthDetail.apiHealth, weight: '25%' },
-            { label: 'Event Loss', value: healthDetail.eventLoss, weight: '20%' },
-            { label: 'Platform Stability', value: healthDetail.platformStability, weight: '10%' },
-            { label: 'Data Quality', value: healthDetail.dataQuality, weight: '10%' },
-          ].map((comp) => (
-            <div key={comp.label} className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <div
-                  className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                  style={{
-                    backgroundColor:
-                      comp.value >= 70
-                        ? 'hsl(var(--accent))'
-                        : comp.value >= 40
-                          ? 'hsl(var(--warning))'
-                          : 'hsl(var(--destructive))',
-                  }}
-                />
-                <span className="text-xs truncate" style={{ color: 'hsl(var(--foreground) / 0.6)' }}>
-                  {comp.label}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="text-xs font-mono font-medium"
-                  style={{
-                    color:
-                      comp.value >= 70
-                        ? 'hsl(var(--accent))'
-                        : comp.value >= 40
-                          ? 'hsl(var(--warning))'
-                          : 'hsl(var(--destructive))',
-                  }}
-                >
-                  {comp.value}
-                </span>
-                <span className="text-[10px]" style={{ color: 'hsl(var(--foreground) / 0.25)' }}>
-                  ({comp.weight})
-                </span>
-              </div>
+      {expanded && (
+        <div className="px-4 pt-3 pb-2 space-y-2 min-w-56 text-xs">
+          {components.map(([name, value]) => (
+            <div key={name} className="flex items-center justify-between gap-3">
+              <span className="capitalize text-muted-foreground">{name}</span>
+              <span className="font-mono font-medium text-foreground">{Math.floor(value)}</span>
             </div>
           ))}
-          <div
-            className="pt-2 mt-1 text-xs"
-            style={{
-              borderTop: '1px solid hsl(var(--foreground) / 0.08)',
-              color: 'hsl(var(--foreground) / 0.35)',
-            }}
-          >
-            Autopilot:{' '}
-            {state.status === 'PASS'
-              ? 'Enabled'
-              : state.status === 'HOLD'
-                ? 'Alert Only'
-                : 'Manual Required'}
-          </div>
+          <p className="text-muted-foreground">
+            {t('trustGateIndicator.autopilot', {
+              mode: t(`trustGateIndicator.mode.${data.autopilot_mode}`),
+            })}
+          </p>
         </div>
       )}
 
-      {/* Main indicator (always visible) */}
       <button
-        className={cn('flex items-center gap-3 px-4 py-3', expanded && 'border-t')}
-        style={{
-          borderColor: expanded ? 'hsl(var(--foreground) / 0.08)' : 'transparent',
-        }}
+        type="button"
+        className={cn(
+          'flex items-center gap-3 px-4 py-3 rounded-2xl',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        )}
         onClick={() => setExpanded(!expanded)}
-        role="status"
-        aria-label={`Trust Gate: ${state.status}, Signal Health: ${state.score}%`}
+        aria-expanded={expanded}
+        aria-label={t('trustGateIndicator.label', { status, score })}
       >
-        {/* Pulsing status dot */}
-        <div className="relative flex items-center justify-center">
-          <div
-            className={cn('h-3 w-3 rounded-full', isHealthy && 'animate-status-pulse')}
-            style={{
-              backgroundColor: state.color,
-              boxShadow: `0 0 12px ${state.color}`,
-            }}
-          />
-          {/* Outer ring for emphasis when healthy */}
-          {isHealthy && (
-            <div
-              className="absolute inset-0 h-3 w-3 rounded-full animate-ping"
-              style={{
-                backgroundColor: state.color,
-                opacity: 0.4,
-                animationDuration: '2s',
-              }}
-            />
-          )}
-        </div>
-
-        {/* Status info */}
-        <div className="flex flex-col items-start">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold font-mono" style={{ color: state.color }}>
-              {state.score}
-            </span>
-            <span
-              className="text-xs font-bold px-2 py-0.5 rounded"
-              style={{
-                backgroundColor: state.color,
-                color: '#000',
-              }}
-            >
-              {state.status}
-            </span>
-          </div>
-          <span className="text-xs" style={{ color: 'hsl(var(--foreground) / 0.5)' }}>
-            Signal Health
+        <span className={cn('h-3 w-3 rounded-full', tone.dot)} aria-hidden="true" />
+        <span className="flex flex-col items-start">
+          <span className="flex items-center gap-2">
+            <span className="text-sm font-semibold font-mono text-foreground">{score}</span>
+            <span className={cn('text-xs font-bold', tone.text)}>{status}</span>
           </span>
-        </div>
+          <span className="text-xs text-muted-foreground">
+            {data.data_available
+              ? t('trustGateIndicator.signalHealth')
+              : t('trustGateIndicator.noData')}
+          </span>
+        </span>
       </button>
     </div>
   );

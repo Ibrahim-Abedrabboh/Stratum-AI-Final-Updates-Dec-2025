@@ -50,6 +50,10 @@ class EmqScoreResponse(EMQBaseSchema):
     confidenceBand: Literal["reliable", "directional", "unsafe"]
     drivers: List[EmqDriver]
     lastUpdated: str = Field(..., description="ISO timestamp of last update")
+    noData: bool = Field(
+        default=False,
+        description="True when no signal data exists and the figures are placeholders",
+    )
 
 
 # =============================================================================

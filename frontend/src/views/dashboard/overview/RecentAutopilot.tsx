@@ -10,7 +10,8 @@ import { useMemo } from 'react';
 import { Card } from '@/components/primitives/Card';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
 import { StatusPill } from '@/components/primitives/StatusPill';
-import { cn } from '@/lib/utils';
+import { ACTION_LABEL } from './actionLabels';
+import { TrustScore } from './TrustScore';
 import type { AutopilotDecisionRow } from './types';
 
 interface RecentAutopilotProps {
@@ -19,14 +20,6 @@ interface RecentAutopilotProps {
   error?: string;
   onRowClick?: (row: AutopilotDecisionRow) => void;
 }
-
-const ACTION_LABEL: Record<AutopilotDecisionRow['action'], string> = {
-  budget_increase: 'Budget +',
-  budget_decrease: 'Budget −',
-  pause: 'Pause',
-  enable: 'Enable',
-  bid_adjust: 'Bid adjust',
-};
 
 const RESULT_VARIANT: Record<
   AutopilotDecisionRow['result'],
@@ -95,18 +88,9 @@ export function RecentAutopilot({ rows, loading, error, onRowClick }: RecentAuto
       {
         id: 'trust',
         header: 'Trust',
-        cell: (r) => (
-          <span
-            className={cn(
-              'tabular-nums font-mono',
-              r.trust >= 70 ? 'text-success' : r.trust >= 40 ? 'text-warning' : 'text-danger'
-            )}
-          >
-            {r.trust}
-          </span>
-        ),
+        cell: (r) => <TrustScore value={r.trust} />,
         sortable: true,
-        sortAccessor: (r) => r.trust,
+        sortAccessor: (r) => r.trust ?? -1,
         className: 'w-20',
       },
     ],

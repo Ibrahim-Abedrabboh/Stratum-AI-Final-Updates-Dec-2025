@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import '@/i18n';
 import { SignalStrip } from './SignalStrip';
 import type { AlertSummary } from './types';
 
@@ -18,9 +19,17 @@ describe('SignalStrip', () => {
         ]}
         selectedFocus="all-clear"
         onSelectFocus={() => {}}
+        nominal
       />
     );
     expect(screen.getByText('All clear.')).toBeInTheDocument();
+  });
+
+  it('does not claim "All clear" when system health is not confirmed', () => {
+    render(<SignalStrip summaries={[]} selectedFocus="all-clear" onSelectFocus={() => {}} />);
+    expect(screen.queryByText('All clear.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trust gate operational/)).not.toBeInTheDocument();
+    expect(screen.getByText('No open alerts')).toBeInTheDocument();
   });
 
   it('renders all alert chips with counts and labels', () => {

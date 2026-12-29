@@ -157,22 +157,26 @@ function LifecycleChart({ data }: { data: Record<string, number> }) {
 
 // Event Volume Chart (Simple Bar Chart)
 function EventVolumeChart({ data }: { data: Array<{ date: string; count: number }> }) {
-  const maxCount = Math.max(...data.map((d) => d.count), 1);
+  // Scale to the days on show, not to older days outside the window.
+  const days = data.slice(-14);
+  const maxCount = Math.max(...days.map((d) => d.count), 1);
 
   return (
-    <div className="flex items-end gap-1 h-32">
-      {data.slice(-14).map((day, i) => (
-        <div key={i} className="flex-1 flex flex-col items-center gap-1">
-          <div
-            className="w-full bg-primary/80 rounded-t hover:bg-primary transition-colors"
-            style={{ height: `${(day.count / maxCount) * 100}%`, minHeight: '4px' }}
-            title={`${day.date}: ${day.count.toLocaleString()} events`}
-          />
-          {i % 2 === 0 && (
-            <span className="text-[10px] text-muted-foreground">
-              {new Date(day.date).getDate()}
-            </span>
-          )}
+    <div className="flex gap-1 h-32">
+      {days.map((day, i) => (
+        <div key={day.date} className="flex-1 h-full flex flex-col items-center gap-1">
+          {/* The track has a definite height, so the bar's percentage resolves. */}
+          <div className="w-full flex-1 min-h-0 flex items-end">
+            <div
+              className="w-full bg-primary/80 rounded-t hover:bg-primary transition-colors"
+              style={{ height: `${(day.count / maxCount) * 100}%`, minHeight: '4px' }}
+              title={`${day.date}: ${day.count.toLocaleString()} events`}
+            />
+          </div>
+          {/* Every column keeps the label row, so all tracks are equally tall. */}
+          <span className="h-4 text-[10px] text-muted-foreground">
+            {i % 2 === 0 ? new Date(day.date).getUTCDate() : ''}
+          </span>
         </div>
       ))}
     </div>
@@ -305,7 +309,7 @@ export default function CDPDashboard() {
           </div>
           {eventLoading ? (
             <div className="h-32 bg-muted animate-pulse rounded" />
-          ) : eventStats?.daily_volume ? (
+          ) : eventStats?.daily_volume?.length ? (
             <EventVolumeChart data={eventStats.daily_volume} />
           ) : (
             <p className="text-muted-foreground text-sm">No event data available</p>

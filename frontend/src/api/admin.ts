@@ -38,11 +38,17 @@ export interface Tenant {
   updatedAt: string
 }
 
-export interface TenantWithMetrics extends Tenant {
-  emqScore: number | null
-  budgetAtRisk: number
-  activeIncidents: number
-  lastActivityAt: string | null
+/** A tenant as GET /tenants returns it. */
+export interface TenantRecord {
+  id: number
+  name: string
+  slug: string
+  plan: string
+  plan_expires_at: string | null
+  max_users: number
+  max_campaigns: number
+  feature_flags: Record<string, unknown>
+  created_at: string
 }
 
 export interface UserFilters {
@@ -130,16 +136,17 @@ export const adminApi = {
   },
 
   // Tenant Management
-  getTenants: async (filters: TenantFilters = {}): Promise<PaginatedResponse<TenantWithMetrics>> => {
-    const response = await apiClient.get<ApiResponse<PaginatedResponse<TenantWithMetrics>>>(
-      '/admin/tenants',
-      { params: filters }
-    )
-    return response.data.data
+  getTenants: async (filters: TenantFilters = {}): Promise<PaginatedResponse<TenantRecord>> => {
+    // The backend has no /admin/tenants. /tenants returns a plain list, 100 at most.
+    const { skip = 0, limit = 50, search } = filters
+    const params = { skip, limit: Math.min(limit, 100), search }
+    const response = await apiClient.get<ApiResponse<TenantRecord[]>>('/tenants', { params })
+    const items = response.data.data
+    return { items, total: items.length, skip, limit: params.limit }
   },
 
-  getTenant: async (id: number): Promise<TenantWithMetrics> => {
-    const response = await apiClient.get<ApiResponse<TenantWithMetrics>>(`/admin/tenants/${id}`)
+  getTenant: async (id: number): Promise<TenantRecord> => {
+    const response = await apiClient.get<ApiResponse<TenantRecord>>(`/tenants/${id}`)
     return response.data.data
   },
 

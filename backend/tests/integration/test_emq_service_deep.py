@@ -580,7 +580,7 @@ class TestGetVolatility:
     async def test_single_row_weeks_have_null_stddev(
         self, emq_service, db_session, test_tenant
     ):
-        """One record per week -> stddev NULL -> SVI falls back to 10.0."""
+        """One record per week -> stddev NULL -> nothing measured."""
         tid = test_tenant["id"]
         today = date.today()
         _seed_week(db_session, tid, today - timedelta(days=7), [75.0])
@@ -589,8 +589,8 @@ class TestGetVolatility:
 
         data = await emq_service.get_volatility(tid, weeks=8)
 
-        assert data["svi"] == 10.0
-        assert [p["value"] for p in data["weeklyData"]] == [0.0, 0.0]
+        assert data["svi"] == 0.0
+        assert data["weeklyData"] == []
         assert data["trend"] == "stable"
 
     async def test_single_week_yields_stable_trend(
@@ -619,14 +619,15 @@ class TestGetVolatility:
 
         assert len(data["weeklyData"]) == 2
 
-    async def test_no_data_returns_synthetic_default(
+    async def test_no_data_returns_no_data_points(
         self, emq_service, db_session, test_tenant
     ):
+        """Nothing measured must not come back as a synthetic volatility trend."""
         data = await emq_service.get_volatility(test_tenant["id"], weeks=6)
 
-        assert data["svi"] == 15.3
-        assert data["trend"] == "decreasing"
-        assert len(data["weeklyData"]) == 6
+        assert data["svi"] == 0.0
+        assert data["trend"] == "stable"
+        assert data["weeklyData"] == []
 
 
 # =============================================================================
@@ -873,36 +874,17 @@ class TestAdminBenchmarks:
         assert benchmarks[0]["platform"] == "Meta"
 
     async def test_default_target_date_is_today(self, admin_service):
-        """Omitting target_date defaults to today (empty scratch DB -> defaults)."""
-        benchmarks = await admin_service.get_benchmarks()
+        """Omitting target_date defaults to today."""
+        assert isinstance(await admin_service.get_benchmarks(), list)
 
-        assert isinstance(benchmarks, list)
-        assert len(benchmarks) >= 1
+    async def test_no_rows_returns_no_benchmarks(self, admin_service):
+        """Nothing measured must not come back as sample benchmarks."""
+        day = date(2020, 1, 1)
 
-    async def test_no_rows_returns_defaults(self, admin_service):
-        benchmarks = await admin_service.get_benchmarks(target_date=date(2020, 1, 1))
-
-        assert len(benchmarks) == 4
-        assert {b["platform"] for b in benchmarks} == {
-            "Meta",
-            "Google Ads",
-            "TikTok",
-            "LinkedIn",
-        }
-
-    async def test_no_rows_with_platform_filter_returns_matching_default(
-        self, admin_service
-    ):
-        benchmarks = await admin_service.get_benchmarks(
-            target_date=date(2020, 1, 1), platform="tiktok"
+        assert await admin_service.get_benchmarks(target_date=day) == []
+        assert (
+            await admin_service.get_benchmarks(target_date=day, platform="tiktok") == []
         )
-        assert len(benchmarks) == 1
-        assert benchmarks[0]["platform"] == "TikTok"
-
-        none_match = await admin_service.get_benchmarks(
-            target_date=date(2020, 1, 1), platform="pinterest"
-        )
-        assert none_match == []
 
 
 # =============================================================================
@@ -931,18 +913,16 @@ class TestAdminPortfolio:
         # (directional 1 + unsafe 1 * 2) * 50000
         assert data["atRiskBudget"] == 150000
         assert data["avgScore"] == 68.3  # (85+70+50)/3 rounded
-        assert len(data["topIssues"]) == 5
-        assert data["topIssues"][0] == {
-            "driver": "iOS Signal Loss",
-            "affectedTenants": 1,  # int(3 * 0.5)
-        }
+        # Driver-level data is not stored, so no issue counts are made up.
+        assert data["topIssues"] == []
 
-    async def test_no_rows_returns_default_portfolio(self, admin_service):
+    async def test_no_rows_returns_zero_counts(self, admin_service):
         data = await admin_service.get_portfolio(target_date=date(2020, 1, 1))
 
-        assert data["totalTenants"] == 156
-        assert data["byBand"] == {"reliable": 89, "directional": 52, "unsafe": 15}
-        assert data["avgScore"] == 76.8
+        assert data["totalTenants"] == 0
+        assert data["byBand"] == {"reliable": 0, "directional": 0, "unsafe": 0}
+        assert data["atRiskBudget"] == 0.0
+        assert data["topIssues"] == []
 
     async def test_default_target_date_is_today(self, admin_service):
         """Omitting target_date defaults to today."""

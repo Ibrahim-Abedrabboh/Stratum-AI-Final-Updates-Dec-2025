@@ -109,7 +109,7 @@ function KpiItem({
       {/* Value */}
       <div className="flex items-baseline gap-2">
         <span className={cn(
-          'font-semibold text-white',
+          'font-semibold text-foreground',
           compact ? 'text-lg' : 'text-2xl'
         )}>
           {formatValue(kpi)}

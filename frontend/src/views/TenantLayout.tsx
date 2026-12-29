@@ -136,7 +136,7 @@ export default function TenantLayout() {
           {/* Logo and tenant info */}
           <div className="flex h-16 items-center justify-between px-4 border-b">
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-gradient-stratum flex items-center justify-center shadow-glow-sm">
+              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-glow-sm">
                 <span className="text-white font-bold text-lg">S</span>
               </div>
               <div className="flex flex-col">
@@ -177,7 +177,7 @@ export default function TenantLayout() {
                     className={cn(
                       'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200',
                       isActive
-                        ? 'bg-gradient-stratum text-white shadow-glow-sm'
+                        ? 'bg-primary text-white shadow-glow-sm'
                         : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                     )}
                     onClick={() => setSidebarOpen(false)}
@@ -253,7 +253,7 @@ export default function TenantLayout() {
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200',
                 location.pathname.includes('/settings')
-                  ? 'bg-gradient-stratum text-white shadow-glow-sm'
+                  ? 'bg-primary text-white shadow-glow-sm'
                   : 'text-muted-foreground hover:bg-accent hover:text-foreground'
               )}
             >
@@ -307,7 +307,7 @@ export default function TenantLayout() {
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="flex items-center gap-2 p-2 rounded-lg hover:bg-accent transition-colors"
               >
-                <div className="h-7 w-7 rounded-full bg-gradient-stratum flex items-center justify-center">
+                <div className="h-7 w-7 rounded-full bg-primary flex items-center justify-center">
                   <span className="text-white text-xs font-medium">{getUserInitials()}</span>
                 </div>
                 <div className="hidden lg:block text-left">

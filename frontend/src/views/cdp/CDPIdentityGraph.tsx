@@ -348,7 +348,7 @@ export default function CDPIdentityGraph() {
         <div className="bg-card rounded-xl border p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-full bg-gradient-stratum flex items-center justify-center">
+              <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center">
                 <UserCircleIcon className="h-6 w-6 text-white" />
               </div>
               <div>

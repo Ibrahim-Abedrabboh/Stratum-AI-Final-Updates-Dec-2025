@@ -1,424 +1,97 @@
 /**
- * Tenants List (Super Admin Portfolio View)
+ * Tenants List (Super Admin View)
  *
- * Shows all tenants with EMQ status, autopilot mode, budget-at-risk
- * Allows filtering and sorting by various metrics
+ * Every tenant with its plan, status and usage counts, as the superadmin
+ * portfolio endpoint reports them.
  */
 
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { cn } from '@/lib/utils'
-import {
-  ConfidenceBandBadge,
-  AutopilotModeBanner,
-  BudgetAtRiskChip,
-  type AutopilotMode,
-} from '@/components/shared'
-import { useSuperAdminTenants } from '@/api/hooks'
-import {
-  MagnifyingGlassIcon,
-  FunnelIcon,
-  ArrowsUpDownIcon,
-  BuildingOfficeIcon,
-  ExclamationTriangleIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  ChevronRightIcon,
-} from '@heroicons/react/24/outline'
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
+import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable'
+import { PageHeader } from '@/components/primitives/PageHeader'
+import { useSuperAdminTenants, type TenantPortfolioItem } from '@/api/hooks'
+import { formatCurrency } from '@/lib/utils'
 
-type EmqStatus = 'ok' | 'risk' | 'degraded' | 'critical'
-type SortField = 'name' | 'emq' | 'budgetAtRisk' | 'activeIncidents' | 'lastActivity'
-type SortDirection = 'asc' | 'desc'
-
-interface TenantListItem {
-  id: string
-  name: string
-  industry: string
-  emqScore: number
-  emqStatus: EmqStatus
-  autopilotMode: AutopilotMode
-  budgetAtRisk: number
-  activeIncidents: number
-  totalSpend: number
-  platforms: string[]
-  lastActivity: Date
-  accountManager: string | null
-}
+const columns: DataTableColumn<TenantPortfolioItem>[] = [
+  {
+    id: 'name',
+    header: 'Tenant',
+    cell: (t) => (
+      <Link
+        to={`/dashboard/superadmin/tenants/${t.id}`}
+        className="font-medium text-foreground hover:text-primary"
+      >
+        {t.name}
+      </Link>
+    ),
+    sortable: true,
+    sortAccessor: (t) => t.name.toLowerCase(),
+  },
+  { id: 'plan', header: 'Plan', cell: (t) => <span className="capitalize">{t.plan}</span> },
+  {
+    id: 'status',
+    header: 'Status',
+    cell: (t) => <span className="capitalize">{t.status.replace('_', ' ')}</span>,
+  },
+  {
+    id: 'mrr',
+    header: 'MRR',
+    cell: (t) => formatCurrency(t.mrr),
+    sortable: true,
+    sortAccessor: (t) => t.mrr,
+  },
+  {
+    id: 'users',
+    header: 'Users',
+    cell: (t) => `${t.users_count} / ${t.users_limit}`,
+    sortable: true,
+    sortAccessor: (t) => t.users_count,
+  },
+  {
+    id: 'campaigns',
+    header: 'Campaigns',
+    cell: (t) => t.campaigns_count,
+    sortable: true,
+    sortAccessor: (t) => t.campaigns_count,
+  },
+  {
+    id: 'created',
+    header: 'Created',
+    cell: (t) => new Date(t.created_at).toLocaleDateString(),
+    hideOnMobile: true,
+  },
+]
 
 export default function TenantsList() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<EmqStatus | 'all'>('all')
-  const [modeFilter, setModeFilter] = useState<AutopilotMode | 'all'>('all')
-  const [sortField, setSortField] = useState<SortField>('emq')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
-
-  // Fetch tenants from superadmin API
-  const { data: tenantsData, isLoading: _isLoading } = useSuperAdminTenants()
-
-  // Helper to determine EMQ status from score
-  const getEmqStatus = (score: number | null): EmqStatus => {
-    if (score === null) return 'risk'
-    if (score >= 80) return 'ok'
-    if (score >= 60) return 'risk'
-    if (score >= 40) return 'degraded'
-    return 'critical'
-  }
-
-  // Helper to determine autopilot mode from churn risk
-  const getAutopilotMode = (churnRisk: number): AutopilotMode => {
-    if (churnRisk >= 0.8) return 'frozen'
-    if (churnRisk >= 0.6) return 'cuts_only'
-    if (churnRisk >= 0.4) return 'limited'
-    return 'normal'
-  }
-
-  // Map API data to tenant list items
-  const tenants: TenantListItem[] = tenantsData?.items?.map((t) => ({
-    id: String(t.id),
-    name: t.name,
-    industry: 'E-commerce', // Not in API, use default
-    emqScore: t.emqScore ?? 0,
-    emqStatus: getEmqStatus(t.emqScore),
-    autopilotMode: getAutopilotMode(t.churnRisk),
-    budgetAtRisk: t.budgetAtRisk,
-    activeIncidents: t.activeIncidents,
-    totalSpend: t.monthlySpend,
-    platforms: ['Meta', 'Google'], // Not in API, use defaults
-    lastActivity: t.lastActivityAt ? new Date(t.lastActivityAt) : new Date(),
-    accountManager: null, // Not in API
-  })) ?? []
-
-  // Filter and sort tenants
-  const filteredTenants = useMemo(() => {
-    let result = [...tenants]
-
-    // Search filter
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      result = result.filter(
-        (t) =>
-          t.name.toLowerCase().includes(query) ||
-          t.industry.toLowerCase().includes(query) ||
-          t.accountManager?.toLowerCase().includes(query)
-      )
-    }
-
-    // Status filter
-    if (statusFilter !== 'all') {
-      result = result.filter((t) => t.emqStatus === statusFilter)
-    }
-
-    // Mode filter
-    if (modeFilter !== 'all') {
-      result = result.filter((t) => t.autopilotMode === modeFilter)
-    }
-
-    // Sort
-    result.sort((a, b) => {
-      let comparison = 0
-      switch (sortField) {
-        case 'name':
-          comparison = a.name.localeCompare(b.name)
-          break
-        case 'emq':
-          comparison = a.emqScore - b.emqScore
-          break
-        case 'budgetAtRisk':
-          comparison = a.budgetAtRisk - b.budgetAtRisk
-          break
-        case 'activeIncidents':
-          comparison = a.activeIncidents - b.activeIncidents
-          break
-        case 'lastActivity':
-          comparison = a.lastActivity.getTime() - b.lastActivity.getTime()
-          break
-      }
-      return sortDirection === 'asc' ? comparison : -comparison
-    })
-
-    return result
-  }, [tenants, searchQuery, statusFilter, modeFilter, sortField, sortDirection])
-
-  const getStatusColor = (status: EmqStatus) => {
-    switch (status) {
-      case 'ok':
-        return 'text-success bg-success/10'
-      case 'risk':
-        return 'text-warning bg-warning/10'
-      case 'degraded':
-        return 'text-orange-400 bg-orange-400/10'
-      case 'critical':
-        return 'text-danger bg-danger/10'
-    }
-  }
-
-  const getStatusLabel = (status: EmqStatus) => {
-    switch (status) {
-      case 'ok':
-        return 'Healthy'
-      case 'risk':
-        return 'At Risk'
-      case 'degraded':
-        return 'Degraded'
-      case 'critical':
-        return 'Critical'
-    }
-  }
-
-  const formatLastActivity = (date: Date) => {
-    const mins = Math.floor((Date.now() - date.getTime()) / 60000)
-    if (mins < 60) return `${mins}m ago`
-    const hours = Math.floor(mins / 60)
-    if (hours < 24) return `${hours}h ago`
-    return `${Math.floor(hours / 24)}d ago`
-  }
-
-  // toggleSort reserved for future sortable table header implementation
-  // const _toggleSort = (field: SortField) => { ... }
-
-  // Summary stats
-  const stats = {
-    total: tenants.length,
-    healthy: tenants.filter((t) => t.emqStatus === 'ok').length,
-    atRisk: tenants.filter((t) => t.emqStatus !== 'ok').length,
-    totalBudgetAtRisk: tenants.reduce((sum, t) => sum + t.budgetAtRisk, 0),
-    totalIncidents: tenants.reduce((sum, t) => sum + t.activeIncidents, 0),
-  }
+  const [search, setSearch] = useState('')
+  const { data, isLoading, isError } = useSuperAdminTenants()
+  const tenants = data?.tenants ?? []
+  const term = search.trim().toLowerCase()
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Tenant Portfolio</h1>
-          <p className="text-muted-foreground">Monitor and manage all tenants</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-secondary border border-foreground/10">
-            <BuildingOfficeIcon className="w-5 h-5 text-stratum-400" />
-            <span className="text-white font-semibold">{stats.total}</span>
-            <span className="text-muted-foreground">Tenants</span>
-          </div>
-          {stats.atRisk > 0 && (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-warning/10 border border-warning/20">
-              <ExclamationTriangleIcon className="w-5 h-5 text-warning" />
-              <span className="text-warning font-semibold">{stats.atRisk}</span>
-              <span className="text-warning/80">Need Attention</span>
-            </div>
-          )}
-        </div>
+      <PageHeader title="Tenant Portfolio" context={data ? `${tenants.length} tenants` : undefined} />
+      <div className="relative max-w-md">
+        <MagnifyingGlassIcon className="absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="text"
+          aria-label="Search tenants"
+          placeholder="Search tenants..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-lg border border-border bg-card py-2 pe-4 ps-10 text-foreground"
+        />
       </div>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-3 mb-2">
-            <CheckCircleIcon className="w-5 h-5 text-success" />
-            <span className="text-muted-foreground">Healthy</span>
-          </div>
-          <span className="text-2xl font-bold text-white">{stats.healthy}</span>
-          <span className="text-muted-foreground ml-2">/ {stats.total}</span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-3 mb-2">
-            <ExclamationTriangleIcon className="w-5 h-5 text-warning" />
-            <span className="text-muted-foreground">At Risk</span>
-          </div>
-          <span className="text-2xl font-bold text-white">{stats.atRisk}</span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-muted-foreground">Budget at Risk</span>
-          </div>
-          <span className="text-2xl font-bold text-danger">
-            ${stats.totalBudgetAtRisk.toLocaleString()}
-          </span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-muted-foreground">Active Incidents</span>
-          </div>
-          <span className="text-2xl font-bold text-warning">{stats.totalIncidents}</span>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-4">
-        {/* Search */}
-        <div className="relative flex-1 min-w-0 sm:min-w-[200px] max-w-md">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search tenants..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-white placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-stratum-500"
-          />
-        </div>
-
-        {/* Status Filter */}
-        <div className="flex items-center gap-2">
-          <FunnelIcon className="w-4 h-4 text-muted-foreground" />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as EmqStatus | 'all')}
-            className="px-3 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-white focus:outline-none focus:ring-2 focus:ring-stratum-500"
-          >
-            <option value="all">All Status</option>
-            <option value="ok">Healthy</option>
-            <option value="risk">At Risk</option>
-            <option value="degraded">Degraded</option>
-            <option value="critical">Critical</option>
-          </select>
-        </div>
-
-        {/* Mode Filter */}
-        <select
-          value={modeFilter}
-          onChange={(e) => setModeFilter(e.target.value as AutopilotMode | 'all')}
-          className="px-3 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-white focus:outline-none focus:ring-2 focus:ring-stratum-500"
-        >
-          <option value="all">All Modes</option>
-          <option value="normal">Normal</option>
-          <option value="limited">Limited</option>
-          <option value="cuts_only">Cuts Only</option>
-          <option value="frozen">Frozen</option>
-        </select>
-
-        {/* Sort */}
-        <div className="flex items-center gap-2">
-          <ArrowsUpDownIcon className="w-4 h-4 text-muted-foreground" />
-          <select
-            value={sortField}
-            onChange={(e) => setSortField(e.target.value as SortField)}
-            className="px-3 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-white focus:outline-none focus:ring-2 focus:ring-stratum-500"
-          >
-            <option value="emq">Sort by EMQ</option>
-            <option value="name">Sort by Name</option>
-            <option value="budgetAtRisk">Sort by Budget at Risk</option>
-            <option value="activeIncidents">Sort by Incidents</option>
-            <option value="lastActivity">Sort by Activity</option>
-          </select>
-          <button
-            onClick={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
-            className="p-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-white transition-colors"
-          >
-            {sortDirection === 'asc' ? '↑' : '↓'}
-          </button>
-        </div>
-      </div>
-
-      {/* Tenants Table */}
-      <div className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-foreground/10">
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium">Tenant</th>
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium">EMQ</th>
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium">Status</th>
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium">Mode</th>
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium">Budget at Risk</th>
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium">Incidents</th>
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium">Last Activity</th>
-              <th scope="col" className="text-left p-4 text-muted-foreground font-medium" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-foreground/5">
-            {filteredTenants.map((tenant) => (
-              <tr
-                key={tenant.id}
-                className="hover:bg-foreground/5 transition-colors"
-              >
-                <td className="p-4">
-                  <div>
-                    <div className="font-medium text-white">{tenant.name}</div>
-                    <div className="text-sm text-muted-foreground">{tenant.industry}</div>
-                    {tenant.accountManager && (
-                      <div className="text-xs text-muted-foreground mt-1">
-                        AM: {tenant.accountManager}
-                      </div>
-                    )}
-                  </div>
-                </td>
-                <td className="p-4">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        'text-xl font-bold',
-                        tenant.emqScore >= 80
-                          ? 'text-success'
-                          : tenant.emqScore >= 60
-                          ? 'text-warning'
-                          : 'text-danger'
-                      )}
-                    >
-                      {tenant.emqScore}
-                    </span>
-                    <ConfidenceBandBadge score={tenant.emqScore} size="sm" />
-                  </div>
-                </td>
-                <td className="p-4">
-                  <span
-                    className={cn(
-                      'px-2 py-1 rounded-full text-xs font-medium',
-                      getStatusColor(tenant.emqStatus)
-                    )}
-                  >
-                    {getStatusLabel(tenant.emqStatus)}
-                  </span>
-                </td>
-                <td className="p-4">
-                  <AutopilotModeBanner mode={tenant.autopilotMode} compact />
-                </td>
-                <td className="p-4">
-                  {tenant.budgetAtRisk > 0 ? (
-                    <BudgetAtRiskChip amount={tenant.budgetAtRisk} />
-                  ) : (
-                    <span className="text-muted-foreground">-</span>
-                  )}
-                </td>
-                <td className="p-4">
-                  {tenant.activeIncidents > 0 ? (
-                    <span className="flex items-center gap-1 text-warning">
-                      <ExclamationTriangleIcon className="w-4 h-4" />
-                      {tenant.activeIncidents}
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-success">
-                      <CheckCircleIcon className="w-4 h-4" />
-                      None
-                    </span>
-                  )}
-                </td>
-                <td className="p-4">
-                  <span className="flex items-center gap-1 text-muted-foreground text-sm">
-                    <ClockIcon className="w-4 h-4" />
-                    {formatLastActivity(tenant.lastActivity)}
-                  </span>
-                </td>
-                <td className="p-4">
-                  <Link
-                    to={`/dashboard/superadmin/tenants/${tenant.id}`}
-                    className="flex items-center gap-1 text-stratum-400 hover:text-stratum-300 transition-colors"
-                  >
-                    View
-                    <ChevronRightIcon className="w-4 h-4" />
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {filteredTenants.length === 0 && (
-          <div className="p-8 text-center text-muted-foreground">
-            No tenants found matching your filters.
-          </div>
-        )}
-      </div>
+      <DataTable
+        data={tenants.filter((t) => t.name.toLowerCase().includes(term))}
+        columns={columns}
+        rowKey={(t) => t.id}
+        loading={isLoading}
+        error={isError ? 'Tenants could not be loaded.' : undefined}
+        emptyMessage={tenants.length === 0 ? 'No tenants yet.' : 'No tenants match your search.'}
+        ariaLabel="Tenants"
+      />
     </div>
   )
 }

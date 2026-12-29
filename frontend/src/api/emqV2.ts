@@ -4,7 +4,7 @@
  * Event Measurement Quality endpoints with Trust Layer integration
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient, ApiResponse } from './client'
 
 // Types
@@ -18,10 +18,12 @@ export interface EmqDriver {
 
 export interface EmqScore {
   score: number
-  previousScore: number
+  previousScore: number | null
   confidenceBand: 'reliable' | 'directional' | 'unsafe'
   drivers: EmqDriver[]
   lastUpdated: string
+  /** True when there is no signal data: score, previousScore and drivers are placeholders. */
+  noData?: boolean
 }
 
 export interface ConfidenceData {
@@ -268,6 +270,17 @@ export function useEmqScore(tenantId: number, date?: string) {
     queryFn: () => emqV2Api.getEmqScore(tenantId, date),
     staleTime: 60 * 1000, // 1 minute
     refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
+  })
+}
+
+/** EMQ scores for several tenants, in the order given. */
+export function useEmqScores(tenantIds: number[]) {
+  return useQueries({
+    queries: tenantIds.map((tenantId) => ({
+      queryKey: ['emq', 'score', tenantId, undefined],
+      queryFn: () => emqV2Api.getEmqScore(tenantId),
+      staleTime: 60 * 1000,
+    })),
   })
 }
 

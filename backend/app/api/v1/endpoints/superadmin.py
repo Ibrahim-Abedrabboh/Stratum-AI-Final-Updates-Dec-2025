@@ -284,9 +284,10 @@ async def get_tenant_portfolio(
     # Build portfolio
     portfolio = []
     for t in tenants:
-        # Determine signal health (would come from real data)
-        signal_health = "healthy"
-        if hasattr(t, "health_score") and t.health_score:
+        # A tenant without a health score has not been measured
+        signal_health = "unknown"
+        if getattr(t, "health_score", None) is not None:
+            signal_health = "healthy"
             if t.health_score < 50:
                 signal_health = "critical"
             elif t.health_score < 70:

@@ -88,7 +88,7 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-full bg-gradient-stratum flex items-center justify-center">
+            <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center">
               <UserCircleIcon className="h-6 w-6 text-white" />
             </div>
             <div>
@@ -499,7 +499,7 @@ export default function CDPProfiles() {
                   <tr key={profile.id} className="border-b hover:bg-muted/50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-gradient-stratum flex items-center justify-center">
+                        <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
                           <UserCircleIcon className="h-4 w-4 text-white" />
                         </div>
                         <div>

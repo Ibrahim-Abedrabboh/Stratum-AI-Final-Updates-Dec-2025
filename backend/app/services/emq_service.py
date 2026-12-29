@@ -475,22 +475,20 @@ class EmqService:
         result = await self.session.execute(query)
         weekly_data = result.all()
 
-        if not weekly_data:
-            # Return synthetic data if no records
-            return self._get_default_volatility(weeks)
-
-        # Calculate SVI (Signal Volatility Index) as average weekly stddev
+        # Calculate SVI (Signal Volatility Index) as average weekly stddev.
+        # A week with one score has no stddev. With none at all there is no
+        # measurement: weeklyData is empty and svi is a meaningless 0.
         stddevs = [row.stddev for row in weekly_data if row.stddev is not None]
-        svi = sum(stddevs) / len(stddevs) if stddevs else 10.0
+        svi = sum(stddevs) / len(stddevs) if stddevs else 0.0
 
         # Build weekly data points
         data_points = []
         for row in weekly_data:
-            if row.avg_score is not None:
+            if row.stddev is not None:
                 data_points.append(
                     {
                         "date": row.week.strftime("%Y-%m-%d"),
-                        "value": round(row.stddev or 0, 1),
+                        "value": round(row.stddev, 1),
                     }
                 )
 
@@ -510,26 +508,6 @@ class EmqService:
         return {
             "svi": round(svi, 1),
             "trend": trend,
-            "weeklyData": data_points,
-        }
-
-    def _get_default_volatility(self, weeks: int) -> Dict[str, Any]:
-        """Return default volatility data."""
-        today = date.today()
-        data_points = []
-        for i in range(weeks):
-            week_date = today - timedelta(weeks=weeks - 1 - i)
-            value = 12.5 + (i * 0.8) - (i % 3) * 2.1
-            data_points.append(
-                {
-                    "date": week_date.strftime("%Y-%m-%d"),
-                    "value": round(value, 1),
-                }
-            )
-
-        return {
-            "svi": 15.3,
-            "trend": "decreasing",
             "weeklyData": data_points,
         }
 
@@ -779,7 +757,8 @@ class EmqAdminService:
         rows = result.all()
 
         if not rows:
-            return self._get_default_benchmarks(platform)
+            # Nothing measured: never fill in sample benchmarks.
+            return []
 
         # Percentile rank of each platform's average among all platform
         # averages on this date: the share of averages at or below it.
@@ -801,51 +780,6 @@ class EmqAdminService:
             )
 
         return benchmarks
-
-    def _get_default_benchmarks(
-        self, platform: Optional[str] = None
-    ) -> List[Dict[str, Any]]:
-        """Return default benchmarks."""
-        all_benchmarks = [
-            {
-                "platform": "Meta",
-                "p25": 62.5,
-                "p50": 74.8,
-                "p75": 86.2,
-                "tenantScore": 78.5,
-                "percentile": 58.3,
-            },
-            {
-                "platform": "Google Ads",
-                "p25": 68.2,
-                "p50": 79.5,
-                "p75": 89.1,
-                "tenantScore": 82.3,
-                "percentile": 62.7,
-            },
-            {
-                "platform": "TikTok",
-                "p25": 55.8,
-                "p50": 67.2,
-                "p75": 78.9,
-                "tenantScore": 71.2,
-                "percentile": 55.1,
-            },
-            {
-                "platform": "LinkedIn",
-                "p25": 71.5,
-                "p50": 81.2,
-                "p75": 90.5,
-                "tenantScore": 84.8,
-                "percentile": 68.9,
-            },
-        ]
-
-        if platform:
-            return [
-                b for b in all_benchmarks if b["platform"].lower() == platform.lower()
-            ]
-        return all_benchmarks
 
     async def get_portfolio(
         self,
@@ -887,19 +821,6 @@ class EmqAdminService:
         if not row or row.total == 0:
             return self._get_default_portfolio()
 
-        # Get top issues (drivers with low scores)
-        # This would require more detailed driver-level storage
-        top_issues = [
-            {"driver": "iOS Signal Loss", "affectedTenants": int(row.total * 0.5)},
-            {
-                "driver": "Consent Mode v2 Migration",
-                "affectedTenants": int(row.total * 0.3),
-            },
-            {"driver": "CAPI Implementation", "affectedTenants": int(row.total * 0.25)},
-            {"driver": "Conversion Latency", "affectedTenants": int(row.total * 0.2)},
-            {"driver": "Event Deduplication", "affectedTenants": int(row.total * 0.15)},
-        ]
-
         # Estimate budget at risk (would come from actual budget data)
         at_risk_budget = (row.directional + row.unsafe * 2) * 50000  # Rough estimate
 
@@ -912,25 +833,16 @@ class EmqAdminService:
             },
             "atRiskBudget": at_risk_budget,
             "avgScore": round(row.avg_score or 75.0, 1),
-            "topIssues": top_issues,
+            # Needs driver-level storage; until then there is nothing measured.
+            "topIssues": [],
         }
 
     def _get_default_portfolio(self) -> Dict[str, Any]:
-        """Return default portfolio data."""
+        """Portfolio when no tenant has a measured score: all counts are zero."""
         return {
-            "totalTenants": 156,
-            "byBand": {
-                "reliable": 89,
-                "directional": 52,
-                "unsafe": 15,
-            },
-            "atRiskBudget": 2450000.00,
-            "avgScore": 76.8,
-            "topIssues": [
-                {"driver": "iOS Signal Loss", "affectedTenants": 78},
-                {"driver": "Consent Mode v2 Migration", "affectedTenants": 45},
-                {"driver": "CAPI Implementation", "affectedTenants": 38},
-                {"driver": "Conversion Latency", "affectedTenants": 29},
-                {"driver": "Event Deduplication", "affectedTenants": 21},
-            ],
+            "totalTenants": 0,
+            "byBand": {"reliable": 0, "directional": 0, "unsafe": 0},
+            "atRiskBudget": 0.0,
+            "avgScore": 0.0,
+            "topIssues": [],
         }

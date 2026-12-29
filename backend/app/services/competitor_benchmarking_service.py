@@ -75,7 +75,7 @@ class BenchmarkMetric:
     benchmark_p75: float  # 75th percentile
     benchmark_p90: float  # 90th percentile
     benchmark_mean: float
-    your_percentile: float  # Where you stand (0-100)
+    your_percentile: float  # Where you stand (0-100, higher is always better)
     performance_level: PerformanceLevel
     is_higher_better: bool  # True for CTR/ROAS, False for CPC/CPA
     trend_vs_benchmark: str  # "improving", "declining", "stable"
@@ -348,9 +348,7 @@ class CompetitorBenchmarkingService:
             )
 
             # Determine performance level
-            performance_level = self._get_performance_level(
-                your_percentile, is_higher_better
-            )
+            performance_level = self._get_performance_level(your_percentile)
 
             # Determine trend (simplified - would use historical data in production)
             trend = "stable"
@@ -373,7 +371,7 @@ class CompetitorBenchmarkingService:
 
         # Calculate overall percentile
         overall_percentile = statistics.mean(percentiles) if percentiles else 50.0
-        overall_level = self._get_performance_level(overall_percentile, True)
+        overall_level = self._get_performance_level(overall_percentile)
 
         # Identify strengths and weaknesses
         strengths, weaknesses = self._identify_strengths_weaknesses(benchmark_metrics)
@@ -417,7 +415,10 @@ class CompetitorBenchmarkingService:
         benchmark: IndustryBenchmarkData,
         is_higher_better: bool,
     ) -> float:
-        """Calculate percentile ranking."""
+        """Rank a value from 0 to 100, where higher is better for every metric.
+
+        For cost metrics the cheapest values rank highest.
+        """
         # Use linear interpolation between benchmark percentiles
         percentile_points = [
             (benchmark.p10, 10),
@@ -428,24 +429,15 @@ class CompetitorBenchmarkingService:
         ]
 
         if not is_higher_better:
-            # For metrics where lower is better, invert the comparison
+            # A low cost is a good result, so it takes the high rank
             percentile_points = [(v, 100 - p) for v, p in percentile_points]
-            percentile_points.sort(key=lambda x: x[0])
 
         # Find where value falls
         if value <= percentile_points[0][0]:
-            return (
-                percentile_points[0][1]
-                if is_higher_better
-                else 100 - percentile_points[0][1]
-            )
+            return percentile_points[0][1]
 
         if value >= percentile_points[-1][0]:
-            return (
-                percentile_points[-1][1]
-                if is_higher_better
-                else 100 - percentile_points[-1][1]
-            )
+            return percentile_points[-1][1]
 
         # Linear interpolation
         for i in range(len(percentile_points) - 1):
@@ -458,35 +450,18 @@ class CompetitorBenchmarkingService:
 
         return 50.0
 
-    def _get_performance_level(
-        self,
-        percentile: float,
-        is_higher_better: bool = True,
-    ) -> PerformanceLevel:
-        """Determine performance level from percentile."""
-        if is_higher_better:
-            if percentile >= 90:
-                return PerformanceLevel.EXCELLENT
-            elif percentile >= 75:
-                return PerformanceLevel.ABOVE_AVERAGE
-            elif percentile >= 25:
-                return PerformanceLevel.AVERAGE
-            elif percentile >= 10:
-                return PerformanceLevel.BELOW_AVERAGE
-            else:
-                return PerformanceLevel.POOR
+    def _get_performance_level(self, percentile: float) -> PerformanceLevel:
+        """Determine performance level from a higher-is-better percentile."""
+        if percentile >= 90:
+            return PerformanceLevel.EXCELLENT
+        elif percentile >= 75:
+            return PerformanceLevel.ABOVE_AVERAGE
+        elif percentile >= 25:
+            return PerformanceLevel.AVERAGE
+        elif percentile >= 10:
+            return PerformanceLevel.BELOW_AVERAGE
         else:
-            # Lower is better
-            if percentile <= 10:
-                return PerformanceLevel.EXCELLENT
-            elif percentile <= 25:
-                return PerformanceLevel.ABOVE_AVERAGE
-            elif percentile <= 75:
-                return PerformanceLevel.AVERAGE
-            elif percentile <= 90:
-                return PerformanceLevel.BELOW_AVERAGE
-            else:
-                return PerformanceLevel.POOR
+            return PerformanceLevel.POOR
 
     def _identify_strengths_weaknesses(
         self,

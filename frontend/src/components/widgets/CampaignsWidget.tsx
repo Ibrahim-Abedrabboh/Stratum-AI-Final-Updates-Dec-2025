@@ -1,42 +1,29 @@
-import { useMemo } from 'react'
 import { TrendingUp, TrendingDown } from 'lucide-react'
 import { cn, formatCurrency, getPlatformColor } from '@/lib/utils'
-import { useDashboardSimulation } from '@/contexts/DashboardSimulationContext'
+import { useDashboardData } from '@/contexts/DashboardDataContext'
+import { WidgetState } from './WidgetState'
 
 interface CampaignsWidgetProps {
   className?: string
 }
 
 export function CampaignsWidget({ className }: CampaignsWidgetProps) {
-  const { campaigns } = useDashboardSimulation()
+  const { topCampaigns: query } = useDashboardData()
 
-  const topCampaigns = useMemo(() => {
-    if (!campaigns || campaigns.length === 0) return []
-
-    return campaigns
-      .filter((c) => c.status === 'Active')
-      .sort((a, b) => b.roas - a.roas)
-      .slice(0, 5)
-      .map((c) => ({
-        id: c.campaign_id,
-        name: c.campaign_name,
-        platform: c.platform.replace(' Ads', '').toLowerCase(),
-        roas: c.roas,
-        spend: c.spend,
-        trend: c.roas >= 3.5 ? 'up' : c.roas < 2.0 ? 'down' : 'stable',
-      }))
-  }, [campaigns])
+  const topCampaigns = (query.data?.campaigns ?? [])
+    .filter((c) => c.roas !== null)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      platform: c.platform,
+      roas: c.roas as number,
+      spend: c.spend,
+      // Without a stored score the API guesses the trend from ROAS alone.
+      trend: c.scaling_score === null ? null : c.trend,
+    }))
 
   if (topCampaigns.length === 0) {
-    return (
-      <div className={cn('h-full p-4 flex items-center justify-center', className)}>
-        <div className="animate-pulse space-y-3 w-full">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-14 bg-muted rounded" />
-          ))}
-        </div>
-      </div>
-    )
+    return <WidgetState query={query} className={className} />
   }
 
   return (

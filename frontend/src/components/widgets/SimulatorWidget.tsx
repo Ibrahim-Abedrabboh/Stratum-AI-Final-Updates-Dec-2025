@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Calculator, TrendingUp } from 'lucide-react'
 import { cn, formatCurrency } from '@/lib/utils'
-import { useDashboardSimulation } from '@/contexts/DashboardSimulationContext'
+import { useDashboardData } from '@/contexts/DashboardDataContext'
+import { WidgetState } from './WidgetState'
 
 interface SimulatorWidgetProps {
   className?: string
@@ -9,11 +10,13 @@ interface SimulatorWidgetProps {
 
 export function SimulatorWidget({ className }: SimulatorWidgetProps) {
   const [budgetChange, setBudgetChange] = useState(0)
-  const { kpis } = useDashboardSimulation()
+  const { overview } = useDashboardData()
+  const metrics = overview.data?.metrics
 
-  // Use live simulation KPIs
-  const currentBudget = kpis?.totalSpend ?? 0
-  const currentROAS = kpis?.overallROAS ?? 0
+  // Starts from the tenant's last 30 days. The result is a rough estimate:
+  // ROAS is assumed to fall 0.5% for each 1% of extra budget.
+  const currentBudget = metrics?.spend.value ?? 0
+  const currentROAS = metrics?.roas.value ?? 0
   const hasData = currentBudget > 0 && currentROAS > 0
 
   const newBudget = currentBudget * (1 + budgetChange / 100)
@@ -28,12 +31,7 @@ export function SimulatorWidget({ className }: SimulatorWidgetProps) {
       </div>
 
       {!hasData ? (
-        <div className="flex-1 flex items-center justify-center text-center">
-          <div className="animate-pulse space-y-3 w-full">
-            <div className="h-6 bg-muted rounded w-1/2 mx-auto" />
-            <div className="h-20 bg-muted rounded" />
-          </div>
-        </div>
+        <WidgetState query={overview} className="flex-1" />
       ) : (
         <div className="flex-1 space-y-4">
           <div>
@@ -59,7 +57,7 @@ export function SimulatorWidget({ className }: SimulatorWidgetProps) {
               <p className="text-lg font-bold">{formatCurrency(newBudget)}</p>
             </div>
             <div className="p-3 rounded-lg bg-muted/50">
-              <p className="text-xs text-muted-foreground">Predicted ROAS</p>
+              <p className="text-xs text-muted-foreground">Estimated ROAS</p>
               <p className={cn(
                 'text-lg font-bold',
                 predictedROAS >= currentROAS ? 'text-green-500' : 'text-amber-500'
@@ -72,7 +70,7 @@ export function SimulatorWidget({ className }: SimulatorWidgetProps) {
           <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-primary" />
-              <p className="text-xs text-muted-foreground">Predicted Revenue</p>
+              <p className="text-xs text-muted-foreground">Estimated Revenue</p>
             </div>
             <p className="text-xl font-bold text-primary mt-1">{formatCurrency(predictedRevenue)}</p>
           </div>

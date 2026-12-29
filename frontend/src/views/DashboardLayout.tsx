@@ -26,6 +26,7 @@ import { NotificationCenter } from '@/components/notifications/NotificationCente
 import { useWhatsNew, WhatsNewModal } from '@/components/changelog/WhatsNew';
 import { KeyboardShortcutsModal } from '@/components/ui/keyboard-shortcuts';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
+import { useNotificationCount } from '@/api/notifications';
 import { useAuth } from '@/contexts/AuthContext';
 import type { AppRole } from '@/components/auth/ProtectedRoute';
 import { TrustGateIndicator } from '@/components/ui/TrustGateIndicator';
@@ -43,6 +44,8 @@ export default function DashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { data: notificationCount } = useNotificationCount();
+  const unread = notificationCount?.unread_count ?? 0;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -217,7 +220,9 @@ export default function DashboardLayout() {
                 title="Notifications"
               >
                 <Bell className="h-5 w-5" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary" />
+                {unread > 0 && (
+                  <span className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-primary" />
+                )}
               </button>
 
               <button
@@ -331,7 +336,7 @@ export default function DashboardLayout() {
         />
         <WhatsNewModal isOpen={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />
         <KeyboardShortcutsModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-        <TrustGateIndicator />
+        <TrustGateIndicator tenantId={user?.tenant_id ?? 0} />
         {!onboardingChatOpen && (
           <OnboardingChatButton onClick={() => setOnboardingChatOpen(true)} />
         )}

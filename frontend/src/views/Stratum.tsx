@@ -34,7 +34,9 @@ import {
 } from 'lucide-react'
 import { cn, formatCurrency, formatCompactNumber } from '@/lib/utils'
 import { SimulateSlider } from '@/components/widgets/SimulateSlider'
-import { useInsights, useRecommendations, useAnomalies, useLivePredictions } from '@/api/hooks'
+import { useInsights, useRecommendations, useAnomalies } from '@/api/hooks'
+import { useDashboardOverview } from '@/api/dashboard'
+import { useMetricForecast } from '@/api/pacing'
 import { usePriceMetrics } from '@/hooks/usePriceMetrics'
 import { useTenantStore } from '@/stores/tenantStore'
 
@@ -94,19 +96,6 @@ interface Anomaly {
   relatedMetrics?: Record<string, { value: number; change: number }>
   detectedAt?: string
   confidence?: number
-}
-
-/** Prediction data point for revenue forecast chart (API may use camelCase or snake_case). */
-interface PredictionDataPoint {
-  date: string
-  actual?: number | null
-  actual_value?: number | null
-  predicted?: number | null
-  predicted_value?: number | null
-  lowerBound?: number | null
-  lower_bound?: number | null
-  upperBound?: number | null
-  upper_bound?: number | null
 }
 
 // Insight Detail Modal Component
@@ -677,7 +666,10 @@ export function Stratum() {
   const { data: insightsData, isLoading: insightsLoading, refetch: refetchInsights } = useInsights(effectiveTenantId)
   const { data: _recommendationsData } = useRecommendations(effectiveTenantId)
   const { data: anomaliesData, isLoading: anomaliesLoading } = useAnomalies(effectiveTenantId)
-  const { data: predictionsData } = useLivePredictions()
+  const { data: revenueForecast } = useMetricForecast({ metricType: 'revenue', horizon: 30 })
+  const { data: last30Days } = useDashboardOverview('30d')
+  const forecastPoints = revenueForecast?.predictions ?? []
+  const baseline = last30Days?.has_campaigns ? last30Days.metrics : undefined
 
   // Transform API insights or fall back to mock
   const insights: Insight[] = useMemo(() => {
@@ -889,15 +881,10 @@ export function Stratum() {
           </div>
 
           <div className="h-[300px]">
-            {predictionsData && predictionsData.length > 0 ? (
+            {forecastPoints.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={(predictionsData as unknown as PredictionDataPoint[]).map((item) => ({
-                  date: item.date,
-                  actual: item.actual ?? item.actual_value ?? null,
-                  predicted: item.predicted ?? item.predicted_value ?? null,
-                  lowerBound: item.lowerBound ?? item.lower_bound ?? null,
-                  upperBound: item.upperBound ?? item.upper_bound ?? null,
-                }))}>
+                <AreaChart data={forecastPoints}>
+
                   <defs>
                     <linearGradient id="colorPredicted" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
@@ -970,27 +957,41 @@ export function Stratum() {
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-4 pt-4 border-t">
+          <div className="mt-4 grid grid-cols-2 gap-4 pt-4 border-t">
             <div>
               <p className="text-xs text-muted-foreground">{t('stratum.forecastedRevenue')}</p>
-              <p className="text-lg font-semibold">$156,890</p>
-              <p className="text-xs text-[#27C39D]">+12.4% vs last period</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">{t('stratum.confidence')}</p>
-              <p className="text-lg font-semibold">87%</p>
-              <p className="text-xs text-muted-foreground">High confidence</p>
+              <p className="text-lg font-semibold">
+                {forecastPoints.length > 0
+                  ? formatCurrency(forecastPoints.reduce((sum, p) => sum + p.predicted, 0))
+                  : '—'}
+              </p>
+              <p className="text-xs text-muted-foreground">Next {forecastPoints.length || 30} days</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">{t('stratum.modelAccuracy')}</p>
-              <p className="text-lg font-semibold">94.2%</p>
-              <p className="text-xs text-muted-foreground">Last 30 days</p>
+              <p className="text-lg font-semibold">
+                {revenueForecast?.accuracy != null
+                  ? `${revenueForecast.accuracy.toFixed(1)}%`
+                  : '—'}
+              </p>
             </div>
           </div>
         </div>}
 
         {/* What-If Simulator */}
-        <SimulateSlider />
+        <SimulateSlider
+          campaign={
+            baseline && {
+              name: 'All campaigns, last 30 days',
+              currentSpend: baseline.spend.value,
+              currentRevenue: baseline.revenue.value,
+              currentROAS: baseline.roas.value,
+              currentImpressions: baseline.impressions.value,
+              currentClicks: baseline.clicks.value,
+              currentConversions: baseline.conversions.value,
+            }
+          }
+        />
       </div>
 
       {/* Second Row */}
