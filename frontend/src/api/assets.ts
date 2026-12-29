@@ -23,6 +23,7 @@ export interface Asset {
   folderId: string | null
   platforms: string[]
   campaignIds: string[]
+  tags?: string[]
   createdAt: string
   updatedAt: string
   meta: {
@@ -86,6 +87,7 @@ export interface UpdateAssetRequest {
   status?: AssetStatus
   folderId?: string
   platforms?: string[]
+  tags?: string[]
 }
 
 // API Functions
@@ -187,11 +189,22 @@ export const assetsApi = {
   },
 
   /**
-   * Bulk archive assets
+   * Delete each asset; throws if any could not be deleted
    */
-  bulkArchive: async (ids: string[]): Promise<Asset[]> => {
-    const response = await apiClient.post<ApiResponse<Asset[]>>('/assets/bulk/archive', { ids })
-    return response.data.data
+  bulkDelete: async (ids: string[]): Promise<void> => {
+    const results = await Promise.allSettled(ids.map((id) => assetsApi.deleteAsset(id)))
+    if (results.some((r) => r.status === 'rejected')) throw new Error('Some assets were not deleted')
+  },
+
+  /** Add one tag to each asset, keeping the tags it has. */
+  bulkAddTag: async (ids: string[], tag: string): Promise<void> => {
+    const results = await Promise.allSettled(
+      ids.map(async (id) => {
+        const { tags } = await assetsApi.getAsset(id)
+        if (!tags?.includes(tag)) await assetsApi.updateAsset(id, { tags: [...(tags ?? []), tag] })
+      })
+    )
+    if (results.some((r) => r.status === 'rejected')) throw new Error('Some assets were not tagged')
   },
 }
 
@@ -299,13 +312,19 @@ export function useCalculateFatigue() {
   })
 }
 
-export function useBulkArchiveAssets() {
+export function useBulkDeleteAssets() {
   const queryClient = useQueryClient()
-
   return useMutation({
-    mutationFn: assetsApi.bulkArchive,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['assets'] })
-    },
+    mutationFn: assetsApi.bulkDelete,
+    // Also after a partial failure: some of them are gone.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['assets'] }),
+  })
+}
+
+export function useBulkTagAssets() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ ids, tag }: { ids: string[]; tag: string }) => assetsApi.bulkAddTag(ids, tag),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['assets'] }),
   })
 }

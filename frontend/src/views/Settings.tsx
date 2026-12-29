@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -30,6 +30,7 @@ import { useTenantStore } from '@/stores/tenantStore';
 import { useExportData, useRequestDeletion } from '@/api/hooks';
 import { useCurrentUser, useUpdatePreferences } from '@/api/auth';
 import { useMetricVisibility, useUpdateMetricVisibility } from '@/api/dashboard';
+import { ChangePassword } from '@/components/settings/ChangePassword';
 import { useToast } from '@/components/ui/use-toast';
 import { useFeatureFlagsStore, defaultFeatures } from '@/stores/featureFlagsStore';
 import { useFeatureFlags, useUpdateFeatureFlags } from '@/api/featureFlags';
@@ -809,26 +810,7 @@ function SecuritySettings() {
 
       <div>
         <h3 className="font-medium mb-3">{t('settings.changePassword')}</h3>
-        <div className="space-y-3">
-          <input
-            type="password"
-            placeholder={t('settings.currentPassword')}
-            className="w-full px-4 py-2 rounded-xl border border-foreground/10 glass bg-transparent focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-          <input
-            type="password"
-            placeholder={t('settings.newPassword')}
-            className="w-full px-4 py-2 rounded-xl border border-foreground/10 glass bg-transparent focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-          <input
-            type="password"
-            placeholder={t('settings.confirmPassword')}
-            className="w-full px-4 py-2 rounded-xl border border-foreground/10 glass bg-transparent focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-          <button className="px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
-            {t('settings.updatePassword')}
-          </button>
-        </div>
+        <ChangePassword />
       </div>
 
       <div className="border-t border-foreground/10 pt-6">
@@ -1014,11 +996,9 @@ function SecuritySettings() {
           <h3 className="font-medium">API Keys</h3>
         </div>
 
-        <div className="space-y-4">
-          <div className="p-4 rounded-xl border border-foreground/10 glass text-center">
-            <p className="text-muted-foreground">API keys can&apos;t be managed here yet</p>
-          </div>
-        </div>
+        <Link to="/dashboard/api-keys" className="text-sm text-primary hover:underline">
+          Manage API keys
+        </Link>
       </div>
     </div>
   );
@@ -1590,25 +1570,6 @@ function PreferenceSettings() {
         >
           <option value="en">English</option>
           <option value="uk">Українська</option>
-        </select>
-      </div>
-
-      <div>
-        <label className="text-sm font-medium mb-2 block">{t('settings.currency')}</label>
-        <select className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20">
-          <option value="USD">USD ($)</option>
-          <option value="EUR">EUR (€)</option>
-          <option value="GBP">GBP (£)</option>
-          <option value="UAH">UAH (₴)</option>
-        </select>
-      </div>
-
-      <div>
-        <label className="text-sm font-medium mb-2 block">{t('settings.dateFormat')}</label>
-        <select className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20">
-          <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-          <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-          <option value="YYYY-MM-DD">YYYY-MM-DD</option>
         </select>
       </div>
 

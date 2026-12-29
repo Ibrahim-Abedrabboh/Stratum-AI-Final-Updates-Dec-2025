@@ -5,8 +5,9 @@
  * Supports Meta, Google, TikTok, and Snapchat platforms.
  */
 
-import { useState, useCallback, useRef, useMemo } from 'react'
+import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { LoadError } from '@/components/ui/LoadError'
 import { toast } from '@/components/ui/use-toast'
 import {
   ChevronRightIcon,
@@ -145,8 +146,35 @@ export default function CampaignBuilder() {
   const submitDraft = useSubmitDraft(tid)
   // Set once a new draft is saved but its submit fails.
   const [savedDraftId, setSavedDraftId] = useState<string>()
-  const updateSavedDraft = useUpdateCampaignDraft(tid, savedDraftId ?? '')
-  const { data: _existingDraft } = useCampaignDraft(tid, draftId || '')
+  const currentDraftId = draftId ?? savedDraftId
+  const updateSavedDraft = useUpdateCampaignDraft(tid, currentDraftId ?? '')
+  const existingDraft = useCampaignDraft(tid, draftId || '')
+
+  // Fill the form once. Later refetches must not undo what is being typed.
+  const filledFrom = useRef<string | null>(null)
+  useEffect(() => {
+    const saved = existingDraft.data
+    if (!saved || filledFrom.current === saved.id) return
+    filledFrom.current = saved.id
+    const json = saved.draft_json ?? {}
+    setDraft((blank) => ({
+      ...blank,
+      platform: saved.platform as Platform,
+      adAccountId: saved.ad_account_id ?? '',
+      name: saved.name,
+      objective: json.objective ?? null,
+      budget: { ...blank.budget, ...json.budget },
+      schedule: { ...blank.schedule, ...json.schedule },
+      targeting: { ...blank.targeting, ...json.targeting },
+      // The files themselves are not stored with a draft, only their details.
+      creatives: (json.creatives ?? []).map((c: Partial<CreativeAsset>) => ({
+        ...c,
+        preview: '',
+        size: 0,
+        status: 'ready',
+      })) as CreativeAsset[],
+    }))
+  }, [existingDraft.data])
 
   // Combine ad accounts from all platforms (API data only)
   const adAccounts = useMemo(() => {
@@ -303,7 +331,8 @@ export default function CampaignBuilder() {
 
   const handleSaveDraft = async () => {
     try {
-      await createDraft.mutateAsync(draftPayload())
+      if (currentDraftId) await updateSavedDraft.mutateAsync(draftPayload())
+      else await createDraft.mutateAsync(draftPayload())
       toast({ title: 'Draft saved' })
       navigate(`/app/${tenantId}/campaigns/drafts`)
     } catch {
@@ -317,12 +346,12 @@ export default function CampaignBuilder() {
 
   const handleSubmitForApproval = async () => {
     // Keep the ID so that a retry updates the same draft instead of adding another.
-    let id = draftId ?? savedDraftId
+    let id = currentDraftId
     try {
       if (!id) {
         id = (await createDraft.mutateAsync(draftPayload())).id
         setSavedDraftId(id)
-      } else if (id === savedDraftId) {
+      } else {
         await updateSavedDraft.mutateAsync(draftPayload())
       }
       await submitDraft.mutateAsync(id)
@@ -346,13 +375,19 @@ export default function CampaignBuilder() {
           <div className="space-y-6">
             <div>
               <h3 className="text-lg font-semibold mb-4">Select Platform</h3>
+              {isEditing && (
+                <p className="mb-4 text-sm text-muted-foreground">
+                  The platform and ad account of a saved draft cannot be changed.
+                </p>
+              )}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {(['meta', 'google', 'tiktok', 'snapchat'] as Platform[]).map((p) => (
                   <button
                     key={p}
                     onClick={() => updateDraft('platform', p)}
+                    disabled={isEditing}
                     className={cn(
-                      'p-4 rounded-xl border-2 transition-colors text-center',
+                      'disabled:cursor-not-allowed disabled:opacity-60 p-4 rounded-xl border-2 transition-colors text-center',
                       draft.platform === p
                         ? 'border-primary bg-primary/5'
                         : 'border-border hover:border-primary/50'
@@ -378,8 +413,9 @@ export default function CampaignBuilder() {
                         <button
                           key={acc.id}
                           onClick={() => updateDraft('adAccountId', acc.id)}
+                          disabled={isEditing}
                           className={cn(
-                            'w-full p-4 rounded-lg border-2 text-left transition-all',
+                            'disabled:cursor-not-allowed disabled:opacity-60 w-full p-4 rounded-lg border-2 text-left transition-all',
                             draft.adAccountId === acc.id
                               ? 'border-primary bg-primary/5'
                               : 'border-border hover:border-primary/50'
@@ -887,6 +923,13 @@ export default function CampaignBuilder() {
           </div>
         )
     }
+  }
+
+  if (isEditing && existingDraft.isError) return <LoadError what="This draft" />
+  if (isEditing && existingDraft.isLoading) {
+    return (
+      <div role="status" aria-label="Loading" className="h-64 animate-pulse rounded-xl bg-muted" />
+    )
   }
 
   return (

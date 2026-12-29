@@ -297,14 +297,6 @@ export default function SuperadminDashboard() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([])
 
-  const handleRetryPayment = async (subscriptionId: string) => {
-    try {
-      await apiClient.post(`/superadmin/billing/subscriptions/${subscriptionId}/retry`)
-    } catch {
-      // Retry failed — status will reflect on next refresh
-    }
-  }
-
   const fetchData = useCallback(async () => {
     setIsLoading(true)
     setError(null)
@@ -1339,14 +1331,6 @@ export default function SuperadminDashboard() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex gap-2">
-                            {sub.status === 'past_due' && (
-                              <button
-                                onClick={() => handleRetryPayment?.(sub.id)}
-                                className="text-xs px-2 py-1 rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                              >
-                                Retry
-                              </button>
-                            )}
                             <button
                               onClick={() => window.location.href = `/superadmin/billing/subscriptions/${sub.id}`}
                               className="text-xs px-2 py-1 rounded bg-muted text-muted-foreground hover:bg-muted/80 transition-colors"

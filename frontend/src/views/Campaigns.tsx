@@ -20,6 +20,7 @@ import { useCampaigns, usePauseCampaign, useActivateCampaign, useDeleteCampaign 
 import { usePriceMetrics } from '@/hooks/usePriceMetrics'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { StatRow, type StatRowItem } from '@/components/primitives/StatRow'
+import { toast } from '@/components/ui/use-toast'
 import { StatusPill } from '@/components/primitives/StatusPill'
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable'
 import { statusVariant, statusLabel } from '@/lib/statusVariant'
@@ -130,16 +131,27 @@ export function Campaigns() {
     )
   }
 
+  const showFailure = (error: unknown) =>
+    toast({
+      title: 'Campaign not changed',
+      description: error instanceof Error ? error.message : 'Try again.',
+      variant: 'destructive',
+    })
+
   const runBulk = async (fn: { mutateAsync: (id: string) => Promise<unknown> }) => {
-    for (const id of selectedCampaigns) {
-      await fn.mutateAsync(String(id))
+    try {
+      for (const id of selectedCampaigns) {
+        await fn.mutateAsync(String(id))
+      }
+      setSelectedCampaigns([])
+    } catch (error) {
+      showFailure(error)
     }
-    setSelectedCampaigns([])
   }
 
   const toggleStatus = (campaign: Campaign) => {
     const action = campaign.status === 'active' ? pauseCampaign : activateCampaign
-    action.mutateAsync(String(campaign.id))
+    action.mutate(String(campaign.id), { onError: showFailure })
   }
 
   const numeric = 'text-right font-mono tabular-nums'

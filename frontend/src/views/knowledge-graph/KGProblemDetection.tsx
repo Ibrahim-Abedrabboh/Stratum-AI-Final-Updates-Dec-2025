@@ -1,94 +1,32 @@
 /**
- * KG Problem Detection - Knowledge Graph problem detection view
+ * KG Problem Detection
  *
- * Displays detected problems across campaigns with severity levels,
- * impact estimates, and resolution actions.
+ * Problems the knowledge graph found in the last week. Some checks cannot run
+ * (`unavailable`), so a short list means "checked what we could", not "all clear".
  */
 
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
-import {
-  ExclamationCircleIcon,
-  ExclamationTriangleIcon,
-  CheckCircleIcon,
-  CurrencyDollarIcon,
-  FunnelIcon,
-} from '@heroicons/react/24/outline';
+import { useKGProblems, type KGSeverity } from '@/api/knowledgeGraph';
+import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill';
+import { LoadError } from '@/components/ui/LoadError';
 import { cn } from '@/lib/utils';
-import { usePriceMetrics } from '@/hooks/usePriceMetrics';
-import { useKGProblems, useResolveKGProblem, type ProblemSeverity } from '@/api/knowledgeGraph';
-import { ProblemCard } from '@/components/shared/ProblemCard';
 
-const fadeIn = {
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.3 },
+const SEVERITIES: KGSeverity[] = ['critical', 'high', 'medium', 'low'];
+
+const VARIANT: Record<KGSeverity, StatusPillVariant> = {
+  critical: 'unhealthy',
+  high: 'unhealthy',
+  medium: 'degraded',
+  low: 'neutral',
 };
 
 export default function KGProblemDetection() {
-  const { showPriceMetrics } = usePriceMetrics()
-  const [severityFilter, setSeverityFilter] = useState<ProblemSeverity | 'all'>('all');
+  const [filter, setFilter] = useState<KGSeverity | 'all'>('all');
+  const { data, isLoading, isError } = useKGProblems();
 
-  const { data, isLoading } = useKGProblems(
-    severityFilter !== 'all' ? { severity: severityFilter } : undefined
-  );
-  const resolveMutation = useResolveKGProblem();
-
-  const summary = data?.summary;
-  const problems = data?.problems || [];
-
-  const filteredProblems =
-    severityFilter === 'all'
-      ? problems
-      : problems.filter((p) => p.severity === severityFilter);
-
-  const handleResolve = (problemId: string) => {
-    resolveMutation.mutate(problemId);
-  };
-
-  const metricCards = [
-    {
-      label: 'Critical Issues',
-      value: summary?.critical ?? 0,
-      icon: ExclamationCircleIcon,
-      color: 'text-red-500',
-      bgColor: 'bg-red-500/10',
-      borderColor: 'border-red-500/20',
-    },
-    {
-      label: 'Warnings',
-      value: summary?.warnings ?? 0,
-      icon: ExclamationTriangleIcon,
-      color: 'text-amber-500',
-      bgColor: 'bg-amber-500/10',
-      borderColor: 'border-amber-500/20',
-    },
-    {
-      label: 'Resolved (30d)',
-      value: summary?.resolved30d ?? 0,
-      icon: CheckCircleIcon,
-      color: 'text-green-500',
-      bgColor: 'bg-green-500/10',
-      borderColor: 'border-green-500/20',
-    },
-    {
-      label: 'Revenue at Risk',
-      value: `$${((summary?.revenueAtRisk ?? 0) / 1000).toFixed(1)}k`,
-      icon: CurrencyDollarIcon,
-      color: 'text-red-400',
-      bgColor: 'bg-red-500/10',
-      borderColor: 'border-red-500/20',
-    },
-  ];
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
+  const problems = (data?.problems ?? []).filter((p) => filter === 'all' || p.severity === filter);
+  const unavailable = data?.unavailable ?? [];
 
   return (
     <>
@@ -96,103 +34,88 @@ export default function KGProblemDetection() {
         <title>Problem Detection - Knowledge Graph | Stratum AI</title>
       </Helmet>
 
-      <div className="space-y-6 max-w-7xl mx-auto">
-        {/* Header */}
-        <motion.div {...fadeIn}>
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div>
           <h1 className="text-2xl font-bold">Problem Detection</h1>
-          <p className="text-muted-foreground">
-            AI-detected issues across your campaigns with revenue impact estimates
-          </p>
-        </motion.div>
+          <p className="text-muted-foreground">Issues found in the last 7 days</p>
+        </div>
 
-        {/* Metric Cards */}
-        <motion.div
-          className={cn(
-            'grid grid-cols-1 sm:grid-cols-2 gap-4',
-            showPriceMetrics ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
-          )}
-          {...fadeIn}
-          transition={{ delay: 0.1 }}
-        >
-          {metricCards.filter(card => showPriceMetrics || card.label !== 'Revenue at Risk').map((card) => (
-            <div
-              key={card.label}
-              className={cn(
-                'rounded-xl border p-4',
-                card.borderColor,
-                card.bgColor
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <div className={cn('p-2 rounded-lg', card.bgColor)}>
-                  <card.icon className={cn('h-5 w-5', card.color)} />
+        {isLoading && (
+          <div role="status" aria-label="Loading" className="h-64 animate-pulse rounded-xl bg-muted" />
+        )}
+        {isError && <LoadError what="Problems" />}
+
+        {data && (
+          <>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {SEVERITIES.map((severity) => (
+                <div key={severity} className="rounded-xl border bg-card p-4">
+                  <p className="text-xs capitalize text-muted-foreground">{severity}</p>
+                  <p className="text-xl font-bold tabular-nums">{data.by_severity[severity] ?? 0}</p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">{card.label}</p>
-                  <p className={cn('text-xl font-bold', card.color)}>{card.value}</p>
-                </div>
+              ))}
+            </div>
+
+            {unavailable.length > 0 && (
+              <div className="rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm">
+                <p className="font-medium text-foreground">Not checked</p>
+                <p className="mt-1 text-muted-foreground">
+                  There is no data for:{' '}
+                  {unavailable.map((u) => u.key.replace(/_/g, ' ')).join(', ')}.
+                </p>
               </div>
-            </div>
-          ))}
-        </motion.div>
+            )}
 
-        {/* Filter Bar */}
-        <motion.div
-          className="flex items-center gap-3"
-          {...fadeIn}
-          transition={{ delay: 0.15 }}
-        >
-          <FunnelIcon className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">Filter:</span>
-          {(['all', 'critical', 'warning', 'info'] as const).map((filter) => (
-            <button
-              key={filter}
-              onClick={() => setSeverityFilter(filter)}
-              className={cn(
-                'px-3 py-1.5 text-sm rounded-lg transition-colors capitalize',
-                severityFilter === filter
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'hover:bg-foreground/5 text-muted-foreground'
-              )}
-            >
-              {filter === 'all' ? 'All Issues' : filter}
-            </button>
-          ))}
-        </motion.div>
-
-        {/* Problem Cards */}
-        <motion.div
-          className="space-y-4"
-          {...fadeIn}
-          transition={{ delay: 0.2 }}
-        >
-          {filteredProblems.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <CheckCircleIcon className="h-12 w-12 mx-auto mb-3 text-green-500" />
-              <p className="font-medium">No issues found</p>
-              <p className="text-sm">All campaigns are running smoothly</p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by severity">
+              {(['all', ...SEVERITIES] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={filter === value}
+                  onClick={() => setFilter(value)}
+                  className={cn(
+                    'rounded-lg px-3 py-1.5 text-sm capitalize transition-colors',
+                    filter === value
+                      ? 'bg-primary/10 font-medium text-primary'
+                      : 'text-muted-foreground hover:bg-muted'
+                  )}
+                >
+                  {value}
+                </button>
+              ))}
             </div>
-          ) : (
-            filteredProblems.map((problem) => (
-              <ProblemCard
-                key={problem.id}
-                severity={problem.severity}
-                title={problem.title}
-                description={problem.description}
-                impact={problem.impact}
-                affectedCampaigns={problem.affectedCampaigns}
-                platform={problem.platform}
-                resolved={problem.status === 'resolved'}
-                onResolve={
-                  problem.severity === 'critical'
-                    ? () => handleResolve(problem.id)
-                    : undefined
-                }
-                onReview={() => handleResolve(problem.id)}
-              />
-            ))
-          )}
-        </motion.div>
+
+            {problems.length === 0 ? (
+              <p className="py-12 text-center text-muted-foreground">
+                No problems found in what was checked.
+              </p>
+            ) : (
+              <ul className="space-y-4">
+                {problems.map((problem) => (
+                  <li key={problem.id} className="rounded-xl border bg-card p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <h2 className="font-semibold">{problem.title}</h2>
+                      <StatusPill variant={VARIANT[problem.severity] ?? 'neutral'} size="sm">
+                        {problem.severity}
+                      </StatusPill>
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">{problem.description}</p>
+                    {problem.solutions.length > 0 && (
+                      <ul className="mt-3 list-disc space-y-1 ps-5 text-sm">
+                        {problem.solutions.map((solution) => (
+                          <li key={solution.title}>
+                            <span className="font-medium">{solution.title}:</span>{' '}
+                            {solution.description}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
       </div>
     </>
   );

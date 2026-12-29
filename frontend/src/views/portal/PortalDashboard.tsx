@@ -202,7 +202,7 @@ export default function PortalDashboard() {
   const handleSubmitRequest = async () => {
     setRequestFailed(false);
     try {
-      await apiClient.post('/portal/requests', {
+      await apiClient.post('/clients/portal/requests', {
         type: requestForm.type,
         campaign_name: requestForm.campaignName,
         description: requestForm.description,

@@ -25,6 +25,7 @@ import {
   CloudArrowUpIcon,
   LinkIcon,
 } from '@heroicons/react/24/outline'
+import { LoadError } from '@/components/ui/LoadError'
 import { cn } from '@/lib/utils'
 
 // ---------------------------------------------------------------------------
@@ -103,21 +104,21 @@ export default function Attribution() {
 
   // API hooks — cast to local view-model types where the runtime shape
   // diverges from the strict API schema definitions.
-  const { data: summary, isLoading: loadingSummary } = useAttributionSummary({
+  const { data: summary, isLoading: loadingSummary, isError: summaryFailed } = useAttributionSummary({
     ...dateRange,
     model: selectedModel as ApiAttributionModel,
-  }) as { data: AttributionSummaryView | undefined; isLoading: boolean }
+  }) as { data: AttributionSummaryView | undefined; isLoading: boolean; isError: boolean }
 
-  const { data: topPaths, isLoading: loadingPaths } = useTopConversionPaths({
+  const { data: topPaths, isLoading: loadingPaths, isError: pathsFailed } = useTopConversionPaths({
     ...dateRange,
     limit: 10,
-  }) as { data: ConversionPathView[] | undefined; isLoading: boolean }
+  }) as { data: ConversionPathView[] | undefined; isLoading: boolean; isError: boolean }
 
   const compareModels: ApiAttributionModel[] = ['first_touch', 'last_touch', 'linear', 'position_based', 'time_decay']
-  const { data: comparison, isLoading: loadingComparison } = useCompareModels({
+  const { data: comparison, isLoading: loadingComparison, isError: comparisonFailed } = useCompareModels({
     ...dateRange,
     models: compareModels,
-  }) as { data: AttributionComparisonView | undefined; isLoading: boolean }
+  }) as { data: AttributionComparisonView | undefined; isLoading: boolean; isError: boolean }
 
   const { data: trainedModels, isLoading: loadingModels } = useTrainedModels() as {
     data: TrainedModelView[] | undefined
@@ -192,7 +193,8 @@ export default function Attribution() {
           )}
 
           {/* Empty State — Data Import Explanation */}
-          {!loadingSummary && !summary && (
+          {summaryFailed && <LoadError what="Attribution data" />}
+          {!loadingSummary && !summaryFailed && !summary && (
             <div className="rounded-xl border bg-card p-8 shadow-card">
               <div className="text-center mb-6">
                 <ChartPieIcon className="h-12 w-12 mx-auto text-muted-foreground" />
@@ -441,7 +443,8 @@ export default function Attribution() {
             </div>
           )}
 
-          {!loadingPaths && (!topPaths || topPaths.length === 0) && (
+          {pathsFailed && <LoadError what="Conversion paths" />}
+          {!loadingPaths && !pathsFailed && (!topPaths || topPaths.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-12 text-center">
               <ArrowsRightLeftIcon className="h-12 w-12 mx-auto text-muted-foreground" />
               <h3 className="mt-4 font-semibold">No Conversion Paths Yet</h3>
@@ -513,7 +516,8 @@ export default function Attribution() {
         </div>
       )}
 
-      {activeTab === 'compare' && !loadingComparison && !comparison && (
+      {activeTab === 'compare' && comparisonFailed && <LoadError what="The model comparison" />}
+      {activeTab === 'compare' && !loadingComparison && !comparisonFailed && !comparison && (
         <div className="rounded-xl border bg-muted/30 p-12 text-center">
           <ChartPieIcon className="h-12 w-12 mx-auto text-muted-foreground" />
           <h3 className="mt-4 font-semibold">No Comparison Data</h3>

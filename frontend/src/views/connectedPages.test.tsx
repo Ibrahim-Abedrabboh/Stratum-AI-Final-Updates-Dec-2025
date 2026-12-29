@@ -273,6 +273,22 @@ describe('Assets', () => {
     expect(await screen.findByText('Some assets were not deleted')).toBeInTheDocument()
     expect(call('delete /assets/4')).toBeDefined()
   })
+
+  it('does not say there are none when they could not be loaded', async () => {
+    serve({})
+    show(<Assets />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not be loaded/i)
+    expect(screen.queryByText('No assets yet')).toBeNull()
+  })
+
+  it('says when an upload failed', async () => {
+    serve({ 'get /assets': { data: { items: [], total: 0 } } })
+    const { container } = show(<Assets />)
+    await screen.findByText('No assets yet')
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    fireEvent.change(input, { target: { files: [new File(['x'], 'banner.png', { type: 'image/png' })] } })
+    expect(await screen.findByText('File not uploaded')).toBeInTheDocument()
+  })
 })
 
 describe('Pausing a campaign', () => {

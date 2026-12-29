@@ -4,7 +4,7 @@
  * View and manage campaign drafts with approval workflow.
  */
 
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   DocumentTextIcon,
@@ -17,7 +17,9 @@ import {
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
 import { useToast } from '@/components/ui/use-toast'
+import { LoadError } from '@/components/ui/LoadError'
 import {
+  useCampaignDrafts,
   useSubmitDraft,
   usePublishDraft,
   useDeleteCampaignDraft,
@@ -30,13 +32,9 @@ interface CampaignDraft {
   name: string
   platform: string
   status: DraftStatus
-  budget: number
-  currency: string
-  objective: string
-  createdAt: string
+  budget?: { type?: string; amount?: number; currency?: string }
+  objective?: string
   updatedAt: string
-  createdBy: string
-  approvedBy?: string
 }
 
 const statusConfig: Record<DraftStatus, { icon: React.ComponentType<{ className?: string }>; label: string; color: string }> = {
@@ -51,12 +49,25 @@ const statusConfig: Record<DraftStatus, { icon: React.ComponentType<{ className?
 
 export default function CampaignDrafts() {
   const { tenantId } = useParams<{ tenantId: string }>()
-  const [drafts, setDrafts] = useState<CampaignDraft[]>([])
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const { toast } = useToast()
 
   // API hooks
   const tenantIdNum = tenantId ? parseInt(tenantId, 10) : NaN
+  const draftsQuery = useCampaignDrafts(tenantIdNum)
+  const drafts: CampaignDraft[] = useMemo(
+    () =>
+      (draftsQuery.data ?? []).map((d) => ({
+        id: d.id,
+        name: d.name,
+        platform: d.platform,
+        status: d.status as DraftStatus,
+        budget: d.draft_json?.budget,
+        objective: d.draft_json?.objective,
+        updatedAt: d.updated_at,
+      })),
+    [draftsQuery.data]
+  )
   const submitDraft = useSubmitDraft(tenantIdNum)
   const publishDraft = usePublishDraft(tenantIdNum)
   const deleteDraft = useDeleteCampaignDraft(tenantIdNum)
@@ -65,8 +76,6 @@ export default function CampaignDrafts() {
     if (confirm('Are you sure you want to delete this draft?')) {
       try {
         await deleteDraft.mutateAsync(draftId)
-        // Update local state optimistically
-        setDrafts(drafts.filter(d => d.id !== draftId))
         toast({
           title: 'Draft deleted',
           description: 'The campaign draft has been deleted successfully.',
@@ -84,10 +93,6 @@ export default function CampaignDrafts() {
   const handleSubmit = async (draftId: string) => {
     try {
       await submitDraft.mutateAsync(draftId)
-      // Update local state optimistically
-      setDrafts(drafts.map(d =>
-        d.id === draftId ? { ...d, status: 'submitted' as DraftStatus } : d
-      ))
       toast({
         title: 'Draft submitted',
         description: 'The campaign draft has been submitted for approval.',
@@ -102,25 +107,13 @@ export default function CampaignDrafts() {
   }
 
   const handlePublish = async (draftId: string) => {
-    // Set publishing status optimistically
-    setDrafts(drafts.map(d =>
-      d.id === draftId ? { ...d, status: 'publishing' as DraftStatus } : d
-    ))
     try {
       await publishDraft.mutateAsync(draftId)
-      // Update local state on success
-      setDrafts(drafts.map(d =>
-        d.id === draftId ? { ...d, status: 'published' as DraftStatus } : d
-      ))
       toast({
         title: 'Campaign published',
         description: 'The campaign has been published successfully.',
       })
     } catch (error) {
-      // Revert to approved status on failure
-      setDrafts(drafts.map(d =>
-        d.id === draftId ? { ...d, status: 'failed' as DraftStatus } : d
-      ))
       toast({
         title: 'Publish failed',
         description: error instanceof Error ? error.message : 'Failed to publish campaign. Please try again.',
@@ -140,7 +133,9 @@ export default function CampaignDrafts() {
         <div>
           <h1 className="text-2xl font-bold">Campaign Drafts</h1>
           <p className="text-muted-foreground">
-            {drafts.length} draft{drafts.length !== 1 ? 's' : ''} total
+            {draftsQuery.data
+              ? `${drafts.length} draft${drafts.length !== 1 ? 's' : ''} total`
+              : ' '}
           </p>
         </div>
         <Link
@@ -172,7 +167,7 @@ export default function CampaignDrafts() {
       {/* Drafts List */}
       <div className="space-y-4">
         {filteredDrafts.map((draft) => {
-          const status = statusConfig[draft.status]
+          const status = statusConfig[draft.status] ?? statusConfig.draft
           const StatusIcon = status.icon
 
           return (
@@ -189,21 +184,20 @@ export default function CampaignDrafts() {
                     <h3 className="font-semibold text-lg">{draft.name}</h3>
                     <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                       <span className="capitalize">{draft.platform}</span>
-                      <span>-</span>
-                      <span className="capitalize">{draft.objective}</span>
-                      <span>-</span>
-                      <span>{draft.currency} {draft.budget}/day</span>
+                      {draft.objective && <span className="capitalize">{draft.objective}</span>}
+                      {draft.budget?.amount !== undefined && (
+                        <span>
+                          {`${draft.budget.currency ?? ''} ${draft.budget.amount}${
+                            draft.budget.type === 'daily' ? '/day' : ' total'
+                          }`.trim()}
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 mt-2">
                       <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full', status.color)}>
                         <StatusIcon className="h-3 w-3" />
                         {status.label}
                       </span>
-                      {draft.approvedBy && (
-                        <span className="text-xs text-muted-foreground">
-                          Approved by {draft.approvedBy}
-                        </span>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -239,7 +233,8 @@ export default function CampaignDrafts() {
                   {draft.status === 'approved' && (
                     <button
                       onClick={() => handlePublish(draft.id)}
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
+                      disabled={publishDraft.isPending}
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50"
                     >
                       <PaperAirplaneIcon className="h-4 w-4" />
                       Publish
@@ -260,7 +255,6 @@ export default function CampaignDrafts() {
 
               {/* Metadata */}
               <div className="mt-4 pt-4 border-t flex items-center justify-between text-sm text-muted-foreground">
-                <span>Created by {draft.createdBy}</span>
                 <span>Updated {new Date(draft.updatedAt).toLocaleDateString()}</span>
               </div>
             </div>
@@ -268,7 +262,12 @@ export default function CampaignDrafts() {
         })}
       </div>
 
-      {filteredDrafts.length === 0 && (
+      {draftsQuery.isLoading && (
+        <div role="status" aria-label="Loading" className="h-32 animate-pulse rounded-xl bg-muted" />
+      )}
+      {draftsQuery.isError && <LoadError what="Campaign drafts" />}
+
+      {draftsQuery.data && filteredDrafts.length === 0 && (
         <div className="rounded-xl border bg-muted/30 p-12 text-center">
           <DocumentTextIcon className="h-12 w-12 mx-auto text-muted-foreground" />
           <h3 className="mt-4 font-semibold">No Drafts Found</h3>

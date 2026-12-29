@@ -242,15 +242,10 @@ describe('Client assignments', () => {
     serve((c) => {
       if (c.method !== 'get') return FAIL
       if (c.url === '/users') return { data: [] }
-      return {
-        data: [
-          {
-            id: 3,
-            name: 'Real client',
-            assignments: [{ id: 5, full_name: 'Sam Lee', role: 'analyst', is_primary: false }],
-          },
-        ],
+      if (c.url === '/clients/3/assignments') {
+        return { data: [{ user_id: 5, user_name: 'Sam Lee', user_role: 'analyst', is_primary: false }] }
       }
+      return { data: { items: [{ id: 3, name: 'Real client' }] } }
     })
     renderAt(<ClientAssignments />)
     expect(await screen.findByText('Sam Lee')).toBeInTheDocument()
