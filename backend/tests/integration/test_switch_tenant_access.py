@@ -190,3 +190,88 @@ async def test_deactivating_and_removing_update_the_home_membership(
     assert (
         await _home_membership(db_session, member_id, test_tenant["id"])
     ).is_active is False
+
+
+async def _second_workspace(db_session):
+    """A user with a home tenant and an active membership in a second one."""
+    home = await _tenant(db_session, "home")
+    other = await _tenant(db_session, "other")
+    user = await _user(db_session, home.id, "admin")
+    await _membership(db_session, user, other.id, "analyst")
+    return user, home, other
+
+
+async def test_switch_ends_the_refresh_token_it_replaces(client, db_session):
+    """The old refresh token must not outlive the switch (up to 7 days)."""
+    from app.core.security import create_refresh_token
+
+    user, home, other = await _second_workspace(db_session)
+    old_refresh = create_refresh_token(subject=user.id)
+    resp = await client.post(
+        _SWITCH,
+        json={"tenant_id": other.id, "refresh_token": old_refresh},
+        headers=_headers(user.id, home.id, "admin"),
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["refresh_token"] != old_refresh
+
+    reuse = await client.post(
+        "/api/v1/auth/refresh", json={"refresh_token": old_refresh}
+    )
+    assert reuse.status_code == 401, reuse.text
+    assert "revoked" in reuse.json()["detail"].lower()
+
+
+async def test_switch_leaves_another_users_refresh_token_alone(client, db_session):
+    from app.core.security import (
+        create_refresh_token,
+        decode_token,
+        is_token_blacklisted,
+    )
+
+    user, home, other = await _second_workspace(db_session)
+    stranger = await _user(db_session, home.id, "viewer")
+    theirs = create_refresh_token(subject=stranger.id)
+    resp = await client.post(
+        _SWITCH,
+        json={"tenant_id": other.id, "refresh_token": theirs},
+        headers=_headers(user.id, home.id, "admin"),
+    )
+    assert resp.status_code == 200, resp.text
+    assert not await is_token_blacklisted(decode_token(theirs), theirs)
+
+
+async def test_switch_refuses_when_the_old_token_cannot_be_ended(
+    client, db_session, monkeypatch
+):
+    """No new tokens while the old one would stay live (Redis down)."""
+    import redis.exceptions
+
+    from app.core.security import create_refresh_token
+
+    async def unavailable(_token, _payload):
+        raise redis.exceptions.ConnectionError("redis down")
+
+    monkeypatch.setattr("app.api.v1.endpoints.auth.blacklist_token", unavailable)
+    user, home, other = await _second_workspace(db_session)
+    resp = await client.post(
+        _SWITCH,
+        json={
+            "tenant_id": other.id,
+            "refresh_token": create_refresh_token(subject=user.id),
+        },
+        headers=_headers(user.id, home.id, "admin"),
+    )
+    assert resp.status_code == 503, resp.text
+    assert "access_token" not in resp.text
+
+
+async def test_switch_without_a_refresh_token_still_works(client, db_session):
+    """Older clients that send only tenant_id keep working."""
+    user, home, other = await _second_workspace(db_session)
+    resp = await client.post(
+        _SWITCH,
+        json={"tenant_id": other.id},
+        headers=_headers(user.id, home.id, "admin"),
+    )
+    assert resp.status_code == 200, resp.text
