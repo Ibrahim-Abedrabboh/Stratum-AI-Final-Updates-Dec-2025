@@ -15,6 +15,7 @@ import {
   ServerIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const securityFeatures = [
   {
@@ -58,14 +59,14 @@ export default function Security() {
 
   return (
     <PageLayout>
-      <SEO {...pageSEO.security} title={seoTitle} description={seoDescription} url="https://stratum-ai.com/security" />
+      <SEO {...pageSEO.security} title={tx(seoTitle)} description={tx(seoDescription)} url="https://stratum-ai.com/security" />
       {/* Hero Section */}
       <MktHero
-        badge="Security"
+        badge={tx('Security')}
         badgeIcon={ShieldCheckIcon}
-        title="Security at"
-        highlight="Stratum"
-        subtitle="Your data security is our top priority. We implement industry-leading security measures to protect your information."
+        title={tx('Security at')}
+        highlight={tx('Stratum')}
+        subtitle={tx('Your data security is our top priority. We implement industry-leading security measures to protect your information.')}
       />
 
       {/* Content */}
@@ -74,7 +75,7 @@ export default function Security() {
           <div className="max-w-4xl mx-auto px-6">
             <MktCard className="p-8 md:p-10">
               <div
-                className="space-y-4 text-body text-muted-foreground [&_h2]:text-h2 [&_h2]:text-foreground [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-h3 [&_h3]:text-foreground [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_a]:text-secondary"
+                className="space-y-4 text-body text-muted-foreground [&_h2]:text-h2 [&_h2]:text-foreground [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-h3 [&_h3]:text-foreground [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:ps-6 [&_a]:text-secondary"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(page!.content!) }}
               />
             </MktCard>
@@ -90,8 +91,8 @@ export default function Security() {
                   <MktFeatureCard
                     key={feature.title}
                     icon={feature.icon}
-                    title={feature.title}
-                    description={feature.description}
+                    title={tx(feature.title)}
+                    description={tx(feature.description)}
                   />
                 ))}
               </div>
@@ -102,44 +103,36 @@ export default function Security() {
           <section className="py-12 px-6">
             <div className="max-w-4xl mx-auto">
               <MktCard className="p-8 md:p-10">
-                <h2 className="text-h2 text-foreground font-semibold mb-6">Our Security Practices</h2>
+                <h2 className="text-h2 text-foreground font-semibold mb-6">{tx('Our Security Practices')}</h2>
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-h3 text-foreground font-semibold mb-2">Infrastructure Security</h3>
+                    <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Infrastructure Security')}</h3>
                     <p className="text-body text-muted-foreground leading-relaxed">
-                      Our infrastructure is hosted on AWS with multiple availability zones for high
-                      availability. We use VPCs, security groups, and network ACLs to isolate and
-                      protect our systems.
+                      {tx('Our infrastructure is hosted on AWS with multiple availability zones for high availability. We use VPCs, security groups, and network ACLs to isolate and protect our systems.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="text-h3 text-foreground font-semibold mb-2">Application Security</h3>
+                    <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Application Security')}</h3>
                     <p className="text-body text-muted-foreground leading-relaxed">
-                      We follow secure development practices including code reviews, static analysis,
-                      and regular penetration testing. All dependencies are continuously monitored for
-                      vulnerabilities.
+                      {tx('We follow secure development practices including code reviews, static analysis, and regular penetration testing. All dependencies are continuously monitored for vulnerabilities.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="text-h3 text-foreground font-semibold mb-2">Data Protection</h3>
+                    <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Data Protection')}</h3>
                     <p className="text-body text-muted-foreground leading-relaxed">
-                      Customer data is isolated using tenant-specific encryption keys. We implement data
-                      minimization principles and retain data only as long as necessary.
+                      {tx('Customer data is isolated using tenant-specific encryption keys. We implement data minimization principles and retain data only as long as necessary.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="text-h3 text-foreground font-semibold mb-2">Incident Response</h3>
+                    <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Incident Response')}</h3>
                     <p className="text-body text-muted-foreground leading-relaxed">
-                      We maintain a 24/7 security operations team and have a documented incident
-                      response plan. Customers are notified within 72 hours of any security incident
-                      affecting their data.
+                      {tx('We maintain a 24/7 security operations team and have a documented incident response plan. Customers are notified within 72 hours of any security incident affecting their data.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="text-h3 text-foreground font-semibold mb-2">Employee Security</h3>
+                    <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Employee Security')}</h3>
                     <p className="text-body text-muted-foreground leading-relaxed">
-                      All employees undergo background checks and security training. Access to customer
-                      data is limited to those who require it for their job function.
+                      {tx('All employees undergo background checks and security training. Access to customer data is limited to those who require it for their job function.')}
                     </p>
                   </div>
                 </div>
@@ -150,10 +143,10 @@ export default function Security() {
           {/* Certifications */}
           <section className="py-12 px-6">
             <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-h2 text-foreground font-semibold mb-8">Certifications &amp; Compliance</h2>
+              <h2 className="text-h2 text-foreground font-semibold mb-8">{tx('Certifications & Compliance')}</h2>
               <div className="flex flex-wrap justify-center gap-6">
                 {['SOC 2 Type II', 'GDPR', 'CCPA', 'ISO 27001', 'HIPAA Ready'].map((cert) => (
-                  <MktBadge key={cert}>{cert}</MktBadge>
+                  <MktBadge key={cert}>{tx(cert)}</MktBadge>
                 ))}
               </div>
             </div>
@@ -163,13 +156,12 @@ export default function Security() {
           <section className="py-12 pb-24 px-6">
             <div className="max-w-4xl mx-auto text-center">
               <MktCard className="p-8 md:p-12">
-                <h2 className="text-h2 text-foreground font-semibold mb-4">Security Questions?</h2>
+                <h2 className="text-h2 text-foreground font-semibold mb-4">{tx('Security Questions?')}</h2>
                 <p className="text-body text-muted-foreground leading-relaxed mb-6">
-                  Contact our security team for questions, vulnerability reports, or to request our SOC
-                  2 report.
+                  {tx('Contact our security team for questions, vulnerability reports, or to request our SOC 2 report.')}
                 </p>
                 <p className="text-body text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">Email:</strong>{' '}
+                  <strong className="text-foreground">{tx('Email:')}</strong>{' '}
                   <a href="mailto:security@stratum.ai" className="text-secondary hover:underline">
                     security@stratum.ai
                   </a>

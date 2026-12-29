@@ -164,7 +164,7 @@ export default function DocArticlePage() {
             {tx('Docs')}
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="text-foreground/70">{category}</span>
+          <span className="text-foreground/70">{tx(category)}</span>
         </nav>
 
         <div className="grid lg:grid-cols-[16rem_1fr] gap-10 lg:gap-14">
@@ -200,7 +200,7 @@ export default function DocArticlePage() {
 
           {/* Article */}
           <article className="min-w-0 max-w-3xl">
-            <p className="text-meta uppercase text-secondary mb-3">{category}</p>
+            <p className="text-meta uppercase text-secondary mb-3">{tx(category)}</p>
             <h1 className="text-display-xs md:text-display-sm text-foreground mb-4">{tx(title)}</h1>
             {description ? (
               <p className="text-body text-muted-foreground leading-relaxed mb-3">{tx(description)}</p>
@@ -209,7 +209,7 @@ export default function DocArticlePage() {
               {readTime ? (
                 <>
                   <ClockIcon className="w-4 h-4" />
-                  <span>{tx('{{readTime}} read', { readTime })}</span>
+                  <span>{tx('{{readTime}} read', { readTime: tx(readTime) })}</span>
                 </>
               ) : (
                 <span>{tx('Documentation')}</span>

@@ -12,4 +12,4 @@ Run lint, TypeScript, focused tests, build, and relevant Playwright checks befor
 - Leave module-level labels in English and translate where they render: `{tx(item.label)}`. Never pass `tx()` output to the API, storage, or a comparison, and do not wrap names customers type.
 - Screens already using `t('key')` keep both `translation.json` files in step.
 - Use `ms-/me-/ps-/pe-/start-/end-/text-start/text-end`, not left/right classes. Add `rtl-flip` to back/next arrows, `dateLocale()` to date formatting, and `ltrSign()` to a separate `+`/`-`.
-- Product, plan, and platform names stay in Latin letters. Legal pages and documentation articles are English only.
+- Product, plan, and platform names stay in Latin letters. When legal text changes, update its Arabic in the same change; the legal pages state that the English text governs.

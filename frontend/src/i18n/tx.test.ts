@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import i18next from 'i18next';
+import { docArticles } from '../views/pages/resources/docs/registry';
 import ui from './locales/ar/ui.json';
 import { dateLocale, isArabic, loadArabic, tx } from './tx';
 
@@ -20,6 +21,23 @@ describe('Arabic interface copy', () => {
         .map((match) => unquote(match[1]))
         .filter((text) => !Object.prototype.hasOwnProperty.call(dictionary, text))
         .map((text) => `${file}: ${text}`)
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('covers every help article', () => {
+    const missing = Object.values(docArticles).flatMap((article) =>
+      [
+        article.title,
+        article.category,
+        article.description,
+        article.readTime,
+        ...article.blocks.flatMap((block) => [
+          'title' in block ? block.title : undefined,
+          'text' in block ? block.text : undefined,
+          ...('items' in block ? block.items : []),
+        ]),
+      ].filter((text) => text && !Object.prototype.hasOwnProperty.call(dictionary, text))
     );
     expect(missing).toEqual([]);
   });
