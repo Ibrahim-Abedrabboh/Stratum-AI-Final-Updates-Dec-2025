@@ -225,6 +225,23 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
             detail="Database health check timed out after 10s",
         )
 
+    # Redis must not evict keys silently (revocations, webhook replay markers,
+    # Celery and audit queues). Managed Redis is configured outside the repo,
+    # so check the live policy; this only logs and never blocks startup.
+    try:
+        from redis.exceptions import RedisError
+
+        from app.core.redis_policy import check_redis_eviction_policy
+        from app.core.security import get_redis_pool
+
+        await asyncio.wait_for(
+            check_redis_eviction_policy(await get_redis_pool()), timeout=5.0
+        )
+    except (asyncio.TimeoutError, ConnectionError, OSError, RedisError) as e:
+        logger.warning(
+            "redis_eviction_policy_check_failed", error_type=type(e).__name__
+        )
+
     # Start WebSocket manager (graceful degradation if Redis unavailable)
     try:
         await ws_manager.start()
@@ -574,23 +591,15 @@ def create_application() -> FastAPI:
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 
     # -------------------------------------------------------------------------
-    # Static Files - Frontend SPA + uploaded assets
+    # Static Files - Frontend SPA
     # -------------------------------------------------------------------------
     from pathlib import Path as _Path
 
     from starlette.staticfiles import StaticFiles
 
-    # Uploads — only the "local" storage backend serves files from disk here.
-    # With the "s3" backend, assets live in the bucket and file_url points at
-    # S3/R2 directly, so no static mount is needed (INF-001).
-    if (settings.asset_storage_backend or "local").lower() != "s3":
-        uploads_dir = _Path(settings.asset_upload_dir)
-        uploads_dir.mkdir(parents=True, exist_ok=True)
-        app.mount(
-            "/uploads/assets",
-            StaticFiles(directory=str(uploads_dir)),
-            name="uploaded-assets",
-        )
+    # Uploaded assets are deliberately not mounted as static files: a static
+    # mount cannot check which tenant owns a file. They are read through
+    # GET /assets/{asset_id}/file instead.
 
     # Frontend SPA — serve built React app from /app/frontend/dist when present.
     # On Railway, frontend ships as a separate nginx service so this directory

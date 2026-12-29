@@ -5,11 +5,12 @@ import { authenticate, DEFAULT_USER } from './utils/session'
 
 const COPY = { en, ar }
 const VIEWPORTS = {
-  desktop: { width: 1280, height: 800 },
-  laptop: { width: 1024, height: 768 },
-  tablet: { width: 768, height: 1024 },
-  mobile: { width: 390, height: 844 },
-}
+  desktop: { width: 1280, height: 800, steps: ['sidebar', 'overview', 'settings'] },
+  laptop: { width: 1024, height: 768, steps: ['sidebar', 'overview', 'settings'] },
+  // The sidebar is a closed drawer here, so its steps are left out.
+  tablet: { width: 768, height: 1024, steps: ['settings'] },
+  mobile: { width: 390, height: 844, steps: ['settings'] },
+} as const
 
 /** The highlighted area must cover the step's element, on screen. */
 async function expectSpotlightOn(page: Page, target: string) {
@@ -34,9 +35,9 @@ async function expectSpotlightOn(page: Page, target: string) {
 }
 
 for (const lang of ['en', 'ar'] as const) {
-  for (const [device, viewport] of Object.entries(VIEWPORTS)) {
+  for (const [device, { steps, ...viewport }] of Object.entries(VIEWPORTS)) {
     test(`Learning Hub restarts the general tour (${lang}, ${device})`, async ({ page }) => {
-      const { controls, general } = COPY[lang].tours
+      const { tour } = COPY[lang]
       await page.setViewportSize(viewport)
       // A viewer has the shortest sidebar, without a Settings item.
       await authenticate(page, { ...DEFAULT_USER, role: 'viewer' })
@@ -49,15 +50,15 @@ for (const lang of ['en', 'ar'] as const) {
 
       const tooltip = page.getByRole('alertdialog')
       const primary = tooltip.locator('[data-action="primary"]')
-      await expect(tooltip).toContainText(general.steps.welcome)
-      for (const step of ['sidebar', 'overview', 'settings'] as const) {
-        await expect(primary).toContainText(controls.next)
+      await expect(tooltip).toContainText(tour.welcome)
+      for (const step of steps) {
+        await expect(primary).toContainText(tour.next)
         await primary.click()
-        await expect(tooltip).toContainText(general.steps[step])
+        await expect(tooltip).toContainText(tour[step])
         await expect(tooltip).toBeInViewport({ ratio: 1 })
         await expectSpotlightOn(page, step)
       }
-      await expect(primary).toHaveText(controls.last)
+      await expect(primary).toHaveText(tour.last)
       await primary.click()
       await expect(tooltip).toBeHidden()
 

@@ -126,7 +126,8 @@ export {
   useCreateFolder,
   useFatiguedAssets,
   useCalculateFatigue,
-  useBulkArchiveAssets,
+  useBulkDeleteAssets,
+  useBulkTagAssets,
 } from './assets'
 
 // Rules hooks

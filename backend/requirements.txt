@@ -65,7 +65,6 @@ lxml==6.1.2
 
 # Validation & Serialization
 pydantic==2.13.5
-orjson==3.12.0
 email-validator==2.3.0
 
 # Logging & Monitoring
@@ -90,11 +89,11 @@ ruff==0.16.5
 # Ad Platform SDKs
 stripe>=15.5.1
 requests>=2.34.2
-facebook-business>=26.0.0
+facebook-business>=26.0.1
 google-ads>=31.4.0
 
 # Analytics & ML (scipy needed by ml/ab_testing.py)
-scipy>=1.18.0
+scipy>=1.18.1
 
 # Monitoring & Visualization
 matplotlib>=3.11.1

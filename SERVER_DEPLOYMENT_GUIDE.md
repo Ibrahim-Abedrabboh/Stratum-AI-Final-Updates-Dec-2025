@@ -120,6 +120,15 @@ CELERY_BROKER_URL=redis://redis:6379/1
 CELERY_RESULT_BACKEND=redis://redis:6379/2
 ```
 
+Run Redis with `maxmemory-policy noeviction` (the compose files do). Redis
+holds session revocations, the token blacklist, webhook replay markers, the
+Celery queues and the audit-log queue; an evicting policy drops them silently
+under memory pressure, so revoked sessions work again and tasks or audit
+entries vanish. With `noeviction` a full Redis refuses writes with an error
+instead, so size `maxmemory` with headroom and alert on memory use. For a
+managed Redis (Railway, ElastiCache), set the policy in its configuration; the
+API logs `redis_eviction_policy_unsafe` at startup when it can evict.
+
 ### Step 5: Configure CORS & Frontend URL
 
 ```env
@@ -310,7 +319,7 @@ docker compose exec db pg_isready -U stratum
 | API workers | 1 (with --reload) | 4 (no reload) |
 | Celery concurrency | 4 | 2 (memory-safe) |
 | PostgreSQL | Default config | Tuned (shared_buffers=1GB) |
-| Redis maxmemory | 256 MB | 512 MB |
+| Redis maxmemory | 256 MB (`noeviction`) | 512 MB (`noeviction`) |
 | PgBouncer | Not used | Transaction pooling (port 6432) |
 | Log level | INFO | WARNING |
 | Resource limits | None | CPU/Memory caps per service |

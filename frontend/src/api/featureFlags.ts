@@ -48,7 +48,7 @@ export function useFeatureFlags(tenantId: number) {
     queryKey: ['feature-flags', tenantId],
     queryFn: async () => {
       const response = await apiClient.get<{ data: FeatureFlagsResponse }>(
-        `/tenants/${tenantId}/features`
+        `/tenant/${tenantId}/features`
       )
       return response.data.data
     },
@@ -82,7 +82,7 @@ export function useUpdateFeatureFlags(tenantId: number) {
   return useMutation({
     mutationFn: async (updates: FeatureFlagsUpdate) => {
       const response = await apiClient.put<{ data: { features: FeatureFlags } }>(
-        `/tenants/${tenantId}/features`,
+        `/tenant/${tenantId}/features`,
         updates
       )
       return response.data.data

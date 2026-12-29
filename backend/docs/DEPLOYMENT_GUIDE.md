@@ -159,7 +159,7 @@ services:
     image: redis:7-alpine
     container_name: stratum-redis
     restart: always
-    command: redis-server --appendonly yes --maxmemory 1gb --maxmemory-policy allkeys-lru
+    command: redis-server --appendonly yes --maxmemory 1gb --maxmemory-policy noeviction
     volumes:
       - redis_data:/data
     healthcheck:

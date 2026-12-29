@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useRef, memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import apiClient from '@/api/client'
 import {
   Search,
   Upload,
@@ -20,8 +19,14 @@ import {
   Tag,
   Loader2,
 } from 'lucide-react'
+import { LoadError } from '@/components/ui/LoadError'
+import { toast } from '@/components/ui/use-toast'
 import { cn, formatCompactNumber, formatPercent } from '@/lib/utils'
-import { useAssets, useBulkArchiveAssets, useUploadAsset } from '@/api/hooks'
+import { useAssets, useBulkDeleteAssets, useBulkTagAssets, useUploadAsset } from '@/api/hooks'
+
+import { isStoredFile } from '@/api/assetFiles'
+import { AssetMedia, AssetPreviewDialog } from '@/components/assets/AssetMedia'
+import { downloadAsset } from '@/components/assets/downloadAsset'
 
 type AssetType = 'image' | 'video' | 'copy'
 type AssetStatus = 'active' | 'paused' | 'fatigued' | 'draft'
@@ -31,7 +36,8 @@ interface Asset {
   name: string
   type: AssetType
   status: AssetStatus
-  thumbnail: string
+  fileUrl: string
+  thumbnailUrl?: string
   impressions: number
   ctr: number
   fatigueScore: number
@@ -78,21 +84,7 @@ function getFatigueColor(score: number) {
 }
 
 function handleCopyLink(asset: Asset) {
-  if (asset.thumbnail) {
-    navigator.clipboard.writeText(asset.thumbnail)
-  }
-}
-
-function handleDownload(asset: Asset) {
-  if (asset.thumbnail) {
-    const link = document.createElement('a')
-    link.href = asset.thumbnail
-    link.download = asset.name || 'asset'
-    link.target = '_blank'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+  navigator.clipboard.writeText(asset.fileUrl)
 }
 
 const AssetGridCard = memo(function AssetGridCard({
@@ -117,12 +109,7 @@ const AssetGridCard = memo(function AssetGridCard({
     >
       {/* Thumbnail */}
       <div className="relative aspect-video bg-muted">
-        <img
-          src={asset.thumbnail}
-          alt={asset.name}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
+        <AssetMedia asset={asset} className="w-full h-full object-cover" />
         <div className="absolute top-2 left-2">
           <input
             type="checkbox"
@@ -183,16 +170,19 @@ const AssetGridCard = memo(function AssetGridCard({
             >
               <Eye className="w-4 h-4" />
             </button>
+            {/* An uploaded file is private, so it has no link to share. */}
+            {asset.fileUrl && !isStoredFile(asset.fileUrl) && (
+              <button
+                onClick={() => handleCopyLink(asset)}
+                className="p-2.5 rounded hover:bg-muted transition-colors"
+                title="Copy link"
+                aria-label="Copy link"
+              >
+                <Copy className="w-4 h-4" />
+              </button>
+            )}
             <button
-              onClick={() => handleCopyLink(asset)}
-              className="p-2.5 rounded hover:bg-muted transition-colors"
-              title="Copy link"
-              aria-label="Copy link"
-            >
-              <Copy className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => handleDownload(asset)}
+              onClick={() => downloadAsset(asset)}
               className="p-2.5 rounded hover:bg-muted transition-colors"
               title="Download"
               aria-label="Download asset"
@@ -230,12 +220,7 @@ const AssetListRow = memo(function AssetListRow({
       </td>
       <td className="p-4">
         <div className="flex items-center gap-3">
-          <img
-            src={asset.thumbnail}
-            alt={asset.name}
-            className="w-12 h-12 rounded object-cover"
-            loading="lazy"
-          />
+          <AssetMedia asset={asset} className="w-12 h-12 shrink-0 rounded object-cover bg-muted" />
           <div>
             <p className="font-medium text-sm">{asset.name}</p>
             <p className="text-xs text-muted-foreground">
@@ -288,29 +273,27 @@ export function Assets() {
   const [selectedAssets, setSelectedAssets] = useState<number[]>([])
 
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [, setPreviewAsset] = useState<Asset | null>(null)
+  const [previewAsset, setPreviewAsset] = useState<Asset | null>(null)
 
   // Fetch assets from API
-  const { data: assetsData, isLoading } = useAssets()
-  const bulkArchive = useBulkArchiveAssets()
+  const { data: assetsData, isLoading, isError } = useAssets()
+  const bulkDelete = useBulkDeleteAssets()
+  const bulkTag = useBulkTagAssets()
   const uploadAsset = useUploadAsset()
 
   // Handle file upload
   const handleUpload = async (file: File) => {
-    const formData = new FormData()
-    formData.append('file', file)
-    formData.append('name', file.name)
     try {
-      await uploadAsset.mutateAsync({ file } as { file: File; folderId?: string })
+      await uploadAsset.mutateAsync({ file })
     } catch {
-      // Error handled by query invalidation
+      toast({ title: 'File not uploaded', description: 'Try again.', variant: 'destructive' })
     }
   }
 
   // Handle bulk download
   const handleBulkDownload = () => {
     const selectedItems = assets.filter((a) => selectedAssets.includes(a.id))
-    selectedItems.forEach((asset) => handleDownload(asset))
+    selectedItems.forEach((asset) => downloadAsset(asset))
   }
 
   const handlePreview = useCallback((asset: Asset) => setPreviewAsset(asset), [])
@@ -323,7 +306,8 @@ export function Assets() {
       name: String(a.name || a.filename || ''),
       type: String(a.type || a.asset_type || 'image') as Asset['type'],
       status: String(a.status || 'active') as Asset['status'],
-      thumbnail: String(a.thumbnail_url || a.url || `https://placehold.co/300x250/0ea5e9/white?text=${encodeURIComponent(String(a.name || 'Asset'))}`),
+      fileUrl: String(a.file_url || ''),
+      thumbnailUrl: a.thumbnail_url ? String(a.thumbnail_url) : undefined,
       impressions: Number(a.impressions) || 0,
       ctr: Number(a.ctr) || 0,
       fatigueScore: Number(a.fatigue_score || a.fatigueScore) || 0,
@@ -336,8 +320,24 @@ export function Assets() {
 
   // Handle bulk delete
   const handleBulkDelete = async () => {
-    await bulkArchive.mutateAsync(selectedAssets.map(id => id.toString()))
-    setSelectedAssets([])
+    if (!confirm(`Delete ${selectedAssets.length} selected assets?`)) return
+    try {
+      await bulkDelete.mutateAsync(selectedAssets.map(String))
+      setSelectedAssets([])
+    } catch {
+      toast({ title: 'Some assets were not deleted', description: 'Try again.', variant: 'destructive' })
+    }
+  }
+
+  const handleBulkTag = async () => {
+    const tag = prompt(`Enter tag for ${selectedAssets.length} selected assets:`)?.trim()
+    if (!tag) return
+    try {
+      await bulkTag.mutateAsync({ ids: selectedAssets.map(String), tag })
+      setSelectedAssets([])
+    } catch {
+      toast({ title: 'Some assets were not tagged', description: 'Try again.', variant: 'destructive' })
+    }
   }
 
   const filteredAssets = assets.filter((asset) => {
@@ -374,7 +374,7 @@ export function Assets() {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
           {uploadAsset.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-          <span>{t('assets.upload')}</span>
+          <span>{t('assets.uploadAsset')}</span>
         </button>
         <input
           ref={fileInputRef}
@@ -395,7 +395,7 @@ export function Assets() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder={t('assets.searchPlaceholder')}
+            placeholder={t('assets.searchAssets')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -420,10 +420,10 @@ export function Assets() {
             className="px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             <option value="all">{t('assets.allStatuses')}</option>
-            <option value="active">{t('assets.active')}</option>
-            <option value="paused">{t('assets.paused')}</option>
-            <option value="fatigued">{t('assets.fatigued')}</option>
-            <option value="draft">{t('assets.draft')}</option>
+            <option value="active">{t('assets.status.active')}</option>
+            <option value="paused">{t('assets.status.paused')}</option>
+            <option value="fatigued">{t('assets.status.fatigued')}</option>
+            <option value="draft">{t('assets.status.draft')}</option>
           </select>
 
           <div className="flex rounded-lg border overflow-hidden">
@@ -459,8 +459,10 @@ export function Assets() {
         </div>
       )}
 
+      {isError && <LoadError what="Assets" />}
+
       {/* Empty State (no assets from API) */}
-      {!isLoading && assets.length === 0 && (
+      {!isLoading && !isError && assets.length === 0 && (
         <div className="text-center py-16 rounded-xl border bg-card">
           <ImageIcon className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
           <h2 className="text-lg font-semibold mb-2">No assets yet</h2>
@@ -472,7 +474,7 @@ export function Assets() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Upload className="w-4 h-4" />
-            <span>{t('assets.upload')}</span>
+            <span>{t('assets.uploadAsset')}</span>
           </button>
         </div>
       )}
@@ -485,20 +487,8 @@ export function Assets() {
           </span>
           <div className="flex gap-2">
             <button
-              onClick={() => {
-                const tag = prompt(`Enter tag for ${selectedAssets.length} selected assets:`)
-                if (tag && tag.trim()) {
-                  // Apply tag to selected assets via API
-                  selectedAssets.forEach(async (assetId) => {
-                    try {
-                      await apiClient.post(`/api/v1/assets/${assetId}/tags`, { tag: tag.trim() })
-                    } catch {
-                      // Silently handle if endpoint not yet available
-                    }
-                  })
-                  setSelectedAssets([])
-                }
-              }}
+              onClick={handleBulkTag}
+              disabled={bulkTag.isPending}
               className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-background border hover:bg-muted transition-colors text-sm"
             >
               <Tag className="w-4 h-4" />
@@ -509,15 +499,15 @@ export function Assets() {
               className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-background border hover:bg-muted transition-colors text-sm"
             >
               <Download className="w-4 h-4" />
-              {t('assets.download')}
+              {t('assets.actions.download')}
             </button>
             <button
               onClick={handleBulkDelete}
-              disabled={bulkArchive.isPending}
+              disabled={bulkDelete.isPending}
               className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-colors text-sm disabled:opacity-50"
             >
-              {bulkArchive.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-              {t('assets.delete')}
+              {bulkDelete.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+              {t('assets.actions.delete')}
             </button>
           </div>
         </div>
@@ -562,11 +552,11 @@ export function Assets() {
                 </th>
                 <th scope="col" className="p-4 text-left text-sm font-medium">{t('assets.name')}</th>
                 <th scope="col" className="p-4 text-left text-sm font-medium">{t('assets.type')}</th>
-                <th scope="col" className="p-4 text-left text-sm font-medium">{t('assets.status')}</th>
+                <th scope="col" className="p-4 text-left text-sm font-medium">{t('assets.statusLabel')}</th>
                 <th scope="col" className="p-4 text-right text-sm font-medium">{t('assets.impressions')}</th>
                 <th scope="col" className="p-4 text-right text-sm font-medium">CTR</th>
-                <th scope="col" className="p-4 text-center text-sm font-medium">{t('assets.fatigue')}</th>
-                <th scope="col" className="p-4 text-right text-sm font-medium">{t('assets.actions')}</th>
+                <th scope="col" className="p-4 text-center text-sm font-medium">{t('assets.fatigueScore')}</th>
+                <th scope="col" className="p-4 text-right text-sm font-medium">{t('assets.actionsLabel')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -591,6 +581,8 @@ export function Assets() {
           <p className="text-muted-foreground">{t('assets.noResults')}</p>
         </div>
       )}
+
+      <AssetPreviewDialog asset={previewAsset} onClose={() => setPreviewAsset(null)} />
     </div>
   )
 }

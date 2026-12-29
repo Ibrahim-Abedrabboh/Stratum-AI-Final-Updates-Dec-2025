@@ -19,7 +19,6 @@ import { dropdownVariants } from '@/lib/animations';
 import { Bell, BookOpen, Gift, LogOut, Menu, Search, Settings, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import LearningHub from '@/components/guide/LearningHub';
-import { useJoyride } from '@/components/guide/JoyrideWrapper';
 import { CommandPalette } from '@/components/ui/command-palette';
 import { DemoBanner } from '@/components/demo/DemoBanner';
 import { TrialBanner } from '@/components/billing/TrialBanner';
@@ -40,9 +39,6 @@ import { Sidebar } from '@/components/primitives/nav/Sidebar';
 import { ThemeToggle } from '@/components/primitives/theme/ThemeToggle';
 import { buildDashboardNav } from '@/components/primitives/nav/dashboardNav';
 
-/** Tour steps that point into the sidebar. */
-const SIDEBAR_TOUR_TARGETS = ['[data-tour="sidebar"]', '[data-tour="overview"]'];
-
 export default function DashboardLayout() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
@@ -62,12 +58,6 @@ export default function DashboardLayout() {
 
   const role = (user?.role as AppRole | undefined) ?? undefined;
   const navGroups = buildDashboardNav(role);
-
-  // Below lg the sidebar is an off-canvas drawer, and its groups can be
-  // collapsed. Reveal it while the tour points at it. No transition: the tour
-  // measures its target as soon as the step starts.
-  const { currentTarget } = useJoyride();
-  const tourInSidebar = currentTarget !== null && SIDEBAR_TOUR_TARGETS.includes(currentTarget);
 
   const handleLogout = () => {
     logout();
@@ -138,14 +128,12 @@ export default function DashboardLayout() {
           groups={navGroups}
           currentPath={location.pathname}
           footer={sidebarFooter}
-          mobileOpen={mobileOpen || tourInSidebar}
+          mobileOpen={mobileOpen}
           onMobileOpenChange={setMobileOpen}
-          expandAllGroups={tourInSidebar}
-          className={tourInSidebar ? 'transition-none' : undefined}
         />
 
         <main className="flex flex-1 flex-col overflow-hidden">
-          <header className="flex h-16 items-center justify-between px-6 bg-background border-b border-border">
+          <header className="flex min-h-16 flex-wrap min-[1440px]:flex-nowrap items-center justify-between px-4 sm:px-6 bg-background border-b border-border">
             <div className="flex items-center gap-4">
               <button
                 className={cn(
@@ -189,15 +177,15 @@ export default function DashboardLayout() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            {/* Below 1440px these take their own row: beside the icons they do not fit. */}
+            <div className="order-last basis-full flex flex-col sm:flex-row items-start gap-2 pb-3 empty:hidden min-[1440px]:order-none min-[1440px]:basis-auto min-[1440px]:ms-auto min-[1440px]:me-2 min-[1440px]:pb-0">
               <TenantSwitcher />
               <ClientContextSwitcher />
+            </div>
 
-              {/* Below xl the toggle sits in the user menu. In the header it would
-                  push the user menu off screen. */}
-              <div className="hidden xl:block">
-                <ThemeToggle />
-              </div>
+            <div className="flex items-center gap-2">
+              {/* Below lg the theme control is in the profile menu. */}
+              <ThemeToggle className="hidden lg:inline-flex" />
 
               <button
                 onClick={() => setLearningHubOpen(!learningHubOpen)}
@@ -253,8 +241,6 @@ export default function DashboardLayout() {
               </button>
 
               <div className="relative">
-                {/* Tour target: every role reaches Settings from this menu; the
-                    sidebar shows it to admins only. */}
                 <button
                   data-tour="settings"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -263,7 +249,8 @@ export default function DashboardLayout() {
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                   )}
                 >
-                  <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                  {/* The spacing scale makes h-6 32px. */}
+                  <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center">
                     <span className="text-xs font-semibold text-primary font-mono">
                       {getUserInitials()}
                     </span>
@@ -290,7 +277,7 @@ export default function DashboardLayout() {
                             </p>
                           )}
                         </div>
-                        <div className="px-3 py-2 xl:hidden">
+                        <div className="px-3 py-2 lg:hidden">
                           <ThemeToggle />
                         </div>
                         {role === 'superadmin' && (

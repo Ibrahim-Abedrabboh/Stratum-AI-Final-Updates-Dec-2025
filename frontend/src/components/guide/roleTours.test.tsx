@@ -70,7 +70,7 @@ describe('role tours', () => {
     (_id, tour, page) => {
       render(<MemoryRouter>{page}</MemoryRouter>);
       const missing = tour.steps
-        .map((step) => step.target)
+        .map((step) => step.target as string)
         .filter((target) => !document.querySelector(target));
       expect(missing).toEqual([]);
     }

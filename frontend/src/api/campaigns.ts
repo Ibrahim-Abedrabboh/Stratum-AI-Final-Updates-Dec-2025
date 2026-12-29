@@ -84,6 +84,9 @@ export interface UpdateCampaignRequest {
   targeting?: Record<string, unknown>
 }
 
+export const CAMPAIGN_STATUS_UNAVAILABLE =
+  'Status changes are not connected to the ad platform. Nothing was changed. Change it in the ad platform.'
+
 // API Functions
 export const campaignsApi = {
   /**
@@ -176,19 +179,16 @@ export const campaignsApi = {
   },
 
   /**
-   * Pause a campaign
+   * Pausing and activating are not connected to the ad platforms. The API can
+   * only change Stratum's own copy of the status, which would show "paused"
+   * while the ads keep running, so these refuse instead.
    */
-  pauseCampaign: async (id: string): Promise<Campaign> => {
-    const response = await apiClient.post<ApiResponse<Campaign>>(`/campaigns/${id}/pause`)
-    return response.data.data
+  pauseCampaign: async (_id: string): Promise<Campaign> => {
+    throw new Error(CAMPAIGN_STATUS_UNAVAILABLE)
   },
 
-  /**
-   * Activate a campaign
-   */
-  activateCampaign: async (id: string): Promise<Campaign> => {
-    const response = await apiClient.post<ApiResponse<Campaign>>(`/campaigns/${id}/activate`)
-    return response.data.data
+  activateCampaign: async (_id: string): Promise<Campaign> => {
+    throw new Error(CAMPAIGN_STATUS_UNAVAILABLE)
   },
 }
 

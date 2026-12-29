@@ -9,17 +9,16 @@ import { Step } from 'react-joyride'
 
 export type TourRole = 'superadmin' | 'account_manager' | 'tenant_admin' | 'media_buyer' | 'data_team' | 'general'
 
-export interface TourStep extends Omit<Step, 'content' | 'target'> {
-  target: string
+export interface TourStep extends Omit<Step, 'content'> {
+  /** Translation key for the copy. */
   contentKey: string
 }
 
 export interface TourConfig {
   id: string
   role: TourRole
-  /** Translation keys; the copy lives in the locale files. */
-  nameKey: string
-  descriptionKey: string
+  name: string
+  description: string
   steps: TourStep[]
 }
 
@@ -30,33 +29,33 @@ export interface TourConfig {
 export const superAdminTour: TourConfig = {
   id: 'superadmin-tour',
   role: 'superadmin',
-  nameKey: 'tours.superadmin.name',
-  descriptionKey: 'tours.superadmin.description',
+  name: 'Platform Control Tour',
+  description: 'Learn how to monitor and manage your entire platform',
   steps: [
     {
       target: 'body',
-      contentKey: 'tours.superadmin.steps.welcome',
+      contentKey: 'tour.superadmin.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="portfolio-kpis"]',
-      contentKey: 'tours.superadmin.steps.portfolioKpis',
+      contentKey: 'tour.superadmin.portfolioKpis',
       placement: 'bottom',
     },
     {
       target: '[data-tour="tenant-health"]',
-      contentKey: 'tours.superadmin.steps.tenantHealth',
+      contentKey: 'tour.superadmin.tenantHealth',
       placement: 'bottom',
     },
     {
       target: '[data-tour="emq-benchmarks"]',
-      contentKey: 'tours.superadmin.steps.emqBenchmarks',
+      contentKey: 'tour.superadmin.emqBenchmarks',
       placement: 'left',
     },
     {
       target: '[data-tour="tenant-actions"]',
-      contentKey: 'tours.superadmin.steps.tenantActions',
+      contentKey: 'tour.superadmin.tenantActions',
       placement: 'bottom',
     },
   ],
@@ -69,38 +68,38 @@ export const superAdminTour: TourConfig = {
 export const accountManagerTour: TourConfig = {
   id: 'account-manager-tour',
   role: 'account_manager',
-  nameKey: 'tours.accountManager.name',
-  descriptionKey: 'tours.accountManager.description',
+  name: 'Portfolio Management Tour',
+  description: 'Learn how to manage your assigned tenants effectively',
   steps: [
     {
       target: 'body',
-      contentKey: 'tours.accountManager.steps.welcome',
+      contentKey: 'tour.accountManager.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="portfolio-list"]',
-      contentKey: 'tours.accountManager.steps.portfolioList',
+      contentKey: 'tour.accountManager.portfolioList',
       placement: 'bottom',
     },
     {
       target: '[data-tour="priority-alerts"]',
-      contentKey: 'tours.accountManager.steps.priorityAlerts',
+      contentKey: 'tour.accountManager.priorityAlerts',
       placement: 'bottom',
     },
     {
       target: '[data-tour="narrative-tabs"]',
-      contentKey: 'tours.accountManager.steps.tenantNarrative',
+      contentKey: 'tour.accountManager.tenantNarrative',
       placement: 'bottom',
     },
     {
       target: '[data-tour="fix-playbook"]',
-      contentKey: 'tours.accountManager.steps.fixPlaybook',
+      contentKey: 'tour.accountManager.fixPlaybook',
       placement: 'left',
     },
     {
       target: '[data-tour="export-pdf"]',
-      contentKey: 'tours.accountManager.steps.exportPdf',
+      contentKey: 'tour.accountManager.exportPdf',
       placement: 'bottom',
     },
   ],
@@ -113,38 +112,38 @@ export const accountManagerTour: TourConfig = {
 export const tenantAdminTour: TourConfig = {
   id: 'tenant-admin-tour',
   role: 'tenant_admin',
-  nameKey: 'tours.tenantAdmin.name',
-  descriptionKey: 'tours.tenantAdmin.description',
+  name: 'Trust Dashboard Tour',
+  description: 'Learn how to trust your data and make confident decisions',
   steps: [
     {
       target: 'body',
-      contentKey: 'tours.tenantAdmin.steps.welcome',
+      contentKey: 'tour.tenantAdmin.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="trust-header"]',
-      contentKey: 'tours.tenantAdmin.steps.trustHeader',
+      contentKey: 'tour.tenantAdmin.trustHeader',
       placement: 'bottom',
     },
     {
       target: '[data-tour="confidence-band"]',
-      contentKey: 'tours.tenantAdmin.steps.confidenceBand',
+      contentKey: 'tour.tenantAdmin.confidenceBand',
       placement: 'bottom',
     },
     {
       target: '[data-tour="autopilot-mode"]',
-      contentKey: 'tours.tenantAdmin.steps.autopilotMode',
+      contentKey: 'tour.tenantAdmin.autopilotMode',
       placement: 'bottom',
     },
     {
       target: '[data-tour="kpi-strip"]',
-      contentKey: 'tours.tenantAdmin.steps.kpiStrip',
+      contentKey: 'tour.tenantAdmin.kpiStrip',
       placement: 'bottom',
     },
     {
       target: '[data-tour="fix-playbook"]',
-      contentKey: 'tours.tenantAdmin.steps.fixPlaybook',
+      contentKey: 'tour.tenantAdmin.fixPlaybook',
       placement: 'left',
     },
   ],
@@ -157,33 +156,33 @@ export const tenantAdminTour: TourConfig = {
 export const mediaBuyerTour: TourConfig = {
   id: 'media-buyer-tour',
   role: 'media_buyer',
-  nameKey: 'tours.mediaBuyer.name',
-  descriptionKey: 'tours.mediaBuyer.description',
+  name: 'Daily Console Tour',
+  description: 'Learn how to optimize campaigns while staying safe',
   steps: [
     {
       target: 'body',
-      contentKey: 'tours.mediaBuyer.steps.welcome',
+      contentKey: 'tour.mediaBuyer.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="console-header"]',
-      contentKey: 'tours.mediaBuyer.steps.consoleHeader',
+      contentKey: 'tour.mediaBuyer.consoleHeader',
       placement: 'bottom',
     },
     {
       target: '[data-tour="allowed-actions"]',
-      contentKey: 'tours.mediaBuyer.steps.allowedActions',
+      contentKey: 'tour.mediaBuyer.allowedActions',
       placement: 'bottom',
     },
     {
       target: '[data-tour="action-cards"]',
-      contentKey: 'tours.mediaBuyer.steps.actionCards',
+      contentKey: 'tour.mediaBuyer.actionCards',
       placement: 'left',
     },
     {
       target: '[data-tour="fix-first"]',
-      contentKey: 'tours.mediaBuyer.steps.fixFirst',
+      contentKey: 'tour.mediaBuyer.fixFirst',
       placement: 'top',
     },
   ],
@@ -196,38 +195,38 @@ export const mediaBuyerTour: TourConfig = {
 export const dataTeamTour: TourConfig = {
   id: 'data-team-tour',
   role: 'data_team',
-  nameKey: 'tours.dataTeam.name',
-  descriptionKey: 'tours.dataTeam.description',
+  name: 'Signal Hub Tour',
+  description: 'Learn how to diagnose and fix signal issues',
   steps: [
     {
       target: 'body',
-      contentKey: 'tours.dataTeam.steps.welcome',
+      contentKey: 'tour.dataTeam.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="platform-signals"]',
-      contentKey: 'tours.dataTeam.steps.platformSignals',
+      contentKey: 'tour.dataTeam.platformSignals',
       placement: 'bottom',
     },
     {
       target: '[data-tour="emq-drivers"]',
-      contentKey: 'tours.dataTeam.steps.emqDrivers',
+      contentKey: 'tour.dataTeam.emqDrivers',
       placement: 'left',
     },
     {
       target: '[data-tour="active-incidents"]',
-      contentKey: 'tours.dataTeam.steps.activeIncidents',
+      contentKey: 'tour.dataTeam.activeIncidents',
       placement: 'left',
     },
     {
       target: '[data-tour="resolution-steps"]',
-      contentKey: 'tours.dataTeam.steps.resolutionSteps',
+      contentKey: 'tour.dataTeam.resolutionSteps',
       placement: 'right',
     },
     {
       target: '[data-tour="volatility-badge"]',
-      contentKey: 'tours.dataTeam.steps.volatilityBadge',
+      contentKey: 'tour.dataTeam.volatilityBadge',
       placement: 'bottom',
     },
   ],
@@ -239,29 +238,29 @@ export const dataTeamTour: TourConfig = {
 export const generalTour: TourConfig = {
   id: 'general-tour',
   role: 'general',
-  nameKey: 'tours.general.name',
-  descriptionKey: 'tours.general.description',
+  name: 'Platform Overview',
+  description: 'Get familiar with the Stratum AI platform',
   steps: [
     {
       target: 'body',
-      contentKey: 'tours.general.steps.welcome',
+      contentKey: 'tour.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="sidebar"]',
-      contentKey: 'tours.general.steps.sidebar',
+      contentKey: 'tour.sidebar',
       placement: 'right',
     },
     {
       target: '[data-tour="overview"]',
-      contentKey: 'tours.general.steps.overview',
-      placement: 'bottom',
+      contentKey: 'tour.overview',
+      placement: 'right',
     },
     {
       target: '[data-tour="settings"]',
-      contentKey: 'tours.general.steps.settings',
-      placement: 'left',
+      contentKey: 'tour.settings',
+      placement: 'bottom',
     },
   ],
 }

@@ -51,6 +51,49 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
   }
 }
 
+/**
+ * Ask the server to end this session's tokens. Never throws and never blocks.
+ *
+ * Clearing storage alone left the refresh token usable for up to 7 days, so a
+ * copy of it (a shared machine, an extension, an XSS) outlived the logout.
+ * The refresh token always goes to /auth/revoke, which needs no access token:
+ * an idle logout usually comes after the 30-minute access token has expired,
+ * and /auth/logout refuses that. The browser clock or a rate limit could also
+ * make /auth/logout refuse a token that looks valid here, and the idle path
+ * navigates away before any fallback could run, so the refresh token is never
+ * left to /auth/logout alone. When the access token still looks usable it is
+ * ended too, through /auth/logout. ``keepalive`` lets both requests finish
+ * after the caller navigates away (idle timeout does, straight after).
+ */
+function endServerSession(accessToken: string | null, refreshToken: string | null): void {
+  const exp = accessToken ? Number(decodeJwtPayload(accessToken).exp) : NaN;
+  // A 30-second margin so the token cannot expire while the request is in flight.
+  const accessUsable = !!accessToken && Number.isFinite(exp) && exp * 1000 > Date.now() + 30_000;
+
+  const requests: Promise<Response>[] = [];
+  if (refreshToken) {
+    requests.push(
+      fetch(`${API_BASE}/auth/revoke`, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      })
+    );
+  }
+  if (accessUsable) {
+    requests.push(
+      fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        keepalive: true,
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+    );
+  }
+  // Best effort: local sign-out must not wait on, or fail with, the network.
+  requests.forEach((request) => request?.catch(() => undefined));
+}
+
 export interface User {
   id: string;
   email: string;
@@ -392,6 +435,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = () => {
+    // Read the tokens before they are cleared below.
+    endServerSession(
+      sessionStorage.getItem(ACCESS_TOKEN_KEY),
+      sessionStorage.getItem(REFRESH_TOKEN_KEY)
+    );
     setUser(null);
     setIsDemoSession(false);
     localStorage.removeItem(AUTH_STORAGE_KEY);

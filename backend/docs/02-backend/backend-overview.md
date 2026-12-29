@@ -133,7 +133,7 @@ async def lifespan(app: FastAPI):
    - CORS Middleware (handles cross-origin)
 3. **Router** → Routes to appropriate endpoint
 4. **Endpoint** → Executes business logic
-5. **Response** → Returns JSON via ORJSONResponse
+5. **Response** → Returns JSON via JSONResponse
 
 ---
 

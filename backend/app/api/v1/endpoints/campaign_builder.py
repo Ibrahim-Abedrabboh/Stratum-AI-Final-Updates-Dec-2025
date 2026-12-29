@@ -679,6 +679,43 @@ async def update_campaign_draft(
     )
 
 
+@router.delete("/campaign-drafts/{draft_id}", response_model=APIResponse[dict])
+async def delete_campaign_draft(
+    request: Request,
+    tenant_id: int,
+    draft_id: UUID,
+    db: AsyncSession = Depends(get_async_session),
+):
+    """Delete a campaign draft that was never approved or published."""
+    if getattr(request.state, "tenant_id", None) != tenant_id:
+        raise HTTPException(status_code=403, detail="Access denied to this tenant")
+
+    result = await db.execute(
+        select(CampaignDraft).where(
+            and_(
+                CampaignDraft.id == draft_id,
+                CampaignDraft.tenant_id == tenant_id,
+            )
+        )
+    )
+    draft = result.scalar_one_or_none()
+
+    if not draft:
+        raise HTTPException(status_code=404, detail="Draft not found")
+
+    if draft.status not in [DraftStatus.DRAFT, DraftStatus.REJECTED]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot delete draft in {draft.status.value} status",
+        )
+
+    await db.delete(draft)
+    await db.commit()
+    logger.info("campaign_draft_deleted", draft_id=str(draft_id), tenant_id=tenant_id)
+
+    return APIResponse(success=True, data={"id": str(draft_id)})
+
+
 @router.post(
     "/campaign-drafts/{draft_id}/submit",
     response_model=APIResponse[CampaignDraftResponse],

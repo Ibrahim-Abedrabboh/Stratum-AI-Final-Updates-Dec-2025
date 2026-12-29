@@ -38,7 +38,7 @@ services:
     image: redis:7-alpine
     container_name: stratum_enterprise_redis
     restart: unless-stopped
-    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy noeviction
     volumes:
       - redis_data:/data
     ports:

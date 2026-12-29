@@ -514,11 +514,11 @@ Guide new users from signup to first campaign with contextual help.
 
 ```tsx
 // Components marked with data-tour are highlighted
-<nav data-tour="sidebar">...</nav>
+<aside data-tour="sidebar">...</aside>
 <div data-tour="kpi-strip">...</div>
 ```
 
-Tours are defined in `components/guide/tours.ts`; their copy is under `tours.*` in the locale files. A step whose target is missing is skipped without an error.
+Tours are defined in `components/guide/tours.ts`; their copy is under `tour.*` in the locale files. A step whose target is missing or hidden is left out.
 
 ### Frontend Components
 - `views/Onboarding.tsx` — Main onboarding wizard

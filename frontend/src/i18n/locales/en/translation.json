@@ -281,6 +281,16 @@
     }
   },
   "assets": {
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "copy": "Copy",
+    "addTags": "Add tag",
+    "selected": "selected",
+    "name": "Name",
+    "type": "Type",
+    "statusLabel": "Status",
+    "actionsLabel": "Actions",
+    "noResults": "No assets found",
     "title": "Asset Library",
     "subtitle": "Manage and organize your creative assets across all campaigns",
     "uploadAsset": "Upload Asset",
@@ -296,6 +306,9 @@
     "dateModified": "Date Modified",
     "fileName": "File Name",
     "fileSize": "File Size",
+    "previewFailed": "The preview could not be loaded.",
+    "previewUnavailable": "No preview for this type of file. Download it to view it.",
+    "downloadFailed": "The file could not be downloaded. Try again.",
     "assetDetails": "Asset Details",
     "usedIn": "Used In",
     "campaigns": "Campaigns",
@@ -481,6 +494,10 @@
     "currentPassword": "Current Password",
     "newPassword": "New Password",
     "confirmPassword": "Confirm New Password",
+    "passwordMismatch": "The new passwords do not match.",
+    "passwordChanged": "Password changed. Sign in again.",
+    "passwordRules": "Use at least 8 characters, with upper case, lower case and a digit. It must differ from the current one.",
+    "passwordNotChanged": "The password was not changed. Try again.",
     "updatePassword": "Update Password",
     "twoFactorAuth": "Two-Factor Authentication",
     "enable2FA": "Enable 2FA",
@@ -751,7 +768,7 @@
     "searchPlaceholder": "Search guides",
     "noResults": "No guides match your search.",
     "restartTour": "Restart tour",
-    "restartTourDesc": "Replay the quick walkthrough of the sidebar, Overview and settings",
+    "restartTourDesc": "Take a quick tour of the dashboard",
     "backToCategories": "Back to categories",
     "guideCount": "Guides: {{total}}",
     "linkNote": "Guides open in a new tab.",
@@ -779,83 +796,55 @@
       "bestPracticesDesc": "Run trust-gated automation, the CDP and integrations safely"
     }
   },
-  "tours": {
-    "controls": {
-      "back": "Back",
-      "close": "Close",
-      "last": "Complete tour",
-      "next": "Next",
-      "nextWithProgress": "Next (step {step} of {steps})",
-      "open": "Start tour",
-      "skip": "Skip tour"
-    },
+  "tour": {
+    "welcome": "Welcome to Stratum AI! Let's take a quick tour of the dashboard.",
+    "sidebar": "The sidebar gives you access to all major features. Your available options depend on your role.",
+    "overview": "The Overview page shows your key metrics and performance at a glance.",
+    "settings": "Open your profile menu to reach settings or log out.",
+    "back": "Back",
+    "close": "Close",
+    "last": "Complete tour",
+    "next": "Next",
+    "nextWithProgress": "Next (step {step} of {steps})",
+    "open": "Start tour",
+    "skip": "Skip tour",
     "superadmin": {
-      "name": "Platform Control Tour",
-      "description": "Learn how to monitor and manage your entire platform",
-      "steps": {
-        "welcome": "Welcome to the Super Admin Control Tower! This tour will show you how to monitor platform health and manage tenants.",
-        "portfolioKpis": "These KPIs show your platform's revenue (MRR and ARR), active tenants, and how many tenants are at risk of churning.",
-        "tenantHealth": "See how many tenants have reliable, directional, or unsafe data today, based on their measured EMQ.",
-        "emqBenchmarks": "EMQ Benchmarks show the P25/P50/P75 scores across all tenants for each platform, helping you spot systemic issues.",
-        "tenantActions": "Each tenant is listed with its plan, status, and MRR. Click one to open its workspace."
-      }
+      "welcome": "Welcome to the Super Admin Control Tower! This tour will show you how to monitor platform health and manage tenants.",
+      "portfolioKpis": "These KPIs show your platform's revenue (MRR and ARR), active tenants, and how many tenants are at risk of churning.",
+      "tenantHealth": "See how many tenants have reliable, directional, or unsafe data today, based on their measured EMQ.",
+      "emqBenchmarks": "EMQ Benchmarks show the P25/P50/P75 scores across all tenants for each platform, helping you spot systemic issues.",
+      "tenantActions": "Each tenant is listed with its plan, status, and MRR. Click one to open its workspace."
     },
     "accountManager": {
-      "name": "Portfolio Management Tour",
-      "description": "Learn how to manage your assigned tenants effectively",
-      "steps": {
-        "welcome": "Welcome to your Account Manager Portfolio! This tour will help you manage clients and explain performance to stakeholders.",
-        "portfolioList": "Your portfolio lists your tenants with their EMQ score, confidence band, and plan. The lowest scores come first.",
-        "priorityAlerts": "Unsafe counts the tenants whose data quality needs attention first - don't let these wait!",
-        "tenantNarrative": "This is a tenant's narrative - what changed, how reliable the data is, and which actions were held for review.",
-        "fixPlaybook": "Open the Fix Playbook to see prioritized issues with their estimated EMQ impact.",
-        "exportPdf": "Export a client-safe PDF report that explains performance in business terms - perfect for stakeholder meetings."
-      }
+      "welcome": "Welcome to your Account Manager Portfolio! This tour will help you manage clients and explain performance to stakeholders.",
+      "portfolioList": "Your portfolio lists your tenants with their EMQ score, confidence band, and plan. The lowest scores come first.",
+      "priorityAlerts": "Unsafe counts the tenants whose data quality needs attention first - don't let these wait!",
+      "tenantNarrative": "This is a tenant's narrative - what changed, how reliable the data is, and which actions were held for review.",
+      "fixPlaybook": "Open the Fix Playbook to see prioritized issues with their estimated EMQ impact.",
+      "exportPdf": "Export a client-safe PDF report that explains performance in business terms - perfect for stakeholder meetings."
     },
     "tenantAdmin": {
-      "name": "Trust Dashboard Tour",
-      "description": "Learn how to trust your data and make confident decisions",
-      "steps": {
-        "welcome": "Welcome to your Trust Dashboard! This tour will help you understand when you can trust your data and make confident decisions.",
-        "trustHeader": "The Trust Header shows your EMQ score, confidence band, and autopilot mode at a glance. Green = reliable data!",
-        "confidenceBand": "Your confidence band tells you how much to trust today's numbers: Reliable (use freely), Directional (use with caution), or Unsafe (investigate first).",
-        "autopilotMode": "Autopilot mode shows what automated actions are allowed today. When data quality drops, automation is automatically restricted.",
-        "kpiStrip": "KPIs are stamped with your confidence level. Lower confidence = wider error bars on these numbers.",
-        "fixPlaybook": "The Fix Playbook shows what needs to be fixed to improve your EMQ. Assign tasks to your team from here."
-      }
+      "welcome": "Welcome to your Trust Dashboard! This tour will help you understand when you can trust your data and make confident decisions.",
+      "trustHeader": "The Trust Header shows your EMQ score, confidence band, and autopilot mode at a glance. Green = reliable data!",
+      "confidenceBand": "Your confidence band tells you how much to trust today's numbers: Reliable (use freely), Directional (use with caution), or Unsafe (investigate first).",
+      "autopilotMode": "Autopilot mode shows what automated actions are allowed today. When data quality drops, automation is automatically restricted.",
+      "kpiStrip": "KPIs are stamped with your confidence level. Lower confidence = wider error bars on these numbers.",
+      "fixPlaybook": "The Fix Playbook shows what needs to be fixed to improve your EMQ. Assign tasks to your team from here."
     },
     "mediaBuyer": {
-      "name": "Daily Console Tour",
-      "description": "Learn how to optimize campaigns while staying safe",
-      "steps": {
-        "welcome": "Welcome to your Daily Console! This tour will show you how to optimize campaigns while staying within safe limits.",
-        "consoleHeader": "The header always shows your EMQ, confidence, and what actions are allowed today. Check this before making changes!",
-        "allowedActions": "The autopilot mode tells you what is allowed today based on data quality. A warning appears below it when automation is limited to cuts or frozen.",
-        "actionCards": "Action cards show opportunities, risks, and fixes. Use the tabs above to filter them.",
-        "fixFirst": "Cards marked \"Fix Required\" need attention first. Address them before making optimization changes."
-      }
+      "welcome": "Welcome to your Daily Console! This tour will show you how to optimize campaigns while staying within safe limits.",
+      "consoleHeader": "The header always shows your EMQ, confidence, and what actions are allowed today. Check this before making changes!",
+      "allowedActions": "The autopilot mode tells you what is allowed today based on data quality. A warning appears below it when automation is limited to cuts or frozen.",
+      "actionCards": "Action cards show opportunities, risks, and fixes. Use the tabs above to filter them.",
+      "fixFirst": "Cards marked \"Fix Required\" need attention first. Address them before making optimization changes."
     },
     "dataTeam": {
-      "name": "Signal Hub Tour",
-      "description": "Learn how to diagnose and fix signal issues",
-      "steps": {
-        "welcome": "Welcome to the Signal Hub! This tour will help you diagnose signal issues and recover data quality fast.",
-        "platformSignals": "Platform Signal Cards show each platform's EMQ, event loss, data age, and API errors.",
-        "emqDrivers": "This card shows your overall EMQ score and how far you can trust the data behind it.",
-        "activeIncidents": "The timeline lists signal incidents from the last 7 days, including the ones already resolved.",
-        "resolutionSteps": "When signals have problems, this card lists the issues found and the recommended actions.",
-        "volatilityBadge": "The Volatility Badge shows signal stability. High volatility means frequent incidents - focus on root causes."
-      }
-    },
-    "general": {
-      "name": "Platform Overview",
-      "description": "Get familiar with the Stratum AI platform",
-      "steps": {
-        "welcome": "Welcome to Stratum AI! Let's take a quick tour of the platform.",
-        "sidebar": "The sidebar gives you access to all major features. Your available options depend on your role.",
-        "overview": "The Overview page shows your key metrics and performance at a glance.",
-        "settings": "Access your settings, integrations, and preferences from here."
-      }
+      "welcome": "Welcome to the Signal Hub! This tour will help you diagnose signal issues and recover data quality fast.",
+      "platformSignals": "Platform Signal Cards show each platform's EMQ, event loss, data age, and API errors.",
+      "emqDrivers": "This card shows your overall EMQ score and how far you can trust the data behind it.",
+      "activeIncidents": "The timeline lists signal incidents from the last 7 days, including the ones already resolved.",
+      "resolutionSteps": "When signals have problems, this card lists the issues found and the recommended actions.",
+      "volatilityBadge": "The Volatility Badge shows signal stability. High volatility means frequent incidents - focus on root causes."
     }
   }
 }

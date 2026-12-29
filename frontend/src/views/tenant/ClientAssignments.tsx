@@ -179,27 +179,30 @@ export default function ClientAssignments() {
     setError(null);
     try {
       const [clientsRes, usersRes] = await Promise.all([
-        apiClient.get('/clients', { params: { include_assignments: true } }),
+        apiClient.get('/clients', { params: { page_size: 100 } }),
         apiClient.get('/users', { params: { roles: 'manager,analyst', limit: 100 } }),
       ]);
 
-      const clientData = clientsRes.data?.data || clientsRes.data || [];
+      const clientData: Array<Record<string, any>> = clientsRes.data?.data?.items ?? [];
+      const assignments = await Promise.all(
+        clientData.map(async (c) => (await apiClient.get(`/clients/${c.id}/assignments`)).data.data)
+      );
       const userData = usersRes.data?.data || usersRes.data?.items || usersRes.data || [];
 
       setClients(
-        (Array.isArray(clientData) ? clientData : []).map((c) => ({
+        clientData.map((c, index) => ({
           id: c.id,
           name: c.name || '—',
           domain: c.domain || null,
           status: c.status || 'active',
           campaign_count: c.campaign_count ?? 0,
-          assignments: (c.assignments || []).map((a: Record<string, unknown>) => ({
-            id: a.id || a.user_id,
-            email: a.email || '',
-            full_name: a.full_name || a.name || '',
-            role: a.role || 'analyst',
+          assignments: (assignments[index] ?? []).map((a: Record<string, any>) => ({
+            id: a.user_id,
+            email: a.user_email || '',
+            full_name: a.user_name || a.user_email || `User ${a.user_id}`,
+            role: a.user_role || 'analyst',
             is_primary: a.is_primary ?? false,
-            assigned_at: a.assigned_at || a.created_at || '',
+            assigned_at: a.created_at || '',
           })),
         }))
       );

@@ -11,8 +11,7 @@ describe('tour copy', () => {
   it.each(getAllTours().map((tour) => [tour.id, tour] as const))(
     '%s has English and Arabic copy',
     (_id, tour) => {
-      const keys = [tour.nameKey, tour.descriptionKey, ...tour.steps.map((s) => s.contentKey)];
-      for (const key of keys) {
+      for (const { contentKey: key } of tour.steps) {
         expect(lookup(en, key), key).toEqual(expect.any(String));
         expect(lookup(ar, key), key).toMatch(/[\u0600-\u06FF]/);
       }

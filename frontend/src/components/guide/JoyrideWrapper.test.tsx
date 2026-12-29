@@ -1,36 +1,98 @@
-/** The tour's copy and controls follow the interface language. */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import i18n from '@/i18n';
-import { JoyrideProvider, useJoyride } from './JoyrideWrapper';
+/**
+ * Dashboard tour Tests
+ *
+ * The tour used to stop after its welcome message: its other steps pointed at
+ * elements that carried no `data-tour` marker, and its copy was English only.
+ */
 
-function Start() {
-  const { startTour } = useJoyride();
-  return <button onClick={() => startTour()}>start</button>;
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import i18n from '@/i18n'
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: '1', name: 'A B', email: 'a@example.com', role: 'viewer', tenant_id: 1 },
+    logout: vi.fn(),
+  }),
+}))
+const none = vi.hoisted(() => () => null)
+vi.mock('@/api/notifications', () => ({ useNotificationCount: () => ({ data: undefined }) }))
+vi.mock('@/components/ui/command-palette', () => ({ CommandPalette: none }))
+vi.mock('@/components/demo/DemoBanner', () => ({ DemoBanner: none }))
+vi.mock('@/components/billing/TrialBanner', () => ({ TrialBanner: none }))
+vi.mock('@/components/notifications/NotificationCenter', () => ({ NotificationCenter: none }))
+vi.mock('@/components/onboarding/OnboardingChecklist', () => ({ OnboardingChecklist: none }))
+vi.mock('@/components/ui/TrustGateIndicator', () => ({ TrustGateIndicator: none }))
+vi.mock('@/components/onboarding', () => ({ OnboardingChat: none, OnboardingChatButton: none }))
+vi.mock('@/components/feedback/FeedbackWidget', () => ({ FeedbackWidget: none }))
+vi.mock('@/components/dashboard/CopilotChat', () => ({ CopilotChat: none }))
+vi.mock('@/components/client/ClientContextSwitcher', () => ({ default: none }))
+vi.mock('@/components/tenant/TenantSwitcher', () => ({ default: none }))
+vi.mock('@/components/primitives/theme/ThemeToggle', () => ({ ThemeToggle: none }))
+// Joyride needs real layout. Capture what it is given; the browser runs it.
+const joyride = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }))
+vi.mock('react-joyride', async (original) => ({
+  ...(await original<object>()),
+  default: (props: Record<string, unknown>) => {
+    joyride.props = props
+    return null
+  },
+}))
+
+import DashboardLayout from '@/views/DashboardLayout'
+import { JoyrideProvider } from './JoyrideWrapper'
+import { generalTour } from './tours'
+
+const restartTour = () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/dashboard/overview']}>
+        <JoyrideProvider>
+          <DashboardLayout />
+        </JoyrideProvider>
+      </MemoryRouter>
+    </QueryClientProvider>
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Learning Hub' }))
+  const name = i18n.t('learningHub.restartTour')
+  fireEvent.click(screen.getByRole('button', { name: (label) => label.includes(name) }))
 }
+const steps = () => joyride.props?.steps as { target: string; content: string }[]
 
-describe('JoyrideProvider', () => {
+describe('dashboard tour', () => {
   beforeEach(async () => {
-    window.scrollTo = vi.fn();
-    await i18n.changeLanguage('en');
-  });
+    joyride.props = null
+    localStorage.clear()
+    await act(() => i18n.changeLanguage('en'))
+  })
 
-  it('switches a running tour to Arabic', async () => {
-    render(
-      <JoyrideProvider>
-        <Start />
-      </JoyrideProvider>
-    );
-    fireEvent.click(screen.getByText('start'));
-    expect(await screen.findByText(/^Welcome to Stratum AI!/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next (step 1 of 4)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Skip tour' })).toBeInTheDocument();
+  it('finds every step target in the dashboard, for the most restricted role', () => {
+    restartTour()
+    const missing = generalTour.steps
+      .map((step) => step.target as string)
+      .filter((target) => !document.querySelector(target))
+    expect(missing).toEqual([])
+    expect(steps()).toHaveLength(generalTour.steps.length)
+  })
 
-    await act(() => i18n.changeLanguage('ar'));
-    const dialog = await screen.findByRole('alertdialog');
-    // Only the brand name stays in Latin script.
-    expect(dialog.textContent?.replace('Stratum AI', '')).not.toMatch(/[A-Za-z]/);
-    expect(screen.getByRole('button', { name: 'التالي (1 من 4)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'إغلاق' })).toBeInTheDocument();
-  });
-});
+  it('leaves out a step whose target the user has collapsed', () => {
+    restartTour()
+    const overview = document.querySelector('[data-tour="overview"]')
+    overview?.closest('ul')?.setAttribute('hidden', '')
+    fireEvent.click(screen.getByRole('button', { name: 'Learning Hub' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Restart tour/ }))
+    expect(steps().map((step) => step.target)).not.toContain('[data-tour="overview"]')
+  })
+
+  it('has Arabic copy for every step and button', async () => {
+    await act(() => i18n.changeLanguage('ar'))
+    restartTour()
+    const copy = [
+      ...steps().map((step) => step.content),
+      ...Object.values(joyride.props?.locale as Record<string, string>),
+    ]
+    expect(copy.filter((text) => !/[\u0600-\u06FF]/.test(text))).toEqual([])
+  })
+})

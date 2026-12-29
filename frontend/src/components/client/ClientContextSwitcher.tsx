@@ -108,11 +108,20 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
   // Load assigned clients on mount from API
   useEffect(() => {
     if (shouldShow && assignedClients.length === 0) {
-      apiClient.get('/users/me/assigned-clients')
+      // The API returns only the clients this person may see.
+      apiClient.get('/clients', { params: { page_size: 100 } })
         .then((res) => {
-          const clients = res.data?.data || res.data || [];
-          if (Array.isArray(clients) && clients.length > 0) {
-            setAssignedClients(clients);
+          const clients: Array<{ id: number; name: string; domain?: string | null }> =
+            res.data?.data?.items ?? [];
+          if (clients.length > 0) {
+            setAssignedClients(
+              clients.map((c) => ({
+                id: c.id,
+                name: c.name,
+                domain: c.domain ?? null,
+                is_primary: false,
+              }))
+            );
           }
         })
         .catch(() => {
@@ -161,7 +170,7 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden">
+        <div className="absolute top-full start-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden">
           {/* Search */}
           {assignedClients.length > 3 && (
             <div className="p-2 border-b border-border">
