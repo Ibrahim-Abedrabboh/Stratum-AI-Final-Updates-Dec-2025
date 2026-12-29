@@ -1206,6 +1206,44 @@ async def refresh_token(
             detail="User not found or inactive",
         )
 
+    # Stay in the workspace the session is in. A refresh token issued by a
+    # workspace switch names that workspace (tenant_id); refreshing used to
+    # issue home-workspace tokens regardless, silently moving the user back
+    # home about 30 minutes after a switch. Re-check the membership the way
+    # /auth/switch-tenant does; if it no longer holds, the session ends here
+    # rather than quietly continuing in a different workspace.
+    target_tenant_id = user.tenant_id
+    target_role = user.role.value
+    session_tenant = payload.get("tenant_id")
+    if isinstance(session_tenant, int) and session_tenant != user.tenant_id:
+        from app.db.auth_lookup import tenant_visit
+        from app.models import Tenant, UserTenantMembership
+
+        async with tenant_visit(db, session_tenant):
+            membership_role = (
+                await db.execute(
+                    select(UserTenantMembership.role)
+                    .join(Tenant, UserTenantMembership.tenant_id == Tenant.id)
+                    .where(
+                        UserTenantMembership.user_id == user.id,
+                        UserTenantMembership.tenant_id == session_tenant,
+                        UserTenantMembership.is_active == True,  # noqa: E712
+                        Tenant.is_deleted == False,  # noqa: E712
+                    )
+                )
+            ).scalar_one_or_none()
+        if membership_role is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="You no longer have access to this workspace. Please sign in again.",
+            )
+        target_tenant_id = session_tenant
+        target_role = (
+            membership_role.value
+            if hasattr(membership_role, "value")
+            else str(membership_role)
+        )
+
     # SECURITY: rotate by claiming the old refresh token atomically. The check
     # above and a later blacklist write let two refreshes racing with one
     # token both succeed and fork two live sessions; SET NX lets one win.
@@ -1229,12 +1267,12 @@ async def refresh_token(
     access_token = create_access_token(
         subject=user.id,
         additional_claims={
-            "tenant_id": user.tenant_id,
-            "role": user.role.value,
+            "tenant_id": target_tenant_id,
+            "role": target_role,
             "cms_role": user.cms_role,
         },
     )
-    refresh_token = create_refresh_token(subject=user.id, tenant_id=user.tenant_id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=target_tenant_id)
 
     return APIResponse(
         success=True,
