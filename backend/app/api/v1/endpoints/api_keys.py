@@ -292,13 +292,21 @@ async def regenerate_api_key(
             detail="API key not found",
         )
 
+    # A deactivated key stays deactivated: regenerating used to switch it
+    # back on, undoing a deactivation made during an incident. Create a new
+    # key instead.
+    if not api_key.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This API key is deactivated. Create a new key instead.",
+        )
+
     # Generate new key
     full_key, key_hash, key_prefix = generate_api_key("live")
 
     # Update the record
     api_key.key_hash = key_hash
     api_key.key_prefix = key_prefix
-    api_key.is_active = True
 
     await db.commit()
 

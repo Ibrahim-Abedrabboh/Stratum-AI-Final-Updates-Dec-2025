@@ -212,3 +212,21 @@ async def test_keys_of_another_tenant_stay_out_of_reach(
     assert all(k["id"] != key_id for k in listed.json()["data"])
     off = await client.patch(f"{_KEYS}/{key_id}/deactivate", headers=headers)
     assert off.status_code == 404, off.text
+
+
+async def test_regenerate_does_not_bring_back_a_deactivated_key(
+    client, db_session, superadmin_user
+):
+    """Deactivating a key during an incident must stick; make a new one instead."""
+    key_id, plaintext = await _seed_key(
+        db_session, superadmin_user["tenant_id"], superadmin_user["id"]
+    )
+    headers = _superadmin_headers(superadmin_user)
+    off = await client.patch(f"{_KEYS}/{key_id}/deactivate", headers=headers)
+    assert off.status_code == 200, off.text
+
+    regen = await client.post(f"{_KEYS}/{key_id}/regenerate", headers=headers)
+    assert regen.status_code == 409, regen.text
+    assert (
+        await client.get(_WHOAMI, headers={"X-API-Key": plaintext})
+    ).status_code == 401
