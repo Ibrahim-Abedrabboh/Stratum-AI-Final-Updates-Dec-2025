@@ -9,9 +9,9 @@ import { Step } from 'react-joyride'
 
 export type TourRole = 'superadmin' | 'account_manager' | 'tenant_admin' | 'media_buyer' | 'data_team' | 'general'
 
-export interface TourStep extends Step {
-  /** Translation key for the copy. Takes the place of `content`. */
-  contentKey?: string
+export interface TourStep extends Omit<Step, 'content'> {
+  /** Translation key for the copy. */
+  contentKey: string
 }
 
 export interface TourConfig {
@@ -34,38 +34,28 @@ export const superAdminTour: TourConfig = {
   steps: [
     {
       target: 'body',
-      content: 'Welcome to the Super Admin Control Tower! This tour will show you how to monitor platform health and manage tenants.',
+      contentKey: 'tour.superadmin.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="portfolio-kpis"]',
-      content: 'These KPIs show your platform\'s financial health - MRR, ARR, churn risk, and total budget at risk across all tenants.',
+      contentKey: 'tour.superadmin.portfolioKpis',
       placement: 'bottom',
     },
     {
       target: '[data-tour="tenant-health"]',
-      content: 'Monitor tenant health at a glance. Tenants are categorized by EMQ status - from healthy (green) to critical (red).',
+      contentKey: 'tour.superadmin.tenantHealth',
       placement: 'bottom',
     },
     {
       target: '[data-tour="emq-benchmarks"]',
-      content: 'EMQ Benchmarks show performance percentiles (P25/P50/P75) across all tenants, helping you spot systemic issues.',
+      contentKey: 'tour.superadmin.emqBenchmarks',
       placement: 'left',
-    },
-    {
-      target: '[data-tour="top-issues"]',
-      content: 'Top Issues highlights the most common problems affecting your tenants - prioritize platform-wide fixes here.',
-      placement: 'left',
-    },
-    {
-      target: '[data-tour="autopilot-distribution"]',
-      content: 'See how many tenants are in each autopilot mode. Too many in "frozen" or "cuts_only" may indicate platform issues.',
-      placement: 'top',
     },
     {
       target: '[data-tour="tenant-actions"]',
-      content: 'Click on any tenant to view their profile, override settings, or trigger support workflows.',
+      contentKey: 'tour.superadmin.tenantActions',
       placement: 'bottom',
     },
   ],
@@ -83,33 +73,33 @@ export const accountManagerTour: TourConfig = {
   steps: [
     {
       target: 'body',
-      content: 'Welcome to your Account Manager Portfolio! This tour will help you manage clients and explain performance to stakeholders.',
+      contentKey: 'tour.accountManager.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="portfolio-list"]',
-      content: 'Your portfolio shows all assigned tenants with their EMQ score, confidence band, autopilot mode, and budget at risk.',
+      contentKey: 'tour.accountManager.portfolioList',
       placement: 'bottom',
     },
     {
       target: '[data-tour="priority-alerts"]',
-      content: 'Priority alerts highlight critical tenants that need immediate attention - don\'t let these wait!',
+      contentKey: 'tour.accountManager.priorityAlerts',
       placement: 'bottom',
     },
     {
-      target: '[data-tour="tenant-narrative"]',
-      content: 'Click any tenant to see their narrative - a client-friendly summary of what changed, what\'s at risk, and what you\'re doing about it.',
-      placement: 'right',
+      target: '[data-tour="narrative-tabs"]',
+      contentKey: 'tour.accountManager.tenantNarrative',
+      placement: 'bottom',
     },
     {
       target: '[data-tour="fix-playbook"]',
-      content: 'The Fix Playbook shows prioritized issues with estimated EMQ impact. Assign owners and track resolution.',
+      contentKey: 'tour.accountManager.fixPlaybook',
       placement: 'left',
     },
     {
       target: '[data-tour="export-pdf"]',
-      content: 'Export a client-safe PDF report that explains performance in business terms - perfect for stakeholder meetings.',
+      contentKey: 'tour.accountManager.exportPdf',
       placement: 'bottom',
     },
   ],
@@ -127,33 +117,33 @@ export const tenantAdminTour: TourConfig = {
   steps: [
     {
       target: 'body',
-      content: 'Welcome to your Trust Dashboard! This tour will help you understand when you can trust your data and make confident decisions.',
+      contentKey: 'tour.tenantAdmin.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="trust-header"]',
-      content: 'The Trust Header shows your EMQ score, confidence band, and autopilot mode at a glance. Green = reliable data!',
+      contentKey: 'tour.tenantAdmin.trustHeader',
       placement: 'bottom',
     },
     {
       target: '[data-tour="confidence-band"]',
-      content: 'Your confidence band tells you how much to trust today\'s numbers: Reliable (use freely), Directional (use with caution), or Unsafe (investigate first).',
+      contentKey: 'tour.tenantAdmin.confidenceBand',
       placement: 'bottom',
     },
     {
       target: '[data-tour="autopilot-mode"]',
-      content: 'Autopilot mode shows what automated actions are allowed today. When data quality drops, automation is automatically restricted.',
+      contentKey: 'tour.tenantAdmin.autopilotMode',
       placement: 'bottom',
     },
     {
       target: '[data-tour="kpi-strip"]',
-      content: 'KPIs are stamped with your confidence level. Lower confidence = wider error bars on these numbers.',
+      contentKey: 'tour.tenantAdmin.kpiStrip',
       placement: 'bottom',
     },
     {
       target: '[data-tour="fix-playbook"]',
-      content: 'The Fix Playbook shows what needs to be fixed to improve your EMQ. Assign tasks to your team from here.',
+      contentKey: 'tour.tenantAdmin.fixPlaybook',
       placement: 'left',
     },
   ],
@@ -171,33 +161,28 @@ export const mediaBuyerTour: TourConfig = {
   steps: [
     {
       target: 'body',
-      content: 'Welcome to your Daily Console! This tour will show you how to optimize campaigns while staying within safe limits.',
+      contentKey: 'tour.mediaBuyer.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="console-header"]',
-      content: 'The header always shows your EMQ, confidence, and what actions are allowed today. Check this before making changes!',
+      contentKey: 'tour.mediaBuyer.consoleHeader',
       placement: 'bottom',
     },
     {
       target: '[data-tour="allowed-actions"]',
-      content: 'Allowed Actions tells you exactly what you can and can\'t do today based on data quality. Follow these guidelines!',
+      contentKey: 'tour.mediaBuyer.allowedActions',
       placement: 'bottom',
     },
     {
       target: '[data-tour="action-cards"]',
-      content: 'Action cards show opportunities, risks, and fixes. Each has a confidence score - higher confidence = safer to act.',
-      placement: 'left',
-    },
-    {
-      target: '[data-tour="apply-action"]',
-      content: 'Apply actions directly from here. Disabled buttons mean the action is blocked due to low data quality.',
+      contentKey: 'tour.mediaBuyer.actionCards',
       placement: 'left',
     },
     {
       target: '[data-tour="fix-first"]',
-      content: 'When data quality is low, "Fix First" tasks appear. Address these before making optimization changes.',
+      contentKey: 'tour.mediaBuyer.fixFirst',
       placement: 'top',
     },
   ],
@@ -215,38 +200,33 @@ export const dataTeamTour: TourConfig = {
   steps: [
     {
       target: 'body',
-      content: 'Welcome to the Signal Hub! This tour will help you diagnose signal issues and recover data quality fast.',
+      contentKey: 'tour.dataTeam.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="platform-signals"]',
-      content: 'Platform Signal Cards show health by platform. Click to drill down into freshness, data loss, variance, and errors.',
+      contentKey: 'tour.dataTeam.platformSignals',
       placement: 'bottom',
     },
     {
       target: '[data-tour="emq-drivers"]',
-      content: 'EMQ Drivers break down your score into components. Find the weakest driver to focus your efforts.',
+      contentKey: 'tour.dataTeam.emqDrivers',
       placement: 'left',
     },
     {
       target: '[data-tour="active-incidents"]',
-      content: 'Active Incidents shows open issues that need resolution. Click to see resolution steps and add notes.',
+      contentKey: 'tour.dataTeam.activeIncidents',
       placement: 'left',
     },
     {
       target: '[data-tour="resolution-steps"]',
-      content: 'Each incident has resolution steps. Check them off as you complete them to track progress.',
+      contentKey: 'tour.dataTeam.resolutionSteps',
       placement: 'right',
     },
     {
-      target: '[data-tour="recovery-metrics"]',
-      content: 'Recovery Metrics show your MTTR (Mean Time to Recover) and resolution rate. Track improvement over time.',
-      placement: 'left',
-    },
-    {
       target: '[data-tour="volatility-badge"]',
-      content: 'The Volatility Badge shows signal stability. High volatility means frequent incidents - focus on root causes.',
+      contentKey: 'tour.dataTeam.volatilityBadge',
       placement: 'bottom',
     },
   ],
@@ -263,26 +243,22 @@ export const generalTour: TourConfig = {
   steps: [
     {
       target: 'body',
-      content: '',
       contentKey: 'tour.welcome',
       placement: 'center',
       disableBeacon: true,
     },
     {
       target: '[data-tour="sidebar"]',
-      content: '',
       contentKey: 'tour.sidebar',
       placement: 'right',
     },
     {
       target: '[data-tour="overview"]',
-      content: '',
       contentKey: 'tour.overview',
       placement: 'right',
     },
     {
       target: '[data-tour="settings"]',
-      content: '',
       contentKey: 'tour.settings',
       placement: 'bottom',
     },
