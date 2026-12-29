@@ -913,13 +913,6 @@ tailwind.config = {
           All plans include the core platform. Upgrade for advanced AI models and higher limits.
         </p>
 
-        <!-- Billing Toggle -->
-        <div class="inline-flex items-center gap-4 p-1.5 rounded-full glass">
-          <button onclick="setBilling('monthly')" id="monthly-btn" class="px-6 py-2 rounded-full text-sm font-medium transition-all text-gray-400 hover:text-white">Monthly</button>
-          <button onclick="setBilling('annual')" id="annual-btn" class="px-6 py-2 rounded-full text-sm font-medium transition-all bg-gradient-to-r from-green-500 to-emerald-500 text-white">
-            Annual<span class="ml-2 text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">Save 20%</span>
-          </button>
-        </div>
       </div>
 
       <!-- Pricing Cards -->
@@ -936,10 +929,10 @@ tailwind.config = {
             <p class="text-sm text-gray-400 mb-6">For growing teams getting started with AI-powered revenue ops</p>
             <div class="mb-6">
               <div class="flex items-baseline gap-2">
-                <span class="text-4xl font-bold text-white" id="starter-price">$249</span>
+                <span class="text-4xl font-bold text-white" id="starter-price">$299</span>
                 <span class="text-gray-500">/month</span>
               </div>
-              <div class="text-xs text-gray-500 mt-1" id="starter-billing">Billed annually ($2,988/year)</div>
+              <div class="text-xs text-gray-500 mt-1" id="starter-billing">Billed monthly</div>
             </div>
             <a href="/signup" class="block w-full py-3 px-6 rounded-xl text-center font-medium bg-white/[0.05] border border-white/10 text-white hover:bg-white/10 transition-all">
               Start Free Trial <svg class="inline-block w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
@@ -968,10 +961,10 @@ tailwind.config = {
             <p class="text-sm text-gray-400 mb-6">For scaling teams that need full AI capabilities</p>
             <div class="mb-6">
               <div class="flex items-baseline gap-2">
-                <span class="text-4xl font-bold text-white" id="pro-price">$649</span>
+                <span class="text-4xl font-bold text-white" id="pro-price">$799</span>
                 <span class="text-gray-500">/month</span>
               </div>
-              <div class="text-xs text-gray-500 mt-1" id="pro-billing">Billed annually ($7,788/year)</div>
+              <div class="text-xs text-gray-500 mt-1" id="pro-billing">Billed monthly</div>
             </div>
             <a href="/signup" class="block w-full py-3 px-6 rounded-xl text-center font-medium bg-gradient-to-r from-amber-500 to-yellow-500 text-white hover:opacity-90 transition-all">
               Start Free Trial <svg class="inline-block w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
@@ -1448,21 +1441,6 @@ tailwind.config = {
       }
     }
 
-    // Pricing Billing Toggle
-    function setBilling(cycle) {
-      const isAnnual = cycle === 'annual';
-      document.getElementById('monthly-btn').className = `px-6 py-2 rounded-full text-sm font-medium transition-all ${isAnnual ? 'text-gray-400 hover:text-white' : 'bg-white/10 text-white'}`;
-      document.getElementById('annual-btn').className = `px-6 py-2 rounded-full text-sm font-medium transition-all ${isAnnual ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('annual-btn').innerHTML = isAnnual
-        ? 'Annual<span class="ml-2 text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">Save 20%</span>'
-        : 'Annual<span class="ml-2 text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">Save 20%</span>';
-
-      // Update prices
-      document.getElementById('starter-price').textContent = isAnnual ? '$249' : '$299';
-      document.getElementById('starter-billing').textContent = isAnnual ? 'Billed annually ($2,988/year)' : 'Billed monthly';
-      document.getElementById('pro-price').textContent = isAnnual ? '$649' : '$799';
-      document.getElementById('pro-billing').textContent = isAnnual ? 'Billed annually ($7,788/year)' : 'Billed monthly';
-    }
 
     // Fade-in animations on scroll
     const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -100px 0px' };

@@ -9,11 +9,12 @@ import { MktHero, MktCard, MktPrimaryButton, MktSecondaryButton } from '@/compon
 import { pageSEO, SEO } from '@/components/common/SEO';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { DocumentCheckIcon } from '@heroicons/react/24/outline';
-import { tx } from '@/i18n/tx';
+import { isArabic, tx } from '@/i18n/tx';
 
 export default function DPA() {
   const { data: page } = usePublicPage('dpa');
-  const hasCMSContent = !!(page?.content && page.content.length > 0);
+  // The CMS copy is English only, so Arabic uses the translated page below.
+  const hasCMSContent = !isArabic() && !!(page?.content && page.content.length > 0);
 
   const seoTitle = page?.meta_title || pageSEO.dpa.title;
   const seoDescription = page?.meta_description || pageSEO.dpa.description;

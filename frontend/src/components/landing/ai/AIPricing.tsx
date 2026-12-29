@@ -16,8 +16,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { tx } from '@/i18n/tx';
 
-type BillingCycle = 'monthly' | 'annual';
-
 interface PricingFeature {
   name: string;
   starter: boolean | string;
@@ -33,7 +31,6 @@ const pricingTiers = [
     description: 'For growing teams getting started with AI-powered revenue ops',
     icon: RocketLaunchIcon,
     monthlyPrice: 299,
-    annualPrice: 249,
     color: 'from-blue-500 to-cyan-500',
     bgColor: 'from-blue-500/5 to-cyan-500/5',
     borderColor: 'border-blue-500/20',
@@ -52,7 +49,6 @@ const pricingTiers = [
     description: 'For scaling teams that need full AI capabilities',
     icon: SparklesIcon,
     monthlyPrice: 799,
-    annualPrice: 649,
     color: 'from-purple-500 to-violet-500',
     bgColor: 'from-purple-500/10 to-violet-500/5',
     borderColor: 'border-purple-500/30',
@@ -71,7 +67,6 @@ const pricingTiers = [
     description: 'For large organizations with custom requirements',
     icon: BuildingOffice2Icon,
     monthlyPrice: null,
-    annualPrice: null,
     color: 'from-orange-500 to-amber-500',
     bgColor: 'from-orange-500/5 to-amber-500/5',
     borderColor: 'border-orange-500/20',
@@ -223,7 +218,6 @@ const FeatureValue = ({ value }: { value: boolean | string }) => {
 export default function AIPricing() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
   const [showAllFeatures, setShowAllFeatures] = useState(false);
 
   return (
@@ -261,36 +255,10 @@ export default function AIPricing() {
             </span>
           </h2>
 
-          <p className="text-lg max-w-2xl mb-10 text-foreground/50">
+          <p className="text-lg max-w-2xl text-foreground/50">
             {tx('All plans include the core platform. Upgrade for advanced AI models and higher limits.')}
           </p>
 
-          {/* Billing Toggle */}
-          <div className="inline-flex items-center gap-4 p-1.5 rounded-full bg-foreground/[0.03] border border-foreground/[0.05]">
-            <button
-              onClick={() => setBillingCycle('monthly')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
-                billingCycle === 'monthly'
-                  ? 'bg-foreground/10 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              {tx('Monthly')}
-            </button>
-            <button
-              onClick={() => setBillingCycle('annual')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
-                billingCycle === 'annual'
-                  ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              {tx('Annual')}
-              <span className="ms-2 text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">
-                {tx('Save 20%')}
-              </span>
-            </button>
-          </div>
         </motion.div>
 
         {/* Pricing Cards */}
@@ -301,7 +269,7 @@ export default function AIPricing() {
           className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16"
         >
           {pricingTiers.map((tier, index) => {
-            const price = billingCycle === 'monthly' ? tier.monthlyPrice : tier.annualPrice;
+            const price = tier.monthlyPrice;
 
             return (
               <motion.div
@@ -344,11 +312,6 @@ export default function AIPricing() {
                       </div>
                     ) : (
                       <div className="text-2xl font-bold text-white">{tx('Custom Pricing')}</div>
-                    )}
-                    {billingCycle === 'annual' && price && (
-                      <div className="text-xs text-gray-500 mt-1">
-                        {tx('Billed annually (${{price}}/year)', { price: price * 12 })}
-                      </div>
                     )}
                   </div>
 

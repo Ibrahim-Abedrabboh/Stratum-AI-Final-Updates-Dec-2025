@@ -13,7 +13,8 @@ import { isArabic, tx } from '@/i18n/tx';
 
 export default function Privacy() {
   const { data: page } = usePublicPage('privacy');
-  const hasCMSContent = !!(page?.content && page.content.length > 0);
+  // The CMS copy is English only, so Arabic uses the translated page below.
+  const hasCMSContent = !isArabic() && !!(page?.content && page.content.length > 0);
 
   const seoTitle = page?.meta_title || pageSEO.privacy.title;
   const seoDescription = page?.meta_description || pageSEO.privacy.description;

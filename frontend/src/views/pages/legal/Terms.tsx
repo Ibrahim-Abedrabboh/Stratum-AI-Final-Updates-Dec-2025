@@ -9,11 +9,12 @@ import { MktHero, MktCard } from '@/components/landing/marketing';
 import { pageSEO, SEO } from '@/components/common/SEO';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
-import { tx } from '@/i18n/tx';
+import { isArabic, tx } from '@/i18n/tx';
 
 export default function Terms() {
   const { data: page } = usePublicPage('terms');
-  const hasCMSContent = !!(page?.content && page.content.length > 0);
+  // The CMS copy is English only, so Arabic uses the translated page below.
+  const hasCMSContent = !isArabic() && !!(page?.content && page.content.length > 0);
 
   const seoTitle = page?.meta_title || pageSEO.terms.title;
   const seoDescription = page?.meta_description || pageSEO.terms.description;

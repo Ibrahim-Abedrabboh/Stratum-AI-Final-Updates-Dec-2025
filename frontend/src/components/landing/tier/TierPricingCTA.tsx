@@ -12,7 +12,6 @@ import { tx } from '@/i18n/tx';
 const pricingTooltips = {
   adSpendLimit: 'Total monthly ad spend across all connected accounts. Upgrade when you exceed.',
   accountLimit: 'Number of ad platform accounts (Meta, Google, TikTok, Snapchat) you can connect.',
-  savings: 'Save by committing to annual billing. Cancel anytime with prorated refund.',
   soc2: 'SOC 2 Type II certified. Your data security is audited annually.',
   gdpr: 'Full GDPR compliance with consent management and data deletion.',
   noCard: "Start your trial instantly. Add payment only when you're ready to continue.",
@@ -125,16 +124,6 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                       {tx(pricing.accountLimit)}
                     </span>
                   </SmartTooltip>
-                  {pricing.savings && (
-                    <SmartTooltip content={pricingTooltips.savings} position="right">
-                      <Badge
-                        variant="outline"
-                        className="mt-3 text-green-400 border-green-500/30 bg-green-500/10 cursor-help"
-                      >
-                        {tx(pricing.savings)}
-                      </Badge>
-                    </SmartTooltip>
-                  )}
                 </div>
 
                 {/* CTAs */}

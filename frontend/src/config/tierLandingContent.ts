@@ -54,7 +54,6 @@ export interface TierPricing {
   period: string;
   adSpendLimit: string;
   accountLimit: string;
-  savings?: string;
   nextTier?: {
     name: string;
     teaser: string;
@@ -410,7 +409,6 @@ const professionalContent: TierContent = {
     period: '/month',
     adSpendLimit: 'Up to $500K monthly ad spend',
     accountLimit: '15 ad accounts',
-    savings: 'Save $1,188/year with annual billing',
     nextTier: {
       name: 'Enterprise',
       teaser: 'Need unlimited accounts and custom automations?',

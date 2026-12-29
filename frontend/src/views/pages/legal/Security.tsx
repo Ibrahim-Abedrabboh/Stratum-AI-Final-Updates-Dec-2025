@@ -15,7 +15,7 @@ import {
   ServerIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
-import { tx } from '@/i18n/tx';
+import { isArabic, tx } from '@/i18n/tx';
 
 const securityFeatures = [
   {
@@ -52,7 +52,8 @@ const securityFeatures = [
 
 export default function Security() {
   const { data: page } = usePublicPage('security');
-  const hasCMSContent = !!(page?.content && page.content.length > 0);
+  // The CMS copy is English only, so Arabic uses the translated page below.
+  const hasCMSContent = !isArabic() && !!(page?.content && page.content.length > 0);
 
   const seoTitle = page?.meta_title || pageSEO.security.title;
   const seoDescription = page?.meta_description || pageSEO.security.description;

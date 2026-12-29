@@ -86,7 +86,7 @@ const fallbackFaqs = [
   },
   {
     q: 'What payment methods do you accept?',
-    a: 'We accept all major credit cards, ACH transfers, and wire transfers for annual Enterprise plans.',
+    a: 'We accept all major credit cards, ACH transfers, and wire transfers for Enterprise plans.',
   },
 ];
 
