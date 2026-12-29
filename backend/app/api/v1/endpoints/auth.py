@@ -773,7 +773,7 @@ async def _issue_login_tokens(request: Request, user: User, db: AsyncSession) ->
             # NOTE: email intentionally excluded from JWT to prevent PII leakage
         },
     )
-    refresh_token = create_refresh_token(subject=user.id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=user.tenant_id)
 
     audit_log = AuditLog(
         tenant_id=user.tenant_id,
@@ -1206,8 +1206,26 @@ async def refresh_token(
             detail="User not found or inactive",
         )
 
-    # SECURITY: Revoke the old refresh token before issuing new ones (token rotation)
-    await blacklist_token(token_data.refresh_token, payload)
+    # SECURITY: rotate by claiming the old refresh token atomically. The check
+    # above and a later blacklist write let two refreshes racing with one
+    # token both succeed and fork two live sessions; SET NX lets one win.
+    from app.core.security import claim_token_once
+
+    try:
+        claimed = await claim_token_once(token_data.refresh_token, payload)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.warning(
+            "redis_unavailable_during_refresh", error_type=type(exc).__name__
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to verify session. Please try again.",
+        ) from exc
+    if not claimed:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token has been revoked",
+        )
 
     # Create new tokens
     access_token = create_access_token(
@@ -1218,7 +1236,7 @@ async def refresh_token(
             "cms_role": user.cms_role,
         },
     )
-    refresh_token = create_refresh_token(subject=user.id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=user.tenant_id)
 
     return APIResponse(
         success=True,
@@ -1338,8 +1356,10 @@ async def revoke_refresh_token(
             detail="Unable to end the session. Please try again.",
         ) from exc
 
-    # Audit in the user's own tenant, as /logout does. A user who no longer
-    # exists has nothing to audit against; the token is revoked regardless.
+    # Audit in the workspace the session was in: the token's tenant_id claim
+    # (signed by us) when it has one, else the user's home tenant (tokens
+    # issued before the claim existed). A user who no longer exists has
+    # nothing to audit against; the token is revoked regardless.
     try:
         user_id = int(payload["sub"])
     except (KeyError, TypeError, ValueError):
@@ -1347,7 +1367,13 @@ async def revoke_refresh_token(
 
     from app.db.auth_lookup import scope_to_tenant, user_tenant
 
-    tenant_id = await user_tenant(db, user_id)
+    home_tenant = await user_tenant(db, user_id)
+    claimed_tenant = payload.get("tenant_id")
+    tenant_id = (
+        int(claimed_tenant)
+        if home_tenant is not None and isinstance(claimed_tenant, int)
+        else home_tenant
+    )
     if tenant_id is not None:
         await scope_to_tenant(db, tenant_id)
         db.add(
@@ -1536,6 +1562,29 @@ async def switch_tenant(
                     detail="Unable to switch workspace right now. Please try again.",
                 ) from exc
 
+    # End the access token this switch was made with: it is scoped to the
+    # previous workspace and would otherwise keep working for up to 30
+    # minutes next to the new one. The client reloads after a switch, so no
+    # request still depends on it. Fails closed like the refresh revocation.
+    from app.middleware.tenant import bearer_token
+
+    old_access = bearer_token(request)
+    old_access_payload = decode_token(old_access) if old_access else None
+    if old_access and old_access_payload and old_access_payload.get("type") == "access":
+        from redis.exceptions import RedisError
+
+        try:
+            await blacklist_token(old_access, old_access_payload)
+        except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+            logger.warning(
+                "redis_unavailable_switch_revoke_access",
+                error_type=type(exc).__name__,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Unable to switch workspace right now. Please try again.",
+            ) from exc
+
     access_token = create_access_token(
         subject=user.id,
         additional_claims={
@@ -1544,7 +1593,7 @@ async def switch_tenant(
             "cms_role": user.cms_role,
         },
     )
-    refresh_token = create_refresh_token(subject=user.id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=tenant.id)
 
     # Audit log the switch, recorded in the target tenant (membership verified)
     await scope_to_tenant(db, tenant.id)
