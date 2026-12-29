@@ -1,5 +1,5 @@
 # =============================================================================
-# Stratum AI - Integration Module Tests
+# Stratum AI - Stratum module component tests
 # =============================================================================
 """
 Test suite for the Stratum integration module.
@@ -11,25 +11,11 @@ Tests:
 - Integration bridge
 """
 
-import sys
-from pathlib import Path
-
-# Fix Windows encoding
-if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
-# Add parent directory to path for imports
-sys.path.insert(
-    0,
-    str(Path(__file__).resolve().parent.parent.parent.parent.parent),
-)
-
 from datetime import UTC, datetime, timedelta
 
-# Use ASCII-compatible symbols for Windows
-PASS = "[PASS]"
-FAIL = "[FAIL]"
-CHECK = "[OK]"
+import pytest
+
+pytestmark = pytest.mark.unit
 
 
 def test_models():
@@ -124,7 +110,6 @@ def test_models():
     print("[OK] AutomationAction model works correctly")
 
     print("\n[PASS] All model tests passed!")
-    return True
 
 
 def test_signal_health_calculator():
@@ -221,7 +206,6 @@ def test_signal_health_calculator():
     print("[OK] A missing data timestamp scores 0")
 
     print("\n[PASS] All signal health calculator tests passed!")
-    return True
 
 
 def test_trust_gate():
@@ -357,7 +341,6 @@ def test_trust_gate():
     print("[OK] Emergency action always passes")
 
     print("\n[PASS] All trust gate tests passed!")
-    return True
 
 
 def test_integration_bridge():
@@ -496,7 +479,6 @@ def test_integration_bridge():
     print("[OK] create_automation_action works")
 
     print("\n[PASS] All integration bridge tests passed!")
-    return True
 
 
 def test_adapter_registry():
@@ -523,59 +505,3 @@ def test_adapter_registry():
     print("[OK] is_registered works")
 
     print("\n[PASS] All adapter registry tests passed!")
-    return True
-
-
-def run_all_tests():
-    """Run all tests and report results."""
-    print("\n" + "=" * 60)
-    print("STRATUM INTEGRATION MODULE TEST SUITE")
-    print("=" * 60)
-
-    tests = [
-        ("Models", test_models),
-        ("Signal Health Calculator", test_signal_health_calculator),
-        ("Trust Gate", test_trust_gate),
-        ("Integration Bridge", test_integration_bridge),
-        ("Adapter Registry", test_adapter_registry),
-    ]
-
-    results = []
-    for name, test_func in tests:
-        try:
-            success = test_func()
-            results.append((name, success, None))
-        except Exception as e:
-            import traceback
-
-            results.append((name, False, str(e)))
-            print(f"\n[FAIL] {name} FAILED: {e}")
-            traceback.print_exc()
-
-    # Summary
-    print("\n" + "=" * 60)
-    print("TEST SUMMARY")
-    print("=" * 60)
-
-    passed = sum(1 for _, success, _ in results if success)
-    total = len(results)
-
-    for name, success, error in results:
-        status = "[PASS] PASS" if success else "[FAIL] FAIL"
-        print(f"  {status} - {name}")
-        if error:
-            print(f"         Error: {error}")
-
-    print(f"\nTotal: {passed}/{total} tests passed")
-
-    if passed == total:
-        print("\n*** ALL TESTS PASSED!")
-        return True
-    else:
-        print(f"\n[WARN] {total - passed} test(s) failed")
-        return False
-
-
-if __name__ == "__main__":
-    success = run_all_tests()
-    sys.exit(0 if success else 1)
