@@ -19,6 +19,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { WidgetState } from '@/components/widgets/WidgetState'
 import { cn } from '@/lib/utils'
+import { ltrSign, tx } from '@/i18n/tx'
 
 // Types
 type ModelType = 'roas_optimizer' | 'conversion_predictor' | 'ltv_predictor' | 'attribution'
@@ -214,9 +215,9 @@ export default function ModelExplainability() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Model Explainability</h1>
+          <h1 className="text-2xl font-bold">{tx('Model Explainability')}</h1>
           <p className="text-muted-foreground">
-            Understand how ML models make predictions with SHAP and LIME
+            {tx('Understand how ML models make predictions with SHAP and LIME')}
           </p>
         </div>
         <select
@@ -226,7 +227,7 @@ export default function ModelExplainability() {
         >
           {Object.entries(modelTypeLabels).map(([value, label]) => (
             <option key={value} value={value}>
-              {label}
+              {tx(label)}
             </option>
           ))}
         </select>
@@ -246,7 +247,7 @@ export default function ModelExplainability() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </nav>
@@ -264,22 +265,22 @@ export default function ModelExplainability() {
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-2">
                   <CpuChipIcon className="h-5 w-5 text-primary" />
-                  <p className="text-sm text-muted-foreground">Model</p>
+                  <p className="text-sm text-muted-foreground">{tx('Model')}</p>
                 </div>
-                <p className="text-xl font-bold">{modelInfo.name}</p>
+                <p className="text-xl font-bold">{tx(modelInfo.name)}</p>
                 <p className="text-sm text-muted-foreground">v{modelInfo.version}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground mb-2">Features</p>
+                <p className="text-sm text-muted-foreground mb-2">{tx('Features')}</p>
                 <p className="text-2xl font-bold">{modelInfo.featureCount}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground mb-2">Training Samples</p>
+                <p className="text-sm text-muted-foreground mb-2">{tx('Training Samples')}</p>
                 <p className="text-2xl font-bold">{modelInfo.sampleCount.toLocaleString()}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <p className="text-sm text-muted-foreground mb-2">
-                  {modelInfo.metrics.accuracy !== undefined ? 'Accuracy' : 'RMSE'}
+                  {modelInfo.metrics.accuracy !== undefined ? tx('Accuracy') : tx('RMSE')}
                 </p>
                 <p className="text-2xl font-bold">
                   {modelInfo.metrics.accuracy !== undefined
@@ -294,7 +295,7 @@ export default function ModelExplainability() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center gap-3 mb-6">
               <ChartBarIcon className="h-6 w-6 text-primary" />
-              <h2 className="text-lg font-semibold">Feature Importance</h2>
+              <h2 className="text-lg font-semibold">{tx('Feature Importance')}</h2>
             </div>
 
             {!featureImportance?.length && <WidgetState query={importanceQuery} />}
@@ -303,7 +304,7 @@ export default function ModelExplainability() {
                 <div key={feature.feature}>
                   <div className="flex items-center justify-between text-sm mb-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{feature.feature}</span>
+                      <span className="font-medium">{tx(feature.feature)}</span>
                       {feature.direction === 'positive' && (
                         <ArrowTrendingUpIcon className="h-4 w-4 text-emerald-500" />
                       )}
@@ -326,7 +327,7 @@ export default function ModelExplainability() {
                       style={{ width: `${(Math.abs(feature.importance) / maxImportance) * 100}%` }}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">{feature.description}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{tx(feature.description)}</p>
                 </div>
               ))}
             </div>
@@ -337,16 +338,12 @@ export default function ModelExplainability() {
             <div className="flex items-start gap-3">
               <InformationCircleIcon className="h-6 w-6 text-blue-600 mt-0.5" />
               <div>
-                <h3 className="font-medium text-blue-900 dark:text-blue-100">About Model Explainability</h3>
+                <h3 className="font-medium text-blue-900 dark:text-blue-100">{tx('About Model Explainability')}</h3>
                 <p className="text-sm text-blue-700 dark:text-blue-300 mt-2">
-                  <strong>SHAP (SHapley Additive exPlanations)</strong> uses game theory to calculate
-                  feature contributions. Each feature's SHAP value represents its contribution to pushing
-                  the prediction away from the baseline.
+                  <strong>{tx('SHAP (SHapley Additive exPlanations)')}</strong> {tx('uses game theory to calculate feature contributions. Each feature\'s SHAP value represents its contribution to pushing the prediction away from the baseline.')}
                 </p>
                 <p className="text-sm text-blue-700 dark:text-blue-300 mt-2">
-                  <strong>LIME (Local Interpretable Model-agnostic Explanations)</strong> creates
-                  locally faithful explanations by training interpretable models on perturbations of
-                  the input.
+                  <strong>{tx('LIME (Local Interpretable Model-agnostic Explanations)')}</strong> {tx('creates locally faithful explanations by training interpretable models on perturbations of the input.')}
                 </p>
               </div>
             </div>
@@ -361,7 +358,7 @@ export default function ModelExplainability() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center gap-3 mb-6">
               <SparklesIcon className="h-6 w-6 text-purple-600" />
-              <h2 className="text-lg font-semibold">SHAP Feature Summary</h2>
+              <h2 className="text-lg font-semibold">{tx('SHAP Feature Summary')}</h2>
             </div>
 
             {!shapSummary?.features.length && <WidgetState query={shapQuery} />}
@@ -369,7 +366,7 @@ export default function ModelExplainability() {
               <div className="space-y-4">
                 {shapSummary.features.slice(0, 15).map((feature) => (
                   <div key={feature.name} className="flex items-center gap-4">
-                    <div className="w-40 text-sm font-medium truncate">{feature.name}</div>
+                    <div className="w-40 text-sm font-medium truncate">{tx(feature.name)}</div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <div
@@ -380,7 +377,7 @@ export default function ModelExplainability() {
                         />
                       </div>
                     </div>
-                    <div className="w-20 text-right text-sm text-muted-foreground">
+                    <div className="w-20 text-end text-sm text-muted-foreground">
                       {feature.meanAbsShap.toFixed(4)}
                     </div>
                   </div>
@@ -390,10 +387,7 @@ export default function ModelExplainability() {
 
             <div className="mt-6 p-4 rounded-lg bg-muted/50">
               <p className="text-sm">
-                <span className="font-medium">How to read:</span> Features are ranked by their
-                mean absolute SHAP value across all samples. Higher values indicate features that
-                have more impact on predictions. The color gradient shows the distribution of
-                SHAP values (blue = negative impact, red = positive impact).
+                <span className="font-medium">{tx('How to read:')}</span> {tx('Features are ranked by their mean absolute SHAP value across all samples. Higher values indicate features that have more impact on predictions. The color gradient shows the distribution of SHAP values (blue = negative impact, red = positive impact).')}
               </p>
             </div>
           </div>
@@ -407,12 +401,11 @@ export default function ModelExplainability() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center gap-3 mb-6">
               <BeakerIcon className="h-6 w-6 text-emerald-600" />
-              <h2 className="text-lg font-semibold">LIME Local Explanations</h2>
+              <h2 className="text-lg font-semibold">{tx('LIME Local Explanations')}</h2>
             </div>
 
             <p className="text-muted-foreground mb-6">
-              LIME explains individual predictions by learning a simple, interpretable model
-              around the prediction point.
+              {tx('LIME explains individual predictions by learning a simple, interpretable model around the prediction point.')}
             </p>
 
             {/* No screen can pick a prediction to explain yet, so there is nothing to show. */}
@@ -427,24 +420,23 @@ export default function ModelExplainability() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center gap-3 mb-6">
               <SparklesIcon className="h-6 w-6 text-primary" />
-              <h2 className="text-lg font-semibold">Lifetime Value Predictions</h2>
+              <h2 className="text-lg font-semibold">{tx('Lifetime Value Predictions')}</h2>
             </div>
 
             <p className="text-muted-foreground mb-6">
-              ML-powered LTV predictions help you understand customer value and optimize
-              acquisition strategies.
+              {tx('ML-powered LTV predictions help you understand customer value and optimize acquisition strategies.')}
             </p>
 
             {/* LTV Calculator */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <h4 className="font-medium">Predict LTV for all customers</h4>
+                <h4 className="font-medium">{tx('Predict LTV for all customers')}</h4>
                 <button
                   onClick={() => ltvPrediction.mutate({ segment: 'all' })}
                   disabled={ltvPrediction.isPending}
                   className="w-full px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
-                  {ltvPrediction.isPending ? 'Calculating...' : 'Calculate LTV'}
+                  {ltvPrediction.isPending ? tx('Calculating...') : tx('Calculate LTV')}
                 </button>
               </div>
 
@@ -456,24 +448,24 @@ export default function ModelExplainability() {
               {ltvPrediction.data && (
                 <div className="space-y-4">
                   <div className="rounded-lg bg-primary/10 p-4">
-                    <p className="text-sm text-muted-foreground">Predicted LTV</p>
+                    <p className="text-sm text-muted-foreground">{tx('Predicted LTV')}</p>
                     <p className="text-3xl font-bold text-primary">
                       ${ltvPrediction.data.predictedLTV.toFixed(2)}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {ltvPrediction.data.timeHorizon} | {(ltvPrediction.data.confidence * 100).toFixed(0)}% confidence
+                      {tx('{{timeHorizon}} | {{confidence}}% confidence', { timeHorizon: ltvPrediction.data.timeHorizon, confidence: (ltvPrediction.data.confidence * 100).toFixed(0) })}
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-sm font-medium">Key Factors</p>
+                    <p className="text-sm font-medium">{tx('Key Factors')}</p>
                     {ltvPrediction.data.factors.slice(0, 5).map((factor) => (
                       <div key={factor.feature} className="flex items-center justify-between text-sm">
-                        <span>{factor.feature}</span>
+                        <span>{tx(factor.feature)}</span>
                         <span className={cn(
                           factor.direction === 'positive' ? 'text-emerald-600' : 'text-red-600'
                         )}>
-                          {factor.direction === 'positive' ? '+' : '-'}{(factor.importance * 100).toFixed(0)}%
+                          {factor.direction === 'positive' ? ltrSign('+') : ltrSign('-')}{(factor.importance * 100).toFixed(0)}%
                         </span>
                       </div>
                     ))}

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { CheckIcon } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 export function Pricing() {
   const navigate = useNavigate();
@@ -67,10 +68,10 @@ export function Pricing() {
         {/* Section header */}
         <div className="text-center mb-16">
           <h2 className="text-h1 text-white mb-4">
-            Simple, transparent pricing
+            {tx('Simple, transparent pricing')}
           </h2>
           <p className="text-body text-muted-foreground max-w-2xl mx-auto">
-            Start free for 14 days. No credit card required. Cancel anytime.
+            {tx('Start free for 14 days. No credit card required. Cancel anytime.')}
           </p>
         </div>
 
@@ -89,18 +90,18 @@ export function Pricing() {
               {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="px-4 py-1 rounded-full  text-white text-meta font-medium">
-                    {plan.badge}
+                    {tx(plan.badge)}
                   </span>
                 </div>
               )}
 
               {/* Plan header */}
               <div className="mb-8">
-                <h3 className="text-h3 text-white mb-2">{plan.name}</h3>
-                <p className="text-meta text-muted-foreground mb-4">{plan.description}</p>
+                <h3 className="text-h3 text-white mb-2">{tx(plan.name)}</h3>
+                <p className="text-meta text-muted-foreground mb-4">{tx(plan.description)}</p>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[40px] font-bold text-white">{plan.price}</span>
-                  <span className="text-body text-muted-foreground">{plan.period}</span>
+                  <span className="text-[40px] font-bold text-white">{tx(plan.price)}</span>
+                  <span className="text-body text-muted-foreground">{tx(plan.period)}</span>
                 </div>
               </div>
 
@@ -109,7 +110,7 @@ export function Pricing() {
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-3">
                     <CheckIcon className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
-                    <span className="text-body text-muted-foreground">{feature}</span>
+                    <span className="text-body text-muted-foreground">{tx(feature)}</span>
                   </li>
                 ))}
               </ul>
@@ -123,7 +124,7 @@ export function Pricing() {
                     : 'bg-foreground/5 text-white border border-foreground/10 hover:bg-foreground/10'
                 }`}
               >
-                {plan.cta}
+                {tx(plan.cta)}
               </button>
             </div>
           ))}
@@ -132,13 +133,13 @@ export function Pricing() {
         {/* FAQ teaser */}
         <div className="mt-16 text-center">
           <p className="text-body text-muted-foreground">
-            Have questions?{' '}
+            {tx('Have questions?')}{' '}
             <button type="button" className="text-stratum-400 hover:text-stratum-300 transition-colors">
-              Check our FAQ
+              {tx('Check our FAQ')}
             </button>{' '}
-            or{' '}
+            {tx('or')}{' '}
             <a href="mailto:sales@stratum.ai" className="text-stratum-400 hover:text-stratum-300 transition-colors">
-              contact sales
+              {tx('contact sales')}
             </a>
           </p>
         </div>

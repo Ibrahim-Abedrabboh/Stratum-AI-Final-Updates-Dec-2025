@@ -17,6 +17,7 @@ import {
   UserMinusIcon,
 } from '@heroicons/react/24/outline';
 import { useCampaignAnalytics } from '@/api/newsletter';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -55,7 +56,7 @@ function formatPercent(value: number): string {
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return '\u2014';
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(dateLocale('en-US'), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -66,7 +67,7 @@ function formatDate(dateStr: string | null): string {
 
 function formatTimestamp(dateStr: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(dateLocale('en-US'), {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -137,7 +138,7 @@ function StatCard({
       <div className="text-2xl font-bold text-[rgba(245,245,247,0.92)]">
         {formatNumber(value)}
       </div>
-      <div className="text-sm text-[rgba(245,245,247,0.6)] mt-1">{label}</div>
+      <div className="text-sm text-[rgba(245,245,247,0.6)] mt-1">{tx(label)}</div>
       {rate !== undefined && (
         <div className={`text-sm font-medium mt-1 ${rateColor}`}>
           {formatPercent(rate)}
@@ -153,7 +154,7 @@ function EventBadge({ type }: { type: string }) {
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${style}`}
     >
-      {type}
+      {tx(type)}
     </span>
   );
 }
@@ -225,8 +226,8 @@ export default function NewsletterAnalytics() {
           to="/dashboard/newsletter/campaigns"
           className="inline-flex items-center gap-1.5 text-sm text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] transition-colors mb-3"
         >
-          <ArrowLeftIcon className="h-4 w-4" />
-          Back to Campaigns
+          <ArrowLeftIcon className="rtl-flip h-4 w-4" />
+          {tx('Back to Campaigns')}
         </Link>
 
         <h1 className="text-2xl font-bold text-[rgba(245,245,247,0.92)]">
@@ -236,8 +237,8 @@ export default function NewsletterAnalytics() {
           {campaign.subject}
         </p>
         <p className="text-xs text-[rgba(245,245,247,0.35)] mt-1">
-          {campaign.sent_at ? `Sent on ${formatDate(campaign.sent_at)}` : 'Not sent yet'}
-          {campaign.completed_at && ` \u00B7 Completed ${formatDate(campaign.completed_at)}`}
+          {campaign.sent_at ? tx('Sent on {{sent_at}}', { sent_at: formatDate(campaign.sent_at) }) : tx('Not sent yet')}
+          {campaign.completed_at && tx(' · Completed {{completed_at}}', { completed_at: formatDate(campaign.completed_at) })}
         </p>
       </div>
 
@@ -247,36 +248,36 @@ export default function NewsletterAnalytics() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <StatCard
           icon={PaperAirplaneIcon}
-          label="Total Sent"
+          label={tx('Total Sent')}
           value={campaign.total_sent}
         />
         <StatCard
           icon={InboxIcon}
-          label="Delivered"
+          label={tx('Delivered')}
           value={campaign.total_delivered}
         />
         <StatCard
           icon={EnvelopeOpenIcon}
-          label="Opened"
+          label={tx('Opened')}
           value={campaign.total_opened}
           rate={open_rate}
         />
         <StatCard
           icon={CursorArrowRaysIcon}
-          label="Clicked"
+          label={tx('Clicked')}
           value={campaign.total_clicked}
           rate={click_rate}
         />
         <StatCard
           icon={ExclamationCircleIcon}
-          label="Bounced"
+          label={tx('Bounced')}
           value={campaign.total_bounced}
           rate={bounce_rate}
           rateColor="text-red-400"
         />
         <StatCard
           icon={UserMinusIcon}
-          label="Unsubscribed"
+          label={tx('Unsubscribed')}
           value={campaign.total_unsubscribed}
           rate={unsubscribe_rate}
           rateColor="text-orange-400"
@@ -288,7 +289,7 @@ export default function NewsletterAnalytics() {
       {/* ----------------------------------------------------------------- */}
       <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6">
         <h2 className="text-lg font-semibold text-[rgba(245,245,247,0.92)] mb-5">
-          Delivery Funnel
+          {tx('Delivery Funnel')}
         </h2>
         <div className="space-y-4">
           {funnelStages.map((stage, idx) => {
@@ -303,10 +304,10 @@ export default function NewsletterAnalytics() {
               <div key={stage.label}>
                 {/* Drop-off indicator */}
                 {dropPct !== null && (
-                  <div className="flex items-center gap-2 mb-1.5 ml-2">
+                  <div className="flex items-center gap-2 mb-1.5 ms-2">
                     <div className="h-px w-4 bg-foreground/[0.15]" />
                     <span className="text-xs text-[rgba(245,245,247,0.35)]">
-                      -{dropPct}% drop-off
+                      {tx('-{{dropPct}}% drop-off', { dropPct })}
                     </span>
                   </div>
                 )}
@@ -314,7 +315,7 @@ export default function NewsletterAnalytics() {
                 <div className="flex items-center gap-4">
                   {/* Label */}
                   <div className="w-24 text-sm font-medium text-[rgba(245,245,247,0.6)] shrink-0">
-                    {stage.label}
+                    {tx(stage.label)}
                   </div>
 
                   {/* Bar */}
@@ -334,7 +335,7 @@ export default function NewsletterAnalytics() {
                   </div>
 
                   {/* Percentage of total sent */}
-                  <div className="w-14 text-right text-sm font-medium text-[rgba(245,245,247,0.6)] shrink-0">
+                  <div className="w-14 text-end text-sm font-medium text-[rgba(245,245,247,0.6)] shrink-0">
                     {campaign.total_sent > 0
                       ? formatPercent((stage.count / campaign.total_sent) * 100)
                       : '\u2014'}
@@ -352,28 +353,28 @@ export default function NewsletterAnalytics() {
       <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-semibold text-[rgba(245,245,247,0.92)]">
-            Recent Events
+            {tx('Recent Events')}
           </h2>
           <span className="text-xs text-[rgba(245,245,247,0.35)]">
-            Showing {Math.min(recentEvents.length, EVENTS_LIMIT)} of {events.length}
+            {tx('Showing {{count}} of {{count2}}', { count: Math.min(recentEvents.length, EVENTS_LIMIT), count2: events.length })}
           </span>
         </div>
 
         {recentEvents.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-sm text-[rgba(245,245,247,0.6)]">
-              No events recorded yet
+              {tx('No events recorded yet')}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-xs font-medium text-[rgba(245,245,247,0.35)] uppercase tracking-wider">
-                  <th scope="col" className="px-4 py-3">Event</th>
-                  <th scope="col" className="px-4 py-3">Subscriber ID</th>
-                  <th scope="col" className="px-4 py-3">Details</th>
-                  <th scope="col" className="px-4 py-3 text-right">Timestamp</th>
+                <tr className="text-start text-xs font-medium text-[rgba(245,245,247,0.35)] uppercase tracking-wider">
+                  <th scope="col" className="px-4 py-3">{tx('Event')}</th>
+                  <th scope="col" className="px-4 py-3">{tx('Subscriber ID')}</th>
+                  <th scope="col" className="px-4 py-3">{tx('Details')}</th>
+                  <th scope="col" className="px-4 py-3 text-end">{tx('Timestamp')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -406,7 +407,7 @@ export default function NewsletterAnalytics() {
                           <span className="text-[rgba(245,245,247,0.35)]">\u2014</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-[rgba(245,245,247,0.35)] text-right whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-[rgba(245,245,247,0.35)] text-end whitespace-nowrap">
                         {formatTimestamp(event.created_at)}
                       </td>
                     </tr>
@@ -423,13 +424,13 @@ export default function NewsletterAnalytics() {
       {/* ----------------------------------------------------------------- */}
       <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6">
         <h2 className="text-lg font-semibold text-[rgba(245,245,247,0.92)] mb-5">
-          Link Performance
+          {tx('Link Performance')}
         </h2>
 
         {linkPerformance.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-sm text-[rgba(245,245,247,0.6)]">
-              No link clicks recorded yet
+              {tx('No link clicks recorded yet')}
             </p>
           </div>
         ) : (
@@ -448,7 +449,7 @@ export default function NewsletterAnalytics() {
                       <span className="truncate">{link.url}</span>
                     </span>
                     <span className="text-sm font-semibold text-[rgba(245,245,247,0.92)] shrink-0">
-                      {formatNumber(link.count)} {link.count === 1 ? 'click' : 'clicks'}
+                      {formatNumber(link.count)} {link.count === 1 ? tx('click') : tx('clicks')}
                     </span>
                   </div>
                   <div className="h-2.5 bg-foreground/[0.04] rounded-full overflow-hidden">

@@ -27,6 +27,7 @@ import { Card } from '@/components/primitives/Card';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
 import { cn } from '@/lib/utils';
 import { Save, RotateCcw, AlertTriangle } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 type FlagValue = boolean | number;
 
@@ -86,7 +87,7 @@ export default function FeatureFlags() {
   };
 
   if (tenantsQuery.isPending) {
-    return <div className="text-muted-foreground">Loading tenants…</div>;
+    return <div className="text-muted-foreground">{tx('Loading tenants…')}</div>;
   }
 
   const tenants = tenantsQuery.data?.items ?? [];
@@ -98,16 +99,16 @@ export default function FeatureFlags() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground tracking-tight">Feature Flags</h1>
+          <h1 className="text-2xl font-semibold text-foreground tracking-tight">{tx('Feature Flags')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Per-tenant feature gates. Changes are written immediately on save and audit-logged.
+            {tx('Per-tenant feature gates. Changes are written immediately on save and audit-logged.')}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Tenant picker */}
           <label className="sr-only" htmlFor="tenant-picker">
-            Tenant
+            {tx('Tenant')}
           </label>
           <select
             id="tenant-picker"
@@ -140,7 +141,7 @@ export default function FeatureFlags() {
             )}
           >
             <Save className="w-4 h-4" />
-            {updateMutation.isPending ? 'Saving…' : 'Save changes'}
+            {updateMutation.isPending ? tx('Saving…') : tx('Save changes')}
           </button>
 
           {/* Reset */}
@@ -157,7 +158,7 @@ export default function FeatureFlags() {
             )}
           >
             <RotateCcw className="w-4 h-4" />
-            Reset to defaults
+            {tx('Reset to defaults')}
           </button>
         </div>
       </div>
@@ -165,14 +166,14 @@ export default function FeatureFlags() {
       {/* States */}
       {flagsQuery.isPending && tenantId && (
         <Card>
-          <div className="text-muted-foreground text-sm">Loading feature flags…</div>
+          <div className="text-muted-foreground text-sm">{tx('Loading feature flags…')}</div>
         </Card>
       )}
       {flagsQuery.isError && (
         <Card>
           <div className="flex items-center gap-3 text-destructive text-sm">
             <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-            Couldn't load feature flags for this tenant.
+            {tx('Couldn\'t load feature flags for this tenant.')}
           </div>
         </Card>
       )}
@@ -180,7 +181,7 @@ export default function FeatureFlags() {
         <Card className="border-warning/30 bg-warning/5">
           <div className="flex items-center gap-2 text-warning text-sm">
             <AlertTriangle className="w-4 h-4" />
-            Unsaved changes for{' '}
+            {tx('Unsaved changes for')}{' '}
             <span className="font-medium text-foreground">{selectedTenant?.name}</span>
           </div>
         </Card>
@@ -192,8 +193,8 @@ export default function FeatureFlags() {
           {Object.entries(data.categories).map(([key, cat]) => (
             <Card key={key}>
               <div className="mb-4">
-                <h2 className="text-lg font-semibold text-foreground">{cat.name}</h2>
-                <p className="text-sm text-muted-foreground mt-0.5">{cat.description}</p>
+                <h2 className="text-lg font-semibold text-foreground">{tx(cat.name)}</h2>
+                <p className="text-sm text-muted-foreground mt-0.5">{tx(cat.description)}</p>
               </div>
               <div className="divide-y divide-border">
                 {cat.features.map((flag) => {
@@ -202,9 +203,9 @@ export default function FeatureFlags() {
                   return (
                     <div key={flag} className="py-3 flex items-start gap-4 first:pt-0 last:pb-0">
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-foreground font-mono">{flag}</div>
+                        <div className="text-sm font-medium text-foreground font-mono">{tx(flag)}</div>
                         {description && (
-                          <div className="text-xs text-muted-foreground mt-0.5">{description}</div>
+                          <div className="text-xs text-muted-foreground mt-0.5">{tx(description)}</div>
                         )}
                       </div>
                       <div className="flex-shrink-0">
@@ -212,7 +213,7 @@ export default function FeatureFlags() {
                           <Toggle
                             checked={value}
                             onChange={(v) => setWorking((prev) => ({ ...prev, [flag]: v }))}
-                            label={flag}
+                            label={tx(flag)}
                           />
                         )}
                         {isNumericFlag(value) && (
@@ -246,10 +247,10 @@ export default function FeatureFlags() {
       <ConfirmDrawer
         open={resetOpen}
         onOpenChange={setResetOpen}
-        title={`Reset ${selectedTenant?.name ?? 'tenant'} flags to defaults?`}
-        description="This restores every feature flag for this tenant to its plan-default. Cannot be undone."
+        title={tx('Reset {{name}} flags to defaults?', { name: selectedTenant?.name ?? tx('tenant') })}
+        description={tx('This restores every feature flag for this tenant to its plan-default. Cannot be undone.')}
         variant="destructive"
-        confirmLabel="Reset to defaults"
+        confirmLabel={tx('Reset to defaults')}
         onConfirm={handleReset}
         loading={resetMutation.isPending}
       />
@@ -273,7 +274,7 @@ function Toggle({
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label}
+      aria-label={tx(label)}
       onClick={() => onChange(!checked)}
       className={cn(
         'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
@@ -284,7 +285,7 @@ function Toggle({
       <span
         className={cn(
           'inline-block h-5 w-5 transform rounded-full bg-card shadow-sm transition-transform',
-          checked ? 'translate-x-5' : 'translate-x-0.5'
+          checked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0.5 rtl:-translate-x-0.5'
         )}
       />
     </button>

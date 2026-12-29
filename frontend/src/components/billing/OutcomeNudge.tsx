@@ -28,6 +28,7 @@ import { useSubscriptionStatus } from '@/api/subscription';
 import { Card } from '@/components/primitives/Card';
 import { useUpgradePrompt } from '@/components/billing/UpgradePromptProvider';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 const MIN_VALUE_CENTS = 100_00; // $100 minimum to feel real
 const MIN_DECISIONS = 3; // 3+ data points so the claim has support
@@ -134,24 +135,23 @@ export function OutcomeNudge() {
         <Sparkles aria-hidden="true" className="w-4 h-4 mt-1 flex-shrink-0 text-primary" />
         <div className="flex-1 min-w-0">
           <p className="text-body text-foreground">
-            <span className="font-medium">Stratum's saved you at least {valueText} this week.</span>{' '}
+            <span className="font-medium">{tx('Stratum\'s saved you at least {{valueText}} this week.', { valueText: tx(valueText) })}</span>{' '}
             <span className="text-muted-foreground">
-              Upgrade to Professional to unlock hard-block enforcement and prevent more wasted
-              spend.
+              {tx('Upgrade to Professional to unlock hard-block enforcement and prevent more wasted spend.')}
             </span>
           </p>
           <p
             className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mt-2"
-            aria-label="Number of autopilot decisions in the period"
+            aria-label={tx('Number of autopilot decisions in the period')}
           >
-            Based on {eligibility.count} autopilot decisions · last 7 days
+            {tx('Based on {{count}} autopilot decisions · last 7 days', { count: eligibility.count })}
           </p>
         </div>
         <button
           type="button"
           onClick={() => {
             triggerUpgrade({
-              message: `Stratum's autopilot has delivered ${valueText} of value over the last 7 days. Upgrade to Professional to unlock hard-block enforcement, custom rules, and unlimited campaigns.`,
+              message: tx('Stratum\'s autopilot has delivered {{valueText}} of value over the last 7 days. Upgrade to Professional to unlock hard-block enforcement, custom rules, and unlimited campaigns.', { valueText: tx(valueText) }),
               suggestedTier: 'professional',
               currentTier: sub.data?.tier ?? sub.data?.plan ?? 'starter',
             });
@@ -163,7 +163,7 @@ export function OutcomeNudge() {
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card'
           )}
         >
-          See what Pro unlocks
+          {tx('See what Pro unlocks')}
         </button>
         <button
           type="button"
@@ -171,7 +171,7 @@ export function OutcomeNudge() {
             writeDismissedNow();
             setHiddenInSession(true);
           }}
-          aria-label="Dismiss outcome nudge"
+          aria-label={tx('Dismiss outcome nudge')}
           className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="w-3.5 h-3.5" />

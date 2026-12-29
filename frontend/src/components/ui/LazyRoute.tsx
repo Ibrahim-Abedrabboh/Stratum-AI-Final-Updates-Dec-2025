@@ -19,6 +19,7 @@
 import { Suspense, type ReactNode } from 'react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ErrorBoundary } from './ErrorBoundary';
+import { tx } from '@/i18n/tx';
 
 interface LazyRouteProps {
   children: ReactNode;
@@ -30,7 +31,7 @@ interface LazyRouteProps {
 
 export function LazyRoute({ children, fallback, errorMessage }: LazyRouteProps) {
   return (
-    <ErrorBoundary boundaryTag="lazy-route" message={errorMessage ?? 'This page failed to load.'}>
+    <ErrorBoundary boundaryTag="lazy-route" message={tx(errorMessage) ?? tx('This page failed to load.')}>
       <Suspense fallback={fallback ?? <LoadingSpinner />}>{children}</Suspense>
     </ErrorBoundary>
   );

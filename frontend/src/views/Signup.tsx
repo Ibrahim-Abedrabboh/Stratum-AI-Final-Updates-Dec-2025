@@ -28,9 +28,10 @@ import {
 } from '@/api/auth';
 import { pageSEO, SEO } from '@/components/common/SEO';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
+import { tx } from '@/i18n/tx';
 
-const FONT_STACK = 'Geist, system-ui, sans-serif';
-const MONO_STACK = 'Geist Mono, monospace';
+const FONT_STACK = 'Geist, Cairo, system-ui, sans-serif';
+const MONO_STACK = 'Geist Mono, Cairo, monospace';
 
 const signupSchema = z
   .object({
@@ -51,9 +52,9 @@ type SignupForm = z.infer<typeof signupSchema>;
 type SignupStep = 'details' | 'choose-method' | 'verify-email' | 'verify-phone' | 'success';
 
 const inputClass =
-  'w-full h-12 bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] rounded-[12px] pl-11 pr-4 text-sm text-white placeholder-[#6B6B6B] outline-none focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors';
+  'w-full h-12 bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] rounded-[12px] ps-11 pe-4 text-sm text-white placeholder-[#6B6B6B] outline-none focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors';
 
-const labelClass = 'text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B] ml-1';
+const labelClass = 'text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B] ms-1';
 
 function Pill({ children }: { children: React.ReactNode }) {
   return (
@@ -223,7 +224,7 @@ export default function Signup() {
 
   const handleVerifyEmailOTP = () => {
     if (!formData || otpCode.length !== 6) {
-      setOtpError('Please enter a valid 6-digit code');
+      setOtpError(tx('Please enter a valid 6-digit code'));
       return;
     }
     setOtpError('');
@@ -234,7 +235,7 @@ export default function Signup() {
           completeRegistration(response.verification_token || '');
         },
         onError: (error) => {
-          setOtpError(error.message || 'Invalid OTP code');
+          setOtpError(tx(error.message) || tx('Invalid OTP code'));
         },
       }
     );
@@ -242,7 +243,7 @@ export default function Signup() {
 
   const handleVerifyWhatsAppOTP = () => {
     if (!formData || otpCode.length !== 6) {
-      setOtpError('Please enter a valid 6-digit code');
+      setOtpError(tx('Please enter a valid 6-digit code'));
       return;
     }
     setOtpError('');
@@ -253,7 +254,7 @@ export default function Signup() {
           completeRegistration(response.verification_token || '');
         },
         onError: (error) => {
-          setOtpError(error.message || 'Invalid OTP code');
+          setOtpError(tx(error.message) || tx('Invalid OTP code'));
         },
       }
     );
@@ -319,15 +320,15 @@ export default function Signup() {
               <Lock className="w-5 h-5 text-[#FF5A1F]" />
             </div>
             <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">
-              Verify your identity
+              {tx('Verify your identity')}
             </h2>
-            <p className="text-[14.5px] text-[#9A9A9A] mt-2">Choose how you'd like to verify.</p>
+            <p className="text-[14.5px] text-[#9A9A9A] mt-2">{tx('Choose how you\'d like to verify.')}</p>
           </div>
 
           {(sendEmailOTP.error || sendWhatsAppOTP.error) && (
             <div className="flex items-center gap-2 p-3 rounded-[12px] text-sm bg-red-500/10 border border-red-500/30 text-red-400 mb-6">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              <span>{sendEmailOTP.error?.message || sendWhatsAppOTP.error?.message}</span>
+              <span>{tx(sendEmailOTP.error?.message) || tx(sendWhatsAppOTP.error?.message)}</span>
             </div>
           )}
 
@@ -340,11 +341,11 @@ export default function Signup() {
               <div className="w-11 h-11 rounded-[10px] bg-[rgba(255,90,31,0.08)] border border-[#FF5A1F]/30 flex items-center justify-center flex-shrink-0">
                 <Mail className="w-5 h-5 text-[#FF5A1F]" />
               </div>
-              <div className="text-left flex-1">
+              <div className="text-start flex-1">
                 <div className="text-sm font-medium text-white group-hover:text-[#FF5A1F] transition-colors">
-                  Verify via Email
+                  {tx('Verify via Email')}
                 </div>
-                <div className="text-xs text-[#6B6B6B] mt-0.5">Send code to {formData?.email}</div>
+                <div className="text-xs text-[#6B6B6B] mt-0.5">{tx('Send code to {{email}}', { email: formData?.email })}</div>
               </div>
               {sendEmailOTP.isPending && spinner}
             </button>
@@ -357,12 +358,12 @@ export default function Signup() {
               <div className="w-11 h-11 rounded-[10px] bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
                 <Phone className="w-5 h-5 text-emerald-500" />
               </div>
-              <div className="text-left flex-1">
+              <div className="text-start flex-1">
                 <div className="text-sm font-medium text-white group-hover:text-emerald-500 transition-colors">
-                  Verify via WhatsApp
+                  {tx('Verify via WhatsApp')}
                 </div>
                 <div className="text-xs text-[#6B6B6B] mt-0.5">
-                  {formData?.phone ? `Send code to ${formData.phone}` : 'No phone number provided'}
+                  {formData?.phone ? tx('Send code to {{phone}}', { phone: formData.phone }) : tx('No phone number provided')}
                 </div>
               </div>
               {sendWhatsAppOTP.isPending && spinner}
@@ -374,7 +375,7 @@ export default function Signup() {
               onClick={() => setStep('details')}
               className="text-xs text-[#9A9A9A] hover:text-white transition-colors font-medium"
             >
-              ← Back to registration
+              {tx('← Back to registration')}
             </button>
           </div>
         </div>
@@ -392,9 +393,9 @@ export default function Signup() {
               <Mail className="w-5 h-5 text-[#FF5A1F]" />
             </div>
             <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">
-              Check your email
+              {tx('Check your email')}
             </h2>
-            <p className="text-[14.5px] text-[#9A9A9A] mt-2 mb-1">We've sent a 6-digit code to</p>
+            <p className="text-[14.5px] text-[#9A9A9A] mt-2 mb-1">{tx('We\'ve sent a 6-digit code to')}</p>
             <p className="text-[#FF5A1F] text-sm font-medium">{formData?.email}</p>
           </div>
 
@@ -408,12 +409,12 @@ export default function Signup() {
                 setOtpError('');
               }}
               placeholder="000000"
-              aria-label="One-time password"
+              aria-label={tx('One-time password')}
               className="w-full text-center text-2xl tracking-[0.5em] h-14 rounded-[12px] bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] text-white placeholder-[#6B6B6B] focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors outline-none"
               style={{ fontFamily: MONO_STACK }}
               maxLength={6}
             />
-            {otpError && <p className="mt-2 text-xs text-red-400 text-center">{otpError}</p>}
+            {otpError && <p className="mt-2 text-xs text-red-400 text-center">{tx(otpError)}</p>}
           </div>
 
           <div className="space-y-4">
@@ -422,11 +423,11 @@ export default function Signup() {
               disabled={isVerifying || otpCode.length !== 6}
             >
               {isVerifying ? (
-                <span className="flex items-center gap-2">{spinner} Verifying...</span>
+                <span className="flex items-center gap-2">{spinner} {tx('Verifying...')}</span>
               ) : (
                 <>
-                  Verify &amp; activate
-                  <ArrowRight className="w-4 h-4" />
+                  {tx('Verify & activate')}
+                  <ArrowRight className="rtl-flip w-4 h-4" />
                 </>
               )}
             </PrimaryButton>
@@ -438,10 +439,10 @@ export default function Signup() {
                 className="text-xs text-[#FF5A1F] hover:text-[#FF8A4A] transition-colors disabled:opacity-40 disabled:hover:text-[#FF5A1F] font-medium"
               >
                 {sendEmailOTP.isPending
-                  ? 'Sending...'
+                  ? tx('Sending...')
                   : otpCountdown > 0
-                    ? `Resend in ${otpCountdown}s`
-                    : 'Resend code'}
+                    ? tx('Resend in {{otpCountdown}}s', { otpCountdown })
+                    : tx('Resend code')}
               </button>
             </div>
 
@@ -450,7 +451,7 @@ export default function Signup() {
                 onClick={() => setStep('choose-method')}
                 className="text-xs text-[#9A9A9A] hover:text-white transition-colors font-medium"
               >
-                ← Try different method
+                {tx('← Try different method')}
               </button>
             </div>
           </div>
@@ -469,10 +470,10 @@ export default function Signup() {
               <Phone className="w-5 h-5 text-emerald-500" />
             </div>
             <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">
-              Check your WhatsApp
+              {tx('Check your WhatsApp')}
             </h2>
             <p className="text-[14.5px] text-[#9A9A9A] mt-2 mb-1">
-              We've sent a 6-digit code to your WhatsApp
+              {tx('We\'ve sent a 6-digit code to your WhatsApp')}
             </p>
             <p className="text-emerald-500 text-sm font-medium">{formData?.phone}</p>
           </div>
@@ -487,12 +488,12 @@ export default function Signup() {
                 setOtpError('');
               }}
               placeholder="000000"
-              aria-label="One-time password"
+              aria-label={tx('One-time password')}
               className="w-full text-center text-2xl tracking-[0.5em] h-14 rounded-[12px] bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] text-white placeholder-[#6B6B6B] focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors outline-none"
               style={{ fontFamily: MONO_STACK }}
               maxLength={6}
             />
-            {otpError && <p className="mt-2 text-xs text-red-400 text-center">{otpError}</p>}
+            {otpError && <p className="mt-2 text-xs text-red-400 text-center">{tx(otpError)}</p>}
           </div>
 
           <div className="space-y-4">
@@ -501,11 +502,11 @@ export default function Signup() {
               disabled={isVerifying || otpCode.length !== 6}
             >
               {isVerifying ? (
-                <span className="flex items-center gap-2">{spinner} Verifying...</span>
+                <span className="flex items-center gap-2">{spinner} {tx('Verifying...')}</span>
               ) : (
                 <>
-                  Verify &amp; activate
-                  <ArrowRight className="w-4 h-4" />
+                  {tx('Verify & activate')}
+                  <ArrowRight className="rtl-flip w-4 h-4" />
                 </>
               )}
             </PrimaryButton>
@@ -517,10 +518,10 @@ export default function Signup() {
                 className="text-xs text-[#FF5A1F] hover:text-[#FF8A4A] transition-colors disabled:opacity-40 disabled:hover:text-[#FF5A1F] font-medium"
               >
                 {sendWhatsAppOTP.isPending
-                  ? 'Sending...'
+                  ? tx('Sending...')
                   : otpCountdown > 0
-                    ? `Resend in ${otpCountdown}s`
-                    : 'Resend code'}
+                    ? tx('Resend in {{otpCountdown}}s', { otpCountdown })
+                    : tx('Resend code')}
               </button>
             </div>
 
@@ -529,7 +530,7 @@ export default function Signup() {
                 onClick={() => setStep('choose-method')}
                 className="text-xs text-[#9A9A9A] hover:text-white transition-colors font-medium"
               >
-                ← Try different method
+                {tx('← Try different method')}
               </button>
             </div>
           </div>
@@ -550,36 +551,34 @@ export default function Signup() {
           <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-emerald-400" />
           </div>
-          <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">Account created</h2>
+          <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">{tx('Account created')}</h2>
           <p className="text-[14.5px] text-[#9A9A9A] mt-3 mb-6">
-            Your profile is ready and your{' '}
-            <span className="text-[#FF5A1F] font-medium">14-day Starter trial</span> is now active.
+            {tx('Your profile is ready and your')}{' '}
+            <span className="text-[#FF5A1F] font-medium">{tx('14-day Starter trial')}</span> {tx('is now active.')}
           </p>
 
-          <div className="rounded-[14px] border border-[#1F1F1F] bg-[#141414] p-5 mb-6 text-left">
+          <div className="rounded-[14px] border border-[#1F1F1F] bg-[#141414] p-5 mb-6 text-start">
             <p
               className="text-[11px] text-[#FF5A1F] font-medium uppercase tracking-[0.12em] mb-2"
               style={{ fontFamily: MONO_STACK }}
             >
-              Starter Trial · 14 days
+              {tx('Starter Trial · 14 days')}
             </p>
             <p className="text-[13px] text-[#9A9A9A] leading-relaxed">
-              Full Starter access for 14 days — campaigns, autopilot, audiences, trust engine.
-              Upgrade any time to <span className="text-white font-medium">Professional</span> or{' '}
-              <span className="text-white font-medium">Enterprise</span> for unlimited campaigns,
-              advanced automation, and priority support.
+              {tx('Full Starter access for 14 days — campaigns, autopilot, audiences, trust engine. Upgrade any time to')} <span className="text-white font-medium">{tx('Professional')}</span> {tx('or')}{' '}
+              <span className="text-white font-medium">{tx('Enterprise')}</span> {tx('for unlimited campaigns, advanced automation, and priority support.')}
             </p>
             <button
               onClick={() => navigate('/login', { state: { registered: true, showUpgrade: true } })}
               className="mt-4 text-xs text-[#FF5A1F] hover:text-[#FF8A4A] transition-colors font-medium"
             >
-              View plans →
+              {tx('View plans →')}
             </button>
           </div>
 
           <PrimaryButton onClick={() => navigate('/login', { state: { registered: true } })}>
-            Sign in
-            <ArrowRight className="w-4 h-4" />
+            {tx('Sign in')}
+            <ArrowRight className="rtl-flip w-4 h-4" />
           </PrimaryButton>
         </div>
       </AuthLayout>
@@ -614,18 +613,18 @@ export default function Signup() {
           <div className="w-full max-w-[440px] relative z-10">
             {/* Heading */}
             <div className="mb-8">
-              <Pill>Create account</Pill>
+              <Pill>{tx('Create account')}</Pill>
               <h1 className="text-[32px] leading-[1.1] tracking-tight font-medium mt-5">
-                Start in under a minute.
+                {tx('Start in under a minute.')}
               </h1>
-              <p className="text-[14.5px] text-[#9A9A9A] mt-2">Provision your secure workspace.</p>
+              <p className="text-[14.5px] text-[#9A9A9A] mt-2">{tx('Provision your secure workspace.')}</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               {apiError && (
                 <div className="flex items-center gap-2 p-3 rounded-[12px] text-sm bg-red-500/10 border border-red-500/30 text-red-400">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>{apiError}</span>
+                  <span>{tx(apiError)}</span>
                 </div>
               )}
 
@@ -636,20 +635,20 @@ export default function Signup() {
                   className={labelClass}
                   style={{ fontFamily: MONO_STACK }}
                 >
-                  Full name
+                  {tx('Full name')}
                 </label>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <User className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
                   <input
                     {...register('name')}
                     id="signup-name"
                     type="text"
-                    placeholder="Jane Doe"
+                    placeholder={tx('Jane Doe')}
                     className={inputClass}
                   />
                 </div>
                 {errors.name && (
-                  <p className="text-xs text-red-400 mt-1 ml-1">{errors.name.message}</p>
+                  <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.name.message)}</p>
                 )}
               </div>
 
@@ -660,10 +659,10 @@ export default function Signup() {
                   className={labelClass}
                   style={{ fontFamily: MONO_STACK }}
                 >
-                  Email
+                  {tx('Email')}
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Mail className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
                   <input
                     {...register('email')}
                     id="signup-email"
@@ -673,7 +672,7 @@ export default function Signup() {
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-xs text-red-400 mt-1 ml-1">{errors.email.message}</p>
+                  <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.email.message)}</p>
                 )}
               </div>
 
@@ -684,10 +683,10 @@ export default function Signup() {
                   className={labelClass}
                   style={{ fontFamily: MONO_STACK }}
                 >
-                  Phone <span className="normal-case text-[#6B6B6B]">(optional)</span>
+                  {tx('Phone')} <span className="normal-case text-[#6B6B6B]">{tx('(optional)')}</span>
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Phone className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
                   <input
                     {...register('phone')}
                     id="signup-phone"
@@ -696,11 +695,11 @@ export default function Signup() {
                     className={inputClass}
                   />
                 </div>
-                <p className="text-xs text-[#6B6B6B] ml-1">
-                  Include country code to enable WhatsApp verification
+                <p className="text-xs text-[#6B6B6B] ms-1">
+                  {tx('Include country code to enable WhatsApp verification')}
                 </p>
                 {errors.phone && (
-                  <p className="text-xs text-red-400 mt-1 ml-1">{errors.phone.message}</p>
+                  <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.phone.message)}</p>
                 )}
               </div>
 
@@ -711,28 +710,28 @@ export default function Signup() {
                   className={labelClass}
                   style={{ fontFamily: MONO_STACK }}
                 >
-                  Password
+                  {tx('Password')}
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
                   <input
                     {...register('password')}
                     id="signup-password"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Min. 8 characters"
-                    className={inputClass.replace('pr-4', 'pr-11')}
+                    placeholder={tx('Min. 8 characters')}
+                    className={inputClass.replace('pe-4', 'pe-11')}
                   />
                   <button
                     type="button"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? tx('Hide password') : tx('Show password')}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-xs text-red-400 mt-1 ml-1">{errors.password.message}</p>
+                  <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.password.message)}</p>
                 )}
               </div>
 
@@ -743,22 +742,22 @@ export default function Signup() {
                   className={labelClass}
                   style={{ fontFamily: MONO_STACK }}
                 >
-                  Confirm password
+                  {tx('Confirm password')}
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
                   <input
                     {...register('confirmPassword')}
                     id="signup-confirm-password"
                     type={showConfirmPassword ? 'text' : 'password'}
-                    placeholder="Re-enter password"
-                    className={inputClass.replace('pr-4', 'pr-11')}
+                    placeholder={tx('Re-enter password')}
+                    className={inputClass.replace('pe-4', 'pe-11')}
                   />
                   <button
                     type="button"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showConfirmPassword ? tx('Hide password') : tx('Show password')}
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="w-5 h-5" />
@@ -768,7 +767,7 @@ export default function Signup() {
                   </button>
                 </div>
                 {errors.confirmPassword && (
-                  <p className="text-xs text-red-400 mt-1 ml-1">{errors.confirmPassword.message}</p>
+                  <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.confirmPassword.message)}</p>
                 )}
               </div>
 
@@ -781,24 +780,24 @@ export default function Signup() {
                   className="mt-0.5 w-4 h-4 rounded border border-[#262626] bg-[#141414] accent-[#FF5A1F] cursor-pointer flex-shrink-0"
                 />
                 <span className="text-[13px] text-[#9A9A9A] leading-relaxed">
-                  I accept the{' '}
+                  {tx('I accept the')}{' '}
                   <a
                     href="/terms"
                     className="text-white hover:text-[#FF5A1F] transition-colors font-medium"
                   >
-                    Terms
+                    {tx('Terms')}
                   </a>{' '}
-                  and{' '}
+                  {tx('and')}{' '}
                   <a
                     href="/privacy"
                     className="text-white hover:text-[#FF5A1F] transition-colors font-medium"
                   >
-                    Privacy Policy
+                    {tx('Privacy Policy')}
                   </a>
                 </span>
               </label>
               {errors.acceptTerms && (
-                <p className="text-xs text-red-400 ml-1">{errors.acceptTerms.message}</p>
+                <p className="text-xs text-red-400 ms-1">{tx(errors.acceptTerms.message)}</p>
               )}
 
               {/* Submit */}
@@ -806,12 +805,12 @@ export default function Signup() {
                 {isLoading ? (
                   <span className="flex items-center gap-2">
                     {spinner}
-                    Creating account...
+                    {tx('Creating account...')}
                   </span>
                 ) : (
                   <>
-                    Create account
-                    <ArrowRight className="w-4 h-4" />
+                    {tx('Create account')}
+                    <ArrowRight className="rtl-flip w-4 h-4" />
                   </>
                 )}
               </PrimaryButton>
@@ -820,12 +819,12 @@ export default function Signup() {
             {/* Footer */}
             <div className="mt-10 pt-6 border-t border-[#1F1F1F]">
               <p className="text-[13px] text-[#9A9A9A]">
-                Already have an account?
+                {tx('Already have an account?')}
                 <Link
                   to="/login"
-                  className="text-white hover:text-[#FF5A1F] transition-colors font-medium ml-1"
+                  className="text-white hover:text-[#FF5A1F] transition-colors font-medium ms-1"
                 >
-                  Sign in
+                  {tx('Sign in')}
                 </Link>
               </p>
               <div
@@ -833,13 +832,13 @@ export default function Signup() {
                 style={{ fontFamily: MONO_STACK }}
               >
                 <a href="/privacy" className="hover:text-white transition-colors">
-                  Privacy
+                  {tx('Privacy')}
                 </a>
                 <a href="/terms" className="hover:text-white transition-colors">
-                  Terms
+                  {tx('Terms')}
                 </a>
                 <a href="/contact" className="hover:text-white transition-colors">
-                  Support
+                  {tx('Support')}
                 </a>
               </div>
             </div>

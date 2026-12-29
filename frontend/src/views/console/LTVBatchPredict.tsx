@@ -21,6 +21,7 @@ import { Card } from '@/components/primitives/Card';
 import { KPI } from '@/components/primitives/KPI';
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
+import { tx } from '@/i18n/tx';
 
 const SAMPLE_CUSTOMERS = `[
   {"customer_id":"c1","acquisition_date":"2026-01-15","acquisition_channel":"meta","first_order_value":85,"total_orders":3,"total_revenue":240,"avg_order_value":80,"days_since_last_order":4,"sessions_first_week":7,"email_opens_first_week":5},
@@ -49,7 +50,7 @@ const predictionColumns: DataTableColumn<BatchLTVPrediction>[] = [
     header: 'Segment',
     cell: (p) => (
       <StatusPill variant={segmentVariant(p.segment)} size="sm">
-        {p.segment.replace(/_/g, ' ')}
+        {tx(p.segment.replace(/_/g, ' '))}
       </StatusPill>
     ),
   },
@@ -63,8 +64,8 @@ const predictionColumns: DataTableColumn<BatchLTVPrediction>[] = [
     ),
     sortable: true,
     sortAccessor: (p) => p.predicted_ltv_365d,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'churn',
@@ -84,8 +85,8 @@ const predictionColumns: DataTableColumn<BatchLTVPrediction>[] = [
     ),
     sortable: true,
     sortAccessor: (p) => p.churn_probability,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'max_cac',
@@ -97,8 +98,8 @@ const predictionColumns: DataTableColumn<BatchLTVPrediction>[] = [
     ),
     sortable: true,
     sortAccessor: (p) => p.max_cac,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
 ];
 
@@ -117,15 +118,15 @@ export default function LTVBatchPredict() {
     try {
       parsed = JSON.parse(input) as CustomerBehaviorInput[];
       if (!Array.isArray(parsed)) {
-        setParseError('Input must be a JSON array of customer records.');
+        setParseError(tx('Input must be a JSON array of customer records.'));
         return;
       }
     } catch (e) {
-      setParseError('Invalid JSON.');
+      setParseError(tx('Invalid JSON.'));
       return;
     }
     if (parsed.length === 0) {
-      setParseError('Add at least one customer record.');
+      setParseError(tx('Add at least one customer record.'));
       return;
     }
     try {
@@ -150,15 +151,14 @@ export default function LTVBatchPredict() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-foreground tracking-tight">LTV Batch Predict</h1>
+        <h1 className="text-2xl font-semibold text-foreground tracking-tight">{tx('LTV Batch Predict')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Paste a JSON array of customer behavior records — the predictor returns 365d LTV, churn
-          probability, recommended max CAC, and a segment label per customer.
+          {tx('Paste a JSON array of customer behavior records — the predictor returns 365d LTV, churn probability, recommended max CAC, and a segment label per customer.')}
         </p>
       </header>
 
       <Card className="p-6 space-y-4">
-        <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">Input</h2>
+        <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">{tx('Input')}</h2>
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -166,7 +166,7 @@ export default function LTVBatchPredict() {
           className="w-full bg-muted/60 border border-border rounded-lg p-4 font-mono text-xs text-foreground focus:outline-none focus:border-primary resize-y"
           spellCheck={false}
         />
-        {parseError && <p className="text-sm text-danger">{parseError}</p>}
+        {parseError && <p className="text-sm text-danger">{tx(parseError)}</p>}
         <button
           onClick={runPredict}
           disabled={predict.isPending}
@@ -177,22 +177,22 @@ export default function LTVBatchPredict() {
           ) : (
             <CalculatorIcon className="w-5 h-5" />
           )}
-          Predict
+          {tx('Predict')}
         </button>
         {predict.isError && (
-          <p className="text-sm text-danger">Could not reach the LTV predictor.</p>
+          <p className="text-sm text-danger">{tx('Could not reach the LTV predictor.')}</p>
         )}
       </Card>
 
       {summary && (
         <section className="grid gap-4 md:grid-cols-3">
-          <KPI label="Customers" value={predictions.length.toString()} />
+          <KPI label={tx('Customers')} value={predictions.length.toString()} />
           <KPI
-            label="Avg 365d LTV"
+            label={tx('Avg 365d LTV')}
             value={`$${summary.avgLtv.toLocaleString(undefined, { maximumFractionDigits: 0 })}`}
           />
           <KPI
-            label="At-risk customers"
+            label={tx('At-risk customers')}
             value={summary.atRisk.toString()}
             status={
               summary.atRisk > 0
@@ -206,25 +206,25 @@ export default function LTVBatchPredict() {
       {predictions.length > 0 && (
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Predictions
+            {tx('Predictions')}
           </h2>
           <DataTable<BatchLTVPrediction>
             data={predictions}
             columns={predictionColumns}
             rowKey={(p) => p.customer_id}
-            ariaLabel="Per-customer LTV predictions"
+            ariaLabel={tx('Per-customer LTV predictions')}
           />
         </Card>
       )}
 
       <Card className="p-6">
         <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-          Segment definitions
+          {tx('Segment definitions')}
         </h2>
         {segmentsQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{tx('Loading…')}</p>
         ) : segmentsQuery.isError ? (
-          <p className="text-sm text-danger">Could not load segment definitions.</p>
+          <p className="text-sm text-danger">{tx('Could not load segment definitions.')}</p>
         ) : (
           <ul className="space-y-2">
             {(segmentsQuery.data ?? []).map((s) => (

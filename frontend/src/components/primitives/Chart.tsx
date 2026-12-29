@@ -25,6 +25,7 @@ import {
   AreaChart as RAreaChart,
 } from 'recharts';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export interface ChartSeries {
   /** Object key in `data` rows. */
@@ -74,7 +75,7 @@ const tooltipStyle = {
   padding: '8px 12px',
   fontSize: '12px',
   color: 'hsl(var(--foreground))',
-  fontFamily: 'Geist Mono, monospace',
+  fontFamily: 'Geist Mono, Cairo, monospace',
   letterSpacing: '0.02em',
   boxShadow: '0 8px 24px rgba(0, 0, 0, 0.32)',
 };
@@ -82,7 +83,7 @@ const tooltipStyle = {
 const axisTickStyle = {
   fill: 'hsl(var(--muted-foreground))',
   fontSize: 10.5,
-  fontFamily: 'Geist Mono, monospace',
+  fontFamily: 'Geist Mono, Cairo, monospace',
   letterSpacing: '0.06em',
 };
 
@@ -109,7 +110,7 @@ function ChartShell({
     return (
       <div
         role="status"
-        aria-label="Loading chart"
+        aria-label={tx('Loading chart')}
         className={cn(
           'w-full rounded-xl bg-muted/40 animate-pulse',
           className
@@ -129,7 +130,7 @@ function ChartShell({
         )}
         style={{ height }}
       >
-        {error}
+        {tx(error)}
       </div>
     );
   }
@@ -143,7 +144,7 @@ function ChartShell({
         )}
         style={{ height }}
       >
-        {emptyMessage}
+        {tx(emptyMessage)}
       </div>
     );
   }
@@ -200,9 +201,9 @@ export function LineChart<T extends object>({
   return (
     <ChartShell
       loading={loading}
-      error={error}
+      error={tx(error)}
       empty={isEmpty}
-      emptyMessage={emptyMessage}
+      emptyMessage={tx(emptyMessage)}
       height={height}
       className={className}
     >
@@ -254,7 +255,7 @@ export function LineChart<T extends object>({
               iconSize={8}
               wrapperStyle={{
                 fontSize: 11.5,
-                fontFamily: 'Geist Mono, monospace',
+                fontFamily: 'Geist Mono, Cairo, monospace',
                 color: 'hsl(var(--muted-foreground))',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
@@ -309,9 +310,9 @@ export function AreaChart<T extends object>({
   return (
     <ChartShell
       loading={loading}
-      error={error}
+      error={tx(error)}
       empty={isEmpty}
-      emptyMessage={emptyMessage}
+      emptyMessage={tx(emptyMessage)}
       height={height}
       className={className}
     >
@@ -375,7 +376,7 @@ export function AreaChart<T extends object>({
               iconSize={8}
               wrapperStyle={{
                 fontSize: 11.5,
-                fontFamily: 'Geist Mono, monospace',
+                fontFamily: 'Geist Mono, Cairo, monospace',
                 color: 'hsl(var(--muted-foreground))',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',

@@ -13,6 +13,7 @@
 
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
+import { tx } from '@/i18n/tx';
 
 export interface ErrorAction {
   label: string;
@@ -100,9 +101,9 @@ export function ErrorScreen({
                 className="inline-block h-1.5 w-1.5 rounded-full"
                 style={{ background: ruleColor }}
               />
-              Stratum · System status
+              {tx('Stratum · System status')}
             </span>
-            <span className="tabular-nums">HTTP {code}</span>
+            <span className="tabular-nums">{tx('HTTP {{code}}', { code })}</span>
           </motion.div>
 
           <motion.div
@@ -121,7 +122,7 @@ export function ErrorScreen({
               {code}
             </span>
             <span className="mb-3 font-mono text-sm uppercase tracking-[0.16em] text-muted-foreground">
-              {status}
+              {tx(status)}
             </span>
           </motion.div>
 
@@ -130,13 +131,13 @@ export function ErrorScreen({
             variants={item}
             className="mt-8 font-sans text-3xl font-semibold tracking-tight sm:text-4xl"
           >
-            {title}
+            {tx(title)}
           </motion.h1>
           <motion.p
             variants={item}
             className="mt-3 max-w-[58ch] text-base leading-relaxed text-muted-foreground"
           >
-            {body}
+            {tx(body)}
           </motion.p>
 
           {/* Diagnostic panel — hairline rows, mono key/value. No side-stripe. */}
@@ -151,7 +152,7 @@ export function ErrorScreen({
                   i > 0 ? 'border-t border-border' : ''
                 }`}
               >
-                <dt className="uppercase tracking-[0.12em] text-muted-foreground">{row.label}</dt>
+                <dt className="uppercase tracking-[0.12em] text-muted-foreground">{tx(row.label)}</dt>
                 <dd
                   className="truncate tabular-nums"
                   style={
@@ -162,7 +163,7 @@ export function ErrorScreen({
                         : undefined
                   }
                 >
-                  {row.value}
+                  {tx(row.value)}
                 </dd>
               </div>
             ))}
@@ -179,11 +180,11 @@ export function ErrorScreen({
                 'inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
               return a.to ? (
                 <Link key={a.label} to={a.to} className={`${base} ${cls}`}>
-                  {a.label}
+                  {tx(a.label)}
                 </Link>
               ) : (
                 <button key={a.label} type="button" onClick={a.onClick} className={`${base} ${cls}`}>
-                  {a.label}
+                  {tx(a.label)}
                 </button>
               );
             })}
@@ -194,7 +195,7 @@ export function ErrorScreen({
             <motion.nav
               variants={item}
               className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground"
-              aria-label="Helpful links"
+              aria-label={tx('Helpful links')}
             >
               {links.map((l) => (
                 <Link
@@ -202,7 +203,7 @@ export function ErrorScreen({
                   to={l.to}
                   className="transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
                 >
-                  {l.label}
+                  {tx(l.label)}
                 </Link>
               ))}
             </motion.nav>

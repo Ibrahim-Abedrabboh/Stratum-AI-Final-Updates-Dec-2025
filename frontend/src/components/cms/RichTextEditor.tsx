@@ -31,6 +31,7 @@ import {
   Strikethrough,
   Undo,
 } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 interface RichTextEditorProps {
   content?: string;
@@ -58,7 +59,7 @@ const MenuButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled}
-    title={title}
+    title={tx(title)}
     className={`p-2 rounded hover:bg-neutral-800 transition-colors ${
       isActive ? 'bg-neutral-800 text-white' : 'text-neutral-400'
     } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -127,7 +128,7 @@ export function RichTextEditor({
     if (!editor) return;
 
     const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('Enter URL:', previousUrl);
+    const url = window.prompt(tx('Enter URL:'), previousUrl);
 
     if (url === null) return;
 
@@ -142,7 +143,7 @@ export function RichTextEditor({
   const addImage = useCallback(() => {
     if (!editor) return;
 
-    const url = window.prompt('Enter image URL:');
+    const url = window.prompt(tx('Enter image URL:'));
 
     if (url) {
       editor.chain().focus().setImage({ src: url }).run();
@@ -152,7 +153,7 @@ export function RichTextEditor({
   if (!editor) {
     return (
       <div className={`border border-neutral-800 rounded-lg bg-neutral-900 ${className}`}>
-        <div className="p-4 text-neutral-500">Loading editor...</div>
+        <div className="p-4 text-neutral-500">{tx('Loading editor...')}</div>
       </div>
     );
   }
@@ -168,14 +169,14 @@ export function RichTextEditor({
           <MenuButton
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
-            title="Undo"
+            title={tx('Undo')}
           >
             <Undo className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().redo()}
-            title="Redo"
+            title={tx('Redo')}
           >
             <Redo className="w-4 h-4" />
           </MenuButton>
@@ -186,21 +187,21 @@ export function RichTextEditor({
           <MenuButton
             onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
             isActive={editor.isActive('heading', { level: 1 })}
-            title="Heading 1"
+            title={tx('Heading 1')}
           >
             <Heading1 className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
             isActive={editor.isActive('heading', { level: 2 })}
-            title="Heading 2"
+            title={tx('Heading 2')}
           >
             <Heading2 className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
             isActive={editor.isActive('heading', { level: 3 })}
-            title="Heading 3"
+            title={tx('Heading 3')}
           >
             <Heading3 className="w-4 h-4" />
           </MenuButton>
@@ -211,28 +212,28 @@ export function RichTextEditor({
           <MenuButton
             onClick={() => editor.chain().focus().toggleBold().run()}
             isActive={editor.isActive('bold')}
-            title="Bold"
+            title={tx('Bold')}
           >
             <Bold className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().toggleItalic().run()}
             isActive={editor.isActive('italic')}
-            title="Italic"
+            title={tx('Italic')}
           >
             <Italic className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().toggleStrike().run()}
             isActive={editor.isActive('strike')}
-            title="Strikethrough"
+            title={tx('Strikethrough')}
           >
             <Strikethrough className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().toggleCode().run()}
             isActive={editor.isActive('code')}
-            title="Inline Code"
+            title={tx('Inline Code')}
           >
             <Code className="w-4 h-4" />
           </MenuButton>
@@ -243,14 +244,14 @@ export function RichTextEditor({
           <MenuButton
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             isActive={editor.isActive('bulletList')}
-            title="Bullet List"
+            title={tx('Bullet List')}
           >
             <List className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             isActive={editor.isActive('orderedList')}
-            title="Numbered List"
+            title={tx('Numbered List')}
           >
             <ListOrdered className="w-4 h-4" />
           </MenuButton>
@@ -261,13 +262,13 @@ export function RichTextEditor({
           <MenuButton
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
             isActive={editor.isActive('blockquote')}
-            title="Quote"
+            title={tx('Quote')}
           >
             <Quote className="w-4 h-4" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().setHorizontalRule().run()}
-            title="Horizontal Rule"
+            title={tx('Horizontal Rule')}
           >
             <Minus className="w-4 h-4" />
           </MenuButton>
@@ -275,10 +276,10 @@ export function RichTextEditor({
           <Divider />
 
           {/* Link & Image */}
-          <MenuButton onClick={setLink} isActive={editor.isActive('link')} title="Add Link">
+          <MenuButton onClick={setLink} isActive={editor.isActive('link')} title={tx('Add Link')}>
             <LinkIcon className="w-4 h-4" />
           </MenuButton>
-          <MenuButton onClick={addImage} title="Add Image">
+          <MenuButton onClick={addImage} title={tx('Add Image')}>
             <ImageIcon className="w-4 h-4" />
           </MenuButton>
 
@@ -287,7 +288,7 @@ export function RichTextEditor({
           {/* Clear Formatting */}
           <MenuButton
             onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
-            title="Clear Formatting"
+            title={tx('Clear Formatting')}
           >
             <RemoveFormatting className="w-4 h-4" />
           </MenuButton>
@@ -303,18 +304,18 @@ export function RichTextEditor({
           <MenuButton
             onClick={() => editor.chain().focus().toggleBold().run()}
             isActive={editor.isActive('bold')}
-            title="Bold"
+            title={tx('Bold')}
           >
             <Bold className="w-3 h-3" />
           </MenuButton>
           <MenuButton
             onClick={() => editor.chain().focus().toggleItalic().run()}
             isActive={editor.isActive('italic')}
-            title="Italic"
+            title={tx('Italic')}
           >
             <Italic className="w-3 h-3" />
           </MenuButton>
-          <MenuButton onClick={setLink} isActive={editor.isActive('link')} title="Add Link">
+          <MenuButton onClick={setLink} isActive={editor.isActive('link')} title={tx('Add Link')}>
             <LinkIcon className="w-3 h-3" />
           </MenuButton>
         </BubbleMenu>

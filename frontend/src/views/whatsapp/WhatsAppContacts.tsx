@@ -23,6 +23,7 @@ import {
 import { cn } from '@/lib/utils';
 import { toast } from '@/components/ui/use-toast';
 import { whatsappApi } from '@/services/api';
+import { dateLocale, tx } from '@/i18n/tx';
 
 interface Contact {
   id: number;
@@ -118,7 +119,7 @@ export default function WhatsAppContacts() {
         prev.map((c) => (c.id === id ? { ...c, opt_in_status: 'opted_in' as const } : c))
       );
     } catch {
-      toast({ title: 'Contact not opted in', description: 'Try again.', variant: 'destructive' });
+      toast({ title: tx('Contact not opted in'), description: tx('Try again.'), variant: 'destructive' });
     }
   };
 
@@ -130,8 +131,8 @@ export default function WhatsAppContacts() {
       );
     } catch {
       toast({
-        title: 'Contact not opted out',
-        description: 'They can still receive messages. Try again.',
+        title: tx('Contact not opted out'),
+        description: tx('They can still receive messages. Try again.'),
         variant: 'destructive',
       });
     }
@@ -142,10 +143,9 @@ export default function WhatsAppContacts() {
       {/* Header & Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold">Contact Management</h2>
+          <h2 className="text-xl font-semibold">{tx('Contact Management')}</h2>
           <p className="text-gray-400 text-sm">
-            {filteredContacts.length} contacts •{' '}
-            {contacts.filter((c) => c.opt_in_status === 'opted_in').length} opted in
+            {tx('{{count}} contacts • {{count2}} opted in', { count: filteredContacts.length, count2: contacts.filter((c) => c.opt_in_status === 'opted_in').length })}
           </p>
         </div>
         <div className="flex gap-3">
@@ -154,14 +154,14 @@ export default function WhatsAppContacts() {
             className="flex items-center gap-2 px-4 py-2 bg-card border border-foreground/10 rounded-xl hover:bg-muted transition-colors"
           >
             <ArrowUpTrayIcon className="w-4 h-4" />
-            Import CSV
+            {tx('Import CSV')}
           </button>
           <button
             onClick={() => setShowAddModal(true)}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity"
           >
             <PlusIcon className="w-4 h-4" />
-            Add Contact
+            {tx('Add Contact')}
           </button>
         </div>
       </div>
@@ -169,13 +169,13 @@ export default function WhatsAppContacts() {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by phone or name..."
+            placeholder={tx('Search by phone or name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none transition-colors"
+            className="w-full ps-10 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none transition-colors"
           />
         </div>
         <div className="flex gap-2">
@@ -190,7 +190,7 @@ export default function WhatsAppContacts() {
                   : 'bg-muted/50 text-gray-400 hover:text-foreground border border-foreground/10'
               )}
             >
-              {status === 'all' ? 'All' : statusConfig[status as keyof typeof statusConfig]?.label}
+              {status === 'all' ? tx('All') : tx(statusConfig[status as keyof typeof statusConfig]?.label)}
             </button>
           ))}
         </div>
@@ -203,16 +203,16 @@ export default function WhatsAppContacts() {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-4 p-4 bg-success/10 border border-success/20 rounded-xl"
         >
-          <span className="text-sm">{selectedContacts.length} selected</span>
+          <span className="text-sm">{tx('{{count}} selected', { count: selectedContacts.length })}</span>
           <div className="flex gap-2">
             <button className="px-3 py-1.5 text-sm bg-green-500/20 text-green-400 rounded-lg hover:bg-green-500/30">
-              Opt In Selected
+              {tx('Opt In Selected')}
             </button>
             <button className="px-3 py-1.5 text-sm bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30">
-              Opt Out Selected
+              {tx('Opt Out Selected')}
             </button>
             <button className="px-3 py-1.5 text-sm bg-cyan-500/20 text-cyan-400 rounded-lg hover:bg-cyan-500/30">
-              Export Selected
+              {tx('Export Selected')}
             </button>
           </div>
         </motion.div>
@@ -224,7 +224,7 @@ export default function WhatsAppContacts() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-foreground/5">
-                <th className="p-4 text-left">
+                <th className="p-4 text-start">
                   <input
                     type="checkbox"
                     checked={
@@ -235,12 +235,12 @@ export default function WhatsAppContacts() {
                     className="rounded border-foreground/20 bg-transparent"
                   />
                 </th>
-                <th className="p-4 text-left text-sm font-medium text-gray-400">Contact</th>
-                <th className="p-4 text-left text-sm font-medium text-gray-400">Phone</th>
-                <th className="p-4 text-left text-sm font-medium text-gray-400">Status</th>
-                <th className="p-4 text-left text-sm font-medium text-gray-400">Messages</th>
-                <th className="p-4 text-left text-sm font-medium text-gray-400">Last Contact</th>
-                <th className="p-4 text-right text-sm font-medium text-gray-400">Actions</th>
+                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Contact')}</th>
+                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Phone')}</th>
+                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Status')}</th>
+                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Messages')}</th>
+                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Last Contact')}</th>
+                <th className="p-4 text-end text-sm font-medium text-gray-400">{tx('Actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -263,10 +263,10 @@ export default function WhatsAppContacts() {
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] flex items-center justify-center font-medium">
-                          {contact.display_name?.[0] || contact.phone_number[1]}
+                          {tx(contact.display_name?.[0]) || contact.phone_number[1]}
                         </div>
                         <div>
-                          <div className="font-medium">{contact.display_name || 'Unknown'}</div>
+                          <div className="font-medium">{contact.display_name || tx('Unknown')}</div>
                           <div className="text-xs text-gray-500">{contact.country_code}</div>
                         </div>
                       </div>
@@ -286,23 +286,23 @@ export default function WhatsAppContacts() {
                         )}
                       >
                         <StatusIcon className="w-3.5 h-3.5" />
-                        {status.label}
+                        {tx(status.label)}
                       </span>
                     </td>
                     <td className="p-4 text-gray-300">{contact.message_count}</td>
                     <td className="p-4 text-gray-400 text-sm">
                       {contact.last_message_at
-                        ? new Date(contact.last_message_at).toLocaleDateString()
-                        : 'Never'}
+                        ? new Date(contact.last_message_at).toLocaleDateString(dateLocale())
+                        : tx('Never')}
                     </td>
                     <td className="p-4">
                       <div className="flex items-center justify-end gap-2">
                         {contact.opt_in_status !== 'opted_in' && (
                           <button
                             onClick={() => handleOptIn(contact.id)}
-                            aria-label="Opt in"
+                            aria-label={tx('Opt in')}
                             className="p-2 text-green-400 hover:bg-green-500/10 rounded-lg transition-colors"
-                            title="Opt In"
+                            title={tx('Opt In')}
                           >
                             <CheckCircleIcon className="w-4 h-4" />
                           </button>
@@ -310,17 +310,17 @@ export default function WhatsAppContacts() {
                         {contact.opt_in_status !== 'opted_out' && (
                           <button
                             onClick={() => handleOptOut(contact.id)}
-                            aria-label="Opt out"
+                            aria-label={tx('Opt out')}
                             className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                            title="Opt Out"
+                            title={tx('Opt Out')}
                           >
                             <XCircleIcon className="w-4 h-4" />
                           </button>
                         )}
-                        <button aria-label="Edit contact" className="p-2 text-gray-400 hover:bg-foreground/5 rounded-lg transition-colors">
+                        <button aria-label={tx('Edit contact')} className="p-2 text-gray-400 hover:bg-foreground/5 rounded-lg transition-colors">
                           <PencilIcon className="w-4 h-4" />
                         </button>
-                        <button aria-label="Delete contact" className="p-2 text-gray-400 hover:bg-red-500/10 hover:text-red-400 rounded-lg transition-colors">
+                        <button aria-label={tx('Delete contact')} className="p-2 text-gray-400 hover:bg-red-500/10 hover:text-red-400 rounded-lg transition-colors">
                           <TrashIcon className="w-4 h-4" />
                         </button>
                       </div>
@@ -335,25 +335,24 @@ export default function WhatsAppContacts() {
         {/* Pagination */}
         <div className="flex items-center justify-between p-4 border-t border-foreground/5">
           <span className="text-sm text-gray-400">
-            Showing {(currentPage - 1) * pageSize + 1}-
-            {Math.min(currentPage * pageSize, filteredContacts.length)} of {filteredContacts.length}
+            {tx('Showing {{currentPage}}-{{currentPage2}} of {{count}}', { currentPage: (currentPage - 1) * pageSize + 1, currentPage2: Math.min(currentPage * pageSize, filteredContacts.length), count: filteredContacts.length })}
           </span>
           <div className="flex gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              aria-label="Previous page"
+              aria-label={tx('Previous page')}
               className="p-2 bg-card rounded-lg disabled:opacity-50 hover:bg-muted transition-colors"
             >
-              <ChevronLeftIcon className="w-4 h-4" />
+              <ChevronLeftIcon className="rtl-flip w-4 h-4" />
             </button>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              aria-label="Next page"
+              aria-label={tx('Next page')}
               className="p-2 bg-card rounded-lg disabled:opacity-50 hover:bg-muted transition-colors"
             >
-              <ChevronRightIcon className="w-4 h-4" />
+              <ChevronRightIcon className="rtl-flip w-4 h-4" />
             </button>
           </div>
         </div>
@@ -376,8 +375,8 @@ export default function WhatsAppContacts() {
                 setShowAddModal(false);
               } catch {
                 toast({
-                  title: 'Contact not added',
-                  description: 'Check the number and try again.',
+                  title: tx('Contact not added'),
+                  description: tx('Check the number and try again.'),
                   variant: 'destructive',
                 });
               }
@@ -394,8 +393,8 @@ export default function WhatsAppContacts() {
             onImport={() =>
               // Nothing reads the file yet, so say so instead of closing as if it worked.
               toast({
-                title: 'No contacts were imported',
-                description: 'CSV import is not available on this page yet.',
+                title: tx('No contacts were imported'),
+                description: tx('CSV import is not available on this page yet.'),
                 variant: 'destructive',
               })
             }
@@ -447,15 +446,15 @@ function AddContactModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-semibold">Add Contact</h3>
-          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-foreground/5 rounded-lg">
+          <h3 className="text-xl font-semibold">{tx('Add Contact')}</h3>
+          <button onClick={onClose} aria-label={tx('Close')} className="p-2 hover:bg-foreground/5 rounded-lg">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">Phone Number</label>
+            <label className="block text-sm font-medium text-gray-400 mb-2">{tx('Phone Number')}</label>
             <input
               type="tel"
               required
@@ -466,25 +465,25 @@ function AddContactModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">Country Code</label>
+            <label className="block text-sm font-medium text-gray-400 mb-2">{tx('Country Code')}</label>
             <select
               value={formData.country_code}
               onChange={(e) => setFormData({ ...formData, country_code: e.target.value })}
               className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
             >
-              <option value="US">United States (+1)</option>
-              <option value="GB">United Kingdom (+44)</option>
-              <option value="AE">UAE (+971)</option>
-              <option value="SA">Saudi Arabia (+966)</option>
-              <option value="FR">France (+33)</option>
-              <option value="DE">Germany (+49)</option>
+              <option value="US">{tx('United States (+1)')}</option>
+              <option value="GB">{tx('United Kingdom (+44)')}</option>
+              <option value="AE">{tx('UAE (+971)')}</option>
+              <option value="SA">{tx('Saudi Arabia (+966)')}</option>
+              <option value="FR">{tx('France (+33)')}</option>
+              <option value="DE">{tx('Germany (+49)')}</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">Display Name</label>
+            <label className="block text-sm font-medium text-gray-400 mb-2">{tx('Display Name')}</label>
             <input
               type="text"
-              placeholder="John Doe"
+              placeholder={tx('John Doe')}
               value={formData.display_name}
               onChange={(e) => setFormData({ ...formData, display_name: e.target.value })}
               className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
@@ -497,13 +496,13 @@ function AddContactModal({
               onClick={onClose}
               className="flex-1 px-4 py-3 bg-card border border-foreground/10 rounded-xl hover:bg-muted transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
               className="flex-1 px-4 py-3 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity font-medium"
             >
-              Add Contact
+              {tx('Add Contact')}
             </button>
           </div>
         </form>
@@ -548,8 +547,8 @@ function ImportContactsModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-semibold">Import Contacts</h3>
-          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-foreground/5 rounded-lg">
+          <h3 className="text-xl font-semibold">{tx('Import Contacts')}</h3>
+          <button onClick={onClose} aria-label={tx('Close')} className="p-2 hover:bg-foreground/5 rounded-lg">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
@@ -572,16 +571,16 @@ function ImportContactsModal({
               <DocumentArrowDownIcon className="w-8 h-8 text-green-400" />
               <div>
                 <div className="font-medium">{file.name}</div>
-                <div className="text-sm text-gray-400">{(file.size / 1024).toFixed(1)} KB</div>
+                <div className="text-sm text-gray-400">{tx('{{size}} KB', { size: (file.size / 1024).toFixed(1) })}</div>
               </div>
             </div>
           ) : (
             <>
               <ArrowUpTrayIcon className="w-12 h-12 mx-auto mb-4 text-gray-500" />
-              <p className="text-gray-400 mb-2">Drag and drop your CSV file here</p>
-              <p className="text-sm text-gray-500">or</p>
+              <p className="text-gray-400 mb-2">{tx('Drag and drop your CSV file here')}</p>
+              <p className="text-sm text-gray-500">{tx('or')}</p>
               <label className="inline-block mt-3 px-4 py-2 bg-success rounded-lg cursor-pointer hover:opacity-90">
-                Browse Files
+                {tx('Browse Files')}
                 <input
                   type="file"
                   accept=".csv"
@@ -594,7 +593,7 @@ function ImportContactsModal({
         </div>
 
         <div className="mt-4 p-4 bg-background rounded-xl">
-          <h4 className="font-medium mb-2">CSV Format Required:</h4>
+          <h4 className="font-medium mb-2">{tx('CSV Format Required:')}</h4>
           <code className="text-sm text-gray-400">
             phone_number,country_code,display_name
             <br />
@@ -609,14 +608,14 @@ function ImportContactsModal({
             onClick={onClose}
             className="flex-1 px-4 py-3 bg-card border border-foreground/10 rounded-xl hover:bg-muted transition-colors"
           >
-            Cancel
+            {tx('Cancel')}
           </button>
           <button
             onClick={onImport}
             disabled={!file}
             className="flex-1 px-4 py-3 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity font-medium disabled:opacity-50"
           >
-            Import Contacts
+            {tx('Import Contacts')}
           </button>
         </div>
       </motion.div>

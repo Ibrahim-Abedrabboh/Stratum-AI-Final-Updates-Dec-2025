@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useGoalTracking } from '@/api/dashboard';
 import type { GoalProgress, PacingMilestone, GoalInsight } from '@/api/dashboard';
+import { ltrSign, tx } from '@/i18n/tx';
 
 const pacingConfig = {
   ahead: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', bar: 'bg-emerald-500', label: 'Ahead' },
@@ -78,22 +79,22 @@ function GoalRow({ goal }: { goal: GoalProgress }) {
     <div className={cn('rounded-lg border transition-colors', cfg.border, expanded ? cfg.bg + '/30' : 'bg-background')}>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full p-3 flex items-center gap-3 text-left"
+        className="w-full p-3 flex items-center gap-3 text-start"
       >
         <ProgressRing pct={goal.progress_pct} status={goal.pacing_status} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-foreground">{goal.label}</span>
+            <span className="text-sm font-semibold text-foreground">{tx(goal.label)}</span>
             <span className={cn('text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded', cfg.bg, cfg.color)}>
-              {cfg.label}
+              {tx(cfg.label)}
             </span>
             <TrendIcon className={cn('w-3 h-3', goal.trend === 'improving' ? 'text-emerald-500' : goal.trend === 'declining' ? 'text-red-500' : 'text-muted-foreground')} />
           </div>
           <div className="flex items-center gap-3 mt-0.5 text-xs">
             <span className="font-semibold text-foreground">{goal.formatted_current}</span>
-            <span className="text-muted-foreground">of {goal.formatted_target}</span>
+            <span className="text-muted-foreground">{tx('of {{formatted_target}}', { formatted_target: goal.formatted_target })}</span>
             <span className="text-muted-foreground">•</span>
-            <span className="text-muted-foreground">Proj: {goal.formatted_projected}</span>
+            <span className="text-muted-foreground">{tx('Proj: {{formatted_projected}}', { formatted_projected: goal.formatted_projected })}</span>
           </div>
         </div>
         <div className="flex items-center gap-3 flex-shrink-0">
@@ -108,22 +109,22 @@ function GoalRow({ goal }: { goal: GoalProgress }) {
         </div>
       </button>
       {expanded && (
-        <div className="px-3 pb-3 space-y-2 border-t border-inherit ml-[60px]">
+        <div className="px-3 pb-3 space-y-2 border-t border-inherit ms-[60px]">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             <div className="text-center">
-              <span className="text-[10px] text-muted-foreground block">Pacing</span>
+              <span className="text-[10px] text-muted-foreground block">{tx('Pacing')}</span>
               <span className={cn('text-sm font-bold', cfg.color)}>{goal.pacing_pct.toFixed(0)}%</span>
             </div>
             <div className="text-center">
-              <span className="text-[10px] text-muted-foreground block">Gap</span>
-              <span className="text-sm font-bold text-foreground">{goal.gap >= 0 ? '+' : ''}{goal.is_inverted ? '' : ''}{goal.formatted_target.charAt(0) === '$' ? '$' : ''}{Math.abs(goal.gap).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+              <span className="text-[10px] text-muted-foreground block">{tx('Gap')}</span>
+              <span className="text-sm font-bold text-foreground">{goal.gap >= 0 ? ltrSign('+') : ltrSign('')}{goal.is_inverted ? '' : ''}{goal.formatted_target.charAt(0) === '$' ? '$' : ''}{Math.abs(goal.gap).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
             </div>
             <div className="text-center">
-              <span className="text-[10px] text-muted-foreground block">Daily Needed</span>
+              <span className="text-[10px] text-muted-foreground block">{tx('Daily Needed')}</span>
               <span className="text-sm font-bold text-foreground">{goal.formatted_target.charAt(0) === '$' ? '$' : ''}{Math.abs(goal.daily_needed).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
             </div>
             <div className="text-center">
-              <span className="text-[10px] text-muted-foreground block">Days Left</span>
+              <span className="text-[10px] text-muted-foreground block">{tx('Days Left')}</span>
               <span className="text-sm font-bold text-foreground">{goal.days_remaining}</span>
             </div>
           </div>
@@ -146,7 +147,7 @@ function MilestoneTrack({ milestones }: { milestones: PacingMilestone[] }) {
           <div key={i} className="flex items-center gap-1 flex-1">
             <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
               <div className={cn('w-3 h-3 rounded-full border-2 border-background', statusColor)} />
-              <span className={cn('text-[9px] font-semibold', textColor)}>{m.label}</span>
+              <span className={cn('text-[9px] font-semibold', textColor)}>{tx(m.label)}</span>
             </div>
             {!isLast && <div className="h-0.5 flex-1 bg-muted/20 rounded-full" />}
           </div>
@@ -164,11 +165,11 @@ function InsightRow({ insight }: { insight: GoalInsight }) {
     <div className={cn('flex items-start gap-3 p-3 rounded-lg border', cfg.border, cfg.bg + '/50')}>
       <Icon className={cn('w-4 h-4 flex-shrink-0 mt-0.5', cfg.color)} />
       <div className="flex-1 min-w-0">
-        <span className={cn('text-xs font-semibold', cfg.color)}>{insight.title}</span>
-        <p className="text-[10px] text-muted-foreground mt-0.5">{insight.description}</p>
+        <span className={cn('text-xs font-semibold', cfg.color)}>{tx(insight.title)}</span>
+        <p className="text-[10px] text-muted-foreground mt-0.5">{tx(insight.description)}</p>
         {insight.action_label && (
           <div className="flex items-center gap-1 mt-1">
-            <ArrowRight className={cn('w-3 h-3', cfg.color)} />
+            <ArrowRight className={cn('rtl-flip', 'w-3 h-3', cfg.color)} />
             <span className={cn('text-[10px] font-semibold', cfg.color)}>{insight.action_label}</span>
           </div>
         )}
@@ -197,23 +198,23 @@ export function GoalTrackingCard() {
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
-                Goal Tracking
+                {tx('Goal Tracking')}
               </h2>
               <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-600 border border-teal-200 flex items-center gap-1">
-                <Zap className="w-3 h-3" />LIVE PACING
+                <Zap className="w-3 h-3" />{tx('LIVE PACING')}
               </span>
               <span className={cn('text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border flex items-center gap-1', overallCfg.bg, overallCfg.color, overallCfg.border)}>
-                <Flag className="w-3 h-3" />{overallCfg.label}
+                <Flag className="w-3 h-3" />{tx(overallCfg.label)}
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-              {data.summary}
+              {tx(data.summary)}
             </p>
           </div>
         </div>
-        <div className="text-right flex-shrink-0">
+        <div className="text-end flex-shrink-0">
           <span className="text-[10px] text-muted-foreground block">{data.period_label}</span>
-          <span className="text-xs font-semibold text-foreground">Day {data.days_elapsed}/{data.days_total}</span>
+          <span className="text-xs font-semibold text-foreground">{tx('Day {{days_elapsed}}/{{days_total}}', { days_elapsed: data.days_elapsed, days_total: data.days_total })}</span>
         </div>
       </div>
 
@@ -243,23 +244,23 @@ export function GoalTrackingCard() {
         <div className="flex items-center gap-5 text-xs">
           <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
             <CheckCircle className="w-3.5 h-3.5" />
-            {data.goals_on_track} on track
+            {tx('{{goals_on_track}} on track', { goals_on_track: data.goals_on_track })}
           </span>
           {data.goals_at_risk > 0 && (
             <span className="flex items-center gap-1.5 text-orange-600 font-semibold">
               <AlertTriangle className="w-3.5 h-3.5" />
-              {data.goals_at_risk} at risk
+              {tx('{{goals_at_risk}} at risk', { goals_at_risk: data.goals_at_risk })}
             </span>
           )}
           {data.goals_behind > 0 && (
             <span className="flex items-center gap-1.5 text-red-600 font-semibold">
               <XCircle className="w-3.5 h-3.5" />
-              {data.goals_behind} behind
+              {tx('{{goals_behind}} behind', { goals_behind: data.goals_behind })}
             </span>
           )}
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <Clock className="w-3.5 h-3.5" />
-            {data.days_remaining} days remaining
+            {tx('{{days_remaining}} days remaining', { days_remaining: data.days_remaining })}
           </span>
         </div>
       </div>
@@ -281,7 +282,7 @@ export function GoalTrackingCard() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {label}
+              {tx(label)}
               <span className="text-[10px] font-medium text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
                 {count}
               </span>

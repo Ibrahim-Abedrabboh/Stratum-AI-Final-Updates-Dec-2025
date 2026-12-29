@@ -41,6 +41,7 @@ import type {
   SignalDetail,
   TrustHoldRow,
 } from './types';
+import { tx } from '@/i18n/tx';
 
 interface FocusPaneProps {
   focus: FocusKey;
@@ -79,8 +80,8 @@ function FocusHeader({
     <div className="flex items-start gap-3 mb-5">
       <Icon className={cn('w-5 h-5 mt-0.5 flex-shrink-0', toneClass)} aria-hidden="true" />
       <div>
-        <h2 className="text-h2 font-medium tracking-tight text-foreground">{title}</h2>
-        {description && <p className="text-body text-muted-foreground mt-1">{description}</p>}
+        <h2 className="text-h2 font-medium tracking-tight text-foreground">{tx(title)}</h2>
+        {description && <p className="text-body text-muted-foreground mt-1">{tx(description)}</p>}
       </div>
     </div>
   );
@@ -174,7 +175,7 @@ function TrustHoldsView({
       header: t('overviewPage.holds.reason'),
       cell: (r) => (
         <span className="text-body text-foreground">
-          {r.reason ?? t('overviewPage.holds.noReason')}
+          {tx(r.reason) ?? t('overviewPage.holds.noReason')}
         </span>
       ),
     },
@@ -183,7 +184,7 @@ function TrustHoldsView({
       header: t('overviewPage.holds.action'),
       cell: (r) => (
         <span className="text-meta text-muted-foreground font-mono uppercase tracking-[0.06em]">
-          {ACTION_LABEL[r.action]}
+          {tx(ACTION_LABEL[r.action])}
         </span>
       ),
       hideOnMobile: true,
@@ -249,8 +250,8 @@ function TrustHoldsView({
     <>
       <FocusHeader
         icon={AlertCircle}
-        title="Trust holds"
-        description="Automations the trust gate is holding for manual review."
+        title={tx('Trust holds')}
+        description={tx('Automations the trust gate is holding for manual review.')}
         tone={rows.length > 0 ? 'critical' : 'neutral'}
       />
 
@@ -259,7 +260,7 @@ function TrustHoldsView({
           role="alert"
           className="mb-4 px-4 py-2 rounded-xl border border-danger/30 bg-danger/8 text-meta text-foreground"
         >
-          <span className="font-medium text-danger">Action failed.</span> {errorMsg}
+          <span className="font-medium text-danger">{tx('Action failed.')}</span> {errorMsg}
         </div>
       )}
 
@@ -268,9 +269,9 @@ function TrustHoldsView({
         columns={columns}
         rowKey={(r) => r.id}
         loading={loading}
-        error={error}
+        error={tx(error)}
         emptyMessage={t('overviewPage.holds.empty')}
-        ariaLabel="Trust holds"
+        ariaLabel={tx('Trust holds')}
       />
 
       <ConfirmDrawer
@@ -302,9 +303,9 @@ function TrustHoldsView({
             ].map(([label, value]) => (
               <div key={label} className="flex items-start justify-between gap-3">
                 <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono pt-0.5">
-                  {label}
+                  {tx(label)}
                 </span>
-                <span className="text-body text-foreground text-end">{value}</span>
+                <span className="text-body text-foreground text-end">{tx(value)}</span>
               </div>
             ))}
           </Card>
@@ -340,7 +341,7 @@ function SignalDropsView({
   if (loading) {
     return (
       <>
-        <FocusHeader icon={AlertTriangle} title="Signal drops" tone="warning" />
+        <FocusHeader icon={AlertTriangle} title={tx('Signal drops')} tone="warning" />
         <div className="grid grid-cols-3 gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="h-24 rounded-xl bg-muted/40 animate-pulse" />
@@ -357,10 +358,10 @@ function SignalDropsView({
     <>
       <FocusHeader
         icon={AlertTriangle}
-        title="Signal drops"
+        title={tx('Signal drops')}
         description={
           hasDrop
-            ? 'Event-quality fell below the trust gate threshold. Investigate before resuming.'
+            ? tx('Event-quality fell below the trust gate threshold. Investigate before resuming.')
             : measured
               ? t('overviewPage.signal.noDrop')
               : t('overviewPage.signal.noData')
@@ -370,7 +371,7 @@ function SignalDropsView({
       {signal && signal.issues.length > 0 && (
         <ul className="mb-5 list-disc ps-5 space-y-1 text-body text-foreground">
           {signal.issues.map((issue) => (
-            <li key={issue}>{issue}</li>
+            <li key={issue}>{tx(issue)}</li>
           ))}
         </ul>
       )}
@@ -378,7 +379,7 @@ function SignalDropsView({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
           <Card className="p-5">
             <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
-              EMQ score
+              {tx('EMQ score')}
             </p>
             <p className="text-display-xs font-medium tabular-nums text-foreground">
               {signal.emqScore === null ? '—' : Math.round(signal.emqScore)}
@@ -386,7 +387,7 @@ function SignalDropsView({
           </Card>
           <Card className="p-5">
             <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
-              Event loss
+              {tx('Event loss')}
             </p>
             <p className="text-display-xs font-medium tabular-nums text-foreground">
               {signal.eventLossPct === null ? '—' : `${signal.eventLossPct.toFixed(1)}%`}
@@ -394,7 +395,7 @@ function SignalDropsView({
           </Card>
           <Card className="p-5">
             <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
-              Pipeline
+              {tx('Pipeline')}
             </p>
             <StatusPill
               variant={SIGNAL_VARIANT[signal.status]}
@@ -417,14 +418,14 @@ function SignalDropsView({
           type="button"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-meta font-medium hover:brightness-110 transition-all"
         >
-          View pipeline
-          <ArrowRight className="w-3.5 h-3.5" />
+          {tx('View pipeline')}
+          <ArrowRight className="rtl-flip w-3.5 h-3.5" />
         </button>
         <button
           type="button"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card text-foreground text-meta font-medium hover:bg-muted transition-colors"
         >
-          Rerun diagnostics
+          {tx('Rerun diagnostics')}
         </button>
       </div>
     </>
@@ -496,8 +497,8 @@ function PacingBreachesView({
     <>
       <FocusHeader
         icon={AlertTriangle}
-        title="Pacing breaches"
-        description="Targets either over- or under-pacing relative to the period plan."
+        title={tx('Pacing breaches')}
+        description={tx('Targets either over- or under-pacing relative to the period plan.')}
         tone={rows.length > 0 ? 'warning' : 'neutral'}
       />
       <DataTable
@@ -505,9 +506,9 @@ function PacingBreachesView({
         columns={columns}
         rowKey={(r) => r.id}
         loading={loading}
-        error={error}
+        error={tx(error)}
         emptyMessage={t('overviewPage.pacing.empty')}
-        ariaLabel="Pacing breaches"
+        ariaLabel={tx('Pacing breaches')}
       />
     </>
   );
@@ -542,7 +543,7 @@ function AutopilotPendingView({
         header: 'Action',
         cell: (r) => (
           <span className="text-meta text-muted-foreground font-mono uppercase tracking-[0.06em]">
-            {ACTION_LABEL[r.action]}
+            {tx(ACTION_LABEL[r.action])}
           </span>
         ),
         hideOnMobile: true,
@@ -561,8 +562,8 @@ function AutopilotPendingView({
     <>
       <FocusHeader
         icon={PlayCircle}
-        title="Autopilot pending"
-        description="Decisions queued for soft-block approval."
+        title={tx('Autopilot pending')}
+        description={tx('Decisions queued for soft-block approval.')}
         tone="info"
       />
       <DataTable
@@ -570,8 +571,8 @@ function AutopilotPendingView({
         columns={columns}
         rowKey={(r) => r.id}
         loading={loading}
-        emptyMessage="No pending decisions."
-        ariaLabel="Autopilot pending"
+        emptyMessage={tx('No pending decisions.')}
+        ariaLabel={tx('Autopilot pending')}
       />
     </>
   );
@@ -596,8 +597,8 @@ function AllClearView({ nominal, loading }: { nominal: boolean; loading?: boolea
       {nominal ? (
         <FocusHeader
           icon={CheckCircle2}
-          title="System nominal"
-          description="All signals operational. Recent revenue vs. spend."
+          title={tx('System nominal')}
+          description={tx('All signals operational. Recent revenue vs. spend.')}
           tone="success"
         />
       ) : (
@@ -649,14 +650,14 @@ export function FocusPane({
   return (
     <Card className="p-6">
       {focus === 'trust-holds' && (
-        <TrustHoldsView rows={trustHolds} loading={loading} error={trustHoldsError ?? undefined} />
+        <TrustHoldsView rows={trustHolds} loading={loading} error={tx(trustHoldsError) ?? undefined} />
       )}
       {focus === 'signal-drops' && <SignalDropsView signal={signal} loading={loading} />}
       {focus === 'pacing-breaches' && (
         <PacingBreachesView
           rows={pacingBreaches}
           loading={loading}
-          error={pacingError ?? undefined}
+          error={tx(pacingError) ?? undefined}
         />
       )}
       {focus === 'autopilot-pending' && (

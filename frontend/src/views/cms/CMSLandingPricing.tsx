@@ -19,6 +19,7 @@ import {
   useUpdatePost,
   useDeletePost,
 } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 export default function CMSLandingPricing() {
   const { data: tiers, isLoading } = usePricingTiers();
@@ -127,15 +128,15 @@ export default function CMSLandingPricing() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Landing Pricing</h1>
-          <p className="text-foreground/60 mt-1">Manage pricing tiers on the landing page</p>
+          <h1 className="text-2xl font-bold text-white">{tx('Landing Pricing')}</h1>
+          <p className="text-foreground/60 mt-1">{tx('Manage pricing tiers on the landing page')}</p>
         </div>
         <button
           onClick={() => openEditor()}
           className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          Add Tier
+          {tx('Add Tier')}
         </button>
       </div>
 
@@ -147,13 +148,13 @@ export default function CMSLandingPricing() {
       ) : pricingTiers.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
           <CurrencyDollarIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-          <p className="text-foreground/60 mb-4">No pricing tiers configured</p>
+          <p className="text-foreground/60 mb-4">{tx('No pricing tiers configured')}</p>
           <button
             onClick={() => openEditor()}
             className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
-            Add first tier
+            {tx('Add first tier')}
           </button>
         </div>
       ) : (
@@ -171,13 +172,13 @@ export default function CMSLandingPricing() {
               {tier.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="px-3 py-1 bg-purple-600 text-white text-xs font-medium rounded-full">
-                    {tier.badge}
+                    {tx(tier.badge)}
                   </span>
                 </div>
               )}
 
               {/* Edit/Delete */}
-              <div className="absolute top-4 right-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute top-4 end-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
                   onClick={() => openEditor(tier)}
                   className="p-1.5 text-foreground/40 hover:text-white"
@@ -194,7 +195,7 @@ export default function CMSLandingPricing() {
 
               {/* Tier Info */}
               <h3 className="text-xl font-bold text-white mb-1">{tier.name}</h3>
-              <p className="text-sm text-foreground/50 mb-4">{tier.description}</p>
+              <p className="text-sm text-foreground/50 mb-4">{tx(tier.description)}</p>
 
               <div className="flex items-baseline gap-1 mb-1">
                 <span className="text-3xl font-bold text-white">{tier.price}</span>
@@ -209,7 +210,7 @@ export default function CMSLandingPricing() {
                 {tier.features.map((feature, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm text-foreground/70">
                     <CheckIcon className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
-                    {feature}
+                    {tx(feature)}
                   </li>
                 ))}
               </ul>
@@ -222,11 +223,11 @@ export default function CMSLandingPricing() {
                     : 'bg-foreground/10 text-foreground/80'
                 }`}
               >
-                {tier.cta}
+                {tx(tier.cta)}
               </div>
 
               {tier.highlighted && (
-                <div className="absolute -top-0.5 left-0 right-0 h-1 bg-primary rounded-t-2xl" />
+                <div className="absolute -top-0.5 start-0 end-0 h-1 bg-primary rounded-t-2xl" />
               )}
             </div>
           ))}
@@ -239,7 +240,7 @@ export default function CMSLandingPricing() {
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10 sticky top-0 bg-neutral-900 z-10">
               <h2 className="text-lg font-semibold text-white">
-                {editingTier ? 'Edit Pricing Tier' : 'Add Pricing Tier'}
+                {editingTier ? tx('Edit Pricing Tier') : tx('Add Pricing Tier')}
               </h2>
               <button
                 onClick={() => setShowEditor(false)}
@@ -252,33 +253,33 @@ export default function CMSLandingPricing() {
             <div className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  Tier Name *
+                  {tx('Tier Name *')}
                 </label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData((f) => ({ ...f, name: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="e.g., Starter, Growth, Enterprise"
+                  placeholder={tx('e.g., Starter, Growth, Enterprise')}
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  Description
+                  {tx('Description')}
                 </label>
                 <input
                   type="text"
                   value={formData.description}
                   onChange={(e) => setFormData((f) => ({ ...f, description: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="For growing businesses"
+                  placeholder={tx('For growing businesses')}
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Price</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Price')}</label>
                   <input
                     type="text"
                     value={formData.price}
@@ -288,7 +289,7 @@ export default function CMSLandingPricing() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Period</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Period')}</label>
                   <input
                     type="text"
                     value={formData.period}
@@ -299,47 +300,47 @@ export default function CMSLandingPricing() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    Ad Spend
+                    {tx('Ad Spend')}
                   </label>
                   <input
                     type="text"
                     value={formData.adSpend}
                     onChange={(e) => setFormData((f) => ({ ...f, adSpend: e.target.value }))}
                     className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                    placeholder="Up to $50k"
+                    placeholder={tx('Up to $50k')}
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  Features (one per line)
+                  {tx('Features (one per line)')}
                 </label>
                 <textarea
                   value={formData.features}
                   onChange={(e) => setFormData((f) => ({ ...f, features: e.target.value }))}
                   rows={6}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none font-mono text-sm"
-                  placeholder={"Trust Engine\nSignal Monitoring\nAutomation Rules\nAPI Access"}
+                  placeholder={tx('Trust Engine Signal Monitoring Automation Rules API Access')}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    CTA Text
+                    {tx('CTA Text')}
                   </label>
                   <input
                     type="text"
                     value={formData.cta}
                     onChange={(e) => setFormData((f) => ({ ...f, cta: e.target.value }))}
                     className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                    placeholder="Get Started"
+                    placeholder={tx('Get Started')}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    CTA Link
+                    {tx('CTA Link')}
                   </label>
                   <input
                     type="text"
@@ -352,13 +353,13 @@ export default function CMSLandingPricing() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Badge</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Badge')}</label>
                 <input
                   type="text"
                   value={formData.badge}
                   onChange={(e) => setFormData((f) => ({ ...f, badge: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="Most Popular"
+                  placeholder={tx('Most Popular')}
                 />
               </div>
 
@@ -372,10 +373,10 @@ export default function CMSLandingPricing() {
                     }
                     className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-purple-600 focus:ring-purple-500"
                   />
-                  <span className="text-sm text-foreground/70">Highlighted tier</span>
+                  <span className="text-sm text-foreground/70">{tx('Highlighted tier')}</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <label className="text-sm text-foreground/70">Order:</label>
+                  <label className="text-sm text-foreground/70">{tx('Order:')}</label>
                   <input
                     type="number"
                     value={formData.displayOrder}
@@ -393,14 +394,14 @@ export default function CMSLandingPricing() {
                 onClick={() => setShowEditor(false)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSave}
                 disabled={!formData.name || createMutation.isPending || updateMutation.isPending}
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {createMutation.isPending || updateMutation.isPending ? 'Saving...' : 'Save'}
+                {createMutation.isPending || updateMutation.isPending ? tx('Saving...') : tx('Save')}
               </button>
             </div>
           </div>
@@ -411,21 +412,21 @@ export default function CMSLandingPricing() {
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-white mb-2">Delete Pricing Tier</h3>
-            <p className="text-foreground/60 mb-6">Remove this tier from the landing page?</p>
+            <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete Pricing Tier')}</h3>
+            <p className="text-foreground/60 mb-6">{tx('Remove this tier from the landing page?')}</p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>
             </div>
           </div>

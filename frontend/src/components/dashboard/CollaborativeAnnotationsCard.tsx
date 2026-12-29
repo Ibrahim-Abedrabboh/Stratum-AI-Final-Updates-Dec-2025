@@ -21,6 +21,7 @@ import {
   type Annotation,
   type AnnotationInsight,
 } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const tagConfig: Record<string, { color: string; bg: string; icon: typeof Tag }> = {
   performance: { color: 'text-blue-600', bg: 'bg-blue-50', icon: BarChart3 },
@@ -45,32 +46,32 @@ function AnnotationRow({ annotation }: { annotation: Annotation }) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-semibold text-foreground">{annotation.author.name}</span>
             <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded flex items-center gap-1 ${tcfg.bg} ${tcfg.color}`}>
-              <TagIcon className="w-2.5 h-2.5" />{annotation.tag}
+              <TagIcon className="w-2.5 h-2.5" />{tx(annotation.tag)}
             </span>
             {annotation.pinned && (
               <Pin className="w-3 h-3 text-amber-500" />
             )}
             <span className="text-[10px] text-muted-foreground/50">{annotation.target_label}</span>
           </div>
-          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{annotation.content}</p>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{tx(annotation.content)}</p>
           {annotation.reply_count > 0 && (
             <button
               onClick={() => setShowReplies(!showReplies)}
               className="flex items-center gap-1.5 mt-2 text-xs text-blue-600 hover:text-blue-700 transition-colors"
             >
               <MessageCircle className="w-3 h-3" />
-              {annotation.reply_count} repl{annotation.reply_count === 1 ? 'y' : 'ies'}
+              {tx('{{reply_count}} repl{{s}}', { reply_count: annotation.reply_count, s: annotation.reply_count === 1 ? 'y' : 'ies' })}
             </button>
           )}
           {showReplies && annotation.replies.map((r) => (
-            <div key={r.reply_id} className="mt-2 ml-4 pl-3 border">
+            <div key={r.reply_id} className="mt-2 ms-4 ps-3 border">
               <div className="flex items-center gap-2">
                 <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${r.author.initials === 'AI' ? 'bg-violet-50 text-violet-600' : 'bg-muted/30 text-muted-foreground'}`}>
                   {r.author.initials}
                 </span>
                 <span className="text-xs font-medium text-foreground">{r.author.name}</span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">{r.content}</p>
+              <p className="text-xs text-muted-foreground mt-1">{tx(r.content)}</p>
             </div>
           ))}
         </div>
@@ -87,8 +88,8 @@ function InsightRow({ insight }: { insight: AnnotationInsight }) {
         {isWarn ? <AlertTriangle className="w-4 h-4 text-amber-600" /> : <CheckCircle2 className="w-4 h-4 text-blue-600" />}
       </div>
       <div className="flex-1">
-        <div className="text-sm font-semibold text-foreground">{insight.title}</div>
-        <div className="text-xs text-muted-foreground mt-0.5">{insight.description}</div>
+        <div className="text-sm font-semibold text-foreground">{tx(insight.title)}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{tx(insight.description)}</div>
       </div>
     </div>
   );
@@ -127,8 +128,8 @@ export function CollaborativeAnnotationsCard() {
               <MessageSquareText className="w-5 h-5 text-sky-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Team Annotations</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">{data.summary}</p>
+              <h3 className="font-semibold text-foreground">{tx('Team Annotations')}</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">{tx(data.summary)}</p>
             </div>
           </div>
         </div>
@@ -136,14 +137,14 @@ export function CollaborativeAnnotationsCard() {
         <div className="flex gap-3 mt-4 text-xs">
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 rounded-lg text-muted-foreground">
             <MessageCircle className="w-3.5 h-3.5" />
-            <span>{data.active_discussions} discussion{data.active_discussions !== 1 ? 's' : ''}</span>
+            <span>{tx('{{active_discussions}} discussion{{s}}', { active_discussions: data.active_discussions, s: data.active_discussions !== 1 ? 's' : '' })}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 rounded-lg text-amber-600">
             <Pin className="w-3.5 h-3.5" />
-            <span>{data.stats.pinned} pinned</span>
+            <span>{tx('{{pinned}} pinned', { pinned: data.stats.pinned })}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 rounded-lg text-muted-foreground">
-            <span>{data.team_members_active} contributor{data.team_members_active !== 1 ? 's' : ''}</span>
+            <span>{tx('{{team_members_active}} contributor{{s}}', { team_members_active: data.team_members_active, s: data.team_members_active !== 1 ? 's' : '' })}</span>
           </div>
         </div>
       </div>
@@ -157,8 +158,8 @@ export function CollaborativeAnnotationsCard() {
               tab === t.key ? 'border-sky-600 text-sky-600' : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
             }`}
           >
-            {t.label}
-            {t.count !== undefined && <span className="ml-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
+            {tx(t.label)}
+            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
           </button>
         ))}
       </div>

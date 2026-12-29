@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { apiClient } from '@/api/client'
+import { dateLocale, tx } from '@/i18n/tx'
 
 // Types
 interface ModelInfo {
@@ -90,7 +91,7 @@ export default function MLTraining() {
     if (!file) return
 
     if (!file.name.endsWith('.csv')) {
-      setError('Please upload a CSV file')
+      setError(tx('Please upload a CSV file'))
       return
     }
 
@@ -121,11 +122,11 @@ export default function MLTraining() {
 
       // Show success
       setError(null)
-      alert(`Successfully uploaded ${response.data.rows_processed || 'N/A'} rows of training data`)
+      alert(tx('Successfully uploaded {{rows_processed}} rows of training data', { rows_processed: response.data.rows_processed || 'N/A' }))
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const errorMessage = axiosErr.response?.data?.detail || 'Failed to upload file. Please try again.'
-      setError(errorMessage)
+      setError(tx(errorMessage))
 
     } finally {
       setIsLoading(false)
@@ -146,11 +147,11 @@ export default function MLTraining() {
       })
 
       await fetchTrainingData()
-      alert(`Generated ${response.data.rows} rows of sample training data`)
+      alert(tx('Generated {{rows}} rows of sample training data', { rows: response.data.rows }))
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const errorMessage = axiosErr.response?.data?.detail || 'Failed to generate sample data'
-      setError(errorMessage)
+      setError(tx(errorMessage))
 
     } finally {
       setIsLoading(false)
@@ -174,7 +175,7 @@ export default function MLTraining() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const errorMessage = axiosErr.response?.data?.detail || 'Training failed. Please ensure you have uploaded training data.'
-      setError(errorMessage)
+      setError(tx(errorMessage))
 
     } finally {
       setIsTraining(false)
@@ -182,7 +183,7 @@ export default function MLTraining() {
   }
 
   const handleDeleteModel = async (modelName: string) => {
-    if (!confirm(`Are you sure you want to delete the ${modelName} model?`)) {
+    if (!confirm(tx('Are you sure you want to delete the {{modelName}} model?', { modelName: tx(modelName) }))) {
       return
     }
 
@@ -192,7 +193,7 @@ export default function MLTraining() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const errorMessage = axiosErr.response?.data?.detail || 'Failed to delete model'
-      setError(errorMessage)
+      setError(tx(errorMessage))
 
     }
   }
@@ -204,7 +205,7 @@ export default function MLTraining() {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(dateLocale('en-US'), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -232,10 +233,10 @@ export default function MLTraining() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            ML Training
+            {tx('ML Training')}
           </h1>
           <p className="text-muted-foreground mt-1">
-            Upload training data and manage ML models
+            {tx('Upload training data and manage ML models')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -246,7 +247,7 @@ export default function MLTraining() {
               : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
           )}>
             <Cpu className="w-4 h-4" />
-            {models.length} Models Ready
+            {tx('{{count}} Models Ready', { count: models.length })}
           </span>
         </div>
       </div>
@@ -255,10 +256,10 @@ export default function MLTraining() {
       {error && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500" />
-          <span className="text-red-700 dark:text-red-400">{error}</span>
+          <span className="text-red-700 dark:text-red-400">{tx(error)}</span>
           <button
             onClick={() => setError(null)}
-            className="ml-auto text-red-500 hover:text-red-700"
+            className="ms-auto text-red-500 hover:text-red-700"
           >
             <XCircle className="w-5 h-5" />
           </button>
@@ -280,7 +281,7 @@ export default function MLTraining() {
               )}
             >
               <tab.icon className="w-5 h-5" />
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </nav>
@@ -292,7 +293,7 @@ export default function MLTraining() {
           {/* Upload Area */}
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-foreground mb-4">
-              Upload Training Data
+              {tx('Upload Training Data')}
             </h2>
 
             <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
@@ -305,24 +306,24 @@ export default function MLTraining() {
               />
               <FileSpreadsheet className="w-12 h-12 mx-auto text-gray-400 mb-4" />
               <p className="text-muted-foreground mb-2">
-                Drag and drop your CSV file here, or
+                {tx('Drag and drop your CSV file here, or')}
               </p>
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isLoading}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
-                {isLoading ? 'Uploading...' : 'Browse Files'}
+                {isLoading ? tx('Uploading...') : tx('Browse Files')}
               </button>
               <p className="text-sm text-gray-500 dark:text-gray-500 mt-4">
-                Supported: CSV files from Kaggle (Facebook Ads, Google Ads) or generic format
+                {tx('Supported: CSV files from Kaggle (Facebook Ads, Google Ads) or generic format')}
               </p>
             </div>
 
             {/* Required Columns */}
             <div className="mt-6">
               <h3 className="text-sm font-medium text-foreground mb-2">
-                Required CSV Columns:
+                {tx('Required CSV Columns:')}
               </h3>
               <div className="flex flex-wrap gap-2">
                 {['spend', 'impressions', 'clicks', 'conversions', 'revenue', 'platform', 'date'].map((col) => (
@@ -330,7 +331,7 @@ export default function MLTraining() {
                     key={col}
                     className="px-2 py-1 bg-muted rounded text-sm text-muted-foreground"
                   >
-                    {col}
+                    {tx(col)}
                   </span>
                 ))}
               </div>
@@ -340,10 +341,10 @@ export default function MLTraining() {
           {/* Generate Sample Data */}
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-foreground mb-4">
-              Or Generate Sample Data
+              {tx('Or Generate Sample Data')}
             </h2>
             <p className="text-muted-foreground mb-4">
-              Generate synthetic training data for testing the ML pipeline
+              {tx('Generate synthetic training data for testing the ML pipeline')}
             </p>
             <button
               onClick={handleGenerateSample}
@@ -351,7 +352,7 @@ export default function MLTraining() {
               className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
             >
               <Sparkles className="w-5 h-5" />
-              Generate 100 Campaigns (30 days each)
+              {tx('Generate 100 Campaigns (30 days each)')}
             </button>
           </div>
 
@@ -359,7 +360,7 @@ export default function MLTraining() {
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-border p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-foreground">
-                Training Data Files
+                {tx('Training Data Files')}
               </h2>
               <button
                 onClick={fetchTrainingData}
@@ -371,7 +372,7 @@ export default function MLTraining() {
 
             {trainingFiles.length === 0 ? (
               <p className="text-muted-foreground text-center py-8">
-                No training data uploaded yet
+                {tx('No training data uploaded yet')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -407,16 +408,16 @@ export default function MLTraining() {
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-border p-12 text-center">
               <Brain className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
               <h3 className="text-lg font-semibold text-foreground mb-2">
-                No Models Trained
+                {tx('No Models Trained')}
               </h3>
               <p className="text-muted-foreground mb-4">
-                Upload training data and train models to get started
+                {tx('Upload training data and train models to get started')}
               </p>
               <button
                 onClick={() => setActiveTab('training')}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                Go to Training
+                {tx('Go to Training')}
               </button>
             </div>
           ) : (
@@ -433,7 +434,7 @@ export default function MLTraining() {
                       </div>
                       <div>
                         <h3 className="font-semibold text-foreground">
-                          {model.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          {tx(model.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()))}
                         </h3>
                         <p className="text-sm text-muted-foreground">
                           v{model.version}
@@ -452,7 +453,7 @@ export default function MLTraining() {
                   <div className="space-y-2 mb-4">
                     {model.metrics.r2 !== undefined && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">R² Score</span>
+                        <span className="text-muted-foreground">{tx('R² Score')}</span>
                         <span className={cn(
                           "font-medium",
                           model.metrics.r2 > 0.7 ? "text-green-600" :
@@ -464,7 +465,7 @@ export default function MLTraining() {
                     )}
                     {model.metrics.mae !== undefined && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">MAE</span>
+                        <span className="text-muted-foreground">{tx('MAE')}</span>
                         <span className="font-medium text-foreground">
                           {model.metrics.mae.toFixed(3)}
                         </span>
@@ -474,26 +475,26 @@ export default function MLTraining() {
 
                   {/* Features */}
                   <div>
-                    <p className="text-xs text-muted-foreground mb-1">Features:</p>
+                    <p className="text-xs text-muted-foreground mb-1">{tx('Features:')}</p>
                     <div className="flex flex-wrap gap-1">
                       {model.features.slice(0, 4).map((feature) => (
                         <span
                           key={feature}
                           className="px-1.5 py-0.5 bg-muted rounded text-xs text-muted-foreground"
                         >
-                          {feature}
+                          {tx(feature)}
                         </span>
                       ))}
                       {model.features.length > 4 && (
                         <span className="px-1.5 py-0.5 text-xs text-gray-500">
-                          +{model.features.length - 4} more
+                          {tx('+{{count}} more', { count: model.features.length - 4 })}
                         </span>
                       )}
                     </div>
                   </div>
 
                   <p className="text-xs text-gray-400 dark:text-gray-500 mt-4">
-                    Created: {formatDate(model.created_at)}
+                    {tx('Created: {{created_at}}', { created_at: formatDate(model.created_at) })}
                   </p>
                 </div>
               ))}
@@ -508,7 +509,7 @@ export default function MLTraining() {
           {/* Training Options */}
           <div className="bg-white dark:bg-gray-800 rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-foreground mb-4">
-              Train Models
+              {tx('Train Models')}
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -517,11 +518,11 @@ export default function MLTraining() {
                 <div className="flex items-center gap-3 mb-3">
                   <Database className="w-6 h-6 text-blue-500" />
                   <h3 className="font-medium text-foreground">
-                    Train from Uploaded Data
+                    {tx('Train from Uploaded Data')}
                   </h3>
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Use your uploaded CSV training data to train models
+                  {tx('Use your uploaded CSV training data to train models')}
                 </p>
                 <button
                   onClick={() => handleTrainModels(false)}
@@ -531,18 +532,18 @@ export default function MLTraining() {
                   {isTraining ? (
                     <>
                       <RefreshCw className="w-5 h-5 animate-spin" />
-                      Training...
+                      {tx('Training...')}
                     </>
                   ) : (
                     <>
                       <Play className="w-5 h-5" />
-                      Start Training
+                      {tx('Start Training')}
                     </>
                   )}
                 </button>
                 {trainingFiles.length === 0 && (
                   <p className="text-xs text-yellow-600 dark:text-yellow-400 mt-2">
-                    Upload training data first
+                    {tx('Upload training data first')}
                   </p>
                 )}
               </div>
@@ -552,11 +553,11 @@ export default function MLTraining() {
                 <div className="flex items-center gap-3 mb-3">
                   <Sparkles className="w-6 h-6 text-purple-500" />
                   <h3 className="font-medium text-foreground">
-                    Train from Sample Data
+                    {tx('Train from Sample Data')}
                   </h3>
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Generate synthetic data and train models for testing
+                  {tx('Generate synthetic data and train models for testing')}
                 </p>
                 <button
                   onClick={() => handleTrainModels(true)}
@@ -566,12 +567,12 @@ export default function MLTraining() {
                   {isTraining ? (
                     <>
                       <RefreshCw className="w-5 h-5 animate-spin" />
-                      Training...
+                      {tx('Training...')}
                     </>
                   ) : (
                     <>
                       <Play className="w-5 h-5" />
-                      Quick Train
+                      {tx('Quick Train')}
                     </>
                   )}
                 </button>
@@ -597,14 +598,14 @@ export default function MLTraining() {
                   "font-semibold",
                   trainingResult.success ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"
                 )}>
-                  {trainingResult.message}
+                  {tx(trainingResult.message)}
                 </h3>
               </div>
 
               {trainingResult.success && (
                 <>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Training completed in {trainingResult.training_time_seconds}s
+                    {tx('Training completed in {{training_time_seconds}}s', { training_time_seconds: trainingResult.training_time_seconds })}
                   </p>
 
                   <div className="space-y-3">
@@ -618,7 +619,7 @@ export default function MLTraining() {
                           <div className="flex items-center gap-3">
                             {getModelIcon(modelName)}
                             <span className="font-medium text-foreground">
-                              {modelName}
+                              {tx(modelName)}
                             </span>
                           </div>
                           <span className={cn(
@@ -640,33 +641,33 @@ export default function MLTraining() {
           {/* Models Being Trained Info */}
           <div className="bg-muted/50 rounded-xl border border-border p-6">
             <h3 className="font-semibold text-foreground mb-4">
-              Models That Will Be Trained
+              {tx('Models That Will Be Trained')}
             </h3>
             <div className="grid gap-4 md:grid-cols-3">
               <div className="flex items-start gap-3">
                 <TrendingUp className="w-5 h-5 text-blue-500 mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-foreground">ROAS Predictor</h4>
+                  <h4 className="font-medium text-foreground">{tx('ROAS Predictor')}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Predicts Return on Ad Spend from campaign features
+                    {tx('Predicts Return on Ad Spend from campaign features')}
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Target className="w-5 h-5 text-green-500 mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-foreground">Conversion Predictor</h4>
+                  <h4 className="font-medium text-foreground">{tx('Conversion Predictor')}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Predicts conversions based on spend and engagement
+                    {tx('Predicts conversions based on spend and engagement')}
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <BarChart3 className="w-5 h-5 text-purple-500 mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-foreground">Budget Impact</h4>
+                  <h4 className="font-medium text-foreground">{tx('Budget Impact')}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Predicts revenue changes from budget adjustments
+                    {tx('Predicts revenue changes from budget adjustments')}
                   </p>
                 </div>
               </div>

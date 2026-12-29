@@ -8,6 +8,7 @@
  */
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface PageHeaderProps {
   title: string;
@@ -21,10 +22,10 @@ export function PageHeader({ title, context, actions, className }: PageHeaderPro
     <header className={cn('border-b border-border pb-5', className)}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold leading-tight text-foreground">{title}</h1>
+          <h1 className="text-[28px] font-semibold leading-tight text-foreground">{tx(title)}</h1>
           {context ? (
             <p data-slot="context" className="mt-1 text-sm text-muted-foreground">
-              {context}
+              {tx(context)}
             </p>
           ) : null}
         </div>

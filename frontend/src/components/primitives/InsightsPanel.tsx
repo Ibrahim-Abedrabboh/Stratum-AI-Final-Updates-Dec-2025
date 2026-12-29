@@ -15,6 +15,7 @@ import { type ReactNode, useMemo } from 'react';
 import { ArrowRight, AlertTriangle, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
 import { Card } from './Card';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export type InsightSeverity = 'critical' | 'warning' | 'info' | 'success';
 
@@ -104,10 +105,10 @@ function InsightRow({ item }: { item: InsightItem }) {
         <Icon className={cn('w-4 h-4', tone.icon)} aria-hidden="true" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-body font-medium text-foreground leading-snug">{item.title}</p>
+        <p className="text-body font-medium text-foreground leading-snug">{tx(item.title)}</p>
         {item.body && (
           <p className="text-meta text-muted-foreground mt-0.5 leading-relaxed">
-            {item.body}
+            {tx(item.body)}
           </p>
         )}
       </div>
@@ -121,8 +122,8 @@ function InsightRow({ item }: { item: InsightItem }) {
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full px-2 py-1'
             )}
           >
-            {action.label}
-            <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            {tx(action.label)}
+            <ArrowRight className="rtl-flip w-3 h-3" aria-hidden="true" />
           </a>
         ) : (
           <button
@@ -134,8 +135,8 @@ function InsightRow({ item }: { item: InsightItem }) {
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full px-2 py-1'
             )}
           >
-            {action.label}
-            <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            {tx(action.label)}
+            <ArrowRight className="rtl-flip w-3 h-3" aria-hidden="true" />
           </button>
         )
       )}
@@ -164,9 +165,9 @@ export function InsightsPanel({
   return (
     <Card variant="glow" className={cn('p-6', className)}>
       <div className="mb-5">
-        <h3 className="text-h3 font-medium tracking-tight text-foreground">{title}</h3>
+        <h3 className="text-h3 font-medium tracking-tight text-foreground">{tx(title)}</h3>
         {description && (
-          <p className="text-body text-muted-foreground mt-1">{description}</p>
+          <p className="text-body text-muted-foreground mt-1">{tx(description)}</p>
         )}
       </div>
 
@@ -186,14 +187,14 @@ export function InsightsPanel({
 
       {!loading && error && (
         <div role="alert" className="text-meta text-danger py-2">
-          {error}
+          {tx(error)}
         </div>
       )}
 
       {!loading && !error && displayed.length === 0 && (
         <div className="flex items-center gap-3 py-3 text-meta text-muted-foreground">
           <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" aria-hidden="true" />
-          {emptyMessage}
+          {tx(emptyMessage)}
         </div>
       )}
 

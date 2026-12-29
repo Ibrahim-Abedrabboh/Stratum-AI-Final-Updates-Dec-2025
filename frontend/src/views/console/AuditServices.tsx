@@ -21,6 +21,7 @@ import { Card } from '@/components/primitives/Card';
 import { KPI } from '@/components/primitives/KPI';
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill';
 import { cn } from '@/lib/utils';
+import { dateLocale, tx } from '@/i18n/tx';
 
 const HEALTH_VARIANT: Record<ServiceHealth, StatusPillVariant> = {
   healthy: 'healthy',
@@ -65,17 +66,15 @@ export default function AuditServices() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-foreground tracking-tight">Audit Services</h1>
+        <h1 className="text-2xl font-semibold text-foreground tracking-tight">{tx('Audit Services')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Aggregate status for the analytics and ML services that produce trust signals (EMQ
-          measurement, offline-conversion ingestion, A/B testing, latency tracking, creative &
-          audience scoring, LTV prediction).
+          {tx('Aggregate status for the analytics and ML services that produce trust signals (EMQ measurement, offline-conversion ingestion, A/B testing, latency tracking, creative & audience scoring, LTV prediction).')}
         </p>
       </header>
 
       <section className="grid gap-4 md:grid-cols-3">
         <KPI
-          label="Subsystem"
+          label={tx('Subsystem')}
           value={health ? health.status[0].toUpperCase() + health.status.slice(1) : undefined}
           status={
             health
@@ -89,12 +88,12 @@ export default function AuditServices() {
           loading={healthQuery.isLoading}
         />
         <KPI
-          label="Services healthy"
+          label={tx('Services healthy')}
           value={totalCount > 0 ? `${healthCount} / ${totalCount}` : undefined}
           loading={healthQuery.isLoading}
         />
         <KPI
-          label="Active experiments"
+          label={tx('Active experiments')}
           value={metrics ? metrics.experiments.active_count.toString() : undefined}
           loading={metricsQuery.isLoading}
         />
@@ -103,7 +102,7 @@ export default function AuditServices() {
       <section className="grid gap-4 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Service health
+            {tx('Service health')}
           </h2>
           <ul className="space-y-2">
             {Object.entries(services).map(([key, state]) => {
@@ -117,19 +116,19 @@ export default function AuditServices() {
                     <p className="truncate text-sm font-medium">{prettyServiceName(key)}</p>
                     {typeof isEnabled === 'boolean' && (
                       <p className="font-mono text-xs text-muted-foreground">
-                        {isEnabled ? 'enabled' : 'disabled'}
+                        {isEnabled ? tx('enabled') : tx('disabled')}
                       </p>
                     )}
                   </div>
                   <StatusPill variant={HEALTH_VARIANT[state]} size="sm">
-                    {state}
+                    {tx(state)}
                   </StatusPill>
                 </li>
               );
             })}
             {!healthQuery.isLoading && totalCount === 0 && (
               <li className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                Health check returned no services.
+                {tx('Health check returned no services.')}
               </li>
             )}
           </ul>
@@ -137,31 +136,31 @@ export default function AuditServices() {
 
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Activity today
+            {tx('Activity today')}
           </h2>
           <dl className="grid grid-cols-2 gap-3 text-sm">
             {metrics && (
               <>
-                <Stat label="EMQ measurements" value={metrics.emq.measurements_today} />
+                <Stat label={tx('EMQ measurements')} value={metrics.emq.measurements_today} />
                 <Stat
-                  label="Offline conv. uploads"
+                  label={tx('Offline conv. uploads')}
                   value={metrics.offline_conversions.uploads_today}
                 />
                 <Stat
-                  label="Records processed"
+                  label={tx('Records processed')}
                   value={metrics.offline_conversions.records_processed}
                 />
-                <Stat label="Fatigue alerts" value={metrics.creative_alerts.fatigue_alerts_today} />
-                <Stat label="Unacknowledged" value={metrics.creative_alerts.unacknowledged} />
-                <Stat label="Budget plans pending" value={metrics.budget_plans.pending_approval} />
-                <Stat label="Plans executed" value={metrics.budget_plans.executed_today} />
-                <Stat label="Active experiments" value={metrics.experiments.active_count} />
+                <Stat label={tx('Fatigue alerts')} value={metrics.creative_alerts.fatigue_alerts_today} />
+                <Stat label={tx('Unacknowledged')} value={metrics.creative_alerts.unacknowledged} />
+                <Stat label={tx('Budget plans pending')} value={metrics.budget_plans.pending_approval} />
+                <Stat label={tx('Plans executed')} value={metrics.budget_plans.executed_today} />
+                <Stat label={tx('Active experiments')} value={metrics.experiments.active_count} />
               </>
             )}
           </dl>
           {metrics?.timestamp && (
             <p className="mt-4 font-mono text-[10px] text-muted-foreground">
-              Sampled {new Date(metrics.timestamp).toLocaleString()}
+              {tx('Sampled {{value}}', { value: new Date(metrics.timestamp).toLocaleString(dateLocale()) })}
             </p>
           )}
         </Card>
@@ -170,10 +169,10 @@ export default function AuditServices() {
       <section className="grid gap-4 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Rate limits
+            {tx('Rate limits')}
           </h2>
           {rateLimitsQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">{tx('Loading…')}</p>
           ) : rateLimits && Object.keys(rateLimits).length > 0 ? (
             <ul className="space-y-2 text-sm">
               {Object.entries(rateLimits).map(([k, v]) => (
@@ -189,35 +188,35 @@ export default function AuditServices() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">No rate-limit data.</p>
+            <p className="text-sm text-muted-foreground">{tx('No rate-limit data.')}</p>
           )}
         </Card>
 
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Audit log
+            {tx('Audit log')}
           </h2>
           {auditLogQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">{tx('Loading…')}</p>
           ) : auditLogQuery.data ? (
             <div className="space-y-2 text-sm">
-              <p className="text-foreground">{auditLogQuery.data.message}</p>
+              <p className="text-foreground">{tx(auditLogQuery.data.message)}</p>
               {auditLogQuery.data.log_location && (
                 <p className="font-mono text-xs text-muted-foreground">
-                  Location: {auditLogQuery.data.log_location}
+                  {tx('Location: {{log_location}}', { log_location: auditLogQuery.data.log_location })}
                 </p>
               )}
-              <p className="text-xs text-muted-foreground italic">{auditLogQuery.data.hint}</p>
+              <p className="text-xs text-muted-foreground italic">{tx(auditLogQuery.data.hint)}</p>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No audit-log info.</p>
+            <p className="text-sm text-muted-foreground">{tx('No audit-log info.')}</p>
           )}
         </Card>
       </section>
 
       {health?.timestamp && (
-        <p className={cn('pt-2 font-mono text-[10px] text-muted-foreground text-right')}>
-          Health checked {new Date(health.timestamp).toLocaleString()}
+        <p className={cn('pt-2 font-mono text-[10px] text-muted-foreground text-end')}>
+          {tx('Health checked {{value}}', { value: new Date(health.timestamp).toLocaleString(dateLocale()) })}
         </p>
       )}
     </div>
@@ -228,7 +227,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-lg border border-border bg-muted/40 p-3">
       <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-        {label}
+        {tx(label)}
       </dt>
       <dd className="mt-1 text-lg font-semibold tabular-nums">{value.toLocaleString()}</dd>
     </div>

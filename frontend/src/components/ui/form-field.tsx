@@ -5,6 +5,7 @@
 
 import { forwardRef, InputHTMLAttributes, ReactNode, useId } from 'react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface FormLabelProps {
   children: ReactNode;
@@ -28,7 +29,7 @@ export function FormLabel({ children, htmlFor, required, className }: FormLabelP
           *
         </span>
       )}
-      {required && <span className="sr-only">(required)</span>}
+      {required && <span className="sr-only">{tx('(required)')}</span>}
     </label>
   );
 }
@@ -157,7 +158,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
       <div className={containerClassName}>
         {label && (
           <FormLabel htmlFor={fieldId} required={required}>
-            {label}
+            {tx(label)}
           </FormLabel>
         )}
         <div className="relative">
@@ -203,9 +204,9 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             </div>
           )}
         </div>
-        {error && <FormError id={errorId}>{error}</FormError>}
+        {error && <FormError id={errorId}>{tx(error)}</FormError>}
         {success && !error && <FormSuccess>{success}</FormSuccess>}
-        {helpText && !error && <FormHelpText id={helpId}>{helpText}</FormHelpText>}
+        {helpText && !error && <FormHelpText id={helpId}>{tx(helpText)}</FormHelpText>}
       </div>
     );
   }

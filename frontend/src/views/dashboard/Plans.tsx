@@ -31,6 +31,7 @@ import {
 } from '@/api/payments';
 import { useSubscriptionStatus } from '@/api/subscription';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 type TierKey = 'starter' | 'professional' | 'enterprise';
 
@@ -113,7 +114,7 @@ function mergeWithBackend(defaults: UITier[], backendTiers: TierInfo[]): UITier[
 }
 
 function formatPrice(price: number): string {
-  if (price === 0) return 'Custom';
+  if (price === 0) return tx('Custom');
   return `$${price.toLocaleString()}`;
 }
 
@@ -170,7 +171,7 @@ export default function Plans() {
         message?: string;
       };
       setCancelError(
-        e?.response?.data?.detail ?? e?.message ?? 'Failed to cancel. Please try again.'
+        tx(e?.response?.data?.detail) ?? tx(e?.message) ?? tx('Failed to cancel. Please try again.')
       );
     }
   };
@@ -211,21 +212,20 @@ export default function Plans() {
   return (
     <>
       <Helmet>
-        <title>Plans · Stratum AI</title>
+        <title>{tx('Plans · Stratum AI')}</title>
       </Helmet>
 
       <div className="space-y-6">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-h1 font-medium tracking-tight text-foreground">Plans</h1>
+            <h1 className="text-h1 font-medium tracking-tight text-foreground">{tx('Plans')}</h1>
             <p className="text-body text-muted-foreground mt-1">
-              Pick the tier that matches your agency. All plans include the trust engine, autopilot,
-              and signal health monitoring.
+              {tx('Pick the tier that matches your agency. All plans include the trust engine, autopilot, and signal health monitoring.')}
             </p>
           </div>
           {isTrial && subscription.data?.days_until_expiry != null && (
             <StatusPill variant="degraded" size="md">
-              Trial · {subscription.data.days_until_expiry}d left
+              {tx('Trial · {{days_until_expiry}}d left', { days_until_expiry: subscription.data.days_until_expiry })}
             </StatusPill>
           )}
         </header>
@@ -233,11 +233,11 @@ export default function Plans() {
         {!stripeConfigured && config.isFetched && (
           <Card className="p-5 border-warning/40 bg-warning/5">
             <p className="text-body text-foreground">
-              Billing isn't configured for this environment. Plans below are read-only —
-              <a href="mailto:sales@stratumai.app" className="text-primary hover:underline ml-1">
-                contact us
+              {tx('Billing isn\'t configured for this environment. Plans below are read-only —')}
+              <a href="mailto:sales@stratumai.app" className="text-primary hover:underline ms-1">
+                {tx('contact us')}
               </a>{' '}
-              to upgrade.
+              {tx('to upgrade.')}
             </p>
           </Card>
         )}
@@ -245,8 +245,8 @@ export default function Plans() {
         {redirectError && (
           <Card className="p-5 border-danger/40 bg-danger/5">
             <p className="text-body text-foreground">
-              <span className="font-medium text-danger">Couldn't start checkout.</span>{' '}
-              {redirectError}
+              <span className="font-medium text-danger">{tx('Couldn\'t start checkout.')}</span>{' '}
+              {tx(redirectError)}
             </p>
           </Card>
         )}
@@ -263,29 +263,29 @@ export default function Plans() {
               >
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-h2 font-medium tracking-tight text-foreground">
-                    {tier.name}
+                    {tx(tier.name)}
                   </h2>
                   {isRecommended && (
                     <StatusPill variant="neutral" size="sm">
                       <Sparkles className="w-3 h-3" />
-                      {tier.badge}
+                      {tx(tier.badge)}
                     </StatusPill>
                   )}
                   {isCurrent && (
                     <StatusPill variant="healthy" size="sm">
-                      Current
+                      {tx('Current')}
                     </StatusPill>
                   )}
                 </div>
 
-                <p className="text-body text-muted-foreground mb-5">{tier.tagline}</p>
+                <p className="text-body text-muted-foreground mb-5">{tx(tier.tagline)}</p>
 
                 <div className="mb-6">
                   <span className="text-display-sm font-medium tabular-nums tracking-tight text-foreground">
                     {formatPrice(tier.price)}
                   </span>
                   {tier.price > 0 && (
-                    <span className="text-meta text-muted-foreground ml-2">/ month</span>
+                    <span className="text-meta text-muted-foreground ms-2">{tx('/ month')}</span>
                   )}
                 </div>
 
@@ -296,7 +296,7 @@ export default function Plans() {
                         className="w-4 h-4 mt-0.5 flex-shrink-0 text-success"
                         aria-hidden="true"
                       />
-                      <span className="text-body text-foreground">{f}</span>
+                      <span className="text-body text-foreground">{tx(f)}</span>
                     </li>
                   ))}
                 </ul>
@@ -315,7 +315,7 @@ export default function Plans() {
                       : 'bg-card border border-border text-foreground hover:border-primary/50 hover:bg-muted'
                   )}
                 >
-                  {isCurrent ? 'Active' : tier.cta}
+                  {isCurrent ? tx('Active') : tx(tier.cta)}
                 </button>
               </Card>
             );
@@ -327,10 +327,9 @@ export default function Plans() {
         {isPaid && (
           <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
-              <h3 className="text-h3 font-medium text-foreground">Cancel subscription</h3>
+              <h3 className="text-h3 font-medium text-foreground">{tx('Cancel subscription')}</h3>
               <p className="text-body text-muted-foreground mt-1">
-                You can cancel anytime. Your access stays active until the end of the current
-                billing period.
+                {tx('You can cancel anytime. Your access stays active until the end of the current billing period.')}
               </p>
             </div>
             <button
@@ -347,14 +346,13 @@ export default function Plans() {
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              Cancel plan
+              {tx('Cancel plan')}
             </button>
           </Card>
         )}
 
         <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-          All prices in USD. Cancel anytime from billing settings. Receipts and invoices mailed
-          monthly.
+          {tx('All prices in USD. Cancel anytime from billing settings. Receipts and invoices mailed monthly.')}
         </p>
       </div>
 
@@ -371,15 +369,15 @@ export default function Plans() {
             // until the cancel succeeds.
           }
         }}
-        title={cancelDone ? 'Subscription cancelled' : 'Cancel subscription?'}
+        title={cancelDone ? tx('Subscription cancelled') : tx('Cancel subscription?')}
         description={
           cancelDone
-            ? 'Your access stays active until the end of the current billing period. No further charges will be made.'
-            : 'Your access continues until the end of the current billing period. We won’t bill you again. You can resubscribe anytime.'
+            ? tx('Your access stays active until the end of the current billing period. No further charges will be made.')
+            : tx('Your access continues until the end of the current billing period. We won’t bill you again. You can resubscribe anytime.')
         }
         variant="destructive"
-        confirmLabel={cancelDone ? 'Done' : 'Cancel my plan'}
-        cancelLabel={cancelDone ? '' : 'Keep my plan'}
+        confirmLabel={cancelDone ? tx('Done') : tx('Cancel my plan')}
+        cancelLabel={cancelDone ? '' : tx('Keep my plan')}
         onConfirm={cancelDone ? () => setCancelOpen(false) : handleCancelConfirm}
         loading={cancelMutation.isPending}
       >
@@ -387,13 +385,13 @@ export default function Plans() {
           <div className="space-y-3">
             <label className="block">
               <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                Tell us why (optional)
+                {tx('Tell us why (optional)')}
               </span>
               <textarea
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 rows={3}
-                placeholder="What could we have done better?"
+                placeholder={tx('What could we have done better?')}
                 className={cn(
                   'mt-1.5 w-full rounded-xl bg-card border border-border',
                   'px-3 py-2 text-body text-foreground placeholder:text-muted-foreground',
@@ -404,7 +402,7 @@ export default function Plans() {
             </label>
             {cancelError && (
               <p className="text-meta text-danger" role="alert">
-                <span className="font-medium">Couldn't cancel.</span> {cancelError}
+                <span className="font-medium">{tx('Couldn\'t cancel.')}</span> {tx(cancelError)}
               </p>
             )}
           </div>
@@ -421,16 +419,16 @@ export default function Plans() {
         }}
         title={
           pending?.tier.key === 'enterprise'
-            ? 'Talk to our sales team'
-            : `Upgrade to ${pending?.tier.name ?? ''}`
+            ? tx('Talk to our sales team')
+            : tx('Upgrade to {{name}}', { name: tx(pending?.tier.name) ?? '' })
         }
         description={
           pending?.tier.key === 'enterprise'
-            ? 'We’ll open your email client to start the conversation.'
-            : `You'll be redirected to Stripe to enter payment details. Your card is charged ${formatPrice(pending?.tier.price ?? 0)} per month, recurring until cancelled.`
+            ? tx('We’ll open your email client to start the conversation.')
+            : tx('You\'ll be redirected to Stripe to enter payment details. Your card is charged {{price}} per month, recurring until cancelled.', { price: formatPrice(pending?.tier.price ?? 0) })
         }
         variant={pending?.tier.key === 'enterprise' ? 'default' : 'default'}
-        confirmLabel={pending?.tier.key === 'enterprise' ? 'Open email' : `Continue to checkout`}
+        confirmLabel={pending?.tier.key === 'enterprise' ? tx('Open email') : tx('Continue to checkout')}
         onConfirm={handleConfirm}
         loading={checkout.isPending}
       >
@@ -438,22 +436,22 @@ export default function Plans() {
           <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                Plan
+                {tx('Plan')}
               </span>
-              <span className="text-body font-medium text-foreground">{pending.tier.name}</span>
+              <span className="text-body font-medium text-foreground">{tx(pending.tier.name)}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                Charge
+                {tx('Charge')}
               </span>
               <span className="text-body font-medium text-foreground tabular-nums">
-                {formatPrice(pending.tier.price)} / month
+                {tx('{{price}} / month', { price: formatPrice(pending.tier.price) })}
               </span>
             </div>
             {checkout.isPending && (
               <div className="flex items-center gap-2 text-meta text-muted-foreground pt-2">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Connecting to Stripe…
+                {tx('Connecting to Stripe…')}
               </div>
             )}
           </div>

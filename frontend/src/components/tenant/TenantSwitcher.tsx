@@ -28,6 +28,7 @@ import {
   ArrowsRightLeftIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface TenantMembership {
   tenant_id: number;
@@ -163,7 +164,7 @@ export default function TenantSwitcher() {
         )}
       >
         <BuildingOffice2Icon className="w-4 h-4 text-info flex-shrink-0" />
-        <span className="truncate max-w-[140px] font-medium">{activeName}</span>
+        <span className="truncate max-w-[140px] font-medium">{tx(activeName)}</span>
         {isSwitching ? (
           <ArrowsRightLeftIcon className="w-4 h-4 text-info animate-spin flex-shrink-0" />
         ) : (
@@ -173,7 +174,7 @@ export default function TenantSwitcher() {
 
       {isOpen && (
         <div
-          className="absolute top-full right-0 mt-1.5 w-80 rounded-2xl shadow-2xl z-50 overflow-hidden"
+          className="absolute top-full end-0 mt-1.5 w-80 rounded-2xl shadow-2xl z-50 overflow-hidden"
           style={{
             background: 'hsl(var(--card))',
             backdropFilter: 'blur(40px)',
@@ -186,7 +187,7 @@ export default function TenantSwitcher() {
             style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.06)' }}
           >
             <p className="text-xs font-medium text-foreground/50 uppercase tracking-wider">
-              Switch Workspace
+              {tx('Switch Workspace')}
             </p>
           </div>
 
@@ -200,7 +201,7 @@ export default function TenantSwitcher() {
                   onClick={() => handleSwitch(t)}
                   disabled={isActive || isSwitching}
                   className={cn(
-                    'w-full flex items-center gap-3 px-4 py-3 text-left transition-colors',
+                    'w-full flex items-center gap-3 px-4 py-3 text-start transition-colors',
                     isActive ? 'bg-info/10' : 'hover:bg-foreground/5'
                   )}
                 >
@@ -241,7 +242,7 @@ export default function TenantSwitcher() {
                           roleColors[t.role] || 'text-gray-400 bg-gray-500/10'
                         )}
                       >
-                        {t.role}
+                        {tx(t.role)}
                       </span>
                       <span className="text-[10px] text-foreground/30 capitalize">
                         {t.tenant_plan}
@@ -252,7 +253,7 @@ export default function TenantSwitcher() {
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     {t.is_default && (
                       <span className="text-[10px] font-medium text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
-                        Default
+                        {tx('Default')}
                       </span>
                     )}
                     {isActive && <CheckIcon className="w-4 h-4 text-info" />}
@@ -268,7 +269,7 @@ export default function TenantSwitcher() {
             style={{ borderTop: '1px solid hsl(var(--foreground) / 0.06)' }}
           >
             <p className="text-[11px] text-foreground/30">
-              {tenants.length} workspace{tenants.length !== 1 ? 's' : ''} available
+              {tx('{{count}} workspace{{s}} available', { count: tenants.length, s: tenants.length !== 1 ? 's' : '' })}
             </p>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // Common country codes with flags
 const COUNTRY_CODES = [
@@ -142,7 +143,7 @@ export function PhoneInput({
           disabled={disabled}
           className={cn(
             'flex items-center gap-1.5 px-3 py-3',
-            'text-white hover:bg-foreground/5 transition-colors rounded-l-xl',
+            'text-white hover:bg-foreground/5 transition-colors rounded-s-xl',
             disabled && 'cursor-not-allowed'
           )}
           style={{ borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}
@@ -159,13 +160,13 @@ export function PhoneInput({
           type="tel"
           value={phoneNumber}
           onChange={handlePhoneChange}
-          placeholder={placeholder}
+          placeholder={tx(placeholder)}
           disabled={disabled}
-          aria-label="Phone number"
+          aria-label={tx('Phone number')}
           className={cn(
             'flex-1 px-3 py-3 bg-transparent outline-none focus:ring-2 focus:ring-primary',
             'text-white placeholder-text-muted text-body',
-            'rounded-r-xl'
+            'rounded-e-xl'
           )}
         />
       </div>
@@ -173,7 +174,7 @@ export function PhoneInput({
       {/* Dropdown */}
       {isOpen && (
         <div
-          className="absolute z-50 top-full left-0 mt-2 w-full max-h-64 overflow-hidden rounded-xl shadow-xl animate-fade-in"
+          className="absolute z-50 top-full start-0 mt-2 w-full max-h-64 overflow-hidden rounded-xl shadow-xl animate-fade-in"
           style={{
             background: 'rgba(20, 40, 62, 0.98)',
             border: '1px solid rgba(255, 255, 255, 0.12)',
@@ -186,7 +187,7 @@ export function PhoneInput({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search country..."
+              placeholder={tx('Search country...')}
               autoFocus
               className="w-full px-3 py-2 rounded-lg text-white placeholder-foreground/40 text-sm outline-none transition-[width]"
               style={{
@@ -205,7 +206,7 @@ export function PhoneInput({
                 className="px-4 py-3 text-sm text-center"
                 style={{ color: 'hsl(var(--foreground) / 0.5)' }}
               >
-                No countries found
+                {tx('No countries found')}
               </div>
             ) : (
               filteredCountries.map((country, index) => (
@@ -213,7 +214,7 @@ export function PhoneInput({
                   key={`${country.country}-${index}`}
                   type="button"
                   onClick={() => handleCountrySelect(country)}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-foreground/5 transition-colors"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-start hover:bg-foreground/5 transition-colors"
                   style={{
                     background:
                       selectedCountry.country === country.country &&
@@ -223,7 +224,7 @@ export function PhoneInput({
                   }}
                 >
                   <span className="text-lg">{country.flag}</span>
-                  <span className="flex-1 text-sm text-white">{country.name}</span>
+                  <span className="flex-1 text-sm text-white">{tx(country.name)}</span>
                   <span className="text-sm" style={{ color: 'hsl(var(--foreground) / 0.5)' }}>
                     {country.code}
                   </span>

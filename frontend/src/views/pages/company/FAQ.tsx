@@ -20,6 +20,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { pageSEO, SEO } from '@/components/common/SEO';
 import { type FAQItem as CMSFAQItem, useAllFAQItems } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 interface FAQItem {
   id: string;
@@ -207,19 +208,19 @@ export default function FAQ() {
       <SEO {...pageSEO.faq} url="https://stratum-ai.com/faq" />
 
       <MktHero
-        badge="Help Center"
+        badge={tx('Help Center')}
         badgeIcon={QuestionMarkCircleIcon}
-        title="Frequently asked"
-        highlight="questions"
-        subtitle="Everything you need to know about Stratum AI."
+        title={tx('Frequently asked')}
+        highlight={tx('questions')}
+        subtitle={tx('Everything you need to know about Stratum AI.')}
       >
         <p
           className="mt-4 text-body text-muted-foreground animate-enter"
           style={{ animationDelay: '0.2s' }}
         >
-          Can&apos;t find what you&apos;re looking for?{' '}
+          {tx('Can\'t find what you\'re looking for?')}{' '}
           <a href="/contact" className="text-secondary hover:underline">
-            Contact our team
+            {tx('Contact our team')}
           </a>
         </p>
 
@@ -228,13 +229,13 @@ export default function FAQ() {
           className="max-w-xl mx-auto relative mt-8 animate-enter"
           style={{ animationDelay: '0.3s' }}
         >
-          <MagnifyingGlassIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <MagnifyingGlassIcon className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search questions..."
+            placeholder={tx('Search questions...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 transition-colors"
+            className="w-full ps-12 pe-4 py-4 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/30 transition-colors"
           />
         </div>
       </MktHero>
@@ -258,7 +259,7 @@ export default function FAQ() {
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  {category.name}
+                  {tx(category.name)}
                 </button>
               );
             })}
@@ -273,7 +274,7 @@ export default function FAQ() {
             <div className="text-center py-12">
               <QuestionMarkCircleIcon className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
               <p className="text-body text-muted-foreground">
-                No questions found matching your search.
+                {tx('No questions found matching your search.')}
               </p>
             </div>
           ) : (
@@ -288,14 +289,14 @@ export default function FAQ() {
                     {categoryData ? (
                       <div className="mb-3">
                         <span className="text-meta uppercase text-secondary px-2 py-1 rounded-full bg-secondary/10 border border-secondary/20">
-                          {categoryData.name}
+                          {tx(categoryData.name)}
                         </span>
                       </div>
                     ) : null}
                     <h3 className="text-h3 text-foreground font-semibold mb-2 leading-snug">
-                      {faq.question}
+                      {tx(faq.question)}
                     </h3>
-                    <p className="text-body text-muted-foreground leading-relaxed">{faq.answer}</p>
+                    <p className="text-body text-muted-foreground leading-relaxed">{tx(faq.answer)}</p>
                   </MktCard>
                 );
               })}
@@ -308,23 +309,22 @@ export default function FAQ() {
       <section className="py-24 lg:py-28">
         <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
           <MktCard className="p-12">
-            <MktSectionHeader title="Still have" highlight="questions?" />
+            <MktSectionHeader title={tx('Still have')} highlight={tx('questions?')} />
             <p className="text-body text-muted-foreground max-w-xl mx-auto mb-8 -mt-8">
-              Our team is here to help. Reach out and we&apos;ll get back to you as soon as
-              possible.
+              {tx('Our team is here to help. Reach out and we\'ll get back to you as soon as possible.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
                 href="/contact"
                 className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-stratum-500 text-primary-foreground font-semibold text-body hover:brightness-110 hover:shadow-glow transition-all duration-200"
               >
-                Contact Support
+                {tx('Contact Support')}
               </a>
               <a
                 href="mailto:sales@stratum.ai"
                 className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-card border border-border text-foreground font-semibold text-body hover:bg-foreground/5 transition-colors duration-200"
               >
-                Email Us
+                {tx('Email Us')}
               </a>
             </div>
           </MktCard>

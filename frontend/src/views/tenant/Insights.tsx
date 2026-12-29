@@ -24,6 +24,7 @@ import {
   type PlatformSummary,
   type CampaignSummaryItem,
 } from '@/api/dashboard';
+import { ltrSign, tx } from '@/i18n/tx';
 
 const fadeIn = {
   initial: { opacity: 0, y: 12 },
@@ -128,15 +129,15 @@ export default function TenantInsights() {
   return (
     <>
       <Helmet>
-        <title>Insights | Stratum AI</title>
+        <title>{tx('Insights | Stratum AI')}</title>
       </Helmet>
 
       <div className="space-y-6 max-w-7xl mx-auto">
         {/* Header */}
         <motion.div className="flex items-center justify-between" {...fadeIn}>
           <div>
-            <h1 className="text-2xl font-bold">Insights</h1>
-            <p className="text-muted-foreground">Performance overview across all platforms</p>
+            <h1 className="text-2xl font-bold">{tx('Insights')}</h1>
+            <p className="text-muted-foreground">{tx('Performance overview across all platforms')}</p>
           </div>
           <div className="flex items-center gap-1 p-1 rounded-lg bg-foreground/5 border border-foreground/10">
             {(['7d', '30d', '90d'] as DateRange[]).map((range) => (
@@ -150,7 +151,7 @@ export default function TenantInsights() {
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                {range}
+                {tx(range)}
               </button>
             ))}
           </div>
@@ -188,12 +189,12 @@ export default function TenantInsights() {
                           : 'bg-red-500/10 text-red-500'
                       )}
                     >
-                      {kpi.trend >= 0 ? '+' : ''}
+                      {kpi.trend >= 0 ? ltrSign('+') : ltrSign('')}
                       {kpi.trend?.toFixed(1) ?? '0'}%
                     </span>
                   </div>
-                  <p className="text-2xl font-bold">{kpi.value}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{kpi.label}</p>
+                  <p className="text-2xl font-bold">{tx(kpi.value)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{tx(kpi.label)}</p>
                 </div>
               ))}
         </motion.div>
@@ -204,7 +205,7 @@ export default function TenantInsights() {
           {...fadeIn}
           transition={{ delay: 0.15 }}
         >
-          <h3 className="font-semibold mb-4">Platform Performance</h3>
+          <h3 className="font-semibold mb-4">{tx('Platform Performance')}</h3>
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
@@ -213,8 +214,8 @@ export default function TenantInsights() {
             </div>
           ) : platformPerformance.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              <p>No platform data available for this period</p>
-              <p className="text-sm mt-1">Connect an ad platform to see performance metrics</p>
+              <p>{tx('No platform data available for this period')}</p>
+              <p className="text-sm mt-1">{tx('Connect an ad platform to see performance metrics')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -224,9 +225,9 @@ export default function TenantInsights() {
                     {['Platform', 'Status', ...(showPriceMetrics ? ['Spend', 'Revenue', 'ROAS'] : []), 'Campaigns'].map((h) => (
                       <th
                         key={h}
-                        className="text-left py-2 px-3 text-sm font-medium text-muted-foreground"
+                        className="text-start py-2 px-3 text-sm font-medium text-muted-foreground"
                       >
-                        {h}
+                        {tx(h)}
                       </th>
                     ))}
                   </tr>
@@ -255,7 +256,7 @@ export default function TenantInsights() {
                                 : 'bg-gray-500/10 text-gray-400'
                           )}
                         >
-                          {row.status}
+                          {tx(row.status)}
                         </span>
                       </td>
                       {showPriceMetrics && (
@@ -268,7 +269,7 @@ export default function TenantInsights() {
                       )}
                       {showPriceMetrics && (
                         <td className="py-3 px-3 text-sm font-medium">
-                          {row.roas != null ? `${row.roas.toFixed(2)}x` : '—'}
+                          {row.roas != null ? tx('{{roas}}x', { roas: row.roas.toFixed(2) }) : '—'}
                         </td>
                       )}
                       <td className="py-3 px-3 text-sm">{row.campaigns_count}</td>
@@ -286,7 +287,7 @@ export default function TenantInsights() {
           {...fadeIn}
           transition={{ delay: 0.2 }}
         >
-          <h3 className="font-semibold mb-4">Top Campaigns</h3>
+          <h3 className="font-semibold mb-4">{tx('Top Campaigns')}</h3>
           {campaignsLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -295,9 +296,9 @@ export default function TenantInsights() {
             </div>
           ) : topCampaigns.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              <p>No campaign data available</p>
+              <p>{tx('No campaign data available')}</p>
               <p className="text-sm mt-1">
-                Campaigns will appear here once platforms are connected and synced
+                {tx('Campaigns will appear here once platforms are connected and synced')}
               </p>
             </div>
           ) : (
@@ -308,9 +309,9 @@ export default function TenantInsights() {
                     {['Campaign', 'Platform', 'Status', ...(showPriceMetrics ? ['Spend', 'Revenue', 'ROAS'] : [])].map((h) => (
                       <th
                         key={h}
-                        className="text-left py-2 px-3 text-sm font-medium text-muted-foreground"
+                        className="text-start py-2 px-3 text-sm font-medium text-muted-foreground"
                       >
-                        {h}
+                        {tx(h)}
                       </th>
                     ))}
                   </tr>
@@ -353,7 +354,7 @@ export default function TenantInsights() {
                       )}
                       {showPriceMetrics && (
                         <td className="py-3 px-3 text-sm font-medium">
-                          {c.roas != null ? `${c.roas.toFixed(2)}x` : '—'}
+                          {c.roas != null ? tx('{{roas}}x', { roas: c.roas.toFixed(2) }) : '—'}
                         </td>
                       )}
                     </tr>

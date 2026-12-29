@@ -1,5 +1,6 @@
 import { Plus, Pause, Play, BarChart3, Upload, Zap } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 interface QuickActionsWidgetProps {
   className?: string
@@ -29,10 +30,10 @@ export function QuickActionsWidget({ className }: QuickActionsWidgetProps) {
                 'active:scale-95 motion-card',
                 action.color
               )}
-              aria-label={action.label}
+              aria-label={tx(action.label)}
             >
               <Icon className="w-5 h-5" aria-hidden="true" />
-              <span className="text-xs font-medium">{action.label}</span>
+              <span className="text-xs font-medium">{tx(action.label)}</span>
             </button>
           )
         })}

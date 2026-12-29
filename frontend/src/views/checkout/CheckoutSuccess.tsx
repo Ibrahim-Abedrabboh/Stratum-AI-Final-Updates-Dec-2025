@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 export default function CheckoutSuccess() {
   const navigate = useNavigate();
@@ -17,20 +18,20 @@ export default function CheckoutSuccess() {
           <CheckCircle2 className="w-8 h-8 text-status-healthy" />
         </div>
         <h1 className="text-2xl font-bold font-display text-foreground mb-3">
-          You're all set!
+          {tx('You\'re all set!')}
         </h1>
         <p className="text-muted-foreground mb-8">
-          Your subscription is active. Your 14-day free trial has started — explore everything Stratum AI has to offer.
+          {tx('Your subscription is active. Your 14-day free trial has started — explore everything Stratum AI has to offer.')}
         </p>
         <button
           onClick={() => navigate('/dashboard')}
           className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-colors"
         >
-          Go to Dashboard
-          <ArrowRight className="w-4 h-4 ml-2" />
+          {tx('Go to Dashboard')}
+          <ArrowRight className="rtl-flip w-4 h-4 ms-2" />
         </button>
         <p className="text-xs text-muted-foreground mt-4">
-          Redirecting automatically in 5 seconds...
+          {tx('Redirecting automatically in 5 seconds...')}
         </p>
       </div>
     </div>

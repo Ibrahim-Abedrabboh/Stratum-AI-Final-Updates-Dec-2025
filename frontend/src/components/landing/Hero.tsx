@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Play } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 export function Hero() {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ export function Hero() {
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/10 border border-secondary/20 mb-8 animate-enter">
           <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
           <span className="text-meta text-secondary">
-            Your AI Partner for Ad Growth
+            {tx('Your AI Partner for Ad Growth')}
           </span>
         </div>
 
@@ -28,8 +29,8 @@ export function Hero() {
           className="text-display-sm md:text-display text-foreground leading-tight mb-6 animate-enter"
           style={{ animationDelay: '0.1s' }}
         >
-          Your AI Partner for{' '}
-          <span className="text-gradient-primary">Unstoppable Ad Growth</span>
+          {tx('Your AI Partner for')}{' '}
+          <span className="text-gradient-primary">{tx('Unstoppable Ad Growth')}</span>
         </h1>
 
         {/* Subheadline */}
@@ -37,7 +38,7 @@ export function Hero() {
           className="text-h2 md:text-h1 text-muted-foreground mb-4 animate-enter"
           style={{ animationDelay: '0.2s' }}
         >
-          We optimize together. You stay in control.
+          {tx('We optimize together. You stay in control.')}
         </p>
 
         {/* Description */}
@@ -45,9 +46,7 @@ export function Hero() {
           className="max-w-2xl mx-auto text-body text-muted-foreground mb-12 animate-enter"
           style={{ animationDelay: '0.3s' }}
         >
-          Stratum AI partners with your growth team to unify ad operations across
-          Meta, Google, TikTok, and Snapchat. Trust your data. Automate with
-          confidence. Scale what works.
+          {tx('Stratum AI partners with your growth team to unify ad operations across Meta, Google, TikTok, and Snapchat. Trust your data. Automate with confidence. Scale what works.')}
         </p>
 
         {/* CTA Buttons */}
@@ -59,13 +58,13 @@ export function Hero() {
             onClick={() => navigate('/signup')}
             className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold text-body shadow-glow hover:shadow-glow-orange hover:scale-[1.02] active:scale-[0.98] transition-transform transition-shadow duration-200"
           >
-            Start Free
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
+            {tx('Start Free')}
+            <ArrowRight className="rtl-flip w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
 
           <button className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl border border-border bg-card text-foreground font-medium text-body hover:bg-foreground/5 hover:border-border/80 transition-colors duration-200">
             <Play className="w-5 h-5 text-secondary" />
-            See How We Partner
+            {tx('See How We Partner')}
           </button>
         </div>
 
@@ -88,7 +87,7 @@ export function Hero() {
                   </div>
                   <div className="flex-1 flex justify-center">
                     <div className="px-4 py-1 rounded-md bg-background text-meta text-muted-foreground">
-                      app.stratum.ai
+                      {tx('app.stratum.ai')}
                     </div>
                   </div>
                 </div>
@@ -128,15 +127,15 @@ export function Hero() {
                         className="bg-card rounded-lg p-4 border border-border"
                       >
                         <div className="text-meta text-muted-foreground mb-1">
-                          {kpi.label}
+                          {tx(kpi.label)}
                         </div>
                         <div className="text-h3 text-foreground font-semibold">
-                          {kpi.value}
+                          {tx(kpi.value)}
                         </div>
                         <div
                           className={`text-micro ${kpi.positive ? 'text-success' : 'text-danger'}`}
                         >
-                          {kpi.delta}
+                          {tx(kpi.delta)}
                         </div>
                       </div>
                     ))}

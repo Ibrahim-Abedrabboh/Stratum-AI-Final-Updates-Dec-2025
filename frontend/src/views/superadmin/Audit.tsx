@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/primitives/PageHeader'
 import { StatusPill } from '@/components/primitives/StatusPill'
 import { useAuditLogs, type AuditLogEntry } from '@/api/hooks'
 import { downloadCsv } from '@/lib/csv'
+import { dateLocale, tx } from '@/i18n/tx'
 
 const PAGE_SIZE = 50
 const day = (offset: number) =>
@@ -20,7 +21,7 @@ const dayAfter = (date: string) =>
   new Date(new Date(date).getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
 const actor = (log: AuditLogEntry) =>
-  log.user_email ?? (log.user_id ? `User ${log.user_id}` : '—')
+  log.user_email ?? (log.user_id ? tx('User {{id}}', { id: log.user_id }) : '—')
 const target = (log: AuditLogEntry) =>
   [log.resource_type, log.resource_id].filter(Boolean).join(' ') || '—'
 const details = (log: AuditLogEntry) => {
@@ -33,19 +34,19 @@ const columns: DataTableColumn<AuditLogEntry>[] = [
   {
     id: 'time',
     header: 'Time',
-    cell: (l) => (l.timestamp ? new Date(l.timestamp).toLocaleString() : '—'),
+    cell: (l) => (l.timestamp ? new Date(l.timestamp).toLocaleString(dateLocale()) : '—'),
   },
   {
     id: 'action',
     header: 'Action',
-    cell: (l) => <span className="font-mono text-foreground">{l.action}</span>,
+    cell: (l) => <span className="font-mono text-foreground">{tx(l.action)}</span>,
   },
   {
     id: 'result',
     header: 'Result',
     cell: (l) => (
       <StatusPill variant={l.success ? 'healthy' : 'unhealthy'} size="sm">
-        {l.success ? 'Success' : 'Failed'}
+        {l.success ? tx('Success') : tx('Failed')}
       </StatusPill>
     ),
   },
@@ -103,7 +104,7 @@ export default function Audit() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Audit Logs"
+        title={tx('Audit Logs')}
         context="System-wide activity and security logs"
         actions={
           <button
@@ -113,7 +114,7 @@ export default function Audit() {
             className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-muted-foreground hover:text-foreground disabled:opacity-50"
           >
             <ArrowDownTrayIcon className="h-4 w-4" />
-            Export this page
+            {tx('Export this page')}
           </button>
         }
       />
@@ -121,23 +122,23 @@ export default function Audit() {
       <div className="flex flex-wrap items-center gap-4">
         <input
           type="text"
-          aria-label="Filter by action"
-          placeholder="Filter by action..."
+          aria-label={tx('Filter by action')}
+          placeholder={tx('Filter by action...')}
           value={action}
           onChange={(e) => filter(setAction)(e.target.value)}
           className={inputClass}
         />
         <input
           type="date"
-          aria-label="From"
+          aria-label={tx('From')}
           value={start}
           onChange={(e) => filter(setStart)(e.target.value)}
           className={inputClass}
         />
-        <span className="text-muted-foreground">to</span>
+        <span className="text-muted-foreground">{tx('to')}</span>
         <input
           type="date"
-          aria-label="To"
+          aria-label={tx('To')}
           value={end}
           onChange={(e) => filter(setEnd)(e.target.value)}
           className={inputClass}
@@ -150,9 +151,9 @@ export default function Audit() {
         rowKey={(l) => l.id}
         loading={isLoading}
         // The API answers with a message, not an error, when it cannot read the log.
-        error={isError || data?.message ? 'Audit logs could not be loaded.' : undefined}
-        emptyMessage="No audit events match these filters."
-        ariaLabel="Audit logs"
+        error={isError || data?.message ? tx('Audit logs could not be loaded.') : undefined}
+        emptyMessage={tx('No audit events match these filters.')}
+        ariaLabel={tx('Audit logs')}
       />
 
       <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
@@ -162,16 +163,16 @@ export default function Audit() {
           disabled={page === 0}
           className="rounded border border-border px-3 py-1 hover:bg-muted disabled:opacity-50"
         >
-          Previous
+          {tx('Previous')}
         </button>
-        <span>Page {page + 1}</span>
+        <span>{tx('Page {{page}}', { page: page + 1 })}</span>
         <button
           type="button"
           onClick={() => setPage(page + 1)}
           disabled={logs.length < PAGE_SIZE}
           className="rounded border border-border px-3 py-1 hover:bg-muted disabled:opacity-50"
         >
-          Next
+          {tx('Next')}
         </button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg' | 'xl'
@@ -27,11 +28,11 @@ export function LoadingSpinner({
           className
         )}
         role="status"
-        aria-label={label}
+        aria-label={tx(label)}
       />
       {label && (
         <span className="text-sm text-muted-foreground animate-pulse">
-          {label}
+          {tx(label)}
         </span>
       )}
     </div>
@@ -41,7 +42,7 @@ export function LoadingSpinner({
 export function PageLoader() {
   return (
     <div className="flex items-center justify-center min-h-[25rem]">
-      <LoadingSpinner size="lg" label="Loading page..." />
+      <LoadingSpinner size="lg" label={tx('Loading page...')} />
     </div>
   )
 }
@@ -50,7 +51,7 @@ export function InlineLoader({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
       <LoadingSpinner size="sm" label="" />
-      <span className="text-sm text-muted-foreground">Loading...</span>
+      <span className="text-sm text-muted-foreground">{tx('Loading...')}</span>
     </div>
   )
 }

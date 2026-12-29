@@ -27,6 +27,7 @@ import { LineChart, AreaChart } from '@/components/primitives/Chart';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { cn } from '@/lib/utils';
+import { dateLocale, tx } from '@/i18n/tx';
 
 type Window = 7 | 14 | 30;
 
@@ -54,15 +55,15 @@ export default function PlatformAnalytics() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-            Platform Analytics
+            {tx('Platform Analytics')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Cross-tenant rollup of platform health, automation outcomes, and tenant efficiency.
+            {tx('Cross-tenant rollup of platform health, automation outcomes, and tenant efficiency.')}
           </p>
         </div>
         <div
           role="tablist"
-          aria-label="Time window"
+          aria-label={tx('Time window')}
           className="inline-flex p-1 rounded-full border border-border bg-card"
         >
           {WINDOWS.map((w) => (
@@ -80,7 +81,7 @@ export default function PlatformAnalytics() {
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              {w.label}
+              {tx(w.label)}
             </button>
           ))}
         </div>
@@ -89,55 +90,54 @@ export default function PlatformAnalytics() {
       {/* KPI strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <KPI
-          label="Active tenants"
+          label={tx('Active tenants')}
           value={overview.data?.active_tenants}
           loading={overview.isPending}
-          error={overview.error?.message}
-          footnote={`${days}-day window`}
+          error={tx(overview.error?.message)}
+          footnote={tx('{{days}}-day window', { days })}
         />
         <KPI
-          label="Total actions"
+          label={tx('Total actions')}
           value={overview.data?.total_actions?.toLocaleString()}
           loading={overview.isPending}
-          error={overview.error?.message}
+          error={tx(overview.error?.message)}
           footnote={
             overview.data
-              ? `${overview.data.applied_actions.toLocaleString()} applied · ${overview.data.failed_actions.toLocaleString()} failed`
+              ? tx('{{applied_actions}} applied · {{failed_actions}} failed', { applied_actions: overview.data.applied_actions.toLocaleString(), failed_actions: overview.data.failed_actions.toLocaleString() })
               : undefined
           }
         />
         <KPI
-          label="Success rate"
+          label={tx('Success rate')}
           value={successRate !== undefined ? `${successRate}%` : undefined}
           loading={overview.isPending}
-          error={overview.error?.message}
+          error={tx(overview.error?.message)}
           status={
             successRate === undefined
               ? undefined
               : {
                   label:
-                    successRate >= 90 ? 'Healthy' : successRate >= 70 ? 'Degraded' : 'Unhealthy',
+                    successRate >= 90 ? tx('Healthy') : successRate >= 70 ? tx('Degraded') : tx('Unhealthy'),
                   variant:
                     successRate >= 90 ? 'healthy' : successRate >= 70 ? 'degraded' : 'unhealthy',
                 }
           }
         />
         <KPI
-          label="Trend direction"
+          label={tx('Trend direction')}
           value={trends.data ? capitalize(trends.data.trend_direction) : undefined}
           loading={trends.isPending}
-          error={trends.error?.message}
-          footnote="Composite signal health"
+          error={tx(trends.error?.message)}
+          footnote={tx('Composite signal health')}
         />
       </div>
 
       {/* Signal health trends */}
       <Card>
         <div className="mb-4">
-          <h2 className="text-lg font-semibold text-foreground">Signal health trends</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tx('Signal health trends')}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Per-day average across all tenants. EMQ + freshness up = healthier; event loss + API
-            error rate down = healthier.
+            {tx('Per-day average across all tenants. EMQ + freshness up = healthier; event loss + API error rate down = healthier.')}
           </p>
         </div>
         <LineChart
@@ -160,8 +160,8 @@ export default function PlatformAnalytics() {
             },
           ]}
           loading={trends.isPending}
-          error={trends.error?.message}
-          emptyMessage="No trend data for this window."
+          error={tx(trends.error?.message)}
+          emptyMessage={tx('No trend data for this window.')}
           height={280}
         />
       </Card>
@@ -170,9 +170,9 @@ export default function PlatformAnalytics() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <Card className="lg:col-span-2">
           <div className="mb-4">
-            <h2 className="text-lg font-semibold text-foreground">Daily actions</h2>
+            <h2 className="text-lg font-semibold text-foreground">{tx('Daily actions')}</h2>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Total automation actions per day across the platform.
+              {tx('Total automation actions per day across the platform.')}
             </p>
           </div>
           <AreaChart
@@ -181,28 +181,28 @@ export default function PlatformAnalytics() {
             xFormat={(v) => formatShortDate(String(v))}
             series={[{ dataKey: 'count', name: 'Actions', color: 'hsl(var(--primary))' }]}
             loading={actions.isPending}
-            error={actions.error?.message}
-            emptyMessage="No actions in this window."
+            error={tx(actions.error?.message)}
+            emptyMessage={tx('No actions in this window.')}
             height={240}
           />
         </Card>
         <Card>
           <div className="mb-4">
-            <h2 className="text-lg font-semibold text-foreground">Breakdowns</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">By type · status · platform</p>
+            <h2 className="text-lg font-semibold text-foreground">{tx('Breakdowns')}</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">{tx('By type · status · platform')}</p>
           </div>
           <Breakdown
-            title="Action type"
+            title={tx('Action type')}
             data={actions.data?.type_breakdown}
             loading={actions.isPending}
           />
           <Breakdown
-            title="Status"
+            title={tx('Status')}
             data={actions.data?.status_breakdown}
             loading={actions.isPending}
           />
           <Breakdown
-            title="Platform"
+            title={tx('Platform')}
             data={actions.data?.platform_breakdown}
             loading={actions.isPending}
             keyFormatter={formatPlatformName}
@@ -213,18 +213,18 @@ export default function PlatformAnalytics() {
       {/* Tenant profitability table */}
       <Card>
         <div className="mb-4">
-          <h2 className="text-lg font-semibold text-foreground">Tenant profitability</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tx('Tenant profitability')}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Per-tenant action efficiency, EMQ, and composite health score over the last {days} days.
+            {tx('Per-tenant action efficiency, EMQ, and composite health score over the last {{days}} days.', { days })}
           </p>
         </div>
         <DataTable<TenantProfitability>
           data={profitability.data?.tenants ?? []}
           loading={profitability.isPending}
-          error={profitability.error?.message}
-          emptyMessage="No tenants active in this window."
+          error={tx(profitability.error?.message)}
+          emptyMessage={tx('No tenants active in this window.')}
           rowKey={(row) => row.tenant_id}
-          ariaLabel="Tenant profitability"
+          ariaLabel={tx('Tenant profitability')}
           columns={tenantColumns}
         />
       </Card>
@@ -250,8 +250,8 @@ const tenantColumns: DataTableColumn<TenantProfitability>[] = [
     ),
     sortable: true,
     sortAccessor: (r) => r.total_actions,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'efficiency',
@@ -261,8 +261,8 @@ const tenantColumns: DataTableColumn<TenantProfitability>[] = [
     ),
     sortable: true,
     sortAccessor: (r) => r.action_efficiency,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'emq',
@@ -270,8 +270,8 @@ const tenantColumns: DataTableColumn<TenantProfitability>[] = [
     cell: (r) => <span className="font-mono tabular-nums">{r.avg_emq_score.toFixed(1)}</span>,
     sortable: true,
     sortAccessor: (r) => r.avg_emq_score,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'event-loss',
@@ -281,8 +281,8 @@ const tenantColumns: DataTableColumn<TenantProfitability>[] = [
     ),
     sortable: true,
     sortAccessor: (r) => r.avg_event_loss,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'days',
@@ -290,8 +290,8 @@ const tenantColumns: DataTableColumn<TenantProfitability>[] = [
     cell: (r) => <span className="font-mono tabular-nums">{r.active_days}</span>,
     sortable: true,
     sortAccessor: (r) => r.active_days,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
     hideOnMobile: true,
   },
   {
@@ -325,7 +325,7 @@ function Breakdown({ title, data, loading, keyFormatter }: BreakdownProps) {
   return (
     <div className="mb-5 last:mb-0">
       <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-        {title}
+        {tx(title)}
       </div>
       {loading && (
         <div className="space-y-1.5">
@@ -335,7 +335,7 @@ function Breakdown({ title, data, loading, keyFormatter }: BreakdownProps) {
         </div>
       )}
       {!loading && entries.length === 0 && (
-        <div className="text-sm text-muted-foreground">No data.</div>
+        <div className="text-sm text-muted-foreground">{tx('No data.')}</div>
       )}
       {!loading &&
         entries.map(([key, count]) => {
@@ -344,7 +344,7 @@ function Breakdown({ title, data, loading, keyFormatter }: BreakdownProps) {
             <div key={key} className="mb-2 last:mb-0">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-foreground capitalize">
-                  {keyFormatter ? keyFormatter(key) : key.replace(/_/g, ' ')}
+                  {keyFormatter ? keyFormatter(key) : tx(key.replace(/_/g, ' '))}
                 </span>
                 <span className="font-mono tabular-nums text-muted-foreground">
                   {count.toLocaleString()} · {pct}%
@@ -372,7 +372,7 @@ function formatShortDate(iso: string): string {
   if (!iso) return '';
   try {
     const d = new Date(iso);
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(dateLocale('en-US'), { month: 'short', day: 'numeric' });
   } catch {
     return iso;
   }

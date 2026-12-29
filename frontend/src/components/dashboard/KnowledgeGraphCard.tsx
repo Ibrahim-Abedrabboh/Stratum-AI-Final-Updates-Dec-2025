@@ -19,6 +19,7 @@ import {
   type KnowledgePattern,
   type KnowledgeCluster,
 } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const severityConfig: Record<string, { color: string; bg: string; icon: typeof CheckCircle2 }> = {
   positive: { color: 'text-emerald-600', bg: 'bg-emerald-50', icon: CheckCircle2 },
@@ -48,11 +49,11 @@ function RelationshipRow({ edge }: { edge: KnowledgeEdge }) {
     <div className="flex items-center gap-2 p-3 rounded-xl border hover:bg-muted/30 transition-colors">
       <div className="flex items-center gap-1.5 flex-1 min-w-0">
         <span className="text-xs font-semibold text-foreground truncate">{edge.source.replace('n_', '').replace('_', ' ').toUpperCase()}</span>
-        <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${rcfg.color}`} />
+        <ArrowRight className={`rtl-flip w-3.5 h-3.5 shrink-0 ${rcfg.color}`} />
         <span className="text-xs font-semibold text-foreground truncate">{edge.target.replace('n_', '').replace('_', ' ').toUpperCase()}</span>
       </div>
       <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${rcfg.color}`}>
-        {rcfg.label}
+        {tx(rcfg.label)}
       </span>
       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden shrink-0">
         <div className="h-full rounded-full bg-blue-500 transition-[width]" style={{ width: `${Math.min(edge.strength, 100)}%` }} />
@@ -72,11 +73,11 @@ function PatternRow({ pattern }: { pattern: KnowledgePattern }) {
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">{pattern.title}</span>
-          <span className="text-[10px] font-bold text-muted-foreground/50">{pattern.confidence.toFixed(0)}% conf</span>
+          <span className="text-sm font-semibold text-foreground">{tx(pattern.title)}</span>
+          <span className="text-[10px] font-bold text-muted-foreground/50">{tx('{{confidence}}% conf', { confidence: pattern.confidence.toFixed(0) })}</span>
         </div>
-        <div className="text-xs text-muted-foreground mt-0.5">{pattern.description}</div>
-        <div className="text-xs text-blue-600 font-semibold mt-1">{pattern.recommendation}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{tx(pattern.description)}</div>
+        <div className="text-xs text-blue-600 font-semibold mt-1">{tx(pattern.recommendation)}</div>
       </div>
     </div>
   );
@@ -91,15 +92,15 @@ function ClusterRow({ cluster }: { cluster: KnowledgeCluster }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-sm text-foreground">{cluster.label}</span>
+          <span className="font-semibold text-sm text-foreground">{tx(cluster.label)}</span>
           <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${pcfg.bg} ${pcfg.color}`}>
-            {cluster.performance_level.replace('_', ' ')}
+            {tx(cluster.performance_level.replace('_', ' '))}
           </span>
         </div>
         <div className="flex gap-3 text-xs text-muted-foreground mt-0.5">
-          <span>{cluster.campaign_count} campaigns</span>
-          <span>{cluster.avg_roas.toFixed(1)}x ROAS</span>
-          <span>${cluster.avg_cpa.toFixed(0)} CPA</span>
+          <span>{tx('{{campaign_count}} campaigns', { campaign_count: cluster.campaign_count })}</span>
+          <span>{tx('{{avg_roas}}x ROAS', { avg_roas: cluster.avg_roas.toFixed(1) })}</span>
+          <span>{tx('${{avg_cpa}} CPA', { avg_cpa: cluster.avg_cpa.toFixed(0) })}</span>
         </div>
       </div>
       <div className="flex gap-1 shrink-0">
@@ -146,29 +147,29 @@ export function KnowledgeGraphCard() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-foreground">Knowledge Graph</h3>
+                <h3 className="font-semibold text-foreground">{tx('Knowledge Graph')}</h3>
                 {data.key_insight && (
                   <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-50 text-violet-600">
-                    Auto-Insights
+                    {tx('Auto-Insights')}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">{data.summary}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{tx(data.summary)}</p>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3 mt-4">
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Entities</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Entities')}</div>
             <div className="text-lg font-bold text-foreground">{data.nodes.length}</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Relationships</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Relationships')}</div>
             <div className="text-lg font-bold text-foreground">{data.total_relationships}</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Patterns</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Patterns')}</div>
             <div className="text-lg font-bold text-violet-600">{data.patterns_discovered}</div>
           </div>
         </div>
@@ -183,8 +184,8 @@ export function KnowledgeGraphCard() {
               tab === t.key ? 'border-violet-600 text-violet-600' : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
             }`}
           >
-            {t.label}
-            {t.count !== undefined && <span className="ml-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
+            {tx(t.label)}
+            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
           </button>
         ))}
       </div>

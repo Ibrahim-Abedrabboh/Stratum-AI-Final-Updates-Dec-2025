@@ -2,6 +2,7 @@ import { BuildingOffice2Icon, StarIcon, UsersIcon } from '@heroicons/react/24/so
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import type { TierContent, TierTestimonial } from '@/config/tierLandingContent';
+import { tx } from '@/i18n/tx';
 
 interface TierTestimonialsProps {
   content: TierContent;
@@ -28,7 +29,7 @@ function TestimonialCard({
 
         {/* Quote */}
         <blockquote className="text-white text-base leading-relaxed mb-6">
-          "{testimonial.quote}"
+          "{tx(testimonial.quote)}"
         </blockquote>
 
         {/* Author Info */}
@@ -42,26 +43,26 @@ function TestimonialCard({
             </div>
             <div>
               <div className="text-white font-medium">{testimonial.author}</div>
-              <div className="text-sm text-gray-500">{testimonial.role}</div>
+              <div className="text-sm text-gray-500">{tx(testimonial.role)}</div>
               <div className="flex items-center gap-2 mt-1">
                 <BuildingOffice2Icon className="w-3 h-3 text-gray-600" />
                 <span className="text-xs text-gray-600">{testimonial.company}</span>
                 <span className="text-gray-700">·</span>
                 <UsersIcon className="w-3 h-3 text-gray-600" />
-                <span className="text-xs text-gray-600">{testimonial.companySize}</span>
+                <span className="text-xs text-gray-600">{tx(testimonial.companySize)}</span>
               </div>
             </div>
           </div>
 
           {/* Metric Badge */}
           {testimonial.metric && (
-            <div className="text-right">
+            <div className="text-end">
               <div
                 className={`text-xl font-bold bg-gradient-to-r ${gradientClass} text-foreground`}
               >
                 {testimonial.metric.value}
               </div>
-              <div className="text-xs text-gray-500">{testimonial.metric.label}</div>
+              <div className="text-xs text-gray-500">{tx(testimonial.metric.label)}</div>
             </div>
           )}
         </div>
@@ -85,17 +86,17 @@ export function TierTestimonials({ content }: TierTestimonialsProps) {
             variant="outline"
             className={`mb-4 px-4 py-1 ${visuals.accentColor} border-foreground/20 bg-foreground/5`}
           >
-            Customer Stories
+            {tx('Customer Stories')}
           </Badge>
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Loved by{' '}
+            {tx('Loved by')}{' '}
             <span className={`bg-gradient-to-r ${gradientClass} text-foreground`}>
               {name}
             </span>{' '}
-            customers
+            {tx('customers')}
           </h2>
           <p className="text-lg text-gray-400 max-w-xl mx-auto">
-            See how teams like yours are getting results with Stratum AI.
+            {tx('See how teams like yours are getting results with Stratum AI.')}
           </p>
         </div>
 
@@ -119,9 +120,9 @@ export function TierTestimonials({ content }: TierTestimonialsProps) {
               <div
                 className={`text-3xl md:text-4xl font-bold bg-gradient-to-r ${gradientClass} text-foreground`}
               >
-                {stat.value}
+                {tx(stat.value)}
               </div>
-              <div className="text-sm text-gray-500 mt-1">{stat.label}</div>
+              <div className="text-sm text-gray-500 mt-1">{tx(stat.label)}</div>
             </div>
           ))}
         </div>

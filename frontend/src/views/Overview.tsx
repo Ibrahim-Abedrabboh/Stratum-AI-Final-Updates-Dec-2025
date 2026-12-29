@@ -75,6 +75,7 @@ import { CollaborativeAnnotationsCard } from '@/components/dashboard/Collaborati
 import { KnowledgeGraphCard } from '@/components/dashboard/KnowledgeGraphCard'
 import { JourneyMapCard } from '@/components/dashboard/JourneyMapCard'
 import { NLFilterCard } from '@/components/dashboard/NLFilterCard'
+import { tx } from '@/i18n/tx'
 
 /* ═══════════════════════════════════════════════════════════════
    SPARKLINE COMPONENT — gradient area simulation
@@ -136,7 +137,7 @@ function CommandKPI({
           <div className="p-1.5 rounded-md bg-secondary/10">
             <Icon className="h-4 w-4 text-secondary" />
           </div>
-          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</span>
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{tx(title)}</span>
         </div>
         {delta !== undefined && (
           <div className={cn('flex items-center gap-1 text-xs font-medium', positive ? 'text-success' : 'text-danger')}>
@@ -148,7 +149,7 @@ function CommandKPI({
       <div className="text-2xl font-semibold text-foreground tracking-tight mb-3">{value}</div>
       <Sparkline positive={positive} />
       {deltaLabel && (
-        <p className="mt-2 text-xs text-muted-foreground">{deltaLabel}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{tx(deltaLabel)}</p>
       )}
     </div>
   )
@@ -182,10 +183,10 @@ function PlatformHealthItem({
         <div className={cn('h-2.5 w-2.5 rounded-full', cfg.dot)} />
         <div>
           <p className="text-sm font-medium text-foreground">{platform}</p>
-          <p className="text-xs text-muted-foreground">{campaigns} campaigns · {syncTime}</p>
+          <p className="text-xs text-muted-foreground">{tx('{{campaigns}} campaigns · {{syncTime}}', { campaigns, syncTime })}</p>
         </div>
       </div>
-      <span className={cn('text-xs font-medium', cfg.text)}>{cfg.label}</span>
+      <span className={cn('text-xs font-medium', cfg.text)}>{tx(cfg.label)}</span>
     </div>
   )
 }
@@ -211,14 +212,14 @@ function AIRecommendationCard({
           <Brain className="h-4 w-4 text-secondary" />
         </div>
         <div>
-          <h4 className="text-sm font-medium text-foreground">{title}</h4>
-          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{description}</p>
+          <h4 className="text-sm font-medium text-foreground">{tx(title)}</h4>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{tx(description)}</p>
         </div>
       </div>
       <div className="flex items-center justify-between mt-3">
-        <span className="text-xs text-success font-medium">{impact}</span>
+        <span className="text-xs text-success font-medium">{tx(impact)}</span>
         <button className="text-xs font-medium text-secondary hover:text-primary transition-colors duration-200 flex items-center gap-1">
-          {action} <ChevronRight className="h-3 w-3" />
+          {tx(action)} <ChevronRight className="rtl-flip h-3 w-3" />
         </button>
       </div>
     </div>
@@ -382,11 +383,11 @@ export function Overview() {
 
   const handleExport = useCallback(async () => {
     try {
-      toast({ title: 'Exporting', description: 'Generating PDF export of the dashboard...' })
+      toast({ title: tx('Exporting'), description: tx('Generating PDF export of the dashboard...') })
       await exportDashboardPDF('Dashboard')
-      toast({ title: 'Export Complete', description: 'Dashboard PDF has been downloaded.' })
+      toast({ title: tx('Export Complete'), description: tx('Dashboard PDF has been downloaded.') })
     } catch (error) {
-      toast({ title: 'Export Failed', description: error instanceof Error ? error.message : 'Failed to export dashboard PDF.', variant: 'destructive' })
+      toast({ title: tx('Export Failed'), description: error instanceof Error ? tx(error.message) : tx('Failed to export dashboard PDF.'), variant: 'destructive' })
     }
   }, [toast])
 
@@ -450,12 +451,12 @@ export function Overview() {
           <div className="bg-card border border-border rounded-xl p-6 shadow-xl max-w-sm w-full mx-4 animate-in fade-in zoom-in-95 duration-200" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2 mb-4">
               <Keyboard className="w-5 h-5 text-secondary" />
-              <h3 className="text-lg font-semibold text-foreground">Keyboard Shortcuts</h3>
+              <h3 className="text-lg font-semibold text-foreground">{tx('Keyboard Shortcuts')}</h3>
             </div>
             <div className="space-y-3">
               {[{ key: 'R', action: 'Refresh data' }, { key: 'E', action: 'Export dashboard' }, { key: '?', action: 'Toggle shortcuts' }, { key: 'Esc', action: 'Close modal' }].map((shortcut) => (
                 <div key={shortcut.key} className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{shortcut.action}</span>
+                  <span className="text-muted-foreground">{tx(shortcut.action)}</span>
                   <kbd className="px-2 py-1 text-xs font-mono bg-border rounded border border-border">{shortcut.key}</kbd>
                 </div>
               ))}
@@ -469,26 +470,26 @@ export function Overview() {
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-foreground">{t('overview.title')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Last updated: {simulation.lastUpdated.toLocaleString()} · <span className="text-success">Stratum AI</span>
+            {tx('Last updated: {{lastUpdated}} ·', { lastUpdated: simulation.lastUpdated.toLocaleString() })} <span className="text-success">{tx('Stratum AI')}</span>
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => setShowKeyboardHints(true)} className="hidden lg:flex items-center px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors duration-200" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
-            <Keyboard className="w-4 h-4 mr-1" />
+          <button onClick={() => setShowKeyboardHints(true)} className="hidden lg:flex items-center px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors duration-200" title={tx('Keyboard shortcuts (?)')} aria-label={tx('Keyboard shortcuts')}>
+            <Keyboard className="w-4 h-4 me-1" />
             <kbd className="px-1.5 py-0.5 text-xs bg-border rounded">?</kbd>
           </button>
           <button onClick={() => navigate('/dashboard/custom-dashboard')} className="inline-flex items-center px-4 py-2 border border-border rounded-lg text-sm font-medium bg-card text-foreground hover:bg-border transition-colors duration-200">
-            <LayoutDashboard className="w-4 h-4 mr-2" />
-            Customize
+            <LayoutDashboard className="w-4 h-4 me-2" />
+            {tx('Customize')}
           </button>
-          <button onClick={handleSyncAll} disabled={syncAllMutation.isPending} className="inline-flex items-center px-4 py-2 border border-primary/30 rounded-lg text-sm font-medium bg-primary/5 text-secondary hover:bg-secondary/10 transition-colors duration-200 disabled:opacity-50" aria-label="Sync all campaigns from ad platforms" title="Pull latest data from Meta, TikTok, Snapchat & Google">
-            {syncAllMutation.isPending ? (<><DownloadCloud className="w-4 h-4 mr-2 animate-pulse" /> Syncing...</>) : syncAllMutation.isSuccess ? (<><CheckCircle className="w-4 h-4 mr-2 text-success" /> Synced!</>) : (<><DownloadCloud className="w-4 h-4 mr-2" /> Sync All Platforms</>)}
+          <button onClick={handleSyncAll} disabled={syncAllMutation.isPending} className="inline-flex items-center px-4 py-2 border border-primary/30 rounded-lg text-sm font-medium bg-primary/5 text-secondary hover:bg-secondary/10 transition-colors duration-200 disabled:opacity-50" aria-label={tx('Sync all campaigns from ad platforms')} title={tx('Pull latest data from Meta, TikTok, Snapchat & Google')}>
+            {syncAllMutation.isPending ? (<><DownloadCloud className="w-4 h-4 me-2 animate-pulse" /> {tx('Syncing...')}</>) : syncAllMutation.isSuccess ? (<><CheckCircle className="w-4 h-4 me-2 text-success" /> {tx('Synced!')}</>) : (<><DownloadCloud className="w-4 h-4 me-2" /> {tx('Sync All Platforms')}</>)}
           </button>
-          <button onClick={handleRefresh} disabled={loading} className="inline-flex items-center px-4 py-2 border border-border rounded-lg text-sm font-medium bg-card text-foreground hover:bg-border transition-colors duration-200 disabled:opacity-50" aria-label="Refresh data (R)">
-            {loading ? (<><RefreshCw className="w-4 h-4 mr-2 animate-spin" /> Refreshing...</>) : (<><RefreshCw className="w-4 h-4 mr-2" /> Refresh</>)}
+          <button onClick={handleRefresh} disabled={loading} className="inline-flex items-center px-4 py-2 border border-border rounded-lg text-sm font-medium bg-card text-foreground hover:bg-border transition-colors duration-200 disabled:opacity-50" aria-label={tx('Refresh data (R)')}>
+            {loading ? (<><RefreshCw className="w-4 h-4 me-2 animate-spin" /> {tx('Refreshing...')}</>) : (<><RefreshCw className="w-4 h-4 me-2" /> {tx('Refresh')}</>)}
           </button>
-          <button onClick={handleExport} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-background hover:bg-primary transition-colors duration-200 font-medium" aria-label="Export dashboard (E)">
-            <Download className="w-4 h-4 mr-2" />
+          <button onClick={handleExport} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-background hover:bg-primary transition-colors duration-200 font-medium" aria-label={tx('Export dashboard (E)')}>
+            <Download className="w-4 h-4 me-2" />
             {t('common.export')}
           </button>
         </div>
@@ -502,13 +503,13 @@ export function Overview() {
          ═══════════════════════════════════════════════════════ */}
       <div className={cn('grid grid-cols-1 gap-5 sm:grid-cols-2', showPriceMetrics ? 'lg:grid-cols-4' : 'lg:grid-cols-2')}>
         {showPriceMetrics && (
-          <CommandKPI title="Total Spend" value={formatCurrency(kpis.totalSpend)} delta={kpis.spendDelta} deltaLabel="vs last period" positive={(kpis.spendDelta ?? 0) > 0} icon={DollarSign} />
+          <CommandKPI title={tx('Total Spend')} value={formatCurrency(kpis.totalSpend)} delta={kpis.spendDelta} deltaLabel={tx('vs last period')} positive={(kpis.spendDelta ?? 0) > 0} icon={DollarSign} />
         )}
         {showPriceMetrics && (
-          <CommandKPI title="ROAS" value={`${kpis.overallROAS.toFixed(2)}x`} delta={kpis.roasDelta} deltaLabel="vs target" positive={(kpis.roasDelta ?? 0) > 0} icon={Target} />
+          <CommandKPI title={tx('ROAS')} value={`${kpis.overallROAS.toFixed(2)}x`} delta={kpis.roasDelta} deltaLabel={tx('vs target')} positive={(kpis.roasDelta ?? 0) > 0} icon={Target} />
         )}
-        <CommandKPI title="Conversions" value={kpis.totalConversions.toLocaleString('en-US')} delta={kpis.conversionsDelta} deltaLabel="vs last period" positive={(kpis.conversionsDelta ?? 0) > 0} icon={ShoppingCart} />
-        <CommandKPI title="Active Campaigns" value={String(filteredCampaigns.length)} delta={undefined} deltaLabel="Across all platforms" positive icon={BarChart3} />
+        <CommandKPI title={tx('Conversions')} value={kpis.totalConversions.toLocaleString('en-US')} delta={kpis.conversionsDelta} deltaLabel={tx('vs last period')} positive={(kpis.conversionsDelta ?? 0) > 0} icon={ShoppingCart} />
+        <CommandKPI title={tx('Active Campaigns')} value={String(filteredCampaigns.length)} delta={undefined} deltaLabel={tx('Across all platforms')} positive icon={BarChart3} />
       </div>
 
       {/* ═══════════════════════════════════════════════════════
@@ -519,8 +520,8 @@ export function Overview() {
         <div className="lg:col-span-2 surface-card p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-base font-semibold text-foreground">Performance Over Time</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Revenue and spend trends</p>
+              <h3 className="text-base font-semibold text-foreground">{tx('Performance Over Time')}</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">{tx('Revenue and spend trends')}</p>
             </div>
             <div className="flex items-center gap-1 p-1 rounded-lg bg-border/30 border border-border">
               {(['7D', '30D', '90D'] as const).map((range) => (
@@ -532,7 +533,7 @@ export function Overview() {
                     timeRange === range ? 'bg-gradient-to-r from-primary/10 to-secondary/10 text-secondary' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  {range}
+                  {tx(range)}
                 </button>
               ))}
             </div>
@@ -552,14 +553,14 @@ export function Overview() {
                 <path d="M0,190 C60,185 120,175 180,180 C240,170 300,160 360,165 C420,155 480,150 540,145 C580,140 600,138" fill="none" stroke="#27C39D" strokeWidth="2" strokeDasharray="4 4" />
               </svg>
             </div>
-            <div className="absolute bottom-4 left-4 flex items-center gap-4">
+            <div className="absolute bottom-4 start-4 flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <div className="h-2 w-2 rounded-full bg-primary" />
-                <span className="text-xs text-muted-foreground">Revenue</span>
+                <span className="text-xs text-muted-foreground">{tx('Revenue')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="h-2 w-2 rounded-full bg-success" />
-                <span className="text-xs text-muted-foreground">Spend</span>
+                <span className="text-xs text-muted-foreground">{tx('Spend')}</span>
               </div>
             </div>
           </div>
@@ -568,10 +569,10 @@ export function Overview() {
         {/* Platform Health */}
         <div className="surface-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-semibold text-foreground">Platform Health</h3>
+            <h3 className="text-base font-semibold text-foreground">{tx('Platform Health')}</h3>
             <div className="flex items-center gap-1.5">
               <Radio className="w-3.5 h-3.5 text-success" />
-              <span className="text-xs text-success font-medium">Live</span>
+              <span className="text-xs text-success font-medium">{tx('Live')}</span>
             </div>
           </div>
           <div>
@@ -581,7 +582,7 @@ export function Overview() {
             <PlatformHealthItem platform="Snapchat Ads" status="warning" syncTime="15m ago" campaigns={3} />
           </div>
           <button className="mt-4 w-full py-2 text-xs font-medium text-secondary hover:text-primary transition-colors duration-200 border border-border rounded-lg hover:border-primary/30">
-            View All Connections
+            {tx('View All Connections')}
           </button>
         </div>
       </div>
@@ -595,9 +596,9 @@ export function Overview() {
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
               <Bell className="w-4 h-4 text-secondary" />
-              Recent Alerts
+              {tx('Recent Alerts')}
             </h3>
-            <button className="text-xs text-secondary hover:text-primary transition-colors duration-200">View all</button>
+            <button className="text-xs text-secondary hover:text-primary transition-colors duration-200">{tx('View all')}</button>
           </div>
           {initialLoading ? (
             <div className="space-y-3">
@@ -618,14 +619,14 @@ export function Overview() {
                   )}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${alert.severity} alert: ${alert.title}`}
+                  aria-label={tx('{{severity}} alert: {{title}}', { severity: tx(alert.severity), title: tx(alert.title) })}
                 >
                   {alert.severity === 'warning' && <AlertTriangle className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" aria-hidden="true" />}
                   {alert.severity === 'good' && <CheckCircle className="w-4 h-4 text-success mt-0.5 flex-shrink-0" aria-hidden="true" />}
                   {alert.severity === 'critical' && <Info className="w-4 h-4 text-danger mt-0.5 flex-shrink-0" aria-hidden="true" />}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground">{alert.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{alert.message}</p>
+                    <p className="text-sm font-medium text-foreground">{tx(alert.title)}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{tx(alert.message)}</p>
                   </div>
                   <span className="text-[10px] text-muted-foreground flex-shrink-0">{alert.time}</span>
                 </div>
@@ -639,27 +640,27 @@ export function Overview() {
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-secondary" />
-              AI Recommendations
+              {tx('AI Recommendations')}
             </h3>
-            <span className="text-xs text-muted-foreground">3 new today</span>
+            <span className="text-xs text-muted-foreground">{tx('3 new today')}</span>
           </div>
           <AIRecommendationCard
-            title="Increase Meta Budget"
-            description="ROAS is 3.2x on Meta prospecting campaigns. Consider shifting 15% from underperforming Google search."
-            impact="+$12,400/mo"
-            action="Apply"
+            title={tx('Increase Meta Budget')}
+            description={tx('ROAS is 3.2x on Meta prospecting campaigns. Consider shifting 15% from underperforming Google search.')}
+            impact={tx('+$12,400/mo')}
+            action={tx('Apply')}
           />
           <AIRecommendationCard
-            title="Refresh Creative Assets"
-            description="CTR on TikTok assets older than 14 days has dropped 18%. New batch recommended."
-            impact="+8.5% CTR"
-            action="Review"
+            title={tx('Refresh Creative Assets')}
+            description={tx('CTR on TikTok assets older than 14 days has dropped 18%. New batch recommended.')}
+            impact={tx('+8.5% CTR')}
+            action={tx('Review')}
           />
           <AIRecommendationCard
-            title="Optimal Bid Adjustment"
-            description="AI model predicts 12% lower CPA if you decrease Google max CPC by $0.40 at peak hours."
-            impact="-$3,200/mo"
-            action="Simulate"
+            title={tx('Optimal Bid Adjustment')}
+            description={tx('AI model predicts 12% lower CPA if you decrease Google max CPC by $0.40 at peak hours.')}
+            impact={tx('-$3,200/mo')}
+            action={tx('Simulate')}
           />
         </div>
       </div>
@@ -684,15 +685,15 @@ export function Overview() {
           ) : hasNoFilterResults ? (
             <div className="surface-card overflow-hidden">
               <div className="px-6 py-4 border-b border-border">
-                <h3 className="text-lg font-semibold text-foreground">Top Performing Campaigns</h3>
+                <h3 className="text-lg font-semibold text-foreground">{tx('Top Performing Campaigns')}</h3>
               </div>
               <NoFilterResultsState onClearFilters={handleClearFilters} filterCount={activeFilterCount} />
             </div>
           ) : (
             <div className="surface-card overflow-hidden">
               <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-foreground">Top Performing Campaigns</h3>
-                <span className="text-xs text-muted-foreground">{filteredCampaigns.length} campaigns across {new Set(filteredCampaigns.map(c => c.platform)).size} platforms</span>
+                <h3 className="text-lg font-semibold text-foreground">{tx('Top Performing Campaigns')}</h3>
+                <span className="text-xs text-muted-foreground">{tx('{{count}} campaigns across {{size}} platforms', { count: filteredCampaigns.length, size: new Set(filteredCampaigns.map(c => c.platform)).size })}</span>
               </div>
               <ErrorBoundary>
                 <CampaignTable campaigns={filteredCampaigns} onCampaignClick={(campaignId) => { window.location.href = `/dashboard/campaigns/${campaignId}` }} onSyncCampaign={handleSyncCampaign} syncingCampaignId={syncingCampaignId} showPriceMetrics={showPriceMetrics} />

@@ -13,6 +13,7 @@ import {
   ExclamationTriangleIcon,
   ArrowTrendingUpIcon,
 } from '@heroicons/react/24/outline'
+import { ltrSign, tx } from '@/i18n/tx'
 
 export type ActionType = 'opportunity' | 'risk' | 'recommendation' | 'fix'
 export type ActionStatus = 'pending' | 'queued' | 'applied' | 'dismissed'
@@ -112,7 +113,7 @@ export function ActionCard({
           <Icon className={cn('w-4 h-4', config.color)} />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-medium text-foreground truncate">{action.title}</h4>
+          <h4 className="text-sm font-medium text-foreground truncate">{tx(action.title)}</h4>
           <div className="flex items-center gap-2 mt-0.5">
             {action.platform && (
               <span className="text-xs text-muted-foreground">{action.platform}</span>
@@ -161,16 +162,16 @@ export function ActionCard({
               <div>
                 <div className="flex items-center gap-2">
                   <span className={cn('text-xs font-medium', config.color)}>
-                    {config.label}
+                    {tx(config.label)}
                   </span>
                   {action.status !== 'pending' && (
                     <span className={cn('text-xs', status.color)}>
-                      ({status.label})
+                      ({tx(status.label)})
                     </span>
                   )}
                 </div>
-                <h4 className="font-medium text-foreground mt-1">{action.title}</h4>
-                <p className="text-sm text-muted-foreground mt-1">{action.description}</p>
+                <h4 className="font-medium text-foreground mt-1">{tx(action.title)}</h4>
+                <p className="text-sm text-muted-foreground mt-1">{tx(action.description)}</p>
               </div>
               {action.confidence !== undefined && (
                 <ConfidenceBandBadge score={action.confidence} size="sm" />
@@ -194,10 +195,10 @@ export function ActionCard({
                   <span className={cn(
                     action.estimatedImpact.value > 0 ? 'text-success' : 'text-danger'
                   )}>
-                    {action.estimatedImpact.value > 0 ? '+' : ''}
+                    {action.estimatedImpact.value > 0 ? ltrSign('+') : ltrSign('')}
                     {action.estimatedImpact.value}{action.estimatedImpact.unit}
                   </span>
-                  <span className="text-muted-foreground">{action.estimatedImpact.metric}</span>
+                  <span className="text-muted-foreground">{tx(action.estimatedImpact.metric)}</span>
                 </div>
               )}
             </div>
@@ -213,14 +214,14 @@ export function ActionCard({
             className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-success/10 text-success hover:bg-success/20 transition-colors text-sm font-medium"
           >
             <CheckIcon className="w-4 h-4" />
-            Apply
+            {tx('Apply')}
           </button>
           <button
             onClick={() => onQueue?.(action)}
             className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-surface-tertiary text-muted-foreground hover:text-foreground transition-colors text-sm"
           >
             <ClockIcon className="w-4 h-4" />
-            Queue
+            {tx('Queue')}
           </button>
           <button
             onClick={() => onDismiss?.(action)}

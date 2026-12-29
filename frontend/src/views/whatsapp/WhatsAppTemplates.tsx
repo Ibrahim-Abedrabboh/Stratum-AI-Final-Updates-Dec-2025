@@ -23,6 +23,7 @@ import {
 import { cn } from '@/lib/utils';
 import { toast } from '@/components/ui/use-toast';
 import { whatsappApi } from '@/services/api';
+import { dateLocale, tx } from '@/i18n/tx';
 
 interface Template {
   id: number;
@@ -106,10 +107,9 @@ export default function WhatsAppTemplates() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold">Message Templates</h2>
+          <h2 className="text-xl font-semibold">{tx('Message Templates')}</h2>
           <p className="text-gray-400 text-sm">
-            {templates.filter((t) => t.status === 'approved').length} approved •{' '}
-            {templates.filter((t) => t.status === 'pending').length} pending approval
+            {tx('{{count}} approved • {{count2}} pending approval', { count: templates.filter((t) => t.status === 'approved').length, count2: templates.filter((t) => t.status === 'pending').length })}
           </p>
         </div>
         <button
@@ -117,14 +117,14 @@ export default function WhatsAppTemplates() {
           className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity"
         >
           <PlusIcon className="w-4 h-4" />
-          Create Template
+          {tx('Create Template')}
         </button>
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-4">
         <div className="flex gap-2">
-          <span className="text-sm text-gray-400 self-center">Category:</span>
+          <span className="text-sm text-gray-400 self-center">{tx('Category:')}</span>
           {['all', 'MARKETING', 'UTILITY', 'AUTHENTICATION'].map((cat) => (
             <button
               key={cat}
@@ -136,12 +136,12 @@ export default function WhatsAppTemplates() {
                   : 'bg-muted/50 text-gray-400 hover:text-foreground'
               )}
             >
-              {cat === 'all' ? 'All' : categoryConfig[cat as keyof typeof categoryConfig]?.label}
+              {cat === 'all' ? tx('All') : tx(categoryConfig[cat as keyof typeof categoryConfig]?.label)}
             </button>
           ))}
         </div>
         <div className="flex gap-2">
-          <span className="text-sm text-gray-400 self-center">Status:</span>
+          <span className="text-sm text-gray-400 self-center">{tx('Status:')}</span>
           {['all', 'approved', 'pending', 'rejected'].map((status) => (
             <button
               key={status}
@@ -153,7 +153,7 @@ export default function WhatsAppTemplates() {
                   : 'bg-muted/50 text-gray-400 hover:text-foreground'
               )}
             >
-              {status === 'all' ? 'All' : statusConfig[status as keyof typeof statusConfig]?.label}
+              {status === 'all' ? tx('All') : tx(statusConfig[status as keyof typeof statusConfig]?.label)}
             </button>
           ))}
         </div>
@@ -177,12 +177,12 @@ export default function WhatsAppTemplates() {
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="font-semibold mb-1">{template.name}</h3>
+                  <h3 className="font-semibold mb-1">{tx(template.name)}</h3>
                   <div className="flex gap-2">
                     <span
                       className={cn('px-2 py-0.5 rounded text-xs', category.bg, category.color)}
                     >
-                      {category.label}
+                      {tx(category.label)}
                     </span>
                     <span
                       className={cn(
@@ -192,7 +192,7 @@ export default function WhatsAppTemplates() {
                       )}
                     >
                       <StatusIcon className="w-3 h-3" />
-                      {status.label}
+                      {tx(status.label)}
                     </span>
                   </div>
                 </div>
@@ -206,11 +206,11 @@ export default function WhatsAppTemplates() {
                 )}
                 {template.header_type === 'IMAGE' && (
                   <div className="flex items-center gap-2 text-gray-300 mb-2">
-                    <PhotoIcon className="w-4 h-4" /> Image Header
+                    <PhotoIcon className="w-4 h-4" /> {tx('Image Header')}
                   </div>
                 )}
                 <div className="text-gray-100 whitespace-pre-wrap">
-                  {template.body_text.replace(/\{\{(\d+)\}\}/g, (_, n) => `[Variable ${n}]`)}
+                  {tx(template.body_text.replace(/\{\{(\d+)\}\}/g, (_, n) => `[Variable ${n}]`))}
                 </div>
                 {template.footer_text && (
                   <div className="text-gray-400 text-xs mt-2">{template.footer_text}</div>
@@ -219,7 +219,7 @@ export default function WhatsAppTemplates() {
                   <div className="flex gap-2 mt-3 pt-2 border-t border-foreground/10">
                     {template.buttons.map((btn, i) => (
                       <span key={i} className="text-cyan-400 text-xs">
-                        {btn.text}
+                        {tx(btn.text)}
                       </span>
                     ))}
                   </div>
@@ -229,10 +229,10 @@ export default function WhatsAppTemplates() {
               {/* Stats */}
               <div className="flex items-center justify-between text-sm mb-4">
                 <span className="text-gray-400">
-                  Used {template.usage_count.toLocaleString()} times
+                  {tx('Used {{usage_count}} times', { usage_count: template.usage_count.toLocaleString() })}
                 </span>
                 <span className="text-gray-500">
-                  {new Date(template.created_at).toLocaleDateString()}
+                  {new Date(template.created_at).toLocaleDateString(dateLocale())}
                 </span>
               </div>
 
@@ -243,18 +243,18 @@ export default function WhatsAppTemplates() {
                   className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-card rounded-lg hover:bg-muted transition-colors text-sm"
                 >
                   <EyeIcon className="w-4 h-4" />
-                  Preview
+                  {tx('Preview')}
                 </button>
                 {template.status === 'approved' && (
                   <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-success/20 text-success rounded-lg hover:bg-success/30 transition-colors text-sm">
                     <PaperAirplaneIcon className="w-4 h-4" />
-                    Use
+                    {tx('Use')}
                   </button>
                 )}
-                <button className="p-2 text-gray-400 hover:bg-foreground/5 rounded-lg transition-colors" aria-label="Edit template">
+                <button className="p-2 text-gray-400 hover:bg-foreground/5 rounded-lg transition-colors" aria-label={tx('Edit template')}>
                   <PencilIcon className="w-4 h-4" />
                 </button>
-                <button className="p-2 text-gray-400 hover:bg-red-500/10 hover:text-red-400 rounded-lg transition-colors" aria-label="Delete template">
+                <button className="p-2 text-gray-400 hover:bg-red-500/10 hover:text-red-400 rounded-lg transition-colors" aria-label={tx('Delete template')}>
                   <TrashIcon className="w-4 h-4" />
                 </button>
               </div>
@@ -285,8 +285,8 @@ export default function WhatsAppTemplates() {
                 setShowCreateModal(false);
               } catch {
                 toast({
-                  title: 'Template not created',
-                  description: 'Your text is still in the form. Try again.',
+                  title: tx('Template not created'),
+                  description: tx('Your text is still in the form. Try again.'),
                   variant: 'destructive',
                 });
               }
@@ -379,8 +379,8 @@ function CreateTemplateModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-semibold">Create Message Template</h3>
-          <button onClick={onClose} className="p-2 hover:bg-foreground/5 rounded-lg" aria-label="Close">
+          <h3 className="text-xl font-semibold">{tx('Create Message Template')}</h3>
+          <button onClick={onClose} className="p-2 hover:bg-foreground/5 rounded-lg" aria-label={tx('Close')}>
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
@@ -389,11 +389,11 @@ function CreateTemplateModal({
           {/* Basic Info */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Template Name</label>
+              <label className="block text-sm font-medium text-gray-400 mb-2">{tx('Template Name')}</label>
               <input
                 type="text"
                 required
-                placeholder="e.g., order_confirmation"
+                placeholder={tx('e.g., order_confirmation')}
                 pattern="[a-z0-9_]+"
                 value={formData.name}
                 onChange={(e) =>
@@ -404,10 +404,10 @@ function CreateTemplateModal({
                 }
                 className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
               />
-              <span className="text-xs text-gray-500">Lowercase, underscores only</span>
+              <span className="text-xs text-gray-500">{tx('Lowercase, underscores only')}</span>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Category</label>
+              <label className="block text-sm font-medium text-gray-400 mb-2">{tx('Category')}</label>
               <select
                 required
                 value={formData.category}
@@ -416,32 +416,32 @@ function CreateTemplateModal({
                 }
                 className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
               >
-                <option value="UTILITY">Utility - Transactional</option>
-                <option value="MARKETING">Marketing - Promotional</option>
-                <option value="AUTHENTICATION">Authentication - OTP</option>
+                <option value="UTILITY">{tx('Utility - Transactional')}</option>
+                <option value="MARKETING">{tx('Marketing - Promotional')}</option>
+                <option value="AUTHENTICATION">{tx('Authentication - OTP')}</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">Language</label>
+            <label className="block text-sm font-medium text-gray-400 mb-2">{tx('Language')}</label>
             <select
               value={formData.language}
               onChange={(e) => setFormData({ ...formData, language: e.target.value })}
               className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
             >
-              <option value="en">English</option>
-              <option value="ar">Arabic</option>
-              <option value="es">Spanish</option>
-              <option value="fr">French</option>
-              <option value="de">German</option>
+              <option value="en">{tx('English')}</option>
+              <option value="ar">{tx('Arabic')}</option>
+              <option value="es">{tx('Spanish')}</option>
+              <option value="fr">{tx('French')}</option>
+              <option value="de">{tx('German')}</option>
             </select>
           </div>
 
           {/* Header */}
           <div>
             <label className="block text-sm font-medium text-gray-400 mb-2">
-              Header (Optional)
+              {tx('Header (Optional)')}
             </label>
             <div className="flex gap-2 mb-2">
               {[
@@ -465,14 +465,14 @@ function CreateTemplateModal({
                   )}
                 >
                   <opt.icon className="w-4 h-4" />
-                  {opt.label}
+                  {tx(opt.label)}
                 </button>
               ))}
             </div>
             {formData.header_type === 'TEXT' && (
               <input
                 type="text"
-                placeholder="Header text (max 60 chars)"
+                placeholder={tx('Header text (max 60 chars)')}
                 maxLength={60}
                 value={formData.header_content}
                 onChange={(e) => setFormData({ ...formData, header_content: e.target.value })}
@@ -482,7 +482,7 @@ function CreateTemplateModal({
             {['IMAGE', 'VIDEO', 'DOCUMENT'].includes(formData.header_type) && (
               <input
                 type="url"
-                placeholder="Media URL for preview"
+                placeholder={tx('Media URL for preview')}
                 value={formData.header_content}
                 onChange={(e) => setFormData({ ...formData, header_content: e.target.value })}
                 className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
@@ -492,30 +492,30 @@ function CreateTemplateModal({
 
           {/* Body */}
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">Body Text</label>
+            <label className="block text-sm font-medium text-gray-400 mb-2">{tx('Body Text')}</label>
             <textarea
               required
               rows={4}
               maxLength={1024}
-              placeholder="Hi {{1}}, your order #{{2}} has been confirmed..."
+              placeholder={tx('Hi {{1}}, your order #{{2}} has been confirmed...')}
               value={formData.body_text}
               onChange={(e) => setFormData({ ...formData, body_text: e.target.value })}
               className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none resize-none"
             />
             <span className="text-xs text-gray-500">
-              Use {'{{1}}'}, {'{{2}}'} for variables. {formData.body_text.length}/1024
+              {tx('Use {{1}}, {{2}} for variables. {{count}}/1024', { count: formData.body_text.length })}
             </span>
           </div>
 
           {/* Footer */}
           <div>
             <label className="block text-sm font-medium text-gray-400 mb-2">
-              Footer (Optional)
+              {tx('Footer (Optional)')}
             </label>
             <input
               type="text"
               maxLength={60}
-              placeholder="e.g., Reply STOP to unsubscribe"
+              placeholder={tx('e.g., Reply STOP to unsubscribe')}
               value={formData.footer_text}
               onChange={(e) => setFormData({ ...formData, footer_text: e.target.value })}
               className="w-full px-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
@@ -525,14 +525,14 @@ function CreateTemplateModal({
           {/* Buttons */}
           <div>
             <label className="block text-sm font-medium text-gray-400 mb-2">
-              Buttons (Optional, max 3)
+              {tx('Buttons (Optional, max 3)')}
             </label>
             <div className="space-y-2 mb-2">
               {formData.buttons.map((btn, i) => (
                 <div key={i} className="flex gap-2 items-center">
                   <input
                     type="text"
-                    placeholder="Button text"
+                    placeholder={tx('Button text')}
                     maxLength={25}
                     value={btn.text}
                     onChange={(e) => updateButton(i, { text: e.target.value })}
@@ -541,7 +541,7 @@ function CreateTemplateModal({
                   {btn.type === 'URL' && (
                     <input
                       type="url"
-                      placeholder="URL"
+                      placeholder={tx('URL')}
                       value={btn.url}
                       onChange={(e) => updateButton(i, { url: e.target.value })}
                       className="flex-1 px-3 py-2 bg-background border border-foreground/10 rounded-lg text-sm"
@@ -550,13 +550,13 @@ function CreateTemplateModal({
                   {btn.type === 'PHONE_NUMBER' && (
                     <input
                       type="tel"
-                      placeholder="Phone"
+                      placeholder={tx('Phone')}
                       value={btn.phone}
                       onChange={(e) => updateButton(i, { phone: e.target.value })}
                       className="flex-1 px-3 py-2 bg-background border border-foreground/10 rounded-lg text-sm"
                     />
                   )}
-                  <span className="text-xs text-gray-500 w-16">{btn.type}</span>
+                  <span className="text-xs text-gray-500 w-16">{tx(btn.type)}</span>
                   <button
                     type="button"
                     onClick={() => removeButton(i)}
@@ -574,21 +574,21 @@ function CreateTemplateModal({
                   onClick={() => addButton('QUICK_REPLY')}
                   className="px-3 py-1.5 bg-card rounded-lg text-sm hover:bg-muted"
                 >
-                  + Quick Reply
+                  {tx('+ Quick Reply')}
                 </button>
                 <button
                   type="button"
                   onClick={() => addButton('URL')}
                   className="px-3 py-1.5 bg-card rounded-lg text-sm hover:bg-muted"
                 >
-                  + URL Button
+                  {tx('+ URL Button')}
                 </button>
                 <button
                   type="button"
                   onClick={() => addButton('PHONE_NUMBER')}
                   className="px-3 py-1.5 bg-card rounded-lg text-sm hover:bg-muted"
                 >
-                  + Call Button
+                  {tx('+ Call Button')}
                 </button>
               </div>
             )}
@@ -601,13 +601,13 @@ function CreateTemplateModal({
               onClick={onClose}
               className="flex-1 px-4 py-3 bg-card border border-foreground/10 rounded-xl hover:bg-muted transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
               className="flex-1 px-4 py-3 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity font-medium"
             >
-              Create & Submit to Meta
+              {tx('Create & Submit to Meta')}
             </button>
           </div>
         </form>
@@ -643,8 +643,8 @@ function TemplatePreviewModal({ template, onClose }: { template: Template; onClo
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-semibold">Template Preview</h3>
-          <button onClick={onClose} className="p-2 hover:bg-foreground/5 rounded-lg" aria-label="Close">
+          <h3 className="text-xl font-semibold">{tx('Template Preview')}</h3>
+          <button onClick={onClose} className="p-2 hover:bg-foreground/5 rounded-lg" aria-label={tx('Close')}>
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
@@ -657,10 +657,10 @@ function TemplatePreviewModal({ template, onClose }: { template: Template; onClo
               'url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mNkYPhfz0AEYBxVOGoFAC6pBAt7z0yRAAAAAElFTkSuQmCC")',
           }}
         >
-          <div className="bg-success rounded-lg p-3 max-w-72 ml-auto">
+          <div className="bg-success rounded-lg p-3 max-w-72 ms-auto">
             {template.header_type === 'TEXT' && (
               <div className="font-bold text-foreground mb-2">
-                {getPreviewText(template.header_content || '')}
+                {tx(getPreviewText(template.header_content || ''))}
               </div>
             )}
             {template.header_type === 'IMAGE' && (
@@ -669,20 +669,20 @@ function TemplatePreviewModal({ template, onClose }: { template: Template; onClo
               </div>
             )}
             <div className="text-foreground text-sm whitespace-pre-wrap">
-              {getPreviewText(template.body_text)}
+              {tx(getPreviewText(template.body_text))}
             </div>
             {template.footer_text && (
               <div className="text-gray-400 text-xs mt-2">{template.footer_text}</div>
             )}
-            <div className="text-right text-xs text-gray-400 mt-1">
-              {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            <div className="text-end text-xs text-gray-400 mt-1">
+              {new Date().toLocaleTimeString(dateLocale([]), { hour: '2-digit', minute: '2-digit' })}
             </div>
           </div>
           {template.buttons.length > 0 && (
-            <div className="bg-success rounded-lg mt-1 max-w-72 ml-auto divide-y divide-foreground/10">
+            <div className="bg-success rounded-lg mt-1 max-w-72 ms-auto divide-y divide-foreground/10">
               {template.buttons.map((btn, i) => (
                 <div key={i} className="text-center py-2 text-info text-sm">
-                  {btn.text}
+                  {tx(btn.text)}
                 </div>
               ))}
             </div>
@@ -691,7 +691,7 @@ function TemplatePreviewModal({ template, onClose }: { template: Template; onClo
 
         {/* Sample Values Editor */}
         <div className="space-y-3">
-          <h4 className="font-medium text-sm text-gray-400">Sample Variable Values</h4>
+          <h4 className="font-medium text-sm text-gray-400">{tx('Sample Variable Values')}</h4>
           {[1, 2, 3].map((num) => (
             <div key={num} className="flex items-center gap-3">
               <span className="text-sm text-gray-500 w-16">{`{{${num}}}`}</span>
@@ -703,7 +703,7 @@ function TemplatePreviewModal({ template, onClose }: { template: Template; onClo
                   newValues[num - 1] = e.target.value;
                   setSampleValues(newValues);
                 }}
-                placeholder={`Value for variable ${num}`}
+                placeholder={tx('Value for variable {{num}}', { num })}
                 className="flex-1 px-3 py-2 bg-background border border-foreground/10 rounded-lg text-sm"
               />
             </div>
@@ -714,7 +714,7 @@ function TemplatePreviewModal({ template, onClose }: { template: Template; onClo
           onClick={onClose}
           className="w-full mt-6 px-4 py-3 bg-card border border-foreground/10 rounded-xl hover:bg-muted transition-colors"
         >
-          Close
+          {tx('Close')}
         </button>
       </motion.div>
     </motion.div>

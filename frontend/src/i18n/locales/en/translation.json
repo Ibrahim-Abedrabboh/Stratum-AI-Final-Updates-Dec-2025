@@ -389,7 +389,14 @@
       "decrease_budget": "Decrease Budget",
       "send_email": "Send Email Notification",
       "send_slack": "Send Slack Notification"
-    }
+    },
+    "totalRules": "Total rules",
+    "triggersToday": "Triggers today",
+    "actionsExecuted": "Actions executed",
+    "appliesTo": "Applies to",
+    "cooldown": "Cooldown",
+    "triggered": "Triggered",
+    "createFirst": "Create your first rule"
   },
   "guide": {
     "welcome": {

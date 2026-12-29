@@ -81,6 +81,7 @@ export const useClientContext = create<ClientContextState>()(
 );
 
 import apiClient from '@/api/client';
+import { tx } from '@/i18n/tx';
 
 // ── Component ───────────────────────────────────────────────────────────────
 interface ClientContextSwitcherProps {
@@ -164,25 +165,25 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
       >
         <BuildingOfficeIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
         <span className="truncate max-w-36 font-medium">
-          {activeClientName || 'Select Client'}
+          {activeClientName || tx('Select Client')}
         </span>
         <ChevronUpDownIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden">
+        <div className="absolute top-full start-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-50 overflow-hidden">
           {/* Search */}
           {assignedClients.length > 3 && (
             <div className="p-2 border-b border-border">
               <div className="relative">
-                <MagnifyingGlassIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <MagnifyingGlassIcon className="absolute start-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search clients..."
+                  placeholder={tx('Search clients...')}
                   autoFocus
-                  className="w-full pl-8 pr-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  className="w-full ps-8 pe-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
                 />
               </div>
             </div>
@@ -201,7 +202,7 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
                     setSearchQuery('');
                   }}
                   className={cn(
-                    'w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors',
+                    'w-full flex items-center gap-3 px-3 py-2.5 text-start transition-colors',
                     isActive ? 'bg-primary/10' : 'hover:bg-accent'
                   )}
                 >
@@ -231,7 +232,7 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     {client.is_primary && (
                       <span className="text-[10px] font-medium text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
-                        Primary
+                        {tx('Primary')}
                       </span>
                     )}
                     {isActive && <CheckIcon className="w-4 h-4 text-primary" />}
@@ -240,15 +241,14 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
               );
             })}
             {filteredClients.length === 0 && (
-              <p className="text-center text-sm text-muted-foreground py-4">No clients found</p>
+              <p className="text-center text-sm text-muted-foreground py-4">{tx('No clients found')}</p>
             )}
           </div>
 
           {/* Footer */}
           <div className="px-3 py-2 border-t border-border">
             <p className="text-[11px] text-muted-foreground">
-              {assignedClients.length} client{assignedClients.length !== 1 ? 's' : ''} assigned to
-              you
+              {tx('{{count}} client{{s}} assigned to you', { count: assignedClients.length, s: assignedClients.length !== 1 ? 's' : '' })}
             </p>
           </div>
         </div>

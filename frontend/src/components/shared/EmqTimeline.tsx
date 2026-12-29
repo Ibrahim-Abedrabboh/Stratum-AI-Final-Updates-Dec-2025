@@ -10,6 +10,7 @@ import {
   ClockIcon,
   ArrowPathIcon,
 } from '@heroicons/react/24/outline'
+import { dateLocale, ltrSign, tx } from '@/i18n/tx'
 
 export interface TimelineEvent {
   id: string
@@ -73,11 +74,11 @@ function formatRelativeTime(date: Date): string {
 
   if (diffHours < 1) {
     const diffMins = Math.floor(diffMs / (1000 * 60))
-    return `${diffMins}m ago`
+    return tx('{{diffMins}}m ago', { diffMins })
   }
-  if (diffHours < 24) return `${diffHours}h ago`
-  if (diffDays < 7) return `${diffDays}d ago`
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  if (diffHours < 24) return tx('{{diffHours}}h ago', { diffHours })
+  if (diffDays < 7) return tx('{{diffDays}}d ago', { diffDays })
+  return date.toLocaleDateString(dateLocale('en-US'), { month: 'short', day: 'numeric' })
 }
 
 export function EmqTimeline({
@@ -101,9 +102,9 @@ export function EmqTimeline({
             <ClockIcon className="w-5 h-5 text-muted-foreground" />
           </div>
           <div>
-            <h3 className="font-semibold text-foreground">Incident Timeline</h3>
+            <h3 className="font-semibold text-foreground">{tx('Incident Timeline')}</h3>
             <p className="text-sm text-muted-foreground">
-              Recent data quality events
+              {tx('Recent data quality events')}
             </p>
           </div>
         </div>
@@ -112,7 +113,7 @@ export function EmqTimeline({
       {/* Timeline */}
       <div className="p-4">
         {events.length === 0 && (
-          <p className="py-2 text-center text-sm text-muted-foreground">{emptyMessage}</p>
+          <p className="py-2 text-center text-sm text-muted-foreground">{tx(emptyMessage)}</p>
         )}
         <div className="relative">
           {displayEvents.map((event, index) => {
@@ -126,7 +127,7 @@ export function EmqTimeline({
                 {!isLast && (
                   <div
                     className={cn(
-                      'absolute left-4 top-8 bottom-0 w-0.5 -translate-x-1/2',
+                      'absolute start-4 top-8 bottom-0 w-0.5 -translate-x-1/2',
                       config.lineColor
                     )}
                   />
@@ -146,16 +147,16 @@ export function EmqTimeline({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h4 className="font-medium text-foreground">
-                          {event.title}
+                          {tx(event.title)}
                         </h4>
                         {event.description && (
                           <p className="text-sm text-muted-foreground mt-0.5">
-                            {event.description}
+                            {tx(event.description)}
                           </p>
                         )}
                       </div>
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {formatRelativeTime(event.timestamp)}
+                        {tx(formatRelativeTime(event.timestamp))}
                       </span>
                     </div>
 
@@ -174,13 +175,13 @@ export function EmqTimeline({
                           event.severity === 'medium' && 'bg-warning/10 text-warning',
                           event.severity === 'low' && 'bg-surface-tertiary text-muted-foreground',
                         )}>
-                          {event.severity}
+                          {tx(event.severity)}
                         </span>
                       )}
                       {showRecoveryTime && event.recoveryHours !== undefined && (
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <ArrowPathIcon className="w-3 h-3" />
-                          Recovered in {event.recoveryHours}h
+                          {tx('Recovered in {{recoveryHours}}h', { recoveryHours: event.recoveryHours })}
                         </span>
                       )}
                       {event.emqImpact !== undefined && (
@@ -188,7 +189,7 @@ export function EmqTimeline({
                           'text-xs',
                           event.emqImpact > 0 ? 'text-success' : 'text-danger'
                         )}>
-                          {event.emqImpact > 0 ? '+' : ''}{event.emqImpact} EMQ
+                          {tx('{{emqImpact}}{{emqImpact2}} EMQ', { emqImpact: event.emqImpact > 0 ? ltrSign('+') : ltrSign(''), emqImpact2: event.emqImpact })}
                         </span>
                       )}
                     </div>
@@ -201,7 +202,7 @@ export function EmqTimeline({
 
         {events.length > maxEvents && (
           <button className="mt-4 text-sm text-stratum-400 hover:text-stratum-300 transition-colors">
-            View all {events.length} events
+            {tx('View all {{count}} events', { count: events.length })}
           </button>
         )}
       </div>

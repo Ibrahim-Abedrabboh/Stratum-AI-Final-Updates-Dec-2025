@@ -16,6 +16,7 @@ import { chartTheme } from '@/lib/chartTheme'
 import { PieChartSkeleton } from '@/components/ui/Skeleton'
 import { NoChartDataState } from '@/components/ui/EmptyState'
 import { ErrorBoundary, ChartErrorFallback } from '@/components/ui/ErrorBoundary'
+import { tx } from '@/i18n/tx'
 
 interface RegionalData {
   name: string
@@ -80,8 +81,8 @@ function RegionalBreakdownChartInner({
 
   return (
     <div className="rounded-xl border bg-card p-6">
-      <h3 className="text-lg font-semibold text-foreground mb-4">{title}</h3>
-      <div style={{ height }} role="img" aria-label={`${title} showing regional distribution`}>
+      <h3 className="text-lg font-semibold text-foreground mb-4">{tx(title)}</h3>
+      <div style={{ height }} role="img" aria-label={tx('{{title}} showing regional distribution', { title: tx(title) })}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie

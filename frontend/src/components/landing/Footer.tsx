@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLandingPages } from '@/api/landingCms';
+import { tx } from '@/i18n/tx';
 
 export function Footer() {
   const { data: pagesData } = useLandingPages({ navigation_only: true });
@@ -68,20 +69,19 @@ export function Footer() {
             <Link to="/" className="inline-flex items-center gap-2 mb-4">
               <img
                 src="/images/stratum-logo.png"
-                alt="Stratum AI"
+                alt={tx('Stratum AI')}
                 className="h-7"
               />
             </Link>
             <p className="text-body text-muted-foreground mb-6 max-w-xs">
-              Your AI Partner for Ad Growth. Unify, optimize, and scale with
-              intelligence you can trust.
+              {tx('Your AI Partner for Ad Growth. Unify, optimize, and scale with intelligence you can trust.')}
             </p>
 
             {/* Social links */}
             <div className="flex items-center gap-4">
               <a
                 href="https://twitter.com/stratumai"
-                aria-label="Twitter"
+                aria-label={tx('Twitter')}
                 className="text-muted-foreground hover:text-foreground transition-colors duration-200"
               >
                 <svg
@@ -95,7 +95,7 @@ export function Footer() {
               </a>
               <a
                 href="https://github.com/stratumai"
-                aria-label="GitHub"
+                aria-label={tx('GitHub')}
                 className="text-muted-foreground hover:text-foreground transition-colors duration-200"
               >
                 <svg
@@ -113,7 +113,7 @@ export function Footer() {
               </a>
               <a
                 href="https://linkedin.com/company/stratumai"
-                aria-label="LinkedIn"
+                aria-label={tx('LinkedIn')}
                 className="text-muted-foreground hover:text-foreground transition-colors duration-200"
               >
                 <svg
@@ -136,7 +136,7 @@ export function Footer() {
           {columns.map((column) => (
             <div key={column.title}>
               <h4 className="text-meta text-foreground font-semibold uppercase tracking-wider mb-4">
-                {column.title}
+                {tx(column.title)}
               </h4>
               <ul className="space-y-3">
                 {column.links.map((link) => (
@@ -145,7 +145,7 @@ export function Footer() {
                       to={link.href}
                       className="text-body text-muted-foreground hover:text-foreground transition-colors duration-200"
                     >
-                      {link.name}
+                      {tx(link.name)}
                     </Link>
                   </li>
                 ))}
@@ -157,13 +157,13 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-micro text-muted-foreground">
-            &copy; {new Date().getFullYear()} Stratum AI. All rights reserved.
+            {tx('© {{getFullYear}} Stratum AI. All rights reserved.', { getFullYear: new Date().getFullYear() })}
           </p>
 
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-2 text-micro text-muted-foreground">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              All systems operational
+              {tx('All systems operational')}
             </span>
           </div>
         </div>

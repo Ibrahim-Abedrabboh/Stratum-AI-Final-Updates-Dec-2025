@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // Pagination variants
 const paginationVariants = cva('flex items-center gap-1', {
@@ -151,7 +152,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
       <nav
         ref={ref}
         role="navigation"
-        aria-label="Pagination"
+        aria-label={tx('Pagination')}
         className={cn(paginationVariants({ size }), className)}
         {...props}
       >
@@ -161,9 +162,9 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
             onClick={() => onPageChange(1)}
             disabled={!canGoBack}
             className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
-            aria-label="Go to first page"
+            aria-label={tx('Go to first page')}
           >
-            <ChevronsLeft className="h-4 w-4" />
+            <ChevronsLeft className="rtl-flip h-4 w-4" />
           </button>
         )}
 
@@ -173,9 +174,9 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
             onClick={() => onPageChange(currentPage - 1)}
             disabled={!canGoBack}
             className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
-            aria-label="Go to previous page"
+            aria-label={tx('Go to previous page')}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="rtl-flip h-4 w-4" />
           </button>
         )}
 
@@ -200,7 +201,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
                 }),
                 'h-10 w-10'
               )}
-              aria-label={`Go to page ${page}`}
+              aria-label={tx('Go to page {{page}}', { page })}
               aria-current={currentPage === page ? 'page' : undefined}
             >
               {page}
@@ -214,9 +215,9 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
             onClick={() => onPageChange(currentPage + 1)}
             disabled={!canGoForward}
             className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
-            aria-label="Go to next page"
+            aria-label={tx('Go to next page')}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="rtl-flip h-4 w-4" />
           </button>
         )}
 
@@ -226,9 +227,9 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
             onClick={() => onPageChange(totalPages)}
             disabled={!canGoForward}
             className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
-            aria-label="Go to last page"
+            aria-label={tx('Go to last page')}
           >
-            <ChevronsRight className="h-4 w-4" />
+            <ChevronsRight className="rtl-flip h-4 w-4" />
           </button>
         )}
       </nav>
@@ -279,12 +280,12 @@ const PaginationPrevious = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <button
     ref={ref}
-    aria-label="Go to previous page"
+    aria-label={tx('Go to previous page')}
     className={cn(paginationButtonVariants({ variant: 'default' }), 'h-8 gap-1 px-2.5', className)}
     {...props}
   >
-    <ChevronLeft className="h-4 w-4" />
-    <span>Previous</span>
+    <ChevronLeft className="rtl-flip h-4 w-4" />
+    <span>{tx('Previous')}</span>
   </button>
 ));
 PaginationPrevious.displayName = 'PaginationPrevious';
@@ -295,12 +296,12 @@ const PaginationNext = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <button
     ref={ref}
-    aria-label="Go to next page"
+    aria-label={tx('Go to next page')}
     className={cn(paginationButtonVariants({ variant: 'default' }), 'h-8 gap-1 px-2.5', className)}
     {...props}
   >
-    <span>Next</span>
-    <ChevronRight className="h-4 w-4" />
+    <span>{tx('Next')}</span>
+    <ChevronRight className="rtl-flip h-4 w-4" />
   </button>
 ));
 PaginationNext.displayName = 'PaginationNext';
@@ -314,7 +315,7 @@ const PaginationEllipsis = React.forwardRef<HTMLSpanElement, React.HTMLAttribute
       {...props}
     >
       <MoreHorizontal className="h-4 w-4" />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{tx('More pages')}</span>
     </span>
   )
 );

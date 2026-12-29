@@ -36,6 +36,7 @@ import {
   XCircleIcon,
   ClockIcon,
 } from '@heroicons/react/24/outline'
+import { dateLocale, tx } from '@/i18n/tx'
 
 export default function TenantNarrative() {
   const { tenantId } = useParams<{ tenantId: string }>()
@@ -61,7 +62,7 @@ export default function TenantNarrative() {
 
   const emqScore = measuredEmq(emqData)
   const autopilotMode = autopilotData?.mode ?? null
-  const tenantName = tenantData?.name ?? `Tenant ${tenantId}`
+  const tenantName = tenantData?.name ?? tx('Tenant {{id}}', { id: tenantId })
 
   const totalSpend = totals?.kpis.total_spend ?? 0
   const kpis: Kpi[] = [
@@ -85,7 +86,7 @@ export default function TenantNarrative() {
   const playbook = toPlaybookItems(playbookQuery.data, emqScore)
   const timeline = toTimelineEvents(incidentsQuery.data)
   const timelineEmpty = incidentsQuery.isError
-    ? 'Incidents could not be loaded.'
+    ? tx('Incidents could not be loaded.')
     : 'No incidents in this period.'
 
   const tabs = [
@@ -113,7 +114,7 @@ export default function TenantNarrative() {
             </head>
             <body>
               <h1>Client Narrative Report</h1>
-              <p>Generated: ${new Date().toLocaleDateString()}</p>
+              <p>Generated: ${new Date().toLocaleDateString(dateLocale())}</p>
               <hr />
               ${printContent.innerHTML}
             </body>
@@ -142,7 +143,7 @@ export default function TenantNarrative() {
             to="/dashboard/am/portfolio"
             className="p-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
           >
-            <ArrowLeftIcon className="w-5 h-5" />
+            <ArrowLeftIcon className="rtl-flip w-5 h-5" />
           </Link>
           <div>
             <div className="flex items-center gap-3">
@@ -161,7 +162,7 @@ export default function TenantNarrative() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
           >
             <CalendarIcon className="w-4 h-4" />
-            Schedule Call
+            {tx('Schedule Call')}
           </button>
           <button
             data-tour="export-pdf"
@@ -169,7 +170,7 @@ export default function TenantNarrative() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
-            Export PDF
+            {tx('Export PDF')}
           </button>
         </div>
       </div>
@@ -197,9 +198,9 @@ export default function TenantNarrative() {
                 : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
             )}
           >
-            {tab.label}
+            {tx(tab.label)}
             {tab.id === 'blocked' && heldActions.length > 0 && (
-              <span className="ml-2 px-2 py-0.5 rounded-full bg-warning/20 text-warning text-xs">
+              <span className="ms-2 px-2 py-0.5 rounded-full bg-warning/20 text-warning text-xs">
                 {heldActions.length}
               </span>
             )}
@@ -213,14 +214,14 @@ export default function TenantNarrative() {
           <div className="lg:col-span-2">
             {emqScore === null ? (
               <p className="rounded-2xl border border-border bg-card p-6 text-muted-foreground">
-                No signal data yet, so data quality cannot be scored.
+                {tx('No signal data yet, so data quality cannot be scored.')}
               </p>
             ) : (
               <EmqScoreCard score={emqScore} showDrivers={false} />
             )}
           </div>
           <div>
-            <EmqTimeline events={timeline} maxEvents={6} emptyMessage={timelineEmpty} />
+            <EmqTimeline events={timeline} maxEvents={6} emptyMessage={tx(timelineEmpty)} />
           </div>
         </div>
       )}
@@ -228,9 +229,9 @@ export default function TenantNarrative() {
       {activeTab === 'timeline' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-foreground">What Changed (Last 30 Days)</h2>
+            <h2 className="text-lg font-semibold text-foreground">{tx('What Changed (Last 30 Days)')}</h2>
           </div>
-          <EmqTimeline events={timeline} maxEvents={20} emptyMessage={timelineEmpty} />
+          <EmqTimeline events={timeline} maxEvents={20} emptyMessage={tx(timelineEmpty)} />
         </div>
       )}
 
@@ -238,9 +239,9 @@ export default function TenantNarrative() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">What We Blocked</h2>
+              <h2 className="text-lg font-semibold text-foreground">{tx('What We Blocked')}</h2>
               <p className="text-sm text-muted-foreground">
-                Autopilot actions held for manual review
+                {tx('Autopilot actions held for manual review')}
               </p>
             </div>
           </div>
@@ -249,10 +250,10 @@ export default function TenantNarrative() {
             {heldActions.length === 0 && (
               <p className="rounded-xl border border-border bg-card p-6 text-center text-muted-foreground">
                 {heldQuery.isError
-                  ? 'Held actions could not be loaded.'
+                  ? tx('Held actions could not be loaded.')
                   : heldQuery.isLoading
-                    ? 'Loading…'
-                    : 'No actions are being held.'}
+                    ? tx('Loading…')
+                    : tx('No actions are being held.')}
               </p>
             )}
             {heldActions.map((action) => (
@@ -265,15 +266,15 @@ export default function TenantNarrative() {
                 </div>
                 <div>
                   <h3 className="font-medium text-foreground">
-                    {getActionTypeLabel(action.action_type)}:{' '}
-                    {action.entity_name ?? `${action.entity_type} ${action.entity_id}`}
+                    {tx(getActionTypeLabel(action.action_type))}:{' '}
+                    {action.entity_name ?? `${tx(action.entity_type)} ${action.entity_id}`}
                   </h3>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {action.error ?? 'Held for manual review'}
+                    {tx(action.error) ?? tx('Held for manual review')}
                   </p>
                   <p className="flex items-center gap-1 mt-2 text-sm text-muted-foreground">
                     <ClockIcon className="w-3 h-3" />
-                    {new Date(action.created_at).toLocaleString()}
+                    {new Date(action.created_at).toLocaleString(dateLocale())}
                   </p>
                 </div>
               </div>
@@ -290,7 +291,7 @@ export default function TenantNarrative() {
             onAssign={() => {}}
             maxItems={10}
             emptyMessage={
-              playbookQuery.isError ? 'Fixes could not be loaded.' : 'No fixes recommended right now.'
+              playbookQuery.isError ? tx('Fixes could not be loaded.') : tx('No fixes recommended right now.')
             }
           />
         </div>

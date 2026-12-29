@@ -12,6 +12,7 @@ import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer'
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill'
 import { toast } from '@/components/ui/use-toast'
 import { DELETE_WORD, TypeDelete } from './TypeDelete'
+import { tx } from '@/i18n/tx'
 
 const VARIANT: Record<DeletionRequestStatus, StatusPillVariant> = {
   pending: 'degraded',
@@ -61,7 +62,7 @@ export function DeletionRequestReview() {
       const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
       toast({
         title: t('deletion.notDecided'),
-        description: typeof detail === 'string' ? detail : t('deletion.tryAgain'),
+        description: typeof detail === 'string' ? tx(detail) : t('deletion.tryAgain'),
         variant: 'destructive',
       })
     }

@@ -21,6 +21,7 @@ import {
   SparklesIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const fallbackHero = {
   badge: 'Customer Data Platform',
@@ -114,17 +115,17 @@ export default function CDPSolution() {
       <SEO {...pageSEO.cdp} url="https://stratumai.app/solutions/cdp" />
 
       <MktHero
-        badge={hero.badge}
+        badge={tx(hero.badge)}
         badgeIcon={UserGroupIcon}
-        title={hero.title}
-        highlight={hero.titleHighlight}
-        subtitle={hero.description}
+        title={tx(hero.title)}
+        highlight={tx(hero.titleHighlight)}
+        subtitle={tx(hero.description)}
         primary={{ label: hero.ctaText, href: hero.ctaLink }}
         secondary={{ label: 'Sync audiences', href: '/solutions/audience-sync' }}
       >
         <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (
-            <MktStat key={stat.label} value={stat.value} label={stat.label} delay={i * 0.05} />
+            <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
           ))}
         </div>
       </MktHero>
@@ -132,18 +133,18 @@ export default function CDPSolution() {
       <section className="pb-24 lg:pb-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="What's inside"
-            title="A complete"
-            highlight="data foundation"
-            subtitle="Everything you need to unify, understand, and activate your first-party data — privacy-first."
+            eyebrow={tx('What\'s inside')}
+            title={tx('A complete')}
+            highlight={tx('data foundation')}
+            subtitle={tx('Everything you need to unify, understand, and activate your first-party data — privacy-first.')}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((feature, i) => (
               <MktFeatureCard
                 key={feature.title}
                 icon={feature.icon}
-                title={feature.title}
-                description={feature.description}
+                title={tx(feature.title)}
+                description={tx(feature.description)}
                 delay={(i % 3) * 0.05}
               />
             ))}

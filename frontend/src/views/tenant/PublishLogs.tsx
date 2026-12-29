@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
 import { useRetryPublish } from '@/api/campaignBuilder'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type PublishStatus = 'success' | 'failed' | 'pending' | 'retrying'
 
@@ -54,10 +55,10 @@ export default function PublishLogs() {
   const handleRetry = async (logId: string) => {
     try {
       await retryPublish.mutateAsync(logId)
-      alert('Retry initiated successfully')
+      alert(tx('Retry initiated successfully'))
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred'
-      alert(`Failed to retry publish: ${errorMessage}`)
+      const errorMessage = error instanceof Error ? error.message : tx('An unknown error occurred')
+      alert(tx('Failed to retry publish: {{errorMessage}}', { errorMessage: tx(errorMessage) }))
     }
   }
 
@@ -65,9 +66,9 @@ export default function PublishLogs() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Publish Logs</h1>
+        <h1 className="text-2xl font-bold">{tx('Publish Logs')}</h1>
         <p className="text-muted-foreground">
-          History of all campaign publish attempts
+          {tx('History of all campaign publish attempts')}
         </p>
       </div>
 
@@ -86,7 +87,7 @@ export default function PublishLogs() {
                   : 'bg-muted hover:bg-muted/80'
               )}
             >
-              {status.charAt(0).toUpperCase() + status.slice(1)}
+              {tx(status.charAt(0).toUpperCase() + status.slice(1))}
             </button>
           ))}
         </div>
@@ -98,26 +99,26 @@ export default function PublishLogs() {
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Campaign
+                <th className="px-6 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tx('Campaign')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Platform
+                <th className="px-6 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tx('Platform')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Status
+                <th className="px-6 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tx('Status')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Platform ID
+                <th className="px-6 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tx('Platform ID')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Published By
+                <th className="px-6 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tx('Published By')}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Date
+                <th className="px-6 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tx('Date')}
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Actions
+                <th className="px-6 py-3 text-end text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tx('Actions')}
                 </th>
               </tr>
             </thead>
@@ -137,11 +138,11 @@ export default function PublishLogs() {
                     <td className="px-6 py-4">
                       <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full', status.color)}>
                         <StatusIcon className="h-3 w-3" />
-                        {status.label}
+                        {tx(status.label)}
                       </span>
                       {log.retryCount > 0 && (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          ({log.retryCount} retries)
+                        <span className="ms-2 text-xs text-muted-foreground">
+                          {tx('({{retryCount}} retries)', { retryCount: log.retryCount })}
                         </span>
                       )}
                     </td>
@@ -152,14 +153,14 @@ export default function PublishLogs() {
                       {log.publishedBy}
                     </td>
                     <td className="px-6 py-4 text-sm text-muted-foreground">
-                      {new Date(log.publishedAt).toLocaleString()}
+                      {new Date(log.publishedAt).toLocaleString(dateLocale())}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-end">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setSelectedLog(log)}
                           className="p-1.5 rounded-lg hover:bg-accent transition-colors"
-                          title="View Details"
+                          title={tx('View Details')}
                         >
                           <EyeIcon className="h-4 w-4" />
                         </button>
@@ -168,7 +169,7 @@ export default function PublishLogs() {
                             onClick={() => handleRetry(log.id)}
                             disabled={retryPublish.isPending}
                             className="p-1.5 rounded-lg hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            title="Retry"
+                            title={tx('Retry')}
                           >
                             <ArrowPathIcon className={cn('h-4 w-4', retryPublish.isPending && 'animate-spin')} />
                           </button>
@@ -185,7 +186,7 @@ export default function PublishLogs() {
         {filteredLogs.length === 0 && (
           <div className="px-6 py-12 text-center">
             <ClockIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-            <p className="mt-4 text-muted-foreground">No publish logs found</p>
+            <p className="mt-4 text-muted-foreground">{tx('No publish logs found')}</p>
           </div>
         )}
       </div>
@@ -195,44 +196,44 @@ export default function PublishLogs() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-card rounded-xl shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
             <div className="p-6 border-b">
-              <h3 className="text-lg font-semibold">Publish Log Details</h3>
+              <h3 className="text-lg font-semibold">{tx('Publish Log Details')}</h3>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <p className="text-sm text-muted-foreground">Campaign</p>
+                <p className="text-sm text-muted-foreground">{tx('Campaign')}</p>
                 <p className="font-medium">{selectedLog.draftName}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Platform</p>
+                <p className="text-sm text-muted-foreground">{tx('Platform')}</p>
                 <p className="font-medium capitalize">{selectedLog.platform}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Status</p>
+                <p className="text-sm text-muted-foreground">{tx('Status')}</p>
                 <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full', statusConfig[selectedLog.status].color)}>
-                  {statusConfig[selectedLog.status].label}
+                  {tx(statusConfig[selectedLog.status].label)}
                 </span>
               </div>
               {selectedLog.platformCampaignId && (
                 <div>
-                  <p className="text-sm text-muted-foreground">Platform Campaign ID</p>
+                  <p className="text-sm text-muted-foreground">{tx('Platform Campaign ID')}</p>
                   <p className="font-mono text-sm">{selectedLog.platformCampaignId}</p>
                 </div>
               )}
               {selectedLog.errorMessage && (
                 <div>
-                  <p className="text-sm text-muted-foreground">Error Message</p>
+                  <p className="text-sm text-muted-foreground">{tx('Error Message')}</p>
                   <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 p-3 rounded-lg">
-                    {selectedLog.errorMessage}
+                    {tx(selectedLog.errorMessage)}
                   </p>
                 </div>
               )}
               <div>
-                <p className="text-sm text-muted-foreground">Published By</p>
+                <p className="text-sm text-muted-foreground">{tx('Published By')}</p>
                 <p className="font-medium">{selectedLog.publishedBy}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Timestamp</p>
-                <p className="font-medium">{new Date(selectedLog.publishedAt).toLocaleString()}</p>
+                <p className="text-sm text-muted-foreground">{tx('Timestamp')}</p>
+                <p className="font-medium">{new Date(selectedLog.publishedAt).toLocaleString(dateLocale())}</p>
               </div>
             </div>
             <div className="p-6 border-t bg-muted/30">
@@ -240,7 +241,7 @@ export default function PublishLogs() {
                 onClick={() => setSelectedLog(null)}
                 className="w-full px-4 py-2 rounded-lg border hover:bg-accent transition-colors"
               >
-                Close
+                {tx('Close')}
               </button>
             </div>
           </div>

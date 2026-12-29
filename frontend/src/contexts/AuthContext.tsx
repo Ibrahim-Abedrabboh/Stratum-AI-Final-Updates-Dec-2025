@@ -8,6 +8,7 @@ import { queryClient } from '@/lib/queryClient';
 import { useTenantStore } from '@/stores/tenantStore';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import IdleTimeoutWarning from '@/components/auth/IdleTimeoutWarning';
+import { tx } from '@/i18n/tx';
 
 const API_BASE = window.__RUNTIME_CONFIG__?.VITE_API_URL || import.meta.env.VITE_API_URL || '/api/v1';
 
@@ -321,8 +322,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             error instanceof DOMException && error.name === 'AbortError'
               ? 'Connection timed out. The server may be starting up — please try again in a few seconds.'
               : error instanceof TypeError
-                ? `Cannot reach server (${API_BASE}). Check your connection.`
-                : `Connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`;
+                ? tx('Cannot reach server ({{server}}). Check your connection.', { server: API_BASE })
+                : tx('Connection failed: {{reason}}', { reason: error instanceof Error ? error.message : tx('Unknown error') });
 
           return { success: false, error: msg };
         }
@@ -374,8 +375,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       const msg =
         error instanceof DOMException && error.name === 'AbortError'
-          ? 'Connection timed out. Please try again.'
-          : `Connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`;
+          ? tx('Connection timed out. Please try again.')
+          : tx('Connection failed: {{reason}}', { reason: error instanceof Error ? error.message : tx('Unknown error') });
       return { success: false, error: msg };
     }
   };

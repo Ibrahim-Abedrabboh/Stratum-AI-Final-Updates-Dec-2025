@@ -17,6 +17,7 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface Message {
   id: string;
@@ -210,7 +211,7 @@ export default function OnboardingChat({
         handleOAuthRedirect(data.action_data.platform);
       }
     } catch (err) {
-      setError('Failed to send message. Please try again.');
+      setError(tx('Failed to send message. Please try again.'));
       // Error displayed via setError above
     } finally {
       setIsLoading(false);
@@ -263,7 +264,7 @@ export default function OnboardingChat({
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="fixed bottom-4 right-4 w-[400px] h-[600px] max-w-[calc(100vw-2rem)] bg-background border border-primary/20 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-50"
+        className="fixed bottom-4 end-4 w-[400px] h-[600px] max-w-[calc(100vw-2rem)] bg-background border border-primary/20 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-50"
         style={{ boxShadow: '0 0 40px rgba(0, 199, 190, 0.15)' }}
       >
         {/* Header */}
@@ -273,22 +274,22 @@ export default function OnboardingChat({
               <SparklesIcon className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>
-              <h3 className="font-semibold text-white">Stratum AI Assistant</h3>
-              <p className="text-xs text-primary">Trust-Gated Onboarding</p>
+              <h3 className="font-semibold text-white">{tx('Stratum AI Assistant')}</h3>
+              <p className="text-xs text-primary">{tx('Trust-Gated Onboarding')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={resetConversation}
               className="p-2 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors"
-              title="Start Over"
-              aria-label="Start over"
+              title={tx('Start Over')}
+              aria-label={tx('Start over')}
             >
               <ArrowPathIcon className="w-5 h-5" />
             </button>
             <button
               onClick={onClose}
-              aria-label="Close"
+              aria-label={tx('Close')}
               className="p-2 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-white transition-colors"
             >
               <XMarkIcon className="w-5 h-5" />
@@ -350,7 +351,7 @@ export default function OnboardingChat({
                           disabled={isLoading}
                           className="px-3 py-1.5 text-xs font-medium bg-primary/10 hover:bg-primary/20 border border-primary/20 rounded-full text-primary hover:text-amber-400 transition-colors disabled:opacity-50"
                         >
-                          {reply}
+                          {tx(reply)}
                         </button>
                       ))}
                     </div>
@@ -363,7 +364,7 @@ export default function OnboardingChat({
                     className="mt-3 w-full py-2 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-lg transition-colors hover:shadow-lg"
                     style={{ boxShadow: '0 0 20px rgba(0, 199, 190, 0.3)' }}
                   >
-                    Connect {String(message.actionData?.platform)}
+                    {tx('Connect {{String}}', { String: String(message.actionData?.platform) })}
                   </button>
                 )}
               </div>
@@ -405,7 +406,7 @@ export default function OnboardingChat({
             >
               <div className="flex items-center gap-2 px-4 py-2 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
                 <ExclamationTriangleIcon className="w-4 h-4" />
-                {error}
+                {tx(error)}
               </div>
             </motion.div>
           )}
@@ -417,7 +418,7 @@ export default function OnboardingChat({
         {progress > 0 && progress < 100 && (
           <div className="px-4 py-2 border-t border-primary/10 bg-muted/50">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Setup Progress</span>
+              <span>{tx('Setup Progress')}</span>
               <span className="text-primary font-semibold">{progress}%</span>
             </div>
           </div>
@@ -428,7 +429,7 @@ export default function OnboardingChat({
           <div className="px-4 py-3 border-t border-primary/20 bg-primary/10">
             <div className="flex items-center gap-2 text-primary text-sm font-medium">
               <CheckCircleIcon className="w-5 h-5" />
-              <span>Onboarding Complete!</span>
+              <span>{tx('Onboarding Complete!')}</span>
             </div>
           </div>
         )}
@@ -442,7 +443,7 @@ export default function OnboardingChat({
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Type your message..."
+              placeholder={tx('Type your message...')}
               disabled={isLoading || progress === 100}
               className="flex-1 bg-[rgba(255,_255,_255,_0.05)] border border-primary/10 rounded-xl px-4 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 disabled:opacity-50 transition-colors"
             />
@@ -475,9 +476,9 @@ export function OnboardingChatButton({
   return (
     <button
       onClick={onClick}
-      aria-label="Open AI assistant"
+      aria-label={tx('Open AI assistant')}
       className={cn(
-        'fixed bottom-4 right-4 w-14 h-14 rounded-full text-white shadow-lg hover:shadow-xl transition-colors z-40 flex items-center justify-center',
+        'fixed bottom-4 end-4 w-14 h-14 rounded-full text-white shadow-lg hover:shadow-xl transition-colors z-40 flex items-center justify-center',
         pulse && 'animate-pulse'
       )}
       style={{

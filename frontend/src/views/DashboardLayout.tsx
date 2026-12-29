@@ -38,6 +38,7 @@ import TenantSwitcher from '@/components/tenant/TenantSwitcher';
 import { Sidebar } from '@/components/primitives/nav/Sidebar';
 import { ThemeToggle } from '@/components/primitives/theme/ThemeToggle';
 import { buildDashboardNav } from '@/components/primitives/nav/dashboardNav';
+import { isArabic, tx } from '@/i18n/tx';
 
 export default function DashboardLayout() {
   const { t, i18n } = useTranslation();
@@ -75,16 +76,14 @@ export default function DashboardLayout() {
   };
 
   const toggleLanguage = () => {
-    const newLang = i18n.language === 'en' ? 'ar' : 'en';
-    i18n.changeLanguage(newLang);
-    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    i18n.changeLanguage(isArabic(i18n.language) ? 'en' : 'ar');
   };
 
   const brand = (
     <div className="flex items-center gap-3">
       <img
         src="/images/stratum-logo.png"
-        alt="Stratum AI"
+        alt={tx('Stratum AI')}
         className="h-7"
         loading="lazy"
         decoding="async"
@@ -98,9 +97,9 @@ export default function DashboardLayout() {
         <span className="text-xs font-semibold text-primary font-mono">{getUserInitials()}</span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground truncate">{user?.name || 'User'}</p>
+        <p className="text-sm font-medium text-foreground truncate">{user?.name || tx('User')}</p>
         <p className="text-xs text-muted-foreground truncate capitalize">
-          {user?.role || 'analyst'}
+          {tx(user?.role) || tx('analyst')}
         </p>
       </div>
       <button
@@ -110,8 +109,8 @@ export default function DashboardLayout() {
           'transition-colors duration-200',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
         )}
-        aria-label="Log out"
-        title="Log out"
+        aria-label={tx('Log out')}
+        title={tx('Log out')}
       >
         <LogOut className="h-4 w-4" />
       </button>
@@ -141,7 +140,7 @@ export default function DashboardLayout() {
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 )}
                 onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation"
+                aria-label={tx('Open navigation')}
               >
                 <Menu className="h-5 w-5" />
               </button>
@@ -152,7 +151,7 @@ export default function DashboardLayout() {
                   .slice(1)
                   .map((part) => (
                     <span key={part} className="capitalize">
-                      {part.replace(/-/g, ' ')}
+                      {tx(part.replace(/-/g, ' '))}
                     </span>
                   ))
                   .reduce(
@@ -164,7 +163,7 @@ export default function DashboardLayout() {
                       </span>
                     ),
                     <span key="root" className="text-muted-foreground">
-                      Dashboard
+                      {tx('Dashboard')}
                     </span>
                   )}
               </h1>
@@ -172,7 +171,7 @@ export default function DashboardLayout() {
 
             <div className="flex-1 max-w-md mx-4 hidden md:block">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <CommandPalette />
               </div>
             </div>
@@ -189,8 +188,8 @@ export default function DashboardLayout() {
                   'p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40',
                   'transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 )}
-                aria-label="Learning Hub"
-                title="Learning Hub"
+                aria-label={tx('Learning Hub')}
+                title={tx('Learning Hub')}
               >
                 <BookOpen className="h-5 w-5" />
               </button>
@@ -201,12 +200,12 @@ export default function DashboardLayout() {
                   'relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40',
                   'transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 )}
-                aria-label="What's New"
-                title="What's New"
+                aria-label={tx('What\'s New')}
+                title={tx('What\'s New')}
               >
                 <Gift className="h-5 w-5" />
                 {hasNewUpdates && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
+                  <span className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-destructive" />
                 )}
               </button>
 
@@ -216,8 +215,8 @@ export default function DashboardLayout() {
                   'relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40',
                   'transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 )}
-                aria-label="Notifications"
-                title="Notifications"
+                aria-label={tx('Notifications')}
+                title={tx('Notifications')}
               >
                 <Bell className="h-5 w-5" />
                 {unread > 0 && (
@@ -233,7 +232,7 @@ export default function DashboardLayout() {
                 )}
                 onClick={toggleLanguage}
               >
-                {i18n.language === 'en' ? 'AR' : 'EN'}
+                {isArabic(i18n.language) ? 'EN' : 'AR'}
               </button>
 
               <div className="relative">
@@ -260,14 +259,14 @@ export default function DashboardLayout() {
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="absolute right-0 mt-2 w-52 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
+                        className="absolute end-0 mt-2 w-52 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
                       >
                         <div className="px-3 py-2 border-b border-border">
                           <p className="text-sm font-medium text-foreground">{user?.name}</p>
                           <p className="text-xs text-muted-foreground">{user?.email}</p>
                           {role === 'superadmin' && (
                             <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-primary">
-                              Platform owner
+                              {tx('Platform owner')}
                             </p>
                           )}
                         </div>
@@ -278,7 +277,7 @@ export default function DashboardLayout() {
                             onClick={() => setUserMenuOpen(false)}
                           >
                             <ShieldCheck className="w-4 h-4" />
-                            Switch to platform console
+                            {tx('Switch to platform console')}
                           </NavLink>
                         )}
                         <NavLink

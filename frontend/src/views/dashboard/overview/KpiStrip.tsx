@@ -14,6 +14,7 @@ import { Activity, TrendingUp, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { KPI } from '@/components/primitives/KPI';
 import type { OverviewKpis } from './types';
+import { tx } from '@/i18n/tx';
 
 interface KpiStripProps {
   /** A null block has no data: its card shows a dash and no change figure. */
@@ -41,32 +42,32 @@ export function KpiStrip({ kpis, loading, error }: KpiStripProps) {
 
   const trustFootnote = () => {
     if (!trustGate) return t('overviewPage.kpi.trustUnavailable');
-    if (trustBlocked) return 'Automation blocked';
-    if (holds > 0) return `${holds} hold${holds === 1 ? '' : 's'} active`;
+    if (trustBlocked) return tx('Automation blocked');
+    if (holds > 0) return tx('{{holds}} hold{{s}} active', { holds, s: holds === 1 ? '' : 's' });
     return trustGate.status === 'hold'
       ? t('overviewPage.kpi.automationOnHold')
-      : 'All automations clear';
+      : tx('All automations clear');
   };
 
   const pacingFootnote = () => {
     if (!pacing) return noData;
     if (targets === 0) return t('overviewPage.kpi.noTargets');
     return pacing.breaches > 0
-      ? `${pacing.breaches} breach${pacing.breaches === 1 ? '' : 'es'} active`
-      : 'On track across all targets';
+      ? tx('{{breaches}} breach{{s}} active', { breaches: pacing.breaches, s: pacing.breaches === 1 ? '' : 'es' })
+      : tx('On track across all targets');
   };
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <KPI
-        label="Trust Gate"
-        value={trustGate ? GATE_LABEL[trustGate.status] : undefined}
+        label={tx('Trust Gate')}
+        value={trustGate ? tx(GATE_LABEL[trustGate.status]) : undefined}
         delta={holds > 0 ? { value: holds, format: 'absolute', invert: true } : undefined}
         footnote={trustFootnote()}
         status={
           trustGate
             ? {
-                label: trustNeedsAttention ? 'Action needed' : 'Operational',
+                label: trustNeedsAttention ? tx('Action needed') : tx('Operational'),
                 variant: trustBlocked ? 'unhealthy' : trustNeedsAttention ? 'degraded' : 'healthy',
                 pulse: !trustNeedsAttention,
               }
@@ -74,21 +75,21 @@ export function KpiStrip({ kpis, loading, error }: KpiStripProps) {
         }
         emphasis={trustNeedsAttention ? 'glow' : 'default'}
         loading={loading}
-        error={error}
+        error={tx(error)}
       />
 
       <KPI
-        label="Signal Health"
+        label={tx('Signal Health')}
         value={signalHealth?.score.toString()}
-        footnote={signalHealth ? 'Composite EMQ + API + event-loss' : noData}
+        footnote={signalHealth ? tx('Composite EMQ + API + event-loss') : noData}
         icon={<Activity className="w-4 h-4" />}
         emphasis={!trustNeedsAttention && signalNeedsAttention ? 'glow' : 'default'}
         loading={loading}
-        error={error}
+        error={tx(error)}
       />
 
       <KPI
-        label="ROAS · today"
+        label={tx('ROAS · today')}
         value={roas ? `${roas.value.toFixed(1)}×` : undefined}
         delta={
           roas && roas.changePercent !== null
@@ -96,20 +97,20 @@ export function KpiStrip({ kpis, loading, error }: KpiStripProps) {
             : undefined
         }
         footnote={
-          roas ? 'Spend-weighted across active accounts' : t('overviewPage.kpi.noSpendToday')
+          roas ? tx('Spend-weighted across active accounts') : t('overviewPage.kpi.noSpendToday')
         }
         icon={<TrendingUp className="w-4 h-4" />}
         loading={loading}
-        error={error}
+        error={tx(error)}
       />
 
       <KPI
-        label="Pacing · today"
+        label={tx('Pacing · today')}
         value={pacing && targets > 0 ? `${pacing.onTrack}/${targets}` : undefined}
         footnote={pacingFootnote()}
         icon={<Target className="w-4 h-4" />}
         loading={loading}
-        error={error}
+        error={tx(error)}
       />
     </div>
   );

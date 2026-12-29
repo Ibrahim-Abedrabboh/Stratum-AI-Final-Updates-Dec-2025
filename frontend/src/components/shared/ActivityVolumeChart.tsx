@@ -14,6 +14,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from 'recharts';
+import { dateLocale } from '@/i18n/tx';
 
 interface ActivityVolumeChartProps {
   data: { date: string; count: number }[];
@@ -28,7 +29,7 @@ export function ActivityVolumeChart({
 }: ActivityVolumeChartProps) {
   const formatDate = (date: string) => {
     const d = new Date(date);
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(dateLocale('en-US'), { month: 'short', day: 'numeric' });
   };
 
   return (

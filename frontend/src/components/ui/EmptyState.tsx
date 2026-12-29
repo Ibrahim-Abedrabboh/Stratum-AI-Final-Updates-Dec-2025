@@ -14,6 +14,7 @@ import {
   Plus
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 type EmptyStateVariant = 'no-data' | 'no-results' | 'no-filters' | 'error' | 'empty'
 
@@ -92,15 +93,15 @@ export function EmptyState({
       </div>
 
       <span className="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground">
-        {statusLabels[variant]}
+        {tx(statusLabels[variant])}
       </span>
 
       <h3 className="text-lg font-semibold text-foreground mb-1.5">
-        {title || defaults.title}
+        {tx(title) || tx(defaults.title)}
       </h3>
 
       <p className="text-sm text-muted-foreground max-w-sm mb-6 leading-relaxed">
-        {description || defaults.description}
+        {tx(description) || tx(defaults.description)}
       </p>
 
       <div className="flex items-center gap-3">
@@ -116,9 +117,9 @@ export function EmptyState({
                 : 'bg-primary text-primary-foreground hover:bg-secondary'
             )}
           >
-            {variant === 'error' && <RefreshCw className="w-4 h-4 mr-2" aria-hidden="true" />}
-            {variant === 'empty' && <Plus className="w-4 h-4 mr-2" aria-hidden="true" />}
-            {action.label}
+            {variant === 'error' && <RefreshCw className="w-4 h-4 me-2" aria-hidden="true" />}
+            {variant === 'empty' && <Plus className="w-4 h-4 me-2" aria-hidden="true" />}
+            {tx(action.label)}
           </button>
         )}
 
@@ -127,7 +128,7 @@ export function EmptyState({
             onClick={secondaryAction.onClick}
             className="text-sm text-primary hover:underline focus:outline-none focus-visible:underline transition-colors"
           >
-            {secondaryAction.label}
+            {tx(secondaryAction.label)}
           </button>
         )}
       </div>
@@ -146,11 +147,11 @@ export function NoFilterResultsState({
   return (
     <EmptyState
       variant="no-results"
-      title="No campaigns match your filters"
+      title={tx('No campaigns match your filters')}
       description={
         filterCount
-          ? `${filterCount} active filters are hiding all results. Try removing some filters to see more data.`
-          : 'Your current filter combination returned no results.'
+          ? tx('{{filterCount}} active filters are hiding all results. Try removing some filters to see more data.', { filterCount })
+          : tx('Your current filter combination returned no results.')
       }
       action={{
         label: 'Clear all filters',
@@ -165,8 +166,8 @@ export function NoCampaignsState({ onCreateCampaign }: { onCreateCampaign?: () =
   return (
     <EmptyState
       variant="empty"
-      title="No campaigns yet"
-      description="Create your first campaign to start tracking performance and optimizing your marketing spend."
+      title={tx('No campaigns yet')}
+      description={tx('Create your first campaign to start tracking performance and optimizing your marketing spend.')}
       action={onCreateCampaign ? {
         label: 'Create campaign',
         onClick: onCreateCampaign,
@@ -180,8 +181,8 @@ export function NoChartDataState({ onRefresh }: { onRefresh?: () => void }) {
     <EmptyState
       variant="no-data"
       icon={<BarChart3 className="w-6 h-6" />}
-      title="No chart data"
-      description="There's not enough data to display this chart. Try selecting a different date range."
+      title={tx('No chart data')}
+      description={tx('There\'s not enough data to display this chart. Try selecting a different date range.')}
       action={onRefresh ? {
         label: 'Refresh',
         onClick: onRefresh,

@@ -28,6 +28,7 @@ import {
   useUpdatePage,
   useDeletePage,
 } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 // =============================================================================
 // Constants
@@ -178,7 +179,7 @@ export default function CMSPages() {
         saveData = { ...saveData, content_json: parsed };
         setJsonError(null);
       } catch (e) {
-        setJsonError(`Invalid JSON: ${e instanceof Error ? e.message : 'Parse error'}`);
+        setJsonError(tx('Invalid JSON: {{e}}', { e: e instanceof Error ? tx(e.message) : tx('Parse error') }));
         return;
       }
     } else if (isStructured) {
@@ -210,7 +211,7 @@ export default function CMSPages() {
       setContentJsonStr(JSON.stringify(parsed, null, 2));
       setJsonError(null);
     } catch (e) {
-      setJsonError(`Invalid JSON: ${e instanceof Error ? e.message : 'Parse error'}`);
+      setJsonError(tx('Invalid JSON: {{e}}', { e: e instanceof Error ? tx(e.message) : tx('Parse error') }));
     }
   };
 
@@ -235,9 +236,9 @@ export default function CMSPages() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Pages</h1>
+          <h1 className="text-2xl font-bold text-white">{tx('Pages')}</h1>
           <p className="text-foreground/60 mt-1">
-            Manage static website pages &middot; {pages.length} total
+            {tx('Manage static website pages · {{count}} total', { count: pages.length })}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -247,16 +248,16 @@ export default function CMSPages() {
               onClick={() => setShowPresets(!showPresets)}
               className="flex items-center gap-2 px-4 py-2.5 bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 text-white rounded-lg font-medium transition-colors"
             >
-              Quick Create
+              {tx('Quick Create')}
               <ChevronDownIcon className="w-4 h-4" />
             </button>
             {showPresets && (
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setShowPresets(false)} />
-                <div className="absolute right-0 top-full mt-2 z-40 w-72 bg-neutral-900 border border-foreground/10 rounded-xl shadow-2xl max-h-80 overflow-y-auto">
+                <div className="absolute end-0 top-full mt-2 z-40 w-72 bg-neutral-900 border border-foreground/10 rounded-xl shadow-2xl max-h-80 overflow-y-auto">
                   <div className="p-2">
                     <p className="text-xs font-medium text-foreground/40 px-3 py-2 uppercase tracking-wider">
-                      Page Presets
+                      {tx('Page Presets')}
                     </p>
                     {PAGE_PRESETS.map((preset) => {
                       const exists = existingSlugs.has(preset.slug);
@@ -265,14 +266,14 @@ export default function CMSPages() {
                           key={preset.slug}
                           onClick={() => !exists && openPreset(preset)}
                           disabled={exists}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                          className={`w-full text-start px-3 py-2 rounded-lg text-sm transition-colors ${
                             exists
                               ? 'opacity-40 cursor-not-allowed'
                               : 'hover:bg-foreground/5 text-white'
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-medium">{preset.title}</span>
+                            <span className="font-medium">{tx(preset.title)}</span>
                             {exists && (
                               <CheckCircleIcon className="w-4 h-4 text-emerald-400" />
                             )}
@@ -292,7 +293,7 @@ export default function CMSPages() {
             className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
           >
             <PlusIcon className="w-5 h-5" />
-            New Page
+            {tx('New Page')}
           </button>
         </div>
       </div>
@@ -306,16 +307,16 @@ export default function CMSPages() {
         ) : pages.length === 0 ? (
           <div className="text-center py-20">
             <RectangleStackIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-            <p className="text-foreground/60 mb-2">No pages yet</p>
+            <p className="text-foreground/60 mb-2">{tx('No pages yet')}</p>
             <p className="text-foreground/40 text-sm mb-6">
-              Use Quick Create to set up all public pages instantly
+              {tx('Use Quick Create to set up all public pages instantly')}
             </p>
             <button
               onClick={() => openEditor()}
               className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
             >
               <PlusIcon className="w-4 h-4" />
-              Create your first page
+              {tx('Create your first page')}
             </button>
           </div>
         ) : (
@@ -333,16 +334,16 @@ export default function CMSPages() {
                       <RectangleStackIcon className="w-5 h-5 text-cyan-400" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-white font-medium truncate">{page.title}</p>
+                      <p className="text-white font-medium truncate">{tx(page.title)}</p>
                       <div className="flex items-center gap-2 text-xs text-foreground/40">
                         <span>/{page.slug}</span>
                         <span>&middot;</span>
-                        <span>{templateInfo?.label || page.template}</span>
+                        <span>{tx(templateInfo?.label) || page.template}</span>
                         {page.show_in_navigation && (
                           <>
                             <span>&middot;</span>
                             <GlobeAltIcon className="w-3 h-3 inline" />
-                            <span>In Nav</span>
+                            <span>{tx('In Nav')}</span>
                           </>
                         )}
                       </div>
@@ -352,26 +353,26 @@ export default function CMSPages() {
                     <span
                       className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusStyle.bg} ${statusStyle.color}`}
                     >
-                      {statusStyle.label}
+                      {tx(statusStyle.label)}
                     </span>
                     <button
                       onClick={() => handlePreview(page.slug)}
                       className="p-1.5 text-foreground/40 hover:text-cyan-400 transition-colors"
-                      title="Preview page"
+                      title={tx('Preview page')}
                     >
                       <EyeIcon className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => openEditor(page)}
                       className="p-1.5 text-foreground/40 hover:text-white transition-colors"
-                      title="Edit page"
+                      title={tx('Edit page')}
                     >
                       <PencilSquareIcon className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setDeleteConfirm(page.id)}
                       className="p-1.5 text-foreground/40 hover:text-red-400 transition-colors"
-                      title="Delete page"
+                      title={tx('Delete page')}
                     >
                       <TrashIcon className="w-4 h-4" />
                     </button>
@@ -389,7 +390,7 @@ export default function CMSPages() {
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10">
               <h2 className="text-lg font-semibold text-white">
-                {editingPage ? 'Edit Page' : 'Create New Page'}
+                {editingPage ? tx('Edit Page') : tx('Create New Page')}
               </h2>
               <div className="flex items-center gap-2">
                 {editingPage && (
@@ -398,7 +399,7 @@ export default function CMSPages() {
                     className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-cyan-400 hover:bg-cyan-500/10 rounded-lg transition-colors"
                   >
                     <EyeIcon className="w-4 h-4" />
-                    Preview
+                    {tx('Preview')}
                   </button>
                 )}
                 <button
@@ -413,7 +414,7 @@ export default function CMSPages() {
             <div className="p-6 space-y-5">
               {/* Title */}
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Title *</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Title *')}</label>
                 <input
                   type="text"
                   value={formData.title}
@@ -426,26 +427,26 @@ export default function CMSPages() {
                     }));
                   }}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="Page title"
+                  placeholder={tx('Page title')}
                 />
               </div>
 
               {/* Slug */}
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Slug</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Slug')}</label>
                 <input
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData((f) => ({ ...f, slug: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="page-url-slug"
+                  placeholder={tx('page-url-slug')}
                 />
               </div>
 
               {/* Status + Template */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Status</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Status')}</label>
                   <select
                     value={formData.status}
                     onChange={(e) =>
@@ -455,13 +456,13 @@ export default function CMSPages() {
                   >
                     {Object.entries(PAGE_STATUS_STYLES).map(([val, { label }]) => (
                       <option key={val} value={val} className="bg-neutral-900">
-                        {label}
+                        {tx(label)}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Template</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Template')}</label>
                   <select
                     value={formData.template}
                     onChange={(e) => setFormData((f) => ({ ...f, template: e.target.value }))}
@@ -469,12 +470,12 @@ export default function CMSPages() {
                   >
                     {TEMPLATES.map((t) => (
                       <option key={t.value} value={t.value} className="bg-neutral-900">
-                        {t.label}
+                        {tx(t.label)}
                       </option>
                     ))}
                   </select>
                   <p className="text-xs text-foreground/30 mt-1">
-                    {TEMPLATES.find((t) => t.value === formData.template)?.description}
+                    {tx(TEMPLATES.find((t) => t.value === formData.template)?.description)}
                   </p>
                 </div>
               </div>
@@ -483,14 +484,14 @@ export default function CMSPages() {
               {!isStructured && (
                 <div>
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    Content (HTML)
+                    {tx('Content (HTML)')}
                   </label>
                   <textarea
                     value={formData.content}
                     onChange={(e) => setFormData((f) => ({ ...f, content: e.target.value }))}
                     rows={10}
                     className="w-full px-4 py-3 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none font-mono text-sm"
-                    placeholder="HTML content for the page..."
+                    placeholder={tx('HTML content for the page...')}
                   />
                 </div>
               )}
@@ -501,13 +502,13 @@ export default function CMSPages() {
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="flex items-center gap-2 text-sm font-medium text-foreground/70">
                       <CodeBracketIcon className="w-4 h-4" />
-                      Content JSON
+                      {tx('Content JSON')}
                     </label>
                     <button
                       onClick={formatJson}
                       className="text-xs text-purple-400 hover:text-purple-300 transition-colors"
                     >
-                      Format JSON
+                      {tx('Format JSON')}
                     </button>
                   </div>
                   <textarea
@@ -522,13 +523,13 @@ export default function CMSPages() {
                         ? 'border-red-500/50 focus:border-red-500'
                         : 'border-foreground/10 focus:border-purple-500/50'
                     }`}
-                    placeholder="Enter JSON content..."
+                    placeholder={tx('Enter JSON content...')}
                     spellCheck={false}
                   />
                   {jsonError && (
                     <div className="flex items-center gap-2 mt-2 text-red-400 text-xs">
                       <ExclamationTriangleIcon className="w-4 h-4 flex-shrink-0" />
-                      {jsonError}
+                      {tx(jsonError)}
                     </div>
                   )}
                 </div>
@@ -537,12 +538,12 @@ export default function CMSPages() {
               {/* SEO Fields */}
               <div className="border-t border-foreground/5 pt-5">
                 <p className="text-xs font-medium text-foreground/40 uppercase tracking-wider mb-4">
-                  SEO Metadata
+                  {tx('SEO Metadata')}
                 </p>
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                      Meta Title
+                      {tx('Meta Title')}
                     </label>
                     <input
                       type="text"
@@ -552,15 +553,15 @@ export default function CMSPages() {
                       }
                       maxLength={70}
                       className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                      placeholder="SEO title (max 70 chars)"
+                      placeholder={tx('SEO title (max 70 chars)')}
                     />
-                    <p className="text-xs text-foreground/30 mt-1 text-right">
+                    <p className="text-xs text-foreground/30 mt-1 text-end">
                       {(formData.meta_title || '').length}/70
                     </p>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                      Meta Description
+                      {tx('Meta Description')}
                     </label>
                     <textarea
                       value={formData.meta_description || ''}
@@ -570,9 +571,9 @@ export default function CMSPages() {
                       rows={2}
                       maxLength={160}
                       className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
-                      placeholder="SEO description (max 160 chars)"
+                      placeholder={tx('SEO description (max 160 chars)')}
                     />
-                    <p className="text-xs text-foreground/30 mt-1 text-right">
+                    <p className="text-xs text-foreground/30 mt-1 text-end">
                       {(formData.meta_description || '').length}/160
                     </p>
                   </div>
@@ -590,11 +591,11 @@ export default function CMSPages() {
                     }
                     className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-purple-600 focus:ring-purple-500"
                   />
-                  <span className="text-sm text-foreground/70">Show in navigation</span>
+                  <span className="text-sm text-foreground/70">{tx('Show in navigation')}</span>
                 </label>
                 {formData.show_in_navigation && (
                   <div className="flex items-center gap-2">
-                    <label className="text-sm text-foreground/70">Label:</label>
+                    <label className="text-sm text-foreground/70">{tx('Label:')}</label>
                     <input
                       type="text"
                       value={formData.navigation_label || ''}
@@ -602,9 +603,9 @@ export default function CMSPages() {
                         setFormData((f) => ({ ...f, navigation_label: e.target.value }))
                       }
                       className="w-28 px-3 py-1.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white text-sm focus:outline-none focus:border-purple-500/50"
-                      placeholder="Nav label"
+                      placeholder={tx('Nav label')}
                     />
-                    <label className="text-sm text-foreground/70">Order:</label>
+                    <label className="text-sm text-foreground/70">{tx('Order:')}</label>
                     <input
                       type="number"
                       value={formData.navigation_order || 0}
@@ -624,7 +625,7 @@ export default function CMSPages() {
                 onClick={() => setShowEditor(false)}
                 className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSave}
@@ -634,10 +635,10 @@ export default function CMSPages() {
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {createMutation.isPending || updateMutation.isPending
-                  ? 'Saving...'
+                  ? tx('Saving...')
                   : editingPage
-                    ? 'Update Page'
-                    : 'Create Page'}
+                    ? tx('Update Page')
+                    : tx('Create Page')}
               </button>
             </div>
           </div>
@@ -648,23 +649,23 @@ export default function CMSPages() {
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-white mb-2">Delete Page</h3>
+            <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete Page')}</h3>
             <p className="text-foreground/60 mb-6">
-              Are you sure? This action cannot be undone.
+              {tx('Are you sure? This action cannot be undone.')}
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>
             </div>
           </div>

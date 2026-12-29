@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useJoyride } from './JoyrideWrapper'
+import { tx } from '@/i18n/tx'
 
 interface LearningHubProps {
   isOpen: boolean
@@ -199,7 +200,7 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10">{category.icon}</div>
                   <div className="text-start">
-                    <p className="font-medium">{category.title}</p>
+                    <p className="font-medium">{tx(category.title)}</p>
                     <p className="text-xs text-muted-foreground">
                       {t('learningHub.guideCount', { total: category.resources.length })}
                     </p>
@@ -216,7 +217,7 @@ export function LearningHub({ isOpen, onClose }: LearningHubProps) {
                     className="flex items-center gap-2 text-sm text-muted-foreground"
                   >
                     <FileText className="w-4 h-4 text-primary flex-shrink-0" />
-                    <span className="truncate">{resource.title}</span>
+                    <span className="truncate">{tx(resource.title)}</span>
                   </div>
                 ))}
               </div>
@@ -256,8 +257,8 @@ function ResourceCard({ resource }: { resource: LearningResource }) {
           <FileText className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="font-medium text-sm">{resource.title}</h4>
-          <p className="text-xs text-muted-foreground mt-1">{resource.description}</p>
+          <h4 className="font-medium text-sm">{tx(resource.title)}</h4>
+          <p className="text-xs text-muted-foreground mt-1">{tx(resource.description)}</p>
         </div>
       </div>
     </Link>

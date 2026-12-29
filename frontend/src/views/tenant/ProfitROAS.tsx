@@ -24,6 +24,7 @@ import {
   ArrowPathIcon,
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type TabType = 'overview' | 'products' | 'margins' | 'cogs'
 
@@ -61,14 +62,14 @@ export default function ProfitROAS() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Profit ROAS</h1>
+          <h1 className="text-2xl font-bold">{tx('Profit ROAS')}</h1>
           <p className="text-muted-foreground">
-            Track true profitability with COGS, margins, and profit-based ROAS
+            {tx('Track true profitability with COGS, margins, and profit-based ROAS')}
           </p>
         </div>
         <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
           <PlusIcon className="h-4 w-4" />
-          Add Product
+          {tx('Add Product')}
         </button>
       </div>
 
@@ -86,7 +87,7 @@ export default function ProfitROAS() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </nav>
@@ -99,7 +100,7 @@ export default function ProfitROAS() {
           {(loadingSummary || loadingROAS) && (
             <div className="flex items-center justify-center py-12">
               <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-3 text-muted-foreground">Loading profit data...</span>
+              <span className="ms-3 text-muted-foreground">{tx('Loading profit data...')}</span>
             </div>
           )}
 
@@ -107,9 +108,9 @@ export default function ProfitROAS() {
           {!loadingSummary && !loadingROAS && !trueROAS && !profitSummary && (
             <div className="rounded-xl border bg-muted/30 p-12 text-center">
               <CalculatorIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-              <h3 className="mt-4 font-semibold">No Profit Data Yet</h3>
+              <h3 className="mt-4 font-semibold">{tx('No Profit Data Yet')}</h3>
               <p className="text-muted-foreground mt-2">
-                Upload COGS data and add products to start calculating True ROAS
+                {tx('Upload COGS data and add products to start calculating True ROAS')}
               </p>
             </div>
           )}
@@ -117,22 +118,22 @@ export default function ProfitROAS() {
           {/* ROAS Comparison */}
           {trueROAS && (
             <div className="rounded-xl border bg-card p-6 shadow-card">
-              <h2 className="text-lg font-semibold mb-4">ROAS Comparison</h2>
+              <h2 className="text-lg font-semibold mb-4">{tx('ROAS Comparison')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="text-center p-4 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground mb-1">Standard ROAS</p>
+                  <p className="text-sm text-muted-foreground mb-1">{tx('Standard ROAS')}</p>
                   <p className="text-4xl font-bold">{trueROAS.standardRoas.toFixed(2)}x</p>
-                  <p className="text-xs text-muted-foreground mt-1">Revenue / Ad Spend</p>
+                  <p className="text-xs text-muted-foreground mt-1">{tx('Revenue / Ad Spend')}</p>
                 </div>
                 <div className="text-center p-4 rounded-lg bg-primary/10 border-2 border-primary">
-                  <p className="text-sm text-muted-foreground mb-1">True ROAS</p>
+                  <p className="text-sm text-muted-foreground mb-1">{tx('True ROAS')}</p>
                   <p className="text-4xl font-bold text-primary">{trueROAS.trueRoas.toFixed(2)}x</p>
-                  <p className="text-xs text-muted-foreground mt-1">Gross Profit / Ad Spend</p>
+                  <p className="text-xs text-muted-foreground mt-1">{tx('Gross Profit / Ad Spend')}</p>
                 </div>
                 <div className="text-center p-4 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
-                  <p className="text-sm text-muted-foreground mb-1">Profit ROAS</p>
+                  <p className="text-sm text-muted-foreground mb-1">{tx('Profit ROAS')}</p>
                   <p className="text-4xl font-bold text-emerald-600">{trueROAS.profitRoas.toFixed(2)}x</p>
-                  <p className="text-xs text-muted-foreground mt-1">Net Profit / Ad Spend</p>
+                  <p className="text-xs text-muted-foreground mt-1">{tx('Net Profit / Ad Spend')}</p>
                 </div>
               </div>
             </div>
@@ -147,7 +148,7 @@ export default function ProfitROAS() {
                     <CurrencyDollarIcon className="h-5 w-5 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Total Revenue</p>
+                    <p className="text-sm text-muted-foreground">{tx('Total Revenue')}</p>
                     <p className="text-2xl font-bold">${profitSummary.totalRevenue.toLocaleString()}</p>
                   </div>
                 </div>
@@ -158,7 +159,7 @@ export default function ProfitROAS() {
                     <ShoppingBagIcon className="h-5 w-5 text-amber-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Total COGS</p>
+                    <p className="text-sm text-muted-foreground">{tx('Total COGS')}</p>
                     <p className="text-2xl font-bold">${profitSummary.totalCogs.toLocaleString()}</p>
                   </div>
                 </div>
@@ -169,7 +170,7 @@ export default function ProfitROAS() {
                     <CalculatorIcon className="h-5 w-5 text-purple-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Gross Profit</p>
+                    <p className="text-sm text-muted-foreground">{tx('Gross Profit')}</p>
                     <p className="text-2xl font-bold">${profitSummary.grossProfit.toLocaleString()}</p>
                   </div>
                 </div>
@@ -180,7 +181,7 @@ export default function ProfitROAS() {
                     <ArrowTrendingUpIcon className="h-5 w-5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Net Profit</p>
+                    <p className="text-sm text-muted-foreground">{tx('Net Profit')}</p>
                     <p className="text-2xl font-bold">${profitSummary.netProfit.toLocaleString()}</p>
                   </div>
                 </div>
@@ -192,7 +193,7 @@ export default function ProfitROAS() {
           {profitSummary && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <h3 className="font-medium mb-4">Gross Margin</h3>
+                <h3 className="font-medium mb-4">{tx('Gross Margin')}</h3>
                 <div className="flex items-center justify-center">
                   <div className="relative w-32 h-32">
                     <svg className="w-full h-full -rotate-90">
@@ -223,7 +224,7 @@ export default function ProfitROAS() {
                 </div>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <h3 className="font-medium mb-4">Net Margin</h3>
+                <h3 className="font-medium mb-4">{tx('Net Margin')}</h3>
                 <div className="flex items-center justify-center">
                   <div className="relative w-32 h-32">
                     <svg className="w-full h-full -rotate-90">
@@ -264,16 +265,16 @@ export default function ProfitROAS() {
           {loadingProducts && (
             <div className="flex items-center justify-center py-12">
               <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-3 text-muted-foreground">Loading products...</span>
+              <span className="ms-3 text-muted-foreground">{tx('Loading products...')}</span>
             </div>
           )}
 
           {!loadingProducts && (!products?.items || products.items.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-12 text-center">
               <ShoppingBagIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-              <h3 className="mt-4 font-semibold">No Products Yet</h3>
+              <h3 className="mt-4 font-semibold">{tx('No Products Yet')}</h3>
               <p className="text-muted-foreground mt-2">
-                Add products to track COGS and calculate True ROAS
+                {tx('Add products to track COGS and calculate True ROAS')}
               </p>
             </div>
           )}
@@ -284,12 +285,12 @@ export default function ProfitROAS() {
               <table className="w-full">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Product</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium">SKU</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Category</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">COGS</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Margin %</th>
-                    <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Product')}</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('SKU')}</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Category')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('COGS')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Margin %')}</th>
+                    <th className="px-4 py-3 text-center text-sm font-medium">{tx('Status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -303,10 +304,10 @@ export default function ProfitROAS() {
                       </td>
                       <td className="px-4 py-3 text-sm">{product.sku}</td>
                       <td className="px-4 py-3 text-sm">{product.category || '-'}</td>
-                      <td className="px-4 py-3 text-right font-medium">
+                      <td className="px-4 py-3 text-end font-medium">
                         {product.currency} {product.defaultCogs.toFixed(2)}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium">
+                      <td className="px-4 py-3 text-end font-medium">
                         {product.defaultMarginPct.toFixed(1)}%
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -318,7 +319,7 @@ export default function ProfitROAS() {
                             product.status === 'discontinued' && 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300'
                           )}
                         >
-                          {product.status}
+                          {tx(product.status)}
                         </span>
                       </td>
                     </tr>
@@ -337,23 +338,23 @@ export default function ProfitROAS() {
           <div className="flex justify-end">
             <button className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted">
               <PlusIcon className="h-4 w-4" />
-              Add Rule
+              {tx('Add Rule')}
             </button>
           </div>
 
           {loadingMargins && (
             <div className="flex items-center justify-center py-12">
               <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-3 text-muted-foreground">Loading margin rules...</span>
+              <span className="ms-3 text-muted-foreground">{tx('Loading margin rules...')}</span>
             </div>
           )}
 
           {!loadingMargins && (!marginRules || marginRules.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-12 text-center">
               <CalculatorIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-              <h3 className="mt-4 font-semibold">No Margin Rules</h3>
+              <h3 className="mt-4 font-semibold">{tx('No Margin Rules')}</h3>
               <p className="text-muted-foreground mt-2">
-                Create margin rules to automatically calculate profit margins
+                {tx('Create margin rules to automatically calculate profit margins')}
               </p>
             </div>
           )}
@@ -364,12 +365,12 @@ export default function ProfitROAS() {
               <table className="w-full">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Rule Name</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Applies To</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Margin Type</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Value</th>
-                    <th className="px-4 py-3 text-center text-sm font-medium">Priority</th>
-                    <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Rule Name')}</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Applies To')}</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Margin Type')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Value')}</th>
+                    <th className="px-4 py-3 text-center text-sm font-medium">{tx('Priority')}</th>
+                    <th className="px-4 py-3 text-center text-sm font-medium">{tx('Status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -383,20 +384,20 @@ export default function ProfitROAS() {
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm capitalize">{rule.appliesTo}</td>
-                      <td className="px-4 py-3 text-sm capitalize">{rule.marginType}</td>
-                      <td className="px-4 py-3 text-right font-medium">
+                      <td className="px-4 py-3 text-sm capitalize">{tx(rule.appliesTo)}</td>
+                      <td className="px-4 py-3 text-sm capitalize">{tx(rule.marginType)}</td>
+                      <td className="px-4 py-3 text-end font-medium">
                         {rule.marginType === 'percentage' ? `${rule.marginValue}%` : `$${rule.marginValue}`}
                       </td>
                       <td className="px-4 py-3 text-center">{rule.priority}</td>
                       <td className="px-4 py-3 text-center">
                         {rule.isActive ? (
                           <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
-                            Active
+                            {tx('Active')}
                           </span>
                         ) : (
                           <span className="px-2 py-1 rounded-full text-xs bg-gray-100 dark:bg-gray-900/20 text-foreground">
-                            Inactive
+                            {tx('Inactive')}
                           </span>
                         )}
                       </td>
@@ -416,9 +417,9 @@ export default function ProfitROAS() {
           {/* Upload Area */}
           <div className="rounded-xl border border-dashed bg-card p-12 text-center">
             <DocumentArrowUpIcon className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="font-medium mb-2">Upload COGS Data</h3>
+            <h3 className="font-medium mb-2">{tx('Upload COGS Data')}</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Upload a CSV file with SKU and COGS columns to update product costs
+              {tx('Upload a CSV file with SKU and COGS columns to update product costs')}
             </p>
             <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer">
               <input
@@ -427,7 +428,7 @@ export default function ProfitROAS() {
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              Choose File
+              {tx('Choose File')}
             </label>
           </div>
 
@@ -435,16 +436,16 @@ export default function ProfitROAS() {
           {loadingCOGS && (
             <div className="flex items-center justify-center py-12">
               <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-3 text-muted-foreground">Loading upload history...</span>
+              <span className="ms-3 text-muted-foreground">{tx('Loading upload history...')}</span>
             </div>
           )}
 
           {!loadingCOGS && (!cogsUploads || cogsUploads.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-8 text-center">
               <DocumentArrowUpIcon className="h-10 w-10 mx-auto text-muted-foreground" />
-              <h3 className="mt-3 font-semibold">No Upload History</h3>
+              <h3 className="mt-3 font-semibold">{tx('No Upload History')}</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Upload a CSV file above to get started
+                {tx('Upload a CSV file above to get started')}
               </p>
             </div>
           )}
@@ -452,18 +453,18 @@ export default function ProfitROAS() {
           {!loadingCOGS && cogsUploads && cogsUploads.length > 0 && (
             <div className="rounded-xl border bg-card shadow-card overflow-hidden">
               <div className="p-4 border-b">
-                <h3 className="font-medium">Upload History</h3>
+                <h3 className="font-medium">{tx('Upload History')}</h3>
               </div>
               <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Filename</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Uploaded</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Rows</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Success</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Errors</th>
-                    <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Filename')}</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Uploaded')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Rows')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Success')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Errors')}</th>
+                    <th className="px-4 py-3 text-center text-sm font-medium">{tx('Status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -471,11 +472,11 @@ export default function ProfitROAS() {
                     <tr key={upload.id} className="hover:bg-muted/30">
                       <td className="px-4 py-3 font-medium">{upload.filename}</td>
                       <td className="px-4 py-3 text-sm">
-                        {new Date(upload.uploadedAt).toLocaleString()}
+                        {new Date(upload.uploadedAt).toLocaleString(dateLocale())}
                       </td>
-                      <td className="px-4 py-3 text-right">{upload.rowCount}</td>
-                      <td className="px-4 py-3 text-right text-emerald-600">{upload.successCount}</td>
-                      <td className="px-4 py-3 text-right text-red-600">{upload.errorCount}</td>
+                      <td className="px-4 py-3 text-end">{upload.rowCount}</td>
+                      <td className="px-4 py-3 text-end text-emerald-600">{upload.successCount}</td>
+                      <td className="px-4 py-3 text-end text-red-600">{upload.errorCount}</td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className={cn(
@@ -486,7 +487,7 @@ export default function ProfitROAS() {
                             upload.status === 'pending' && 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
                           )}
                         >
-                          {upload.status}
+                          {tx(upload.status)}
                         </span>
                       </td>
                     </tr>

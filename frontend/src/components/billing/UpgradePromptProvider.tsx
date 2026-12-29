@@ -27,6 +27,7 @@ import { Card } from '@/components/primitives/Card';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
 import { useCreateCheckout } from '@/api/payments';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export type SuggestedTier = 'professional' | 'enterprise';
 
@@ -140,17 +141,17 @@ export function UpgradePromptProvider({ children }: UpgradePromptProviderProps) 
         onOpenChange={(o) => {
           if (!o) dismiss();
         }}
-        title={tierMeta ? `Upgrade to ${tierMeta.name}` : 'Upgrade required'}
-        description={ctx?.message ?? 'Upgrade your plan to continue.'}
+        title={tierMeta ? tx('Upgrade to {{name}}', { name: tierMeta.name }) : tx('Upgrade required')}
+        description={tx(ctx?.message) ?? tx('Upgrade your plan to continue.')}
         variant="default"
         confirmLabel={
           ctx?.suggestedTier === 'enterprise'
-            ? 'Open email'
+            ? tx('Open email')
             : tierMeta
-              ? `Continue to checkout`
-              : 'Continue'
+              ? tx('Continue to checkout')
+              : tx('Continue')
         }
-        cancelLabel="Maybe later"
+        cancelLabel={tx('Maybe later')}
         onConfirm={handleConfirm}
         loading={checkout.isPending}
         disabled={!ctx?.suggestedTier}
@@ -161,11 +162,11 @@ export function UpgradePromptProvider({ children }: UpgradePromptProviderProps) 
               <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" aria-hidden="true" />
               <div className="flex-1 min-w-0">
                 <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                  {ctx.currentTier ?? 'Current'} tier · {ctx.limitType ?? 'limit reached'}
+                  {tx('{{currentTier}} tier · {{limitType}}', { currentTier: ctx.currentTier ?? tx('Current'), limitType: ctx.limitType ?? tx('limit reached') })}
                 </p>
                 {typeof ctx.current === 'number' && typeof ctx.max === 'number' && (
                   <p className="text-body text-foreground tabular-nums mt-1">
-                    Using {ctx.current} of {ctx.max}.
+                    {tx('Using {{current}} of {{max}}.', { current: ctx.current, max: ctx.max })}
                   </p>
                 )}
               </div>
@@ -176,13 +177,13 @@ export function UpgradePromptProvider({ children }: UpgradePromptProviderProps) 
                 <div className="border-t border-border" />
                 <div className="flex items-center justify-between">
                   <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                    Upgrade to
+                    {tx('Upgrade to')}
                   </span>
-                  <span className="text-body font-medium text-foreground">{tierMeta.name}</span>
+                  <span className="text-body font-medium text-foreground">{tx(tierMeta.name)}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                    Charge
+                    {tx('Charge')}
                   </span>
                   <span
                     className={cn(
@@ -191,8 +192,8 @@ export function UpgradePromptProvider({ children }: UpgradePromptProviderProps) 
                     )}
                   >
                     {tierMeta.price === 0
-                      ? 'Custom'
-                      : `$${tierMeta.price.toLocaleString()} / month`}
+                      ? tx('Custom')
+                      : tx('${{price}} / month', { price: tierMeta.price.toLocaleString() })}
                   </span>
                 </div>
               </>
@@ -201,13 +202,13 @@ export function UpgradePromptProvider({ children }: UpgradePromptProviderProps) 
             {checkout.isPending && (
               <div className="flex items-center gap-2 text-meta text-muted-foreground pt-1">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Connecting to Stripe…
+                {tx('Connecting to Stripe…')}
               </div>
             )}
 
             {redirectError && (
               <div className="text-meta text-danger pt-1">
-                <span className="font-medium">Couldn't start checkout.</span> {redirectError}
+                <span className="font-medium">{tx('Couldn\'t start checkout.')}</span> {tx(redirectError)}
               </div>
             )}
           </Card>

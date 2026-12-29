@@ -22,6 +22,7 @@ import {
   SignalIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 interface GlossaryTerm {
   term: string;
@@ -618,23 +619,23 @@ export default function GlossaryPage() {
   return (
     <PageLayout>
       <MktHero
-        badge="Glossary"
+        badge={tx('Glossary')}
         badgeIcon={BookOpenIcon}
-        title="Platform"
-        highlight="Terminology"
-        subtitle={`Complete reference of ${totalTerms}+ terms, metrics, and values used across Stratum AI.`}
+        title={tx('Platform')}
+        highlight={tx('Terminology')}
+        subtitle={tx('Complete reference of {{totalTerms}}+ terms, metrics, and values used across Stratum AI.', { totalTerms })}
       >
         <div
           className="mt-10 relative max-w-xl mx-auto animate-enter"
           style={{ animationDelay: '0.35s' }}
         >
-          <MagnifyingGlassIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <MagnifyingGlassIcon className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search terms..."
+            placeholder={tx('Search terms...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="w-full ps-12 pe-4 py-4 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
         </div>
       </MktHero>
@@ -651,7 +652,7 @@ export default function GlossaryPage() {
                   : 'bg-foreground/5 text-muted-foreground hover:text-secondary'
               }`}
             >
-              All Categories
+              {tx('All Categories')}
             </button>
             {glossaryData.map((category) => (
               <button
@@ -664,7 +665,7 @@ export default function GlossaryPage() {
                 }`}
               >
                 <category.icon className="w-4 h-4" />
-                {category.title}
+                {tx(category.title)}
               </button>
             ))}
           </div>
@@ -686,9 +687,9 @@ export default function GlossaryPage() {
                     <category.icon className="w-6 h-6 text-secondary" />
                   </div>
                   <div>
-                    <h2 className="text-h1 text-foreground font-semibold">{category.title}</h2>
+                    <h2 className="text-h1 text-foreground font-semibold">{tx(category.title)}</h2>
                     {category.description ? (
-                      <p className="text-body text-muted-foreground">{category.description}</p>
+                      <p className="text-body text-muted-foreground">{tx(category.description)}</p>
                     ) : null}
                   </div>
                 </div>
@@ -697,13 +698,13 @@ export default function GlossaryPage() {
                 <div className="space-y-4">
                   {category.terms.map((term, index) => (
                     <MktCard key={index} className="p-5">
-                      <h3 className="text-h3 text-foreground font-semibold mb-2">{term.term}</h3>
-                      <p className="text-body text-muted-foreground mb-3">{term.definition}</p>
+                      <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(term.term)}</h3>
+                      <p className="text-body text-muted-foreground mb-3">{tx(term.definition)}</p>
 
                       {term.values && (
                         <div className="space-y-2 mt-4">
                           <span className="text-micro uppercase tracking-wide text-muted-foreground">
-                            Values
+                            {tx('Values')}
                           </span>
                           <div className="grid gap-2">
                             {term.values.map((value, vIndex) => (
@@ -715,7 +716,7 @@ export default function GlossaryPage() {
                                   {value.value}
                                 </code>
                                 <span className="text-body text-muted-foreground">
-                                  {value.description}
+                                  {tx(value.description)}
                                 </span>
                               </div>
                             ))}
@@ -726,9 +727,9 @@ export default function GlossaryPage() {
                       {term.example && (
                         <div className="mt-4 p-3 rounded-lg bg-secondary/10 border border-secondary/20">
                           <span className="text-micro uppercase tracking-wide text-secondary">
-                            Example
+                            {tx('Example')}
                           </span>
-                          <p className="text-body text-muted-foreground mt-1">{term.example}</p>
+                          <p className="text-body text-muted-foreground mt-1">{tx(term.example)}</p>
                         </div>
                       )}
                     </MktCard>
@@ -740,7 +741,7 @@ export default function GlossaryPage() {
             {filteredCategories.length === 0 && (
               <div className="text-center py-12">
                 <p className="text-body text-muted-foreground">
-                  No terms found matching "{searchQuery}"
+                  {tx('No terms found matching "{{searchQuery}}"', { searchQuery })}
                 </p>
               </div>
             )}

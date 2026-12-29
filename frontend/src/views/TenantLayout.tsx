@@ -35,6 +35,7 @@ import { CommandPalette } from '@/components/ui/command-palette';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantStore } from '@/stores/tenantStore';
 import { CopilotChat } from '@/components/dashboard/CopilotChat';
+import { isArabic, tx } from '@/i18n/tx';
 
 // Tenant-scoped navigation items
 const getNavigation = (tenantId: string) => [
@@ -91,9 +92,7 @@ export default function TenantLayout() {
   const analyticsNav = tenantId ? getAnalyticsNav(tenantId) : [];
 
   const toggleLanguage = () => {
-    const newLang = i18n.language === 'en' ? 'ar' : 'en';
-    i18n.changeLanguage(newLang);
-    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    i18n.changeLanguage(isArabic(i18n.language) ? 'en' : 'ar');
   };
 
   const handleLogout = () => {
@@ -128,8 +127,8 @@ export default function TenantLayout() {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 transform bg-card border-r transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          'fixed inset-y-0 start-0 z-50 w-64 transform bg-card border-e transition-transform duration-300 ease-in-out lg:translate-x-0 lg:rtl:translate-x-0 lg:static lg:inset-auto',
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
         )}
       >
         <div className="flex h-full flex-col">
@@ -141,9 +140,9 @@ export default function TenantLayout() {
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-bold text-foreground">
-                  {tenant?.name || 'Tenant'}
+                  {tenant?.name || tx('Tenant')}
                 </span>
-                <span className="text-xs text-muted-foreground">ID: {tenantId}</span>
+                <span className="text-xs text-muted-foreground">{tx('ID: {{tenantId}}', { tenantId })}</span>
               </div>
             </div>
             <button
@@ -160,8 +159,8 @@ export default function TenantLayout() {
               onClick={handleBackToMain}
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
             >
-              <ArrowLeftIcon className="h-4 w-4" />
-              Back to Dashboard
+              <ArrowLeftIcon className="rtl-flip h-4 w-4" />
+              {tx('Back to Dashboard')}
             </button>
           </div>
 
@@ -183,7 +182,7 @@ export default function TenantLayout() {
                     onClick={() => setSidebarOpen(false)}
                   >
                     <item.icon className="h-5 w-5" />
-                    {item.name}
+                    {tx(item.name)}
                   </NavLink>
                 );
               })}
@@ -192,7 +191,7 @@ export default function TenantLayout() {
             {/* Campaign Builder Section */}
             <div className="mt-6">
               <h3 className="px-3 mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Campaign Builder
+                {tx('Campaign Builder')}
               </h3>
               <div className="space-y-1">
                 {campaignBuilderNav.map((item) => {
@@ -210,7 +209,7 @@ export default function TenantLayout() {
                       onClick={() => setSidebarOpen(false)}
                     >
                       <item.icon className="h-4 w-4" />
-                      {item.name}
+                      {tx(item.name)}
                     </NavLink>
                   );
                 })}
@@ -220,7 +219,7 @@ export default function TenantLayout() {
             {/* Analytics & Insights Section */}
             <div className="mt-6">
               <h3 className="px-3 mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Analytics & Insights
+                {tx('Analytics & Insights')}
               </h3>
               <div className="space-y-1">
                 {analyticsNav.map((item) => {
@@ -238,7 +237,7 @@ export default function TenantLayout() {
                       onClick={() => setSidebarOpen(false)}
                     >
                       <item.icon className="h-4 w-4" />
-                      {item.name}
+                      {tx(item.name)}
                     </NavLink>
                   );
                 })}
@@ -258,7 +257,7 @@ export default function TenantLayout() {
               )}
             >
               <CogIcon className="h-5 w-5" />
-              Tenant Settings
+              {tx('Tenant Settings')}
             </NavLink>
           </div>
         </div>
@@ -290,12 +289,12 @@ export default function TenantLayout() {
               className="px-3 py-1.5 rounded-lg border text-sm font-medium hover:bg-accent transition-colors"
               onClick={toggleLanguage}
             >
-              {i18n.language === 'en' ? 'AR' : 'EN'}
+              {isArabic(i18n.language) ? 'EN' : 'AR'}
             </button>
 
             {/* Notifications */}
             <button
-              aria-label="Notifications"
+              aria-label={tx('Notifications')}
               className="p-2 rounded-lg hover:bg-accent transition-colors relative"
             >
               <BellIcon className="h-5 w-5" />
@@ -310,10 +309,10 @@ export default function TenantLayout() {
                 <div className="h-7 w-7 rounded-full bg-primary flex items-center justify-center">
                   <span className="text-white text-xs font-medium">{getUserInitials()}</span>
                 </div>
-                <div className="hidden lg:block text-left">
-                  <span className="text-sm font-medium block">{user?.name || 'User'}</span>
+                <div className="hidden lg:block text-start">
+                  <span className="text-sm font-medium block">{user?.name || tx('User')}</span>
                   <span className="text-xs text-muted-foreground capitalize">
-                    {user?.role || 'analyst'}
+                    {tx(user?.role) || tx('analyst')}
                   </span>
                 </div>
               </button>
@@ -322,7 +321,7 @@ export default function TenantLayout() {
               {userMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-48 py-2 rounded-lg border bg-card shadow-lg z-50">
+                  <div className="absolute end-0 mt-2 w-48 py-2 rounded-lg border bg-card shadow-lg z-50">
                     <div className="px-4 py-2 border-b">
                       <p className="text-sm font-medium">{user?.name}</p>
                       <p className="text-xs text-muted-foreground">{user?.email}</p>
@@ -331,7 +330,7 @@ export default function TenantLayout() {
                       onClick={handleLogout}
                       className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
                     >
-                      <ArrowRightOnRectangleIcon className="w-4 h-4" />
+                      <ArrowRightOnRectangleIcon className="rtl-flip w-4 h-4" />
                       {t('common.logout')}
                     </button>
                   </div>

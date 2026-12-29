@@ -17,6 +17,7 @@ import {
   XCircleIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { dateLocale, tx } from '@/i18n/tx';
 
  
 const API_BASE = window.__RUNTIME_CONFIG__?.VITE_API_URL || import.meta.env.VITE_API_URL || '/api/v1';
@@ -185,7 +186,7 @@ export default function SuperAdminUsers() {
   };
 
   const handleDelete = (user: User) => {
-    if (confirm(`Are you sure you want to delete ${user.email}?`)) {
+    if (confirm(tx('Are you sure you want to delete {{email}}?', { email: user.email }))) {
       deleteUser.mutate(user.id);
     }
   };
@@ -197,29 +198,29 @@ export default function SuperAdminUsers() {
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-3">
             <UserIcon className="w-7 h-7 text-purple-400" />
-            User Management
+            {tx('User Management')}
           </h1>
-          <p className="text-neutral-400 mt-1">Manage users and their permissions</p>
+          <p className="text-neutral-400 mt-1">{tx('Manage users and their permissions')}</p>
         </div>
         <button
           onClick={() => setShowInviteModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          Invite User
+          {tx('Invite User')}
         </button>
       </div>
 
       {/* Filters */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1 max-w-md">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
           <input
             type="text"
-            placeholder="Search by email or name..."
+            placeholder={tx('Search by email or name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
+            className="w-full ps-10 pe-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
           />
         </div>
         <select
@@ -227,12 +228,12 @@ export default function SuperAdminUsers() {
           onChange={(e) => setRoleFilter(e.target.value)}
           className="px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-purple-500"
         >
-          <option value="">All Roles</option>
-          <option value="superadmin">Super Admin</option>
-          <option value="admin">Admin</option>
-          <option value="manager">Manager</option>
-          <option value="analyst">Analyst</option>
-          <option value="viewer">Viewer</option>
+          <option value="">{tx('All Roles')}</option>
+          <option value="superadmin">{tx('Super Admin')}</option>
+          <option value="admin">{tx('Admin')}</option>
+          <option value="manager">{tx('Manager')}</option>
+          <option value="analyst">{tx('Analyst')}</option>
+          <option value="viewer">{tx('Viewer')}</option>
         </select>
       </div>
 
@@ -240,25 +241,25 @@ export default function SuperAdminUsers() {
       <div className="grid grid-cols-4 gap-4">
         <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
           <div className="text-2xl font-bold text-white">{users.length}</div>
-          <div className="text-sm text-neutral-400">Total Users</div>
+          <div className="text-sm text-neutral-400">{tx('Total Users')}</div>
         </div>
         <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
           <div className="text-2xl font-bold text-green-400">
             {users.filter((u) => u.is_active).length}
           </div>
-          <div className="text-sm text-neutral-400">Active</div>
+          <div className="text-sm text-neutral-400">{tx('Active')}</div>
         </div>
         <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
           <div className="text-2xl font-bold text-purple-400">
             {users.filter((u) => u.role === 'superadmin' || u.role === 'admin').length}
           </div>
-          <div className="text-sm text-neutral-400">Admins</div>
+          <div className="text-sm text-neutral-400">{tx('Admins')}</div>
         </div>
         <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
           <div className="text-2xl font-bold text-blue-400">
             {users.filter((u) => u.is_verified).length}
           </div>
-          <div className="text-sm text-neutral-400">Verified</div>
+          <div className="text-sm text-neutral-400">{tx('Verified')}</div>
         </div>
       </div>
 
@@ -267,23 +268,23 @@ export default function SuperAdminUsers() {
         <table className="w-full">
           <thead className="bg-neutral-800/50">
             <tr>
-              <th className="text-left px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
-                User
+              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                {tx('User')}
               </th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
-                Role
+              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                {tx('Role')}
               </th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
-                Status
+              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                {tx('Status')}
               </th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
-                Last Login
+              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                {tx('Last Login')}
               </th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
-                Created
+              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                {tx('Created')}
               </th>
-              <th className="text-right px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
-                Actions
+              <th className="text-end px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                {tx('Actions')}
               </th>
             </tr>
           </thead>
@@ -291,13 +292,13 @@ export default function SuperAdminUsers() {
             {isLoading ? (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-neutral-500">
-                  Loading users...
+                  {tx('Loading users...')}
                 </td>
               </tr>
             ) : filteredUsers.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-neutral-500">
-                  No users found
+                  {tx('No users found')}
                 </td>
               </tr>
             ) : (
@@ -309,7 +310,7 @@ export default function SuperAdminUsers() {
                         <UserIcon className="w-5 h-5 text-neutral-400" />
                       </div>
                       <div>
-                        <div className="text-white font-medium">{user.full_name || 'No name'}</div>
+                        <div className="text-white font-medium">{user.full_name || tx('No name')}</div>
                         <div className="text-sm text-neutral-400">{user.email}</div>
                       </div>
                     </div>
@@ -322,9 +323,9 @@ export default function SuperAdminUsers() {
                       )}
                     >
                       {user.role === 'superadmin' && (
-                        <ShieldCheckIcon className="w-3 h-3 inline mr-1" />
+                        <ShieldCheckIcon className="w-3 h-3 inline me-1" />
                       )}
-                      {roleLabels[user.role] || user.role}
+                      {tx(roleLabels[user.role]) || user.role}
                     </span>
                   </td>
                   <td className="px-6 py-4">
@@ -332,40 +333,40 @@ export default function SuperAdminUsers() {
                       {user.is_active ? (
                         <span className="flex items-center gap-1 text-green-400 text-sm">
                           <CheckCircleIcon className="w-4 h-4" />
-                          Active
+                          {tx('Active')}
                         </span>
                       ) : (
                         <span className="flex items-center gap-1 text-red-400 text-sm">
                           <XCircleIcon className="w-4 h-4" />
-                          Inactive
+                          {tx('Inactive')}
                         </span>
                       )}
                       {user.is_verified && (
-                        <span className="text-blue-400 text-xs">(Verified)</span>
+                        <span className="text-blue-400 text-xs">{tx('(Verified)')}</span>
                       )}
                     </div>
                   </td>
                   <td className="px-6 py-4 text-sm text-neutral-400">
                     {user.last_login_at
-                      ? new Date(user.last_login_at).toLocaleDateString()
-                      : 'Never'}
+                      ? new Date(user.last_login_at).toLocaleDateString(dateLocale())
+                      : tx('Never')}
                   </td>
                   <td className="px-6 py-4 text-sm text-neutral-400">
-                    {new Date(user.created_at).toLocaleDateString()}
+                    {new Date(user.created_at).toLocaleDateString(dateLocale())}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => handleEdit(user)}
                         className="p-2 text-neutral-400 hover:text-white hover:bg-neutral-700 rounded-lg transition-colors"
-                        title="Edit user"
+                        title={tx('Edit user')}
                       >
                         <PencilIcon className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(user)}
                         className="p-2 text-neutral-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                        title="Delete user"
+                        title={tx('Delete user')}
                       >
                         <TrashIcon className="w-4 h-4" />
                       </button>
@@ -384,11 +385,11 @@ export default function SuperAdminUsers() {
           <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 w-full max-w-md">
             <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <EnvelopeIcon className="w-5 h-5 text-purple-400" />
-              Invite New User
+              {tx('Invite New User')}
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">Email *</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Email *')}</label>
                 <input
                   type="email"
                   value={inviteEmail}
@@ -398,27 +399,27 @@ export default function SuperAdminUsers() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">Full Name</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Full Name')}</label>
                 <input
                   type="text"
                   value={inviteName}
                   onChange={(e) => setInviteName(e.target.value)}
-                  placeholder="John Doe"
+                  placeholder={tx('John Doe')}
                   className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">Role *</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Role *')}</label>
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
                   className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-purple-500"
                 >
-                  <option value="viewer">Viewer</option>
-                  <option value="analyst">Analyst</option>
-                  <option value="manager">Manager</option>
-                  <option value="admin">Admin</option>
-                  <option value="superadmin">Super Admin</option>
+                  <option value="viewer">{tx('Viewer')}</option>
+                  <option value="analyst">{tx('Analyst')}</option>
+                  <option value="manager">{tx('Manager')}</option>
+                  <option value="admin">{tx('Admin')}</option>
+                  <option value="superadmin">{tx('Super Admin')}</option>
                 </select>
               </div>
             </div>
@@ -431,14 +432,14 @@ export default function SuperAdminUsers() {
                 }}
                 className="px-4 py-2 text-neutral-400 hover:text-white transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleInvite}
                 disabled={!inviteEmail || inviteUser.isPending}
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50 transition-colors"
               >
-                {inviteUser.isPending ? 'Inviting...' : 'Send Invite'}
+                {inviteUser.isPending ? tx('Inviting...') : tx('Send Invite')}
               </button>
             </div>
           </div>
@@ -449,21 +450,21 @@ export default function SuperAdminUsers() {
       {showEditModal && selectedUser && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-white mb-4">Edit User</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">{tx('Edit User')}</h3>
             <p className="text-neutral-400 text-sm mb-4">{selectedUser.email}</p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">Role</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Role')}</label>
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value)}
                   className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-purple-500"
                 >
-                  <option value="viewer">Viewer</option>
-                  <option value="analyst">Analyst</option>
-                  <option value="manager">Manager</option>
-                  <option value="admin">Admin</option>
-                  <option value="superadmin">Super Admin</option>
+                  <option value="viewer">{tx('Viewer')}</option>
+                  <option value="analyst">{tx('Analyst')}</option>
+                  <option value="manager">{tx('Manager')}</option>
+                  <option value="admin">{tx('Admin')}</option>
+                  <option value="superadmin">{tx('Super Admin')}</option>
                 </select>
               </div>
               <div className="flex items-center gap-3">
@@ -475,7 +476,7 @@ export default function SuperAdminUsers() {
                   className="w-4 h-4 rounded border-neutral-600 text-purple-600 focus:ring-purple-500"
                 />
                 <label htmlFor="editActive" className="text-sm text-neutral-300">
-                  Active
+                  {tx('Active')}
                 </label>
               </div>
             </div>
@@ -487,14 +488,14 @@ export default function SuperAdminUsers() {
                 }}
                 className="px-4 py-2 text-neutral-400 hover:text-white transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSaveEdit}
                 disabled={updateUser.isPending}
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50 transition-colors"
               >
-                {updateUser.isPending ? 'Saving...' : 'Save Changes'}
+                {updateUser.isPending ? tx('Saving...') : tx('Save Changes')}
               </button>
             </div>
           </div>

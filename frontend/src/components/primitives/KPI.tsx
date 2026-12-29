@@ -32,6 +32,7 @@ import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { Card, type CardVariant } from './Card';
 import { StatusPill, type StatusPillVariant } from './StatusPill';
 import { cn } from '@/lib/utils';
+import { ltrSign, tx } from '@/i18n/tx';
 
 interface KPIDelta {
   /** Raw numeric delta. For percent format, pass the percent value (e.g. 12.4 = 12.4%). */
@@ -63,9 +64,9 @@ function formatDelta(delta: KPIDelta): string {
   const abs = Math.abs(v);
   switch (delta.format ?? 'percent') {
     case 'percent':
-      return `${v >= 0 ? '+' : '−'}${abs.toFixed(1)}%`;
+      return `${v >= 0 ? ltrSign('+') : ltrSign('−')}${abs.toFixed(1)}%`;
     case 'absolute':
-      return `${v >= 0 ? '+' : '−'}${abs.toLocaleString()}`;
+      return `${v >= 0 ? ltrSign('+') : ltrSign('−')}${abs.toLocaleString()}`;
     case 'raw':
       return v.toString();
   }
@@ -106,13 +107,13 @@ export function KPI({
     if (value === null || value === undefined) {
       return (
         <span className="text-display-xs font-medium tabular-nums text-muted-foreground">
-          {empty}
+          {tx(empty)}
         </span>
       );
     }
     return (
       <span className="text-display-xs font-medium tabular-nums tracking-tight text-foreground">
-        {value}
+        {tx(value)}
       </span>
     );
   };
@@ -140,12 +141,12 @@ export function KPI({
     <Card variant={cardVariant} className={cn('p-6', className)}>
       <div className="flex items-start justify-between gap-3 mb-6">
         <span className="min-w-0 text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-          {label}
+          {tx(label)}
         </span>
         <div className="flex flex-shrink-0 items-center gap-2">
           {status ? (
             <StatusPill variant={status.variant ?? 'healthy'} size="sm" pulse={status.pulse}>
-              {status.label}
+              {tx(status.label)}
             </StatusPill>
           ) : icon ? (
             <span aria-hidden="true" className="text-muted-foreground">
@@ -162,7 +163,7 @@ export function KPI({
 
       {(footnote || error) && (
         <div className={cn('mt-3 text-meta', error ? 'text-danger' : 'text-muted-foreground')}>
-          {error ?? footnote}
+          {tx(error) ?? footnote}
         </div>
       )}
     </Card>

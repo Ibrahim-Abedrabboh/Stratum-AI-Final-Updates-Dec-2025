@@ -110,10 +110,12 @@ export default {
         '2xl': '18px',
       },
       fontFamily: {
-        sans: ['Geist', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        display: ['Geist', 'system-ui', 'sans-serif'],
+        // Geist has no Arabic glyphs; Cairo supplies them.
+        sans: ['Geist', 'Cairo', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['Geist', 'Cairo', 'system-ui', 'sans-serif'],
         mono: [
           'Geist Mono',
+          'Cairo',
           'ui-monospace',
           'SFMono-Regular',
           'Menlo',

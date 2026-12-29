@@ -11,6 +11,7 @@ import {
   ArrowTrendingDownIcon,
   InformationCircleIcon,
 } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 interface ImpactBreakdown {
   platform: string
@@ -72,9 +73,9 @@ export function EmqImpactPanel({
             )} />
           </div>
           <div>
-            <h3 className="font-semibold text-white">Estimated ROAS Impact</h3>
+            <h3 className="font-semibold text-white">{tx('Estimated ROAS Impact')}</h3>
             <p className="text-sm text-muted-foreground">
-              Based on current data quality
+              {tx('Based on current data quality')}
             </p>
           </div>
         </div>
@@ -98,17 +99,17 @@ export function EmqImpactPanel({
               )}
             </div>
             <p className="text-sm text-muted-foreground mt-1">
-              {isPositive ? 'Potential revenue gain' : 'Revenue at risk'}
+              {isPositive ? tx('Potential revenue gain') : tx('Revenue at risk')}
             </p>
           </div>
 
-          <div className="text-right">
+          <div className="text-end">
             <div className="flex items-center gap-2 justify-end">
-              <span className="text-sm text-muted-foreground">Confidence:</span>
+              <span className="text-sm text-muted-foreground">{tx('Confidence:')}</span>
               <ConfidenceBandBadge score={emqScore} size="sm" />
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Estimate has {confidenceLabel} accuracy
+              {tx('Estimate has {{confidenceLabel}} accuracy', { confidenceLabel: tx(confidenceLabel) })}
             </p>
           </div>
         </div>
@@ -126,10 +127,10 @@ export function EmqImpactPanel({
           )} />
           <p className="text-sm text-muted-foreground">
             {band === 'reliable'
-              ? 'This estimate is based on reliable data and can be used for decision-making.'
+              ? tx('This estimate is based on reliable data and can be used for decision-making.')
               : band === 'directional'
-              ? 'This estimate shows the general trend but may have a margin of error.'
-              : 'This estimate has low confidence. Fix data issues for more accurate projections.'}
+              ? tx('This estimate shows the general trend but may have a margin of error.')
+              : tx('This estimate has low confidence. Fix data issues for more accurate projections.')}
           </p>
         </div>
       </div>
@@ -138,14 +139,14 @@ export function EmqImpactPanel({
       {showBreakdown && breakdown.length > 0 && (
         <div className="border-t border-foreground/10">
           <div className="p-4">
-            <h4 className="text-sm font-medium text-white mb-3">Impact by Platform</h4>
+            <h4 className="text-sm font-medium text-white mb-3">{tx('Impact by Platform')}</h4>
             <div className="space-y-3">
               {breakdown.map((item) => (
                 <div key={item.platform} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="text-sm text-muted-foreground">{item.platform}</span>
                     <span className="text-xs text-muted-foreground">
-                      ROAS: {item.actualRoas.toFixed(2)}x → {item.estimatedRoas.toFixed(2)}x
+                      {tx('ROAS: {{actualRoas}}x → {{estimatedRoas}}x', { actualRoas: item.actualRoas.toFixed(2), estimatedRoas: item.estimatedRoas.toFixed(2) })}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">

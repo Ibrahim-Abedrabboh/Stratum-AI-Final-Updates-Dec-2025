@@ -27,6 +27,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useCMSPermissions, CMSPermissions } from '@/hooks/useCMSPermissions';
 import { UsersIcon } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 interface NavItem {
   name: string;
@@ -90,8 +91,8 @@ export default function CMSLayout() {
           <PencilSquareIcon className="w-6 h-6 text-foreground" />
         </div>
         <div>
-          <span className="text-lg font-bold text-foreground">Stratum</span>
-          <span className="text-lg font-light text-purple-400 ml-1">CMS</span>
+          <span className="text-lg font-bold text-foreground">{tx('Stratum')}</span>
+          <span className="text-lg font-light text-purple-400 ms-1">{tx('CMS')}</span>
         </div>
       </div>
 
@@ -115,10 +116,10 @@ export default function CMSLayout() {
               }
             >
               <item.icon className="w-5 h-5" />
-              {item.name}
+              {tx(item.name)}
               {item.badge && (
-                <span className="ml-auto text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">
-                  {item.badge}
+                <span className="ms-auto text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">
+                  {tx(item.badge)}
                 </span>
               )}
             </NavLink>
@@ -132,7 +133,7 @@ export default function CMSLayout() {
             onClick={() => setLandingExpanded(!landingExpanded)}
             className="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-foreground/60 hover:text-foreground"
           >
-            <span>Landing Content</span>
+            <span>{tx('Landing Content')}</span>
             <ChevronDownIcon
               className={cn('w-4 h-4 transition-transform', landingExpanded && 'rotate-180')}
             />
@@ -146,7 +147,7 @@ export default function CMSLayout() {
                   onClick={() => setSidebarOpen(false)}
                   className={({ isActive: active }) =>
                     cn(
-                      'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ml-2',
+                      'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ms-2',
                       active
                         ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
                         : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5'
@@ -154,7 +155,7 @@ export default function CMSLayout() {
                   }
                 >
                   <item.icon className="w-4 h-4" />
-                  {item.name}
+                  {tx(item.name)}
                 </NavLink>
               ))}
             </div>
@@ -178,7 +179,7 @@ export default function CMSLayout() {
             }
           >
             <UsersIcon className="w-5 h-5" />
-            Users
+            {tx('Users')}
           </NavLink>
         </div>
         )}
@@ -199,7 +200,7 @@ export default function CMSLayout() {
             }
           >
             <Cog6ToothIcon className="w-5 h-5" />
-            Settings
+            {tx('Settings')}
           </NavLink>
         </div>
         )}
@@ -212,7 +213,7 @@ export default function CMSLayout() {
             {user?.name?.charAt(0) || user?.email?.charAt(0) || 'A'}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-foreground truncate">{user?.name || 'Admin'}</div>
+            <div className="text-sm font-medium text-foreground truncate">{user?.name || tx('Admin')}</div>
             <div className="text-xs text-foreground/50 truncate">{user?.email}</div>
           </div>
         </div>
@@ -223,8 +224,8 @@ export default function CMSLayout() {
             onClick={() => navigate('/dashboard')}
             className="flex-1 border-foreground/10 text-foreground/60 hover:text-foreground hover:bg-foreground/5"
           >
-            <HomeIcon className="w-4 h-4 mr-1" />
-            Main App
+            <HomeIcon className="w-4 h-4 me-1" />
+            {tx('Main App')}
           </Button>
           <Button
             variant="outline"
@@ -232,7 +233,7 @@ export default function CMSLayout() {
             onClick={handleLogout}
             className="border-foreground/10 text-foreground/60 hover:text-red-400 hover:border-red-500/30 hover:bg-red-500/10"
           >
-            <ArrowLeftOnRectangleIcon className="w-4 h-4" />
+            <ArrowLeftOnRectangleIcon className="rtl-flip w-4 h-4" />
           </Button>
         </div>
       </div>
@@ -251,13 +252,13 @@ export default function CMSLayout() {
         <div className="absolute inset-0 bg-background/50" role="presentation" onClick={() => setSidebarOpen(false)} />
         <div
           className={cn(
-            'absolute left-0 top-0 bottom-0 w-72 bg-surface-secondary border-r border-foreground/10 flex flex-col transition-transform',
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            'absolute start-0 top-0 bottom-0 w-72 bg-surface-secondary border-e border-foreground/10 flex flex-col transition-transform',
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
           )}
         >
           <button
             onClick={() => setSidebarOpen(false)}
-            className="absolute top-4 right-4 p-2 text-foreground/60 hover:text-foreground"
+            className="absolute top-4 end-4 p-2 text-foreground/60 hover:text-foreground"
           >
             <XMarkIcon className="w-6 h-6" />
           </button>
@@ -266,17 +267,17 @@ export default function CMSLayout() {
       </div>
 
       {/* Desktop sidebar */}
-      <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 lg:flex lg:flex-col bg-surface-secondary border-r border-foreground/10">
+      <div className="hidden lg:fixed lg:inset-y-0 lg:start-0 lg:w-72 lg:flex lg:flex-col bg-surface-secondary border-e border-foreground/10">
         <NavContent />
       </div>
 
       {/* Main content */}
-      <div className="lg:pl-72">
+      <div className="lg:ps-72">
         {/* Mobile header */}
         <header className="lg:hidden sticky top-0 z-40 flex items-center gap-4 px-4 py-3 bg-surface-secondary/80 backdrop-blur-sm border-b">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="p-2 -ml-2 text-foreground/60 hover:text-foreground"
+            className="p-2 -ms-2 text-foreground/60 hover:text-foreground"
           >
             <Bars3Icon className="w-6 h-6" />
           </button>
@@ -284,7 +285,7 @@ export default function CMSLayout() {
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
               <PencilSquareIcon className="w-5 h-5 text-foreground" />
             </div>
-            <span className="font-semibold text-foreground">Stratum CMS</span>
+            <span className="font-semibold text-foreground">{tx('Stratum CMS')}</span>
           </div>
         </header>
 

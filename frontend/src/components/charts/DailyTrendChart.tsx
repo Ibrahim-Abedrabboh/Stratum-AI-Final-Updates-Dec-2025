@@ -20,6 +20,7 @@ import { DailyPerformance } from '@/types/dashboard'
 import { AreaChartSkeleton } from '@/components/ui/Skeleton'
 import { NoChartDataState } from '@/components/ui/EmptyState'
 import { ErrorBoundary, ChartErrorFallback } from '@/components/ui/ErrorBoundary'
+import { tx } from '@/i18n/tx'
 
 interface DailyTrendChartProps {
   data: DailyPerformance[]
@@ -62,8 +63,8 @@ function DailyTrendChartInner({
 
   return (
     <div className="rounded-xl border bg-card p-6">
-      <h3 className="text-lg font-semibold text-foreground mb-4">{title}</h3>
-      <div style={{ height }} role="img" aria-label={`${title} showing daily trends`}>
+      <h3 className="text-lg font-semibold text-foreground mb-4">{tx(title)}</h3>
+      <div style={{ height }} role="img" aria-label={tx('{{title}} showing daily trends', { title: tx(title) })}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
@@ -120,7 +121,7 @@ function DailyTrendChartInner({
                 key={metric}
                 type="monotone"
                 dataKey={metric}
-                name={metricConfig[metric].name}
+                name={tx(metricConfig[metric].name)}
                 stroke={metricConfig[metric].color}
                 strokeWidth={2}
                 fillOpacity={1}

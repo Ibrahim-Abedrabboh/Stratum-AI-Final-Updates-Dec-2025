@@ -8,6 +8,7 @@
 import React from 'react'
 import { useTrustStatus, getStatusLabel, TrustBanner as TrustBannerType } from '@/api/trustLayer'
 import { useCanFeature } from '@/stores/featureFlagsStore'
+import { dateLocale, tx } from '@/i18n/tx'
 
 // =============================================================================
 // Types
@@ -66,9 +67,9 @@ const BannerAlert: React.FC<BannerAlertProps> = ({ banner, onDismiss }) => {
         <div className={`flex-shrink-0 ${iconColors[banner.type]}`}>
           {icons[banner.type]}
         </div>
-        <div className="ml-3 flex-1">
-          <h3 className="text-sm font-medium text-foreground">{banner.title}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{banner.message}</p>
+        <div className="ms-3 flex-1">
+          <h3 className="text-sm font-medium text-foreground">{tx(banner.title)}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{tx(banner.message)}</p>
           {banner.actions.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">
               {banner.actions.map((action, index) => (
@@ -76,7 +77,7 @@ const BannerAlert: React.FC<BannerAlertProps> = ({ banner, onDismiss }) => {
                   key={index}
                   className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-card border border-border text-foreground"
                 >
-                  {action}
+                  {tx(action)}
                 </span>
               ))}
             </div>
@@ -85,8 +86,8 @@ const BannerAlert: React.FC<BannerAlertProps> = ({ banner, onDismiss }) => {
         {onDismiss && (
           <button
             onClick={onDismiss}
-            className="flex-shrink-0 ml-4 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-            aria-label="Dismiss alert"
+            className="flex-shrink-0 ms-4 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+            aria-label={tx('Dismiss alert')}
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -127,10 +128,10 @@ const StatusIndicator: React.FC<{ status: string; label: string }> = ({ status, 
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClasses[status] || 'bg-muted text-muted-foreground'}`}
       role="status"
-      aria-label={`Status: ${label}`}
+      aria-label={tx('Status: {{label}}', { label: tx(label) })}
     >
-      <span className={`w-2 h-2 rounded-full mr-1.5 ${dotColors[status] || 'bg-muted-foreground'}`} aria-hidden="true" />
-      {label}
+      <span className={`w-2 h-2 rounded-full me-1.5 ${dotColors[status] || 'bg-muted-foreground'}`} aria-hidden="true" />
+      {tx(label)}
     </span>
   )
 }
@@ -158,7 +159,7 @@ export const TrustBanner: React.FC<TrustBannerProps> = ({
   if (isLoading) {
     return (
       <div className="bg-card rounded-lg border border-border p-4 animate-pulse">
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-4 rtl:space-x-reverse">
           <div className="h-4 skeleton w-24" />
           <div className="h-4 skeleton w-32" />
           <div className="h-4 skeleton w-20" />
@@ -178,47 +179,47 @@ export const TrustBanner: React.FC<TrustBannerProps> = ({
       {/* Summary Bar */}
       <div className="bg-card rounded-lg border border-border p-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm font-medium text-foreground">Trust Status:</span>
+          <div className="flex items-center space-x-4 rtl:space-x-reverse">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
+              <span className="text-sm font-medium text-foreground">{tx('Trust Status:')}</span>
               <StatusIndicator
                 status={trustStatus.overall_status}
-                label={getStatusLabel(trustStatus.overall_status)}
+                label={tx(getStatusLabel(trustStatus.overall_status))}
               />
             </div>
 
             {trustStatus.signal_health && canSignalHealth && (
-              <div className="flex items-center space-x-2 pl-4 border-l border-border">
-                <span className="text-sm text-muted-foreground">Signal Health:</span>
+              <div className="flex items-center space-x-2 rtl:space-x-reverse ps-4 border-s border-border">
+                <span className="text-sm text-muted-foreground">{tx('Signal Health:')}</span>
                 <StatusIndicator
                   status={trustStatus.signal_health.status}
-                  label={getStatusLabel(trustStatus.signal_health.status)}
+                  label={tx(getStatusLabel(trustStatus.signal_health.status))}
                 />
               </div>
             )}
 
             {trustStatus.attribution_variance && canAttributionVariance && (
-              <div className="flex items-center space-x-2 pl-4 border-l border-border">
-                <span className="text-sm text-muted-foreground">Attribution:</span>
+              <div className="flex items-center space-x-2 rtl:space-x-reverse ps-4 border-s border-border">
+                <span className="text-sm text-muted-foreground">{tx('Attribution:')}</span>
                 <StatusIndicator
                   status={trustStatus.attribution_variance.status}
-                  label={getStatusLabel(trustStatus.attribution_variance.status)}
+                  label={tx(getStatusLabel(trustStatus.attribution_variance.status))}
                 />
               </div>
             )}
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 rtl:space-x-reverse">
             {!trustStatus.automation_allowed && (
               <span
                 className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/15 text-red-700 dark:text-red-400"
                 role="alert"
-                aria-label="Automation is blocked due to trust status"
+                aria-label={tx('Automation is blocked due to trust status')}
               >
-                <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <svg className="w-3 h-3 me-1" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                   <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                 </svg>
-                Automation Blocked
+                {tx('Automation Blocked')}
               </span>
             )}
 
@@ -227,7 +228,7 @@ export const TrustBanner: React.FC<TrustBannerProps> = ({
                 onClick={onViewDetails}
                 className="text-sm text-primary hover:text-primary/80 font-medium transition-colors focus:outline-none focus-visible:underline"
               >
-                View Details
+                {tx('View Details')}
               </button>
             )}
           </div>
@@ -235,7 +236,7 @@ export const TrustBanner: React.FC<TrustBannerProps> = ({
 
         {/* Date indicator */}
         <div className="mt-2 text-xs text-muted-foreground">
-          Data as of: {new Date(trustStatus.date).toLocaleDateString()}
+          {tx('Data as of: {{value}}', { value: new Date(trustStatus.date).toLocaleDateString(dateLocale()) })}
         </div>
       </div>
 
@@ -289,17 +290,17 @@ export const TrustBannerCompact: React.FC<TrustBannerProps> = ({
           : 'bg-amber-500/10 border border-amber-500/30 dark:border-amber-500/20'
       }`}
       onClick={onViewDetails}
-      aria-label="View trust status details"
+      aria-label={tx('View trust status details')}
     >
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-2 rtl:space-x-reverse">
         <StatusIndicator
           status={trustStatus.overall_status}
-          label={getStatusLabel(trustStatus.overall_status)}
+          label={tx(getStatusLabel(trustStatus.overall_status))}
         />
         <span className="text-sm text-foreground">
           {trustStatus.banners.length > 0
-            ? trustStatus.banners[0].title
-            : 'Trust status requires attention'}
+            ? tx(trustStatus.banners[0].title)
+            : tx('Trust status requires attention')}
         </span>
       </div>
       <svg className="w-4 h-4 text-muted-foreground" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">

@@ -12,6 +12,7 @@ import { DataTable, type DataTableColumn } from '@/components/primitives/DataTab
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { useSuperAdminTenants, type TenantPortfolioItem } from '@/api/hooks'
 import { formatCurrency } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 const columns: DataTableColumn<TenantPortfolioItem>[] = [
   {
@@ -32,7 +33,7 @@ const columns: DataTableColumn<TenantPortfolioItem>[] = [
   {
     id: 'status',
     header: 'Status',
-    cell: (t) => <span className="capitalize">{t.status.replace('_', ' ')}</span>,
+    cell: (t) => <span className="capitalize">{tx(t.status.replace('_', ' '))}</span>,
   },
   {
     id: 'mrr',
@@ -58,7 +59,7 @@ const columns: DataTableColumn<TenantPortfolioItem>[] = [
   {
     id: 'created',
     header: 'Created',
-    cell: (t) => new Date(t.created_at).toLocaleDateString(),
+    cell: (t) => new Date(t.created_at).toLocaleDateString(dateLocale()),
     hideOnMobile: true,
   },
 ]
@@ -71,13 +72,13 @@ export default function TenantsList() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Tenant Portfolio" context={data ? `${tenants.length} tenants` : undefined} />
+      <PageHeader title={tx('Tenant Portfolio')} context={data ? tx('{{count}} tenants', { count: tenants.length }) : undefined} />
       <div className="relative max-w-md">
         <MagnifyingGlassIcon className="absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
-          aria-label="Search tenants"
-          placeholder="Search tenants..."
+          aria-label={tx('Search tenants')}
+          placeholder={tx('Search tenants...')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full rounded-lg border border-border bg-card py-2 pe-4 ps-10 text-foreground"
@@ -88,9 +89,9 @@ export default function TenantsList() {
         columns={columns}
         rowKey={(t) => t.id}
         loading={isLoading}
-        error={isError ? 'Tenants could not be loaded.' : undefined}
-        emptyMessage={tenants.length === 0 ? 'No tenants yet.' : 'No tenants match your search.'}
-        ariaLabel="Tenants"
+        error={isError ? tx('Tenants could not be loaded.') : undefined}
+        emptyMessage={tenants.length === 0 ? tx('No tenants yet.') : tx('No tenants match your search.')}
+        ariaLabel={tx('Tenants')}
       />
     </div>
   )

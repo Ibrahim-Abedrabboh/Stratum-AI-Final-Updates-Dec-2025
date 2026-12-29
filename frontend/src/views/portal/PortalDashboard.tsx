@@ -21,6 +21,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
 } from '@heroicons/react/24/outline';
+import { dateLocale, ltrSign, tx } from '@/i18n/tx';
 
 // ── Theme ──────────────────────────────────────────────────────────────────
 const theme = {
@@ -132,7 +133,7 @@ export default function PortalDashboard() {
           mappedMetrics.push({
             title: 'ROAS',
             value: `${Number(overview.roas || 0).toFixed(1)}x`,
-            change: overview.roas_change ? `${overview.roas_change > 0 ? '+' : ''}${overview.roas_change}x vs last month` : '',
+            change: overview.roas_change ? `${overview.roas_change > 0 ? ltrSign('+') : ltrSign('')}${overview.roas_change}x vs last month` : '',
             changeType: (overview.roas_change ?? 0) > 0 ? 'positive' : (overview.roas_change ?? 0) < 0 ? 'negative' : 'neutral',
             icon: ArrowTrendingUpIcon,
           });
@@ -142,7 +143,7 @@ export default function PortalDashboard() {
           mappedMetrics.push({
             title: 'Total Spend',
             value: `$${spend.toLocaleString()}`,
-            change: overview.spend_change ? `${overview.spend_change > 0 ? '+' : ''}${overview.spend_change}% vs last month` : '',
+            change: overview.spend_change ? `${overview.spend_change > 0 ? ltrSign('+') : ltrSign('')}${overview.spend_change}% vs last month` : '',
             changeType: 'neutral',
             icon: CurrencyDollarIcon,
           });
@@ -151,7 +152,7 @@ export default function PortalDashboard() {
           mappedMetrics.push({
             title: 'Conversions',
             value: Number(overview.conversions || 0).toLocaleString(),
-            change: overview.conversions_change ? `${overview.conversions_change > 0 ? '+' : ''}${overview.conversions_change}% vs last month` : '',
+            change: overview.conversions_change ? `${overview.conversions_change > 0 ? ltrSign('+') : ltrSign('')}${overview.conversions_change}% vs last month` : '',
             changeType: (overview.conversions_change ?? 0) > 0 ? 'positive' : (overview.conversions_change ?? 0) < 0 ? 'negative' : 'neutral',
             icon: ChartBarIcon,
           });
@@ -160,7 +161,7 @@ export default function PortalDashboard() {
           mappedMetrics.push({
             title: 'CTR',
             value: `${Number(overview.ctr || 0).toFixed(2)}%`,
-            change: overview.ctr_change ? `${overview.ctr_change > 0 ? '+' : ''}${overview.ctr_change}% vs last month` : '',
+            change: overview.ctr_change ? `${overview.ctr_change > 0 ? ltrSign('+') : ltrSign('')}${overview.ctr_change}% vs last month` : '',
             changeType: (overview.ctr_change ?? 0) > 0 ? 'positive' : (overview.ctr_change ?? 0) < 0 ? 'negative' : 'neutral',
             icon: CursorArrowRaysIcon,
           });
@@ -179,16 +180,16 @@ export default function PortalDashboard() {
         spend: c.daily_budget_cents ? `$${(c.daily_budget_cents / 100).toLocaleString()}` : '—',
         roas: c.roas ? `${Number(c.roas).toFixed(1)}x` : '—',
         conversions: c.conversions ?? 0,
-        lastUpdated: c.updated_at ? new Date(c.updated_at).toLocaleDateString() : '—',
+        lastUpdated: c.updated_at ? new Date(c.updated_at).toLocaleDateString(dateLocale()) : '—',
       }));
       setCampaigns(mappedCampaigns);
     } catch (err: unknown) {
       const axiosErr = err as { response?: { status?: number } };
       const status = axiosErr?.response?.status;
       if (status === 401 || status === 403) {
-        setError('Authentication required. Please sign in again.');
+        setError(tx('Authentication required. Please sign in again.'));
       } else {
-        setError('Unable to load dashboard data. Please try again.');
+        setError(tx('Unable to load dashboard data. Please try again.'));
       }
     } finally {
       setIsLoading(false);
@@ -224,10 +225,10 @@ export default function PortalDashboard() {
       {/* ── Welcome Header ─────────────────────────────────────────────── */}
       <div className="mb-8">
         <h1 className="text-2xl md:text-3xl font-bold mb-1" style={{ color: theme.textPrimary }}>
-          Welcome back, {clientName}
+          {tx('Welcome back, {{clientName}}', { clientName })}
         </h1>
         <p className="text-sm" style={{ color: theme.textSecondary }}>
-          Here is an overview of your campaign performance. Data refreshes automatically.
+          {tx('Here is an overview of your campaign performance. Data refreshes automatically.')}
         </p>
       </div>
 
@@ -236,7 +237,7 @@ export default function PortalDashboard() {
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
             <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-3" style={{ borderColor: theme.primary, borderTopColor: 'transparent' }} />
-            <p className="text-sm" style={{ color: theme.textSecondary }}>Loading dashboard...</p>
+            <p className="text-sm" style={{ color: theme.textSecondary }}>{tx('Loading dashboard...')}</p>
           </div>
         </div>
       )}
@@ -245,13 +246,13 @@ export default function PortalDashboard() {
       {!isLoading && error && (
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
-            <p className="text-sm mb-3" style={{ color: theme.danger }}>{error}</p>
+            <p className="text-sm mb-3" style={{ color: theme.danger }}>{tx(error)}</p>
             <button
               onClick={fetchDashboardData}
               className="px-4 py-2 rounded-lg text-sm font-medium"
               style={{ background: theme.primaryLight, color: theme.primary }}
             >
-              Retry
+              {tx('Retry')}
             </button>
           </div>
         </div>
@@ -262,7 +263,7 @@ export default function PortalDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {metrics.length === 0 ? (
           <div className="col-span-full text-center py-8">
-            <p className="text-sm" style={{ color: theme.textMuted }}>No metrics data available yet.</p>
+            <p className="text-sm" style={{ color: theme.textMuted }}>{tx('No metrics data available yet.')}</p>
           </div>
         ) : metrics.map((metric) => {
           const Icon = metric.icon;
@@ -283,11 +284,11 @@ export default function PortalDashboard() {
                   <span style={{ color: theme.primary }}><Icon className="h-5 w-5" /></span>
                 </div>
                 <span className="text-sm font-medium" style={{ color: theme.textSecondary }}>
-                  {metric.title}
+                  {tx(metric.title)}
                 </span>
               </div>
               <p className="text-2xl font-bold mb-1" style={{ color: theme.textPrimary }}>
-                {metric.value}
+                {tx(metric.value)}
               </p>
               <div className="flex items-center gap-1.5">
                 {metric.changeType === 'positive' && (
@@ -329,11 +330,11 @@ export default function PortalDashboard() {
           <div className="flex items-center gap-2">
             <MegaphoneIcon className="h-5 w-5" style={{ color: theme.primary }} />
             <h2 className="text-lg font-semibold" style={{ color: theme.textPrimary }}>
-              Recent Campaigns
+              {tx('Recent Campaigns')}
             </h2>
           </div>
           <span className="text-xs" style={{ color: theme.textMuted }}>
-            {campaigns.length} campaigns
+            {tx('{{count}} campaigns', { count: campaigns.length })}
           </span>
         </div>
 
@@ -342,19 +343,19 @@ export default function PortalDashboard() {
           className="hidden md:grid grid-cols-7 gap-4 px-6 py-3 text-xs font-medium uppercase tracking-wider"
           style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.border}` }}
         >
-          <div className="col-span-2">Campaign</div>
-          <div>Platform</div>
-          <div>Status</div>
-          <div className="text-right">Spend</div>
-          <div className="text-right">ROAS</div>
-          <div className="text-right">Conversions</div>
+          <div className="col-span-2">{tx('Campaign')}</div>
+          <div>{tx('Platform')}</div>
+          <div>{tx('Status')}</div>
+          <div className="text-end">{tx('Spend')}</div>
+          <div className="text-end">{tx('ROAS')}</div>
+          <div className="text-end">{tx('Conversions')}</div>
         </div>
 
         {/* Rows */}
         {campaigns.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <MegaphoneIcon className="h-8 w-8 mx-auto mb-2" style={{ color: theme.textMuted }} />
-            <p className="text-sm" style={{ color: theme.textMuted }}>No campaigns found.</p>
+            <p className="text-sm" style={{ color: theme.textMuted }}>{tx('No campaigns found.')}</p>
           </div>
         ) : campaigns.map((campaign) => {
           const badge = statusBadge(campaign.status);
@@ -382,16 +383,16 @@ export default function PortalDashboard() {
                   className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                   style={{ background: badge.bg, color: badge.text }}
                 >
-                  {badge.label}
+                  {tx(badge.label)}
                 </span>
               </div>
-              <div className="text-sm text-right" style={{ color: theme.textPrimary }}>
+              <div className="text-sm text-end" style={{ color: theme.textPrimary }}>
                 {campaign.spend}
               </div>
-              <div className="text-sm text-right font-medium" style={{ color: theme.primary }}>
+              <div className="text-sm text-end font-medium" style={{ color: theme.primary }}>
                 {campaign.roas}
               </div>
-              <div className="text-sm text-right" style={{ color: theme.textPrimary }}>
+              <div className="text-sm text-end" style={{ color: theme.textPrimary }}>
                 {campaign.conversions.toLocaleString()}
               </div>
             </div>
@@ -402,7 +403,7 @@ export default function PortalDashboard() {
         <div className="px-6 py-3 flex items-center gap-1.5" style={{ background: theme.bgSurface }}>
           <ClockIcon className="h-3.5 w-3.5" style={{ color: theme.textMuted }} />
           <span className="text-xs" style={{ color: theme.textMuted }}>
-            Last updated: just now
+            {tx('Last updated: just now')}
           </span>
         </div>
       </div>
@@ -428,7 +429,7 @@ export default function PortalDashboard() {
           }}
         >
           <PaperAirplaneIcon className="h-4 w-4" />
-          Request Changes
+          {tx('Request Changes')}
         </button>
       </div>
 
@@ -453,10 +454,10 @@ export default function PortalDashboard() {
                   <CheckCircleIcon className="h-8 w-8" style={{ color: theme.success }} />
                 </div>
                 <h3 className="text-xl font-semibold mb-2" style={{ color: theme.textPrimary }}>
-                  Request Submitted
+                  {tx('Request Submitted')}
                 </h3>
                 <p className="text-sm" style={{ color: theme.textSecondary }}>
-                  Your account manager will review this and get back to you shortly.
+                  {tx('Your account manager will review this and get back to you shortly.')}
                 </p>
               </div>
             ) : (
@@ -464,7 +465,7 @@ export default function PortalDashboard() {
               <>
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-xl font-semibold" style={{ color: theme.textPrimary }}>
-                    Request Changes
+                    {tx('Request Changes')}
                   </h3>
                   <button
                     onClick={() => setShowRequestModal(false)}
@@ -484,7 +485,7 @@ export default function PortalDashboard() {
                       className="block text-sm font-medium mb-1.5"
                       style={{ color: theme.textSecondary }}
                     >
-                      Request Type
+                      {tx('Request Type')}
                     </label>
                     <select
                       value={requestForm.type}
@@ -511,7 +512,7 @@ export default function PortalDashboard() {
                     >
                       {REQUEST_TYPES.map((rt) => (
                         <option key={rt.value} value={rt.value}>
-                          {rt.label}
+                          {tx(rt.label)}
                         </option>
                       ))}
                     </select>
@@ -523,11 +524,11 @@ export default function PortalDashboard() {
                       className="block text-sm font-medium mb-1.5"
                       style={{ color: theme.textSecondary }}
                     >
-                      Campaign Name (optional)
+                      {tx('Campaign Name (optional)')}
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Summer Sale - Search"
+                      placeholder={tx('e.g. Summer Sale - Search')}
                       value={requestForm.campaignName}
                       onChange={(e) =>
                         setRequestForm((prev) => ({ ...prev, campaignName: e.target.value }))
@@ -555,11 +556,11 @@ export default function PortalDashboard() {
                       className="block text-sm font-medium mb-1.5"
                       style={{ color: theme.textSecondary }}
                     >
-                      Description
+                      {tx('Description')}
                     </label>
                     <textarea
                       rows={4}
-                      placeholder="Describe the changes you would like..."
+                      placeholder={tx('Describe the changes you would like...')}
                       value={requestForm.description}
                       onChange={(e) =>
                         setRequestForm((prev) => ({ ...prev, description: e.target.value }))
@@ -584,7 +585,7 @@ export default function PortalDashboard() {
 
                 {requestFailed && (
                   <p role="alert" className="mt-4 text-sm text-destructive">
-                    Your request was not sent. Try again, or contact your account manager.
+                    {tx('Your request was not sent. Try again, or contact your account manager.')}
                   </p>
                 )}
 
@@ -597,7 +598,7 @@ export default function PortalDashboard() {
                     onMouseEnter={(e) => (e.currentTarget.style.background = theme.bgCardHover)}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
-                    Cancel
+                    {tx('Cancel')}
                   </button>
                   <button
                     onClick={handleSubmitRequest}
@@ -617,7 +618,7 @@ export default function PortalDashboard() {
                     }}
                   >
                     <PaperAirplaneIcon className="h-4 w-4" />
-                    Submit Request
+                    {tx('Submit Request')}
                   </button>
                 </div>
               </>

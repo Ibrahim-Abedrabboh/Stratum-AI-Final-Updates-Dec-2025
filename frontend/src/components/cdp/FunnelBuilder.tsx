@@ -37,6 +37,7 @@ import {
   useFunnels,
   useUpdateFunnel,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Step condition operators
 const CONDITION_OPERATORS = [
@@ -92,10 +93,10 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
   };
 
   return (
-    <div className="relative pl-8">
+    <div className="relative ps-8">
       {/* Step connector */}
-      {index > 0 && <div className="absolute left-3 -top-6 w-0.5 h-6 bg-border" />}
-      <div className="absolute left-0 top-4 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
+      {index > 0 && <div className="absolute start-3 -top-6 w-0.5 h-6 bg-border" />}
+      <div className="absolute start-0 top-4 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
         {index + 1}
       </div>
 
@@ -103,26 +104,26 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
         <div className="flex items-center gap-3 mb-3">
           <div className="flex-1">
             <label className="block text-xs font-medium text-muted-foreground mb-1">
-              Step Name
+              {tx('Step Name')}
             </label>
             <input
               type="text"
               value={step.step_name}
               onChange={(e) => onChange({ ...step, step_name: e.target.value })}
-              placeholder="e.g., View Product"
+              placeholder={tx('e.g., View Product')}
               className="w-full px-3 py-1.5 rounded-md border bg-background text-sm"
             />
           </div>
           <div className="flex-1">
             <label className="block text-xs font-medium text-muted-foreground mb-1">
-              Event Name
+              {tx('Event Name')}
             </label>
             <div className="relative">
               <input
                 type="text"
                 value={step.event_name}
                 onChange={(e) => onChange({ ...step, event_name: e.target.value })}
-                placeholder="e.g., ViewProduct"
+                placeholder={tx('e.g., ViewProduct')}
                 list={`events-${index}`}
                 className="w-full px-3 py-1.5 rounded-md border bg-background text-sm"
               />
@@ -136,7 +137,7 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
           {canRemove && (
             <button
               onClick={onRemove}
-              aria-label="Remove step"
+              aria-label={tx('Remove step')}
               className="mt-4 p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
@@ -152,10 +153,10 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
           {showConditions ? (
             <ChevronDown className="w-4 h-4" />
           ) : (
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="rtl-flip w-4 h-4" />
           )}
           <Filter className="w-3.5 h-3.5" />
-          {step.conditions?.length || 0} Conditions
+          {tx('{{count}} Conditions', { count: step.conditions?.length || 0 })}
         </button>
 
         {/* Conditions */}
@@ -167,7 +168,7 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
                   type="text"
                   value={condition.field}
                   onChange={(e) => updateCondition(condIndex, 'field', e.target.value)}
-                  placeholder="property"
+                  placeholder={tx('property')}
                   className="flex-1 px-2 py-1 rounded border bg-background text-xs"
                 />
                 <select
@@ -177,7 +178,7 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
                 >
                   {CONDITION_OPERATORS.map((op) => (
                     <option key={op.value} value={op.value}>
-                      {op.label}
+                      {tx(op.label)}
                     </option>
                   ))}
                 </select>
@@ -185,7 +186,7 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
                   type="text"
                   value={condition.value as string}
                   onChange={(e) => updateCondition(condIndex, 'value', e.target.value)}
-                  placeholder="value"
+                  placeholder={tx('value')}
                   className="flex-1 px-2 py-1 rounded border bg-background text-xs"
                 />
                 <button
@@ -201,7 +202,7 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
               className="flex items-center gap-1 text-xs text-primary hover:text-primary/80"
             >
               <Plus className="w-3 h-3" />
-              Add Condition
+              {tx('Add Condition')}
             </button>
           </div>
         )}
@@ -288,37 +289,37 @@ function FunnelForm({ funnel, onSave, onCancel }: FunnelFormProps) {
       {/* Basic info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">Funnel Name</label>
+          <label className="block text-sm font-medium mb-1.5">{tx('Funnel Name')}</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., E-commerce Checkout Funnel"
+            placeholder={tx('e.g., E-commerce Checkout Funnel')}
             className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">Conversion Window</label>
+          <label className="block text-sm font-medium mb-1.5">{tx('Conversion Window')}</label>
           <select
             value={conversionWindowDays}
             onChange={(e) => setConversionWindowDays(Number(e.target.value))}
             className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           >
-            <option value={7}>7 days</option>
-            <option value={14}>14 days</option>
-            <option value={30}>30 days</option>
-            <option value={60}>60 days</option>
-            <option value={90}>90 days</option>
+            <option value={7}>{tx('7 days')}</option>
+            <option value={14}>{tx('14 days')}</option>
+            <option value={30}>{tx('30 days')}</option>
+            <option value={60}>{tx('60 days')}</option>
+            <option value={90}>{tx('90 days')}</option>
           </select>
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1.5">Description</label>
+        <label className="block text-sm font-medium mb-1.5">{tx('Description')}</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Describe this funnel..."
+          placeholder={tx('Describe this funnel...')}
           rows={2}
           className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 resize-none"
         />
@@ -327,14 +328,14 @@ function FunnelForm({ funnel, onSave, onCancel }: FunnelFormProps) {
       {/* Steps builder */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <label className="block text-sm font-medium">Funnel Steps ({steps.length}/20)</label>
+          <label className="block text-sm font-medium">{tx('Funnel Steps ({{count}}/20)', { count: steps.length })}</label>
           {steps.length < 20 && (
             <button
               onClick={addStep}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary/20 text-sm font-medium transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Add Step
+              {tx('Add Step')}
             </button>
           )}
         </div>
@@ -363,21 +364,21 @@ function FunnelForm({ funnel, onSave, onCancel }: FunnelFormProps) {
             className="w-4 h-4 rounded border-gray-300"
           />
           <label htmlFor="autoRefresh" className="text-sm font-medium">
-            Auto-refresh metrics
+            {tx('Auto-refresh metrics')}
           </label>
         </div>
         {autoRefresh && (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">every</span>
+            <span className="text-sm text-muted-foreground">{tx('every')}</span>
             <select
               value={refreshIntervalHours}
               onChange={(e) => setRefreshIntervalHours(Number(e.target.value))}
               className="px-2 py-1 rounded border bg-background text-sm"
             >
-              <option value={1}>1 hour</option>
-              <option value={6}>6 hours</option>
-              <option value={12}>12 hours</option>
-              <option value={24}>24 hours</option>
+              <option value={1}>{tx('1 hour')}</option>
+              <option value={6}>{tx('6 hours')}</option>
+              <option value={12}>{tx('12 hours')}</option>
+              <option value={24}>{tx('24 hours')}</option>
             </select>
           </div>
         )}
@@ -389,7 +390,7 @@ function FunnelForm({ funnel, onSave, onCancel }: FunnelFormProps) {
           onClick={onCancel}
           className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
         >
-          Cancel
+          {tx('Cancel')}
         </button>
         <button
           onClick={handleSubmit}
@@ -397,7 +398,7 @@ function FunnelForm({ funnel, onSave, onCancel }: FunnelFormProps) {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {funnel ? 'Update Funnel' : 'Create Funnel'}
+          {funnel ? tx('Update Funnel') : tx('Create Funnel')}
         </button>
       </div>
     </div>
@@ -444,8 +445,8 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button onClick={onBack} aria-label="Go back" className="p-2 rounded-lg hover:bg-muted transition-colors">
-            <ChevronRight className="w-5 h-5 rotate-180" />
+          <button onClick={onBack} aria-label={tx('Go back')} className="p-2 rounded-lg hover:bg-muted transition-colors">
+            <ChevronRight className="rtl-flip w-5 h-5 rotate-180" />
           </button>
           <div>
             <h2 className="text-xl font-semibold">{funnel.name}</h2>
@@ -461,7 +462,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
                 : 'bg-gray-500/10 text-gray-500'
             )}
           >
-            {funnel.status}
+            {tx(funnel.status)}
           </span>
         </div>
       </div>
@@ -476,7 +477,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
             onChange={(e) => setStartDate(e.target.value)}
             className="px-3 py-1.5 rounded-md border bg-background text-sm"
           />
-          <span className="text-muted-foreground">to</span>
+          <span className="text-muted-foreground">{tx('to')}</span>
           <input
             type="date"
             value={endDate}
@@ -494,7 +495,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
           ) : (
             <BarChart3 className="w-4 h-4" />
           )}
-          Analyze
+          {tx('Analyze')}
         </button>
       </div>
 
@@ -503,7 +504,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
         <div className="p-4 rounded-xl border bg-card">
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
             <Users className="w-4 h-4" />
-            Total Entered
+            {tx('Total Entered')}
           </div>
           <div className="text-2xl font-bold">
             {(analysis?.total_entered || funnel.total_entered).toLocaleString()}
@@ -512,7 +513,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
         <div className="p-4 rounded-xl border bg-card">
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
             <Target className="w-4 h-4" />
-            Total Converted
+            {tx('Total Converted')}
           </div>
           <div className="text-2xl font-bold">
             {(analysis?.total_converted || funnel.total_converted).toLocaleString()}
@@ -521,7 +522,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
         <div className="p-4 rounded-xl border bg-card">
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
             <Zap className="w-4 h-4" />
-            Conversion Rate
+            {tx('Conversion Rate')}
           </div>
           <div className="text-2xl font-bold text-green-500">
             {(
@@ -533,11 +534,11 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
         <div className="p-4 rounded-xl border bg-card">
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
             <Clock className="w-4 h-4" />
-            Avg. Time
+            {tx('Avg. Time')}
           </div>
           <div className="text-2xl font-bold">
             {analysis?.avg_conversion_time_seconds
-              ? `${Math.round(analysis.avg_conversion_time_seconds / 3600)}h`
+              ? tx('{{avg_conversion_time_seconds}}h', { avg_conversion_time_seconds: Math.round(analysis.avg_conversion_time_seconds / 3600) })
               : '-'}
           </div>
         </div>
@@ -545,7 +546,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
 
       {/* Funnel visualization */}
       <div className="p-6 rounded-xl border bg-card">
-        <h3 className="font-medium mb-6">Funnel Steps</h3>
+        <h3 className="font-medium mb-6">{tx('Funnel Steps')}</h3>
         <div className="space-y-4">
           {metrics.map((step, index) => {
             const prevCount =
@@ -574,10 +575,10 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
                         <div className="text-xs text-muted-foreground">{step.event_name}</div>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                       <div className="text-lg font-bold">{step.count.toLocaleString()}</div>
                       <div className="text-xs text-muted-foreground">
-                        {((getConversionRate(step) || 0) * 100).toFixed(1)}% from start
+                        {tx('{{step}}% from start', { step: ((getConversionRate(step) || 0) * 100).toFixed(1) })}
                       </div>
                     </div>
                   </div>
@@ -592,9 +593,9 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
 
                   {/* Drop-off indicator */}
                   {index > 0 && step.drop_off_count > 0 && (
-                    <div className="absolute -top-3 right-4 flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 text-red-500 text-xs font-medium">
+                    <div className="absolute -top-3 end-4 flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 text-red-500 text-xs font-medium">
                       <TrendingDown className="w-3 h-3" />
-                      {dropOffPct.toFixed(1)}% dropped
+                      {tx('{{dropOffPct}}% dropped', { dropOffPct: dropOffPct.toFixed(1) })}
                     </div>
                   )}
                 </div>
@@ -616,7 +617,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
         <div className="p-4 rounded-xl border bg-card">
           <h3 className="font-medium flex items-center gap-2 mb-4">
             <TrendingDown className="w-4 h-4 text-red-500" />
-            Profiles that dropped off at Step {selectedStep}
+            {tx('Profiles that dropped off at Step {{selectedStep}}', { selectedStep })}
           </h3>
           {dropOffsLoading ? (
             <div className="flex items-center justify-center py-8">
@@ -627,17 +628,17 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
               <table className="w-full">
                 <thead>
                   <tr className="border-b">
-                    <th scope="col" className="text-left py-2 px-3 text-sm font-medium text-muted-foreground">
-                      Profile ID
+                    <th scope="col" className="text-start py-2 px-3 text-sm font-medium text-muted-foreground">
+                      {tx('Profile ID')}
                     </th>
-                    <th scope="col" className="text-left py-2 px-3 text-sm font-medium text-muted-foreground">
-                      Lifecycle
+                    <th scope="col" className="text-start py-2 px-3 text-sm font-medium text-muted-foreground">
+                      {tx('Lifecycle')}
                     </th>
-                    <th scope="col" className="text-left py-2 px-3 text-sm font-medium text-muted-foreground">
-                      Events
+                    <th scope="col" className="text-start py-2 px-3 text-sm font-medium text-muted-foreground">
+                      {tx('Events')}
                     </th>
-                    <th scope="col" className="text-left py-2 px-3 text-sm font-medium text-muted-foreground">
-                      Last Seen
+                    <th scope="col" className="text-start py-2 px-3 text-sm font-medium text-muted-foreground">
+                      {tx('Last Seen')}
                     </th>
                   </tr>
                 </thead>
@@ -649,10 +650,10 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
                           {profile.id.slice(0, 12)}...
                         </code>
                       </td>
-                      <td className="py-2 px-3 capitalize text-sm">{profile.lifecycle_stage}</td>
+                      <td className="py-2 px-3 capitalize text-sm">{tx(profile.lifecycle_stage)}</td>
                       <td className="py-2 px-3 text-sm">{profile.total_events}</td>
                       <td className="py-2 px-3 text-sm text-muted-foreground">
-                        {new Date(profile.last_seen_at).toLocaleDateString()}
+                        {new Date(profile.last_seen_at).toLocaleDateString(dateLocale())}
                       </td>
                     </tr>
                   ))}
@@ -660,7 +661,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
               </table>
             </div>
           ) : (
-            <div className="text-center py-8 text-muted-foreground">No drop-off data available</div>
+            <div className="text-center py-8 text-muted-foreground">{tx('No drop-off data available')}</div>
           )}
         </div>
       )}
@@ -691,7 +692,7 @@ export function FunnelBuilder() {
   };
 
   const handleDelete = async (funnelId: string) => {
-    if (confirm('Are you sure you want to delete this funnel?')) {
+    if (confirm(tx('Are you sure you want to delete this funnel?'))) {
       await deleteMutation.mutateAsync(funnelId);
       refetch();
     }
@@ -742,10 +743,10 @@ export function FunnelBuilder() {
             }}
             className="p-2 rounded-lg hover:bg-muted transition-colors"
           >
-            <ChevronRight className="w-5 h-5 rotate-180" />
+            <ChevronRight className="rtl-flip w-5 h-5 rotate-180" />
           </button>
           <h2 className="text-xl font-semibold">
-            {selectedFunnel ? 'Edit Funnel' : 'Create Funnel'}
+            {selectedFunnel ? tx('Edit Funnel') : tx('Create Funnel')}
           </h2>
         </div>
         <FunnelForm
@@ -767,28 +768,28 @@ export function FunnelBuilder() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <GitBranch className="w-6 h-6 text-primary" />
-            Funnel Builder
+            {tx('Funnel Builder')}
           </h2>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Visualize multi-step conversion paths and identify where users drop off. Build custom funnels from any sequence of events, analyze conversion rates at each step, and discover optimization opportunities to improve your revenue.</p>
+          <p className="text-muted-foreground mt-1 max-w-3xl">{tx('Visualize multi-step conversion paths and identify where users drop off. Build custom funnels from any sequence of events, analyze conversion rates at each step, and discover optimization opportunities to improve your revenue.')}</p>
         </div>
         <button
           onClick={() => setShowForm(true)}
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          New Funnel
+          {tx('New Funnel')}
         </button>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search funnels..."
-          className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          placeholder={tx('Search funnels...')}
+          className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
         />
       </div>
 
@@ -800,16 +801,16 @@ export function FunnelBuilder() {
       ) : filteredFunnels.length === 0 ? (
         <div className="text-center py-12 bg-card border rounded-xl">
           <GitBranch className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="font-semibold mb-2">No funnels yet</h3>
+          <h3 className="font-semibold mb-2">{tx('No funnels yet')}</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Create your first funnel to start tracking conversions
+            {tx('Create your first funnel to start tracking conversions')}
           </p>
           <button
             onClick={() => setShowForm(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Create Funnel
+            {tx('Create Funnel')}
           </button>
         </div>
       ) : (
@@ -823,7 +824,7 @@ export function FunnelBuilder() {
                 <div>
                   <h3 className="font-semibold">{funnel.name}</h3>
                   <p className="text-sm text-muted-foreground line-clamp-2">
-                    {funnel.description || `${funnel.steps.length} steps`}
+                    {funnel.description || tx('{{count}} steps', { count: funnel.steps.length })}
                   </p>
                 </div>
                 {getStatusBadge(funnel.status)}
@@ -868,13 +869,13 @@ export function FunnelBuilder() {
                   className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary/20 text-sm font-medium transition-colors"
                 >
                   <BarChart3 className="w-4 h-4" />
-                  Analyze
+                  {tx('Analyze')}
                 </button>
                 <button
                   onClick={() => handleEdit(funnel)}
                   className="px-3 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-sm font-medium transition-colors"
                 >
-                  Edit
+                  {tx('Edit')}
                 </button>
                 <button
                   onClick={() => handleCompute(funnel.id)}

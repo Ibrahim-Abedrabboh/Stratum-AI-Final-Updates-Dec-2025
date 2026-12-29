@@ -21,6 +21,7 @@ import {
   type SubscriberFilters,
   type NewsletterSubscriber,
 } from '@/api/newsletter';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // ---------------------------------------------------------------------------
 // Theme constants
@@ -63,7 +64,7 @@ const PLATFORM_COLORS: Record<string, { bg: string; text: string }> = {
 // Helpers
 // ---------------------------------------------------------------------------
 function formatRelativeDate(dateString: string | null): string {
-  if (!dateString) return 'Never';
+  if (!dateString) return tx('Never');
   const date = new Date(dateString);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
@@ -71,11 +72,11 @@ function formatRelativeDate(dateString: string | null): string {
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (diffMins < 1) return tx('Just now');
+  if (diffMins < 60) return tx('{{diffMins}}m ago', { diffMins });
+  if (diffHours < 24) return tx('{{diffHours}}h ago', { diffHours });
+  if (diffDays < 7) return tx('{{diffDays}}d ago', { diffDays });
+  return date.toLocaleDateString(dateLocale('en-US'), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function getScoreColor(score: number): string {
@@ -110,7 +111,7 @@ function StatCard({
             className="text-sm font-medium mb-1"
             style={{ color: theme.textSecondary }}
           >
-            {title}
+            {tx(title)}
           </p>
           {loading ? (
             <div className="h-8 w-20 bg-foreground/[0.08] rounded-md animate-pulse mt-1" />
@@ -147,7 +148,7 @@ function PlatformBadge({ platform }: { platform: string | null }) {
           color: theme.textMuted,
         }}
       >
-        Unknown
+        {tx('Unknown')}
       </span>
     );
   }
@@ -253,12 +254,12 @@ function SubscriberRow({
         {subscriber.subscribed_to_newsletter ? (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-400">
             <CheckCircleIcon className="w-3.5 h-3.5" />
-            Subscribed
+            {tx('Subscribed')}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400">
             <UserMinusIcon className="w-3.5 h-3.5" />
-            Unsubscribed
+            {tx('Unsubscribed')}
           </span>
         )}
       </td>
@@ -280,16 +281,16 @@ function SubscriberRow({
       {/* Last Sent */}
       <td className="p-4">
         <span className="text-sm" style={{ color: theme.textMuted }}>
-          {formatRelativeDate(subscriber.last_email_sent_at)}
+          {tx(formatRelativeDate(subscriber.last_email_sent_at))}
         </span>
       </td>
 
       {/* Actions */}
-      <td className="p-4 text-right">
+      <td className="p-4 text-end">
         {confirming ? (
           <div className="inline-flex items-center gap-2">
             <span className="text-xs" style={{ color: theme.textMuted }}>
-              Confirm?
+              {tx('Confirm?')}
             </span>
             <button
               onClick={handleAction}
@@ -301,14 +302,14 @@ function SubscriberRow({
                 color: subscriber.subscribed_to_newsletter ? '#f87171' : '#4ade80',
               }}
             >
-              Yes
+              {tx('Yes')}
             </button>
             <button
               onClick={() => setConfirming(null)}
               className="px-3 py-1 text-xs font-medium rounded-lg bg-muted transition-colors hover:bg-muted"
               style={{ color: theme.textSecondary }}
             >
-              No
+              {tx('No')}
             </button>
           </div>
         ) : (
@@ -322,7 +323,7 @@ function SubscriberRow({
               color: subscriber.subscribed_to_newsletter ? '#f87171' : '#4ade80',
             }}
           >
-            {subscriber.subscribed_to_newsletter ? 'Unsubscribe' : 'Resubscribe'}
+            {subscriber.subscribed_to_newsletter ? tx('Unsubscribe') : tx('Resubscribe')}
           </button>
         )}
       </td>
@@ -364,7 +365,7 @@ function SkeletonRows({ count = 5 }: { count?: number }) {
             <div className="h-4 w-20 bg-foreground/[0.08] rounded animate-pulse" />
           </td>
           <td className="p-4">
-            <div className="h-7 w-20 bg-foreground/[0.08] rounded-lg animate-pulse ml-auto" />
+            <div className="h-7 w-20 bg-foreground/[0.08] rounded-lg animate-pulse ms-auto" />
           </td>
         </tr>
       ))}
@@ -446,27 +447,27 @@ export default function NewsletterSubscribers() {
           className="text-2xl font-bold tracking-tight"
           style={{ color: theme.textPrimary }}
         >
-          Newsletter Subscribers
+          {tx('Newsletter Subscribers')}
         </h1>
       </div>
 
       {/* Stats Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
-          title="Total Subscribers"
+          title={tx('Total Subscribers')}
           value={stats?.total ?? 0}
           icon={UserGroupIcon}
           loading={statsLoading}
         />
         <StatCard
-          title="Active"
+          title={tx('Active')}
           value={stats?.active ?? 0}
           icon={CheckCircleIcon}
           accentColor="#4ade80"
           loading={statsLoading}
         />
         <StatCard
-          title="Unsubscribed"
+          title={tx('Unsubscribed')}
           value={stats?.unsubscribed ?? 0}
           icon={UserMinusIcon}
           accentColor="#f87171"
@@ -497,7 +498,7 @@ export default function NewsletterSubscribers() {
                     statusFilter === opt.value ? '#000' : theme.textSecondary,
                 }}
               >
-                {opt.label}
+                {tx(opt.label)}
               </button>
             ))}
           </div>
@@ -508,7 +509,7 @@ export default function NewsletterSubscribers() {
               className="text-sm font-medium whitespace-nowrap"
               style={{ color: theme.textMuted }}
             >
-              Platform:
+              {tx('Platform:')}
             </label>
             <select
               value={platformFilter}
@@ -518,7 +519,7 @@ export default function NewsletterSubscribers() {
             >
               {PLATFORMS.map((p) => (
                 <option key={p} value={p} className="bg-background">
-                  {p}
+                  {tx(p)}
                 </option>
               ))}
             </select>
@@ -530,7 +531,7 @@ export default function NewsletterSubscribers() {
               className="text-sm font-medium whitespace-nowrap"
               style={{ color: theme.textMuted }}
             >
-              Min Score:
+              {tx('Min Score:')}
             </label>
             <input
               type="number"
@@ -572,11 +573,11 @@ export default function NewsletterSubscribers() {
                   <th scope="col"
                     key={header}
                     className={`p-4 text-sm font-medium ${
-                      header === 'Actions' ? 'text-right' : 'text-left'
+                      header === 'Actions' ? 'text-end' : 'text-start'
                     }`}
                     style={{ color: theme.textMuted }}
                   >
-                    {header}
+                    {tx(header)}
                   </th>
                 ))}
               </tr>
@@ -610,10 +611,10 @@ export default function NewsletterSubscribers() {
                         className="text-lg font-medium mb-1"
                         style={{ color: theme.textSecondary }}
                       >
-                        No subscribers found
+                        {tx('No subscribers found')}
                       </p>
                       <p className="text-sm" style={{ color: theme.textMuted }}>
-                        Try adjusting your filters to see more results.
+                        {tx('Try adjusting your filters to see more results.')}
                       </p>
                     </div>
                   </td>
@@ -627,8 +628,7 @@ export default function NewsletterSubscribers() {
         {!subscribersLoading && subscribers && subscribers.length > 0 && (
           <div className="flex items-center justify-between p-4 border-t border-foreground/[0.06]">
             <span className="text-sm" style={{ color: theme.textMuted }}>
-              Showing {offset + 1}&ndash;{offset + (subscribers?.length ?? 0)} &middot; Page{' '}
-              {currentPage}
+              {tx('Showing {{offset}}–{{offset2}} · Page {{currentPage}}', { offset: offset + 1, offset2: offset + (subscribers?.length ?? 0), currentPage })}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -637,8 +637,8 @@ export default function NewsletterSubscribers() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:bg-foreground/[0.06]"
                 style={{ color: theme.textSecondary }}
               >
-                <ChevronLeftIcon className="w-4 h-4" />
-                Previous
+                <ChevronLeftIcon className="rtl-flip w-4 h-4" />
+                {tx('Previous')}
               </button>
               <button
                 onClick={handleNext}
@@ -646,8 +646,8 @@ export default function NewsletterSubscribers() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:bg-foreground/[0.06]"
                 style={{ color: theme.textSecondary }}
               >
-                Next
-                <ChevronRightIcon className="w-4 h-4" />
+                {tx('Next')}
+                <ChevronRightIcon className="rtl-flip w-4 h-4" />
               </button>
             </div>
           </div>

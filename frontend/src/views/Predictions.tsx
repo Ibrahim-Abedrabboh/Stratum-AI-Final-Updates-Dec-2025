@@ -25,10 +25,11 @@ import {
 import type { BudgetReallocation, BudgetScenario, CampaignAnalysis } from '@/api/predictions'
 import { usePriceMetrics } from '@/hooks/usePriceMetrics'
 import { cn, formatCurrency } from '@/lib/utils'
+import { dateLocale, ltrSign, tx } from '@/i18n/tx'
 
 type Tab = 'predictions' | 'optimization' | 'scenarios'
 
-const signed = (value: number) => `${value > 0 ? '+' : ''}${value}%`
+const signed = (value: number) => `${value > 0 ? ltrSign('+') : ltrSign('')}${value}%`
 const times = (value: number) => `${value.toFixed(2)}x`
 
 /** The budget estimate, or null when the backend could not make one. */
@@ -203,10 +204,10 @@ export function Predictions() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="AI Predictions"
+        title={tx('AI Predictions')}
         context={
           generatedAt
-            ? t('predictionsPage.generated', { time: new Date(generatedAt).toLocaleString() })
+            ? t('predictionsPage.generated', { time: new Date(generatedAt).toLocaleString(dateLocale()) })
             : t('predictionsPage.subtitle')
         }
         actions={
@@ -217,7 +218,7 @@ export function Predictions() {
             className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 transition-colors hover:bg-muted disabled:opacity-50"
           >
             <ArrowPathIcon className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
-            Refresh
+            {tx('Refresh')}
           </button>
         }
       />
@@ -235,8 +236,8 @@ export function Predictions() {
                     aria-hidden="true"
                   />
                   <p className="text-sm text-foreground">
-                    <span className="font-medium">{alert.campaign_name}:</span> {alert.message}.{' '}
-                    <span className="text-muted-foreground">{alert.recommendation}</span>
+                    <span className="font-medium">{alert.campaign_name}:</span> {tx(alert.message)}.{' '}
+                    <span className="text-muted-foreground">{tx(alert.recommendation)}</span>
                   </p>
                 </Card>
               </li>
@@ -261,7 +262,7 @@ export function Predictions() {
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
-            {label}
+            {tx(label)}
           </button>
         ))}
       </div>

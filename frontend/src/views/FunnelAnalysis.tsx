@@ -12,6 +12,7 @@ import {
   FunnelIcon,
 } from '@heroicons/react/24/outline';
 import { API_BASE_URL } from '@/api/client';
+import { tx } from '@/i18n/tx';
 
 interface FunnelStep {
   step_name: string;
@@ -76,10 +77,10 @@ export default function FunnelAnalysis() {
       if (data.success) {
         setResult(data.data);
       } else {
-        setError(data.message || 'Funnel analysis failed.');
+        setError(data.message || tx('Funnel analysis failed.'));
       }
     } catch (e) {
-      setError('Network error — could not reach the analytics service.');
+      setError(tx('Network error — could not reach the analytics service.'));
     }
     setLoading(false);
   };
@@ -90,17 +91,17 @@ export default function FunnelAnalysis() {
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <FunnelIcon className="w-8 h-8 text-primary" />
-            Funnel Analysis
+            {tx('Funnel Analysis')}
           </h1>
           <p className="text-muted-foreground mt-2">
-            Multi-step conversion funnels with drop-off visualization
+            {tx('Multi-step conversion funnels with drop-off visualization')}
           </p>
         </header>
 
         <div className={cn(PANEL_SURFACE, 'mb-6')}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm text-muted-foreground mb-1">Funnel Name</label>
+              <label className="block text-sm text-muted-foreground mb-1">{tx('Funnel Name')}</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -109,7 +110,7 @@ export default function FunnelAnalysis() {
             </div>
             <div className="flex gap-3">
               <div className="flex-1">
-                <label className="block text-sm text-muted-foreground mb-1">From</label>
+                <label className="block text-sm text-muted-foreground mb-1">{tx('From')}</label>
                 <input
                   type="date"
                   value={dateFrom}
@@ -118,7 +119,7 @@ export default function FunnelAnalysis() {
                 />
               </div>
               <div className="flex-1">
-                <label className="block text-sm text-muted-foreground mb-1">To</label>
+                <label className="block text-sm text-muted-foreground mb-1">{tx('To')}</label>
                 <input
                   type="date"
                   value={dateTo}
@@ -129,7 +130,7 @@ export default function FunnelAnalysis() {
             </div>
           </div>
 
-          <label className="block text-sm text-muted-foreground mb-2">Steps (in order)</label>
+          <label className="block text-sm text-muted-foreground mb-2">{tx('Steps (in order)')}</label>
           {steps.map((s, i) => (
             <div key={i} className="flex gap-2 mb-2">
               <span className="text-muted-foreground/60 w-6 text-center pt-2">{i + 1}</span>
@@ -139,12 +140,12 @@ export default function FunnelAnalysis() {
                 className={cn(FIELD_SURFACE, 'flex-1')}
               >
                 <option value="" className="bg-card">
-                  Select event...
+                  {tx('Select event...')}
                 </option>
                 {['impression', 'click', 'landing', 'add_to_cart', 'conversion', 'purchase'].map(
                   (opt) => (
                     <option key={opt} value={opt} className="bg-card">
-                      {opt}
+                      {tx(opt)}
                     </option>
                   )
                 )}
@@ -153,7 +154,7 @@ export default function FunnelAnalysis() {
                 <button
                   onClick={() => removeStep(i)}
                   className="text-danger hover:text-danger/80 p-2"
-                  aria-label={`Remove step ${i + 1}`}
+                  aria-label={tx('Remove step {{i}}', { i: i + 1 })}
                 >
                   <TrashIcon className="w-5 h-5" />
                 </button>
@@ -164,7 +165,7 @@ export default function FunnelAnalysis() {
             onClick={addStep}
             className="text-sm text-primary flex items-center gap-1 mt-2 hover:underline"
           >
-            <PlusIcon className="w-4 h-4" /> Add step
+            <PlusIcon className="w-4 h-4" /> {tx('Add step')}
           </button>
 
           <button
@@ -177,13 +178,13 @@ export default function FunnelAnalysis() {
             ) : (
               <PlayIcon className="w-5 h-5" />
             )}
-            Analyze Funnel
+            {tx('Analyze Funnel')}
           </button>
         </div>
 
         {error && (
           <div className="bg-danger/10 border border-danger/30 text-danger rounded-lg p-4 mb-6">
-            {error}
+            {tx(error)}
           </div>
         )}
 
@@ -191,7 +192,7 @@ export default function FunnelAnalysis() {
           <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground">
             <FunnelIcon className="w-10 h-10 mx-auto mb-3 opacity-40" />
             <p className="text-sm">
-              Pick at least two steps and a date range, then click Analyze Funnel.
+              {tx('Pick at least two steps and a date range, then click Analyze Funnel.')}
             </p>
           </div>
         )}
@@ -199,7 +200,7 @@ export default function FunnelAnalysis() {
         {result && result.steps.length === 0 && (
           <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground">
             <p className="text-sm">
-              No funnel data in this window. Try different events or a wider date range.
+              {tx('No funnel data in this window. Try different events or a wider date range.')}
             </p>
           </div>
         )}
@@ -209,11 +210,11 @@ export default function FunnelAnalysis() {
             <div className={PANEL_SURFACE}>
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xl font-semibold">{result.name}</h3>
-                <div className="text-right">
+                <div className="text-end">
                   <div className="text-2xl font-bold">
                     {result.overall_conversion_rate.toFixed(2)}%
                   </div>
-                  <div className="text-xs text-muted-foreground">overall conversion</div>
+                  <div className="text-xs text-muted-foreground">{tx('overall conversion')}</div>
                 </div>
               </div>
 
@@ -250,8 +251,7 @@ export default function FunnelAnalysis() {
                       </div>
                       {step.drop_off_count > 0 && (
                         <div className="text-xs text-danger mt-1">
-                          ↓ {step.drop_off_count.toLocaleString()} dropped (
-                          {step.drop_off_rate.toFixed(1)}%)
+                          {tx('↓ {{drop_off_count}} dropped ({{drop_off_rate}}%)', { drop_off_count: step.drop_off_count.toLocaleString(), drop_off_rate: step.drop_off_rate.toFixed(1) })}
                         </div>
                       )}
                     </div>
@@ -261,10 +261,10 @@ export default function FunnelAnalysis() {
 
               {result.insights.length > 0 && (
                 <div className="mt-6 pt-4 border-t border-border">
-                  <h4 className="text-sm font-medium text-foreground mb-2">Insights</h4>
+                  <h4 className="text-sm font-medium text-foreground mb-2">{tx('Insights')}</h4>
                   {result.insights.map((insight, i) => (
                     <div key={i} className="text-sm text-muted-foreground mb-1">
-                      {insight}
+                      {tx(insight)}
                     </div>
                   ))}
                 </div>

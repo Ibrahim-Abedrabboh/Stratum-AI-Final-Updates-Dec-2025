@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useFeatureLayers } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 const ICON_MAP: Record<string, LucideIcon> = {
   BrainIcon: Brain,
@@ -93,15 +94,14 @@ export function Features() {
         {/* Section header */}
         <div className="text-center mb-16 lg:mb-20">
           <h2 className="text-display-sm text-foreground mb-4 animate-enter">
-            Intelligence you can{' '}
-            <span className="text-gradient-primary">trust and scale</span>
+            {tx('Intelligence you can')}{' '}
+            <span className="text-gradient-primary">{tx('trust and scale')}</span>
           </h2>
           <p
             className="text-body text-muted-foreground max-w-2xl mx-auto animate-enter"
             style={{ animationDelay: '0.1s' }}
           >
-            Every feature is designed around partnership — giving you control,
-            transparency, and confidence at every step.
+            {tx('Every feature is designed around partnership — giving you control, transparency, and confidence at every step.')}
           </p>
         </div>
 
@@ -120,10 +120,10 @@ export function Features() {
 
               {/* Title */}
               <h3 className="text-h3 text-foreground mb-2">
-                {feature.title}
+                {tx(feature.title)}
               </h3>
               <p className="text-body text-muted-foreground leading-relaxed">
-                {feature.description}
+                {tx(feature.description)}
               </p>
             </div>
           ))}

@@ -10,6 +10,7 @@ import {
 } from '@/components/landing/tier';
 import { Footer } from '@/components/landing/Footer';
 import { Button } from '@/components/ui/button';
+import { tx } from '@/i18n/tx';
 
 export default function TierLandingPage() {
   const { tier } = useParams<{ tier: string }>();
@@ -30,7 +31,7 @@ export default function TierLandingPage() {
   return (
     <div key={tier} className="dark min-h-screen bg-surface-primary">
       {/* Navigation Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-surface-primary/80 backdrop-blur-lg border-b border-foreground/5">
+      <header className="fixed top-0 start-0 end-0 z-50 bg-surface-primary/80 backdrop-blur-lg border-b border-foreground/5">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             {/* Logo and Back */}
@@ -40,15 +41,15 @@ export default function TierLandingPage() {
                   <span className="text-white font-bold">S</span>
                 </div>
                 <span className="text-lg text-white font-semibold hidden sm:inline">
-                  Stratum AI
+                  {tx('Stratum AI')}
                 </span>
               </Link>
               <Link
                 to="/"
                 className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
               >
-                <ArrowLeftIcon className="w-4 h-4" />
-                <span className="hidden sm:inline">Back to home</span>
+                <ArrowLeftIcon className="rtl-flip w-4 h-4" />
+                <span className="hidden sm:inline">{tx('Back to home')}</span>
               </Link>
             </div>
 
@@ -64,7 +65,7 @@ export default function TierLandingPage() {
                       : 'text-gray-400 hover:text-white hover:bg-foreground/5'
                   }`}
                 >
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                  {tx(t.charAt(0).toUpperCase() + t.slice(1))}
                 </Link>
               ))}
             </nav>
@@ -73,7 +74,7 @@ export default function TierLandingPage() {
             <div className="flex items-center gap-3">
               <Link to="/login">
                 <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
-                  Sign in
+                  {tx('Sign in')}
                 </Button>
               </Link>
               <Link to={content.id === 'enterprise' ? '/contact' : `/signup?tier=${content.id}`}>
@@ -81,7 +82,7 @@ export default function TierLandingPage() {
                   size="sm"
                   className={`bg-gradient-to-r ${gradientClass} text-white hover:opacity-90`}
                 >
-                  {content.id === 'enterprise' ? 'Contact Sales' : 'Start Trial'}
+                  {content.id === 'enterprise' ? tx('Contact Sales') : tx('Start Trial')}
                 </Button>
               </Link>
             </div>

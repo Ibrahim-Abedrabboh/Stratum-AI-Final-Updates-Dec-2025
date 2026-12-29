@@ -26,6 +26,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface ChecklistItem {
   id: string;
@@ -196,10 +197,10 @@ export function OnboardingChecklist({
     return (
       <button
         onClick={() => setIsDismissed(false)}
-        className="fixed bottom-4 left-4 z-40 flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium shadow-lg hover:shadow-xl transition-colors"
+        className="fixed bottom-4 start-4 z-40 flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium shadow-lg hover:shadow-xl transition-colors"
       >
         <Rocket className="h-4 w-4" />
-        Setup ({progress}%)
+        {tx('Setup ({{progress}}%)', { progress })}
       </button>
     );
   }
@@ -236,10 +237,9 @@ export function OnboardingChecklist({
               >
                 <PartyPopper className="h-10 w-10 text-white" />
               </motion.div>
-              <h2 className="text-2xl font-bold mb-2">You're All Set!</h2>
+              <h2 className="text-2xl font-bold mb-2">{tx('You\'re All Set!')}</h2>
               <p className="text-muted-foreground mb-6">
-                You've completed the essential setup. Stratum AI is now ready to optimize your
-                campaigns with trust-gated automation.
+                {tx('You\'ve completed the essential setup. Stratum AI is now ready to optimize your campaigns with trust-gated automation.')}
               </p>
               <div className="flex gap-3 justify-center">
                 <button
@@ -249,7 +249,7 @@ export function OnboardingChecklist({
                   }}
                   className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90"
                 >
-                  Let's Go!
+                  {tx('Let\'s Go!')}
                 </button>
               </div>
             </div>
@@ -270,8 +270,8 @@ export function OnboardingChecklist({
               <Rocket className="h-4 w-4 text-white" />
             </div>
             <div>
-              <span className="text-sm font-medium">Getting Started</span>
-              <span className="text-xs text-muted-foreground ml-2">
+              <span className="text-sm font-medium">{tx('Getting Started')}</span>
+              <span className="text-xs text-muted-foreground ms-2">
                 {completedCount}/{totalCount}
               </span>
             </div>
@@ -297,7 +297,7 @@ export function OnboardingChecklist({
                   ) : (
                     <Icon className="h-3.5 w-3.5" />
                   )}
-                  {item.title}
+                  {tx(item.title)}
                 </button>
               );
             })}
@@ -315,7 +315,7 @@ export function OnboardingChecklist({
           </div>
 
           {/* Dismiss button */}
-          <button onClick={dismiss} aria-label="Dismiss" className="p-1 rounded hover:bg-accent transition-colors">
+          <button onClick={dismiss} aria-label={tx('Dismiss')} className="p-1 rounded hover:bg-accent transition-colors">
             <X className="h-4 w-4 text-muted-foreground" />
           </button>
         </div>
@@ -328,7 +328,7 @@ export function OnboardingChecklist({
     <div
       className={cn(
         'bg-card border rounded-2xl overflow-hidden',
-        variant === 'sidebar' && 'fixed bottom-4 left-4 z-40 w-80 shadow-2xl'
+        variant === 'sidebar' && 'fixed bottom-4 start-4 z-40 w-80 shadow-2xl'
       )}
     >
       {/* Header */}
@@ -341,9 +341,9 @@ export function OnboardingChecklist({
             <Rocket className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h3 className="font-semibold text-sm">Getting Started</h3>
+            <h3 className="font-semibold text-sm">{tx('Getting Started')}</h3>
             <p className="text-xs text-muted-foreground">
-              {completedCount}/{totalCount} completed
+              {tx('{{completedCount}}/{{totalCount}} completed', { completedCount, totalCount })}
             </p>
           </div>
         </div>
@@ -395,24 +395,24 @@ export function OnboardingChecklist({
                           item.completed && 'text-muted-foreground line-through'
                         )}
                       >
-                        {item.title}
+                        {tx(item.title)}
                       </span>
                       {item.required && !item.completed && (
                         <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-primary/10 text-primary">
-                          Required
+                          {tx('Required')}
                         </span>
                       )}
                     </div>
                     {!item.completed && (
-                      <p className="text-xs text-muted-foreground mt-0.5">{item.description}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{tx(item.description)}</p>
                     )}
                     {!item.completed && (
                       <button
                         onClick={() => handleAction(item)}
                         className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
                       >
-                        {item.actionLabel}
-                        <ArrowRight className="h-3 w-3" />
+                        {tx(item.actionLabel)}
+                        <ArrowRight className="rtl-flip h-3 w-3" />
                       </button>
                     )}
                   </div>
@@ -426,14 +426,14 @@ export function OnboardingChecklist({
                 onClick={dismiss}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
-                Dismiss
+                {tx('Dismiss')}
               </button>
               {progress === 100 && (
                 <button
                   onClick={reset}
                   className="text-xs text-muted-foreground hover:text-foreground"
                 >
-                  Reset
+                  {tx('Reset')}
                 </button>
               )}
             </div>

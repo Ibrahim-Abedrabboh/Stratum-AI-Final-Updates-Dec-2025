@@ -27,7 +27,7 @@ export function KPICardSkeleton({ size = 'normal' }: { size?: 'small' | 'normal'
       'relative overflow-hidden rounded-xl border bg-card',
       size === 'small' ? 'p-4' : 'p-6'
     )}>
-      <div className="absolute left-0 top-0 h-full w-1 bg-muted" />
+      <div className="absolute start-0 top-0 h-full w-1 bg-muted" />
       <div className="relative space-y-3">
         <div className="flex items-center justify-between">
           <Skeleton className="h-4 w-24" />
@@ -58,7 +58,7 @@ export function ChartSkeleton({ height = 300 }: { height?: number }) {
         <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
 
         {/* Chart bars placeholder */}
-        <div className="absolute bottom-4 left-4 right-4 flex items-end justify-around gap-2">
+        <div className="absolute bottom-4 start-4 end-4 flex items-end justify-around gap-2">
           {[65, 80, 45, 90, 55, 70, 85].map((height, i) => (
             <div
               key={i}
@@ -69,8 +69,8 @@ export function ChartSkeleton({ height = 300 }: { height?: number }) {
         </div>
 
         {/* Axis lines */}
-        <div className="absolute bottom-4 left-4 right-4 border-b border-muted-foreground/20" />
-        <div className="absolute top-4 bottom-4 left-4 border-l border-muted-foreground/20" />
+        <div className="absolute bottom-4 start-4 end-4 border-b border-muted-foreground/20" />
+        <div className="absolute top-4 bottom-4 start-4 border-s border-muted-foreground/20" />
       </div>
     </div>
   )
@@ -121,7 +121,7 @@ export function PieChartSkeleton({ height = 300 }: { height?: number }) {
         </div>
 
         {/* Legend placeholders */}
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 space-y-2">
+        <div className="absolute end-4 top-1/2 -translate-y-1/2 space-y-2">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-2">
               <Skeleton className="h-3 w-3 rounded-full" />
@@ -159,7 +159,7 @@ export function TableSkeleton({ rows = 5, columns = 7 }: { rows?: number; column
           <thead>
             <tr className="border-b bg-muted/50">
               {Array.from({ length: columns }).map((_, i) => (
-                <th key={i} className="px-4 py-3 text-left">
+                <th key={i} className="px-4 py-3 text-start">
                   <Skeleton className="h-4 w-20" />
                 </th>
               ))}

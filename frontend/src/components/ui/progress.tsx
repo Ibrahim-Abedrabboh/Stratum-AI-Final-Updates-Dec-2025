@@ -5,6 +5,7 @@ import * as ProgressPrimitive from '@radix-ui/react-progress';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // Progress variants
 const progressVariants = cva('relative w-full overflow-hidden rounded-full', {
@@ -88,7 +89,7 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
         {/* Label and value display */}
         {(label || showValue) && (
           <div className="flex items-center justify-between mb-1.5">
-            {label && <span className="text-sm font-medium text-foreground">{label}</span>}
+            {label && <span className="text-sm font-medium text-foreground">{tx(label)}</span>}
             {showValue && (
               <span className="text-sm text-muted-foreground">{Math.round(percentage)}%</span>
             )}
@@ -222,7 +223,7 @@ const ProgressSteps = React.forwardRef<HTMLDivElement, ProgressStepsProps>(
           className
         )}
         role="list"
-        aria-label="Progress steps"
+        aria-label={tx('Progress steps')}
       >
         {steps.map((step, index) => {
           const isLast = index === steps.length - 1;
@@ -288,10 +289,10 @@ const ProgressSteps = React.forwardRef<HTMLDivElement, ProgressStepsProps>(
                       status === 'pending' && 'text-muted-foreground'
                     )}
                   >
-                    {step.label}
+                    {tx(step.label)}
                   </p>
                   {step.description && (
-                    <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{tx(step.description)}</p>
                   )}
                 </div>
               </div>

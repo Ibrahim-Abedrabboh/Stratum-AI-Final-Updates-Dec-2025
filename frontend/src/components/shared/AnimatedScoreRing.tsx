@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 type RingStatus = 'good' | 'warning' | 'critical';
 type RingSize = 'sm' | 'md' | 'lg';
@@ -93,7 +94,7 @@ export function AnimatedScoreRing({
           </span>
         </div>
       </div>
-      {label && <span className="text-xs text-muted-foreground">{label}</span>}
+      {label && <span className="text-xs text-muted-foreground">{tx(label)}</span>}
     </div>
   );
 }

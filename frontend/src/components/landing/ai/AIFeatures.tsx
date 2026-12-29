@@ -18,6 +18,7 @@ import {
   SparklesIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const aiModels = [
   {
@@ -146,7 +147,7 @@ export default function AIFeatures() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-left mb-20"
+          className="text-start mb-20"
         >
           {/* Badge - Centered above hero */}
           <div className="flex justify-start mb-8">
@@ -158,21 +159,20 @@ export default function AIFeatures() {
               }}
             >
               <SparklesIcon className="w-4 h-4" style={{ color: 'hsl(var(--accent))' }} />
-              <span className="text-sm font-medium" style={{ color: 'hsl(var(--accent))' }}>6 AI Models Built-In</span>
+              <span className="text-sm font-medium" style={{ color: 'hsl(var(--accent))' }}>{tx('6 AI Models Built-In')}</span>
             </div>
           </div>
 
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-            <span className="text-white">Predictive Intelligence</span>
+            <span className="text-white">{tx('Predictive Intelligence')}</span>
             <br />
             <span style={{ color: 'hsl(var(--accent))' }}>
-              Not Just Analytics
+              {tx('Not Just Analytics')}
             </span>
           </h2>
 
-          <p className="text-lg max-w-2xl text-left text-foreground/50">
-            Every model is trained on YOUR data. No generic predictions—tailored insights for your
-            unique business patterns.
+          <p className="text-lg max-w-2xl text-start text-foreground/50">
+            {tx('Every model is trained on YOUR data. No generic predictions—tailored insights for your unique business patterns.')}
           </p>
         </motion.div>
 
@@ -193,7 +193,7 @@ export default function AIFeatures() {
             >
               {/* Gradient accent line */}
               <div
-                className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${model.gradient} opacity-60`}
+                className={`absolute top-0 start-0 end-0 h-[2px] bg-gradient-to-r ${model.gradient} opacity-60`}
               />
 
               <div className="p-8">
@@ -205,15 +205,15 @@ export default function AIFeatures() {
                 </div>
 
                 {/* Title & Subtitle */}
-                <h3 className="text-xl font-semibold text-white mb-1">{model.title}</h3>
+                <h3 className="text-xl font-semibold text-white mb-1">{tx(model.title)}</h3>
                 <p
                   className="text-sm font-medium text-foreground mb-3"
                 >
-                  {model.subtitle}
+                  {tx(model.subtitle)}
                 </p>
 
                 {/* Description */}
-                <p className="text-gray-400 text-sm leading-relaxed mb-6">{model.description}</p>
+                <p className="text-gray-400 text-sm leading-relaxed mb-6">{tx(model.description)}</p>
 
                 {/* Stats */}
                 <div className="flex items-center gap-4">
@@ -251,8 +251,8 @@ export default function AIFeatures() {
               }}
             >
               <feature.icon className="w-5 h-5 mb-3 transition-colors text-foreground/50" />
-              <h4 className="text-sm font-medium text-white mb-1">{feature.title}</h4>
-              <p className="text-xs text-gray-500">{feature.description}</p>
+              <h4 className="text-sm font-medium text-white mb-1">{tx(feature.title)}</h4>
+              <p className="text-xs text-gray-500">{tx(feature.description)}</p>
             </div>
           ))}
         </motion.div>
@@ -266,15 +266,15 @@ export default function AIFeatures() {
         >
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-green-500" />
-            <span>Hybrid Inference (Local + Cloud)</span>
+            <span>{tx('Hybrid Inference (Local + Cloud)')}</span>
           </div>
           <div className="flex items-center gap-2">
             <ClockIcon className="w-4 h-4" />
             <span>&lt;50ms average latency</span>
           </div>
           <div className="flex items-center gap-2">
-            <span>Powered by</span>
-            <span className="font-medium text-gray-400">scikit-learn + Vertex AI</span>
+            <span>{tx('Powered by')}</span>
+            <span className="font-medium text-gray-400">{tx('scikit-learn + Vertex AI')}</span>
           </div>
         </motion.div>
       </div>

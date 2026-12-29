@@ -21,6 +21,7 @@ import {
 import { Search } from 'lucide-react';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface TopbarProps {
   /** Initial search value. */
@@ -86,11 +87,11 @@ export function Topbar({
         className="flex-1 flex items-center gap-2 max-w-md"
       >
         <label htmlFor="topbar-search" className="sr-only">
-          Search
+          {tx('Search')}
         </label>
         <div className="relative flex-1">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
+            className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -107,7 +108,7 @@ export function Topbar({
             }}
             placeholder={searchPlaceholder}
             className={cn(
-              'w-full h-9 pl-9 pr-3 rounded-full',
+              'w-full h-9 ps-9 pe-3 rounded-full',
               'bg-muted/40 border border-transparent text-body text-foreground',
               'placeholder:text-muted-foreground',
               'transition-colors duration-200',
@@ -118,7 +119,7 @@ export function Topbar({
         </div>
       </form>
 
-      <div className="flex items-center gap-3 ml-auto">
+      <div className="flex items-center gap-3 ms-auto">
         {!hideThemeToggle && <ThemeToggle />}
         {rightSlot}
       </div>

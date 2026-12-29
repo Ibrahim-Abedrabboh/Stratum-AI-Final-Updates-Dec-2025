@@ -15,6 +15,7 @@ import {
   ShieldExclamationIcon,
   ChevronRightIcon,
 } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 interface TrustStatusHeaderProps {
   /** null when no EMQ has been measured */
@@ -92,7 +93,7 @@ export function TrustStatusHeader({
       )}>
         <div className="flex items-center gap-2">
           <StatusIcon className={cn('w-5 h-5', status.color)} />
-          <span className="text-lg font-bold text-foreground">{scoreText}</span>
+          <span className="text-lg font-bold text-foreground">{tx(scoreText)}</span>
           {emqScore !== null && <ConfidenceBandBadge score={emqScore} size="sm" />}
         </div>
         <div className="h-4 w-px bg-foreground/10" />
@@ -127,11 +128,11 @@ export function TrustStatusHeader({
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h2 className="text-2xl font-bold text-foreground">EMQ {scoreText}</h2>
+                <h2 className="text-2xl font-bold text-foreground">{tx('EMQ {{scoreText}}', { scoreText: tx(scoreText) })}</h2>
                 {emqScore !== null && <ConfidenceBandBadge score={emqScore} />}
               </div>
               <p className="text-sm text-muted-foreground mt-1">
-                {status.message ?? t('trustPage.noSignalData')}
+                {tx(status.message) ?? t('trustPage.noSignalData')}
               </p>
             </div>
           </div>
@@ -141,8 +142,8 @@ export function TrustStatusHeader({
               onClick={onViewDetails}
               className="flex items-center gap-1 text-sm text-stratum-400 hover:text-stratum-300 transition-colors"
             >
-              View details
-              <ChevronRightIcon className="w-4 h-4" />
+              {tx('View details')}
+              <ChevronRightIcon className="rtl-flip w-4 h-4" />
             </button>
           )}
         </div>
@@ -154,13 +155,13 @@ export function TrustStatusHeader({
           </div>
           {budgetAtRisk > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Budget at Risk:</span>
+              <span className="text-sm text-muted-foreground">{tx('Budget at Risk:')}</span>
               <BudgetAtRiskChip amount={budgetAtRisk} currency={currency} />
             </div>
           )}
           {svi !== undefined && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Volatility:</span>
+              <span className="text-sm text-muted-foreground">{tx('Volatility:')}</span>
               <VolatilityBadge svi={svi} />
             </div>
           )}
@@ -175,12 +176,12 @@ export function TrustStatusHeader({
       )}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-foreground">Can I trust today?</span>
+            <span className="font-medium text-foreground">{tx('Can I trust today?')}</span>
             <span className={cn('font-semibold', status.color)}>
               {emqScore === null ? t('trustPage.trustUnknown') :
-               emqScore >= 90 ? 'Yes, data is reliable' :
-               emqScore >= 60 ? 'Partially, use with caution' :
-               'No, fix data issues first'}
+               emqScore >= 90 ? tx('Yes, data is reliable') :
+               emqScore >= 60 ? tx('Partially, use with caution') :
+               tx('No, fix data issues first')}
             </span>
           </div>
         </div>

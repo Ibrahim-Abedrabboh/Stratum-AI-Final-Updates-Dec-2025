@@ -13,6 +13,7 @@ import {
   getStatusLabel,
 } from '@/api/trustLayer'
 import { useCanFeature } from '@/stores/featureFlagsStore'
+import { tx } from '@/i18n/tx'
 
 // =============================================================================
 // Types
@@ -45,12 +46,12 @@ const MetricCardComponent: React.FC<{ card: MetricCard }> = ({ card }) => {
 
   return (
     <div className={`rounded-lg border p-4 ${statusColors[card.status]}`}>
-      <div className="text-sm font-medium text-gray-600">{card.title}</div>
+      <div className="text-sm font-medium text-gray-600">{tx(card.title)}</div>
       <div className={`text-2xl font-bold mt-1 ${valueColors[card.status]}`}>
         {card.value}
       </div>
       {card.description && (
-        <div className="text-xs text-gray-500 mt-1">{card.description}</div>
+        <div className="text-xs text-gray-500 mt-1">{tx(card.description)}</div>
       )}
     </div>
   )
@@ -87,7 +88,7 @@ const PlatformRow: React.FC<{ row: PlatformHealthRow }> = ({ row }) => {
   return (
     <tr className="border-b border-gray-100 hover:bg-gray-50">
       <td className="py-3 px-4">
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 rtl:space-x-reverse">
           <span className="text-lg">{platformIcons[row.platform] || '📊'}</span>
           <div>
             <div className="font-medium text-gray-900 capitalize">{row.platform}</div>
@@ -136,7 +137,7 @@ const PlatformRow: React.FC<{ row: PlatformHealthRow }> = ({ row }) => {
               ? 'bg-yellow-100 text-yellow-800'
               : 'bg-orange-100 text-orange-800'
           }`}>
-            {row.freshness_minutes} min
+            {tx('{{freshness_minutes}} min', { freshness_minutes: row.freshness_minutes })}
           </span>
         ) : (
           <span className="text-gray-400">-</span>
@@ -159,7 +160,7 @@ const PlatformRow: React.FC<{ row: PlatformHealthRow }> = ({ row }) => {
       </td>
       <td className="py-3 px-4 text-center">
         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[row.status]}`}>
-          {getStatusLabel(row.status)}
+          {tx(getStatusLabel(row.status))}
         </span>
       </td>
     </tr>
@@ -184,7 +185,7 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
     return (
       <div className="bg-gray-50 rounded-lg border border-gray-200 p-6 text-center">
         <div className="text-gray-500">
-          Signal Health feature is not enabled for your plan.
+          {tx('Signal Health feature is not enabled for your plan.')}
         </div>
       </div>
     )
@@ -208,12 +209,12 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
   if (error) {
     return (
       <div className="bg-red-50 rounded-lg border border-red-200 p-6">
-        <div className="text-red-700">Failed to load signal health data.</div>
+        <div className="text-red-700">{tx('Failed to load signal health data.')}</div>
         <button
           onClick={() => refetch()}
           className="mt-2 text-sm text-red-600 hover:text-red-800 underline"
         >
-          Try again
+          {tx('Try again')}
         </button>
       </div>
     )
@@ -230,8 +231,8 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
         className="px-6 py-4 border-b border-gray-200 flex items-center justify-between cursor-pointer hover:bg-gray-50"
         onClick={() => setExpanded(!expanded)}
       >
-        <div className="flex items-center space-x-3">
-          <h3 className="text-lg font-semibold text-gray-900">Signal Health</h3>
+        <div className="flex items-center space-x-3 rtl:space-x-reverse">
+          <h3 className="text-lg font-semibold text-gray-900">{tx('Signal Health')}</h3>
           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             data.status === 'ok' ? 'bg-green-100 text-green-800' :
             data.status === 'risk' ? 'bg-yellow-100 text-yellow-800' :
@@ -239,15 +240,15 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
             data.status === 'critical' ? 'bg-red-100 text-red-800' :
             'bg-gray-100 text-gray-800'
           }`}>
-            {getStatusLabel(data.status)}
+            {tx(getStatusLabel(data.status))}
           </span>
           {data.automation_blocked && (
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-              Automation Blocked
+              {tx('Automation Blocked')}
             </span>
           )}
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 rtl:space-x-reverse">
           <span className="text-sm text-gray-500">{data.date}</span>
           <svg
             className={`w-5 h-5 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
@@ -277,23 +278,23 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
               <table className="w-full">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-200">
-                    <th scope="col" className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Platform
+                    <th scope="col" className="py-3 px-4 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {tx('Platform')}
                     </th>
                     <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      EMQ Score
+                      {tx('EMQ Score')}
                     </th>
                     <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Event Loss
+                      {tx('Event Loss')}
                     </th>
                     <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Freshness
+                      {tx('Freshness')}
                     </th>
                     <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      API Health
+                      {tx('API Health')}
                     </th>
                     <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
+                      {tx('Status')}
                     </th>
                   </tr>
                 </thead>
@@ -311,12 +312,12 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {data.issues.length > 0 && (
                 <div className="bg-red-50 rounded-lg p-4">
-                  <h4 className="text-sm font-medium text-red-800 mb-2">Issues Detected</h4>
+                  <h4 className="text-sm font-medium text-red-800 mb-2">{tx('Issues Detected')}</h4>
                   <ul className="space-y-1">
                     {data.issues.map((issue, index) => (
                       <li key={index} className="text-sm text-red-700 flex items-start">
-                        <span className="mr-2">•</span>
-                        {issue}
+                        <span className="me-2">•</span>
+                        {tx(issue)}
                       </li>
                     ))}
                   </ul>
@@ -324,12 +325,12 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
               )}
               {data.actions.length > 0 && (
                 <div className="bg-blue-50 rounded-lg p-4">
-                  <h4 className="text-sm font-medium text-blue-800 mb-2">Recommended Actions</h4>
+                  <h4 className="text-sm font-medium text-blue-800 mb-2">{tx('Recommended Actions')}</h4>
                   <ul className="space-y-1">
                     {data.actions.map((action, index) => (
                       <li key={index} className="text-sm text-blue-700 flex items-start">
-                        <span className="mr-2">•</span>
-                        {action}
+                        <span className="me-2">•</span>
+                        {tx(action)}
                       </li>
                     ))}
                   </ul>
@@ -342,9 +343,9 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
           {data.platform_rows.length === 0 && data.cards.length === 0 && (
             <div className="text-center py-8">
               <div className="text-gray-400 text-4xl mb-3">📊</div>
-              <div className="text-gray-600">No signal health data available for this date.</div>
+              <div className="text-gray-600">{tx('No signal health data available for this date.')}</div>
               <div className="text-sm text-gray-500 mt-1">
-                Data will appear after the daily sync runs.
+                {tx('Data will appear after the daily sync runs.')}
               </div>
             </div>
           )}

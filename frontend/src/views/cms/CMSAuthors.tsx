@@ -20,6 +20,7 @@ import {
   useUpdateAuthor,
   useDeleteAuthor,
 } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 export default function CMSAuthors() {
   const { data, isLoading } = useAdminAuthors();
@@ -114,9 +115,9 @@ export default function CMSAuthors() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Authors</h1>
+          <h1 className="text-2xl font-bold text-white">{tx('Authors')}</h1>
           <p className="text-foreground/60 mt-1">
-            {authors.length} author{authors.length !== 1 ? 's' : ''}
+            {tx('{{count}} author{{s}}', { count: authors.length, s: authors.length !== 1 ? 's' : '' })}
           </p>
         </div>
         <button
@@ -124,7 +125,7 @@ export default function CMSAuthors() {
           className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          New Author
+          {tx('New Author')}
         </button>
       </div>
 
@@ -136,13 +137,13 @@ export default function CMSAuthors() {
       ) : authors.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
           <UserCircleIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-          <p className="text-foreground/60 mb-4">No authors yet</p>
+          <p className="text-foreground/60 mb-4">{tx('No authors yet')}</p>
           <button
             onClick={() => openEditor()}
             className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
-            Add your first author
+            {tx('Add your first author')}
           </button>
         </div>
       ) : (
@@ -187,7 +188,7 @@ export default function CMSAuthors() {
                   {author.job_title && (
                     <p className="text-sm text-foreground/50">
                       {author.job_title}
-                      {author.company && ` at ${author.company}`}
+                      {author.company && tx(' at {{company}}', { company: author.company })}
                     </p>
                   )}
                   {author.bio && (
@@ -197,11 +198,11 @@ export default function CMSAuthors() {
               </div>
 
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-foreground/5 text-xs text-foreground/40">
-                <span>{author.email || 'No email'}</span>
+                <span>{author.email || tx('No email')}</span>
                 <span
                   className={`px-2 py-0.5 rounded-full ${author.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}`}
                 >
-                  {author.is_active ? 'Active' : 'Inactive'}
+                  {author.is_active ? tx('Active') : tx('Inactive')}
                 </span>
               </div>
             </div>
@@ -215,7 +216,7 @@ export default function CMSAuthors() {
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10 sticky top-0 bg-neutral-900 z-10">
               <h2 className="text-lg font-semibold text-white">
-                {editingAuthor ? 'Edit Author' : 'New Author'}
+                {editingAuthor ? tx('Edit Author') : tx('New Author')}
               </h2>
               <button
                 onClick={() => setShowEditor(false)}
@@ -227,7 +228,7 @@ export default function CMSAuthors() {
 
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Name *</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Name *')}</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -240,23 +241,23 @@ export default function CMSAuthors() {
                     }));
                   }}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="Author name"
+                  placeholder={tx('Author name')}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Slug</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Slug')}</label>
                 <input
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData((f) => ({ ...f, slug: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="author-slug"
+                  placeholder={tx('author-slug')}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Email</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Email')}</label>
                 <input
                   type="email"
                   value={formData.email}
@@ -267,19 +268,19 @@ export default function CMSAuthors() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Bio</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Bio')}</label>
                 <textarea
                   value={formData.bio}
                   onChange={(e) => setFormData((f) => ({ ...f, bio: e.target.value }))}
                   rows={3}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
-                  placeholder="Short bio..."
+                  placeholder={tx('Short bio...')}
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  Avatar URL
+                  {tx('Avatar URL')}
                 </label>
                 <input
                   type="url"
@@ -293,33 +294,33 @@ export default function CMSAuthors() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    Job Title
+                    {tx('Job Title')}
                   </label>
                   <input
                     type="text"
                     value={formData.job_title}
                     onChange={(e) => setFormData((f) => ({ ...f, job_title: e.target.value }))}
                     className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                    placeholder="Content Writer"
+                    placeholder={tx('Content Writer')}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    Company
+                    {tx('Company')}
                   </label>
                   <input
                     type="text"
                     value={formData.company}
                     onChange={(e) => setFormData((f) => ({ ...f, company: e.target.value }))}
                     className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                    placeholder="Stratum AI"
+                    placeholder={tx('Stratum AI')}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Twitter</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Twitter')}</label>
                   <input
                     type="text"
                     value={formData.twitter_handle}
@@ -327,11 +328,11 @@ export default function CMSAuthors() {
                       setFormData((f) => ({ ...f, twitter_handle: e.target.value }))
                     }
                     className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                    placeholder="@handle"
+                    placeholder={tx('@handle')}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">GitHub</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('GitHub')}</label>
                   <input
                     type="text"
                     value={formData.github_handle}
@@ -339,14 +340,14 @@ export default function CMSAuthors() {
                       setFormData((f) => ({ ...f, github_handle: e.target.value }))
                     }
                     className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                    placeholder="username"
+                    placeholder={tx('username')}
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  LinkedIn URL
+                  {tx('LinkedIn URL')}
                 </label>
                 <input
                   type="url"
@@ -358,7 +359,7 @@ export default function CMSAuthors() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Website</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Website')}</label>
                 <input
                   type="url"
                   value={formData.website_url}
@@ -375,7 +376,7 @@ export default function CMSAuthors() {
                   onChange={(e) => setFormData((f) => ({ ...f, is_active: e.target.checked }))}
                   className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-purple-600 focus:ring-purple-500"
                 />
-                <span className="text-sm text-foreground/70">Active author</span>
+                <span className="text-sm text-foreground/70">{tx('Active author')}</span>
               </label>
             </div>
 
@@ -384,7 +385,7 @@ export default function CMSAuthors() {
                 onClick={() => setShowEditor(false)}
                 className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSave}
@@ -394,10 +395,10 @@ export default function CMSAuthors() {
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {createMutation.isPending || updateMutation.isPending
-                  ? 'Saving...'
+                  ? tx('Saving...')
                   : editingAuthor
-                    ? 'Update'
-                    : 'Create'}
+                    ? tx('Update')
+                    : tx('Create')}
               </button>
             </div>
           </div>
@@ -408,23 +409,23 @@ export default function CMSAuthors() {
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-white mb-2">Delete Author</h3>
+            <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete Author')}</h3>
             <p className="text-foreground/60 mb-6">
-              Posts by this author will become unassigned.
+              {tx('Posts by this author will become unassigned.')}
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>
             </div>
           </div>

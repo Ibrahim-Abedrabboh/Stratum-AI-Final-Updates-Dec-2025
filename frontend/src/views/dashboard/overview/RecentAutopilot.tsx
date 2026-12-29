@@ -13,6 +13,7 @@ import { StatusPill } from '@/components/primitives/StatusPill';
 import { ACTION_LABEL } from './actionLabels';
 import { TrustScore } from './TrustScore';
 import type { AutopilotDecisionRow } from './types';
+import { tx } from '@/i18n/tx';
 
 interface RecentAutopilotProps {
   rows: AutopilotDecisionRow[];
@@ -52,7 +53,7 @@ export function RecentAutopilot({ rows, loading, error, onRowClick }: RecentAuto
         header: 'Action',
         cell: (r) => (
           <span className="text-meta text-muted-foreground font-mono uppercase tracking-[0.06em]">
-            {ACTION_LABEL[r.action]}
+            {tx(ACTION_LABEL[r.action])}
           </span>
         ),
         hideOnMobile: true,
@@ -62,7 +63,7 @@ export function RecentAutopilot({ rows, loading, error, onRowClick }: RecentAuto
         header: 'Result',
         cell: (r) => (
           <StatusPill variant={RESULT_VARIANT[r.result]} size="sm">
-            {r.result}
+            {tx(r.result)}
           </StatusPill>
         ),
         className: 'w-32',
@@ -73,7 +74,7 @@ export function RecentAutopilot({ rows, loading, error, onRowClick }: RecentAuto
         cell: (r) =>
           r.acceptedBy ? (
             <span className="flex flex-col leading-tight">
-              <span className="text-foreground">{r.acceptedBy.name ?? 'Unknown user'}</span>
+              <span className="text-foreground">{r.acceptedBy.name ?? tx('Unknown user')}</span>
               {r.acceptedBy.department && (
                 <span className="text-meta text-muted-foreground font-mono uppercase tracking-[0.06em]">
                   {r.acceptedBy.department}
@@ -101,10 +102,10 @@ export function RecentAutopilot({ rows, loading, error, onRowClick }: RecentAuto
     <Card className="p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-h3 font-medium tracking-tight text-foreground">
-          Recent autopilot decisions
+          {tx('Recent autopilot decisions')}
         </h3>
         <span className="text-meta uppercase tracking-[0.06em] font-mono text-muted-foreground">
-          Last 24h
+          {tx('Last 24h')}
         </span>
       </div>
       <DataTable
@@ -113,9 +114,9 @@ export function RecentAutopilot({ rows, loading, error, onRowClick }: RecentAuto
         rowKey={(r) => r.id}
         loading={loading}
         loadingRows={5}
-        emptyMessage="No autopilot decisions in the last 24 hours."
-        error={error}
-        ariaLabel="Recent autopilot decisions"
+        emptyMessage={tx('No autopilot decisions in the last 24 hours.')}
+        error={tx(error)}
+        ariaLabel={tx('Recent autopilot decisions')}
         onRowClick={onRowClick}
       />
     </Card>

@@ -10,6 +10,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SEO } from '@/components/common/SEO';
 import { ErrorScreen } from '@/components/common/ErrorScreen';
+import { tx } from '@/i18n/tx';
 
 export default function Unauthorized() {
   const navigate = useNavigate();
@@ -18,16 +19,16 @@ export default function Unauthorized() {
   return (
     <>
       <SEO
-        title="Access Denied"
-        description="You don't have permission to view this page."
+        title={tx('Access Denied')}
+        description={tx('You don\'t have permission to view this page.')}
         noIndex
       />
       <ErrorScreen
         code="403"
-        status="Gate · Blocked"
+        status={tx('Gate · Blocked')}
         tone="blocked"
-        title="Access gated"
-        body="You don't have clearance for this page. If you think that's wrong, your workspace administrator can adjust your role."
+        title={tx('Access gated')}
+        body={tx('You don\'t have clearance for this page. If you think that\'s wrong, your workspace administrator can adjust your role.')}
         diagnostics={[
           { label: 'Requested', value: pathname || '/' },
           { label: 'Clearance', value: 'insufficient' },

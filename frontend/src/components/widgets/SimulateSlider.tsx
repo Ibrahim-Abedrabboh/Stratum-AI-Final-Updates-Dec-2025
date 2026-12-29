@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { cn, formatCurrency, formatPercent, formatCompactNumber } from '@/lib/utils'
 import { SmartTooltip } from '../guide/SmartTooltip'
+import { ltrSign, tx } from '@/i18n/tx'
 
 interface SimulationInput {
   budgetChange: number // -50 to +100 percent
@@ -170,9 +171,9 @@ function Simulator({
   ) => (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <SmartTooltip content={tooltip} position="right">
+        <SmartTooltip content={tx(tooltip)} position="right">
           <span className="text-sm font-medium flex items-center gap-1">
-            {label}
+            {tx(label)}
             <Info className="w-3.5 h-3.5 text-muted-foreground" />
           </span>
         </SmartTooltip>
@@ -183,7 +184,7 @@ function Simulator({
             value < 0 && 'text-red-500'
           )}
         >
-          {value > 0 ? '+' : ''}
+          {value > 0 ? ltrSign('+') : ltrSign('')}
           {value}%
         </span>
       </div>
@@ -214,7 +215,7 @@ function Simulator({
         )}
       >
         {change > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-        {change > 0 ? '+' : ''}
+        {change > 0 ? ltrSign('+') : ltrSign('')}
         {formatPercent(change)}
       </span>
     )
@@ -239,8 +240,8 @@ function Simulator({
         <button
           onClick={resetInputs}
           className="p-2 rounded-lg hover:bg-muted transition-colors"
-          title="Reset"
-          aria-label="Reset"
+          title={tx('Reset')}
+          aria-label={tx('Reset')}
         >
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -313,7 +314,7 @@ function Simulator({
               <div className="p-3 rounded-lg bg-muted/50">
                 <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
                   <Target className="w-3 h-3" />
-                  ROAS
+                  {tx('ROAS')}
                 </div>
                 <div className="font-semibold">{result.estimatedROAS.toFixed(2)}x</div>
                 {getChangeIndicator(campaign.currentROAS, result.estimatedROAS)}

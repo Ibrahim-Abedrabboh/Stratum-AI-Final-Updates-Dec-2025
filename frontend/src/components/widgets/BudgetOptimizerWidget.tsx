@@ -8,6 +8,7 @@ import { Wallet, RefreshCw, ArrowUpRight, ArrowDownRight, MinusCircle } from 'lu
 import { useBudgetOptimization } from '@/api/predictions'
 import { cn } from '@/lib/utils'
 import { WidgetState } from './WidgetState'
+import { ltrSign, tx } from '@/i18n/tx'
 
 interface BudgetOptimizerWidgetProps {
   className?: string
@@ -42,16 +43,16 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
               <Wallet className="w-5 h-5 text-violet-500" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Budget Optimizer</h3>
+              <h3 className="font-semibold text-foreground">{tx('Budget Optimizer')}</h3>
               <p className="text-xs text-muted-foreground">
-                Suggested split of your current spend
+                {tx('Suggested split of your current spend')}
               </p>
             </div>
           </div>
           <button
             onClick={() => query.refetch()}
             disabled={query.isFetching}
-            aria-label="Refresh optimization"
+            aria-label={tx('Refresh optimization')}
             className="p-2 hover:bg-muted rounded-lg transition-colors disabled:opacity-50"
           >
             <RefreshCw className={cn('w-4 h-4', query.isFetching && 'animate-spin')} />
@@ -61,7 +62,7 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
 
       <div className="p-6 space-y-6">
         {reallocations.length === 0 ? (
-          <WidgetState query={query} emptyMessage="No campaigns to optimize" />
+          <WidgetState query={query} emptyMessage={tx('No campaigns to optimize')} />
         ) : (
           <>
             {/* Summary Stats */}
@@ -69,25 +70,25 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
               <div className="p-3 bg-green-500/10 rounded-lg">
                 <div className="flex items-center gap-2 mb-1">
                   <ArrowUpRight className="w-4 h-4 text-green-500" />
-                  <span className="text-xs text-muted-foreground">Scale Up</span>
+                  <span className="text-xs text-muted-foreground">{tx('Scale Up')}</span>
                 </div>
                 <div className="text-xl font-bold text-green-500">{increaseCount}</div>
-                <div className="text-xs text-muted-foreground">campaigns</div>
+                <div className="text-xs text-muted-foreground">{tx('campaigns')}</div>
               </div>
               <div className="p-3 bg-amber-500/10 rounded-lg">
                 <div className="flex items-center gap-2 mb-1">
                   <ArrowDownRight className="w-4 h-4 text-amber-500" />
-                  <span className="text-xs text-muted-foreground">Reduce</span>
+                  <span className="text-xs text-muted-foreground">{tx('Reduce')}</span>
                 </div>
                 <div className="text-xl font-bold text-amber-500">{decreaseCount}</div>
-                <div className="text-xs text-muted-foreground">campaigns</div>
+                <div className="text-xs text-muted-foreground">{tx('campaigns')}</div>
               </div>
             </div>
 
             {/* Reallocation Recommendations */}
             <div>
               <h4 className="text-sm font-medium text-foreground mb-3">
-                Budget Recommendations
+                {tx('Budget Recommendations')}
               </h4>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {reallocations.slice(0, 6).map((item, index) => (
@@ -121,13 +122,13 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
                           </p>
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
+                      <div className="text-end flex-shrink-0">
                         <div className={cn(
                           'text-sm font-semibold',
                           item.action === 'increase' ? 'text-green-500' :
                           item.action === 'decrease' ? 'text-amber-500' : 'text-muted-foreground'
                         )}>
-                          {item.change_percent > 0 ? '+' : ''}{item.change_percent.toFixed(0)}%
+                          {item.change_percent > 0 ? ltrSign('+') : ltrSign('')}{item.change_percent.toFixed(0)}%
                         </div>
                         <div className="text-xs text-muted-foreground">
                           {formatCurrency(item.current_budget)} → {formatCurrency(item.recommended_budget)}

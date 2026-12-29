@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Command, Keyboard, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface Shortcut {
   keys: string[];
@@ -167,20 +168,20 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
                   <Keyboard className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold">Keyboard Shortcuts</h2>
-                  <p className="text-sm text-muted-foreground">Navigate faster with shortcuts</p>
+                  <h2 className="text-lg font-semibold">{tx('Keyboard Shortcuts')}</h2>
+                  <p className="text-sm text-muted-foreground">{tx('Navigate faster with shortcuts')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Key>Cmd</Key>
+                  <Key>{tx('Cmd')}</Key>
                   <span>+</span>
                   <Key>/</Key>
-                  <span className="ml-1">to toggle</span>
+                  <span className="ms-1">{tx('to toggle')}</span>
                 </div>
                 <button
                   onClick={onClose}
-                  aria-label="Close"
+                  aria-label={tx('Close')}
                   className="p-2 rounded-lg hover:bg-accent transition-colors"
                 >
                   <X className="h-5 w-5" />
@@ -194,7 +195,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
                 {SHORTCUTS.map((category) => (
                   <div key={category.name}>
                     <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                      {category.name}
+                      {tx(category.name)}
                     </h3>
                     <div className="space-y-2">
                       {category.shortcuts.map((shortcut, index) => (
@@ -202,14 +203,14 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
                           key={index}
                           className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-accent/50 transition-colors"
                         >
-                          <span className="text-sm">{shortcut.description}</span>
+                          <span className="text-sm">{tx(shortcut.description)}</span>
                           <div className="flex items-center gap-1">
                             {shortcut.keys.map((key, keyIndex) => (
                               <React.Fragment key={keyIndex}>
                                 {keyIndex > 0 && (
                                   <span className="text-muted-foreground text-xs mx-0.5">+</span>
                                 )}
-                                <Key>{key}</Key>
+                                <Key>{tx(key)}</Key>
                               </React.Fragment>
                             ))}
                           </div>
@@ -224,13 +225,12 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
               <div className="mt-6 p-4 rounded-xl bg-primary/5 border">
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center shrink-0">
-                    <span className="text-purple-500 font-mono text-sm font-bold">vim</span>
+                    <span className="text-purple-500 font-mono text-sm font-bold">{tx('vim')}</span>
                   </div>
                   <div>
-                    <h4 className="font-medium text-sm">Vim-style Navigation</h4>
+                    <h4 className="font-medium text-sm">{tx('Vim-style Navigation')}</h4>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Use <Key>J</Key> and <Key>K</Key> to navigate lists, <Key>G</Key> + letter for
-                      quick navigation. Power users can enable full vim mode in settings.
+                      {tx('Use')} <Key>J</Key> {tx('and')} <Key>K</Key> {tx('to navigate lists,')} <Key>G</Key> {tx('+ letter for quick navigation. Power users can enable full vim mode in settings.')}
                     </p>
                   </div>
                 </div>
@@ -240,13 +240,13 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
             {/* Footer */}
             <div className="px-6 py-3 border-t bg-muted/30 flex items-center justify-between">
               <p className="text-xs text-muted-foreground">
-                Pro tip: Most shortcuts work without holding Cmd
+                {tx('Pro tip: Most shortcuts work without holding Cmd')}
               </p>
               <button
                 onClick={onClose}
                 className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
               >
-                Done
+                {tx('Done')}
               </button>
             </div>
           </motion.div>

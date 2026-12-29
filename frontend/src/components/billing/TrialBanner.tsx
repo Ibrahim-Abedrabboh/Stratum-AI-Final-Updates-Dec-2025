@@ -26,6 +26,7 @@ import { Link } from 'react-router-dom';
 import { AlertOctagon, Sparkles, X } from 'lucide-react';
 import { useSubscriptionStatus } from '@/api/subscription';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 const DISMISS_KEY = 'stratum-trial-banner-dismissed';
 const URGENT_THRESHOLD_DAYS = 3;
@@ -99,11 +100,11 @@ export function TrialBanner() {
 
   const headline =
     state.kind === 'expired'
-      ? 'Trial ended.'
+      ? tx('Trial ended.')
       : urgent && state.kind === 'trial'
-        ? `Trial ending in ${state.days} day${state.days === 1 ? '' : 's'}.`
+        ? tx('Trial ending in {{days}} day{{s}}.', { days: state.days, s: state.days === 1 ? '' : 's' })
         : state.kind === 'trial'
-          ? `${state.days} days left in your Starter trial.`
+          ? tx('{{days}} days left in your Starter trial.', { days: state.days })
           : '';
 
   const body =
@@ -119,8 +120,8 @@ export function TrialBanner() {
     >
       <Icon aria-hidden="true" className={cn('w-4 h-4 flex-shrink-0', iconTone)} />
       <div className="flex-1 min-w-0 text-body">
-        <span className="font-medium">{headline}</span>
-        <span className="text-muted-foreground ml-1.5">{body}</span>
+        <span className="font-medium">{tx(headline)}</span>
+        <span className="text-muted-foreground ms-1.5">{tx(body)}</span>
       </div>
       <Link
         to="/dashboard/plans"
@@ -131,7 +132,7 @@ export function TrialBanner() {
           ctaTone
         )}
       >
-        {isExpired ? 'Reactivate' : 'Upgrade'}
+        {isExpired ? tx('Reactivate') : tx('Upgrade')}
       </Link>
       {!isExpired && (
         <button
@@ -140,7 +141,7 @@ export function TrialBanner() {
             writeDismissed();
             setDismissed(true);
           }}
-          aria-label="Dismiss trial banner"
+          aria-label={tx('Dismiss trial banner')}
           className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="w-3.5 h-3.5" />

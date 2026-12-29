@@ -9,9 +9,10 @@ import { Mail, Lock, Eye, EyeOff, Clock, AlertCircle, ArrowRight } from 'lucide-
 import { useAuth } from '@/contexts/AuthContext';
 import { pageSEO, SEO } from '@/components/common/SEO';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
+import { tx } from '@/i18n/tx';
 
-const FONT_STACK = 'Geist, system-ui, sans-serif';
-const MONO_STACK = 'Geist Mono, monospace';
+const FONT_STACK = 'Geist, Cairo, system-ui, sans-serif';
+const MONO_STACK = 'Geist Mono, Cairo, monospace';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ export default function Login() {
   const formatCountdown = useCallback((secs: number) => {
     const mins = Math.floor(secs / 60);
     const remaining = secs % 60;
-    return mins > 0 ? `${mins}m ${remaining.toString().padStart(2, '0')}s` : `${remaining}s`;
+    return mins > 0 ? tx('{{minutes}}m {{seconds}}s', { minutes: mins, seconds: remaining.toString().padStart(2, '0') }) : tx('{{seconds}}s', { seconds: remaining });
   }, []);
 
   const isLockedOut = lockoutSeconds > 0;
@@ -61,13 +62,13 @@ export default function Login() {
 
   const emailError =
     touched.email && !email.trim()
-      ? 'Email is required'
+      ? tx('Email is required')
       : touched.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-        ? 'Please enter a valid email'
+        ? tx('Please enter a valid email')
         : '';
   const passwordError =
     touched.password && !password
-      ? 'Password is required'
+      ? tx('Password is required')
       : touched.password && password.length > 0 && password.length < 6
         ? 'Password must be at least 6 characters'
         : '';
@@ -86,7 +87,7 @@ export default function Login() {
 
     if (!actualEmail || !actualPassword) {
       setTouched({ email: true, password: true });
-      setError('Please fill in all fields');
+      setError(tx('Please fill in all fields'));
       return;
     }
 
@@ -108,12 +109,12 @@ export default function Login() {
         navigate(from, { replace: true });
       } else if (result.lockoutSeconds) {
         setLockoutSeconds(result.lockoutSeconds);
-        setError('Too many failed login attempts.');
+        setError(tx('Too many failed login attempts.'));
       } else {
-        setError(result.error || 'Login failed');
+        setError(tx(result.error) || tx('Login failed'));
       }
     } catch {
-      setError('An unexpected error occurred');
+      setError(tx('An unexpected error occurred'));
     } finally {
       setIsLoading(false);
     }
@@ -124,7 +125,7 @@ export default function Login() {
     setError('');
 
     if (!mfaCode || mfaCode.length < 6) {
-      setError('Enter the 6-digit code from your authenticator app');
+      setError(tx('Enter the 6-digit code from your authenticator app'));
       return;
     }
 
@@ -140,10 +141,10 @@ export default function Login() {
         }
         navigate(from, { replace: true });
       } else {
-        setError(result.error || 'Verification failed');
+        setError(tx(result.error) || tx('Verification failed'));
       }
     } catch {
-      setError('An unexpected error occurred');
+      setError(tx('An unexpected error occurred'));
     } finally {
       setIsLoading(false);
     }
@@ -195,33 +196,33 @@ export default function Login() {
                   className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]"
                   style={{ boxShadow: '0 0 8px #FF5A1F' }}
                 />
-                Sign in
+                {tx('Sign in')}
               </span>
               <h1 className="text-[34px] leading-[1.1] tracking-tight font-medium mt-5">
-                Welcome back.
+                {tx('Welcome back.')}
               </h1>
               <p className="text-[14.5px] text-[#9A9A9A] mt-2">
-                Access your trust-gated revenue operations.
+                {tx('Access your trust-gated revenue operations.')}
               </p>
             </div>
 
             {mfaRequired ? (
               <form onSubmit={handleMfaSubmit} className="space-y-5">
                 <div>
-                  <h2 className="text-lg font-medium text-white">Two-factor authentication</h2>
+                  <h2 className="text-lg font-medium text-white">{tx('Two-factor authentication')}</h2>
                   <p className="text-[13px] text-[#9A9A9A] mt-1">
-                    Enter the 6-digit code from your authenticator app, or a backup code.
+                    {tx('Enter the 6-digit code from your authenticator app, or a backup code.')}
                   </p>
                 </div>
                 {error && (
                   <div className="flex items-start gap-2 p-3 rounded-[12px] text-sm bg-[rgba(239,68,68,0.08)] border border-red-500/30 text-red-300">
                     <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                    <span>{error}</span>
+                    <span>{tx(error)}</span>
                   </div>
                 )}
                 <div>
                   <label htmlFor="mfa-code" className="block text-[13px] text-[#9A9A9A] mb-1.5">
-                    Verification code
+                    {tx('Verification code')}
                   </label>
                   <input
                     id="mfa-code"
@@ -243,14 +244,14 @@ export default function Login() {
                   className="w-full h-12 rounded-full bg-[#FF5A1F] text-white font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
                   style={{ boxShadow: '0 4px 14px rgba(255,90,31,0.3)' }}
                 >
-                  {isLoading ? 'Verifying...' : 'Verify'}
+                  {isLoading ? tx('Verifying...') : tx('Verify')}
                 </button>
                 <button
                   type="button"
                   onClick={cancelMfa}
                   className="w-full text-[13px] text-[#9A9A9A] hover:text-white transition-colors"
                 >
-                  Back to sign in
+                  {tx('Back to sign in')}
                 </button>
               </form>
             ) : (
@@ -261,14 +262,13 @@ export default function Login() {
                   <Mail className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <div>
                     <span>
-                      Please verify your email before signing in. Check your inbox for a
-                      verification link.
+                      {tx('Please verify your email before signing in. Check your inbox for a verification link.')}
                     </span>
                     <Link
                       to="/verify-email"
                       className="block mt-1 text-[#FF5A1F] font-medium hover:text-[#FF8A4A] transition-colors text-xs"
                     >
-                      Resend verification email
+                      {tx('Resend verification email')}
                     </Link>
                   </div>
                 </div>
@@ -280,10 +280,10 @@ export default function Login() {
                   <Clock className="w-5 h-5 flex-shrink-0 animate-pulse" />
                   <div className="flex-1">
                     <p className="font-semibold text-white text-sm mb-0.5">
-                      Account temporarily locked
+                      {tx('Account temporarily locked')}
                     </p>
                     <p>
-                      Too many failed attempts. Try again in{' '}
+                      {tx('Too many failed attempts. Try again in')}{' '}
                       <span className="font-semibold text-white">
                         {formatCountdown(lockoutSeconds)}
                       </span>
@@ -296,7 +296,7 @@ export default function Login() {
               {error && !isLockedOut && (
                 <div className="flex items-center gap-2 p-3 rounded-[12px] text-sm bg-red-500/10 border border-red-500/30 text-red-400">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>{error}</span>
+                  <span>{tx(error)}</span>
                 </div>
               )}
 
@@ -304,13 +304,13 @@ export default function Login() {
               <div className="space-y-2">
                 <label
                   htmlFor="login-email"
-                  className="text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B] ml-1"
+                  className="text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B] ms-1"
                   style={{ fontFamily: MONO_STACK }}
                 >
-                  Email
+                  {tx('Email')}
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Mail className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
                   <input
                     id="login-email"
                     name="email"
@@ -325,35 +325,35 @@ export default function Login() {
                     disabled={isLoading}
                     aria-invalid={!!emailError}
                     aria-describedby={emailError ? 'login-email-error' : undefined}
-                    className="w-full h-12 bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] rounded-[12px] pl-11 pr-4 text-sm text-white placeholder-[#6B6B6B] outline-none focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors"
+                    className="w-full h-12 bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] rounded-[12px] ps-11 pe-4 text-sm text-white placeholder-[#6B6B6B] outline-none focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors"
                   />
                 </div>
                 {emailError && (
-                  <p id="login-email-error" className="text-xs text-red-400 mt-1 ml-1">
-                    {emailError}
+                  <p id="login-email-error" className="text-xs text-red-400 mt-1 ms-1">
+                    {tx(emailError)}
                   </p>
                 )}
               </div>
 
               {/* Password */}
               <div className="space-y-2">
-                <div className="flex justify-between items-center ml-1">
+                <div className="flex justify-between items-center ms-1">
                   <label
                     htmlFor="login-password"
                     className="text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B]"
                     style={{ fontFamily: MONO_STACK }}
                   >
-                    Password
+                    {tx('Password')}
                   </label>
                   <Link
                     to="/forgot-password"
                     className="text-xs text-[#FF5A1F] hover:text-[#FF8A4A] transition-colors font-medium"
                   >
-                    Forgot?
+                    {tx('Forgot?')}
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
                   <input
                     id="login-password"
                     name="password"
@@ -368,20 +368,20 @@ export default function Login() {
                     disabled={isLoading}
                     aria-invalid={!!passwordError}
                     aria-describedby={passwordError ? 'login-password-error' : undefined}
-                    className="w-full h-12 bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] rounded-[12px] pl-11 pr-11 text-sm text-white placeholder-[#6B6B6B] outline-none focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors"
+                    className="w-full h-12 bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] rounded-[12px] ps-11 pe-11 text-sm text-white placeholder-[#6B6B6B] outline-none focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors"
                   />
                   <button
                     type="button"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? tx('Hide password') : tx('Show password')}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
                 {passwordError && (
-                  <p id="login-password-error" className="text-xs text-red-400 mt-1 ml-1">
-                    {passwordError}
+                  <p id="login-password-error" className="text-xs text-red-400 mt-1 ms-1">
+                    {tx(passwordError)}
                   </p>
                 )}
               </div>
@@ -395,7 +395,7 @@ export default function Login() {
                   onChange={() => setRememberMe(!rememberMe)}
                   className="w-4 h-4 rounded border border-[#262626] bg-[#141414] accent-[#FF5A1F] cursor-pointer"
                 />
-                <span className="text-[13px] text-[#9A9A9A]">Keep session active for 24h</span>
+                <span className="text-[13px] text-[#9A9A9A]">{tx('Keep session active for 24h')}</span>
               </label>
 
               {/* Submit */}
@@ -408,7 +408,7 @@ export default function Login() {
                 {isLockedOut ? (
                   <span className="flex items-center gap-2">
                     <Clock className="w-5 h-5" />
-                    Locked — {formatCountdown(lockoutSeconds)}
+                    {tx('Locked — {{lockoutSeconds}}', { lockoutSeconds: formatCountdown(lockoutSeconds) })}
                   </span>
                 ) : isLoading ? (
                   <span className="flex items-center gap-2">
@@ -428,12 +428,12 @@ export default function Login() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       />
                     </svg>
-                    Signing in...
+                    {tx('Signing in...')}
                   </span>
                 ) : (
                   <>
-                    Sign in
-                    <ArrowRight className="w-4 h-4" />
+                    {tx('Sign in')}
+                    <ArrowRight className="rtl-flip w-4 h-4" />
                   </>
                 )}
               </button>
@@ -443,12 +443,12 @@ export default function Login() {
             {/* Footer */}
             <div className="mt-10 pt-6 border-t border-[#1F1F1F]">
               <p className="text-[13px] text-[#9A9A9A]">
-                Don't have an account?
+                {tx('Don\'t have an account?')}
                 <Link
                   to="/signup"
-                  className="text-white hover:text-[#FF5A1F] transition-colors font-medium ml-1"
+                  className="text-white hover:text-[#FF5A1F] transition-colors font-medium ms-1"
                 >
-                  Create one
+                  {tx('Create one')}
                 </Link>
               </p>
               <div
@@ -456,13 +456,13 @@ export default function Login() {
                 style={{ fontFamily: MONO_STACK }}
               >
                 <a href="/privacy" className="hover:text-white transition-colors">
-                  Privacy
+                  {tx('Privacy')}
                 </a>
                 <a href="/terms" className="hover:text-white transition-colors">
-                  Terms
+                  {tx('Terms')}
                 </a>
                 <a href="/contact" className="hover:text-white transition-colors">
-                  Support
+                  {tx('Support')}
                 </a>
               </div>
             </div>

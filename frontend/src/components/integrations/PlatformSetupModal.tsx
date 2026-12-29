@@ -18,6 +18,7 @@ import {
   InformationCircleIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // ─── Platform Credential Definitions ────────────────────────────────────────
 
@@ -858,8 +859,8 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
         <div className={cn('relative rounded-t-2xl p-6 bg-gradient-to-r', platform.color)}>
           <button
             onClick={onClose}
-            aria-label="Close"
-            className="absolute top-4 right-4 p-1.5 rounded-lg bg-black/20 hover:bg-black/40 transition-colors text-white"
+            aria-label={tx('Close')}
+            className="absolute top-4 end-4 p-1.5 rounded-lg bg-black/20 hover:bg-black/40 transition-colors text-white"
           >
             <XMarkIcon className="h-5 w-5" />
           </button>
@@ -868,27 +869,27 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               <span className="text-xl font-bold text-white">{platform.icon}</span>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">{platform.name}</h2>
-              <p className="text-sm text-foreground/80">{platform.subtitle}</p>
+              <h2 className="text-xl font-bold text-white">{tx(platform.name)}</h2>
+              <p className="text-sm text-foreground/80">{tx(platform.subtitle)}</p>
             </div>
           </div>
-          <p className="mt-3 text-sm text-foreground/70">{platform.description}</p>
+          <p className="mt-3 text-sm text-foreground/70">{tx(platform.description)}</p>
 
           {/* Auth badge + API version */}
           <div className="flex items-center gap-2 mt-3">
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-foreground/15 text-white text-xs font-medium">
               <ShieldCheckIcon className="h-3.5 w-3.5" />
               {platform.authMethod === 'oauth'
-                ? 'OAuth 2.0'
+                ? tx('OAuth 2.0')
                 : platform.authMethod === 'oauth+api-key'
-                  ? 'OAuth 2.0 + API Key'
+                  ? tx('OAuth 2.0 + API Key')
                   : platform.authMethod === 'webhook'
-                    ? 'Webhook'
-                    : 'API Key'}
+                    ? tx('Webhook')
+                    : tx('API Key')}
             </span>
             {platform.apiVersion && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-foreground/15 text-white text-xs font-medium">
-                API {platform.apiVersion}
+                {tx('API {{apiVersion}}', { apiVersion: platform.apiVersion })}
               </span>
             )}
           </div>
@@ -905,8 +906,8 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                 : 'text-foreground/50 hover:text-foreground/80'
             )}
           >
-            <KeyIcon className="h-4 w-4 inline mr-2" />
-            Required Credentials
+            <KeyIcon className="h-4 w-4 inline me-2" />
+            {tx('Required Credentials')}
           </button>
           <button
             onClick={() => setActiveTab('info')}
@@ -917,8 +918,8 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                 : 'text-foreground/50 hover:text-foreground/80'
             )}
           >
-            <InformationCircleIcon className="h-4 w-4 inline mr-2" />
-            Setup Info
+            <InformationCircleIcon className="h-4 w-4 inline me-2" />
+            {tx('Setup Info')}
           </button>
         </div>
 
@@ -930,7 +931,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               <div>
                 <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-red-400" />
-                  Required ({requiredFields.length})
+                  {tx('Required ({{count}})', { count: requiredFields.length })}
                 </h3>
                 <div className="space-y-3">
                   {requiredFields.map((field) => (
@@ -951,7 +952,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-gray-400" />
-                    Optional ({optionalFields.length})
+                    {tx('Optional ({{count}})', { count: optionalFields.length })}
                   </h3>
                   <div className="space-y-3">
                     {optionalFields.map((field) => (
@@ -974,7 +975,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               {platform.oauthScopes && platform.oauthScopes.length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3">
-                    OAuth Scopes Required
+                    {tx('OAuth Scopes Required')}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {platform.oauthScopes.map((scope) => (
@@ -982,7 +983,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                         key={scope}
                         className="inline-block px-2.5 py-1 text-xs rounded-md bg-foreground/5 text-foreground/70 border border-foreground/10 font-mono"
                       >
-                        {scope}
+                        {tx(scope)}
                       </span>
                     ))}
                   </div>
@@ -993,7 +994,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               {platform.capiEvents && platform.capiEvents.length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3">
-                    Supported Events
+                    {tx('Supported Events')}
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {platform.capiEvents.map((event) => (
@@ -1001,7 +1002,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                         key={event}
                         className="inline-block px-3 py-1.5 text-xs rounded-full bg-emerald-950/40 text-emerald-400 border border-emerald-800/50"
                       >
-                        {event}
+                        {tx(event)}
                       </span>
                     ))}
                   </div>
@@ -1012,7 +1013,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               {platform.audienceFormat && (
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3">
-                    Audience Sync Format
+                    {tx('Audience Sync Format')}
                   </h3>
                   <p className="text-sm text-foreground/60">{platform.audienceFormat}</p>
                 </div>
@@ -1022,13 +1023,13 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               {platform.notes && platform.notes.length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3">
-                    Important Notes
+                    {tx('Important Notes')}
                   </h3>
                   <ul className="space-y-2">
                     {platform.notes.map((note, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm text-foreground/60">
                         <span className="text-primary mt-0.5 shrink-0">&#8226;</span>
-                        <span>{note}</span>
+                        <span>{tx(note)}</span>
                       </li>
                     ))}
                   </ul>
@@ -1043,7 +1044,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                 className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors"
               >
                 <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-                View Official Documentation
+                {tx('View Official Documentation')}
               </a>
             </div>
           )}
@@ -1058,21 +1059,21 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
             className="text-sm text-foreground/50 hover:text-foreground/80 transition-colors flex items-center gap-1"
           >
             <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
-            Docs
+            {tx('Docs')}
           </a>
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
               className="px-4 py-2 rounded-xl border border-foreground/10 hover:bg-foreground/5 text-sm text-foreground/70 transition-colors"
             >
-              Close
+              {tx('Close')}
             </button>
             {onConnect && (
               <button
                 onClick={() => onConnect(platform.id)}
                 className="px-6 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors"
               >
-                Connect {platform.name}
+                {tx('Connect {{name}}', { name: tx(platform.name) })}
               </button>
             )}
           </div>
@@ -1104,21 +1105,21 @@ function CredentialFieldCard({
       <div className="flex items-start justify-between mb-1.5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-foreground/90">{field.label}</span>
+            <span className="text-sm font-medium text-foreground/90">{tx(field.label)}</span>
             {field.required && (
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 font-medium">
-                REQUIRED
+                {tx('REQUIRED')}
               </span>
             )}
           </div>
-          <p className="text-xs text-foreground/40 mt-0.5">{field.helpText}</p>
+          <p className="text-xs text-foreground/40 mt-0.5">{tx(field.helpText)}</p>
         </div>
         <div className="flex items-center gap-1">
           {field.type === 'password' && (
             <button
               onClick={onToggleVisibility}
               className="p-1.5 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-foreground/70 transition-colors"
-              title={isVisible ? 'Hide' : 'Show'}
+              title={isVisible ? tx('Hide') : tx('Show')}
             >
               {isVisible ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
             </button>
@@ -1126,7 +1127,7 @@ function CredentialFieldCard({
           <button
             onClick={onCopy}
             className="p-1.5 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-foreground/70 transition-colors"
-            title="Copy placeholder"
+            title={tx('Copy placeholder')}
           >
             {isCopied ? (
               <CheckIcon className="h-4 w-4 text-emerald-400" />
@@ -1145,7 +1146,7 @@ function CredentialFieldCard({
               key={opt.value}
               className="inline-block px-2.5 py-1 text-xs rounded-md bg-foreground/5 text-foreground/60 border border-foreground/8"
             >
-              {opt.label}
+              {tx(opt.label)}
             </span>
           ))}
         </div>
@@ -1165,11 +1166,11 @@ function CredentialFieldCard({
         className="mt-2 text-[11px] text-primary/70 hover:text-primary transition-colors flex items-center gap-1"
       >
         <InformationCircleIcon className="h-3.5 w-3.5" />
-        {showWhereToFind ? 'Hide' : 'Where to find this'}
+        {showWhereToFind ? tx('Hide') : tx('Where to find this')}
       </button>
       {showWhereToFind && (
         <div className="mt-1.5 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
-          <p className="text-xs text-primary/80">{field.whereToFind}</p>
+          <p className="text-xs text-primary/80">{tx(field.whereToFind)}</p>
         </div>
       )}
     </div>

@@ -27,6 +27,7 @@ import {
   type AppNotification,
 } from '@/api/notifications';
 import { cn } from '@/lib/utils';
+import { dateLocale, tx } from '@/i18n/tx';
 
 const CATEGORY_ICON: Record<string, typeof Bell> = {
   trust_gate: Shield,
@@ -56,11 +57,11 @@ const formatTimestamp = (date: Date) => {
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
 
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString();
+  if (minutes < 1) return tx('Just now');
+  if (minutes < 60) return tx('{{minutes}}m ago', { minutes });
+  if (hours < 24) return tx('{{hours}}h ago', { hours });
+  if (days < 7) return tx('{{days}}d ago', { days });
+  return date.toLocaleDateString(dateLocale());
 };
 
 interface NotificationCenterProps {
@@ -86,7 +87,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
   const statusText = () => {
     if (query.isLoading) return t('dataState.loading');
     if (query.isError) return t('dataState.error');
-    return unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!';
+    return unreadCount > 0 ? tx('{{unreadCount}} unread', { unreadCount }) : tx('All caught up!');
   };
 
   // Close on escape
@@ -119,7 +120,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-md bg-card border-l shadow-2xl flex flex-col"
+            className="fixed end-0 top-0 bottom-0 z-50 w-full max-w-md bg-card border-s shadow-2xl flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-4 border-b">
@@ -128,15 +129,15 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                   <Bell className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h2 className="font-semibold">Notifications</h2>
+                  <h2 className="font-semibold">{tx('Notifications')}</h2>
                   <p className="text-xs text-muted-foreground">
-                    {statusText()}
+                    {tx(statusText())}
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={tx('Close')}
                 className="p-2 rounded-lg hover:bg-accent transition-colors"
               >
                 <X className="h-5 w-5" />
@@ -153,7 +154,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                     filter === 'all' ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
                   )}
                 >
-                  All
+                  {tx('All')}
                 </button>
                 <button
                   onClick={() => setFilter('unread')}
@@ -162,16 +163,16 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                     filter === 'unread' ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
                   )}
                 >
-                  Unread ({unreadCount})
+                  {tx('Unread ({{unreadCount}})', { unreadCount })}
                 </button>
               </div>
               <div className="flex items-center gap-1">
                 {unreadCount > 0 && (
                   <button
                     onClick={() => markRead.mutate({})}
-                    aria-label="Mark all as read"
+                    aria-label={tx('Mark all as read')}
                     className="p-1.5 rounded-lg hover:bg-accent transition-colors"
-                    title="Mark all as read"
+                    title={tx('Mark all as read')}
                   >
                     <CheckCheck className="h-4 w-4" />
                   </button>
@@ -186,13 +187,13 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                   <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                     <Bell className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <h3 className="font-medium mb-1">No notifications</h3>
+                  <h3 className="font-medium mb-1">{tx('No notifications')}</h3>
                   <p className="text-sm text-muted-foreground">
                     {query.data
                       ? filter === 'unread'
-                        ? "You've read all notifications"
-                        : "You're all caught up!"
-                      : statusText()}
+                        ? tx('You\'ve read all notifications')
+                        : tx('You\'re all caught up!')
+                      : tx(statusText())}
                   </p>
                 </div>
               ) : (
@@ -233,14 +234,14 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                                   !notification.is_read && 'font-semibold'
                                 )}
                               >
-                                {notification.title}
+                                {tx(notification.title)}
                               </h4>
                               {!notification.is_read && (
                                 <span className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1.5" />
                               )}
                             </div>
                             <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">
-                              {notification.message}
+                              {tx(notification.message)}
                             </p>
                             <div className="flex items-center gap-2 mt-2">
                               <Clock className="h-3 w-3 text-muted-foreground" />
@@ -252,7 +253,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                         </div>
 
                         {/* Quick actions on hover */}
-                        <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                        <div className="absolute end-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
                           {!notification.is_read && (
                             <button
                               onClick={(e) => {
@@ -260,7 +261,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                                 markAsRead(notification.id);
                               }}
                               className="p-1.5 rounded-lg bg-card border hover:bg-accent transition-colors"
-                              title="Mark as read"
+                              title={tx('Mark as read')}
                             >
                               <Check className="h-3.5 w-3.5" />
                             </button>
@@ -276,7 +277,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
             {/* Footer */}
             <div className="px-4 py-3 border-t bg-muted/30">
               <button className="w-full text-center text-sm text-primary hover:underline">
-                Notification Settings
+                {tx('Notification Settings')}
               </button>
             </div>
           </motion.div>
@@ -296,10 +297,10 @@ interface NotificationBellProps {
 
 export function NotificationBell({ onClick, unreadCount = 0 }: NotificationBellProps) {
   return (
-    <button onClick={onClick} aria-label="Notifications" className="relative p-2 rounded-lg hover:bg-accent transition-colors">
+    <button onClick={onClick} aria-label={tx('Notifications')} className="relative p-2 rounded-lg hover:bg-accent transition-colors">
       <Bell className="h-5 w-5" />
       {unreadCount > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 flex items-center justify-center px-1 text-[10px] font-bold text-white bg-destructive rounded-full animate-pulse">
+        <span className="absolute -top-0.5 -end-0.5 min-w-5 h-5 flex items-center justify-center px-1 text-[10px] font-bold text-white bg-destructive rounded-full animate-pulse">
           {unreadCount > 9 ? '9+' : unreadCount}
         </span>
       )}

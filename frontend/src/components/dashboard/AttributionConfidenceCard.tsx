@@ -25,6 +25,7 @@ import {
   type DataQualityMetric,
   type AttributionRecommendation,
 } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 // ── Config ──────────────────────────────────────────────────────────────────
 
@@ -74,51 +75,51 @@ function ChannelRow({ channel }: { channel: ChannelAttribution }) {
 
   return (
     <div className={`border rounded-xl transition-colors ${open ? cfg.border : 'border'}`}>
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 rounded-xl transition-colors">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
         <ConfidenceRing score={channel.confidence_score} size={44} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm text-foreground truncate">{channel.channel}</span>
-            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${cfg.bg} ${cfg.color}`}>{cfg.label}</span>
+            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${cfg.bg} ${cfg.color}`}>{tx(cfg.label)}</span>
           </div>
           <div className="flex gap-3 mt-0.5 text-xs text-muted-foreground">
-            <span>${channel.attributed_revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })} rev</span>
-            <span>{channel.attributed_conversions.toLocaleString()} conv</span>
-            <span>{channel.revenue_share_pct.toFixed(1)}% share</span>
+            <span>{tx('${{attributed_revenue}} rev', { attributed_revenue: channel.attributed_revenue.toLocaleString(undefined, { maximumFractionDigits: 0 }) })}</span>
+            <span>{tx('{{attributed_conversions}} conv', { attributed_conversions: channel.attributed_conversions.toLocaleString() })}</span>
+            <span>{tx('{{revenue_share_pct}}% share', { revenue_share_pct: channel.revenue_share_pct.toFixed(1) })}</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden sm:block w-24 h-1.5 bg-muted rounded-full overflow-hidden">
             <div className={`h-full rounded-full ${cfg.bar}`} style={{ width: `${Math.min(channel.confidence_score, 100)}%` }} />
           </div>
-          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="w-4 h-4 text-muted-foreground/50" />}
+          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="rtl-flip w-4 h-4 text-muted-foreground/50" />}
         </div>
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 space-y-3 border-t border">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Last-Touch</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Last-Touch')}</div>
               <div className="text-sm font-bold text-foreground">{channel.last_touch_pct.toFixed(1)}%</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">First-Touch</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('First-Touch')}</div>
               <div className="text-sm font-bold text-foreground">{channel.first_touch_pct.toFixed(1)}%</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Linear</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Linear')}</div>
               <div className="text-sm font-bold text-foreground">{channel.linear_pct.toFixed(1)}%</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Data-Driven</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Data-Driven')}</div>
               <div className="text-sm font-bold text-foreground">{channel.data_driven_pct.toFixed(1)}%</div>
             </div>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Layers className="w-3.5 h-3.5" />
-            <span>Model agreement: <strong className="text-foreground">{channel.model_agreement.toFixed(0)}%</strong></span>
+            <span>{tx('Model agreement:')} <strong className="text-foreground">{channel.model_agreement.toFixed(0)}%</strong></span>
             <span className="text-muted-foreground/30">|</span>
-            <span>Sample size: <strong className="text-foreground">{channel.sample_size.toLocaleString()}</strong></span>
+            <span>{tx('Sample size:')} <strong className="text-foreground">{channel.sample_size.toLocaleString()}</strong></span>
           </div>
         </div>
       )}
@@ -132,17 +133,17 @@ function ModelCard({ model, isRecommended }: { model: ModelComparison; isRecomme
       <div className="flex items-center justify-between mb-2">
         <span className="font-semibold text-sm text-foreground">{model.display_name}</span>
         {isRecommended && (
-          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Recommended</span>
+          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">{tx('Recommended')}</span>
         )}
       </div>
       <div className="text-xs text-muted-foreground mb-3">{model.best_for}</div>
       <div className="flex gap-4 text-xs mb-3">
         <div>
-          <div className="text-[10px] text-muted-foreground/50 uppercase font-bold">Revenue</div>
+          <div className="text-[10px] text-muted-foreground/50 uppercase font-bold">{tx('Revenue')}</div>
           <div className="font-bold text-foreground">${model.total_attributed_revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
         </div>
         <div>
-          <div className="text-[10px] text-muted-foreground/50 uppercase font-bold">Confidence</div>
+          <div className="text-[10px] text-muted-foreground/50 uppercase font-bold">{tx('Confidence')}</div>
           <div className="font-bold text-foreground">{model.confidence.toFixed(0)}%</div>
         </div>
       </div>
@@ -150,13 +151,13 @@ function ModelCard({ model, isRecommended }: { model: ModelComparison; isRecomme
         {model.strengths.slice(0, 2).map((s, i) => (
           <div key={i} className="flex items-start gap-1.5 text-[11px] text-emerald-600">
             <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" />
-            <span>{s}</span>
+            <span>{tx(s)}</span>
           </div>
         ))}
         {model.weaknesses.slice(0, 1).map((w, i) => (
           <div key={i} className="flex items-start gap-1.5 text-[11px] text-amber-600">
             <AlertTriangle className="w-3 h-3 mt-0.5 shrink-0" />
-            <span>{w}</span>
+            <span>{tx(w)}</span>
           </div>
         ))}
       </div>
@@ -174,12 +175,12 @@ function QualityRow({ metric }: { metric: DataQualityMetric }) {
         <Icon className={`w-4 h-4 ${cfg.color}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-foreground">{metric.label}</div>
-        <div className="text-xs text-muted-foreground">{metric.description}</div>
+        <div className="text-sm font-semibold text-foreground">{tx(metric.label)}</div>
+        <div className="text-xs text-muted-foreground">{tx(metric.description)}</div>
       </div>
-      <div className="text-right">
+      <div className="text-end">
         <div className={`text-sm font-bold ${cfg.color}`}>{metric.score.toFixed(0)}%</div>
-        <div className="text-[10px] text-muted-foreground/50 uppercase font-bold">{metric.impact} impact</div>
+        <div className="text-[10px] text-muted-foreground/50 uppercase font-bold">{tx('{{impact}} impact', { impact: tx(metric.impact) })}</div>
       </div>
     </div>
   );
@@ -194,10 +195,10 @@ function RecommendationRow({ rec }: { rec: AttributionRecommendation }) {
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">{rec.title}</span>
-          <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${cfg.bg} ${cfg.color}`}>{rec.priority}</span>
+          <span className="text-sm font-semibold text-foreground">{tx(rec.title)}</span>
+          <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${cfg.bg} ${cfg.color}`}>{tx(rec.priority)}</span>
         </div>
-        <div className="text-xs text-muted-foreground mt-0.5">{rec.description}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{tx(rec.description)}</div>
       </div>
     </div>
   );
@@ -242,12 +243,12 @@ export function AttributionConfidenceCard() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-foreground">Attribution Confidence</h3>
+                <h3 className="font-semibold text-foreground">{tx('Attribution Confidence')}</h3>
                 <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${cfg.bg} ${cfg.color}`}>
-                  {cfg.label}
+                  {tx(cfg.label)}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">{data.summary}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{tx(data.summary)}</p>
             </div>
           </div>
           <ConfidenceRing score={data.overall_confidence} size={56} />
@@ -257,15 +258,15 @@ export function AttributionConfidenceCard() {
         <div className="flex gap-4 mt-4 text-xs">
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 rounded-lg">
             <BarChart3 className="w-3.5 h-3.5 text-muted-foreground/50" />
-            <span className="text-muted-foreground">{data.channels_tracked} channels</span>
+            <span className="text-muted-foreground">{tx('{{channels_tracked}} channels', { channels_tracked: data.channels_tracked })}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 rounded-lg">
             <Target className="w-3.5 h-3.5 text-muted-foreground/50" />
-            <span className="text-muted-foreground">{data.total_conversions.toLocaleString()} conversions</span>
+            <span className="text-muted-foreground">{tx('{{total_conversions}} conversions', { total_conversions: data.total_conversions.toLocaleString() })}</span>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 rounded-lg">
             <Info className="w-3.5 h-3.5 text-muted-foreground/50" />
-            <span className="text-muted-foreground">Model: {data.model_used.replace('_', '-')}</span>
+            <span className="text-muted-foreground">{tx('Model: {{model_used}}', { model_used: tx(data.model_used.replace('_', '-')) })}</span>
           </div>
         </div>
       </div>
@@ -282,9 +283,9 @@ export function AttributionConfidenceCard() {
                 : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
             }`}
           >
-            {t.label}
+            {tx(t.label)}
             {t.count !== undefined && (
-              <span className="ml-1 text-[10px] text-muted-foreground/50">({t.count})</span>
+              <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>
             )}
           </button>
         ))}
@@ -305,7 +306,7 @@ export function AttributionConfidenceCard() {
         {tab === 'recommendations' && data.recommendations.length === 0 && (
           <div className="text-center py-8 text-sm text-muted-foreground/50">
             <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-400" />
-            Attribution data quality is excellent. No actions needed.
+            {tx('Attribution data quality is excellent. No actions needed.')}
           </div>
         )}
       </div>

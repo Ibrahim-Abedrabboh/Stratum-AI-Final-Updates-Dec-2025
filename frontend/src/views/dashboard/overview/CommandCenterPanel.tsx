@@ -24,16 +24,17 @@ import {
   useDismissCommandCenterRecommendation,
   type CommandCenterItem,
 } from '@/api/hooks/useTenantDashboard';
+import { tx } from '@/i18n/tx';
 
 const BUDGET_STEP_PCT = 20;
 
 const ACTION_COPY: Record<string, { summary: string; confirm: string }> = {
   scale: {
-    summary: `Raise the daily budget by ${BUDGET_STEP_PCT}%`,
+    summary: tx('Raise the daily budget by {{BUDGET_STEP_PCT}}%', { BUDGET_STEP_PCT }),
     confirm: 'Queue budget increase',
   },
   fix: {
-    summary: `Lower the daily budget by ${BUDGET_STEP_PCT}%`,
+    summary: tx('Lower the daily budget by {{BUDGET_STEP_PCT}}%', { BUDGET_STEP_PCT }),
     confirm: 'Queue budget decrease',
   },
   pause: { summary: 'Pause the campaign', confirm: 'Queue pause' },
@@ -80,8 +81,8 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
       setErrorMsg(null);
       setStatusMsg(
         result.auto_approved
-          ? `${name}: applied automatically under your autopilot settings.`
-          : `${name}: queued and waiting for approval${result.reason ? ` (${result.reason})` : ''}.`
+          ? tx('{{name}}: applied automatically under your autopilot settings.', { name })
+          : tx('{{name}}: queued and waiting for approval{{reason}}.', { name, reason: result.reason ? ` (${tx(result.reason)})` : '' })
       );
     } catch (err) {
       setStatusMsg(null);
@@ -102,7 +103,7 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
         scoreDate: actedScoreDate ?? data?.scored_as_of ?? null,
       });
       setErrorMsg(null);
-      setStatusMsg(`${name}: dismissed until its recommendation changes.`);
+      setStatusMsg(tx('{{name}}: dismissed until its recommendation changes.', { name }));
     } catch (err) {
       setStatusMsg(null);
       setErrorTitle('Not dismissed.');
@@ -127,20 +128,20 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
           role="alert"
           className="px-4 py-2 rounded-xl border border-danger/30 bg-danger/8 text-meta text-foreground"
         >
-          <span className="font-medium text-danger">{errorTitle}</span> {errorMsg}
+          <span className="font-medium text-danger">{tx(errorTitle)}</span> {errorMsg}
         </div>
       )}
 
       {dismissedCount > 0 && (
         <p className="text-meta text-muted-foreground">
           {dismissedCount === 1
-            ? '1 recommendation dismissed until it changes.'
-            : `${dismissedCount} recommendations dismissed until they change.`}
+            ? tx('1 recommendation dismissed until it changes.')
+            : tx('{{dismissedCount}} recommendations dismissed until they change.', { dismissedCount })}
         </p>
       )}
       {!canAct && (
         <p className="text-meta text-muted-foreground">
-          Apply and Dismiss are available to managers and admins.
+          {tx('Apply and Dismiss are available to managers and admins.')}
         </p>
       )}
 
@@ -174,10 +175,10 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
         onOpenChange={(open) => {
           if (!open && !dismiss.isPending) setDismissing(null);
         }}
-        title={dismissing ? `Dismiss the recommendation for ${dismissing.campaign_name}?` : 'Dismiss'}
-        description="The campaign is hidden from the Command Center until its recommendation changes. Nothing changes on the ad platform."
-        confirmLabel="Dismiss recommendation"
-        cancelLabel="Cancel"
+        title={dismissing ? tx('Dismiss the recommendation for {{campaign_name}}?', { campaign_name: dismissing.campaign_name }) : tx('Dismiss')}
+        description={tx('The campaign is hidden from the Command Center until its recommendation changes. Nothing changes on the ad platform.')}
+        confirmLabel={tx('Dismiss recommendation')}
+        cancelLabel={tx('Cancel')}
         onConfirm={handleDismiss}
         loading={dismiss.isPending}
       />
@@ -187,15 +188,15 @@ export function CommandCenterPanel({ tenantId }: CommandCenterPanelProps) {
         onOpenChange={(open) => {
           if (!open && !apply.isPending) setPending(null);
         }}
-        title={pending ? `${copy?.summary} for ${pending.campaign_name}?` : 'Confirm action'}
+        title={pending ? tx('{{summary}} for {{campaign_name}}?', { summary: tx(copy?.summary), campaign_name: pending.campaign_name }) : tx('Confirm action')}
         description={
           copy
-            ? `${copy.summary}. The action goes through the trust gate and your autopilot approval rules: it is blocked if signal health is not current, and it may wait for approval before it reaches the ad platform.`
+            ? tx('{{summary}}. The action goes through the trust gate and your autopilot approval rules: it is blocked if signal health is not current, and it may wait for approval before it reaches the ad platform.', { summary: tx(copy.summary) })
             : ''
         }
         variant={pending?.action === 'scale' ? 'warning' : 'default'}
-        confirmLabel={copy?.confirm ?? 'Confirm'}
-        cancelLabel="Cancel"
+        confirmLabel={copy?.confirm ?? tx('Confirm')}
+        cancelLabel={tx('Cancel')}
         onConfirm={handleConfirm}
         loading={apply.isPending}
       />

@@ -26,6 +26,7 @@ import { OutcomeNudge } from '@/components/billing/OutcomeNudge';
 import { CommandCenterPanel } from './overview/CommandCenterPanel';
 import { useAuth } from '@/contexts/AuthContext';
 import type { AlertSummary, FocusKey } from './overview/types';
+import { tx } from '@/i18n/tx';
 
 const SEVERITY_RANK: Record<AlertSummary['severity'], number> = {
   critical: 0,
@@ -109,15 +110,15 @@ export default function Overview() {
   return (
     <>
       <Helmet>
-        <title>Overview · Stratum AI</title>
+        <title>{tx('Overview · Stratum AI')}</title>
       </Helmet>
 
       <div className="space-y-6">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-h1 font-medium tracking-tight text-foreground">Overview</h1>
+            <h1 className="text-h1 font-medium tracking-tight text-foreground">{tx('Overview')}</h1>
             <p className="text-body text-muted-foreground mt-1">
-              What needs your attention right now.
+              {tx('What needs your attention right now.')}
             </p>
           </div>
         </header>
@@ -128,7 +129,7 @@ export default function Overview() {
           </p>
         )}
 
-        <KpiStrip kpis={kpis} loading={isLoading} error={error ?? undefined} />
+        <KpiStrip kpis={kpis} loading={isLoading} error={tx(error) ?? undefined} />
 
         <SignalStrip
           summaries={summaries}
@@ -165,7 +166,7 @@ export default function Overview() {
         <RecentAutopilot
           rows={autopilotDecisions}
           loading={isLoading}
-          error={error ?? undefined}
+          error={tx(error) ?? undefined}
           onRowClick={handleAutopilotRowClick}
         />
       </div>

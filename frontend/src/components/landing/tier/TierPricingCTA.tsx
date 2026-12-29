@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { SmartTooltip } from '@/components/guide/SmartTooltip';
 import type { TierContent } from '@/config/tierLandingContent';
+import { tx } from '@/i18n/tx';
 
 // Tooltip content for pricing terms
 const pricingTooltips = {
@@ -57,33 +58,33 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
             variant="outline"
             className={`mb-4 px-4 py-1 ${visuals.accentColor} border-foreground/20 bg-foreground/5`}
           >
-            Pricing
+            {tx('Pricing')}
           </Badge>
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Ready to{' '}
+            {tx('Ready to')}{' '}
             <span className={`bg-gradient-to-r ${gradientClass} text-foreground`}>
-              get started
+              {tx('get started')}
             </span>
             ?
           </h2>
           <p className="text-lg text-gray-400 max-w-xl mx-auto">
             {id === 'enterprise'
-              ? "Custom pricing tailored to your organization's needs."
-              : 'Start your 14-day free trial today. No credit card required.'}
+              ? tx('Custom pricing tailored to your organization\'s needs.')
+              : tx('Start your 14-day free trial today. No credit card required.')}
           </p>
         </div>
 
         {/* Pricing Card */}
         <Card className="relative overflow-hidden bg-gradient-to-b from-gray-900 to-gray-950 border-2 border-foreground/10 shadow-xl">
           {/* Gradient accent */}
-          <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${gradientClass}`} />
+          <div className={`absolute top-0 start-0 end-0 h-1 bg-gradient-to-r ${gradientClass}`} />
 
           {/* Badge */}
           {visuals.badgeText && (
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
               <Badge className={`bg-gradient-to-r ${gradientClass} text-white border-0 px-4 py-1`}>
-                <SparklesIcon className="w-3 h-3 mr-1" />
-                {visuals.badgeText}
+                <SparklesIcon className="w-3 h-3 me-1" />
+                {tx(visuals.badgeText)}
               </Badge>
             </div>
           )}
@@ -93,15 +94,15 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
               {/* Left: Pricing Info */}
               <div>
                 <div className="mb-6">
-                  <div className="text-sm text-gray-500 mb-2">{name} Plan</div>
+                  <div className="text-sm text-gray-500 mb-2">{tx('{{name}} Plan', { name })}</div>
                   <div className="flex items-baseline gap-2">
                     <span
                       className={`text-6xl font-bold bg-gradient-to-r ${gradientClass} text-foreground`}
                     >
-                      {pricing.price}
+                      {tx(pricing.price)}
                     </span>
                     {pricing.period && (
-                      <span className="text-xl text-gray-500">{pricing.period}</span>
+                      <span className="text-xl text-gray-500">{tx(pricing.period)}</span>
                     )}
                   </div>
                   <SmartTooltip
@@ -111,7 +112,7 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                     iconType="info"
                   >
                     <span className="text-sm text-gray-500 mt-2 cursor-help">
-                      {pricing.adSpendLimit}
+                      {tx(pricing.adSpendLimit)}
                     </span>
                   </SmartTooltip>
                   <SmartTooltip
@@ -121,7 +122,7 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                     iconType="info"
                   >
                     <span className="text-sm text-gray-500 cursor-help">
-                      {pricing.accountLimit}
+                      {tx(pricing.accountLimit)}
                     </span>
                   </SmartTooltip>
                   {pricing.savings && (
@@ -130,7 +131,7 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                         variant="outline"
                         className="mt-3 text-green-400 border-green-500/30 bg-green-500/10 cursor-help"
                       >
-                        {pricing.savings}
+                        {tx(pricing.savings)}
                       </Badge>
                     </SmartTooltip>
                   )}
@@ -143,8 +144,8 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                     size="lg"
                     className={`group bg-gradient-to-r ${gradientClass} hover:opacity-90 text-white font-semibold px-8 py-6 text-lg`}
                   >
-                    {hero.primaryCta}
-                    <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                    {tx(hero.primaryCta)}
+                    <ArrowRightIcon className="rtl-flip w-5 h-5 ms-2 group-hover:translate-x-1 transition-transform" />
                   </Button>
                   <Button
                     variant="outline"
@@ -152,14 +153,14 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                     className="border-foreground/20 text-white hover:bg-foreground/10"
                     onClick={() => navigate('/contact')}
                   >
-                    Talk to Sales
+                    {tx('Talk to Sales')}
                   </Button>
                 </div>
               </div>
 
               {/* Right: Key Features */}
               <div>
-                <div className="text-sm text-gray-500 mb-4">Key features:</div>
+                <div className="text-sm text-gray-500 mb-4">{tx('Key features:')}</div>
                 <ul className="space-y-3">
                   {keyFeatures.map((feature) => (
                     <li key={feature.name} className="flex items-start gap-3">
@@ -169,8 +170,8 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                         <CheckIcon className="w-3 h-3 text-white" />
                       </div>
                       <div>
-                        <span className="text-sm text-white font-medium">{feature.name}</span>
-                        <p className="text-xs text-gray-500">{feature.description}</p>
+                        <span className="text-sm text-white font-medium">{tx(feature.name)}</span>
+                        <p className="text-xs text-gray-500">{tx(feature.description)}</p>
                       </div>
                     </li>
                   ))}
@@ -183,13 +184,13 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
             {/* Trust Badges */}
             <div className="flex flex-wrap justify-center gap-4">
               {trustBadges.map((badge, i) => (
-                <SmartTooltip key={i} content={badge.tooltip} position="top">
+                <SmartTooltip key={i} content={tx(badge.tooltip)} position="top">
                   <Badge
                     variant="outline"
                     className="px-4 py-2 text-sm bg-gray-900/50 border-foreground/10 text-gray-400 cursor-help"
                   >
-                    <span className="mr-2">{badge.icon}</span>
-                    {badge.text}
+                    <span className="me-2">{badge.icon}</span>
+                    {tx(badge.text)}
                   </Badge>
                 </SmartTooltip>
               ))}
@@ -202,10 +203,10 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
           <div className="mt-12 text-center">
             <Card className="inline-block bg-gray-900/50 border-foreground/10 px-8 py-6">
               <div className="flex flex-col sm:flex-row items-center gap-4">
-                <div className="text-left">
-                  <p className="text-white font-medium">{pricing.nextTier.teaser}</p>
+                <div className="text-start">
+                  <p className="text-white font-medium">{tx(pricing.nextTier.teaser)}</p>
                   <p className="text-sm text-gray-500">
-                    See what's included in {pricing.nextTier.name}.
+                    {tx('See what\'s included in {{name}}.', { name: pricing.nextTier.name })}
                   </p>
                 </div>
                 <Button
@@ -213,7 +214,7 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                   className={`${visuals.accentColor} border-foreground/20 hover:bg-foreground/5`}
                   onClick={() => navigate(pricing.nextTier!.link)}
                 >
-                  View {pricing.nextTier.name}
+                  {tx('View {{name}}', { name: pricing.nextTier.name })}
                 </Button>
               </div>
             </Card>
@@ -227,7 +228,7 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
             className="text-gray-500 hover:text-gray-300"
             onClick={() => navigate('/#pricing')}
           >
-            Compare all plans
+            {tx('Compare all plans')}
           </Button>
         </div>
       </div>

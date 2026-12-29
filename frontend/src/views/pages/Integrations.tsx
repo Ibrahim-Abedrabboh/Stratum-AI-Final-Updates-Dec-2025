@@ -7,6 +7,7 @@ import { PageLayout } from '@/components/landing/PageLayout';
 import { CTA } from '@/components/landing/CTA';
 import { MktHero, MktCard } from '@/components/landing/marketing';
 import { SEO } from '@/components/common/SEO';
+import { tx } from '@/i18n/tx';
 
 const fallbackIntegrations: Record<
   string,
@@ -65,16 +66,16 @@ export default function Integrations() {
   return (
     <PageLayout>
       <SEO
-        title="Integrations"
-        description="Connect Stratum AI with Meta, Google, TikTok, Snapchat, and 30+ marketing platforms. Unified data, one dashboard."
+        title={tx('Integrations')}
+        description={tx('Connect Stratum AI with Meta, Google, TikTok, Snapchat, and 30+ marketing platforms. Unified data, one dashboard.')}
         url="https://stratumai.app/integrations"
       />
 
       <MktHero
-        badge="Integrations"
-        title="Connect your"
-        highlight="entire stack"
-        subtitle="Stratum AI integrates with 30+ platforms to unify your marketing data and automate across every channel."
+        badge={tx('Integrations')}
+        title={tx('Connect your')}
+        highlight={tx('entire stack')}
+        subtitle={tx('Stratum AI integrates with 30+ platforms to unify your marketing data and automate across every channel.')}
         primary={{ label: 'Start Free Trial', href: '/signup' }}
         secondary={{ label: 'Read the API docs', href: '/api-docs' }}
       />
@@ -83,7 +84,7 @@ export default function Integrations() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-16">
           {Object.entries(integrations).map(([category, items]) => (
             <div key={category}>
-              <h2 className="text-h1 text-foreground font-semibold mb-8">{category}</h2>
+              <h2 className="text-h1 text-foreground font-semibold mb-8">{tx(category)}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {items.map((integration, i) => (
                   <MktCard
@@ -98,10 +99,10 @@ export default function Integrations() {
                     </div>
                     <div className="min-w-0">
                       <h3 className="text-h3 text-foreground font-semibold truncate">
-                        {integration.name}
+                        {tx(integration.name)}
                       </h3>
                       <p className="text-body text-muted-foreground truncate">
-                        {integration.description}
+                        {tx(integration.description)}
                       </p>
                     </div>
                   </MktCard>

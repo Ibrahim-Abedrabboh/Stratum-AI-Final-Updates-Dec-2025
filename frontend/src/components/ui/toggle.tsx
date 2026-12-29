@@ -4,6 +4,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // Toggle/Switch variants - pure CSS implementation (no external dependency)
 const toggleVariants = cva(
@@ -30,7 +31,7 @@ const toggleVariants = cva(
 );
 
 const toggleThumbVariants = cva(
-  'pointer-events-none absolute left-0.5 block rounded-full bg-background shadow-lg ring-0 transition-transform',
+  'pointer-events-none absolute start-0.5 block rounded-full bg-background shadow-lg ring-0 transition-transform',
   {
     variants: {
       size: {
@@ -67,11 +68,11 @@ const getTranslateX = (size: string | null | undefined, checked: boolean) => {
 
   switch (size) {
     case 'sm':
-      return 'translate-x-3';
+      return 'translate-x-3 rtl:-translate-x-3';
     case 'lg':
-      return 'translate-x-5';
+      return 'translate-x-5 rtl:-translate-x-5';
     default:
-      return 'translate-x-4';
+      return 'translate-x-4 rtl:-translate-x-4';
   }
 };
 
@@ -166,9 +167,9 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
                 disabled && 'cursor-not-allowed opacity-70'
               )}
             >
-              {label}
+              {tx(label)}
             </label>
-            {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+            {description && <p className="text-sm text-muted-foreground mt-1">{tx(description)}</p>}
           </div>
         )}
 
@@ -183,9 +184,9 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
                 disabled && 'cursor-not-allowed opacity-70'
               )}
             >
-              {label}
+              {tx(label)}
             </label>
-            {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+            {description && <p className="text-sm text-muted-foreground mt-1">{tx(description)}</p>}
           </div>
         )}
       </div>
@@ -208,14 +209,14 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
     <div
       ref={ref}
       role="group"
-      aria-label={label}
+      aria-label={tx(label)}
       className={cn('space-y-4', className)}
       {...props}
     >
       {(label || description) && (
         <div className="space-y-1">
-          {label && <h4 className="text-sm font-medium leading-none">{label}</h4>}
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+          {label && <h4 className="text-sm font-medium leading-none">{tx(label)}</h4>}
+          {description && <p className="text-sm text-muted-foreground">{tx(description)}</p>}
         </div>
       )}
       <div className="space-y-3">{children}</div>

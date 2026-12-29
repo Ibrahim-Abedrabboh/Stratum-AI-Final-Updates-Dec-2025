@@ -9,6 +9,7 @@ import {
   PaintBrushIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 interface CMSSettingsData {
   siteName: string;
@@ -55,19 +56,19 @@ export default function CMSSettings() {
     <div className="space-y-6 max-w-3xl">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-white">CMS Settings</h1>
-        <p className="text-foreground/60 mt-1">Configure your content management preferences</p>
+        <h1 className="text-2xl font-bold text-white">{tx('CMS Settings')}</h1>
+        <p className="text-foreground/60 mt-1">{tx('Configure your content management preferences')}</p>
       </div>
 
       {/* General Settings */}
       <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
         <div className="flex items-center gap-3 px-6 py-4 border-b border-foreground/10">
           <GlobeAltIcon className="w-5 h-5 text-purple-400" />
-          <h2 className="text-lg font-semibold text-white">General</h2>
+          <h2 className="text-lg font-semibold text-white">{tx('General')}</h2>
         </div>
         <div className="p-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-foreground/70 mb-1.5">Site Name</label>
+            <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Site Name')}</label>
             <input
               type="text"
               value={settings.siteName}
@@ -77,7 +78,7 @@ export default function CMSSettings() {
           </div>
           <div>
             <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-              Site Description
+              {tx('Site Description')}
             </label>
             <textarea
               value={settings.siteDescription}
@@ -93,13 +94,13 @@ export default function CMSSettings() {
       <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
         <div className="flex items-center gap-3 px-6 py-4 border-b border-foreground/10">
           <PaintBrushIcon className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-lg font-semibold text-white">Content</h2>
+          <h2 className="text-lg font-semibold text-white">{tx('Content')}</h2>
         </div>
         <div className="p-6 space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                Posts Per Page
+                {tx('Posts Per Page')}
               </label>
               <input
                 type="number"
@@ -114,7 +115,7 @@ export default function CMSSettings() {
             </div>
             <div>
               <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                Default Post Status
+                {tx('Default Post Status')}
               </label>
               <select
                 value={settings.defaultPostStatus}
@@ -123,42 +124,42 @@ export default function CMSSettings() {
                 }
                 className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white focus:outline-none focus:border-purple-500/50"
               >
-                <option value="draft" className="bg-neutral-900">Draft</option>
-                <option value="in_review" className="bg-neutral-900">In Review</option>
-                <option value="published" className="bg-neutral-900">Published</option>
+                <option value="draft" className="bg-neutral-900">{tx('Draft')}</option>
+                <option value="in_review" className="bg-neutral-900">{tx('In Review')}</option>
+                <option value="published" className="bg-neutral-900">{tx('Published')}</option>
               </select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                Date Format
+                {tx('Date Format')}
               </label>
               <select
                 value={settings.dateFormat}
                 onChange={(e) => setSettings((s) => ({ ...s, dateFormat: e.target.value }))}
                 className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white focus:outline-none focus:border-purple-500/50"
               >
-                <option value="MMM DD, YYYY" className="bg-neutral-900">Jan 15, 2026</option>
+                <option value="MMM DD, YYYY" className="bg-neutral-900">{tx('Jan 15, 2026')}</option>
                 <option value="DD/MM/YYYY" className="bg-neutral-900">15/01/2026</option>
                 <option value="YYYY-MM-DD" className="bg-neutral-900">2026-01-15</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground/70 mb-1.5">Timezone</label>
+              <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Timezone')}</label>
               <select
                 value={settings.timezone}
                 onChange={(e) => setSettings((s) => ({ ...s, timezone: e.target.value }))}
                 className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white focus:outline-none focus:border-purple-500/50"
               >
-                <option value="UTC" className="bg-neutral-900">UTC</option>
-                <option value="America/New_York" className="bg-neutral-900">Eastern (US)</option>
-                <option value="America/Chicago" className="bg-neutral-900">Central (US)</option>
-                <option value="America/Denver" className="bg-neutral-900">Mountain (US)</option>
-                <option value="America/Los_Angeles" className="bg-neutral-900">Pacific (US)</option>
-                <option value="Europe/London" className="bg-neutral-900">London</option>
-                <option value="Asia/Dubai" className="bg-neutral-900">Dubai</option>
-                <option value="Asia/Riyadh" className="bg-neutral-900">Riyadh</option>
+                <option value="UTC" className="bg-neutral-900">{tx('UTC')}</option>
+                <option value="America/New_York" className="bg-neutral-900">{tx('Eastern (US)')}</option>
+                <option value="America/Chicago" className="bg-neutral-900">{tx('Central (US)')}</option>
+                <option value="America/Denver" className="bg-neutral-900">{tx('Mountain (US)')}</option>
+                <option value="America/Los_Angeles" className="bg-neutral-900">{tx('Pacific (US)')}</option>
+                <option value="Europe/London" className="bg-neutral-900">{tx('London')}</option>
+                <option value="Asia/Dubai" className="bg-neutral-900">{tx('Dubai')}</option>
+                <option value="Asia/Riyadh" className="bg-neutral-900">{tx('Riyadh')}</option>
               </select>
             </div>
           </div>
@@ -169,13 +170,13 @@ export default function CMSSettings() {
       <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
         <div className="flex items-center gap-3 px-6 py-4 border-b border-foreground/10">
           <ShieldCheckIcon className="w-5 h-5 text-green-400" />
-          <h2 className="text-lg font-semibold text-white">Comments & Interaction</h2>
+          <h2 className="text-lg font-semibold text-white">{tx('Comments & Interaction')}</h2>
         </div>
         <div className="p-6 space-y-4">
           <label className="flex items-center justify-between cursor-pointer">
             <div>
-              <span className="text-white font-medium">Allow Comments</span>
-              <p className="text-sm text-foreground/50">Enable comments on new posts by default</p>
+              <span className="text-white font-medium">{tx('Allow Comments')}</span>
+              <p className="text-sm text-foreground/50">{tx('Enable comments on new posts by default')}</p>
             </div>
             <div
               className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer ${settings.allowComments ? 'bg-purple-600' : 'bg-foreground/10'}`}
@@ -184,15 +185,15 @@ export default function CMSSettings() {
               }
             >
               <div
-                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.allowComments ? 'translate-x-7' : 'translate-x-1'}`}
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.allowComments ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'}`}
               />
             </div>
           </label>
 
           <label className="flex items-center justify-between cursor-pointer">
             <div>
-              <span className="text-white font-medium">Moderate Comments</span>
-              <p className="text-sm text-foreground/50">Require approval before comments appear</p>
+              <span className="text-white font-medium">{tx('Moderate Comments')}</span>
+              <p className="text-sm text-foreground/50">{tx('Require approval before comments appear')}</p>
             </div>
             <div
               className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer ${settings.moderateComments ? 'bg-purple-600' : 'bg-foreground/10'}`}
@@ -201,15 +202,15 @@ export default function CMSSettings() {
               }
             >
               <div
-                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.moderateComments ? 'translate-x-7' : 'translate-x-1'}`}
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.moderateComments ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'}`}
               />
             </div>
           </label>
 
           <label className="flex items-center justify-between cursor-pointer">
             <div>
-              <span className="text-white font-medium">RSS Feed</span>
-              <p className="text-sm text-foreground/50">Generate RSS feed for published posts</p>
+              <span className="text-white font-medium">{tx('RSS Feed')}</span>
+              <p className="text-sm text-foreground/50">{tx('Generate RSS feed for published posts')}</p>
             </div>
             <div
               className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer ${settings.enableRSS ? 'bg-purple-600' : 'bg-foreground/10'}`}
@@ -218,7 +219,7 @@ export default function CMSSettings() {
               }
             >
               <div
-                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.enableRSS ? 'translate-x-7' : 'translate-x-1'}`}
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.enableRSS ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'}`}
               />
             </div>
           </label>
@@ -228,13 +229,13 @@ export default function CMSSettings() {
       {/* Save Button */}
       <div className="flex items-center justify-end gap-4">
         {saved && (
-          <span className="text-sm text-green-400">Settings saved successfully</span>
+          <span className="text-sm text-green-400">{tx('Settings saved successfully')}</span>
         )}
         <button
           onClick={handleSave}
           className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
         >
-          Save Settings
+          {tx('Save Settings')}
         </button>
       </div>
     </div>

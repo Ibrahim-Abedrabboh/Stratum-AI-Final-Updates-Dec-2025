@@ -34,6 +34,7 @@ import {
   useSegments,
   useUpdateSegment,
 } from '@/api/cdp';
+import { tx } from '@/i18n/tx';
 
 // Condition operators by field type
 const OPERATORS = {
@@ -141,10 +142,10 @@ function ConditionBuilder({ condition, onChange, onRemove }: ConditionBuilderPro
         onChange={(e) => onChange({ ...condition, field: e.target.value })}
         className="px-3 py-1.5 rounded-md border bg-background text-sm min-w-40"
       >
-        <option value="">Select field...</option>
+        <option value="">{tx('Select field...')}</option>
         {AVAILABLE_FIELDS.map((f) => (
           <option key={f.name} value={f.name}>
-            {f.label}
+            {tx(f.label)}
           </option>
         ))}
       </select>
@@ -157,7 +158,7 @@ function ConditionBuilder({ condition, onChange, onRemove }: ConditionBuilderPro
       >
         {operators.map((op) => (
           <option key={op.value} value={op.value}>
-            {op.label}
+            {tx(op.label)}
           </option>
         ))}
       </select>
@@ -171,10 +172,10 @@ function ConditionBuilder({ condition, onChange, onRemove }: ConditionBuilderPro
               onChange={(e) => onChange({ ...condition, value: e.target.value })}
               className="px-3 py-1.5 rounded-md border bg-background text-sm min-w-36"
             >
-              <option value="">Select value...</option>
+              <option value="">{tx('Select value...')}</option>
               {field.options.map((opt) => (
                 <option key={opt} value={opt}>
-                  {opt}
+                  {tx(opt)}
                 </option>
               ))}
             </select>
@@ -184,8 +185,8 @@ function ConditionBuilder({ condition, onChange, onRemove }: ConditionBuilderPro
               onChange={(e) => onChange({ ...condition, value: e.target.value === 'true' })}
               className="px-3 py-1.5 rounded-md border bg-background text-sm"
             >
-              <option value="true">Yes</option>
-              <option value="false">No</option>
+              <option value="true">{tx('Yes')}</option>
+              <option value="false">{tx('No')}</option>
             </select>
           ) : (
             <input
@@ -197,7 +198,7 @@ function ConditionBuilder({ condition, onChange, onRemove }: ConditionBuilderPro
                   value: fieldType === 'number' ? Number(e.target.value) : e.target.value,
                 })
               }
-              placeholder="Enter value..."
+              placeholder={tx('Enter value...')}
               className="px-3 py-1.5 rounded-md border bg-background text-sm min-w-36"
             />
           )}
@@ -207,7 +208,7 @@ function ConditionBuilder({ condition, onChange, onRemove }: ConditionBuilderPro
       {/* Remove button */}
       <button
         onClick={onRemove}
-        aria-label="Remove condition"
+        aria-label={tx('Remove condition')}
         className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
       >
         <Trash2 className="w-4 h-4" />
@@ -267,39 +268,39 @@ function RuleGroupBuilder({ group, onChange, onRemove, depth = 0 }: RuleGroupBui
   };
 
   return (
-    <div className={cn('rounded-lg border', depth === 0 ? 'bg-card p-4' : 'bg-muted/20 p-3 ml-4')}>
+    <div className={cn('rounded-lg border', depth === 0 ? 'bg-card p-4' : 'bg-muted/20 p-3 ms-4')}>
       {/* Group header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsExpanded(!isExpanded)}
             className="p-1 hover:bg-muted rounded"
-            aria-label={isExpanded ? 'Collapse group' : 'Expand group'}
+            aria-label={isExpanded ? tx('Collapse group') : tx('Expand group')}
             aria-expanded={isExpanded}
           >
             {isExpanded ? (
               <ChevronDown className="w-4 h-4" />
             ) : (
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="rtl-flip w-4 h-4" />
             )}
           </button>
           <Layers className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium">Match</span>
+          <span className="text-sm font-medium">{tx('Match')}</span>
           <select
             value={group.logic}
             onChange={(e) => onChange({ ...group, logic: e.target.value as 'and' | 'or' })}
             className="px-2 py-1 rounded border bg-background text-sm font-medium"
           >
-            <option value="and">ALL</option>
-            <option value="or">ANY</option>
+            <option value="and">{tx('ALL')}</option>
+            <option value="or">{tx('ANY')}</option>
           </select>
-          <span className="text-sm text-muted-foreground">of the following conditions</span>
+          <span className="text-sm text-muted-foreground">{tx('of the following conditions')}</span>
         </div>
 
         {onRemove && (
           <button
             onClick={onRemove}
-            aria-label="Remove group"
+            aria-label={tx('Remove group')}
             className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
@@ -337,7 +338,7 @@ function RuleGroupBuilder({ group, onChange, onRemove, depth = 0 }: RuleGroupBui
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary/20 text-sm font-medium transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Add Condition
+              {tx('Add Condition')}
             </button>
             {depth < 2 && (
               <button
@@ -345,7 +346,7 @@ function RuleGroupBuilder({ group, onChange, onRemove, depth = 0 }: RuleGroupBui
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border hover:bg-muted text-sm font-medium transition-colors"
               >
                 <Layers className="w-4 h-4" />
-                Add Group
+                {tx('Add Group')}
               </button>
             )}
           </div>
@@ -421,34 +422,34 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
       {/* Basic info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">Segment Name</label>
+          <label className="block text-sm font-medium mb-1.5">{tx('Segment Name')}</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., High-Value Customers"
+            placeholder={tx('e.g., High-Value Customers')}
             className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">Type</label>
+          <label className="block text-sm font-medium mb-1.5">{tx('Type')}</label>
           <select
             value={segmentType}
             onChange={(e) => setSegmentType(e.target.value as 'dynamic' | 'static')}
             className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           >
-            <option value="dynamic">Dynamic (auto-updates)</option>
-            <option value="static">Static (manual members)</option>
+            <option value="dynamic">{tx('Dynamic (auto-updates)')}</option>
+            <option value="static">{tx('Static (manual members)')}</option>
           </select>
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1.5">Description</label>
+        <label className="block text-sm font-medium mb-1.5">{tx('Description')}</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Describe this segment..."
+          placeholder={tx('Describe this segment...')}
           rows={2}
           className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 resize-none"
         />
@@ -458,7 +459,7 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
       {segmentType === 'dynamic' && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <label className="block text-sm font-medium">Segment Rules</label>
+            <label className="block text-sm font-medium">{tx('Segment Rules')}</label>
             <button
               onClick={handlePreview}
               disabled={previewLoading}
@@ -469,7 +470,7 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
               ) : (
                 <Eye className="w-4 h-4" />
               )}
-              Preview
+              {tx('Preview')}
             </button>
           </div>
           <RuleGroupBuilder group={rules} onChange={setRules} />
@@ -477,8 +478,7 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
             <div className="mt-3 p-3 rounded-lg bg-primary/5 border border-primary/20 flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
               <span className="text-sm">
-                Estimated <strong>{previewCount.toLocaleString()}</strong> profiles match these
-                rules
+                {tx('Estimated')} <strong>{previewCount.toLocaleString()}</strong> {tx('profiles match these rules')}
               </span>
             </div>
           )}
@@ -497,22 +497,22 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
               className="w-4 h-4 rounded border-gray-300"
             />
             <label htmlFor="autoRefresh" className="text-sm font-medium">
-              Auto-refresh segment
+              {tx('Auto-refresh segment')}
             </label>
           </div>
           {autoRefresh && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">every</span>
+              <span className="text-sm text-muted-foreground">{tx('every')}</span>
               <select
                 value={refreshInterval}
                 onChange={(e) => setRefreshInterval(Number(e.target.value))}
                 className="px-2 py-1 rounded border bg-background text-sm"
               >
-                <option value={1}>1 hour</option>
-                <option value={6}>6 hours</option>
-                <option value={12}>12 hours</option>
-                <option value={24}>24 hours</option>
-                <option value={48}>48 hours</option>
+                <option value={1}>{tx('1 hour')}</option>
+                <option value={6}>{tx('6 hours')}</option>
+                <option value={12}>{tx('12 hours')}</option>
+                <option value={24}>{tx('24 hours')}</option>
+                <option value={48}>{tx('48 hours')}</option>
               </select>
             </div>
           )}
@@ -525,7 +525,7 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
           onClick={onCancel}
           className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
         >
-          Cancel
+          {tx('Cancel')}
         </button>
         <button
           onClick={handleSubmit}
@@ -533,7 +533,7 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {segment ? 'Update Segment' : 'Create Segment'}
+          {segment ? tx('Update Segment') : tx('Create Segment')}
         </button>
       </div>
     </div>
@@ -562,7 +562,7 @@ export function SegmentBuilder() {
   };
 
   const handleDelete = async (segmentId: string) => {
-    if (confirm('Are you sure you want to delete this segment?')) {
+    if (confirm(tx('Are you sure you want to delete this segment?'))) {
       await deleteMutation.mutateAsync(segmentId);
       refetch();
     }
@@ -612,7 +612,7 @@ export function SegmentBuilder() {
             <ChevronDown className="w-5 h-5 rotate-90" />
           </button>
           <h2 className="text-xl font-semibold">
-            {selectedSegment ? 'Edit Segment' : 'Create Segment'}
+            {selectedSegment ? tx('Edit Segment') : tx('Create Segment')}
           </h2>
         </div>
         <SegmentForm
@@ -634,10 +634,10 @@ export function SegmentBuilder() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Users className="w-6 h-6 text-primary" />
-            Segment Builder
+            {tx('Segment Builder')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Create and manage customer segments based on behavior and attributes
+            {tx('Create and manage customer segments based on behavior and attributes')}
           </p>
         </div>
         <button
@@ -645,19 +645,19 @@ export function SegmentBuilder() {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          New Segment
+          {tx('New Segment')}
         </button>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search segments..."
-          className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          placeholder={tx('Search segments...')}
+          className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
         />
       </div>
 
@@ -669,16 +669,16 @@ export function SegmentBuilder() {
       ) : filteredSegments.length === 0 ? (
         <div className="text-center py-12 bg-card border rounded-xl">
           <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="font-semibold mb-2">No segments yet</h3>
+          <h3 className="font-semibold mb-2">{tx('No segments yet')}</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Create your first segment to start grouping customers
+            {tx('Create your first segment to start grouping customers')}
           </p>
           <button
             onClick={() => setShowForm(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Create Segment
+            {tx('Create Segment')}
           </button>
         </div>
       ) : (
@@ -692,7 +692,7 @@ export function SegmentBuilder() {
                 <div>
                   <h3 className="font-semibold">{segment.name}</h3>
                   <p className="text-sm text-muted-foreground line-clamp-2">
-                    {segment.description || 'No description'}
+                    {segment.description || tx('No description')}
                   </p>
                 </div>
                 {getStatusBadge(segment.status)}
@@ -705,7 +705,7 @@ export function SegmentBuilder() {
                 </div>
                 <div className="flex items-center gap-1">
                   <Clock className="w-4 h-4" />
-                  <span>{segment.segment_type}</span>
+                  <span>{tx(segment.segment_type)}</span>
                 </div>
               </div>
 
@@ -714,7 +714,7 @@ export function SegmentBuilder() {
                   onClick={() => handleEdit(segment)}
                   className="flex-1 px-3 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-sm font-medium transition-colors"
                 >
-                  Edit
+                  {tx('Edit')}
                 </button>
                 <button
                   onClick={() => handleCompute(segment.id)}

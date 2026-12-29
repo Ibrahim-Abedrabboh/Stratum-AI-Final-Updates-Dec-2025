@@ -6,7 +6,8 @@ import { init as sentryInit, browserTracingIntegration } from '@sentry/react'
 import App from './App'
 import { queryClient } from './lib/queryClient'
 import './index.css'
-import './i18n'
+import i18n from './i18n'
+import { isArabic, loadArabic } from './i18n/tx'
 
 // Re-exported for backward compat with imports from `@/main`. New code
 // should import directly from `@/lib/queryClient` so test code can
@@ -35,7 +36,7 @@ if (sentryDsn) {
   });
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const renderApp = () => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -44,3 +45,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </React.StrictMode>,
 )
+
+// Returning Arabic users get Arabic from the first paint. If the dictionary
+// cannot load, the app still starts, in English.
+if (isArabic(i18n.language)) {
+  loadArabic().then(renderApp, renderApp)
+} else {
+  renderApp()
+}

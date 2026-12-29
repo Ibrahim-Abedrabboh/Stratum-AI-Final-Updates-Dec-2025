@@ -23,6 +23,7 @@ import {
   type PlatformCreativeSummary,
   type CreativeInsight,
 } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const gradeConfig: Record<string, { color: string; bg: string; ring: string }> = {
   A: { color: 'text-emerald-600', bg: 'bg-emerald-50', ring: 'stroke-emerald-500' },
@@ -61,7 +62,7 @@ function ScoreBar({ label, score, color }: { label: string; score: number; color
   return (
     <div>
       <div className="flex justify-between text-[10px] mb-1">
-        <span className="text-muted-foreground/50 uppercase font-bold">{label}</span>
+        <span className="text-muted-foreground/50 uppercase font-bold">{tx(label)}</span>
         <span className="font-bold text-muted-foreground">{score.toFixed(0)}</span>
       </div>
       <div className="h-1.5 bg-muted rounded-full overflow-hidden">
@@ -79,47 +80,47 @@ function CreativeRow({ creative }: { creative: CreativeScore }) {
 
   return (
     <div className={`border rounded-xl transition-colors ${open ? 'border-foreground/15' : ''}`}>
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 rounded-xl transition-colors">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
         <GradeBadge grade={creative.grade} size="sm" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm text-foreground truncate">{creative.campaign_name}</span>
             <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded flex items-center gap-1 ${scfg.bg} ${scfg.color}`}>
-              <StatusIcon className="w-3 h-3" />{scfg.label}
+              <StatusIcon className="w-3 h-3" />{tx(scfg.label)}
             </span>
           </div>
           <div className="flex gap-3 mt-0.5 text-xs text-muted-foreground">
             <span>{creative.platform}</span>
-            <span>{creative.roas.toFixed(1)}x ROAS</span>
-            <span>{creative.ctr.toFixed(2)}% CTR</span>
+            <span>{tx('{{roas}}x ROAS', { roas: creative.roas.toFixed(1) })}</span>
+            <span>{tx('{{ctr}}% CTR', { ctr: creative.ctr.toFixed(2) })}</span>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className={`text-sm font-bold ${gcfg.color}`}>{creative.overall_score.toFixed(0)}</span>
-          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="w-4 h-4 text-muted-foreground/50" />}
+          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="rtl-flip w-4 h-4 text-muted-foreground/50" />}
         </div>
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <ScoreBar label="CTR" score={creative.ctr_score} color="bg-blue-500" />
-            <ScoreBar label="CVR" score={creative.cvr_score} color="bg-indigo-500" />
-            <ScoreBar label="ROAS" score={creative.roas_score} color="bg-emerald-500" />
-            <ScoreBar label="CPA" score={creative.cpa_score} color="bg-purple-500" />
+            <ScoreBar label={tx('CTR')} score={creative.ctr_score} color="bg-blue-500" />
+            <ScoreBar label={tx('CVR')} score={creative.cvr_score} color="bg-indigo-500" />
+            <ScoreBar label={tx('ROAS')} score={creative.roas_score} color="bg-emerald-500" />
+            <ScoreBar label={tx('CPA')} score={creative.cpa_score} color="bg-purple-500" />
           </div>
           {creative.fatigue_level !== 'none' && (
             <div className="flex items-center gap-2 text-xs">
               <RefreshCw className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-amber-600 font-semibold">Fatigue: {creative.fatigue_level} ({creative.fatigue_score.toFixed(0)}%)</span>
+              <span className="text-amber-600 font-semibold">{tx('Fatigue: {{fatigue_level}} ({{fatigue_score}}%)', { fatigue_level: tx(creative.fatigue_level), fatigue_score: creative.fatigue_score.toFixed(0) })}</span>
             </div>
           )}
           <div className="flex gap-4 text-xs text-muted-foreground">
-            <span>${creative.spend.toLocaleString(undefined, { maximumFractionDigits: 0 })} spend</span>
-            <span>{creative.conversions.toLocaleString()} conv</span>
-            <span>{creative.days_running}d running</span>
+            <span>{tx('${{spend}} spend', { spend: creative.spend.toLocaleString(undefined, { maximumFractionDigits: 0 }) })}</span>
+            <span>{tx('{{conversions}} conv', { conversions: creative.conversions.toLocaleString() })}</span>
+            <span>{tx('{{days_running}}d running', { days_running: creative.days_running })}</span>
           </div>
           <div className="text-xs text-muted-foreground bg-muted/30 rounded-lg px-3 py-2 italic">
-            {creative.recommendation}
+            {tx(creative.recommendation)}
           </div>
         </div>
       )}
@@ -136,14 +137,14 @@ function PlatformSummaryRow({ ps }: { ps: PlatformCreativeSummary }) {
       <div className="flex-1 min-w-0">
         <div className="font-semibold text-sm text-foreground">{ps.platform}</div>
         <div className="flex gap-3 text-xs text-muted-foreground mt-0.5">
-          <span>{ps.total_creatives} creatives</span>
-          <span className="text-emerald-600">{ps.winners} winner{ps.winners !== 1 ? 's' : ''}</span>
-          {ps.fatigued > 0 && <span className="text-amber-600">{ps.fatigued} fatigued</span>}
+          <span>{tx('{{total_creatives}} creatives', { total_creatives: ps.total_creatives })}</span>
+          <span className="text-emerald-600">{tx('{{winners}} winner{{s}}', { winners: ps.winners, s: ps.winners !== 1 ? 's' : '' })}</span>
+          {ps.fatigued > 0 && <span className="text-amber-600">{tx('{{fatigued}} fatigued', { fatigued: ps.fatigued })}</span>}
         </div>
       </div>
-      <div className="text-right">
+      <div className="text-end">
         <div className={`text-sm font-bold ${cfg.color}`}>{ps.avg_score.toFixed(0)}</div>
-        <div className="text-[10px] text-muted-foreground/50">avg score</div>
+        <div className="text-[10px] text-muted-foreground/50">{tx('avg score')}</div>
       </div>
     </div>
   );
@@ -158,8 +159,8 @@ function InsightRow({ insight }: { insight: CreativeInsight }) {
         <Icon className={`w-4 h-4 ${cfg.color}`} />
       </div>
       <div className="flex-1">
-        <div className="text-sm font-semibold text-foreground">{insight.title}</div>
-        <div className="text-xs text-muted-foreground mt-0.5">{insight.description}</div>
+        <div className="text-sm font-semibold text-foreground">{tx(insight.title)}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{tx(insight.description)}</div>
       </div>
       {insight.action_label && (
         <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-lg shrink-0 ${cfg.bg} ${cfg.color}`}>
@@ -205,12 +206,12 @@ export function CreativeScoringCard() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-foreground">Creative Scoring</h3>
+                <h3 className="font-semibold text-foreground">{tx('Creative Scoring')}</h3>
                 <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${gcfg.bg} ${gcfg.color}`}>
-                  Grade {data.overall_grade}
+                  {tx('Grade {{overall_grade}}', { overall_grade: data.overall_grade })}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">{data.summary}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{tx(data.summary)}</p>
             </div>
           </div>
           <GradeBadge grade={data.overall_grade} />
@@ -219,23 +220,23 @@ export function CreativeScoringCard() {
         <div className="flex gap-3 mt-4 text-xs">
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 rounded-lg text-emerald-600">
             <Trophy className="w-3.5 h-3.5" />
-            <span>{data.winners_count} winner{data.winners_count !== 1 ? 's' : ''}</span>
+            <span>{tx('{{winners_count}} winner{{s}}', { winners_count: data.winners_count, s: data.winners_count !== 1 ? 's' : '' })}</span>
           </div>
           {data.fatigued_count > 0 && (
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 rounded-lg text-amber-600">
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>{data.fatigued_count} fatigued</span>
+              <span>{tx('{{fatigued_count}} fatigued', { fatigued_count: data.fatigued_count })}</span>
             </div>
           )}
           {data.underperforming_count > 0 && (
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-red-50 rounded-lg text-red-600">
               <Pause className="w-3.5 h-3.5" />
-              <span>{data.underperforming_count} underperforming</span>
+              <span>{tx('{{underperforming_count}} underperforming', { underperforming_count: data.underperforming_count })}</span>
             </div>
           )}
           {data.refresh_needed_pct > 0 && (
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/30 rounded-lg text-muted-foreground">
-              <span>{data.refresh_needed_pct.toFixed(0)}% need refresh</span>
+              <span>{tx('{{refresh_needed_pct}}% need refresh', { refresh_needed_pct: data.refresh_needed_pct.toFixed(0) })}</span>
             </div>
           )}
         </div>
@@ -250,8 +251,8 @@ export function CreativeScoringCard() {
               tab === t.key ? 'border-purple-600 text-purple-600' : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
             }`}
           >
-            {t.label}
-            {t.count !== undefined && <span className="ml-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
+            {tx(t.label)}
+            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
           </button>
         ))}
       </div>

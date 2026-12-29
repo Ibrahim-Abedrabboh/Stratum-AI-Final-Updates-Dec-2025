@@ -19,6 +19,7 @@ import {
   BellIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 const portalNavItems = [
   { name: 'Dashboard', href: '/portal', icon: HomeIcon, end: true },
@@ -57,8 +58,8 @@ export default function PortalLayout() {
                 <span className="text-white font-bold text-sm">S</span>
               </div>
               <div>
-                <h1 className="text-sm font-semibold text-foreground/90">Client Portal</h1>
-                <p className="text-xs text-foreground/40">{user?.organization || 'Portal'}</p>
+                <h1 className="text-sm font-semibold text-foreground/90">{tx('Client Portal')}</h1>
+                <p className="text-xs text-foreground/40">{user?.organization || tx('Portal')}</p>
               </div>
             </div>
 
@@ -80,7 +81,7 @@ export default function PortalLayout() {
                     )}
                   >
                     <item.icon className="w-4 h-4" />
-                    {item.name}
+                    {tx(item.name)}
                   </NavLink>
                 );
               })}
@@ -89,7 +90,7 @@ export default function PortalLayout() {
             {/* Right Side */}
             <div className="flex items-center gap-3">
               {/* Notifications */}
-              <button aria-label="Notifications" className="p-2 rounded-lg hover:bg-foreground/5 transition-colors relative">
+              <button aria-label={tx('Notifications')} className="p-2 rounded-lg hover:bg-foreground/5 transition-colors relative">
                 <BellIcon className="w-5 h-5 text-foreground/50" />
               </button>
 
@@ -106,8 +107,8 @@ export default function PortalLayout() {
                 onClick={handleLogout}
                 className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-colors"
               >
-                <ArrowRightOnRectangleIcon className="w-4 h-4" />
-                Logout
+                <ArrowRightOnRectangleIcon className="rtl-flip w-4 h-4" />
+                {tx('Logout')}
               </button>
 
               {/* Mobile menu toggle */}
@@ -144,7 +145,7 @@ export default function PortalLayout() {
                     )}
                   >
                     <item.icon className="w-5 h-5" />
-                    {item.name}
+                    {tx(item.name)}
                   </NavLink>
                 );
               })}
@@ -152,8 +153,8 @@ export default function PortalLayout() {
                 onClick={handleLogout}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 w-full transition-colors"
               >
-                <ArrowRightOnRectangleIcon className="w-5 h-5" />
-                Logout
+                <ArrowRightOnRectangleIcon className="rtl-flip w-5 h-5" />
+                {tx('Logout')}
               </button>
             </div>
           )}

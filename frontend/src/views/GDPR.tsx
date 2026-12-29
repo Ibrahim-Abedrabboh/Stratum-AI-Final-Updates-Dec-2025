@@ -32,6 +32,7 @@ import { MyDeletionRequest } from '@/components/privacy/MyDeletionRequest';
 import { toast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
 import { FileDown, Trash2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { dateLocale, tx } from '@/i18n/tx';
 
 export default function GDPR() {
   const { t } = useTranslation();
@@ -50,8 +51,8 @@ export default function GDPR() {
     exportMutation.mutate(undefined, {
       onError: () =>
         toast({
-          title: 'Export failed',
-          description: 'Your data could not be exported. Try again.',
+          title: tx('Export failed'),
+          description: tx('Your data could not be exported. Try again.'),
           variant: 'destructive',
         }),
     });
@@ -62,11 +63,10 @@ export default function GDPR() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-          Data &amp; Privacy
+          {tx('Data & Privacy')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          GDPR &amp; CCPA controls — export, delete, or audit the data Stratum holds about you and
-          your tenant. Every action is audit-logged.
+          {tx('GDPR & CCPA controls — export, delete, or audit the data Stratum holds about you and your tenant. Every action is audit-logged.')}
         </p>
       </div>
 
@@ -76,11 +76,10 @@ export default function GDPR() {
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <FileDown className="w-4 h-4 text-primary" />
-              Export my data
+              {tx('Export my data')}
             </h2>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Download a machine-readable copy of your personal and tenant-scoped data (GDPR
-              Article 15).
+              {tx('Download a machine-readable copy of your personal and tenant-scoped data (GDPR Article 15).')}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -94,7 +93,7 @@ export default function GDPR() {
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              {exportMutation.isPending ? 'Exporting…' : 'Export as JSON'}
+              {exportMutation.isPending ? tx('Exporting…') : tx('Export as JSON')}
             </button>
           </div>
         </div>
@@ -105,22 +104,22 @@ export default function GDPR() {
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-primary" />
-            Consent records
+            {tx('Consent records')}
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            What you've granted, when, and from where. Toggle to revoke or re-grant.
+            {tx('What you\'ve granted, when, and from where. Toggle to revoke or re-grant.')}
           </p>
         </div>
 
         {consentQuery.isPending && (
-          <div className="text-sm text-muted-foreground">Loading consent records…</div>
+          <div className="text-sm text-muted-foreground">{tx('Loading consent records…')}</div>
         )}
         {consentQuery.isError && (
-          <div className="text-sm text-muted-foreground">Consent records could not be loaded.</div>
+          <div className="text-sm text-muted-foreground">{tx('Consent records could not be loaded.')}</div>
         )}
         {consentQuery.data && consentQuery.data.length === 0 && (
           <div className="text-sm text-muted-foreground">
-            No consent records on file. Grant consent flows seed records here.
+            {tx('No consent records on file. Grant consent flows seed records here.')}
           </div>
         )}
         {consentQuery.data && consentQuery.data.length > 0 && (
@@ -129,15 +128,15 @@ export default function GDPR() {
               <div key={c.id} className="py-3 flex items-start gap-4 first:pt-0 last:pb-0">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-foreground capitalize">
-                    {c.consentType.replace(/_/g, ' ')}
+                    {tx(c.consentType.replace(/_/g, ' '))}
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    Granted {formatDate(c.grantedAt)}
+                    {tx('Granted {{grantedAt}}', { grantedAt: formatDate(c.grantedAt) })}
                     {c.revokedAt && (
-                      <span className="text-destructive"> · revoked {formatDate(c.revokedAt)}</span>
+                      <span className="text-destructive"> {tx('· revoked {{revokedAt}}', { revokedAt: formatDate(c.revokedAt) })}</span>
                     )}
                     {c.source && (
-                      <span className="font-mono text-xs ml-2">· source: {c.source}</span>
+                      <span className="font-mono text-xs ms-2">{tx('· source: {{source}}', { source: c.source })}</span>
                     )}
                   </div>
                 </div>
@@ -158,7 +157,7 @@ export default function GDPR() {
                       : 'border-primary/40 text-primary hover:bg-primary/5'
                   )}
                 >
-                  {c.granted ? 'Revoke' : 'Grant'}
+                  {c.granted ? tx('Revoke') : tx('Grant')}
                 </button>
               </div>
             ))}
@@ -171,19 +170,16 @@ export default function GDPR() {
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
             <Trash2 className="w-4 h-4 text-destructive" />
-            Right to be forgotten
+            {tx('Right to be forgotten')}
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Request permanent anonymization of your personal data. We will retain only the minimum
-            aggregate records required by law (audit logs, financial records). Honored within 30
-            days per GDPR Article 17.
+            {tx('Request permanent anonymization of your personal data. We will retain only the minimum aggregate records required by law (audit logs, financial records). Honored within 30 days per GDPR Article 17.')}
           </p>
         </div>
         <div className="flex items-center gap-3 p-4 rounded-lg bg-destructive/5 border border-destructive/20">
           <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0" />
           <div className="text-sm text-foreground flex-1">
-            This action cannot be undone. Your account will be deactivated and your personal
-            identifiers replaced with anonymous tokens.
+            {tx('This action cannot be undone. Your account will be deactivated and your personal identifiers replaced with anonymous tokens.')}
           </div>
         </div>
         <div className="mt-4">
@@ -206,11 +202,10 @@ export default function GDPR() {
           <div>
             <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <FileDown className="w-4 h-4 text-primary" />
-              Activity log
+              {tx('Activity log')}
             </h2>
             <p className="text-sm text-muted-foreground mt-0.5">
-              The 50 most recent actions on data we hold about you. Surfaced here so compliance
-              teams can verify access patterns without filing a ticket.
+              {tx('The 50 most recent actions on data we hold about you. Surfaced here so compliance teams can verify access patterns without filing a ticket.')}
             </p>
           </div>
           <select
@@ -222,16 +217,16 @@ export default function GDPR() {
               'min-w-44'
             )}
           >
-            <option value="">All actions</option>
-            <option value="login">Login</option>
-            <option value="logout">Logout</option>
-            <option value="data_export">Data export</option>
-            <option value="data_delete">Data delete</option>
-            <option value="consent_update">Consent update</option>
-            <option value="user_create">User create</option>
-            <option value="user_update">User update</option>
-            <option value="user_delete">User delete</option>
-            <option value="settings_update">Settings update</option>
+            <option value="">{tx('All actions')}</option>
+            <option value="login">{tx('Login')}</option>
+            <option value="logout">{tx('Logout')}</option>
+            <option value="data_export">{tx('Data export')}</option>
+            <option value="data_delete">{tx('Data delete')}</option>
+            <option value="consent_update">{tx('Consent update')}</option>
+            <option value="user_create">{tx('User create')}</option>
+            <option value="user_update">{tx('User update')}</option>
+            <option value="user_delete">{tx('User delete')}</option>
+            <option value="settings_update">{tx('Settings update')}</option>
           </select>
         </div>
 
@@ -239,14 +234,14 @@ export default function GDPR() {
           data={auditLogs.data?.items ?? []}
           columns={AUDIT_COLUMNS}
           loading={auditLogs.isPending}
-          error={auditLogs.error?.message}
+          error={tx(auditLogs.error?.message)}
           emptyMessage={
             actionFilter
-              ? `No ${actionFilter.replace(/_/g, ' ')} events in the recent window.`
-              : 'No activity recorded yet.'
+              ? tx('No {{actionFilter}} events in the recent window.', { actionFilter: tx(actionFilter.replace(/_/g, ' ')) })
+              : tx('No activity recorded yet.')
           }
           rowKey={(r) => r.id}
-          ariaLabel="Recent audit log entries"
+          ariaLabel={tx('Recent audit log entries')}
         />
       </Card>
 
@@ -280,7 +275,7 @@ const AUDIT_COLUMNS: DataTableColumn<AuditLog>[] = [
     header: 'Action',
     cell: (r) => (
       <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-        {r.action.replace(/_/g, ' ')}
+        {tx(r.action.replace(/_/g, ' '))}
       </span>
     ),
     sortable: true,
@@ -310,7 +305,7 @@ const AUDIT_COLUMNS: DataTableColumn<AuditLog>[] = [
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString('en-US', {
+    return new Date(iso).toLocaleString(dateLocale('en-US'), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

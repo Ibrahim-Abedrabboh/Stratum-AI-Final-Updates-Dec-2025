@@ -13,6 +13,7 @@ import {
   SparklesIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const fallbackReleases = [
   {
@@ -131,11 +132,11 @@ export default function ChangelogPage() {
   return (
     <PageLayout>
       <MktHero
-        badge="Changelog"
+        badge={tx('Changelog')}
         badgeIcon={SparklesIcon}
-        title="What's New in"
-        highlight="Stratum AI"
-        subtitle="Stay up to date with the latest features, improvements, and fixes."
+        title={tx('What\'s New in')}
+        highlight={tx('Stratum AI')}
+        subtitle={tx('Stay up to date with the latest features, improvements, and fixes.')}
       />
 
       {/* Releases Timeline */}
@@ -146,7 +147,7 @@ export default function ChangelogPage() {
               <div key={release.version} className="relative">
                 {/* Timeline line */}
                 {index < releases.length - 1 && (
-                  <div className="absolute left-[15px] top-12 bottom-0 w-px bg-border" />
+                  <div className="absolute start-[15px] top-12 bottom-0 w-px bg-border" />
                 )}
 
                 {/* Version header */}
@@ -172,18 +173,18 @@ export default function ChangelogPage() {
                       <h2 className="text-h1 text-foreground font-semibold">v{release.version}</h2>
                       {release.type === 'major' && (
                         <span className="px-2 py-0.5 rounded-full text-micro font-medium bg-secondary/10 text-secondary border border-secondary/20">
-                          Major Release
+                          {tx('Major Release')}
                         </span>
                       )}
                     </div>
-                    <p className="text-meta uppercase text-muted-foreground">{release.date}</p>
+                    <p className="text-meta uppercase text-muted-foreground">{tx(release.date)}</p>
                   </div>
                 </div>
 
                 {/* Highlights */}
                 {release.highlights && (
-                  <MktCard className="ml-12 mb-6 p-4">
-                    <h3 className="text-meta uppercase text-secondary mb-3">Highlights</h3>
+                  <MktCard className="ms-12 mb-6 p-4">
+                    <h3 className="text-meta uppercase text-secondary mb-3">{tx('Highlights')}</h3>
                     <ul className="space-y-2">
                       {release.highlights.map((highlight, i) => (
                         <li
@@ -191,7 +192,7 @@ export default function ChangelogPage() {
                           className="flex items-start gap-2 text-body text-foreground"
                         >
                           <span className="text-secondary mt-1">•</span>
-                          {highlight}
+                          {tx(highlight)}
                         </li>
                       ))}
                     </ul>
@@ -199,7 +200,7 @@ export default function ChangelogPage() {
                 )}
 
                 {/* Changes list */}
-                <div className="ml-12 space-y-3">
+                <div className="ms-12 space-y-3">
                   {release.changes.map((change, i) => {
                     const label = getTypeLabel(change.type);
                     return (
@@ -211,10 +212,10 @@ export default function ChangelogPage() {
                         <span
                           className={`text-micro font-medium px-2 py-0.5 rounded-full ${label.classes}`}
                         >
-                          {label.text}
+                          {tx(label.text)}
                         </span>
                         <span className="text-body text-muted-foreground flex-1">
-                          {change.text}
+                          {tx(change.text)}
                         </span>
                       </MktCard>
                     );
