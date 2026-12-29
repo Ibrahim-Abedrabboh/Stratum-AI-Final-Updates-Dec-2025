@@ -61,7 +61,7 @@ describe('Benchmarks', () => {
     expect(screen.getByTestId('benchmark-radar')).toBeInTheDocument()
   })
 
-  it('shows no percentile for cost metrics, where the API ranking is unreliable', async () => {
+  it('shows the percentile of a cost metric, where cheap ranks high', async () => {
     get.mockResolvedValue({
       data: {
         metrics: [
@@ -69,7 +69,7 @@ describe('Benchmarks', () => {
             metric: 'cpc',
             your_value: 0.05,
             benchmark_median: 0.8,
-            your_percentile: 10,
+            your_percentile: 90,
             is_higher_better: false,
           },
         ],
@@ -78,6 +78,6 @@ describe('Benchmarks', () => {
     renderPage()
     refresh()
     expect(await screen.findByText('CPC')).toBeInTheDocument()
-    expect(screen.queryByText(/percentile 10/i)).not.toBeInTheDocument()
+    expect(screen.getByText('Percentile 90')).toBeInTheDocument()
   })
 })

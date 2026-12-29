@@ -40,8 +40,8 @@ interface BenchmarkMetric {
   label: string
   yours: number
   industry: number
-  /** Null for cost metrics: the API's ranking there is not consistent. */
-  percentile: number | null
+  /** 0-100, higher is better for every metric, cost metrics included. */
+  percentile: number
   trend: 'up' | 'down'
   format?: 'percent' | 'currency'
   invertTrend?: boolean
@@ -133,13 +133,11 @@ function mapBenchmarkMetrics(rows: ApiBenchmarkMetric[]): BenchmarkMetric[] {
       label: meta.label,
       yours: row.your_value,
       industry: row.benchmark_median,
-      percentile: row.is_higher_better ? row.your_percentile : null,
+      percentile: row.your_percentile,
       trend: row.your_percentile >= 50 ? ('up' as const) : ('down' as const),
       format: meta.format,
       invertTrend: !row.is_higher_better,
-      tooltip: row.is_higher_better
-        ? `Your ${meta.label} ranks at percentile ${Math.round(row.your_percentile)} of the industry reference table.`
-        : `Your ${meta.label} against the industry median. Lower is better.`,
+      tooltip: `Your ${meta.label} ranks at percentile ${Math.round(row.your_percentile)} of the industry reference table. Higher is better${row.is_higher_better ? '' : ', so a lower cost ranks higher'}.`,
     }
   })
 }
@@ -223,9 +221,11 @@ export function Benchmarks() {
   const metricsMessage = benchmarkData.metrics ? undefined : 'Click refresh to load data'
 
   // Percentiles share one 0-100 scale; the reference median is the 50th by definition.
-  const radarData: RadarDataPoint[] = benchmarkMetrics.flatMap((m) =>
-    m.percentile === null ? [] : [{ metric: m.label, you: m.percentile, industry: 50 }]
-  )
+  const radarData: RadarDataPoint[] = benchmarkMetrics.map((m) => ({
+    metric: m.label,
+    you: m.percentile,
+    industry: 50,
+  }))
 
   const formatValue = (value: number, format?: string) => {
     if (format === 'percent') return formatPercent(value)
@@ -318,11 +318,9 @@ export function Benchmarks() {
                     <Info className="w-3 h-3" />
                   </span>
                 </SmartTooltip>
-                {metric.percentile !== null && (
-                  <span className="text-xs text-muted-foreground">
-                    Percentile {Math.round(metric.percentile)}
-                  </span>
-                )}
+                <span className="text-xs text-muted-foreground">
+                  Percentile {Math.round(metric.percentile)}
+                </span>
               </div>
               <div className="flex items-end justify-between">
                 <div>
@@ -347,17 +345,15 @@ export function Benchmarks() {
                   {Math.abs(diff).toFixed(0)}%
                 </div>
               </div>
-              {metric.percentile !== null && (
-                <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className={cn(
-                      'h-full rounded-full transition-[width]',
-                      isAboveAvg ? 'bg-green-500' : 'bg-red-500'
-                    )}
-                    style={{ width: `${metric.percentile}%` }}
-                  />
-                </div>
-              )}
+              <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-[width]',
+                    isAboveAvg ? 'bg-green-500' : 'bg-red-500'
+                  )}
+                  style={{ width: `${metric.percentile}%` }}
+                />
+              </div>
             </div>
           )
         })}
