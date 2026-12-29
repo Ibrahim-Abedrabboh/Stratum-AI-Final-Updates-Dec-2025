@@ -1,12 +1,13 @@
 /**
  * GDPR — Data subject rights page at /dashboard/gdpr.
  *
- * Four sections, all backed by existing hooks in `@/api/gdpr`:
+ * Five sections, all backed by existing hooks in `@/api/gdpr`:
  *
  *   1. Export my data        — useExportData (downloads the file)
  *   2. Consent records       — useConsentRecords + useUpdateConsent
- *   3. Right to be forgotten — useRequestDeletion (with ConfirmDrawer)
- *   4. Activity log          — useAuditLogs with action filter
+ *   3. Right to be forgotten — MyDeletionRequest
+ *   4. Requests to review    — DeletionRequestReview
+ *   5. Activity log          — useAuditLogs with action filter
  *
  * Admin+ in operator dashboard. The B2B compliance angle: agencies
  * with EU clients need to be able to honor data-subject requests on
@@ -14,9 +15,9 @@
  */
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   useExportData,
-  useRequestDeletion,
   useConsentRecords,
   useUpdateConsent,
   useAuditLogs,
@@ -26,19 +27,18 @@ import {
 } from '@/api/gdpr';
 import { Card } from '@/components/primitives/Card';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
-import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
+import { DeletionRequestReview } from '@/components/privacy/DeletionRequestReview';
+import { MyDeletionRequest } from '@/components/privacy/MyDeletionRequest';
 import { toast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
 import { FileDown, Trash2, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 export default function GDPR() {
+  const { t } = useTranslation();
   const exportMutation = useExportData();
   const consentQuery = useConsentRecords();
   const consentMutation = useUpdateConsent();
-  const deletionMutation = useRequestDeletion();
 
-  const [deletionOpen, setDeletionOpen] = useState(false);
-  const [deletionConfirm, setDeletionConfirm] = useState('');
   const [actionFilter, setActionFilter] = useState<AuditAction | ''>('');
 
   const auditLogs = useAuditLogs({
@@ -57,20 +57,6 @@ export default function GDPR() {
     });
   };
 
-  const handleDeletion = async () => {
-    try {
-      await deletionMutation.mutateAsync(undefined);
-      setDeletionOpen(false);
-      setDeletionConfirm('');
-    } catch {
-      toast({
-        title: 'Deletion request not sent',
-        description: 'Your data has not been deleted. Contact support to request deletion.',
-        variant: 'destructive',
-      });
-    }
-  };
-
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
@@ -85,7 +71,7 @@ export default function GDPR() {
       </div>
 
       {/* 1. Data export */}
-      <Card>
+      <Card className="p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
@@ -115,7 +101,7 @@ export default function GDPR() {
       </Card>
 
       {/* 2. Consent records */}
-      <Card>
+      <Card className="p-6">
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-primary" />
@@ -181,7 +167,7 @@ export default function GDPR() {
       </Card>
 
       {/* 3. Right to be forgotten */}
-      <Card className="border-destructive/30 bg-destructive/[0.02]">
+      <Card className="border-destructive/30 p-6 bg-destructive/[0.02]">
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
             <Trash2 className="w-4 h-4 text-destructive" />
@@ -199,22 +185,23 @@ export default function GDPR() {
             This action cannot be undone. Your account will be deactivated and your personal
             identifiers replaced with anonymous tokens.
           </div>
-          <button
-            type="button"
-            onClick={() => setDeletionOpen(true)}
-            className={cn(
-              'h-9 px-4 rounded-lg text-sm font-medium bg-destructive text-white',
-              'transition-opacity hover:opacity-90',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-            )}
-          >
-            Request deletion
-          </button>
+        </div>
+        <div className="mt-4">
+          <MyDeletionRequest />
         </div>
       </Card>
 
-      {/* 4. Activity log */}
-      <Card>
+      {/* 4. Requests to review */}
+      <Card className="p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
+          <Trash2 className="h-4 w-4 text-destructive" />
+          {t('deletion.reviewTitle')}
+        </h2>
+        <DeletionRequestReview />
+      </Card>
+
+      {/* 5. Activity log */}
+      <Card className="p-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
@@ -263,41 +250,6 @@ export default function GDPR() {
         />
       </Card>
 
-      {/* Deletion confirmation */}
-      <ConfirmDrawer
-        open={deletionOpen}
-        onOpenChange={(open) => {
-          setDeletionOpen(open);
-          if (!open) setDeletionConfirm('');
-        }}
-        title="Request data deletion?"
-        description="Type DELETE below to confirm. We will process your request within 30 days. Once processed, your account is irreversible."
-        variant="destructive"
-        confirmLabel="Submit deletion request"
-        onConfirm={handleDeletion}
-        loading={deletionMutation.isPending}
-        disabled={deletionConfirm !== 'DELETE'}
-      >
-        <div className="mt-4">
-          <label
-            htmlFor="deletion-confirm"
-            className="text-xs font-mono uppercase tracking-wider text-muted-foreground"
-          >
-            Type DELETE to confirm
-          </label>
-          <input
-            id="deletion-confirm"
-            type="text"
-            value={deletionConfirm}
-            onChange={(e) => setDeletionConfirm(e.target.value)}
-            autoComplete="off"
-            className={cn(
-              'mt-2 h-10 w-full px-3 rounded-lg bg-card border border-border text-foreground font-mono',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-            )}
-          />
-        </div>
-      </ConfirmDrawer>
     </div>
   );
 }

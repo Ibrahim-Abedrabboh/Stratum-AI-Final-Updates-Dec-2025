@@ -496,6 +496,21 @@ async def security_headers(request: Request, call_next):
 
 ## Compliance
 
+### Account Deletion Requests (GDPR Article 17)
+
+Anyone signed in can ask for their account to be erased, on every plan. The other `/gdpr` tools need the Enterprise plan.
+
+| Route | Who | Effect |
+|-------|-----|--------|
+| `POST /api/v1/gdpr/delete` | Anyone | Records a request, due in 30 days, and notifies the organization's admins in the app |
+| `GET /api/v1/gdpr/delete` | Anyone | Their latest request |
+| `DELETE /api/v1/gdpr/delete` | Anyone | Withdraws their open request |
+| `GET /api/v1/gdpr/deletion-requests` | Admin | All requests in the organization |
+| `POST /api/v1/gdpr/deletion-requests/{id}/approve` | Admin | Erases the account immediately. Cannot be undone |
+| `POST /api/v1/gdpr/deletion-requests/{id}/reject` | Admin | Declines with a reason the person sees |
+
+An admin cannot approve their own request, and a tenant admin cannot erase a superadmin. An organization with one admin therefore needs platform support to erase that admin. Nothing is approved automatically when a request passes its due date.
+
 ### Standards
 
 | Standard | Status | Last Audit |

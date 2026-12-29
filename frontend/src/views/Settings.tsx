@@ -19,7 +19,6 @@ import {
   Palette,
   Save,
   Shield,
-  Trash2,
   User,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -27,7 +26,8 @@ import { useTheme, type Theme } from '@/components/primitives/theme/ThemeProvide
 import IntegrationsHub from '@/views/tenant/IntegrationsHub';
 import apiClient from '@/api/client';
 import { useTenantStore } from '@/stores/tenantStore';
-import { useExportData, useRequestDeletion } from '@/api/hooks';
+import { useExportData } from '@/api/hooks';
+import { MyDeletionRequest } from '@/components/privacy/MyDeletionRequest';
 import { useCurrentUser, useUpdatePreferences } from '@/api/auth';
 import { useMetricVisibility, useUpdateMetricVisibility } from '@/api/dashboard';
 import { useToast } from '@/components/ui/use-toast';
@@ -2389,7 +2389,6 @@ function GDPRSettings() {
 
   // API hooks for GDPR operations
   const exportData = useExportData();
-  const requestDeletion = useRequestDeletion();
 
   const [exportStatus, setExportStatus] = useState<'idle' | 'processing' | 'ready'>('idle');
 
@@ -2404,25 +2403,6 @@ function GDPRSettings() {
       toast({
         title: 'Export failed',
         description: 'Your data could not be exported. Try again.',
-        variant: 'destructive',
-      });
-    }
-  };
-
-  // Handle account deletion request
-  const handleDeleteRequest = async () => {
-    if (
-      !confirm('Are you sure you want to request account deletion? This action cannot be undone.')
-    ) {
-      return;
-    }
-    try {
-      await requestDeletion.mutateAsync('User requested account deletion');
-      alert('Deletion request submitted. You will receive an email confirmation.');
-    } catch {
-      toast({
-        title: 'Deletion request not sent',
-        description: 'Your account has not been deleted. Contact support to request deletion.',
         variant: 'destructive',
       });
     }
@@ -2472,18 +2452,7 @@ function GDPRSettings() {
       <div className="border-t pt-6">
         <h3 className="font-medium mb-3 text-red-500">{t('settings.deleteAccount')}</h3>
         <p className="text-sm text-muted-foreground mb-3">{t('settings.deleteAccountDesc')}</p>
-        <button
-          onClick={handleDeleteRequest}
-          disabled={requestDeletion.isPending}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg border border-red-500 text-red-500 hover:bg-red-500/10 transition-colors disabled:opacity-50"
-        >
-          {requestDeletion.isPending ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Trash2 className="w-4 h-4" />
-          )}
-          {t('settings.deleteAccountButton')}
-        </button>
+        <MyDeletionRequest />
       </div>
     </div>
   );

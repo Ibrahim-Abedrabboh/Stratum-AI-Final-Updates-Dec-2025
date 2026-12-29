@@ -69,6 +69,28 @@ export interface AnonymizationRequest {
   error: string | null
 }
 
+export type DeletionRequestStatus = 'pending' | 'completed' | 'rejected' | 'cancelled'
+
+export interface DeletionRequest {
+  id: number
+  status: DeletionRequestStatus
+  created_at: string
+  due_at: string
+  decided_at: string | null
+  decision_note: string | null
+}
+
+export interface AdminDeletionRequest extends DeletionRequest {
+  user_id: number
+  /** Null once the account is erased. */
+  user_email: string | null
+  user_name: string | null
+}
+
+export type DeletionDecision =
+  | { id: number; approve: true }
+  | { id: number; approve: false; note: string }
+
 export interface AuditLogFilters {
   userId?: number
   tenantId?: number
@@ -191,24 +213,41 @@ export const gdprApi = {
     return response.data.data
   },
 
-  /**
-   * Request right to be forgotten (full account deletion)
-   */
-  requestDeletion: async (reason?: string): Promise<{ requestId: string; scheduledAt: string }> => {
-    const response = await apiClient.post<ApiResponse<{ requestId: string; scheduledAt: string }>>(
-      '/gdpr/delete',
-      { reason }
+  /** Ask for the signed-in user's account to be deleted. An admin decides. */
+  requestDeletion: async (): Promise<DeletionRequest> => {
+    const response = await apiClient.post<ApiResponse<DeletionRequest>>('/gdpr/delete')
+    return response.data.data
+  },
+
+  /** The signed-in user's latest deletion request, or null. */
+  getMyDeletionRequest: async (): Promise<DeletionRequest | null> => {
+    const response = await apiClient.get<ApiResponse<DeletionRequest | null>>('/gdpr/delete')
+    return response.data.data ?? null
+  },
+
+  cancelDeletion: async (): Promise<DeletionRequest> => {
+    const response = await apiClient.delete<ApiResponse<DeletionRequest>>('/gdpr/delete')
+    return response.data.data
+  },
+
+  /** Every deletion request in the organization (admin only). */
+  getDeletionRequests: async (): Promise<AdminDeletionRequest[]> => {
+    const response = await apiClient.get<ApiResponse<AdminDeletionRequest[]>>(
+      '/gdpr/deletion-requests'
     )
     return response.data.data
   },
 
-  /**
-   * Cancel deletion request
-   */
-  cancelDeletion: async (requestId: string): Promise<{ success: boolean }> => {
-    const response = await apiClient.delete<ApiResponse<{ success: boolean }>>(
-      `/gdpr/delete/${requestId}`
-    )
+  /** Approving erases the account at once. */
+  decideDeletion: async (decision: DeletionDecision): Promise<AdminDeletionRequest> => {
+    const url = `/gdpr/deletion-requests/${decision.id}`
+    const response = decision.approve
+      ? await apiClient.post<ApiResponse<AdminDeletionRequest>>(`${url}/approve`, {
+          confirmation: 'CONFIRM_DELETE',
+        })
+      : await apiClient.post<ApiResponse<AdminDeletionRequest>>(`${url}/reject`, {
+          note: decision.note,
+        })
     return response.data.data
   },
 }
@@ -310,14 +349,43 @@ export function useDataCategories() {
   })
 }
 
+const DELETION_KEY = ['gdpr', 'deletion']
+
+export function useMyDeletionRequest() {
+  return useQuery({
+    queryKey: [...DELETION_KEY, 'mine'],
+    queryFn: gdprApi.getMyDeletionRequest,
+  })
+}
+
+export function useDeletionRequests() {
+  return useQuery({
+    queryKey: [...DELETION_KEY, 'all'],
+    queryFn: gdprApi.getDeletionRequests,
+  })
+}
+
 export function useRequestDeletion() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: gdprApi.requestDeletion,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: DELETION_KEY }),
   })
 }
 
 export function useCancelDeletion() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: gdprApi.cancelDeletion,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: DELETION_KEY }),
+  })
+}
+
+export function useDecideDeletion() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: gdprApi.decideDeletion,
+    // Also after a refusal: another admin may have decided first.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: DELETION_KEY }),
   })
 }

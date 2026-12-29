@@ -53,6 +53,8 @@ interface ConfirmDrawerProps {
   loading?: boolean;
   /** Disables confirm button (e.g. validation pending). */
   disabled?: boolean;
+  /** Banner text. The default speaks of live campaigns. */
+  warning?: string;
 }
 
 const VARIANT_CONFIRM: Record<ConfirmDrawerVariant, string> = {
@@ -79,6 +81,7 @@ export function ConfirmDrawer({
   onConfirm,
   loading = false,
   disabled = false,
+  warning,
 }: ConfirmDrawerProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -138,9 +141,10 @@ export function ConfirmDrawer({
                 )}
                 role="alert"
               >
-                {variant === 'destructive'
-                  ? 'This action affects live campaigns and cannot be undone in-place.'
-                  : 'Review the changes below before confirming.'}
+                {warning ??
+                  (variant === 'destructive'
+                    ? 'This action affects live campaigns and cannot be undone in-place.'
+                    : 'Review the changes below before confirming.')}
               </div>
             )}
           </div>

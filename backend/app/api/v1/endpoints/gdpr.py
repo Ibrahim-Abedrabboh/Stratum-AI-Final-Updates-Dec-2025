@@ -12,13 +12,12 @@ from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
-from redis.exceptions import RedisError
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import require_admin
 from app.core.logging import get_logger
-from app.core.security import anonymize_pii, decrypt_pii, revoke_user_tokens
+from app.core.security import decrypt_pii
 from app.db.session import get_async_session
 from app.models import (
     APIKey,
@@ -37,6 +36,7 @@ from app.schemas import (
     GDPRExportRequest,
     PaginatedResponse,
 )
+from app.services.gdpr_erasure import anonymize_user, end_sessions
 
 logger = get_logger(__name__)
 router = APIRouter()
@@ -274,89 +274,11 @@ async def anonymize_user_data(
                 detail="A superadmin account cannot be anonymized by a tenant admin",
             )
 
-    tables_affected = []
-    records_modified = 0
-
-    # Anonymize user record
-    anon_email = anonymize_pii("email")
-    anon_name = anonymize_pii("name")
-
-    user.email = anon_email
-    user.email_hash = f"ANON_{user.id}"
-    user.full_name = anon_name
-    user.phone = None
-    user.avatar_url = None
-    user.is_active = False
-    user.gdpr_anonymized_at = datetime.now(timezone.utc)
-    user.preferences = {}
-
-    tables_affected.append("users")
-    records_modified += 1
-
-    # Delete notification preferences
-    await db.execute(
-        select(NotificationPreference).where(NotificationPreference.user_id == user.id)
+    tables_affected, records_modified = await anonymize_user(
+        db, user, tenant_id=tenant_id, requested_by=requesting_user_id
     )
-    # Actually delete
-    from sqlalchemy import delete
-
-    result = await db.execute(
-        delete(NotificationPreference).where(NotificationPreference.user_id == user.id)
-    )
-    if result.rowcount > 0:
-        tables_affected.append("notification_preferences")
-        records_modified += result.rowcount
-
-    # Delete API keys
-    result = await db.execute(delete(APIKey).where(APIKey.user_id == user.id))
-    if result.rowcount > 0:
-        tables_affected.append("api_keys")
-        records_modified += result.rowcount
-
-    # Anonymize audit logs (keep structure, remove PII)
-    result = await db.execute(
-        update(AuditLog)
-        .where(AuditLog.user_id == user.id)
-        .values(
-            ip_address=None,
-            user_agent=None,
-        )
-    )
-    if result.rowcount > 0:
-        tables_affected.append("audit_logs")
-        records_modified += result.rowcount
-
-    # Create audit log for the anonymization
-    anonymization_log = AuditLog(
-        tenant_id=tenant_id,
-        user_id=requesting_user_id,
-        action=AuditAction.ANONYMIZE,
-        resource_type="user",
-        resource_id=str(user.id),
-        new_value={
-            "tables_affected": tables_affected,
-            "records_modified": records_modified,
-        },
-    )
-    db.add(anonymization_log)
-
     await db.commit()
-
-    # End every session this user still holds. is_active=False is only enforced
-    # by endpoints taking the get_current_user dependency; most of the API
-    # authenticates from request.state alone, so without this an anonymised
-    # user keeps working for the remainder of their token's lifetime. Best
-    # effort — the anonymisation itself is already committed and must not be
-    # rolled back because Redis is down.
-    try:
-        await revoke_user_tokens(user.id)
-    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
-        logger.error(
-            "gdpr_session_revocation_failed",
-            user_id=user.id,
-            error=str(exc),
-            detail="User anonymized but active sessions could not be ended",
-        )
+    await end_sessions(user.id)
 
     logger.info(
         "gdpr_user_anonymized",
