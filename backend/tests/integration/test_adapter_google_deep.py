@@ -792,6 +792,7 @@ class TestGetEmqScores:
         }
         assert all(s.platform == Platform.GOOGLE.value for s in scores)
         assert all(s.last_updated is not None for s in scores)
+        assert all(s.is_estimated for s in scores)
         assert "FROM conversion_action" in ga.search.call_args.kwargs["query"]
 
     async def test_google_error_swallowed_returns_empty(self):

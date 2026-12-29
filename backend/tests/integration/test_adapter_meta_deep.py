@@ -715,6 +715,7 @@ class TestGetEmqScores:
         mock_get = AsyncMock(return_value=_emq_response(200, SCORED_PAYLOAD))
         with _patch_httpx(mock_get):
             scores = await adapter.get_emq_scores("act_1")
+        assert not any(s.is_estimated for s in scores)
 
         assert mock_get.call_count == 5  # Purchase, AddToCart, ViewContent, ...
         url = mock_get.call_args_list[0].args[0]

@@ -214,6 +214,8 @@ class EMQScore(BaseModel):
     phone_match_rate: Optional[float] = None
     external_id_match_rate: Optional[float] = None
     last_updated: Optional[datetime] = None
+    # True when the platform reports no match quality and the adapter guessed.
+    is_estimated: bool = False
 
     def is_healthy(self) -> bool:
         """Check if EMQ is in healthy range (>= 7.0)."""

@@ -23,7 +23,7 @@ from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Optional
 
-from app.stratum.models import SignalHealth
+from app.stratum.models import EMQScore, PerformanceMetrics, SignalHealth
 
 logger = logging.getLogger("stratum.signal_health")
 
@@ -40,6 +40,11 @@ def _floor_score(score: float) -> float:
     ``overall_score >= 70`` treated as PASS (B-029).
     """
     return math.floor(score * 10) / 10
+
+
+def _as_utc(value: datetime) -> datetime:
+    """Read naive timestamps as UTC, as they are stored in this codebase (B-030)."""
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 class HealthStatus(str, Enum):
@@ -233,6 +238,50 @@ class SignalHealthCalculator:
         )
 
         return health
+
+    def calculate_from_platform_data(
+        self,
+        emq_scores: list[EMQScore],
+        recent_metrics: list[PerformanceMetrics],
+    ) -> SignalHealth:
+        """
+        Calculate signal health from what a platform adapter returns.
+
+        Counts only measured evidence, so gaps block instead of passing:
+
+        - Estimated EMQ scores are left out. The platform did not report them.
+        - Adapters do not say when data last arrived. A period with activity
+          proves data arrived no earlier than its start, so that start is used.
+          Its end is only the end of the requested range.
+
+        Args:
+            emq_scores: Match quality scores from the adapter
+            recent_metrics: Metrics for one entity, one item per period
+
+        Returns:
+            SignalHealth, with an overall score of 0 if evidence is missing
+        """
+        active = sorted(
+            (
+                (_as_utc(m.date_start), m)
+                for m in recent_metrics
+                if m.date_start and (m.impressions or m.clicks or m.spend)
+            ),
+            key=lambda dated: dated[0],
+        )
+        periods = [
+            m.model_dump(
+                include={"spend", "conversions", "cpa", "roas"}, exclude_none=True
+            )
+            for _, m in active
+        ]
+
+        return self.calculate(
+            emq_scores=[emq.score for emq in emq_scores if not emq.is_estimated],
+            last_data_received=active[-1][0] if active else None,
+            current_metrics=periods[-1] if periods else None,
+            historical_metrics=periods[:-1],
+        )
 
     def _calculate_cdp_component(
         self,
