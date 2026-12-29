@@ -1292,6 +1292,74 @@ async def logout(
     return APIResponse(success=True, message="Logged out successfully")
 
 
+class RevokeRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=1, description="Refresh token to end")
+
+
+@router.post("/revoke")
+async def revoke_refresh_token(
+    request: Request,
+    revoke_data: RevokeRequest,
+    db: AsyncSession = Depends(get_async_session),
+):
+    """
+    End a refresh token without needing an access token.
+
+    The web app logs users out after 30-60 minutes idle, when the 30-minute
+    access token has usually expired; ``/logout`` sits behind TenantMiddleware
+    and refuses it, so the refresh token left in the browser stayed usable.
+    Holding a refresh token is enough to use it, so it is enough to end it.
+
+    Public (listed in TenantMiddleware's PUBLIC_ENDPOINTS) and rate limited
+    like ``/refresh``. Only verified refresh tokens are revoked. Every token
+    gets the same answer, so the reply says nothing about whether a token was
+    valid; the only other reply is 503 when Redis cannot record the revocation.
+    """
+    payload = decode_token(revoke_data.refresh_token)
+    if not payload or payload.get("type") != "refresh":
+        return APIResponse(success=True, message="Logged out successfully")
+
+    from redis.exceptions import RedisError
+
+    try:
+        await blacklist_token(revoke_data.refresh_token, payload)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.warning(
+            "redis_unavailable_refresh_revoke", error_type=type(exc).__name__
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to end the session. Please try again.",
+        ) from exc
+
+    # Audit in the user's own tenant, as /logout does. A user who no longer
+    # exists has nothing to audit against; the token is revoked regardless.
+    try:
+        user_id = int(payload["sub"])
+    except (KeyError, TypeError, ValueError):
+        return APIResponse(success=True, message="Logged out successfully")
+
+    from app.db.auth_lookup import scope_to_tenant, user_tenant
+
+    tenant_id = await user_tenant(db, user_id)
+    if tenant_id is not None:
+        await scope_to_tenant(db, tenant_id)
+        db.add(
+            AuditLog(
+                tenant_id=tenant_id,
+                user_id=user_id,
+                action=AuditAction.LOGOUT,
+                resource_type="user",
+                resource_id=str(user_id),
+                ip_address=request.client.host if request.client else None,
+            )
+        )
+        await db.commit()
+        logger.info("refresh_token_revoked", user_id=user_id)
+
+    return APIResponse(success=True, message="Logged out successfully")
+
+
 # =============================================================================
 # Multi-Tenant Switcher
 # =============================================================================

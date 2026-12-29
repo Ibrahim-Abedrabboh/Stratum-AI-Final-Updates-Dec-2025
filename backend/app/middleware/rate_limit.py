@@ -104,6 +104,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             "/api/v1/auth/login": {"rpm": 10, "burst": 5},
             "/api/v1/auth/register": {"rpm": 10, "burst": 5},
             "/api/v1/auth/refresh": {"rpm": 20, "burst": 10},
+            "/api/v1/auth/revoke": {"rpm": 20, "burst": 10},
             "/api/v1/auth/forgot-password": {"rpm": 5, "burst": 3},
         }
 

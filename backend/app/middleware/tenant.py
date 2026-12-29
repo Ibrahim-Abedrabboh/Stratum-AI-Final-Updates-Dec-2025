@@ -38,6 +38,8 @@ PUBLIC_ENDPOINTS = {
     "/api/v1/auth/login/mfa",
     "/api/v1/auth/register",
     "/api/v1/auth/refresh",
+    # Ends a refresh token; self-authenticates by verifying it (see endpoint).
+    "/api/v1/auth/revoke",
     "/api/v1/auth/forgot-password",
     "/api/v1/auth/reset-password",
     "/api/v1/auth/accept-invite",
