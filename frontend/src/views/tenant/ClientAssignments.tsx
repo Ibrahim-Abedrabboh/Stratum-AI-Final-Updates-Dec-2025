@@ -12,6 +12,7 @@
  */
 
 import { useState, useEffect, useCallback, memo } from 'react';
+import { toast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import apiClient from '@/api/client';
 import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute';
@@ -284,7 +285,7 @@ export default function ClientAssignments() {
         })
       );
     } catch {
-      // Silently handle — user stays unassigned
+      toast({ title: 'Person not assigned', description: 'Try again.', variant: 'destructive' });
     }
   };
 
@@ -292,7 +293,13 @@ export default function ClientAssignments() {
     try {
       await apiClient.delete(`/clients/${clientId}/assignments/${userId}`);
     } catch {
-      // Continue with optimistic removal
+      setConfirmRemove(null);
+      toast({
+        title: 'Person not removed',
+        description: 'They still have access to this client. Try again.',
+        variant: 'destructive',
+      });
+      return;
     }
     setClients((prev) =>
       prev.map((c) => {
@@ -310,7 +317,8 @@ export default function ClientAssignments() {
     try {
       await apiClient.patch(`/clients/${clientId}/assignments/${userId}`, { is_primary: true });
     } catch {
-      // Continue with optimistic update
+      toast({ title: 'Primary not changed', description: 'Try again.', variant: 'destructive' });
+      return;
     }
     setClients((prev) =>
       prev.map((c) => {

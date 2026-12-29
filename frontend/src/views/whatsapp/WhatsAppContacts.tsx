@@ -21,6 +21,7 @@ import {
   DocumentArrowDownIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { toast } from '@/components/ui/use-toast';
 import { whatsappApi } from '@/services/api';
 
 interface Contact {
@@ -117,7 +118,7 @@ export default function WhatsAppContacts() {
         prev.map((c) => (c.id === id ? { ...c, opt_in_status: 'opted_in' as const } : c))
       );
     } catch {
-      // Silently handle — keep local state unchanged
+      toast({ title: 'Contact not opted in', description: 'Try again.', variant: 'destructive' });
     }
   };
 
@@ -128,7 +129,11 @@ export default function WhatsAppContacts() {
         prev.map((c) => (c.id === id ? { ...c, opt_in_status: 'opted_out' as const } : c))
       );
     } catch {
-      // Silently handle
+      toast({
+        title: 'Contact not opted out',
+        description: 'They can still receive messages. Try again.',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -368,11 +373,14 @@ export default function WhatsAppContacts() {
                 });
                 const newContact = res?.data || contact;
                 setContacts((prev) => [{ ...contact, id: newContact.id || prev.length + 1 }, ...prev]);
+                setShowAddModal(false);
               } catch {
-                // Fallback: add locally
-                setContacts((prev) => [{ ...contact, id: prev.length + 1 }, ...prev]);
+                toast({
+                  title: 'Contact not added',
+                  description: 'Check the number and try again.',
+                  variant: 'destructive',
+                });
               }
-              setShowAddModal(false);
             }}
           />
         )}
@@ -383,10 +391,14 @@ export default function WhatsAppContacts() {
         {showImportModal && (
           <ImportContactsModal
             onClose={() => setShowImportModal(false)}
-            onImport={(_count) => {
-              // Mock import
-              setShowImportModal(false);
-            }}
+            onImport={() =>
+              // Nothing reads the file yet, so say so instead of closing as if it worked.
+              toast({
+                title: 'No contacts were imported',
+                description: 'CSV import is not available on this page yet.',
+                variant: 'destructive',
+              })
+            }
           />
         )}
       </AnimatePresence>
@@ -506,7 +518,7 @@ function ImportContactsModal({
   onImport,
 }: {
   onClose: () => void;
-  onImport: (count: number) => void;
+  onImport: () => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -600,7 +612,7 @@ function ImportContactsModal({
             Cancel
           </button>
           <button
-            onClick={() => onImport(0)}
+            onClick={onImport}
             disabled={!file}
             className="flex-1 px-4 py-3 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity font-medium disabled:opacity-50"
           >

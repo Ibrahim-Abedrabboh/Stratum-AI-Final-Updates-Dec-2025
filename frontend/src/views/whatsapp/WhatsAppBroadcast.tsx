@@ -20,6 +20,7 @@ import {
   TagIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { toast } from '@/components/ui/use-toast';
 import { whatsappApi } from '@/services/api';
 
 interface Template {
@@ -271,11 +272,15 @@ export default function WhatsAppBroadcast() {
                     scheduled_at: broadcast.status === 'scheduled' ? broadcast.sent_at : undefined,
                   });
                 }
+                setHistory((prev) => [{ ...broadcast, id: prev.length + 1 }, ...prev]);
+                setShowCreateModal(false);
               } catch {
-                // Fallback — still show in local history
+                toast({
+                  title: 'Broadcast not sent',
+                  description: 'No messages were sent. Try again.',
+                  variant: 'destructive',
+                });
               }
-              setHistory((prev) => [{ ...broadcast, id: prev.length + 1 }, ...prev]);
-              setShowCreateModal(false);
             }}
           />
         )}

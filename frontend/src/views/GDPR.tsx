@@ -3,7 +3,7 @@
  *
  * Four sections, all backed by existing hooks in `@/api/gdpr`:
  *
- *   1. Export my data        — useExportHistory + useExportData
+ *   1. Export my data        — useExportData (downloads the file)
  *   2. Consent records       — useConsentRecords + useUpdateConsent
  *   3. Right to be forgotten — useRequestDeletion (with ConfirmDrawer)
  *   4. Activity log          — useAuditLogs with action filter
@@ -15,7 +15,6 @@
 
 import { useState } from 'react';
 import {
-  useExportHistory,
   useExportData,
   useRequestDeletion,
   useConsentRecords,
@@ -23,24 +22,21 @@ import {
   useAuditLogs,
   type AuditAction,
   type AuditLog,
-  type DataExportRequest,
   type ConsentRecord,
 } from '@/api/gdpr';
 import { Card } from '@/components/primitives/Card';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
-import { StatusPill } from '@/components/primitives/StatusPill';
+import { toast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
-import { Download, FileDown, Trash2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { FileDown, Trash2, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 export default function GDPR() {
-  const exportHistory = useExportHistory();
   const exportMutation = useExportData();
   const consentQuery = useConsentRecords();
   const consentMutation = useUpdateConsent();
   const deletionMutation = useRequestDeletion();
 
-  const [format, setFormat] = useState<'json' | 'csv'>('json');
   const [deletionOpen, setDeletionOpen] = useState(false);
   const [deletionConfirm, setDeletionConfirm] = useState('');
   const [actionFilter, setActionFilter] = useState<AuditAction | ''>('');
@@ -51,13 +47,28 @@ export default function GDPR() {
   });
 
   const handleExport = () => {
-    exportMutation.mutate(format);
+    exportMutation.mutate(undefined, {
+      onError: () =>
+        toast({
+          title: 'Export failed',
+          description: 'Your data could not be exported. Try again.',
+          variant: 'destructive',
+        }),
+    });
   };
 
   const handleDeletion = async () => {
-    await deletionMutation.mutateAsync(undefined);
-    setDeletionOpen(false);
-    setDeletionConfirm('');
+    try {
+      await deletionMutation.mutateAsync(undefined);
+      setDeletionOpen(false);
+      setDeletionConfirm('');
+    } catch {
+      toast({
+        title: 'Deletion request not sent',
+        description: 'Your data has not been deleted. Contact support to request deletion.',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (
@@ -75,29 +86,18 @@ export default function GDPR() {
 
       {/* 1. Data export */}
       <Card>
-        <div className="flex items-start justify-between gap-4 mb-4">
+        <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <FileDown className="w-4 h-4 text-primary" />
               Export my data
             </h2>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Request a machine-readable archive of your personal and tenant-scoped data. Honored
-              within 30 days per GDPR Article 15.
+              Download a machine-readable copy of your personal and tenant-scoped data (GDPR
+              Article 15).
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <select
-              value={format}
-              onChange={(e) => setFormat(e.target.value as 'json' | 'csv')}
-              className={cn(
-                'h-9 px-3 rounded-lg bg-card border border-border text-foreground text-sm',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-              )}
-            >
-              <option value="json">JSON</option>
-              <option value="csv">CSV</option>
-            </select>
             <button
               type="button"
               onClick={handleExport}
@@ -108,19 +108,10 @@ export default function GDPR() {
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              {exportMutation.isPending ? 'Requesting…' : 'Request export'}
+              {exportMutation.isPending ? 'Exporting…' : 'Export as JSON'}
             </button>
           </div>
         </div>
-
-        <DataTable<DataExportRequest>
-          data={exportHistory.data ?? []}
-          columns={EXPORT_COLUMNS}
-          loading={exportHistory.isPending}
-          emptyMessage="No data export requests yet."
-          rowKey={(r) => r.id}
-          ariaLabel="Past data export requests"
-        />
       </Card>
 
       {/* 2. Consent records */}
@@ -137,6 +128,9 @@ export default function GDPR() {
 
         {consentQuery.isPending && (
           <div className="text-sm text-muted-foreground">Loading consent records…</div>
+        )}
+        {consentQuery.isError && (
+          <div className="text-sm text-muted-foreground">Consent records could not be loaded.</div>
         )}
         {consentQuery.data && consentQuery.data.length === 0 && (
           <div className="text-sm text-muted-foreground">
@@ -358,70 +352,6 @@ const AUDIT_COLUMNS: DataTableColumn<AuditLog>[] = [
       <span className="text-xs font-mono text-muted-foreground">{r.ipAddress || '—'}</span>
     ),
     hideOnMobile: true,
-  },
-];
-
-const EXPORT_COLUMNS: DataTableColumn<DataExportRequest>[] = [
-  {
-    id: 'created',
-    header: 'Requested',
-    cell: (r) => (
-      <span className="text-xs font-mono tabular-nums text-muted-foreground">
-        {formatDate(r.createdAt)}
-      </span>
-    ),
-    sortable: true,
-    sortAccessor: (r) => new Date(r.createdAt).getTime(),
-  },
-  {
-    id: 'format',
-    header: 'Format',
-    cell: (r) => <span className="font-mono uppercase text-xs">{r.format}</span>,
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    cell: (r) => {
-      const variant: 'healthy' | 'degraded' | 'unhealthy' | 'neutral' =
-        r.status === 'completed'
-          ? 'healthy'
-          : r.status === 'failed'
-            ? 'unhealthy'
-            : r.status === 'processing'
-              ? 'degraded'
-              : 'neutral';
-      return <StatusPill variant={variant}>{r.status}</StatusPill>;
-    },
-  },
-  {
-    id: 'expires',
-    header: 'Expires',
-    cell: (r) => (
-      <span className="text-xs text-muted-foreground">
-        {r.expiresAt ? formatDate(r.expiresAt) : '—'}
-      </span>
-    ),
-    hideOnMobile: true,
-  },
-  {
-    id: 'download',
-    header: '',
-    cell: (r) =>
-      r.downloadUrl && r.status === 'completed' ? (
-        <a
-          href={r.downloadUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-        >
-          <Download className="w-3.5 h-3.5" />
-          Download
-        </a>
-      ) : (
-        <span className="text-xs text-muted-foreground">—</span>
-      ),
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
   },
 ];
 

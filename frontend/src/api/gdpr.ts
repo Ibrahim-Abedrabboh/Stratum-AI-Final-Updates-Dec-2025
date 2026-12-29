@@ -83,14 +83,23 @@ export interface AuditLogFilters {
 // API Functions
 export const gdprApi = {
   /**
-   * Request data export
+   * Download everything held about the signed-in user.
+   *
+   * The API answers with the file itself, always as JSON.
    */
-  requestExport: async (format: 'json' | 'csv' = 'json'): Promise<DataExportRequest> => {
-    const response = await apiClient.post<ApiResponse<DataExportRequest>>(
+  downloadExport: async (): Promise<void> => {
+    const me = await apiClient.get<ApiResponse<{ id: number }>>('/users/me')
+    const response = await apiClient.post<Blob>(
       '/gdpr/export',
-      { format }
+      { user_id: me.data.data.id, format: 'json' },
+      { responseType: 'blob' }
     )
-    return response.data.data
+    const url = URL.createObjectURL(response.data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `user_data_export_${new Date().toISOString().slice(0, 10)}.json`
+    link.click()
+    URL.revokeObjectURL(url)
   },
 
   /**
@@ -210,7 +219,7 @@ export function useExportData() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: gdprApi.requestExport,
+    mutationFn: gdprApi.downloadExport,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['gdpr', 'exports'] })
     },

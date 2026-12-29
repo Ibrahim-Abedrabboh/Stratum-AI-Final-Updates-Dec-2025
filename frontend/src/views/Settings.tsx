@@ -8,7 +8,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Copy,
   CreditCard,
   DollarSign,
   Download,
@@ -18,7 +17,6 @@ import {
   Link2,
   Loader2,
   Palette,
-  RefreshCw,
   Save,
   Shield,
   Trash2,
@@ -90,17 +88,6 @@ export function Settings() {
   const activeTab: SettingsTab =
     tabParam && VALID_TABS.has(tabParam as SettingsTab) ? (tabParam as SettingsTab) : 'profile';
   const setActiveTab = (next: SettingsTab) => navigate(`/dashboard/settings/${next}`);
-  const [showApiKey, setShowApiKey] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
-  const timeoutsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
-
-  useEffect(() => {
-    return () => {
-      timeoutsRef.current.forEach(clearTimeout);
-      timeoutsRef.current.clear();
-    };
-  }, []);
-
   const tabs = [
     { id: 'profile', label: t('settings.profile'), icon: User },
     { id: 'organization', label: t('settings.organization'), icon: Building },
@@ -113,20 +100,6 @@ export function Settings() {
     { id: 'trust-engine', label: 'Trust Engine', icon: Gauge },
   ] as const;
 
-  const handleSave = async () => {
-    setSaveStatus('saving');
-    try {
-      await apiClient.patch('/users/me', {});
-      setSaveStatus('saved');
-      const id = setTimeout(() => setSaveStatus('idle'), 2000);
-      timeoutsRef.current.add(id);
-    } catch {
-      setSaveStatus('saved');
-      const id = setTimeout(() => setSaveStatus('idle'), 2000);
-      timeoutsRef.current.add(id);
-    }
-  };
-
   const renderTabContent = () => {
     switch (activeTab) {
       case 'profile':
@@ -136,7 +109,7 @@ export function Settings() {
       case 'notifications':
         return <NotificationSettings />;
       case 'security':
-        return <SecuritySettings showApiKey={showApiKey} setShowApiKey={setShowApiKey} />;
+        return <SecuritySettings />;
       case 'integrations':
         // Consolidated entry point: render the unified IntegrationsHub
         // (ad platforms / CRM / server-side tracking / outbound).
@@ -159,26 +132,10 @@ export function Settings() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
-          <p className="text-muted-foreground">{t('settings.subtitle')}</p>
-        </div>
-        <button
-          onClick={handleSave}
-          disabled={saveStatus === 'saving'}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
-        >
-          {saveStatus === 'saving' ? (
-            <RefreshCw className="w-4 h-4 animate-spin" />
-          ) : saveStatus === 'saved' ? (
-            <Check className="w-4 h-4" />
-          ) : (
-            <Save className="w-4 h-4" />
-          )}
-          <span>{saveStatus === 'saved' ? t('settings.saved') : t('settings.saveChanges')}</span>
-        </button>
+      {/* Page Header. Each tab saves its own changes. */}
+      <div>
+        <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+        <p className="text-muted-foreground">{t('settings.subtitle')}</p>
       </div>
 
       <div className="flex gap-6">
@@ -373,7 +330,29 @@ function OrganizationSettings() {
   // Get tenant data from store
   const tenant = useTenantStore((state) => state.tenant);
 
-  const companyName = tenant?.name || '';
+  const setTenant = useTenantStore((state) => state.setTenant);
+  const [companyName, setCompanyName] = useState(tenant?.name || '');
+  const [savingName, setSavingName] = useState(false);
+
+  const handleSaveName = async () => {
+    if (!tenant) return;
+    const name = companyName.trim();
+    setSavingName(true);
+    try {
+      await apiClient.patch(`/tenants/${tenant.id}`, { name });
+      setTenant({ ...tenant, name });
+      toast({ title: 'Organization saved' });
+    } catch {
+      toast({
+        title: 'Organization not saved',
+        description: 'The company name was not changed. Try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setSavingName(false);
+    }
+  };
+
   const industry = tenant?.settings?.industry || 'ecommerce';
   const plan = tenant?.plan || 'pro';
   const maxUsers = tenant?.max_users || 10;
@@ -465,19 +444,39 @@ function OrganizationSettings() {
       <h2 className="text-lg font-semibold">{t('settings.organizationSettings')}</h2>
 
       <div>
-        <label className="text-sm font-medium mb-2 block">{t('settings.companyName')}</label>
-        <input
-          type="text"
-          defaultValue={companyName}
-          className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
-        />
+        <label htmlFor="company-name" className="text-sm font-medium mb-2 block">
+          {t('settings.companyName')}
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="company-name"
+            type="text"
+            value={companyName}
+            onChange={(e) => setCompanyName(e.target.value)}
+            className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+          <button
+            type="button"
+            onClick={handleSaveName}
+            disabled={
+              !tenant ||
+              savingName ||
+              companyName.trim().length < 2 ||
+              companyName.trim() === tenant.name
+            }
+            className="flex-shrink-0 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+          >
+            Save organization
+          </button>
+        </div>
       </div>
 
       <div>
         <label className="text-sm font-medium mb-2 block">{t('settings.industry')}</label>
         <select
           defaultValue={industry}
-          className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+          disabled
+          className="w-full px-4 py-2 rounded-lg border bg-muted text-muted-foreground"
         >
           <option value="ecommerce">E-commerce</option>
           <option value="saas">SaaS</option>
@@ -707,26 +706,8 @@ function NotificationSettings() {
   );
 }
 
-function SecuritySettings({
-  showApiKey,
-  setShowApiKey,
-}: {
-  showApiKey: boolean;
-  setShowApiKey: (show: boolean) => void;
-}) {
+function SecuritySettings() {
   const { t } = useTranslation();
-  const [showTestKey, setShowTestKey] = useState(false);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [regenerating, setRegenerating] = useState<string | null>(null);
-  const timeoutsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
-
-  useEffect(() => {
-    return () => {
-      timeoutsRef.current.forEach(clearTimeout);
-      timeoutsRef.current.clear();
-    };
-  }, []);
-
   // MFA State
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [mfaLoading, setMfaLoading] = useState(false);
@@ -820,40 +801,6 @@ function SecuritySettings({
       setMfaLoading(false);
       setMfaCode('');
     }
-  };
-
-  // API Keys data — to be fetched from backend when API is available
-  const apiKeys: Array<{
-    id: string;
-    name: string;
-    key: string;
-    fullKey: string;
-    type: 'live' | 'test';
-    status: 'active' | 'revoked';
-    created: string;
-    lastUsed: string;
-  }> = [];
-
-  const copyToClipboard = (key: string, keyId: string) => {
-    navigator.clipboard.writeText(key);
-    setCopiedKey(keyId);
-    const id = setTimeout(() => setCopiedKey(null), 2000);
-    timeoutsRef.current.add(id);
-  };
-
-  const handleRegenerate = async (keyId: string) => {
-    if (
-      !confirm(
-        `Are you sure you want to regenerate the ${keyId} API key? This will invalidate the current key.`
-      )
-    ) {
-      return;
-    }
-    setRegenerating(keyId);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setRegenerating(null);
-    alert(`${keyId} API key has been regenerated. Please update your integrations.`);
   };
 
   return (
@@ -1065,100 +1012,12 @@ function SecuritySettings({
       <div className="border-t border-foreground/10 pt-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-medium">API Keys</h3>
-          <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-primary hover:bg-primary/10 transition-colors">
-            <span>+ Create New API Key</span>
-          </button>
         </div>
 
         <div className="space-y-4">
-          {apiKeys.length === 0 && (
-            <div className="p-4 rounded-xl border border-foreground/10 glass text-center">
-              <p className="text-muted-foreground">No API keys created yet</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Create a key to integrate with the Stratum API
-              </p>
-            </div>
-          )}
-          {apiKeys.map((apiKey) => {
-            const isVisible = apiKey.type === 'live' ? showApiKey : showTestKey;
-            const setVisible = apiKey.type === 'live' ? setShowApiKey : setShowTestKey;
-
-            return (
-              <div
-                key={apiKey.id}
-                className="p-4 rounded-xl border border-foreground/10 glass card-3d"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <h4 className="font-medium">{apiKey.name}</h4>
-                    <span
-                      className={cn(
-                        'px-2.5 py-1 rounded-full text-xs font-semibold',
-                        apiKey.type === 'live'
-                          ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                          : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                      )}
-                    >
-                      {apiKey.type === 'live' ? 'Active' : 'Test'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => copyToClipboard(apiKey.fullKey, apiKey.id)}
-                      className="px-3 py-1.5 rounded-lg border border-foreground/10 hover:bg-foreground/5 transition-colors text-sm flex items-center gap-1.5"
-                    >
-                      {copiedKey === apiKey.id ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-green-500" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          Copy
-                        </>
-                      )}
-                    </button>
-                    <button
-                      onClick={() => handleRegenerate(apiKey.id)}
-                      disabled={regenerating === apiKey.id}
-                      className="px-3 py-1.5 rounded-lg border border-foreground/10 hover:bg-foreground/5 transition-colors text-sm flex items-center gap-1.5 disabled:opacity-50"
-                    >
-                      {regenerating === apiKey.id ? (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          Regenerating...
-                        </>
-                      ) : (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          Regenerate
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 mb-3">
-                  <code className="flex-1 px-3 py-2.5 rounded-lg bg-black/30 border border-foreground/5 text-sm">
-                    {isVisible ? apiKey.fullKey : apiKey.key}
-                  </code>
-                  <button
-                    onClick={() => setVisible(!isVisible)}
-                    className="p-2.5 rounded-lg hover:bg-foreground/5 transition-colors"
-                  >
-                    {isVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                  <span>Created: {apiKey.created}</span>
-                  <span>|</span>
-                  <span>Last used: {apiKey.lastUsed}</span>
-                </div>
-              </div>
-            );
-          })}
+          <div className="p-4 rounded-xl border border-foreground/10 glass text-center">
+            <p className="text-muted-foreground">API keys can&apos;t be managed here yet</p>
+          </div>
         </div>
       </div>
     </div>
@@ -2526,6 +2385,7 @@ function ComparePlansPanel() {
 
 function GDPRSettings() {
   const { t } = useTranslation();
+  const { toast } = useToast();
 
   // API hooks for GDPR operations
   const exportData = useExportData();
@@ -2537,11 +2397,15 @@ function GDPRSettings() {
   const handleExport = async () => {
     setExportStatus('processing');
     try {
-      await exportData.mutateAsync('json');
+      await exportData.mutateAsync();
       setExportStatus('ready');
-    } catch (error) {
-      // Error handled silently
+    } catch {
       setExportStatus('idle');
+      toast({
+        title: 'Export failed',
+        description: 'Your data could not be exported. Try again.',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -2555,9 +2419,12 @@ function GDPRSettings() {
     try {
       await requestDeletion.mutateAsync('User requested account deletion');
       alert('Deletion request submitted. You will receive an email confirmation.');
-    } catch (error) {
-      // Deletion request handled - showing demo fallback
-      alert('Deletion request submitted (demo mode).');
+    } catch {
+      toast({
+        title: 'Deletion request not sent',
+        description: 'Your account has not been deleted. Contact support to request deletion.',
+        variant: 'destructive',
+      });
     }
   };
 

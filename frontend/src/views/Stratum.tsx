@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   LineChart,
   Line,
@@ -30,9 +31,6 @@ import {
   BarChart3,
   Clock,
   Zap,
-  Bell,
-  Mail,
-  MessageSquare,
 } from 'lucide-react'
 import { cn, formatCurrency, formatCompactNumber } from '@/lib/utils'
 import { SimulateSlider } from '@/components/widgets/SimulateSlider'
@@ -103,24 +101,12 @@ interface Anomaly {
 // Insight Detail Modal Component
 function InsightDetailModal({
   insight,
-  onClose,
-  onApply
+  onClose
 }: {
   insight: Insight | null
   onClose: () => void
-  onApply: (insight: Insight) => void
 }) {
-  const [isApplying, setIsApplying] = useState(false)
-
   if (!insight) return null
-
-  const handleApply = async () => {
-    setIsApplying(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    onApply(insight)
-    setIsApplying(false)
-  }
 
   const getTypeColor = (type: string) => {
     switch (type) {
@@ -373,28 +359,6 @@ function InsightDetailModal({
           >
             Dismiss
           </button>
-          <button
-            onClick={handleApply}
-            disabled={isApplying}
-            className={cn(
-              'flex-1 px-4 py-2.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-2',
-              insight.type === 'warning'
-                ? 'bg-[#F5A623] hover:bg-amber-600 text-white'
-                : 'bg-primary hover:bg-primary/90 text-primary-foreground'
-            )}
-          >
-            {isApplying ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Applying...
-              </>
-            ) : (
-              <>
-                <Zap className="w-4 h-4" />
-                {insight.type === 'warning' ? 'Fix Issue' : 'Apply Recommendation'}
-              </>
-            )}
-          </button>
         </div>
       </div>
     </div>
@@ -405,26 +369,13 @@ function InsightDetailModal({
 function AnomalyDetailModal({
   anomaly,
   onClose,
-  onAction
+  onReviewed
 }: {
   anomaly: Anomaly | null
   onClose: () => void
-  onAction: (anomaly: Anomaly, action: string) => void
+  onReviewed: (anomaly: Anomaly) => void
 }) {
-  const [selectedAction, setSelectedAction] = useState<string | null>(null)
-  const [isProcessing, setIsProcessing] = useState(false)
-
   if (!anomaly) return null
-
-  const handleAction = async (action: string) => {
-    setSelectedAction(action)
-    setIsProcessing(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    onAction(anomaly, action)
-    setIsProcessing(false)
-    setSelectedAction(null)
-  }
 
   const isPositive = anomaly.type === 'positive'
 
@@ -680,473 +631,19 @@ function AnomalyDetailModal({
             Dismiss
           </button>
           <button
-            onClick={() => handleAction('reviewed')}
-            disabled={isProcessing}
+            onClick={() => onReviewed(anomaly)}
             className="flex-1 px-4 py-2.5 rounded-lg border hover:bg-muted transition-colors flex items-center justify-center gap-2"
           >
-            {isProcessing && selectedAction === 'reviewed' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4" />
-            )}
+            <CheckCircle2 className="w-4 h-4" />
             Mark Reviewed
           </button>
-          <button
-            onClick={() => handleAction('alert')}
-            disabled={isProcessing}
-            className={cn(
-              'flex-1 px-4 py-2.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-2',
-              isPositive
-                ? 'bg-[#27C39D] hover:bg-green-600 text-white'
-                : 'bg-[#F5A623] hover:bg-amber-600 text-white'
-            )}
+          <Link
+            to="/dashboard/rules"
+            className="flex-1 px-4 py-2.5 rounded-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
           >
-            {isProcessing && selectedAction === 'alert' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Zap className="w-4 h-4" />
-            )}
-            Create Alert Rule
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// Alert Rule interface
-interface AlertRule {
-  id?: string
-  name: string
-  metric: string
-  condition: 'above' | 'below' | 'change_above' | 'change_below'
-  threshold: number
-  frequency: 'realtime' | 'hourly' | 'daily'
-  channels: {
-    email: boolean
-    whatsapp: boolean
-    inApp: boolean
-    slack: boolean
-  }
-  enabled: boolean
-}
-
-// Alert Configuration Modal Component
-function AlertConfigurationModal({
-  anomaly,
-  existingAlert,
-  mode = 'create',
-  onClose,
-  onSave
-}: {
-  anomaly?: Anomaly | null
-  existingAlert?: AlertRule | null
-  mode?: 'create' | 'edit' | 'duplicate'
-  onClose: () => void
-  onSave: (rule: AlertRule, isEdit: boolean) => void
-}) {
-  const { showPriceMetrics } = usePriceMetrics()
-  const [isSaving, setIsSaving] = useState(false)
-  const [hasChanges, setHasChanges] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  // Initialize alert rule based on mode
-  const getInitialAlertRule = (): AlertRule => {
-    if (existingAlert) {
-      if (mode === 'duplicate') {
-        return {
-          ...existingAlert,
-          id: undefined, // Remove ID for duplicate
-          name: `Copy of ${existingAlert.name}`,
-        }
-      }
-      return { ...existingAlert }
-    }
-    if (anomaly) {
-      return {
-        name: `${anomaly.metric} Alert`,
-        metric: anomaly.metric || 'CTR',
-        condition: anomaly.type === 'negative' ? 'below' : 'above',
-        threshold: anomaly.expected || 0,
-        frequency: 'realtime',
-        channels: {
-          email: true,
-          whatsapp: false,
-          inApp: true,
-          slack: false,
-        },
-        enabled: true,
-      }
-    }
-    return {
-      name: 'New Alert',
-      metric: 'CTR',
-      condition: 'above',
-      threshold: 0,
-      frequency: 'realtime',
-      channels: {
-        email: true,
-        whatsapp: false,
-        inApp: true,
-        slack: false,
-      },
-      enabled: true,
-    }
-  }
-
-  const [alertRule, setAlertRule] = useState<AlertRule>(getInitialAlertRule())
-  const [originalName] = useState(existingAlert?.name || '')
-
-  if (!anomaly && !existingAlert) return null
-
-  const handleSave = async () => {
-    // Validate duplicate - must have changes
-    if (mode === 'duplicate' && !hasChanges) {
-      setError('Please modify the alert before saving. Duplicate rules are not allowed.')
-      return
-    }
-
-    // Check if name is still the same as original for duplicates
-    if (mode === 'duplicate' && alertRule.name === `Copy of ${originalName}`) {
-      setError('Please change the alert name before saving.')
-      return
-    }
-
-    setError(null)
-    setIsSaving(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    onSave(alertRule, mode === 'edit')
-    setIsSaving(false)
-  }
-
-  // Track changes for duplicate validation
-  const handleFieldChange = (updates: Partial<AlertRule>) => {
-    setAlertRule(prev => ({ ...prev, ...updates }))
-    setHasChanges(true)
-    setError(null)
-  }
-
-  const updateChannel = (channel: keyof AlertRule['channels']) => {
-    setAlertRule(prev => ({
-      ...prev,
-      channels: {
-        ...prev.channels,
-        [channel]: !prev.channels[channel],
-      }
-    }))
-    setHasChanges(true)
-    setError(null)
-  }
-
-  const getModalTitle = () => {
-    switch (mode) {
-      case 'edit': return 'Edit Alert Rule'
-      case 'duplicate': return 'Duplicate Alert Rule'
-      default: return 'Create Alert Rule'
-    }
-  }
-
-  const getButtonText = () => {
-    switch (mode) {
-      case 'edit': return 'Save Changes'
-      case 'duplicate': return 'Create Duplicate'
-      default: return 'Create Alert Rule'
-    }
-  }
-
-  const priceMetricNames = ['CPA', 'CPC', 'CPM', 'ROAS', 'Spend', 'Revenue']
-  const metrics = showPriceMetrics
-    ? ['CTR', 'CPA', 'CPC', 'CPM', 'ROAS', 'Conversions', 'Impressions', 'Clicks', 'Spend', 'Revenue']
-    : ['CTR', 'Conversions', 'Impressions', 'Clicks'].filter((m) => !priceMetricNames.includes(m))
-
-  const conditions = [
-    { value: 'above', label: 'Goes above' },
-    { value: 'below', label: 'Goes below' },
-    { value: 'change_above', label: 'Changes by more than +' },
-    { value: 'change_below', label: 'Changes by more than -' },
-  ]
-
-  const frequencies = [
-    { value: 'realtime', label: 'Real-time', description: 'Instant notification' },
-    { value: 'hourly', label: 'Hourly', description: 'Digest every hour' },
-    { value: 'daily', label: 'Daily', description: 'Daily summary' },
-  ]
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      {/* Modal Panel */}
-      <div className="relative w-full max-w-lg bg-background rounded-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="border-b px-6 py-4 flex items-center justify-between bg-primary/5">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <Bell className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-semibold text-lg">{getModalTitle()}</h2>
-              <p className="text-xs text-muted-foreground">
-                {mode === 'duplicate'
-                  ? 'Modify the alert before saving'
-                  : 'Get notified when metrics exceed thresholds'}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 rounded-lg hover:bg-muted transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-6 space-y-5 max-h-[60vh] overflow-y-auto">
-          {/* Error Message */}
-          {error && (
-            <div className="p-3 rounded-lg bg-[#E85D5D]/10 border border-red-500/30 text-[#E85D5D] text-sm">
-              {error}
-            </div>
-          )}
-
-          {/* Duplicate Warning */}
-          {mode === 'duplicate' && (
-            <div className="p-3 rounded-lg bg-[#F5A623]/10 border border-amber-500/30 text-amber-600 text-sm">
-              You must modify the alert name or settings before saving to avoid duplicate rules.
-            </div>
-          )}
-
-          {/* Alert Name */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Alert Name</label>
-            <input
-              type="text"
-              value={alertRule.name}
-              onChange={(e) => handleFieldChange({ name: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors"
-              placeholder="e.g., CTR Drop Alert"
-            />
-          </div>
-
-          {/* Metric Selection */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Metric to Monitor</label>
-            <select
-              value={alertRule.metric}
-              onChange={(e) => handleFieldChange({ metric: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors"
-            >
-              {metrics.map(metric => (
-                <option key={metric} value={metric}>{metric}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Condition and Threshold */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-2">Condition</label>
-              <select
-                value={alertRule.condition}
-                onChange={(e) => handleFieldChange({
-                  condition: e.target.value as AlertRule['condition']
-                })}
-                className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors"
-              >
-                {conditions.map(cond => (
-                  <option key={cond.value} value={cond.value}>{cond.label}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">
-                Threshold {alertRule.condition.includes('change') ? '(%)' : ''}
-              </label>
-              <input
-                type="number"
-                value={alertRule.threshold}
-                onChange={(e) => handleFieldChange({
-                  threshold: parseFloat(e.target.value) || 0
-                })}
-                className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-colors"
-                step={alertRule.condition.includes('change') ? '1' : '0.1'}
-              />
-            </div>
-          </div>
-
-          {/* Alert Preview */}
-          <div className="p-4 rounded-lg border bg-muted/50">
-            <p className="text-sm text-muted-foreground mb-1">Alert will trigger when:</p>
-            <p className="font-medium">
-              {alertRule.metric}{' '}
-              <span className="text-primary">
-                {conditions.find(c => c.value === alertRule.condition)?.label.toLowerCase()}
-              </span>{' '}
-              <span className="text-primary font-bold">
-                {alertRule.threshold}{alertRule.condition.includes('change') ? '%' : ''}
-              </span>
-            </p>
-          </div>
-
-          {/* Notification Frequency */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Check Frequency</label>
-            <div className="grid grid-cols-3 gap-2">
-              {frequencies.map(freq => (
-                <button
-                  key={freq.value}
-                  onClick={() => {
-                    handleFieldChange({ frequency: freq.value as AlertRule['frequency'] })
-                  }}
-                  className={cn(
-                    'p-3 rounded-lg border text-center transition-colors',
-                    alertRule.frequency === freq.value
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'hover:bg-muted'
-                  )}
-                >
-                  <p className="font-medium text-sm">{freq.label}</p>
-                  <p className="text-xs text-muted-foreground">{freq.description}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Notification Channels */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Notification Channels</label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => updateChannel('email')}
-                className={cn(
-                  'flex items-center gap-3 p-3 rounded-lg border transition-colors',
-                  alertRule.channels.email
-                    ? 'border-primary bg-primary/10'
-                    : 'hover:bg-muted'
-                )}
-              >
-                <div className={cn(
-                  'p-2 rounded-lg',
-                  alertRule.channels.email ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                )}>
-                  <Mail className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <p className="font-medium text-sm">Email</p>
-                  <p className="text-xs text-muted-foreground">Get email alerts</p>
-                </div>
-                {alertRule.channels.email && (
-                  <CheckCircle2 className="w-4 h-4 text-primary ml-auto" />
-                )}
-              </button>
-
-              <button
-                onClick={() => updateChannel('whatsapp')}
-                className={cn(
-                  'flex items-center gap-3 p-3 rounded-lg border transition-colors',
-                  alertRule.channels.whatsapp
-                    ? 'border-primary bg-primary/10'
-                    : 'hover:bg-muted'
-                )}
-              >
-                <div className={cn(
-                  'p-2 rounded-lg',
-                  alertRule.channels.whatsapp ? 'bg-[#27C39D] text-white' : 'bg-muted'
-                )}>
-                  <MessageSquare className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <p className="font-medium text-sm">WhatsApp</p>
-                  <p className="text-xs text-muted-foreground">WhatsApp messages</p>
-                </div>
-                {alertRule.channels.whatsapp && (
-                  <CheckCircle2 className="w-4 h-4 text-[#27C39D] ml-auto" />
-                )}
-              </button>
-
-              <button
-                onClick={() => updateChannel('inApp')}
-                className={cn(
-                  'flex items-center gap-3 p-3 rounded-lg border transition-colors',
-                  alertRule.channels.inApp
-                    ? 'border-primary bg-primary/10'
-                    : 'hover:bg-muted'
-                )}
-              >
-                <div className={cn(
-                  'p-2 rounded-lg',
-                  alertRule.channels.inApp ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                )}>
-                  <Bell className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <p className="font-medium text-sm">In-App</p>
-                  <p className="text-xs text-muted-foreground">Push notifications</p>
-                </div>
-                {alertRule.channels.inApp && (
-                  <CheckCircle2 className="w-4 h-4 text-primary ml-auto" />
-                )}
-              </button>
-
-              <button
-                onClick={() => updateChannel('slack')}
-                className={cn(
-                  'flex items-center gap-3 p-3 rounded-lg border transition-colors',
-                  alertRule.channels.slack
-                    ? 'border-primary bg-primary/10'
-                    : 'hover:bg-muted'
-                )}
-              >
-                <div className={cn(
-                  'p-2 rounded-lg',
-                  alertRule.channels.slack ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                )}>
-                  <MessageSquare className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <p className="font-medium text-sm">Slack</p>
-                  <p className="text-xs text-muted-foreground">Channel alerts</p>
-                </div>
-                {alertRule.channels.slack && (
-                  <CheckCircle2 className="w-4 h-4 text-primary ml-auto" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="border-t px-6 py-4 flex items-center gap-3 bg-muted/30">
-          <button
-            onClick={onClose}
-            className="flex-1 px-4 py-2.5 rounded-lg border hover:bg-muted transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={isSaving || !alertRule.name.trim()}
-            className="flex-1 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            {isSaving ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                {mode === 'edit' ? 'Saving...' : 'Creating...'}
-              </>
-            ) : (
-              <>
-                <Bell className="w-4 h-4" />
-                {getButtonText()}
-              </>
-            )}
-          </button>
+            <Zap className="w-4 h-4" />
+            Go to Rules
+          </Link>
         </div>
       </div>
     </div>
@@ -1158,13 +655,8 @@ export function Stratum() {
   const { showPriceMetrics } = usePriceMetrics()
   const [selectedTimeframe, setSelectedTimeframe] = useState('7d')
   const [selectedInsight, setSelectedInsight] = useState<Insight | null>(null)
-  const [appliedInsights, setAppliedInsights] = useState<number[]>([])
   const [selectedAnomaly, setSelectedAnomaly] = useState<Anomaly | null>(null)
   const [reviewedAnomalies, setReviewedAnomalies] = useState<number[]>([])
-  const [alertConfigAnomaly, setAlertConfigAnomaly] = useState<Anomaly | null>(null)
-  const [editingAlert, setEditingAlert] = useState<AlertRule | null>(null)
-  const [alertModalMode, setAlertModalMode] = useState<'create' | 'edit' | 'duplicate'>('create')
-  const [createdAlerts, setCreatedAlerts] = useState<AlertRule[]>([])
 
   // Get tenant ID from tenant store
   const tenantId = useTenantStore((state) => state.tenantId)
@@ -1228,71 +720,14 @@ export function Stratum() {
     setSelectedInsight(insight)
   }
 
-  // Handle apply recommendation
-  const handleApplyRecommendation = (insight: Insight) => {
-    setAppliedInsights(prev => [...prev, insight.id])
-    setSelectedInsight(null)
-    // Here you would typically make an API call to apply the recommendation
-    // For now, we just track it locally
-  }
-
   // Handle anomaly card click
   const handleAnomalyClick = (anomaly: Anomaly) => {
     setSelectedAnomaly(anomaly)
   }
 
-  // Handle anomaly action
-  const handleAnomalyAction = (anomaly: Anomaly, action: string) => {
-    if (action === 'reviewed') {
-      setReviewedAnomalies(prev => [...prev, anomaly.id])
-      setSelectedAnomaly(null)
-    } else if (action === 'alert') {
-      // Close anomaly modal and open alert configuration modal
-      setSelectedAnomaly(null)
-      setAlertConfigAnomaly(anomaly)
-    }
-  }
-
-  // Handle alert rule save
-  const handleSaveAlertRule = (rule: AlertRule, isEdit: boolean) => {
-    if (isEdit && rule.id) {
-      // Update existing alert
-      setCreatedAlerts(prev => prev.map(alert =>
-        alert.id === rule.id ? rule : alert
-      ))
-    } else {
-      // Create new alert
-      const ruleWithId = { ...rule, id: `alert-${Date.now()}` }
-      setCreatedAlerts(prev => [...prev, ruleWithId])
-    }
-    // Close modal and reset state
-    setAlertConfigAnomaly(null)
-    setEditingAlert(null)
-    setAlertModalMode('create')
-  }
-
-  // Handle edit alert
-  const handleEditAlert = (alert: AlertRule) => {
-    setEditingAlert(alert)
-    setAlertModalMode('edit')
-  }
-
-  // Handle duplicate alert
-  const handleDuplicateAlert = (alert: AlertRule) => {
-    setEditingAlert(alert)
-    setAlertModalMode('duplicate')
-  }
-
-  // Handle toggle alert enabled/disabled
-  const handleToggleAlert = (alertId: string) => {
-    setCreatedAlerts(prev => prev.map(alert =>
-      alert.id === alertId ? { ...alert, enabled: !alert.enabled } : alert
-    ))
-  }
-
-  // Handle delete alert
-  const handleDeleteAlert = (alertId: string) => {
-    setCreatedAlerts(prev => prev.filter(alert => alert.id !== alertId))
+  const handleAnomalyReviewed = (anomaly: Anomaly) => {
+    setReviewedAnomalies(prev => [...prev, anomaly.id])
+    setSelectedAnomaly(null)
   }
 
   const getInsightIcon = (type: string) => {
@@ -1384,31 +819,15 @@ export function Stratum() {
         ) : insights.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {insights.map((insight) => {
-              const isApplied = appliedInsights.includes(insight.id)
               return (
                 <div
                   key={insight.id}
-                  onClick={() => !isApplied && handleInsightClick(insight as Insight)}
-                  className={cn(
-                    'p-4 rounded-lg border bg-background transition-colors cursor-pointer',
-                    isApplied
-                      ? 'opacity-60 cursor-default border-green-500/50'
-                      : 'hover:shadow-md hover:border-primary/50'
-                  )}
+                  onClick={() => handleInsightClick(insight as Insight)}
+                  className="p-4 rounded-lg border bg-background transition-colors cursor-pointer hover:shadow-md hover:border-primary/50"
                 >
                   <div className="flex items-start justify-between mb-2">
-                    {isApplied ? (
-                      <CheckCircle2 className="w-5 h-5 text-[#27C39D]" />
-                    ) : (
-                      getInsightIcon(insight.type)
-                    )}
-                    {isApplied ? (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[#27C39D]/10 text-[#27C39D]">
-                        Applied
-                      </span>
-                    ) : (
-                      getPriorityBadge(insight.priority)
-                    )}
+                    {getInsightIcon(insight.type)}
+                    {getPriorityBadge(insight.priority)}
                   </div>
                   <h4 className="font-medium text-sm mb-1">{insight.title}</h4>
                   <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
@@ -1423,7 +842,7 @@ export function Stratum() {
                     >
                       {insight.impact}
                     </span>
-                    {!isApplied && <ArrowRight className="w-4 h-4 text-muted-foreground" />}
+                    <ArrowRight className="w-4 h-4 text-muted-foreground" />
                   </div>
                 </div>
               )
@@ -1715,133 +1134,11 @@ export function Stratum() {
         </div>
       </div>
 
-      {/* Active Alerts Section */}
-      {createdAlerts.length > 0 && (
-        <div className="rounded-xl border bg-card p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold flex items-center gap-2">
-              <Bell className="w-5 h-5 text-primary" />
-              Active Alerts
-              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                {createdAlerts.length}
-              </span>
-            </h3>
-          </div>
-
-          <div className="space-y-3">
-            {createdAlerts.map((alert) => {
-              const conditionLabel = {
-                above: 'goes above',
-                below: 'goes below',
-                change_above: 'changes by more than +',
-                change_below: 'changes by more than -',
-              }[alert.condition]
-
-              const activeChannels = Object.entries(alert.channels)
-                .filter(([_, enabled]) => enabled)
-                .map(([channel]) => channel)
-
-              return (
-                <div
-                  key={alert.id}
-                  className={cn(
-                    'p-4 rounded-lg border transition-colors',
-                    alert.enabled ? 'bg-background' : 'bg-muted/50 opacity-60'
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-medium text-sm truncate">{alert.name}</h4>
-                        <span className={cn(
-                          'px-2 py-0.5 rounded-full text-xs font-medium',
-                          alert.enabled ? 'bg-[#27C39D]/10 text-[#27C39D]' : 'bg-muted text-muted-foreground'
-                        )}>
-                          {alert.enabled ? 'Active' : 'Paused'}
-                        </span>
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        <span className="font-medium text-foreground">{alert.metric}</span>
-                        {' '}{conditionLabel}{' '}
-                        <span className="font-medium text-foreground">
-                          {alert.threshold}{alert.condition.includes('change') ? '%' : ''}
-                        </span>
-                      </p>
-                      <div className="flex items-center gap-3 mt-2">
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {alert.frequency === 'realtime' ? 'Real-time' :
-                           alert.frequency === 'hourly' ? 'Hourly' : 'Daily'}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          {activeChannels.map(channel => (
-                            <span
-                              key={channel}
-                              className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted capitalize"
-                            >
-                              {channel === 'inApp' ? 'In-App' : channel}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleEditAlert(alert)
-                        }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium border border-primary/30 text-primary bg-primary/10 hover:bg-primary/20 transition-colors"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleDuplicateAlert(alert)
-                        }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium border border-blue-500/30 text-[#5B8DEF] bg-[#5B8DEF]/10 hover:bg-[#5B8DEF]/20 transition-colors"
-                      >
-                        Duplicate
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleToggleAlert(alert.id!)
-                        }}
-                        className={cn(
-                          'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors',
-                          alert.enabled
-                            ? 'bg-[#27C39D]/10 text-green-600 border-green-500/30 hover:bg-[#27C39D]/20'
-                            : 'bg-muted text-muted-foreground border-muted hover:bg-muted/80'
-                        )}
-                      >
-                        {alert.enabled ? 'Pause' : 'Resume'}
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleDeleteAlert(alert.id!)
-                        }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium border border-red-500/30 text-[#E85D5D] bg-[#E85D5D]/10 hover:bg-[#E85D5D]/20 transition-colors"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Insight Detail Modal */}
       {selectedInsight && (
         <InsightDetailModal
           insight={selectedInsight}
           onClose={() => setSelectedInsight(null)}
-          onApply={handleApplyRecommendation}
         />
       )}
 
@@ -1850,24 +1147,10 @@ export function Stratum() {
         <AnomalyDetailModal
           anomaly={selectedAnomaly}
           onClose={() => setSelectedAnomaly(null)}
-          onAction={handleAnomalyAction}
+          onReviewed={handleAnomalyReviewed}
         />
       )}
 
-      {/* Alert Configuration Modal */}
-      {(alertConfigAnomaly || editingAlert) && (
-        <AlertConfigurationModal
-          anomaly={alertConfigAnomaly}
-          existingAlert={editingAlert}
-          mode={alertModalMode}
-          onClose={() => {
-            setAlertConfigAnomaly(null)
-            setEditingAlert(null)
-            setAlertModalMode('create')
-          }}
-          onSave={handleSaveAlertRule}
-        />
-      )}
     </div>
   )
 }
