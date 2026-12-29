@@ -408,19 +408,34 @@ TOKEN_BLACKLIST_PREFIX = "token_blacklist:"
 USER_REVOCATION_PREFIX = "user_revoked_at:"
 
 
+def _revocation_cutoff_ttl() -> int:
+    """Seconds a revocation cutoff must last: the longest token lifetime.
+
+    A cutoff refuses every token issued before it, so it is only safe to drop
+    once all of them have expired. That is the refresh-token lifetime, not the
+    access-token one: with the shorter window, a refresh token from before a
+    deactivation worked again after a reactivation more than 30 minutes later.
+    """
+    return max(
+        settings.access_token_expire_minutes * 60,
+        settings.refresh_token_expire_days * 24 * 3600,
+    )
+
+
 async def revoke_user_tokens(user_id: int) -> None:
     """Invalidate every access token issued to ``user_id`` before now.
 
     Stores a cutoff timestamp; :func:`is_token_blacklisted` rejects any token
-    whose ``iat`` predates it. The key expires after the access-token lifetime
-    because by then every token issued before the cutoff has expired anyway, so
-    the entry has nothing left to do.
+    whose ``iat`` predates it, refresh tokens included. The key expires once
+    every token issued before the cutoff has expired anyway (see
+    :func:`_revocation_cutoff_ttl`), so the entry has nothing left to do.
     """
     key = f"{USER_REVOCATION_PREFIX}{user_id}"
-    ttl = settings.access_token_expire_minutes * 60
 
     client = await get_redis_pool()
-    await client.setex(key, ttl, str(datetime.now(timezone.utc).timestamp()))
+    await client.setex(
+        key, _revocation_cutoff_ttl(), str(datetime.now(timezone.utc).timestamp())
+    )
 
 
 # Same idea for a whole tenant: deleting one must end every session in it, on
@@ -433,7 +448,7 @@ async def revoke_tenant_tokens(tenant_id: int) -> None:
     client = await get_redis_pool()
     await client.setex(
         f"{TENANT_REVOCATION_PREFIX}{tenant_id}",
-        settings.access_token_expire_minutes * 60,
+        _revocation_cutoff_ttl(),
         str(datetime.now(timezone.utc).timestamp()),
     )
 
