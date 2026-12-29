@@ -225,6 +225,23 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
             detail="Database health check timed out after 10s",
         )
 
+    # Redis must not evict keys silently (revocations, webhook replay markers,
+    # Celery and audit queues). Managed Redis is configured outside the repo,
+    # so check the live policy; this only logs and never blocks startup.
+    try:
+        from redis.exceptions import RedisError
+
+        from app.core.redis_policy import check_redis_eviction_policy
+        from app.core.security import get_redis_pool
+
+        await asyncio.wait_for(
+            check_redis_eviction_policy(await get_redis_pool()), timeout=5.0
+        )
+    except (asyncio.TimeoutError, ConnectionError, OSError, RedisError) as e:
+        logger.warning(
+            "redis_eviction_policy_check_failed", error_type=type(e).__name__
+        )
+
     # Start WebSocket manager (graceful degradation if Redis unavailable)
     try:
         await ws_manager.start()
