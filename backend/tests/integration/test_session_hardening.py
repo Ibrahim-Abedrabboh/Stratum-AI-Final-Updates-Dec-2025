@@ -311,7 +311,11 @@ async def test_racing_switches_with_one_session_give_exactly_one(client, db_sess
     )
     statuses = sorted(r.status_code for r in results)
     assert statuses.count(200) == 1, statuses
-    assert all(s == 401 for s in statuses if s != 200), statuses
+    # Losers are refused. Usually 401 (the claim failed); in this harness all
+    # requests share one database session, so under RLS a concurrent request
+    # can move the session's tenant scope and a loser fails its membership
+    # read with 403 first. Production gives each request its own session.
+    assert all(s in (401, 403) for s in statuses if s != 200), statuses
 
 
 async def test_switch_racing_a_refresh_lets_only_one_use_the_token(client, db_session):
@@ -327,7 +331,11 @@ async def test_switch_racing_a_refresh_lets_only_one_use_the_token(client, db_se
         ),
         client.post(_REFRESH, json={"refresh_token": refresh}),
     )
-    assert sorted([switch.status_code, refreshed.status_code]) == [200, 401], (
+    statuses = sorted([switch.status_code, refreshed.status_code])
+    # One wins; the other is refused (401 from the failed claim, or 403 when the
+    # shared test session's RLS scope makes the switch's membership read fail
+    # first; see test_racing_switches_with_one_session_give_exactly_one).
+    assert statuses[0] == 200 and statuses[1] in (401, 403), (
         switch.text,
         refreshed.text,
     )
