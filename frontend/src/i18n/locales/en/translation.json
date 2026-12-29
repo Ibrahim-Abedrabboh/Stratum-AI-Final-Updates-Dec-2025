@@ -73,6 +73,19 @@
     }
   },
   "simulator": {
+    "budget": "Budget",
+    "budgetTooltip": "Change the total ad budget",
+    "bid": "Bids",
+    "bidTooltip": "Change how much you bid per click",
+    "audience": "Audience size",
+    "audienceTooltip": "Make the target audience larger or smaller",
+    "projectedResults": "Rough estimate",
+    "spend": "Spend",
+    "revenue": "Revenue",
+    "impressions": "Impressions",
+    "clicks": "Clicks",
+    "conversions": "Conversions",
+    "adjustSliders": "Move a slider to see an estimate",
     "title": "What-If Simulator",
     "description": "Predict the impact of budget changes",
     "budgetChange": "Budget Change",
@@ -213,6 +226,8 @@
     "anomalyDetection": "Anomaly Detection"
   },
   "benchmarks": {
+    "competitorComparison": "Competitor Comparison",
+    "performanceRadar": "Performance Radar",
     "title": "Competitor Intelligence",
     "subtitle": "Compare your performance against industry benchmarks and competitors",
     "shareOfVoice": "Share of Voice",
@@ -649,6 +664,47 @@
       "limited": "Limited",
       "cuts_only": "Cuts only",
       "frozen": "Frozen"
+    }
+  },
+  "dataState": {
+    "loading": "Loading…",
+    "empty": "No data yet",
+    "error": "Could not be loaded. Try again.",
+    "noCampaigns": "No campaigns yet. Connect an ad platform to see results.",
+    "noRecommendations": "No recommendations right now.",
+    "noBaseline": "Needs spend, clicks and conversions from the last 30 days before it can estimate anything."
+  },
+  "signalHub": {
+    "emq": "EMQ",
+    "eventLoss": "Event loss",
+    "dataAge": "Data age",
+    "apiErrors": "API errors",
+    "noVolatility": "No volatility data",
+    "issues": "Issues found",
+    "actions": "Recommended actions"
+  },
+  "predictionsPage": {
+    "subtitle": "Estimates from your own campaign results",
+    "generated": "Estimated from your campaigns at {{time}}",
+    "campaign": "Campaign",
+    "health": "Health (0-100)",
+    "currentRoas": "Current ROAS",
+    "suggestedBudget": "Suggested budget change",
+    "expectedRoas": "Estimated ROAS after change",
+    "confidence": "Confidence",
+    "currentSpend": "Current spend",
+    "suggestedSpend": "Suggested spend",
+    "change": "Change",
+    "budgetChange": "Budget change",
+    "current": "Current",
+    "spend": "Spend",
+    "estimatedRoas": "Estimated ROAS",
+    "estimatedRevenue": "Estimated revenue",
+    "scenarioNote": "Rough estimates. They assume ROAS falls at a fixed rate as budget grows.",
+    "tabs": {
+      "predictions": "Campaign estimates",
+      "optimization": "Budget split",
+      "scenarios": "Budget scenarios"
     }
   }
 }

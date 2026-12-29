@@ -5,7 +5,14 @@ import ar from './locales/ar/translation.json'
 
 const SOURCES = import.meta.glob<string>(
   [
+    '../views/Benchmarks.tsx',
     '../views/Rules.tsx',
+    '../views/Predictions.tsx',
+    '../views/tenant/Console.tsx',
+    '../views/tenant/SignalHub.tsx',
+    '../components/widgets/WidgetState.tsx',
+    '../components/widgets/SimulateSlider.tsx',
+    '../components/notifications/NotificationCenter.tsx',
     '../components/ui/TrustGateIndicator.tsx',
     '../views/tenant/Overview.tsx',
     '../components/shared/TrustStatusHeader.tsx',

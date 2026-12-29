@@ -31,11 +31,6 @@ vi.mock('@/api/hooks', () => ({
   useTenantRecommendations: () => api.recommendations,
 }))
 vi.mock('@/api/dashboard', () => ({ useDashboardOverview: () => api.period }))
-vi.mock('@/api/autopilot', () => ({
-  useApproveAction: () => mutation,
-  useDismissAction: () => mutation,
-  useQueueAction: () => mutation,
-}))
 vi.mock('@/components/trust/TrustGatePanel', () => ({ TrustGatePanel: () => null }))
 vi.mock('@/components/autopilot/EmergencyStop', () => ({ EmergencyStop: () => null }))
 vi.mock('@/stores/tenantStore', () => ({ useTenantId: () => api.sessionTenant }))

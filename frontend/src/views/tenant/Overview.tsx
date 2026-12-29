@@ -21,10 +21,11 @@ import {
   EmqTimeline,
   KpiStrip,
   ActionsPanel,
+  measuredEmq,
+  toActions,
+  toPlaybookItems,
+  toTimelineEvents,
   type PlaybookItem,
-  type TimelineEvent,
-  type Action,
-  type ActionType,
   type Kpi,
 } from '@/components/shared'
 import {
@@ -35,8 +36,8 @@ import {
   useUpdatePlaybookItem,
 } from '@/api/hooks'
 import { useTenantOverview, useTenantRecommendations } from '@/api/hooks'
-import { useDashboardOverview, type MetricValue } from '@/api/dashboard'
-import { useApproveAction, useDismissAction, useQueueAction } from '@/api/autopilot'
+import { useDashboardOverview } from '@/api/dashboard'
+import { previousValue } from '@/lib/dashboardMetrics'
 import { TrustGatePanel } from '@/components/trust/TrustGatePanel'
 import { EmergencyStop } from '@/components/autopilot/EmergencyStop'
 import { useTenantId } from '@/stores/tenantStore'
@@ -46,21 +47,6 @@ import { exportDashboardPDF } from '@/utils/pdfExport'
 import { DocumentArrowDownIcon, CalendarIcon } from '@heroicons/react/24/outline'
 
 const NO_VALUE = '—'
-
-/**
- * The previous period's value, or undefined when there was none. With no
- * history the API sends 0 or repeats the current value.
- */
-function previousValue(metric: MetricValue): number | undefined {
-  const previous = metric.previous_value
-  return previous && previous !== metric.value ? previous : undefined
-}
-
-function actionType(type: string): ActionType {
-  if (type === 'anomaly_investigation') return 'risk'
-  if (['fix_campaign', 'signal_health', 'creative_refresh'].includes(type)) return 'fix'
-  return 'recommendation'
-}
 
 /** Holds a section's place while its data loads. */
 function SectionSkeleton({ className }: { className: string }) {
@@ -96,10 +82,6 @@ export default function TenantOverview() {
   })
   const [dateRangeLabel, setDateRangeLabel] = useState('Last 30 days')
 
-  // Mutation hooks for autopilot actions
-  const approveAction = useApproveAction(tid)
-  const dismissAction = useDismissAction(tid)
-  const queueAction = useQueueAction(tid)
   const updatePlaybookItem = useUpdatePlaybookItem(tid)
 
   // Fetch data
@@ -122,7 +104,7 @@ export default function TenantOverview() {
 
   // Without signal data the API sends a placeholder score, and fixes chosen
   // from it. Neither describes this tenant.
-  const emqScore = emqData && !emqData.noData ? emqData.score : null
+  const emqScore = measuredEmq(emqData)
   const autopilotMode = autopilotData?.mode ?? null
 
   const buildKpis = (): Kpi[] => {
@@ -144,15 +126,14 @@ export default function TenantOverview() {
 
     if (isOwnTenant) {
       const m = periodData?.has_campaigns ? periodData.metrics : undefined
-      const previous = (metric?: MetricValue) => (metric ? previousValue(metric) : undefined)
       // ROAS needs spend and CPA needs conversions; the API sends 0 without.
       const roas = m && m.spend.value > 0 ? m.roas : undefined
       const cpa = m && m.conversions.value > 0 ? m.cpa : undefined
       return [
-        kpi('spend', 'Spend', 'currency', m?.spend.value, previous(m?.spend)),
-        kpi('revenue', 'Revenue', 'currency', m?.revenue.value, previous(m?.revenue)),
-        kpi('roas', 'ROAS', 'multiplier', roas?.value, previous(roas)),
-        kpi('cpa', 'CPA', 'currency', cpa?.value, previous(cpa)),
+        kpi('spend', 'Spend', 'currency', m?.spend.value, previousValue(m?.spend)),
+        kpi('revenue', 'Revenue', 'currency', m?.revenue.value, previousValue(m?.revenue)),
+        kpi('roas', 'ROAS', 'multiplier', roas?.value, previousValue(roas)),
+        kpi('cpa', 'CPA', 'currency', cpa?.value, previousValue(cpa)),
       ]
     }
 
@@ -165,37 +146,9 @@ export default function TenantOverview() {
     ]
   }
 
-  const playbook: PlaybookItem[] =
-    emqScore === null
-      ? []
-      : (playbookQuery.data ?? []).map((item) => ({
-          ...item,
-          owner: item.owner ?? undefined,
-          estimatedTime: item.estimatedTime ?? undefined,
-          platform: item.platform ?? undefined,
-          actionUrl: item.actionUrl ?? undefined,
-        }))
-
-  // emqImpact is left out: the API measures it against a fixed score of 80.
-  const timeline: TimelineEvent[] = (incidentsQuery.data ?? []).map((i) => ({
-    id: i.id,
-    type: i.type,
-    title: i.title,
-    description: i.description ?? undefined,
-    timestamp: new Date(i.timestamp),
-    platform: i.platform ?? undefined,
-    severity: i.severity,
-    recoveryHours: i.recoveryHours ?? undefined,
-  }))
-
-  const actions: Action[] = (recommendationsQuery.data?.recommendations ?? []).map((r, index) => ({
-    id: r.id ?? `recommendation-${index}`,
-    type: actionType(r.type),
-    title: r.title,
-    description: r.description,
-    status: 'pending',
-    priority: r.priority === 'critical' || r.priority === 'high' ? 1 : 2,
-  }))
+  const playbook = toPlaybookItems(playbookQuery.data, emqScore)
+  const timeline = toTimelineEvents(incidentsQuery.data)
+  const actions = toActions(recommendationsQuery.data?.recommendations)
 
   const playbookEmpty = () => {
     if (emqScore === null) return t('trustPage.playbookNoData')
@@ -252,64 +205,6 @@ export default function TenantOverview() {
       toast({
         title: 'Error',
         description: error instanceof Error ? error.message : 'Failed to apply fix',
-        variant: 'destructive',
-      })
-    }
-  }
-
-  // Handler: Apply action
-  const handleApplyAction = async (action: Action) => {
-    try {
-      await approveAction.mutateAsync(action.id)
-      toast({
-        title: 'Action Applied',
-        description: `Successfully applied: ${action.title}`,
-      })
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to apply action',
-        variant: 'destructive',
-      })
-    }
-  }
-
-  // Handler: Dismiss action
-  const handleDismissAction = async (action: Action) => {
-    try {
-      await dismissAction.mutateAsync(action.id)
-      toast({
-        title: 'Action Dismissed',
-        description: `Dismissed: ${action.title}`,
-      })
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to dismiss action',
-        variant: 'destructive',
-      })
-    }
-  }
-
-  // Handler: Queue action
-  const handleQueueAction = async (action: Action) => {
-    try {
-      await queueAction.mutateAsync({
-        action_type: 'budget_increase', // Default type, would be determined by action
-        entity_type: 'campaign',
-        entity_id: action.id,
-        entity_name: action.title,
-        platform: action.platform || 'unknown',
-        action_json: { description: action.description },
-      })
-      toast({
-        title: 'Action Queued',
-        description: `Queued for later: ${action.title}`,
-      })
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to queue action',
         variant: 'destructive',
       })
     }
@@ -440,11 +335,8 @@ export default function TenantOverview() {
           ) : (
             <ActionsPanel
               actions={actions}
-              // Unknown state fails closed: no action can be applied.
               autopilotMode={autopilotMode ?? 'frozen'}
-              onApply={handleApplyAction}
-              onDismiss={handleDismissAction}
-              onQueue={handleQueueAction}
+              readOnly
               maxActions={5}
               emptyMessage={
                 recommendationsQuery.isError ? t('trustPage.actionsError') : undefined

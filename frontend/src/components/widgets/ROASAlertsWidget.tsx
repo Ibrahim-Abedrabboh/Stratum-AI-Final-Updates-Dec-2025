@@ -1,11 +1,9 @@
 /**
  * ROAS Alerts Widget
- * Displays prediction-based alerts for campaign performance
- * Falls back to live simulation data when API is unavailable
+ * Alerts computed from the tenant's own campaign results.
  */
 
-import { useState, useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useState } from 'react'
 import {
   Bell,
   AlertTriangle,
@@ -13,20 +11,11 @@ import {
   TrendingUp,
   ArrowRight,
   RefreshCw,
-  CheckCircle,
   Info,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { generateLiveCampaigns } from '@/lib/liveSimulation'
-
-interface PredictionAlert {
-  campaign_id: number
-  campaign_name: string
-  type: string
-  severity: 'critical' | 'high' | 'medium' | 'low' | 'info'
-  message: string
-  recommendation: string
-}
+import { usePredictionAlerts } from '@/api/predictions'
+import { WidgetState } from './WidgetState'
 
 interface ROASAlertsWidgetProps {
   className?: string
@@ -77,110 +66,10 @@ const severityConfig = {
   },
 }
 
-/**
- * Generate simulation-based ROAS alerts from live campaign data
- */
-function getSimulationAlerts(): PredictionAlert[] {
-  const liveCampaigns = generateLiveCampaigns()
-  const alerts: PredictionAlert[] = []
-
-  liveCampaigns.forEach((c, i) => {
-    if (c.status !== 'Active') return
-
-    if (c.roas < 1.5) {
-      alerts.push({
-        campaign_id: i + 1,
-        campaign_name: c.campaign_name,
-        type: 'roas_decline',
-        severity: c.roas < 1.0 ? 'critical' : 'high',
-        message: `ROAS at ${c.roas.toFixed(2)}x — below minimum threshold. Signal health degraded.`,
-        recommendation: `Reduce budget by ${Math.round(30 - c.roas * 10)}% or pause campaign`,
-      })
-    } else if (c.roas >= 4.0) {
-      alerts.push({
-        campaign_id: i + 1,
-        campaign_name: c.campaign_name,
-        type: 'scaling_opportunity',
-        severity: 'info',
-        message: `Strong ROAS at ${c.roas.toFixed(2)}x with healthy signal score. Autopilot eligible.`,
-        recommendation: `Scale budget by 15-25% — expected incremental revenue +$${Math.round(c.revenue * 0.15).toLocaleString()}`,
-      })
-    } else if (c.cpa > 80) {
-      alerts.push({
-        campaign_id: i + 1,
-        campaign_name: c.campaign_name,
-        type: 'cpa_alert',
-        severity: 'medium',
-        message: `CPA at $${c.cpa.toFixed(2)} — above target threshold. Trust Gate: HOLD.`,
-        recommendation: 'Optimize audience targeting or adjust bid strategy',
-      })
-    } else if (c.ctr < 0.8) {
-      alerts.push({
-        campaign_id: i + 1,
-        campaign_name: c.campaign_name,
-        type: 'engagement_low',
-        severity: 'low',
-        message: `CTR at ${c.ctr.toFixed(2)}% — below platform average. Creative may need refresh.`,
-        recommendation: 'A/B test new ad creatives or expand audience',
-      })
-    }
-  })
-
-  // Sort by severity importance
-  const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 }
-  return alerts.sort((a, b) => (severityOrder[a.severity] ?? 5) - (severityOrder[b.severity] ?? 5))
-}
-
 export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps) {
-  const { t: _t } = useTranslation()
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [alerts, setAlerts] = useState<PredictionAlert[]>([])
   const [filter, setFilter] = useState<string>('all')
-  const [error, setError] = useState<string | null>(null)
-  const [usingSimulation, setUsingSimulation] = useState(false)
-
-  const loadSimulationData = () => {
-    setAlerts(getSimulationAlerts())
-    setError(null)
-    setUsingSimulation(true)
-  }
-
-  const fetchAlerts = async () => {
-    try {
-      setRefreshing(true)
-      const response = await fetch('/api/v1/predictions/alerts')
-      const data = await response.json()
-
-      if (data.success && data.data?.alerts) {
-        setAlerts(data.data.alerts)
-        setError(null)
-        setUsingSimulation(false)
-      } else {
-        loadSimulationData()
-      }
-    } catch {
-      // API unavailable — use simulation
-      loadSimulationData()
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchAlerts()
-    // Refresh every 30 seconds for live feel
-    const interval = setInterval(() => {
-      if (document.hidden) return
-      if (usingSimulation) {
-        loadSimulationData()
-      } else {
-        fetchAlerts()
-      }
-    }, 30 * 1000)
-    return () => clearInterval(interval)
-  }, [usingSimulation])
+  const query = usePredictionAlerts()
+  const alerts = query.data ?? []
 
   const filteredAlerts = alerts.filter((alert) => {
     if (filter === 'all') return true
@@ -191,21 +80,6 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
 
   const criticalCount = alerts.filter(a => a.severity === 'critical' || a.severity === 'high').length
   const opportunityCount = alerts.filter(a => a.type === 'scaling_opportunity').length
-
-  if (loading) {
-    return (
-      <div className={cn('rounded-xl border bg-card p-6', className)}>
-        <div className="animate-pulse space-y-4">
-          <div className="h-6 bg-muted rounded w-1/3" />
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 bg-muted rounded" />
-            ))}
-          </div>
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className={cn('rounded-lg border bg-card overflow-hidden motion-enter shadow-card', className)}>
@@ -225,17 +99,16 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
               <h3 className="font-semibold text-foreground">ROAS Alerts</h3>
               <p className="text-xs text-muted-foreground">
                 {alerts.length} active alerts
-                {usingSimulation && <span className="ml-1 text-green-500 font-medium">· LIVE</span>}
               </p>
             </div>
           </div>
           <button
-            onClick={fetchAlerts}
-            disabled={refreshing}
+            onClick={() => query.refetch()}
+            disabled={query.isFetching}
             aria-label="Refresh alerts"
             className="p-2 hover:bg-muted rounded-lg transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={cn('w-4 h-4', refreshing && 'animate-spin')} />
+            <RefreshCw className={cn('w-4 h-4', query.isFetching && 'animate-spin')} />
           </button>
         </div>
 
@@ -264,17 +137,8 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
 
       {/* Alerts List */}
       <div className="p-4 space-y-3 max-h-80 overflow-y-auto">
-        {error ? (
-          <div className="flex items-center gap-3 p-4 bg-red-500/10 rounded-lg text-red-500">
-            <AlertCircle className="w-5 h-5" />
-            <span className="text-sm">{error}</span>
-          </div>
-        ) : filteredAlerts.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <CheckCircle className="w-12 h-12 mx-auto mb-3 text-green-500" />
-            <p className="font-medium">All Clear!</p>
-            <p className="text-sm mt-1">No alerts match your filter</p>
-          </div>
+        {filteredAlerts.length === 0 ? (
+          <WidgetState query={query} emptyMessage="No alerts" />
         ) : (
           filteredAlerts.map((alert, index) => {
             const config = severityConfig[alert.severity] || severityConfig.medium

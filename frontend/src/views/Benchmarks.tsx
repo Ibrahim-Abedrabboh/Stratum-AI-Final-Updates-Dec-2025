@@ -28,6 +28,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { cn, formatCurrency, formatPercent, formatCompactNumber } from '@/lib/utils'
+import { WidgetState } from '@/components/widgets/WidgetState'
 import { SmartTooltip } from '@/components/guide/SmartTooltip'
 import { useCompetitors } from '@/api/hooks'
 import type { Competitor } from '@/api/competitors'
@@ -39,7 +40,8 @@ interface BenchmarkMetric {
   label: string
   yours: number
   industry: number
-  percentile: number
+  /** Null for cost metrics: the API's ranking there is not consistent. */
+  percentile: number | null
   trend: 'up' | 'down'
   format?: 'percent' | 'currency'
   invertTrend?: boolean
@@ -87,7 +89,6 @@ interface OsBreakdown {
 
 interface BenchmarkData {
   metrics: BenchmarkMetric[] | null
-  radarData: RadarDataPoint[] | null
   geoData: GeoRegion[] | null
   languageData: LanguageBreakdown[] | null
   deviceData: DeviceBreakdown[] | null
@@ -132,11 +133,13 @@ function mapBenchmarkMetrics(rows: ApiBenchmarkMetric[]): BenchmarkMetric[] {
       label: meta.label,
       yours: row.your_value,
       industry: row.benchmark_median,
-      percentile: row.your_percentile,
+      percentile: row.is_higher_better ? row.your_percentile : null,
       trend: row.your_percentile >= 50 ? ('up' as const) : ('down' as const),
       format: meta.format,
       invertTrend: !row.is_higher_better,
-      tooltip: `Your ${meta.label} sits at the ${Math.round(row.your_percentile)}th percentile of the industry reference table.`,
+      tooltip: row.is_higher_better
+        ? `Your ${meta.label} ranks at percentile ${Math.round(row.your_percentile)} of the industry reference table.`
+        : `Your ${meta.label} against the industry median. Lower is better.`,
     }
   })
 }
@@ -148,6 +151,7 @@ export function Benchmarks() {
   const [selectedIndustry, setSelectedIndustry] = useState('ecommerce')
   const [selectedPlatform, setSelectedPlatform] = useState('all')
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   // Fetch competitors from API
   const { data: competitorsData, isLoading: isLoadingCompetitors, refetch: refetchCompetitors } = useCompetitors()
@@ -155,7 +159,6 @@ export function Benchmarks() {
   // Benchmark data state (loaded from API when available)
   const [benchmarkData, setBenchmarkData] = useState<BenchmarkData>({
     metrics: null,
-    radarData: null,
     geoData: null,
     languageData: null,
     deviceData: null,
@@ -188,9 +191,11 @@ export function Benchmarks() {
         .catch(() => null)
 
       const payload = metricsRes ? (metricsRes.data?.data ?? metricsRes.data) : null
+      setLoadFailed(!payload)
+      // Figures for a previous industry or platform must not stay under new filters.
       setBenchmarkData((prev) => ({
         ...prev,
-        metrics: payload?.metrics ? mapBenchmarkMetrics(payload.metrics) : prev.metrics,
+        metrics: payload?.metrics ? mapBenchmarkMetrics(payload.metrics) : null,
       }))
       refetchCompetitors()
     } catch {
@@ -213,58 +218,16 @@ export function Benchmarks() {
   // Check if user has competitors
   const hasCompetitors = (competitorsData?.items?.length || 0) > 0
 
-  // Radar chart data — from API or default "awaiting data" values
-  const radarData: RadarDataPoint[] = benchmarkData.radarData || [
-    { metric: 'ROAS', you: 0, industry: 0 },
-    { metric: 'CTR', you: 0, industry: 0 },
-    { metric: 'CPC', you: 0, industry: 0 },
-    { metric: 'Conv Rate', you: 0, industry: 0 },
-    { metric: 'Reach', you: 0, industry: 0 },
-    { metric: 'Engagement', you: 0, industry: 0 },
-  ]
+  const benchmarkMetrics = benchmarkData.metrics ?? []
+  const metricsState = { isLoading: isRefreshing, isError: loadFailed }
+  const metricsMessage = benchmarkData.metrics ? undefined : 'Click refresh to load data'
 
-  // Benchmark summary metric cards — from API or defaults indicating no data
-  const benchmarkMetrics: BenchmarkMetric[] = benchmarkData.metrics || [
-    {
-      label: 'ROAS',
-      yours: 0,
-      industry: 0,
-      percentile: 0,
-      trend: 'up',
-      tooltip: t('benchmarks.roasTooltip'),
-    },
-    {
-      label: 'CTR',
-      yours: 0,
-      industry: 0,
-      percentile: 0,
-      trend: 'up',
-      format: 'percent',
-      tooltip: t('benchmarks.ctrTooltip'),
-    },
-    {
-      label: 'CPC',
-      yours: 0,
-      industry: 0,
-      percentile: 0,
-      trend: 'down',
-      format: 'currency',
-      invertTrend: true,
-      tooltip: t('benchmarks.cpcTooltip'),
-    },
-    {
-      label: 'Conv. Rate',
-      yours: 0,
-      industry: 0,
-      percentile: 0,
-      trend: 'up',
-      format: 'percent',
-      tooltip: t('benchmarks.convRateTooltip'),
-    },
-  ]
+  // Percentiles share one 0-100 scale; the reference median is the 50th by definition.
+  const radarData: RadarDataPoint[] = benchmarkMetrics.flatMap((m) =>
+    m.percentile === null ? [] : [{ metric: m.label, you: m.percentile, industry: 50 }]
+  )
 
   const formatValue = (value: number, format?: string) => {
-    if (value === 0) return '—'
     if (format === 'percent') return formatPercent(value)
     if (format === 'currency') return formatCurrency(value)
     return value.toFixed(2) + 'x'
@@ -332,9 +295,15 @@ export function Benchmarks() {
       </div>
 
       {/* Benchmark Summary Cards */}
+      {benchmarkMetrics.length === 0 && (
+        <WidgetState
+          query={metricsState}
+          emptyMessage={metricsMessage}
+          className="h-28 rounded-xl border bg-card"
+        />
+      )}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {benchmarkMetrics.map((metric: BenchmarkMetric) => {
-          const hasData = metric.yours > 0 || metric.industry > 0
           const isAboveAvg = metric.invertTrend
             ? metric.yours < metric.industry
             : metric.yours > metric.industry
@@ -349,52 +318,44 @@ export function Benchmarks() {
                     <Info className="w-3 h-3" />
                   </span>
                 </SmartTooltip>
-                {hasData && (
+                {metric.percentile !== null && (
                   <span className="text-xs text-muted-foreground">
-                    Top {100 - (metric.percentile || 0)}%
+                    Percentile {Math.round(metric.percentile)}
                   </span>
                 )}
               </div>
-              {hasData ? (
-                <>
-                  <div className="flex items-end justify-between">
-                    <div>
-                      <p className="text-2xl font-bold">
-                        {formatValue(metric.yours, metric.format)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Industry: {formatValue(metric.industry, metric.format)}
-                      </p>
-                    </div>
-                    <div
-                      className={cn(
-                        'flex items-center gap-1 text-sm font-medium',
-                        isAboveAvg ? 'text-green-500' : 'text-red-500'
-                      )}
-                    >
-                      {isAboveAvg ? (
-                        <TrendingUp className="w-4 h-4" />
-                      ) : (
-                        <TrendingDown className="w-4 h-4" />
-                      )}
-                      {Math.abs(diff).toFixed(0)}%
-                    </div>
-                  </div>
-                  <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className={cn(
-                        'h-full rounded-full transition-[width]',
-                        isAboveAvg ? 'bg-green-500' : 'bg-red-500'
-                      )}
-                      style={{ width: `${metric.percentile || 0}%` }}
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="flex items-center justify-center py-3">
-                  <p className="text-sm text-muted-foreground">
-                    Click refresh to load data
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-2xl font-bold">
+                    {formatValue(metric.yours, metric.format)}
                   </p>
+                  <p className="text-xs text-muted-foreground">
+                    Industry: {formatValue(metric.industry, metric.format)}
+                  </p>
+                </div>
+                <div
+                  className={cn(
+                    'flex items-center gap-1 text-sm font-medium',
+                    isAboveAvg ? 'text-green-500' : 'text-red-500'
+                  )}
+                >
+                  {isAboveAvg ? (
+                    <TrendingUp className="w-4 h-4" />
+                  ) : (
+                    <TrendingDown className="w-4 h-4" />
+                  )}
+                  {Math.abs(diff).toFixed(0)}%
+                </div>
+              </div>
+              {metric.percentile !== null && (
+                <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-[width]',
+                      isAboveAvg ? 'bg-green-500' : 'bg-red-500'
+                    )}
+                    style={{ width: `${metric.percentile}%` }}
+                  />
                 </div>
               )}
             </div>
@@ -511,49 +472,59 @@ export function Benchmarks() {
           </div>
         </div>
 
-        {/* Performance Radar */}        {/* Performance Radar */}
+        {/* Performance Radar */}
         <div className="rounded-xl border bg-card p-5">
           <h2 className="font-semibold mb-4">{t('benchmarks.performanceRadar')}</h2>
-          <div className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radarData}>
-                <PolarGrid className="stroke-muted" />
-                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 12 }} />
-                <PolarRadiusAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
-                <Radar
-                  name="You"
-                  dataKey="you"
-                  stroke="#0ea5e9"
-                  fill="#0ea5e9"
-                  fillOpacity={0.3}
-                />
-                <Radar
-                  name="Industry"
-                  dataKey="industry"
-                  stroke="#6b7280"
-                  fill="#6b7280"
-                  fillOpacity={0.1}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '0.5rem',
-                  }}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="flex justify-center gap-6 mt-2">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-primary" />
-              <span className="text-sm text-muted-foreground">Your Performance</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-gray-400" />
-              <span className="text-sm text-muted-foreground">Industry Average</span>
-            </div>
-          </div>
+          {radarData.length < 3 ? (
+            <WidgetState
+              query={metricsState}
+              emptyMessage={metricsMessage}
+              className="h-[300px]"
+            />
+          ) : (
+            <>
+              <div className="h-[300px]" data-testid="benchmark-radar">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart data={radarData}>
+                    <PolarGrid className="stroke-muted" />
+                    <PolarAngleAxis dataKey="metric" tick={{ fontSize: 12 }} />
+                    <PolarRadiusAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
+                    <Radar
+                      name="You"
+                      dataKey="you"
+                      stroke="#0ea5e9"
+                      fill="#0ea5e9"
+                      fillOpacity={0.3}
+                    />
+                    <Radar
+                      name="Industry median"
+                      dataKey="industry"
+                      stroke="#6b7280"
+                      fill="#6b7280"
+                      fillOpacity={0.1}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '0.5rem',
+                      }}
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex justify-center gap-6 mt-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-primary" />
+                  <span className="text-sm text-muted-foreground">Your percentile</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-gray-400" />
+                  <span className="text-sm text-muted-foreground">Industry median (50th percentile)</span>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 

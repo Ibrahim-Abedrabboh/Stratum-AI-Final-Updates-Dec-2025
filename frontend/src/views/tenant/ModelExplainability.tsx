@@ -10,7 +10,6 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import { apiClient, ApiResponse } from '@/api/client'
 import {
   SparklesIcon,
-  LightBulbIcon,
   ChartBarIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
@@ -18,6 +17,7 @@ import {
   CpuChipIcon,
   BeakerIcon,
 } from '@heroicons/react/24/outline'
+import { WidgetState } from '@/components/widgets/WidgetState'
 import { cn } from '@/lib/utils'
 
 // Types
@@ -190,9 +190,12 @@ export default function ModelExplainability() {
   const [activeTab, setActiveTab] = useState<'overview' | 'shap' | 'lime' | 'ltv'>('overview')
 
   const { data: _models } = useModels()
-  const { data: modelInfo } = useModelInfo(selectedModel)
-  const { data: featureImportance } = useFeatureImportance(selectedModel)
-  const { data: shapSummary } = useSHAPSummary(selectedModel)
+  const modelInfoQuery = useModelInfo(selectedModel)
+  const modelInfo = modelInfoQuery.data
+  const importanceQuery = useFeatureImportance(selectedModel)
+  const featureImportance = importanceQuery.data
+  const shapQuery = useSHAPSummary(selectedModel)
+  const shapSummary = shapQuery.data
   const ltvPrediction = useLTVPrediction()
 
   const tabs = [
@@ -253,6 +256,9 @@ export default function ModelExplainability() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {/* Model Info */}
+          {!modelInfo && (
+            <WidgetState query={modelInfoQuery} className="rounded-xl border bg-card h-24" />
+          )}
           {modelInfo && (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="rounded-xl border bg-card p-6 shadow-card">
@@ -278,7 +284,7 @@ export default function ModelExplainability() {
                 <p className="text-2xl font-bold">
                   {modelInfo.metrics.accuracy !== undefined
                     ? `${(modelInfo.metrics.accuracy * 100).toFixed(1)}%`
-                    : modelInfo.metrics.rmse?.toFixed(3)}
+                    : (modelInfo.metrics.rmse?.toFixed(3) ?? '—')}
                 </p>
               </div>
             </div>
@@ -291,6 +297,7 @@ export default function ModelExplainability() {
               <h2 className="text-lg font-semibold">Feature Importance</h2>
             </div>
 
+            {!featureImportance?.length && <WidgetState query={importanceQuery} />}
             <div className="space-y-4">
               {featureImportance?.slice(0, 15).map((feature) => (
                 <div key={feature.feature}>
@@ -357,6 +364,7 @@ export default function ModelExplainability() {
               <h2 className="text-lg font-semibold">SHAP Feature Summary</h2>
             </div>
 
+            {!shapSummary?.features.length && <WidgetState query={shapQuery} />}
             {shapSummary && (
               <div className="space-y-4">
                 {shapSummary.features.slice(0, 15).map((feature) => (
@@ -390,29 +398,6 @@ export default function ModelExplainability() {
             </div>
           </div>
 
-          {/* SHAP Interaction */}
-          <div className="rounded-xl border bg-card p-6 shadow-card">
-            <h3 className="font-semibold mb-4">Feature Interactions</h3>
-            <p className="text-muted-foreground">
-              SHAP interaction values help identify which feature pairs have the strongest
-              combined effects on predictions.
-            </p>
-            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[
-                { pair: 'Budget × CTR', strength: 0.82 },
-                { pair: 'Audience × Creative', strength: 0.75 },
-                { pair: 'Time × Platform', strength: 0.68 },
-                { pair: 'Bid × Competition', strength: 0.61 },
-              ].map((interaction) => (
-                <div key={interaction.pair} className="p-4 rounded-lg bg-muted/50">
-                  <p className="text-sm font-medium">{interaction.pair}</p>
-                  <p className="text-2xl font-bold text-purple-600">
-                    {(interaction.strength * 100).toFixed(0)}%
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       )}
 
@@ -427,54 +412,11 @@ export default function ModelExplainability() {
 
             <p className="text-muted-foreground mb-6">
               LIME explains individual predictions by learning a simple, interpretable model
-              around the prediction point. Select a prediction to see its local explanation.
+              around the prediction point.
             </p>
 
-            {/* Sample LIME explanation */}
-            <div className="border rounded-lg p-4">
-              <h4 className="font-medium mb-4">Sample Prediction Explanation</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground">Predicted Value</p>
-                  <p className="text-2xl font-bold">3.2x ROAS</p>
-                </div>
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground">Local Fidelity</p>
-                  <p className="text-2xl font-bold">94.2%</p>
-                </div>
-              </div>
-
-              <h5 className="text-sm font-medium mb-3">Feature Contributions</h5>
-              <div className="space-y-3">
-                {[
-                  { name: 'High-quality creative', weight: 0.42, direction: 'positive' },
-                  { name: 'Target audience match', weight: 0.28, direction: 'positive' },
-                  { name: 'Competitive bid', weight: 0.15, direction: 'positive' },
-                  { name: 'Weekend timing', weight: -0.12, direction: 'negative' },
-                  { name: 'Broad targeting', weight: -0.08, direction: 'negative' },
-                ].map((feature) => (
-                  <div key={feature.name} className="flex items-center gap-3">
-                    <div className="w-40 text-sm">{feature.name}</div>
-                    <div className="flex-1 flex items-center gap-1">
-                      {feature.direction === 'positive' ? (
-                        <div
-                          className="h-4 bg-emerald-500 rounded"
-                          style={{ width: `${feature.weight * 100}%` }}
-                        />
-                      ) : (
-                        <div
-                          className="h-4 bg-red-500 rounded"
-                          style={{ width: `${Math.abs(feature.weight) * 100}%` }}
-                        />
-                      )}
-                    </div>
-                    <div className="w-16 text-right text-sm">
-                      {feature.direction === 'positive' ? '+' : ''}{(feature.weight * 100).toFixed(0)}%
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {/* No screen can pick a prediction to explain yet, so there is nothing to show. */}
+            <WidgetState query={{ isLoading: false, isError: false }} />
           </div>
         </div>
       )}
@@ -496,14 +438,7 @@ export default function ModelExplainability() {
             {/* LTV Calculator */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <h4 className="font-medium">Predict LTV by Segment</h4>
-                <select className="w-full px-3 py-2 rounded-lg border bg-background">
-                  <option>All Customers</option>
-                  <option>High-Value Segment</option>
-                  <option>New Customers (0-30 days)</option>
-                  <option>Returning Customers</option>
-                  <option>At-Risk Customers</option>
-                </select>
+                <h4 className="font-medium">Predict LTV for all customers</h4>
                 <button
                   onClick={() => ltvPrediction.mutate({ segment: 'all' })}
                   disabled={ltvPrediction.isPending}
@@ -512,6 +447,10 @@ export default function ModelExplainability() {
                   {ltvPrediction.isPending ? 'Calculating...' : 'Calculate LTV'}
                 </button>
               </div>
+
+              {ltvPrediction.isError && (
+                <WidgetState query={{ isLoading: false, isError: true }} />
+              )}
 
               {/* LTV Results */}
               {ltvPrediction.data && (
@@ -544,33 +483,6 @@ export default function ModelExplainability() {
             </div>
           </div>
 
-          {/* LTV Insights */}
-          <div className="rounded-xl border bg-card p-6 shadow-card">
-            <h3 className="font-semibold mb-4">LTV-Based Recommendations</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800">
-                <LightBulbIcon className="h-5 w-5 text-emerald-600 mb-2" />
-                <h4 className="font-medium text-emerald-900 dark:text-emerald-100">High-Value Segment</h4>
-                <p className="text-sm text-emerald-700 dark:text-emerald-300 mt-1">
-                  Increase bid by 20% for audiences with predicted LTV &gt; $500
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800">
-                <LightBulbIcon className="h-5 w-5 text-blue-600 mb-2" />
-                <h4 className="font-medium text-blue-900 dark:text-blue-100">Retention Focus</h4>
-                <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
-                  At-risk customers have 3x higher LTV when retained vs new acquisition
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800">
-                <LightBulbIcon className="h-5 w-5 text-purple-600 mb-2" />
-                <h4 className="font-medium text-purple-900 dark:text-purple-100">CAC Optimization</h4>
-                <p className="text-sm text-purple-700 dark:text-purple-300 mt-1">
-                  Target CAC:LTV ratio of 1:3 for sustainable growth
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </div>

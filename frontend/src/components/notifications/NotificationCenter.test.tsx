@@ -1,152 +1,88 @@
 /**
  * NotificationCenter + NotificationBell Tests
  *
- * Tests for rendering, filtering, mark-as-read, delete,
- * clear-all, and keyboard behavior.
+ * The panel shows the user's real notifications. It used to list invented
+ * trust gate blocks and anomalies.
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import '@/i18n';
 
-// Mock framer-motion to simplify rendering
-vi.mock('framer-motion', () => ({
-  AnimatePresence: ({ children }: any) => <>{children}</>,
-  motion: {
-    div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  },
+const api = vi.hoisted(() => ({ query: {} as unknown, markRead: vi.fn() }));
+vi.mock('@/api/notifications', () => ({
+  useNotifications: () => api.query,
+  useMarkNotificationsRead: () => ({ mutate: api.markRead }),
 }));
 
-vi.mock('@/lib/utils', () => ({
-  cn: (...args: any[]) => args.filter(Boolean).join(' '),
-}));
+import { NotificationBell, NotificationCenter } from './NotificationCenter';
 
-// Mock lucide-react icons
-vi.mock('lucide-react', () => ({
-  Activity: (props: any) => <svg data-testid="icon-activity" {...props} />,
-  AlertTriangle: (props: any) => <svg data-testid="icon-alert" {...props} />,
-  Bell: (props: any) => <svg data-testid="icon-bell" {...props} />,
-  Check: (props: any) => <svg data-testid="icon-check" {...props} />,
-  CheckCheck: (props: any) => <svg data-testid="icon-check-check" {...props} />,
-  Clock: (props: any) => <svg data-testid="icon-clock" {...props} />,
-  Settings: (props: any) => <svg data-testid="icon-settings" {...props} />,
-  Shield: (props: any) => <svg data-testid="icon-shield" {...props} />,
-  Trash2: (props: any) => <svg data-testid="icon-trash" {...props} />,
-  TrendingUp: (props: any) => <svg data-testid="icon-trending" {...props} />,
-  Users: (props: any) => <svg data-testid="icon-users" {...props} />,
-  X: (props: any) => <svg data-testid="icon-x" {...props} />,
-  XCircle: (props: any) => <svg data-testid="icon-x-circle" {...props} />,
-  Zap: (props: any) => <svg data-testid="icon-zap" {...props} />,
-}));
-
-import { NotificationCenter, NotificationBell } from './NotificationCenter';
-
-// ---------------------------------------------------------------------------
-// NotificationCenter Tests
-// ---------------------------------------------------------------------------
+const query = (data?: unknown, over = {}) => ({ data, isLoading: false, isError: false, ...over });
+const notification = (id: number, over = {}) => ({
+  id,
+  title: `Notice ${id}`,
+  message: 'Message',
+  type: 'warning',
+  category: 'trust_gate',
+  is_read: false,
+  created_at: new Date().toISOString(),
+  ...over,
+});
 
 describe('NotificationCenter', () => {
-  const mockOnClose = vi.fn();
+  const onClose = vi.fn();
+  const open = () => render(<NotificationCenter isOpen onClose={onClose} />);
 
   beforeEach(() => {
     vi.clearAllMocks();
+    api.query = query([notification(1), notification(2, { is_read: true })]);
   });
 
-  it('does not render when isOpen is false', () => {
-    const { container } = render(
-      <NotificationCenter isOpen={false} onClose={mockOnClose} />
-    );
-    expect(container.innerHTML).toBe('');
+  it('does not render when closed', () => {
+    const { container } = render(<NotificationCenter isOpen={false} onClose={onClose} />);
+    expect(container).toBeEmptyDOMElement();
   });
 
-  it('renders the panel when isOpen is true', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    expect(screen.getByText('Notifications')).toBeInTheDocument();
+  it('lists the notifications from the API and counts the unread ones', () => {
+    open();
+    expect(screen.getByText('Notice 1')).toBeInTheDocument();
+    expect(screen.getByText('Notice 2')).toBeInTheDocument();
+    expect(screen.getByText('1 unread')).toBeInTheDocument();
   });
 
-  it('displays unread count in the header', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    // The demo data has 3 unread notifications
-    expect(screen.getByText('3 unread')).toBeInTheDocument();
-  });
-
-  it('renders All and Unread filter buttons', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    expect(screen.getByText('All')).toBeInTheDocument();
-    expect(screen.getByText(/Unread/)).toBeInTheDocument();
-  });
-
-  it('shows demo notifications by default', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    expect(screen.getByText('Trust Gate Blocked')).toBeInTheDocument();
-    expect(screen.getByText('Anomaly Detected')).toBeInTheDocument();
-    expect(screen.getByText('Automation Executed')).toBeInTheDocument();
-  });
-
-  it('filters to show only unread notifications', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    // Click "Unread" filter
-    fireEvent.click(screen.getByText(/Unread/));
-
-    // Unread notifications should be visible
-    expect(screen.getByText('Trust Gate Blocked')).toBeInTheDocument();
-    expect(screen.getByText('Anomaly Detected')).toBeInTheDocument();
-
-    // Read notifications should be hidden
-    expect(screen.queryByText('Signal Health Improved')).not.toBeInTheDocument();
-    expect(screen.queryByText('Segment Updated')).not.toBeInTheDocument();
-  });
-
-  it('shows empty state when all notifications are cleared', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    // Click "Clear all" button
-    const clearButton = screen.getByTitle('Clear all');
-    fireEvent.click(clearButton);
-
+  it('shows an empty state, never samples, when there are none', () => {
+    api.query = query([]);
+    open();
     expect(screen.getByText('No notifications')).toBeInTheDocument();
-    expect(screen.getByText("You're all caught up!")).toBeInTheDocument();
+    expect(screen.queryByText(/Trust Gate Blocked|Anomaly Detected/)).not.toBeInTheDocument();
   });
 
-  it('calls onClose when backdrop is clicked', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    // Click the backdrop (first motion.div with fixed inset-0)
-    const backdrop = screen.getByText('Notifications').closest('[class*="fixed"]')
-      ?.previousElementSibling;
-    if (backdrop) {
-      fireEvent.click(backdrop);
-    }
-
-    expect(mockOnClose).toHaveBeenCalled();
+  it('does not say "all caught up" when the request failed', () => {
+    api.query = query(undefined, { isError: true });
+    open();
+    expect(screen.queryByText(/caught up/)).not.toBeInTheDocument();
+    expect(screen.getAllByText('Could not be loaded. Try again.').length).toBeGreaterThan(0);
   });
 
-  it('calls onClose when Escape key is pressed', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
+  it('filters to unread notifications', () => {
+    open();
+    fireEvent.click(screen.getByText(/^Unread/));
+    expect(screen.getByText('Notice 1')).toBeInTheDocument();
+    expect(screen.queryByText('Notice 2')).not.toBeInTheDocument();
+  });
 
+  it('marks one, or all, as read through the API', () => {
+    open();
+    fireEvent.click(screen.getByTitle('Mark as read'));
+    expect(api.markRead).toHaveBeenLastCalledWith({ notification_ids: [1] });
+    fireEvent.click(screen.getByTitle('Mark all as read'));
+    expect(api.markRead).toHaveBeenLastCalledWith({});
+  });
+
+  it('closes on Escape', () => {
+    open();
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(mockOnClose).toHaveBeenCalled();
-  });
-
-  it('renders the Notification Settings link in the footer', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    expect(screen.getByText('Notification Settings')).toBeInTheDocument();
-  });
-
-  it('marks all as read removes the unread indicator', () => {
-    render(<NotificationCenter isOpen={true} onClose={mockOnClose} />);
-
-    // Click "Mark all as read"
-    const markAllButton = screen.getByTitle('Mark all as read');
-    fireEvent.click(markAllButton);
-
-    // Should now show "All caught up!"
-    expect(screen.getByText('All caught up!')).toBeInTheDocument();
+    expect(onClose).toHaveBeenCalled();
   });
 });
 
@@ -158,7 +94,7 @@ describe('NotificationBell', () => {
   it('renders the bell icon', () => {
     render(<NotificationBell onClick={vi.fn()} />);
 
-    expect(screen.getByTestId('icon-bell')).toBeInTheDocument();
+    expect(screen.getByRole('button')).toBeInTheDocument();
   });
 
   it('calls onClick when clicked', () => {

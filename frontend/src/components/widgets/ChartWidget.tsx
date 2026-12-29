@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
 import { cn } from '@/lib/utils'
-import { useDashboardSimulation } from '@/contexts/DashboardSimulationContext'
+import { useDashboardData } from '@/contexts/DashboardDataContext'
+import { WidgetState } from './WidgetState'
 
 interface ChartWidgetProps {
   type: 'revenue' | 'spend' | 'performance'
@@ -20,7 +21,8 @@ const chartStyle = {
 }
 
 export function ChartWidget({ type, className }: ChartWidgetProps) {
-  const { dailyTrend } = useDashboardSimulation()
+  const { daily } = useDashboardData()
+  const dailyTrend = daily.data
 
   const chartData = useMemo((): Record<string, unknown>[] => {
     if (!dailyTrend || dailyTrend.length === 0) return []
@@ -40,11 +42,7 @@ export function ChartWidget({ type, className }: ChartWidgetProps) {
   }, [dailyTrend, type])
 
   if (chartData.length === 0) {
-    return (
-      <div className={cn('h-full p-4 flex items-center justify-center', className)}>
-        <div className="animate-pulse h-32 w-full bg-muted rounded" />
-      </div>
-    )
+    return <WidgetState query={daily} className={className} />
   }
 
   if (type === 'performance') {

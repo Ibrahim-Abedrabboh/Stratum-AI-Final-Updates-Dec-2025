@@ -1,363 +1,160 @@
 /**
- * Super Admin Control Tower
+ * Control Tower (Super Admin Portfolio View)
  *
- * Primary goal: Platform profitability + tenant health + systemic risk
- * Shows portfolio KPIs, system risk, and action queue safety
+ * Platform revenue, churn risk and measured EMQ. Budget at risk, margin, top
+ * issues and the autopilot split have no measured source, so they are not
+ * shown.
  */
 
-import { useNavigate } from 'react-router-dom'
-import { cn } from '@/lib/utils'
+import { Link, useNavigate } from 'react-router-dom'
+import { ChevronRightIcon, Cog6ToothIcon } from '@heroicons/react/24/outline'
+import { Card } from '@/components/primitives/Card'
+import { PageHeader } from '@/components/primitives/PageHeader'
 import {
-  ConfidenceBandBadge,
-} from '@/components/shared'
-import {
+  useChurnRisks,
   useEmqBenchmarks,
   useEmqPortfolio,
-  useSuperAdminOverview,
-  useSuperAdminTenants,
   useRevenue,
-  useChurnRisks,
+  useSuperAdminTenants,
 } from '@/api/hooks'
-import {
-  BuildingOffice2Icon,
-  CurrencyDollarIcon,
-  ExclamationTriangleIcon,
-  ArrowTrendingUpIcon,
-  ChartBarIcon,
-  Cog6ToothIcon,
-  ChevronRightIcon,
-} from '@heroicons/react/24/outline'
+import { formatCurrency } from '@/lib/utils'
+import { QuartileBar } from './Benchmarks'
 
-interface TenantHealthCard {
-  id: number
-  name: string
-  emqScore: number
-  status: 'ok' | 'risk' | 'degraded' | 'critical'
-  budgetAtRisk: number
-  activeIncidents: number
-  autopilotMode: string
+const CHURN_RISK_MIN = 0.3
+
+function Empty({ query, text }: { query: { isLoading: boolean; isError: boolean }; text: string }) {
+  return (
+    <p className="p-4 text-sm text-muted-foreground">
+      {query.isLoading ? 'Loading…' : query.isError ? 'Could not be loaded.' : text}
+    </p>
+  )
 }
 
 export default function ControlTower() {
   const navigate = useNavigate()
+  const revenueQuery = useRevenue()
+  const churnQuery = useChurnRisks({ min_risk: CHURN_RISK_MIN, limit: 100 })
+  const tenantsQuery = useSuperAdminTenants()
+  const portfolioQuery = useEmqPortfolio()
+  const benchmarksQuery = useEmqBenchmarks()
 
-  // Fetch data from multiple endpoints
-  const { data: portfolioData } = useEmqPortfolio()
-  const { data: benchmarksData } = useEmqBenchmarks()
-  const { data: overviewData } = useSuperAdminOverview()
-  const { data: tenantsData } = useSuperAdminTenants()
-  const { data: revenueData } = useRevenue()
-  const { data: churnRisksData } = useChurnRisks({ minRisk: 0.3, limit: 10 })
+  const revenue = revenueQuery.data
+  const tenants = tenantsQuery.data?.tenants ?? []
+  const benchmarks = benchmarksQuery.data ?? []
+  const measured = portfolioQuery.data?.totalTenants ? portfolioQuery.data : undefined
 
-  // KPIs - use API data with fallbacks
-  const portfolioKpis = {
-    mrr: revenueData?.mrr ?? overviewData?.totalRevenue ?? 0,
-    mrrGrowthPct: revenueData?.mrrGrowth ?? 0,
-    arr: revenueData?.arr ?? (revenueData?.mrr ? revenueData.mrr * 12 : 0),
-    churnRisk: churnRisksData?.length ?? overviewData?.atRiskTenants ?? 0,
-    margin: 0,
-    totalBudgetAtRisk: portfolioData?.atRiskBudget ?? overviewData?.totalBudgetAtRisk ?? 0,
-  }
-
-  // Tenant health data
-  const tenantHealth: TenantHealthCard[] = tenantsData?.items?.map((t) => ({
-    id: t.id,
-    name: t.name,
-    emqScore: t.emqScore ?? 85,
-    status: (t.emqScore ?? 85) >= 90 ? 'ok' : (t.emqScore ?? 85) >= 60 ? 'risk' : (t.emqScore ?? 85) >= 40 ? 'degraded' : 'critical',
-    budgetAtRisk: t.budgetAtRisk ?? 0,
-    activeIncidents: t.activeIncidents ?? 0,
-    autopilotMode: 'normal',
-  })) ?? []
-
-  // EMQ benchmarks
-  const benchmarks = benchmarksData ?? []
-
-  // Top issues
-  const topIssues = portfolioData?.topIssues ?? []
-
-  // Count by status
-  const statusCounts = tenantHealth.reduce((acc, t) => {
-    acc[t.status] = (acc[t.status] || 0) + 1
-    return acc
-  }, {} as Record<string, number>)
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'ok': return 'text-success bg-success/10 border-success/20'
-      case 'risk': return 'text-warning bg-warning/10 border-warning/20'
-      case 'degraded': return 'text-orange-400 bg-orange-500/10 border-orange-500/20'
-      case 'critical': return 'text-danger bg-danger/10 border-danger/20'
-      default: return 'text-muted-foreground bg-surface-tertiary border-foreground/10'
-    }
-  }
+  const kpis = [
+    ['MRR', revenue && formatCurrency(revenue.mrr)],
+    ['ARR', revenue && formatCurrency(revenue.arr)],
+    ['Active tenants', revenue?.active_tenants],
+    ['Tenants at churn risk', churnQuery.data?.length],
+  ] as const
+  const bands = [
+    ['Reliable', measured?.byBand.reliable],
+    ['Directional', measured?.byBand.directional],
+    ['Unsafe', measured?.byBand.unsafe],
+  ] as const
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Control Tower</h1>
-          <p className="text-muted-foreground">Platform overview & tenant health</p>
-        </div>
-        <div className="flex items-center gap-3">
+      <PageHeader
+        title="Control Tower"
+        context="Platform overview & tenant health"
+        actions={
           <button
+            type="button"
             onClick={() => navigate('/dashboard/superadmin')}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-white transition-colors"
+            className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-muted-foreground hover:text-foreground"
           >
-            <Cog6ToothIcon className="w-4 h-4" />
+            <Cog6ToothIcon className="h-4 w-4" />
             System Settings
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Portfolio KPIs */}
-      <div data-tour="portfolio-kpis" className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-2 text-muted-foreground mb-2">
-            <CurrencyDollarIcon className="w-4 h-4" />
-            <span className="text-sm">MRR</span>
-          </div>
-          <div className="text-2xl font-bold text-white">
-            ${(portfolioKpis.mrr / 1000).toFixed(0)}K
-          </div>
-          {portfolioKpis.mrrGrowthPct !== 0 && (
-          <div className={cn('flex items-center gap-1 text-sm mt-1', portfolioKpis.mrrGrowthPct >= 0 ? 'text-success' : 'text-danger')}>
-            <ArrowTrendingUpIcon className="w-4 h-4" />
-            {portfolioKpis.mrrGrowthPct >= 0 ? '+' : ''}{portfolioKpis.mrrGrowthPct}% vs last month
-          </div>
-          )}
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-2 text-muted-foreground mb-2">
-            <BuildingOffice2Icon className="w-4 h-4" />
-            <span className="text-sm">Active Tenants</span>
-          </div>
-          <div className="text-2xl font-bold text-white">
-            {portfolioData?.totalTenants ?? tenantHealth.length}
-          </div>
-          <div className="text-sm text-muted-foreground mt-1">
-            across all plans
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-2 text-muted-foreground mb-2">
-            <ExclamationTriangleIcon className="w-4 h-4" />
-            <span className="text-sm">Churn Risk</span>
-          </div>
-          <div className="text-2xl font-bold text-warning">
-            {portfolioKpis.churnRisk}
-          </div>
-          <div className="text-sm text-muted-foreground mt-1">
-            tenants at risk
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
-          <div className="flex items-center gap-2 text-muted-foreground mb-2">
-            <ChartBarIcon className="w-4 h-4" />
-            <span className="text-sm">Margin</span>
-          </div>
-          <div className={cn('text-2xl font-bold', portfolioKpis.margin >= 50 ? 'text-success' : 'text-warning')}>
-            {portfolioKpis.margin}%
-          </div>
-          <div className="text-sm text-muted-foreground mt-1">
-            gross margin
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface-secondary border border-danger/20">
-          <div className="flex items-center gap-2 text-muted-foreground mb-2">
-            <ExclamationTriangleIcon className="w-4 h-4 text-danger" />
-            <span className="text-sm">Budget at Risk</span>
-          </div>
-          <div className="text-2xl font-bold text-danger">
-            ${(portfolioKpis.totalBudgetAtRisk / 1000).toFixed(0)}K
-          </div>
-          <div className="text-sm text-muted-foreground mt-1">
-            across all tenants
-          </div>
-        </div>
-      </div>
-
-      {/* Tenant Health by Status */}
-      <div className="grid grid-cols-4 gap-4">
-        {(['ok', 'risk', 'degraded', 'critical'] as const).map((status) => (
-          <div
-            key={status}
-            className={cn(
-              'p-4 rounded-xl border',
-              getStatusColor(status)
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-sm capitalize">{status}</span>
-              <span className="text-2xl font-bold">{statusCounts[status] || 0}</span>
-            </div>
-          </div>
+      <dl data-tour="portfolio-kpis" className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {kpis.map(([label, value]) => (
+          <Card key={label} className="p-4">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-2xl font-bold text-foreground">{value ?? '—'}</dd>
+          </Card>
         ))}
-      </div>
+      </dl>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left - Tenant List */}
-        <div className="lg:col-span-2" data-tour="tenant-health">
-          <div className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b border-foreground/10">
-              <h3 className="font-semibold text-white">Tenant Health</h3>
-              <button
-                onClick={() => navigate('/dashboard/tenants')}
-                className="text-sm text-stratum-400 hover:text-stratum-300 flex items-center gap-1"
-              >
-                View all
-                <ChevronRightIcon className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="divide-y divide-foreground/5">
-              {tenantHealth.map((tenant) => (
-                <div
-                  key={tenant.id}
-                  className="p-4 hover:bg-foreground/5 cursor-pointer transition-colors"
-                  onClick={() => navigate(`/app/${tenant.id}/overview`)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-surface-tertiary flex items-center justify-center">
-                        <span className="text-white font-medium">
-                          {tenant.name.charAt(0)}
-                        </span>
-                      </div>
-                      <div>
-                        <h4 className="font-medium text-white">{tenant.name}</h4>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <ConfidenceBandBadge score={tenant.emqScore} size="sm" />
-                          <span className={cn(
-                            'text-xs px-2 py-0.5 rounded capitalize',
-                            getStatusColor(tenant.status)
-                          )}>
-                            {tenant.status}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-white">{tenant.emqScore}</div>
-                      <div className="text-xs text-muted-foreground">EMQ</div>
-                    </div>
-                  </div>
-                  {(tenant.budgetAtRisk > 0 || tenant.activeIncidents > 0) && (
-                    <div className="flex items-center gap-4 mt-3 pt-3 border-t border-foreground/5">
-                      {tenant.budgetAtRisk > 0 && (
-                        <span className="text-sm text-danger">
-                          ${tenant.budgetAtRisk.toLocaleString()} at risk
-                        </span>
-                      )}
-                      {tenant.activeIncidents > 0 && (
-                        <span className="text-sm text-warning">
-                          {tenant.activeIncidents} active incident{tenant.activeIncidents > 1 ? 's' : ''}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="overflow-hidden lg:col-span-2" data-tour="tenant-health">
+          <div className="flex items-center justify-between border-b border-border p-4">
+            <h2 className="font-semibold text-foreground">Tenants</h2>
+            <Link
+              to="/dashboard/tenants"
+              className="flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              View all
+              <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            </Link>
           </div>
-        </div>
-
-        {/* Right - System Health */}
-        <div className="space-y-6">
-          {/* EMQ Benchmarks */}
-          <div data-tour="emq-benchmarks" className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
-            <div className="p-4 border-b border-foreground/10">
-              <h3 className="font-semibold text-white">EMQ Benchmarks</h3>
-              <p className="text-sm text-muted-foreground">P25 / P50 / P75 by platform</p>
-            </div>
-            <div className="p-4 space-y-4">
-              {benchmarks.map((b) => (
-                <div key={b.platform}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-white">{b.platform}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {b.p25} / {b.p50} / {b.p75}
+          {tenants.length === 0 ? (
+            <Empty query={tenantsQuery} text="No tenants yet." />
+          ) : (
+            <ul className="divide-y divide-border">
+              {tenants.map((tenant) => (
+                <li key={tenant.id}>
+                  <Link
+                    to={`/app/${tenant.id}/overview`}
+                    className="flex items-center justify-between p-4 hover:bg-muted/50"
+                  >
+                    <span>
+                      <span className="block font-medium text-foreground">{tenant.name}</span>
+                      <span className="text-sm capitalize text-muted-foreground">
+                        {tenant.plan} · {tenant.status.replace('_', ' ')}
+                      </span>
                     </span>
-                  </div>
-                  <div className="relative h-2 bg-foreground/10 rounded-full">
-                    {/* P25 marker */}
-                    <div
-                      className="absolute top-0 h-2 bg-danger/50 rounded-l-full"
-                      style={{ width: `${b.p25}%` }}
-                    />
-                    {/* P50 marker */}
-                    <div
-                      className="absolute top-0 h-2 bg-warning/50"
-                      style={{ left: `${b.p25}%`, width: `${b.p50 - b.p25}%` }}
-                    />
-                    {/* P75 marker */}
-                    <div
-                      className="absolute top-0 h-2 bg-success/50 rounded-r-full"
-                      style={{ left: `${b.p50}%`, width: `${b.p75 - b.p50}%` }}
-                    />
-                  </div>
-                </div>
+                    <span className="font-mono text-foreground">{formatCurrency(tenant.mrr)}</span>
+                  </Link>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          )}
+        </Card>
 
-          {/* Top Issues */}
-          <div data-tour="top-issues" className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
-            <div className="p-4 border-b border-foreground/10">
-              <h3 className="font-semibold text-white">Top Issues</h3>
-              <p className="text-sm text-muted-foreground">Affecting most tenants</p>
-            </div>
-            <div className="p-4 space-y-3">
-              {topIssues.map((issue, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <span className="text-sm text-white">{issue.driver}</span>
-                  <span className="text-sm text-danger">
-                    {issue.affectedTenants} tenants
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="space-y-6">
+          <Card className="p-4">
+            <h2 className="mb-3 font-semibold text-foreground">Measured EMQ today</h2>
+            {measured ? (
+              <dl className="space-y-2 text-sm">
+                {bands.map(([label, count]) => (
+                  <div key={label} className="flex justify-between">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="text-foreground">{count} tenants</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <Empty query={portfolioQuery} text="No EMQ scores measured today." />
+            )}
+          </Card>
 
-          {/* Autopilot Distribution */}
-          <div data-tour="autopilot-distribution" className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
-            <div className="p-4 border-b border-foreground/10">
-              <h3 className="font-semibold text-white">Autopilot Modes</h3>
-            </div>
-            <div className="p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="flex-1 h-3 rounded-full overflow-hidden flex">
-                  <div className="bg-success h-full" style={{ width: '60%' }} />
-                  <div className="bg-warning h-full" style={{ width: '20%' }} />
-                  <div className="bg-orange-500 h-full" style={{ width: '10%' }} />
-                  <div className="bg-danger h-full" style={{ width: '10%' }} />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-success" />
-                  <span className="text-muted-foreground">Normal (60%)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-warning" />
-                  <span className="text-muted-foreground">Limited (20%)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-orange-500" />
-                  <span className="text-muted-foreground">Cuts Only (10%)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-danger" />
-                  <span className="text-muted-foreground">Frozen (10%)</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <Card className="p-4" data-tour="emq-benchmarks">
+            <h2 className="font-semibold text-foreground">EMQ Benchmarks</h2>
+            <p className="mb-3 text-sm text-muted-foreground">P25 / P50 / P75 by platform</p>
+            {benchmarks.length === 0 ? (
+              <Empty query={benchmarksQuery} text="No EMQ scores measured today." />
+            ) : (
+              <ul className="space-y-4">
+                {benchmarks.map((b) => (
+                  <li key={b.platform}>
+                    <div className="mb-1 flex justify-between text-sm">
+                      <span className="text-foreground">{b.platform}</span>
+                      <span className="text-muted-foreground">
+                        {b.p25} / {b.p50} / {b.p75}
+                      </span>
+                    </div>
+                    <QuartileBar {...b} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
         </div>
       </div>
     </div>

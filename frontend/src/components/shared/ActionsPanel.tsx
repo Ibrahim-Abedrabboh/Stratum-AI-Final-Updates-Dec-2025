@@ -23,6 +23,8 @@ interface ActionsPanelProps {
   onQueue?: (action: Action) => void
   onApplyAll?: (actions: Action[]) => void
   maxActions?: number
+  /** Hide the apply and dismiss buttons, for advice that is not a queued action. */
+  readOnly?: boolean
   /** Shown when there are no pending actions. */
   emptyMessage?: string
   className?: string
@@ -57,6 +59,7 @@ export function ActionsPanel({
   onQueue,
   onApplyAll,
   maxActions = 10,
+  readOnly = false,
   emptyMessage = 'No pending actions',
   className,
 }: ActionsPanelProps) {
@@ -163,6 +166,7 @@ export function ActionsPanel({
               onDismiss={onDismiss}
               onQueue={onQueue}
               disabled={isActionsDisabled}
+              showControls={!readOnly}
               compact
             />
           ))

@@ -72,6 +72,19 @@
     }
   },
   "simulator": {
+    "budget": "الميزانية",
+    "budgetTooltip": "تغيير إجمالي ميزانية الإعلانات",
+    "bid": "عروض الأسعار",
+    "bidTooltip": "تغيير قيمة عرض السعر لكل نقرة",
+    "audience": "حجم الجمهور",
+    "audienceTooltip": "توسيع الجمهور المستهدف أو تضييقه",
+    "projectedResults": "تقدير تقريبي",
+    "spend": "الإنفاق",
+    "revenue": "الإيرادات",
+    "impressions": "مرات الظهور",
+    "clicks": "النقرات",
+    "conversions": "التحويلات",
+    "adjustSliders": "حرّك أحد المؤشرات لعرض تقدير",
     "title": "محاكي ماذا لو",
     "description": "توقع تأثير تغييرات الميزانية",
     "budgetChange": "تغيير الميزانية",
@@ -204,6 +217,8 @@
     "optimization": "توصيات التحسين"
   },
   "benchmarks": {
+    "competitorComparison": "مقارنة المنافسين",
+    "performanceRadar": "مخطط الأداء",
     "title": "ذكاء المنافسين",
     "subtitle": "قارن أداءك بمعايير الصناعة والمنافسين",
     "shareOfVoice": "نسبة المشاركة",
@@ -647,6 +662,47 @@
       "limited": "محدود",
       "cuts_only": "تخفيضات فقط",
       "frozen": "مجمّد"
+    }
+  },
+  "dataState": {
+    "loading": "جارٍ التحميل…",
+    "empty": "لا توجد بيانات بعد",
+    "error": "تعذّر التحميل. حاول مرة أخرى.",
+    "noCampaigns": "لا توجد حملات بعد. اربط منصة إعلانية لعرض النتائج.",
+    "noRecommendations": "لا توجد توصيات حاليًا.",
+    "noBaseline": "يلزم وجود إنفاق ونقرات وتحويلات خلال آخر 30 يومًا قبل إجراء أي تقدير."
+  },
+  "signalHub": {
+    "emq": "EMQ",
+    "eventLoss": "فقدان الأحداث",
+    "dataAge": "عمر البيانات",
+    "apiErrors": "أخطاء API",
+    "noVolatility": "لا توجد بيانات تقلب",
+    "issues": "المشكلات المكتشفة",
+    "actions": "الإجراءات الموصى بها"
+  },
+  "predictionsPage": {
+    "subtitle": "تقديرات مبنية على نتائج حملاتك",
+    "generated": "تقديرات من حملاتك بتاريخ {{time}}",
+    "campaign": "الحملة",
+    "health": "السلامة (0-100)",
+    "currentRoas": "ROAS الحالي",
+    "suggestedBudget": "تغيير الميزانية المقترح",
+    "expectedRoas": "ROAS المقدّر بعد التغيير",
+    "confidence": "درجة الثقة",
+    "currentSpend": "الإنفاق الحالي",
+    "suggestedSpend": "الإنفاق المقترح",
+    "change": "التغيير",
+    "budgetChange": "تغيير الميزانية",
+    "current": "الحالي",
+    "spend": "الإنفاق",
+    "estimatedRoas": "ROAS المقدّر",
+    "estimatedRevenue": "الإيرادات المقدّرة",
+    "scenarioNote": "تقديرات تقريبية تفترض انخفاض ROAS بمعدل ثابت مع زيادة الميزانية.",
+    "tabs": {
+      "predictions": "تقديرات الحملات",
+      "optimization": "توزيع الميزانية",
+      "scenarios": "سيناريوهات الميزانية"
     }
   }
 }

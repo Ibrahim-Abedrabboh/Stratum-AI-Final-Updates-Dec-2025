@@ -18,8 +18,6 @@ import {
   Shield,
   Globe,
   Database,
-  Cpu,
-  HardDrive,
   Zap,
   RefreshCw,
   Plus,
@@ -65,11 +63,7 @@ const formatCurrency = (num: number) => {
 interface RevenueMetrics {
   mrr: number
   arr: number
-  mrr_growth_pct: number
-  gross_margin_pct: number
   arpa: number
-  nrr: number
-  churn_rate: number
   active_tenants: number
   trial_tenants: number
   total_tenants: number
@@ -103,10 +97,17 @@ interface ChurnRisk {
 }
 
 interface SystemHealth {
-  pipeline: { success_rate_24h: number; jobs_total_24h: number; jobs_failed_24h: number }
-  api: { requests_24h: number; error_rate: number; latency_p50_ms: number; latency_p99_ms?: number }
-  platforms: Record<string, { status: string; success_rate: number }>
-  resources?: { cpu_percent: number; memory_percent: number; disk_percent: number }
+  // null: the backend does not measure this yet
+  pipeline: { success_rate_24h: number | null; jobs_failed_24h: number | null }
+  api: { requests_24h: number | null; error_rate: number | null; latency_p50_ms: number | null }
+  queue: { depth: number }
+  platforms: Record<string, { status: string; success_rate: number | null }>
+  resources: {
+    cpu_percent: number | null
+    memory_percent: number | null
+    disk_percent: number | null
+  }
+  services: Record<string, string>
 }
 
 interface SystemAlert {
@@ -141,9 +142,8 @@ interface Subscription {
   id: string
   tenantName: string
   plan: string
-  status: 'active' | 'past_due' | 'trialing' | 'canceled'
-  mrr: number
-  nextBilling: Date
+  status: string
+  nextBilling: Date | null
 }
 
 interface AuditLogEntry {
@@ -160,57 +160,82 @@ interface AuditLogEntry {
 }
 
 /** Derive system alerts from live health data instead of hardcoding */
+const NOT_MEASURED = 'Not measured'
+
+/** A figure with its unit, or "Not measured" when the backend sends null. */
+function measured(value: number | null | undefined, unit = ''): string {
+  return typeof value === 'number' ? `${value.toLocaleString()}${unit}` : NOT_MEASURED
+}
+
 function deriveAlerts(health: SystemHealth | null, tenantCount: number, churnCount: number): SystemAlert[] {
   const alerts: SystemAlert[] = []
 
   if (health) {
-    if (health.pipeline.success_rate_24h < 99) {
+    // An unmeasured figure raises no alert, so give it its best value.
+    const pipelineRate = health.pipeline.success_rate_24h ?? 100
+    const errorRate = health.api.error_rate ?? 0
+    const latency = health.api.latency_p50_ms ?? 0
+    const cpu = health.resources.cpu_percent ?? 0
+    const memory = health.resources.memory_percent ?? 0
+
+    Object.entries(health.services)
+      .filter(([, status]) => status !== 'healthy')
+      .forEach(([service, status]) => {
+        alerts.push({
+          id: `service-${service}`,
+          type: 'error',
+          message: `${service} is ${status}`,
+          component: 'Infrastructure',
+          timestamp: 'Current',
+        })
+      })
+    if (pipelineRate < 99) {
       alerts.push({
         id: 'pipe-1',
-        type: health.pipeline.success_rate_24h < 95 ? 'error' : 'warning',
-        message: `Pipeline success rate at ${health.pipeline.success_rate_24h}% — ${health.pipeline.jobs_failed_24h} jobs failed in 24h`,
+        type: pipelineRate < 95 ? 'error' : 'warning',
+        message: `Pipeline success rate at ${pipelineRate}% — ${measured(health.pipeline.jobs_failed_24h)} jobs failed in 24h`,
         component: 'Pipeline',
         timestamp: 'Last 24h',
       })
     }
-    if (health.api.error_rate >= 1) {
+    if (errorRate >= 1) {
       alerts.push({
         id: 'api-1',
-        type: health.api.error_rate >= 5 ? 'error' : 'warning',
-        message: `API error rate at ${health.api.error_rate}% (${health.api.requests_24h.toLocaleString()} requests in 24h)`,
+        type: errorRate >= 5 ? 'error' : 'warning',
+        message: `API error rate at ${errorRate}% (${measured(health.api.requests_24h)} requests in 24h)`,
         component: 'API Gateway',
         timestamp: 'Last 24h',
       })
     }
-    if (health.api.latency_p50_ms > 200) {
+    if (latency > 200) {
       alerts.push({
         id: 'api-2',
         type: 'warning',
-        message: `High API latency detected — p50 at ${health.api.latency_p50_ms}ms`,
+        message: `High API latency detected — p50 at ${latency}ms`,
         component: 'API Gateway',
         timestamp: 'Current',
       })
     }
-    if (health.resources && health.resources.cpu_percent >= 80) {
+    if (cpu >= 80) {
       alerts.push({
         id: 'res-1',
-        type: health.resources.cpu_percent >= 90 ? 'error' : 'warning',
-        message: `CPU usage at ${health.resources.cpu_percent}% — consider scaling`,
+        type: cpu >= 90 ? 'error' : 'warning',
+        message: `CPU usage at ${cpu}% — consider scaling`,
         component: 'Infrastructure',
         timestamp: 'Current',
       })
     }
-    if (health.resources && health.resources.memory_percent >= 80) {
+    if (memory >= 80) {
       alerts.push({
         id: 'res-2',
-        type: health.resources.memory_percent >= 90 ? 'error' : 'warning',
-        message: `Memory usage at ${health.resources.memory_percent}% — monitor closely`,
+        type: memory >= 90 ? 'error' : 'warning',
+        message: `Memory usage at ${memory}% — monitor closely`,
         component: 'Infrastructure',
         timestamp: 'Current',
       })
     }
     Object.entries(health.platforms).forEach(([platform, data]) => {
-      if (data.success_rate < 95) {
+      if (data.success_rate !== null && data.success_rate < 95) {
         alerts.push({
           id: `plat-${platform}`,
           type: data.success_rate < 80 ? 'error' : 'warning',
@@ -232,11 +257,11 @@ function deriveAlerts(health: SystemHealth | null, tenantCount: number, churnCou
     })
   }
 
-  if (alerts.length === 0) {
+  if (alerts.length === 0 && health) {
     alerts.push({
       id: 'ok-1',
       type: 'info',
-      message: `All systems healthy — ${tenantCount} active tenants running smoothly`,
+      message: `No alerts from the checks we run. ${tenantCount} active tenants.`,
       component: 'System',
       timestamp: new Date().toLocaleTimeString(),
     })
@@ -255,6 +280,8 @@ export default function SuperadminDashboard() {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  /** Sections whose last request failed. Their empty lists mean unknown, not none. */
+  const [failed, setFailed] = useState<string[]>([])
   const [activeTab, setActiveTab] = useState<'overview' | 'tenants' | 'system' | 'churn' | 'billing' | 'audit'>('overview')
   const [billingSubTab, setBillingSubTab] = useState<'overview' | 'plans' | 'invoices' | 'subscriptions'>('overview')
   const [searchQuery, setSearchQuery] = useState('')
@@ -294,6 +321,21 @@ export default function SuperadminDashboard() {
         apiClient.get('/superadmin/audit', { params: { limit: 100 } }),
       ])
 
+      const failures = Object.entries({
+        revenue: revenueRes,
+        tenants: tenantsRes,
+        'system health': healthRes,
+        'churn risk': churnRes,
+        plans: plansRes,
+        invoices: invoicesRes,
+        subscriptions: subscriptionsRes,
+        'audit log': auditRes,
+      })
+        .filter(([, res]) => res.status === 'rejected' || !res.value.data.success)
+        .map(([name]) => name)
+      setFailed(failures)
+      if (failures.length > 0) setError(`Could not be loaded: ${failures.join(', ')}.`)
+
       // Handle each response individually
       if (revenueRes.status === 'fulfilled' && revenueRes.value.data.success) {
         setRevenueMetrics(revenueRes.value.data.data)
@@ -315,13 +357,12 @@ export default function SuperadminDashboard() {
       }
       if (subscriptionsRes.status === 'fulfilled' && subscriptionsRes.value.data.success) {
         const subs = subscriptionsRes.value.data.data.subscriptions || []
-        setSubscriptions(subs.map((s: { id: number; tenant_name?: string; tenant_id: number; plan_name?: string; status?: string; current_period_end?: string; discount_percent?: number }) => ({
+        setSubscriptions(subs.map((s: { id: number; tenant_name?: string; tenant_id: number; plan_name?: string; status?: string; current_period_end?: string }) => ({
           id: s.id,
           tenantName: s.tenant_name || `Tenant ${s.tenant_id}`,
           plan: s.plan_name || 'unknown',
-          status: s.status || 'active',
-          mrr: s.discount_percent ? 0 : 0,
-          nextBilling: new Date(s.current_period_end || Date.now()),
+          status: s.status || 'unknown',
+          nextBilling: s.current_period_end ? new Date(s.current_period_end) : null,
         })))
       }
       if (auditRes.status === 'fulfilled' && auditRes.value.data.success) {
@@ -388,7 +429,7 @@ export default function SuperadminDashboard() {
             <RefreshCw className={cn('w-4 h-4', isRefreshing && 'animate-spin')} />
             Refresh
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-stratum text-white shadow-glow hover:shadow-glow-lg transition-colors motion-card">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors motion-card">
             <Plus className="w-4 h-4" />
             New Tenant
           </button>
@@ -396,7 +437,7 @@ export default function SuperadminDashboard() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 p-4 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 motion-critical">
+        <div role="alert" className="flex items-center gap-2 p-4 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 motion-critical">
           <AlertTriangle className="h-5 w-5 flex-shrink-0" />
           <span>{error}</span>
         </div>
@@ -439,9 +480,7 @@ export default function SuperadminDashboard() {
             <KPICard
               icon={DollarSign}
               label="MRR"
-              value={revenueMetrics ? formatCurrency(revenueMetrics.mrr) : '$0'}
-              delta={revenueMetrics?.mrr_growth_pct}
-              deltaLabel="vs last month"
+              value={revenueMetrics ? formatCurrency(revenueMetrics.mrr) : '—'}
               color="green"
             />
             )}
@@ -449,51 +488,32 @@ export default function SuperadminDashboard() {
             <KPICard
               icon={TrendingUp}
               label="ARR"
-              value={revenueMetrics ? formatCurrency(revenueMetrics.arr) : '$0'}
+              value={revenueMetrics ? formatCurrency(revenueMetrics.arr) : '—'}
               color="purple"
             />
             )}
             <KPICard
               icon={Building2}
               label="Active Tenants"
-              value={revenueMetrics?.active_tenants || 0}
-              subValue={`${revenueMetrics?.trial_tenants || 0} trials`}
+              value={revenueMetrics?.active_tenants ?? '—'}
+              subValue={revenueMetrics ? `${revenueMetrics.trial_tenants} trials` : undefined}
               color="blue"
             />
             {showPriceMetrics && (
             <KPICard
               icon={BarChart3}
               label="ARPA"
-              value={revenueMetrics ? formatCurrency(revenueMetrics.arpa) : '$0'}
+              value={revenueMetrics ? formatCurrency(revenueMetrics.arpa) : '—'}
               color="amber"
             />
             )}
           </div>
 
           {/* Secondary Metrics */}
-          <div className={cn('grid grid-cols-2 gap-4', showPriceMetrics ? 'md:grid-cols-4' : 'md:grid-cols-2')}>
-            {showPriceMetrics && (
-            <MetricCard
-              label="NRR"
-              value={`${revenueMetrics?.nrr || 0}%`}
-              status={(revenueMetrics?.nrr || 0) >= 100 ? 'green' : 'amber'}
-            />
-            )}
-            <MetricCard
-              label="Churn Rate"
-              value={`${revenueMetrics?.churn_rate || 0}%`}
-              status={(revenueMetrics?.churn_rate || 0) < 5 ? 'green' : 'red'}
-            />
-            {showPriceMetrics && (
-            <MetricCard
-              label="Gross Margin"
-              value={`${revenueMetrics?.gross_margin_pct || 0}%`}
-              status="green"
-            />
-            )}
+          <div className="grid grid-cols-1 gap-4">
             <MetricCard
               label="Total Tenants"
-              value={revenueMetrics?.total_tenants || 0}
+              value={revenueMetrics?.total_tenants ?? '—'}
               status="blue"
             />
           </div>
@@ -512,7 +532,7 @@ export default function SuperadminDashboard() {
                 )}
               </h3>
               {churnRisks.length === 0 ? (
-                <p className="text-muted-foreground py-4 text-center">No tenants at high churn risk 🎉</p>
+                <p className="text-muted-foreground py-4 text-center">{failed.includes('churn risk') ? 'Could not be loaded.' : 'No tenants at high churn risk 🎉'}</p>
               ) : (
                 <div className="space-y-3">
                   {churnRisks.slice(0, 5).map((risk, idx) => (
@@ -548,29 +568,33 @@ export default function SuperadminDashboard() {
               </h3>
               {systemHealth ? (
                 <div className="space-y-3">
-                  <HealthRow
+                  {Object.entries(systemHealth.services).map(([service, status]) => (
+                    <HealthRow
+                      key={service}
+                      label={service.charAt(0).toUpperCase() + service.slice(1)}
+                      value={status}
+                      status={status === 'healthy' ? 'green' : 'red'}
+                    />
+                  ))}
+                  <UnratedRow
+                    label="Jobs in queue"
+                    value={
+                      systemHealth.services.redis === 'healthy'
+                        ? measured(systemHealth.queue.depth)
+                        : 'Unknown'
+                    }
+                  />
+                  <UnratedRow
                     label="Pipeline Success Rate"
-                    value={`${systemHealth.pipeline.success_rate_24h}%`}
-                    status={systemHealth.pipeline.success_rate_24h >= 99 ? 'green' : 'amber'}
+                    value={measured(systemHealth.pipeline.success_rate_24h, '%')}
                   />
-                  <HealthRow
+                  <UnratedRow
                     label="API Error Rate"
-                    value={`${systemHealth.api.error_rate}%`}
-                    status={systemHealth.api.error_rate < 1 ? 'green' : 'amber'}
-                  />
-                  <HealthRow
-                    label="API Latency (p50)"
-                    value={`${systemHealth.api.latency_p50_ms}ms`}
-                    status={systemHealth.api.latency_p50_ms < 100 ? 'green' : 'amber'}
-                  />
-                  <HealthRow
-                    label="CPU Usage"
-                    value={`${systemHealth.resources?.cpu_percent ?? 0}%`}
-                    status={(systemHealth.resources?.cpu_percent ?? 0) < 70 ? 'green' : 'amber'}
+                    value={measured(systemHealth.api.error_rate, '%')}
                   />
                 </div>
               ) : (
-                <p className="text-muted-foreground py-4 text-center">Loading health metrics...</p>
+                <p className="text-muted-foreground py-4 text-center">Could not be loaded.</p>
               )}
             </div>
           </div>
@@ -626,7 +650,9 @@ export default function SuperadminDashboard() {
               if (tenantsNearLimits.length === 0) {
                 return (
                   <p className="text-muted-foreground text-center py-4">
-                    All tenants are within their usage limits
+                    {failed.includes('tenants')
+                      ? 'Could not be loaded.'
+                      : 'All tenants are within their usage limits'}
                   </p>
                 )
               }
@@ -750,7 +776,7 @@ export default function SuperadminDashboard() {
                 {filteredTenants.length === 0 ? (
                   <tr>
                     <td colSpan={showPriceMetrics ? 7 : 6} className="py-8 text-center text-muted-foreground">
-                      No tenants found
+                      {failed.includes('tenants') ? 'Could not be loaded.' : 'No tenants found'}
                     </td>
                   </tr>
                 ) : (
@@ -762,7 +788,7 @@ export default function SuperadminDashboard() {
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-lg bg-gradient-stratum flex items-center justify-center text-white font-bold">
+                          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold">
                             {tenant.name.charAt(0)}
                           </div>
                           <div>
@@ -851,7 +877,7 @@ export default function SuperadminDashboard() {
                     <span className="font-medium capitalize">{platform}</span>
                     <HealthBadge status={data.status} />
                   </div>
-                  <p className="text-2xl font-bold">{data.success_rate}%</p>
+                  <p className="text-2xl font-bold">{measured(data.success_rate, '%')}</p>
                   <p className="text-xs text-muted-foreground">Success Rate</p>
                 </div>
               ))}
@@ -865,42 +891,19 @@ export default function SuperadminDashboard() {
                 <Server className="w-5 h-5 text-primary" />
                 Infrastructure Status
               </h3>
-              <div className="space-y-4">
-                {(() => {
-                  const cpu = systemHealth?.resources?.cpu_percent ?? 45
-                  const mem = systemHealth?.resources?.memory_percent ?? 62
-                  const disk = systemHealth?.resources?.disk_percent ?? 30
-                  const apiOk = systemHealth ? systemHealth.api.error_rate < 5 : true
-                  const pipeOk = systemHealth ? systemHealth.pipeline.success_rate_24h >= 95 : true
-                  return [
-                    { name: 'API Server', status: apiOk ? 'healthy' : 'degraded', cpu: Math.round(cpu * 0.85), memory: Math.round(mem * 0.9) },
-                    { name: 'Worker Nodes', status: pipeOk ? 'healthy' : 'degraded', cpu: Math.round(Math.min(100, cpu * 1.2)), memory: Math.round(Math.min(100, mem * 1.15)) },
-                    { name: 'Database', status: disk < 80 ? 'healthy' : 'degraded', cpu: Math.round(cpu * 0.5), memory: Math.round(mem * 0.75) },
-                    { name: 'Redis Cache', status: 'healthy', cpu: Math.round(cpu * 0.25), memory: Math.round(mem * 0.6) },
-                    { name: 'ML Service', status: 'healthy', cpu: Math.round(Math.min(100, cpu * 1.1)), memory: Math.round(Math.min(100, mem * 1.05)) },
-                  ]
-                })().map((service, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/30 motion-enter"
-                    style={{ animationDelay: `${idx * 30}ms` }}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={cn('w-2 h-2 rounded-full', service.status === 'healthy' ? 'bg-success' : 'bg-danger')} />
-                      <span className="font-medium">{service.name}</span>
-                    </div>
-                    <div className="flex items-center gap-4 text-sm">
-                      <span className="flex items-center gap-1">
-                        <Cpu className="w-4 h-4 text-muted-foreground" />
-                        {service.cpu}%
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <HardDrive className="w-4 h-4 text-muted-foreground" />
-                        {service.memory}%
-                      </span>
-                    </div>
-                  </div>
-                ))}
+              <div className="space-y-3">
+                {systemHealth ? (
+                  Object.entries(systemHealth.services).map(([service, status]) => (
+                    <HealthRow
+                      key={service}
+                      label={service.charAt(0).toUpperCase() + service.slice(1)}
+                      value={status}
+                      status={status === 'healthy' ? 'green' : 'red'}
+                    />
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">Service health has not loaded.</p>
+                )}
               </div>
             </div>
 
@@ -911,26 +914,25 @@ export default function SuperadminDashboard() {
                   <Zap className="w-5 h-5 text-warning" />
                   API Metrics (24h)
                 </h3>
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div className="p-4 rounded-lg bg-muted/30">
-                    <p className="text-2xl font-bold">{systemHealth.api.requests_24h.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Total Requests</p>
-                  </div>
-                  <div className="p-4 rounded-lg bg-muted/30">
-                    <p className={cn(
-                      'text-2xl font-bold',
-                      systemHealth.api.error_rate < 1 ? 'text-success' : 'text-danger'
-                    )}>
-                      {systemHealth.api.error_rate}%
-                    </p>
-                    <p className="text-xs text-muted-foreground">Error Rate</p>
-                  </div>
-                </div>
                 <div className="space-y-3">
-                  <ResourceBar label="Latency p50" value={systemHealth.api.latency_p50_ms} max={500} unit="ms" />
-                  <ResourceBar label="CPU" value={systemHealth.resources?.cpu_percent ?? 0} max={100} unit="%" />
-                  <ResourceBar label="Memory" value={systemHealth.resources?.memory_percent ?? 0} max={100} unit="%" />
-                  <ResourceBar label="Disk" value={systemHealth.resources?.disk_percent ?? 0} max={100} unit="%" />
+                  <UnratedRow label="Requests" value={measured(systemHealth.api.requests_24h)} />
+                  <UnratedRow label="Error rate" value={measured(systemHealth.api.error_rate, '%')} />
+                  <UnratedRow
+                    label="Latency p50"
+                    value={measured(systemHealth.api.latency_p50_ms, 'ms')}
+                  />
+                  <UnratedRow
+                    label="CPU"
+                    value={measured(systemHealth.resources.cpu_percent, '%')}
+                  />
+                  <UnratedRow
+                    label="Memory"
+                    value={measured(systemHealth.resources.memory_percent, '%')}
+                  />
+                  <UnratedRow
+                    label="Disk"
+                    value={measured(systemHealth.resources.disk_percent, '%')}
+                  />
                 </div>
               </div>
             )}
@@ -973,13 +975,17 @@ export default function SuperadminDashboard() {
           <div className={cn('grid grid-cols-1 gap-4', showPriceMetrics ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
             <div className="rounded-xl border bg-card p-5 shadow-card motion-card">
               <p className="text-muted-foreground text-sm mb-2">Tenants at Risk</p>
-              <p className="text-3xl font-bold text-danger">{churnRisks.length}</p>
+              <p className="text-3xl font-bold text-danger">
+                {failed.includes('churn risk') ? '—' : churnRisks.length}
+              </p>
             </div>
             {showPriceMetrics && (
             <div className="rounded-xl border bg-card p-5 shadow-card motion-card">
               <p className="text-muted-foreground text-sm mb-2">MRR at Risk</p>
               <p className="text-3xl font-bold text-warning">
-                {formatCurrency(churnRisks.reduce((sum, r) => sum + r.mrr_at_risk, 0))}
+                {failed.includes('churn risk')
+                  ? '—'
+                  : formatCurrency(churnRisks.reduce((sum, r) => sum + r.mrr_at_risk, 0))}
               </p>
             </div>
             )}
@@ -987,14 +993,18 @@ export default function SuperadminDashboard() {
               <p className="text-muted-foreground text-sm mb-2">Avg Risk Score</p>
               <p className="text-3xl font-bold">
                 {churnRisks.length > 0
-                  ? (churnRisks.reduce((sum, r) => sum + r.risk_score, 0) / churnRisks.length * 100).toFixed(0)
-                  : 0}%
+                  ? `${(churnRisks.reduce((sum, r) => sum + r.risk_score, 0) / churnRisks.length * 100).toFixed(0)}%`
+                  : '—'}
               </p>
             </div>
           </div>
 
           {/* Churn Risk List */}
-          {churnRisks.length === 0 ? (
+          {failed.includes('churn risk') ? (
+            <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground shadow-card">
+              Churn risk could not be loaded.
+            </div>
+          ) : churnRisks.length === 0 ? (
             <div className="rounded-xl border bg-card p-8 text-center shadow-card motion-card">
               <CheckCircle2 className="w-12 h-12 text-success mx-auto mb-4" />
               <p className="text-lg font-medium">All Clear!</p>
@@ -1092,11 +1102,7 @@ export default function SuperadminDashboard() {
                 <div className="p-5 rounded-xl bg-success/10 border border-green-500/20 shadow-card motion-card">
                   <p className="text-sm text-muted-foreground">MRR</p>
                   <p className="text-3xl font-bold text-success">
-                    {revenueMetrics ? formatCurrency(revenueMetrics.mrr) : '$0'}
-                  </p>
-                  <p className="text-xs text-green-600 flex items-center gap-1 mt-2">
-                    <TrendingUp className="w-3 h-3" />
-                    +{revenueMetrics?.mrr_growth_pct || 0}% growth
+                    {revenueMetrics ? formatCurrency(revenueMetrics.mrr) : '—'}
                   </p>
                 </div>
                 )}
@@ -1104,7 +1110,7 @@ export default function SuperadminDashboard() {
                 <div className="p-5 rounded-xl bg-purple-500/10 border border-purple-500/20 shadow-card motion-card">
                   <p className="text-sm text-muted-foreground">ARR</p>
                   <p className="text-3xl font-bold text-purple-500">
-                    {revenueMetrics ? formatCurrency(revenueMetrics.arr) : '$0'}
+                    {revenueMetrics ? formatCurrency(revenueMetrics.arr) : '—'}
                   </p>
                 </div>
                 )}
@@ -1241,7 +1247,7 @@ export default function SuperadminDashboard() {
               {invoices.length === 0 ? (
                 <div className="p-8 text-center text-muted-foreground">
                   <Receipt className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                  <p>No invoices found</p>
+                  <p>{failed.includes('invoices') ? 'Could not be loaded.' : 'No invoices found'}</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -1293,7 +1299,9 @@ export default function SuperadminDashboard() {
               <h3 className="font-semibold mb-4">Active Subscriptions</h3>
               {subscriptions.length === 0 ? (
                 <p className="text-muted-foreground text-center py-8">
-                  No active subscriptions found.
+                  {failed.includes('subscriptions')
+                    ? 'Could not be loaded.'
+                    : 'No active subscriptions found.'}
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -1303,7 +1311,6 @@ export default function SuperadminDashboard() {
                       <th scope="col" className="text-left py-3 px-4 font-medium">Tenant</th>
                       <th scope="col" className="text-left py-3 px-4 font-medium">Plan</th>
                       <th scope="col" className="text-left py-3 px-4 font-medium">Status</th>
-                      <th scope="col" className="text-right py-3 px-4 font-medium">MRR</th>
                       <th scope="col" className="text-left py-3 px-4 font-medium">Next Billing</th>
                       <th scope="col" className="text-left py-3 px-4 font-medium">Actions</th>
                     </tr>
@@ -1327,9 +1334,8 @@ export default function SuperadminDashboard() {
                             {sub.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right">${sub.mrr.toLocaleString()}</td>
                         <td className="py-3 px-4 text-muted-foreground">
-                          {sub.nextBilling.toLocaleDateString()}
+                          {sub.nextBilling?.toLocaleDateString() ?? '—'}
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex gap-2">
@@ -1415,8 +1421,9 @@ export default function SuperadminDashboard() {
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-muted-foreground">
                       <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                      <p>No audit logs found</p>
-                      <p className="text-xs mt-1">Admin actions will appear here after the database migration</p>
+                      <p>
+                        {failed.includes('audit log') ? 'Could not be loaded.' : 'No audit logs found'}
+                      </p>
                     </td>
                   </tr>
                 ) : (
@@ -1546,6 +1553,18 @@ function MetricCard({
   )
 }
 
+/** A figure with no health rating. */
+function UnratedRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+      <span className="text-sm">{label}</span>
+      <span className={cn('font-medium', value === NOT_MEASURED && 'text-muted-foreground')}>
+        {value}
+      </span>
+    </div>
+  )
+}
+
 function HealthRow({
   label,
   value,
@@ -1604,43 +1623,9 @@ function HealthBadge({ status }: { status: string }) {
   }
 
   return (
-    <span className={cn('inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium capitalize', colors[status] || colors.healthy)}>
+    <span className={cn('inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium capitalize', colors[status] || 'bg-muted text-muted-foreground')}>
       {icons[status]}
       {status}
     </span>
-  )
-}
-
-function ResourceBar({
-  label,
-  value,
-  max = 100,
-  unit = '%',
-}: {
-  label: string
-  value: number
-  max?: number
-  unit?: string
-}) {
-  const percentage = (value / max) * 100
-  const getColor = (v: number) => {
-    if (v >= 80) return 'bg-danger'
-    if (v >= 60) return 'bg-warning'
-    return 'bg-success'
-  }
-
-  return (
-    <div>
-      <div className="flex justify-between text-sm mb-1">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="font-medium">{value}{unit}</span>
-      </div>
-      <div className="w-full h-2 bg-muted rounded-full">
-        <div
-          className={cn('h-full rounded-full transition-[width]', getColor(percentage))}
-          style={{ width: `${Math.min(100, percentage)}%` }}
-        />
-      </div>
-    </div>
   )
 }

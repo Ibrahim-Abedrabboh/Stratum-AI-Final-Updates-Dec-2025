@@ -1,579 +1,321 @@
 /**
- * Predictions Dashboard
+ * AI Predictions
  *
- * AI-powered performance predictions and budget optimization
- * Shows live predictions, scenario simulator, and optimization recommendations
+ * Estimates computed by the backend from the tenant's own campaign results.
+ * With no campaigns there is nothing to estimate, and the page says so.
  */
-
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePriceMetrics } from '@/hooks/usePriceMetrics'
-import { cn } from '@/lib/utils'
-import { useLivePredictions, useBudgetOptimization, usePredictionAlerts } from '@/api/hooks'
-import { ConfidenceBandBadge } from '@/components/shared'
 import {
-  SparklesIcon,
-  ChartBarIcon,
-  ArrowTrendingUpIcon,
-  ArrowTrendingDownIcon,
-  ExclamationTriangleIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  CurrencyDollarIcon,
   AdjustmentsHorizontalIcon,
-  PlayIcon,
   ArrowPathIcon,
+  ChartBarIcon,
+  CurrencyDollarIcon,
+  ExclamationTriangleIcon,
   LightBulbIcon,
-  BeakerIcon,
 } from '@heroicons/react/24/outline'
+import { PageHeader } from '@/components/primitives/PageHeader'
+import { Card } from '@/components/primitives/Card'
+import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable'
+import {
+  useBudgetOptimization,
+  useLivePredictions,
+  usePredictionAlerts,
+} from '@/api/hooks'
+import type { BudgetReallocation, BudgetScenario, CampaignAnalysis } from '@/api/predictions'
+import { usePriceMetrics } from '@/hooks/usePriceMetrics'
+import { cn, formatCurrency } from '@/lib/utils'
 
-interface Prediction {
-  id: string
-  campaign: string
-  platform: string
-  metric: string
-  currentValue: number
-  predictedValue: number
-  confidence: number
-  trend: 'up' | 'down' | 'stable'
-  horizon: string // e.g., "7d", "30d"
-  updatedAt: Date
-}
+type Tab = 'predictions' | 'optimization' | 'scenarios'
 
-interface OptimizationRecommendation {
-  id: string
-  title: string
-  description: string
-  currentBudget: number
-  recommendedBudget: number
-  expectedImpact: {
-    metric: string
-    change: number
-    unit: string
-  }
-  confidence: number
-  priority: 'high' | 'medium' | 'low'
-}
+const signed = (value: number) => `${value > 0 ? '+' : ''}${value}%`
+const times = (value: number) => `${value.toFixed(2)}x`
 
-interface Scenario {
-  id: string
-  name: string
-  budgetChange: number
-  predictedRoas: number
-  predictedRevenue: number
-  confidence: number
-}
+/** The budget estimate, or null when the backend could not make one. */
+const estimate = (c: CampaignAnalysis) => ('error' in c.optimal_budget ? null : c.optimal_budget)
 
 export function Predictions() {
-  const { t: _t } = useTranslation()
+  const { t } = useTranslation()
   const { showPriceMetrics } = usePriceMetrics()
-  const [activeTab, setActiveTab] = useState<'predictions' | 'optimization' | 'scenarios'>('predictions')
-  const [timeHorizon, setTimeHorizon] = useState<'7d' | '30d' | '90d'>('30d')
-  const [selectedCampaign, setSelectedCampaign] = useState<string>('all')
+  const [activeTab, setActiveTab] = useState<Tab>('predictions')
+  const [scenarioCampaign, setScenarioCampaign] = useState<number | null>(null)
 
-  const { data: predictionsData, isLoading: _predictionsLoading } = useLivePredictions()
-  const { data: optimizationData } = useBudgetOptimization()
-  const { data: alertsData } = usePredictionAlerts()
+  const liveQuery = useLivePredictions()
+  const optimizationQuery = useBudgetOptimization()
+  const alertsQuery = usePredictionAlerts()
 
-  // Sample predictions
-  const predictions: Prediction[] = predictionsData?.map((p) => ({
-    id: p.campaignId,
-    campaign: `Campaign ${p.campaignId}`,
-    platform: 'Meta',
-    metric: 'ROAS',
-    currentValue: 3.2,
-    predictedValue: p.predictedValue ?? 3.5,
-    confidence: p.confidence ?? 85,
-    trend: (p.predictedValue ?? 0) > 3.2 ? 'up' : 'down',
-    horizon: '30d',
-    updatedAt: new Date(),
-  })) ?? [
+  const campaigns = liveQuery.data?.prediction?.campaign_analyses ?? []
+  const reallocations = optimizationQuery.data?.budget_reallocation ?? []
+  const alerts = alertsQuery.data ?? []
+  const generatedAt = liveQuery.data?.generated_at
+
+  const withScenarios = campaigns.filter((c) => c.budget_scenarios.length > 0)
+  const selected =
+    withScenarios.find((c) => c.campaign_id === scenarioCampaign) ?? withScenarios[0]
+
+  const isRefreshing =
+    liveQuery.isFetching || optimizationQuery.isFetching || alertsQuery.isFetching
+  const refresh = () => {
+    liveQuery.refetch()
+    optimizationQuery.refetch()
+    alertsQuery.refetch()
+  }
+  const errorOf = (query: { isError: boolean }) =>
+    query.isError ? t('dataState.error') : undefined
+
+  const money = showPriceMetrics
+  const campaignColumns: DataTableColumn<CampaignAnalysis>[] = [
     {
-      id: '1',
-      campaign: 'Summer Sale 2024',
-      platform: 'Meta',
-      metric: 'ROAS',
-      currentValue: 3.2,
-      predictedValue: 3.8,
-      confidence: 92,
-      trend: 'up' as const,
-      horizon: '30d',
-      updatedAt: new Date(Date.now() - 30 * 60 * 1000),
+      id: 'campaign',
+      header: t('predictionsPage.campaign'),
+      cell: (c) => (
+        <div>
+          <p className="font-medium text-foreground">{c.campaign_name}</p>
+          <p className="text-meta capitalize text-muted-foreground">{c.platform}</p>
+        </div>
+      ),
     },
     {
-      id: '2',
-      campaign: 'Brand Awareness Q4',
-      platform: 'Google',
-      metric: 'ROAS',
-      currentValue: 2.8,
-      predictedValue: 2.5,
-      confidence: 78,
-      trend: 'down' as const,
-      horizon: '30d',
-      updatedAt: new Date(Date.now() - 45 * 60 * 1000),
+      id: 'health',
+      header: t('predictionsPage.health'),
+      cell: (c) => <span className="font-mono tabular-nums">{Math.round(c.health_score)}</span>,
+      sortable: true,
+      sortAccessor: (c) => c.health_score,
     },
+    ...(money
+      ? [
+          {
+            id: 'roas',
+            header: t('predictionsPage.currentRoas'),
+            cell: (c: CampaignAnalysis) => (
+              <span className="font-mono tabular-nums">
+                {c.current_metrics.spend > 0 ? times(c.current_metrics.roas) : '—'}
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
-      id: '3',
-      campaign: 'TikTok Conversions',
-      platform: 'TikTok',
-      metric: 'CPA',
-      currentValue: 28,
-      predictedValue: 24,
-      confidence: 85,
-      trend: 'up' as const,
-      horizon: '30d',
-      updatedAt: new Date(Date.now() - 60 * 60 * 1000),
+      id: 'change',
+      header: t('predictionsPage.suggestedBudget'),
+      cell: (c) => (
+        <span className="font-mono tabular-nums">
+          {estimate(c) ? signed(estimate(c)!.change_percent) : '—'}
+        </span>
+      ),
     },
+    ...(money
+      ? [
+          {
+            id: 'expected',
+            header: t('predictionsPage.expectedRoas'),
+            cell: (c: CampaignAnalysis) => (
+              <span className="font-mono tabular-nums">
+                {estimate(c) ? times(estimate(c)!.expected_roas_at_optimal) : '—'}
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
-      id: '4',
-      campaign: 'Retargeting Campaign',
-      platform: 'Meta',
-      metric: 'Conversions',
-      currentValue: 450,
-      predictedValue: 520,
-      confidence: 88,
-      trend: 'up' as const,
-      horizon: '30d',
-      updatedAt: new Date(Date.now() - 90 * 60 * 1000),
+      id: 'confidence',
+      header: t('predictionsPage.confidence'),
+      cell: (c) => (
+        <span className="font-mono tabular-nums">
+          {estimate(c) ? `${Math.round(estimate(c)!.confidence * 100)}%` : '—'}
+        </span>
+      ),
+      hideOnMobile: true,
     },
   ]
 
-  const optimizations: OptimizationRecommendation[] = optimizationData?.optimizedAllocation?.map((r) => ({
-    id: r.campaignId,
-    title: `Optimize ${r.campaignId}`,
-    description: r.campaignName,
-    currentBudget: r.currentBudget,
-    recommendedBudget: r.recommendedBudget,
-    expectedImpact: {
-      metric: 'ROAS',
-      change: r.expectedRoasChange,
-      unit: '%',
-    },
-    confidence: r.confidence ?? 85,
-    priority: 'high' as const,
-  })) ?? [
+  const reallocationColumns: DataTableColumn<BudgetReallocation>[] = [
     {
-      id: '1',
-      title: 'Increase Summer Sale budget',
-      description: 'Campaign is performing above target ROAS and has room to scale',
-      currentBudget: 5000,
-      recommendedBudget: 7500,
-      expectedImpact: { metric: 'Revenue', change: 45, unit: '%' },
-      confidence: 91,
-      priority: 'high' as const,
+      id: 'campaign',
+      header: t('predictionsPage.campaign'),
+      cell: (r) => <span className="font-medium text-foreground">{r.campaign_name}</span>,
     },
     {
-      id: '2',
-      title: 'Reduce Brand Awareness spend',
-      description: 'ROAS trending down, recommend reducing budget to maintain efficiency',
-      currentBudget: 3000,
-      recommendedBudget: 2000,
-      expectedImpact: { metric: 'ROAS', change: 15, unit: '%' },
-      confidence: 82,
-      priority: 'medium' as const,
+      id: 'current',
+      header: t('predictionsPage.currentSpend'),
+      cell: (r) => <span className="font-mono">{formatCurrency(r.current_budget)}</span>,
     },
     {
-      id: '3',
-      title: 'Reallocate to Retargeting',
-      description: 'High conversion rates suggest budget reallocation opportunity',
-      currentBudget: 2000,
-      recommendedBudget: 3500,
-      expectedImpact: { metric: 'Conversions', change: 60, unit: '%' },
-      confidence: 87,
-      priority: 'high' as const,
+      id: 'recommended',
+      header: t('predictionsPage.suggestedSpend'),
+      cell: (r) => <span className="font-mono">{formatCurrency(r.recommended_budget)}</span>,
+    },
+    {
+      id: 'change',
+      header: t('predictionsPage.change'),
+      cell: (r) => <span className="font-mono">{signed(r.change_percent)}</span>,
+      sortable: true,
+      sortAccessor: (r) => r.change_percent,
     },
   ]
 
-  const scenarios: Scenario[] = [
-    { id: '1', name: 'Conservative', budgetChange: -20, predictedRoas: 3.8, predictedRevenue: 145000, confidence: 92 },
-    { id: '2', name: 'Current', budgetChange: 0, predictedRoas: 3.5, predictedRevenue: 168000, confidence: 88 },
-    { id: '3', name: 'Aggressive', budgetChange: 30, predictedRoas: 3.2, predictedRevenue: 205000, confidence: 75 },
-    { id: '4', name: 'Maximum Growth', budgetChange: 50, predictedRoas: 2.9, predictedRevenue: 240000, confidence: 62 },
+  const scenarioColumns: DataTableColumn<BudgetScenario>[] = [
+    {
+      id: 'budget',
+      header: t('predictionsPage.budgetChange'),
+      cell: (s) => (
+        <span className="font-mono text-foreground">
+          {s.is_current ? t('predictionsPage.current') : signed(s.budget_change_percent)}
+        </span>
+      ),
+    },
+    {
+      id: 'spend',
+      header: t('predictionsPage.spend'),
+      cell: (s) => <span className="font-mono">{formatCurrency(s.new_spend)}</span>,
+    },
+    {
+      id: 'roas',
+      header: t('predictionsPage.estimatedRoas'),
+      cell: (s) => <span className="font-mono">{times(s.predicted_roas)}</span>,
+    },
+    {
+      id: 'revenue',
+      header: t('predictionsPage.estimatedRevenue'),
+      cell: (s) => <span className="font-mono">{formatCurrency(s.predicted_revenue)}</span>,
+    },
   ]
-
-  const alerts = (alertsData?.map(a => ({ id: a.id, type: a.severity === 'warning' ? 'warning' : 'opportunity', message: a.message })) ?? [
-    { id: '1', type: 'warning', message: 'Brand Awareness Q4 ROAS predicted to drop 10% in next 7 days' },
-    { id: '2', type: 'opportunity', message: 'Summer Sale 2024 has scaling potential - consider budget increase' },
-  ]) as Array<{ id: string; type: string; message: string }>
-
-  const formatValue = (value: number, metric: string) => {
-    if (metric === 'ROAS') return `${value.toFixed(1)}x`
-    if (metric === 'CPA') return `$${value.toFixed(0)}`
-    if (metric === 'Revenue' || metric === 'Spend') return `$${(value / 1000).toFixed(0)}K`
-    return value.toLocaleString()
-  }
-
-  const formatChange = (current: number, predicted: number) => {
-    const change = ((predicted - current) / current) * 100
-    return { value: Math.abs(change).toFixed(1), isPositive: change >= 0 }
-  }
-
-  const getConfidenceColor = (confidence: number) => {
-    if (confidence >= 85) return 'text-green-500'
-    if (confidence >= 70) return 'text-amber-500'
-    return 'text-red-500'
-  }
 
   const tabs = [
-    { id: 'predictions' as const, label: 'Live Predictions', icon: ChartBarIcon },
-    { id: 'optimization' as const, label: 'Budget Optimization', icon: CurrencyDollarIcon },
-    { id: 'scenarios' as const, label: 'Scenario Simulator', icon: BeakerIcon },
+    { id: 'predictions' as const, label: t('predictionsPage.tabs.predictions'), icon: ChartBarIcon },
+    ...(money
+      ? [
+          {
+            id: 'optimization' as const,
+            label: t('predictionsPage.tabs.optimization'),
+            icon: CurrencyDollarIcon,
+          },
+          {
+            id: 'scenarios' as const,
+            label: t('predictionsPage.tabs.scenarios'),
+            icon: AdjustmentsHorizontalIcon,
+          },
+        ]
+      : []),
   ]
+  const tab = money ? activeTab : 'predictions'
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <SparklesIcon className="w-7 h-7 text-primary" />
-            AI Predictions
-          </h1>
-          <p className="text-muted-foreground">Machine learning powered performance forecasts</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <select
-            value={timeHorizon}
-            onChange={(e) => setTimeHorizon(e.target.value as typeof timeHorizon)}
-            className="px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+      <PageHeader
+        title="AI Predictions"
+        context={
+          generatedAt
+            ? t('predictionsPage.generated', { time: new Date(generatedAt).toLocaleString() })
+            : t('predictionsPage.subtitle')
+        }
+        actions={
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={isRefreshing}
+            className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 transition-colors hover:bg-muted disabled:opacity-50"
           >
-            <option value="7d">Next 7 days</option>
-            <option value="30d">Next 30 days</option>
-            <option value="90d">Next 90 days</option>
-          </select>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors">
-            <ArrowPathIcon className="w-4 h-4" />
+            <ArrowPathIcon className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
             Refresh
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Alerts */}
       {alerts.length > 0 && (
-        <div className="space-y-2">
-          {alerts.map((alert) => (
-            <div
-              key={alert.id}
-              className={cn(
-                'flex items-center gap-3 p-3 rounded-xl border',
-                alert.type === 'warning' && 'bg-amber-500/5 border-amber-500/20',
-                alert.type === 'opportunity' && 'bg-green-500/5 border-green-500/20'
-              )}
-            >
-              {alert.type === 'warning' ? (
-                <ExclamationTriangleIcon className="w-5 h-5 text-amber-500" />
-              ) : (
-                <LightBulbIcon className="w-5 h-5 text-green-500" />
-              )}
-              <span className={alert.type === 'warning' ? 'text-amber-700' : 'text-green-700'}>
-                {alert.message}
-              </span>
-            </div>
-          ))}
-        </div>
+        <ul className="space-y-2">
+          {alerts.map((alert) => {
+            const good = alert.severity === 'info'
+            const Icon = good ? LightBulbIcon : ExclamationTriangleIcon
+            return (
+              <li key={`${alert.campaign_id}-${alert.type}`}>
+                <Card className="flex items-start gap-3 p-3">
+                  <Icon
+                    className={cn('mt-0.5 h-5 w-5 shrink-0', good ? 'text-success' : 'text-warning')}
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm text-foreground">
+                    <span className="font-medium">{alert.campaign_name}:</span> {alert.message}.{' '}
+                    <span className="text-muted-foreground">{alert.recommendation}</span>
+                  </p>
+                </Card>
+              </li>
+            )
+          })}
+        </ul>
       )}
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b pb-4">
-        {tabs.map((tab) => {
-          const Icon = tab.icon
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                'flex items-center gap-2 px-4 py-2 rounded-lg transition-colors',
-                activeTab === tab.id
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              )}
-            >
-              <Icon className="w-4 h-4" />
-              {tab.label}
-            </button>
-          )
-        })}
+      <div role="tablist" className="flex items-center gap-2 border-b border-border pb-4">
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setActiveTab(id)}
+            className={cn(
+              'flex items-center gap-2 rounded-lg px-4 py-2 transition-colors',
+              tab === id
+                ? 'bg-primary/10 text-primary'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
       </div>
 
-      {/* Predictions Tab */}
-      {activeTab === 'predictions' && (
+      {tab === 'predictions' && (
+        <DataTable
+          data={campaigns}
+          columns={campaignColumns}
+          rowKey={(c) => c.campaign_id}
+          loading={liveQuery.isLoading}
+          error={errorOf(liveQuery)}
+          emptyMessage={t('dataState.noCampaigns')}
+          ariaLabel={t('predictionsPage.tabs.predictions')}
+        />
+      )}
+
+      {tab === 'optimization' && (
+        <DataTable
+          data={reallocations}
+          columns={reallocationColumns}
+          rowKey={(r) => r.campaign_id}
+          loading={optimizationQuery.isLoading}
+          error={errorOf(optimizationQuery)}
+          emptyMessage={t('dataState.noCampaigns')}
+          ariaLabel={t('predictionsPage.tabs.optimization')}
+        />
+      )}
+
+      {tab === 'scenarios' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Performance Predictions</h2>
+          <p className="text-sm text-muted-foreground">{t('predictionsPage.scenarioNote')}</p>
+          {selected && (
             <select
-              value={selectedCampaign}
-              onChange={(e) => setSelectedCampaign(e.target.value)}
-              className="px-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+              aria-label={t('predictionsPage.campaign')}
+              value={selected.campaign_id}
+              onChange={(e) => setScenarioCampaign(Number(e.target.value))}
+              className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
             >
-              <option value="all">All Campaigns</option>
-              {predictions.map((p) => (
-                <option key={p.id} value={p.id}>{p.campaign}</option>
+              {withScenarios.map((c) => (
+                <option key={c.campaign_id} value={c.campaign_id}>
+                  {c.campaign_name}
+                </option>
               ))}
             </select>
-          </div>
-
-          <div className="grid gap-4">
-            {predictions
-              .filter((p) => selectedCampaign === 'all' || p.id === selectedCampaign)
-              .filter((p) => showPriceMetrics || !['ROAS', 'CPA', 'Revenue', 'Spend'].includes(p.metric))
-              .map((prediction) => {
-                const change = formatChange(prediction.currentValue, prediction.predictedValue)
-                return (
-                  <div
-                    key={prediction.id}
-                    className="p-4 rounded-xl border bg-card hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold">{prediction.campaign}</h3>
-                          <span className="px-2 py-0.5 rounded bg-muted text-xs">
-                            {prediction.platform}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {prediction.metric} prediction for next {prediction.horizon}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <ConfidenceBandBadge score={prediction.confidence} size="sm" />
-                        <span className={cn('text-sm font-medium', getConfidenceColor(prediction.confidence))}>
-                          {prediction.confidence}% confidence
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-8">
-                      <div>
-                        <div className="text-sm text-muted-foreground">Current</div>
-                        <div className="text-2xl font-bold">
-                          {formatValue(prediction.currentValue, prediction.metric)}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {prediction.trend === 'up' ? (
-                          <ArrowTrendingUpIcon className="w-6 h-6 text-green-500" />
-                        ) : prediction.trend === 'down' ? (
-                          <ArrowTrendingDownIcon className="w-6 h-6 text-red-500" />
-                        ) : (
-                          <div className="w-6 h-0.5 bg-muted-foreground" />
-                        )}
-                      </div>
-
-                      <div>
-                        <div className="text-sm text-muted-foreground">Predicted</div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-2xl font-bold">
-                            {formatValue(prediction.predictedValue, prediction.metric)}
-                          </span>
-                          <span className={cn(
-                            'text-sm font-medium',
-                            change.isPositive ? 'text-green-500' : 'text-red-500'
-                          )}>
-                            {change.isPositive ? '+' : '-'}{change.value}%
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="ml-auto text-sm text-muted-foreground">
-                        <ClockIcon className="w-4 h-4 inline mr-1" />
-                        Updated {Math.floor((Date.now() - prediction.updatedAt.getTime()) / 60000)}m ago
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-          </div>
-        </div>
-      )}
-
-      {/* Optimization Tab */}
-      {activeTab === 'optimization' && (
-        <div className="space-y-4">
-          {!showPriceMetrics ? (
-            <div className="text-center py-12 rounded-xl border bg-card">
-              <CurrencyDollarIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">Budget optimization is hidden when price metrics are disabled.</p>
-            </div>
-          ) : (
-          <>
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold">Budget Optimization</h2>
-              <p className="text-sm text-muted-foreground">
-                AI-recommended budget adjustments to maximize performance
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-sm">
-              <div>
-                <span className="text-muted-foreground">Potential Revenue Gain:</span>
-                <span className="ml-2 text-green-500 font-semibold">+$24,500</span>
-              </div>
-              <div>
-                <span className="text-muted-foreground">Avg Confidence:</span>
-                <span className="ml-2 font-semibold">87%</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid gap-4">
-            {optimizations.map((opt) => (
-              <div
-                key={opt.id}
-                className={cn(
-                  'p-4 rounded-xl border bg-card',
-                  opt.priority === 'high' && 'border-green-500/30'
-                )}
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold">{opt.title}</h3>
-                      <span className={cn(
-                        'px-2 py-0.5 rounded text-xs font-medium',
-                        opt.priority === 'high' && 'bg-green-500/10 text-green-500',
-                        opt.priority === 'medium' && 'bg-amber-500/10 text-amber-500',
-                        opt.priority === 'low' && 'bg-muted text-muted-foreground'
-                      )}>
-                        {opt.priority} priority
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{opt.description}</p>
-                  </div>
-                  <span className={cn('text-sm font-medium', getConfidenceColor(opt.confidence))}>
-                    {opt.confidence}% confidence
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-8 mb-4">
-                  <div>
-                    <div className="text-sm text-muted-foreground">Current Budget</div>
-                    <div className="text-xl font-bold">${opt.currentBudget.toLocaleString()}</div>
-                  </div>
-                  <div className="text-xl text-muted-foreground">→</div>
-                  <div>
-                    <div className="text-sm text-muted-foreground">Recommended</div>
-                    <div className={cn(
-                      'text-xl font-bold',
-                      opt.recommendedBudget > opt.currentBudget ? 'text-green-500' : 'text-amber-500'
-                    )}>
-                      ${opt.recommendedBudget.toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="ml-auto">
-                    <div className="text-sm text-muted-foreground">Expected Impact</div>
-                    <div className="text-xl font-bold text-green-500">
-                      +{opt.expectedImpact.change}{opt.expectedImpact.unit} {opt.expectedImpact.metric}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
-                    <CheckCircleIcon className="w-4 h-4" />
-                    Apply
-                  </button>
-                  <button className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors">
-                    Dismiss
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-          </>
           )}
-        </div>
-      )}
-
-      {/* Scenarios Tab */}
-      {activeTab === 'scenarios' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold">Scenario Simulator</h2>
-              <p className="text-sm text-muted-foreground">
-                Explore different budget scenarios and their predicted outcomes
-              </p>
-            </div>
-            <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
-              <PlayIcon className="w-4 h-4" />
-              Create Custom Scenario
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {scenarios.map((scenario) => (
-              <div
-                key={scenario.id}
-                className={cn(
-                  'p-4 rounded-xl border bg-card hover:shadow-md transition-shadow cursor-pointer',
-                  scenario.name === 'Current' && 'ring-2 ring-primary'
-                )}
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">{scenario.name}</h3>
-                  <span className={cn(
-                    'px-2 py-0.5 rounded text-xs',
-                    scenario.budgetChange > 0 && 'bg-green-500/10 text-green-500',
-                    scenario.budgetChange < 0 && 'bg-amber-500/10 text-amber-500',
-                    scenario.budgetChange === 0 && 'bg-primary/10 text-primary'
-                  )}>
-                    {scenario.budgetChange > 0 ? '+' : ''}{scenario.budgetChange}% budget
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {showPriceMetrics && (
-                  <div>
-                    <div className="text-sm text-muted-foreground">Predicted ROAS</div>
-                    <div className="text-xl font-bold">{scenario.predictedRoas.toFixed(1)}x</div>
-                  </div>
-                  )}
-                  {showPriceMetrics && (
-                  <div>
-                    <div className="text-sm text-muted-foreground">Predicted Revenue</div>
-                    <div className="text-xl font-bold">${(scenario.predictedRevenue / 1000).toFixed(0)}K</div>
-                  </div>
-                  )}
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className={cn(
-                          'h-full rounded-full',
-                          scenario.confidence >= 80 ? 'bg-green-500' :
-                          scenario.confidence >= 60 ? 'bg-amber-500' : 'bg-red-500'
-                        )}
-                        style={{ width: `${scenario.confidence}%` }}
-                      />
-                    </div>
-                    <span className="text-sm text-muted-foreground">{scenario.confidence}%</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="p-4 rounded-xl border bg-muted/50">
-            <div className="flex items-center gap-3 mb-2">
-              <AdjustmentsHorizontalIcon className="w-5 h-5 text-primary" />
-              <h3 className="font-medium">Custom Budget Simulator</h3>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">
-              Adjust the budget slider to see predicted outcomes
-            </p>
-            <div className="flex items-center gap-4">
-              <span className="text-sm">-50%</span>
-              <input
-                type="range"
-                min="-50"
-                max="100"
-                defaultValue="0"
-                className="flex-1 h-2 bg-muted rounded-full appearance-none cursor-pointer"
-              />
-              <span className="text-sm">+100%</span>
-            </div>
-          </div>
+          <DataTable
+            data={selected?.budget_scenarios ?? []}
+            columns={scenarioColumns}
+            rowKey={(s) => s.budget_change_percent}
+            loading={liveQuery.isLoading}
+            error={errorOf(liveQuery)}
+            emptyMessage={t('dataState.noCampaigns')}
+            ariaLabel={t('predictionsPage.tabs.scenarios')}
+          />
         </div>
       )}
     </div>

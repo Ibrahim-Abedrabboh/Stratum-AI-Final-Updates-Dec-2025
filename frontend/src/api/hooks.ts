@@ -5,8 +5,8 @@
  * and adds new hooks for superadmin endpoints.
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { apiClient, ApiResponse, PaginatedResponse } from './client'
+import { useQuery } from '@tanstack/react-query'
+import { apiClient, ApiResponse } from './client'
 
 // =============================================================================
 // Re-exports from other API files
@@ -15,6 +15,7 @@ import { apiClient, ApiResponse, PaginatedResponse } from './client'
 // EMQ V2 hooks
 export {
   useEmqScore,
+  useEmqScores,
   useConfidence,
   useEmqPlaybook,
   useUpdatePlaybookItem,
@@ -67,16 +68,8 @@ export {
 // Predictions hooks
 export {
   useLivePredictions,
-  useCampaignPredictions,
   usePredictionAlerts,
-  useMarkAlertRead,
-  useRefreshPredictions,
   useBudgetOptimization,
-  useApplyBudgetOptimization,
-  useScenarios,
-  useScenario,
-  useCreateScenario,
-  useDeleteScenario,
 } from './predictions'
 
 // Insights hooks
@@ -315,6 +308,16 @@ export function useTenantOverview(tenantId: number) {
   })
 }
 
+export interface TenantRecommendation {
+  type: string
+  priority: string
+  title: string
+  description: string
+  entity_id?: string | null
+  /** Raw engine values such as { scaling_score }, not a forecast. */
+  expected_impact?: Record<string, unknown> | null
+}
+
 /**
  * Get tenant recommendations
  */
@@ -324,16 +327,7 @@ export function useTenantRecommendations(tenantId: number, options?: { limit?: n
     queryFn: async () => {
       const params = options?.limit ? `?limit=${options.limit}` : ''
       const response = await apiClient.get<ApiResponse<{
-        recommendations: Array<{
-          id?: string
-          type: string
-          priority: string
-          title: string
-          description: string
-          entity_id?: string | null
-          /** Raw engine values such as { scaling_score }, not a forecast. */
-          expected_impact?: Record<string, unknown> | null
-        }>
+        recommendations: TenantRecommendation[]
         total: number
       }>>(`/insights/tenant/${tenantId}/recommendations${params}`)
       return response.data.data
@@ -346,135 +340,125 @@ export function useTenantRecommendations(tenantId: number, options?: { limit?: n
 // Superadmin Dashboard Types
 // =============================================================================
 
+// These match backend/app/api/v1/endpoints/superadmin.py. A null figure is one
+// the backend does not measure yet: show it as unavailable, never as 0.
+
 export interface RevenueMetrics {
   mrr: number
   arr: number
-  nrr: number
-  mrrGrowth: number
-  arrGrowth: number
-  churnRate: number
-}
-
-export interface RevenueBreakdown {
-  plan: string
-  tenantCount: number
-  mrr: number
-  percentage: number
+  arpa: number
+  active_tenants: number
+  trial_tenants: number
+  total_tenants: number
 }
 
 export interface TenantPortfolioItem {
   id: number
   name: string
+  slug: string
   plan: string
   status: string
-  emqScore: number | null
-  budgetAtRisk: number
-  activeIncidents: number
-  monthlySpend: number
-  churnRisk: number
-  lastActivityAt: string | null
+  mrr: number
+  users_count: number
+  users_limit: number
+  campaigns_count: number
+  churn_risk: number | null
+  created_at: string
 }
 
 export interface SystemHealthMetrics {
-  overallStatus: 'healthy' | 'degraded' | 'down'
-  services: Array<{
-    name: string
-    status: 'healthy' | 'degraded' | 'down'
-    uptime: number
-    latency: number
-    version: string
-  }>
-  connectors: Array<{
-    platform: string
-    status: 'healthy' | 'degraded' | 'down'
-    lastSync: string
-    errors: number
-    recordsProcessed: number
-  }>
-  queues: Array<{
-    name: string
-    status: 'running' | 'paused' | 'stalled'
-    pending: number
-    processing: number
-    completed: number
-    failed: number
-    avgProcessTime: number
-  }>
-  metrics: {
-    cpu: number
-    memory: number
-    disk: number
-    network: number
-    activeConnections: number
-    requestsPerMinute: number
-    errorRate: number
+  pipeline: { success_rate_24h: number | null; jobs_failed_24h: number | null }
+  api: {
+    requests_24h: number | null
+    error_rate: number | null
+    latency_p50_ms: number | null
   }
+  queue: { depth: number }
+  platforms: Record<string, { status: string; success_rate: number | null }>
+  resources: {
+    cpu_percent: number | null
+    memory_percent: number | null
+    disk_percent: number | null
+  }
+  services: Record<string, string>
 }
 
 export interface ChurnRisk {
-  tenantId: number
-  tenantName: string
-  riskScore: number
-  riskLevel: 'low' | 'medium' | 'high' | 'critical'
-  factors: string[]
-  lastActivityAt: string | null
-  monthlySpend: number
+  tenant_id: number
+  tenant_name: string
+  plan: string
+  risk_score: number
+  risk_factors: string[]
+  mrr_at_risk: number
+}
+
+export interface TenantUsage {
+  tenant_id: number
+  tenant_name: string
+  plan: string
+  usage: Record<'users' | 'campaigns' | 'connectors', { current: number; limit: number }>
 }
 
 export interface AuditLogEntry {
-  id: string
-  timestamp: string
+  id: string | number
+  timestamp: string | null
+  tenant_id: number | null
+  user_id: number | null
+  user_email: string | null
   action: string
-  details: string
-  userId: string
-  userName: string | null
-  tenantId: number | null
-  tenantName: string | null
-  ipAddress: string | null
-  userAgent: string | null
-  severity: 'info' | 'warning' | 'error' | 'critical'
-  metadata: Record<string, unknown>
+  resource_type: string | null
+  resource_id: string | null
+  details: Record<string, unknown> | string | null
+  ip_address: string | null
+  success: boolean
+  error_message: string | null
+}
+
+export interface AuditLogFilters {
+  start_date?: string
+  end_date?: string
+  action?: string
+  skip?: number
+  limit?: number
+}
+
+export interface AuditLogPage {
+  logs: AuditLogEntry[]
+  total: number
+  /** Set when the log could not be read. */
+  message?: string
 }
 
 export interface BillingPlan {
   id: string
   name: string
+  display_name?: string
+  tier: string
   price: number
-  features: string[]
-  subscriberCount: number
-  mrr: number
+  billing_period?: string
+  limits?: { max_users?: number; max_campaigns?: number; max_connectors?: number }
 }
 
 export interface BillingInvoice {
-  id: string
-  tenantId: number
-  tenantName: string
-  amount: number
-  status: 'paid' | 'pending' | 'overdue' | 'failed'
-  dueDate: string
-  paidAt: string | null
+  id: string | number
+  invoice_number: string | null
+  tenant_name: string | null
+  total: number
+  currency: string | null
+  status: string
+  due_date: string | null
+  paid_at: string | null
 }
 
 export interface BillingSubscription {
-  id: string
-  tenantId: number
-  tenantName: string
-  plan: string
-  status: 'active' | 'past_due' | 'canceled' | 'trialing'
-  mrr: number
-  startDate: string
-  nextBillingDate: string
-  paymentMethod: string
-  failedPayments: number
-}
-
-export interface SuperadminDashboard {
-  totalRevenue: number
-  mrrGrowth: number
-  activeTenants: number
-  atRiskTenants: number
-  totalBudgetAtRisk: number
-  systemStatus: 'healthy' | 'degraded' | 'down'
+  id: string | number
+  tenant_name: string | null
+  plan_id: string
+  plan_name: string | null
+  status: string
+  current_period_start: string | null
+  current_period_end: string | null
+  cancel_at_period_end: boolean | null
 }
 
 // =============================================================================
@@ -482,46 +466,25 @@ export interface SuperadminDashboard {
 // =============================================================================
 
 export const superadminApi = {
-  // Dashboard
-  getDashboard: async (): Promise<SuperadminDashboard> => {
-    const response = await apiClient.get<ApiResponse<SuperadminDashboard>>(
-      '/superadmin/dashboard'
-    )
-    return response.data.data
-  },
-
-  // Revenue
   getRevenue: async (): Promise<RevenueMetrics> => {
-    const response = await apiClient.get<ApiResponse<RevenueMetrics>>(
-      '/superadmin/revenue'
+    const response = await apiClient.get<ApiResponse<RevenueMetrics>>('/superadmin/revenue')
+    return response.data.data
+  },
+
+  getTenantsPortfolio: async (): Promise<{ tenants: TenantPortfolioItem[]; total: number }> => {
+    const response = await apiClient.get<
+      ApiResponse<{ tenants: TenantPortfolioItem[]; total: number }>
+    >('/superadmin/tenants/portfolio', { params: { limit: 100 } })
+    return response.data.data
+  },
+
+  getTenantUsage: async (tenantId: number): Promise<TenantUsage> => {
+    const response = await apiClient.get<ApiResponse<TenantUsage>>(
+      `/superadmin/tenants/${tenantId}/usage`
     )
     return response.data.data
   },
 
-  getRevenueBreakdown: async (): Promise<RevenueBreakdown[]> => {
-    const response = await apiClient.get<ApiResponse<RevenueBreakdown[]>>(
-      '/superadmin/revenue/breakdown'
-    )
-    return response.data.data
-  },
-
-  // Tenants Portfolio
-  getTenantsPortfolio: async (params?: {
-    status?: string
-    plan?: string
-    sortBy?: string
-    sortOrder?: string
-    skip?: number
-    limit?: number
-  }): Promise<PaginatedResponse<TenantPortfolioItem>> => {
-    const response = await apiClient.get<ApiResponse<PaginatedResponse<TenantPortfolioItem>>>(
-      '/superadmin/tenants/portfolio',
-      { params }
-    )
-    return response.data.data
-  },
-
-  // System Health
   getSystemHealth: async (): Promise<SystemHealthMetrics> => {
     const response = await apiClient.get<ApiResponse<SystemHealthMetrics>>(
       '/superadmin/system/health'
@@ -529,78 +492,41 @@ export const superadminApi = {
     return response.data.data
   },
 
-  // Churn Risks
-  getChurnRisks: async (params?: {
-    minRisk?: number
-    limit?: number
-  }): Promise<ChurnRisk[]> => {
-    const response = await apiClient.get<ApiResponse<ChurnRisk[]>>(
+  getChurnRisks: async (params?: { min_risk?: number; limit?: number }): Promise<ChurnRisk[]> => {
+    const response = await apiClient.get<ApiResponse<{ at_risk_tenants: ChurnRisk[] }>>(
       '/superadmin/churn/risks',
       { params }
     )
-    return response.data.data
+    return response.data.data.at_risk_tenants
   },
 
   // Audit Logs
-  getAuditLogs: async (params?: {
-    startDate?: string
-    endDate?: string
-    action?: string
-    userId?: string
-    tenantId?: number
-    severity?: string
-    skip?: number
-    limit?: number
-  }): Promise<PaginatedResponse<AuditLogEntry>> => {
-    const response = await apiClient.get<ApiResponse<PaginatedResponse<AuditLogEntry>>>(
-      '/superadmin/audit',
-      { params }
-    )
+  getAuditLogs: async (params?: AuditLogFilters): Promise<AuditLogPage> => {
+    const response = await apiClient.get<ApiResponse<AuditLogPage>>('/superadmin/audit', { params })
     return response.data.data
   },
 
-  // Billing - Plans
   getBillingPlans: async (): Promise<BillingPlan[]> => {
-    const response = await apiClient.get<ApiResponse<BillingPlan[]>>(
+    const response = await apiClient.get<ApiResponse<{ plans: BillingPlan[] }>>(
       '/superadmin/billing/plans'
     )
-    return response.data.data
+    return response.data.data.plans
   },
 
-  // Billing - Invoices
-  getBillingInvoices: async (params?: {
-    status?: string
-    tenantId?: number
-    skip?: number
-    limit?: number
-  }): Promise<PaginatedResponse<BillingInvoice>> => {
-    const response = await apiClient.get<ApiResponse<PaginatedResponse<BillingInvoice>>>(
+  getBillingInvoices: async (): Promise<BillingInvoice[]> => {
+    const response = await apiClient.get<ApiResponse<{ invoices: BillingInvoice[] }>>(
       '/superadmin/billing/invoices',
-      { params }
+      { params: { limit: 100 } }
     )
-    return response.data.data
+    return response.data.data.invoices
   },
 
-  // Billing - Subscriptions
-  getBillingSubscriptions: async (params?: {
-    status?: string
-    plan?: string
-    skip?: number
-    limit?: number
-  }): Promise<PaginatedResponse<BillingSubscription>> => {
-    const response = await apiClient.get<ApiResponse<PaginatedResponse<BillingSubscription>>>(
+  getBillingSubscriptions: async (): Promise<BillingSubscription[]> => {
+    const response = await apiClient.get<ApiResponse<{ subscriptions: BillingSubscription[] }>>(
       '/superadmin/billing/subscriptions',
-      { params }
+      { params: { limit: 100 } }
     )
-    return response.data.data
-  },
-
-  // Retry failed payment
-  retryPayment: async (subscriptionId: string): Promise<{ success: boolean }> => {
-    const response = await apiClient.post<ApiResponse<{ success: boolean }>>(
-      `/superadmin/billing/subscriptions/${subscriptionId}/retry-payment`
-    )
-    return response.data.data
+    return response.data.data.subscriptions
   },
 }
 
@@ -608,39 +534,26 @@ export const superadminApi = {
 // Superadmin React Query Hooks
 // =============================================================================
 
-/**
- * Get superadmin dashboard overview
- */
-export function useSuperAdminOverview() {
+/** Every tenant with its plan, status and usage counts */
+export function useSuperAdminTenants() {
   return useQuery({
-    queryKey: ['superadmin', 'dashboard'],
-    queryFn: superadminApi.getDashboard,
-    staleTime: 60 * 1000, // 1 minute
-    refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
-  })
-}
-
-/**
- * Get superadmin tenant portfolio
- */
-export function useSuperAdminTenants(params?: {
-  status?: string
-  plan?: string
-  sortBy?: string
-  sortOrder?: string
-  skip?: number
-  limit?: number
-}) {
-  return useQuery({
-    queryKey: ['superadmin', 'tenants', params],
-    queryFn: () => superadminApi.getTenantsPortfolio(params),
+    queryKey: ['superadmin', 'tenants'],
+    queryFn: superadminApi.getTenantsPortfolio,
     staleTime: 30 * 1000,
   })
 }
 
-/**
- * Get revenue metrics
- */
+/** One tenant's usage against its plan limits */
+export function useTenantUsage(tenantId: number) {
+  return useQuery({
+    queryKey: ['superadmin', 'tenants', tenantId, 'usage'],
+    queryFn: () => superadminApi.getTenantUsage(tenantId),
+    enabled: !!tenantId,
+    staleTime: 60 * 1000,
+  })
+}
+
+/** Platform revenue */
 export function useRevenue() {
   return useQuery({
     queryKey: ['superadmin', 'revenue'],
@@ -649,20 +562,7 @@ export function useRevenue() {
   })
 }
 
-/**
- * Get revenue breakdown by plan
- */
-export function useRevenueBreakdown() {
-  return useQuery({
-    queryKey: ['superadmin', 'revenue', 'breakdown'],
-    queryFn: superadminApi.getRevenueBreakdown,
-    staleTime: 60 * 1000,
-  })
-}
-
-/**
- * Get system health metrics
- */
+/** System health; unmeasured figures are null */
 export function useSystemHealth() {
   return useQuery({
     queryKey: ['superadmin', 'system', 'health'],
@@ -672,10 +572,8 @@ export function useSystemHealth() {
   })
 }
 
-/**
- * Get churn risk tenants
- */
-export function useChurnRisks(params?: { minRisk?: number; limit?: number }) {
+/** Tenants at risk of churning */
+export function useChurnRisks(params?: { min_risk?: number; limit?: number }) {
   return useQuery({
     queryKey: ['superadmin', 'churn', 'risks', params],
     queryFn: () => superadminApi.getChurnRisks(params),
@@ -686,16 +584,7 @@ export function useChurnRisks(params?: { minRisk?: number; limit?: number }) {
 /**
  * Get audit logs
  */
-export function useAuditLogs(params?: {
-  startDate?: string
-  endDate?: string
-  action?: string
-  userId?: string
-  tenantId?: number
-  severity?: string
-  skip?: number
-  limit?: number
-}) {
+export function useAuditLogs(params?: AuditLogFilters) {
   return useQuery({
     queryKey: ['superadmin', 'audit', params],
     queryFn: () => superadminApi.getAuditLogs(params),
@@ -703,9 +592,7 @@ export function useAuditLogs(params?: {
   })
 }
 
-/**
- * Get billing plans
- */
+/** Billing plans */
 export function useBillingPlans() {
   return useQuery({
     queryKey: ['superadmin', 'billing', 'plans'],
@@ -714,164 +601,21 @@ export function useBillingPlans() {
   })
 }
 
-/**
- * Get billing invoices
- */
-export function useBillingInvoices(params?: {
-  status?: string
-  tenantId?: number
-  skip?: number
-  limit?: number
-}) {
+/** Invoices across tenants */
+export function useBillingInvoices() {
   return useQuery({
-    queryKey: ['superadmin', 'billing', 'invoices', params],
-    queryFn: () => superadminApi.getBillingInvoices(params),
+    queryKey: ['superadmin', 'billing', 'invoices'],
+    queryFn: superadminApi.getBillingInvoices,
     staleTime: 60 * 1000,
   })
 }
 
-/**
- * Get billing subscriptions
- */
-export function useBillingSubscriptions(params?: {
-  status?: string
-  plan?: string
-  skip?: number
-  limit?: number
-}) {
+/** Subscriptions across tenants */
+export function useBillingSubscriptions() {
   return useQuery({
-    queryKey: ['superadmin', 'billing', 'subscriptions', params],
-    queryFn: () => superadminApi.getBillingSubscriptions(params),
+    queryKey: ['superadmin', 'billing', 'subscriptions'],
+    queryFn: superadminApi.getBillingSubscriptions,
     staleTime: 60 * 1000,
   })
 }
 
-/**
- * Retry failed payment
- */
-export function useRetryPayment() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: superadminApi.retryPayment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['superadmin', 'billing', 'subscriptions'] })
-      queryClient.invalidateQueries({ queryKey: ['superadmin', 'billing', 'invoices'] })
-    },
-  })
-}
-
-// WhatsApp hooks
-export {
-  useWhatsAppContacts,
-  useCreateWhatsAppContact,
-  useWhatsAppContact,
-  useUpdateWhatsAppContact,
-  useDeleteWhatsAppContact,
-  useWhatsAppTemplates,
-  useCreateWhatsAppTemplate,
-  useWhatsAppMessages,
-  useSendWhatsAppMessage,
-  useWhatsAppConversations,
-} from './whatsapp'
-
-// MFA hooks
-export {
-  useMFAStatus,
-  useMFASetup,
-  useMFAVerify,
-  useMFADisable,
-  useMFABackupCodes,
-  useMFAValidate,
-} from './mfa'
-
-// Subscription hooks
-export {
-  useSubscriptionStatus,
-  useSubscriptionConfig,
-  useSubscriptionCheck,
-  useSubscriptionWarnings,
-  useSubscriptionUsageSummary,
-} from './subscription'
-
-// Webhooks hooks
-export {
-  useWebhooks,
-  useWebhook,
-  useCreateWebhook,
-  useUpdateWebhook,
-  useDeleteWebhook,
-  useTestWebhook,
-  useWebhookDeliveries,
-} from './webhooks'
-
-// Notifications hooks
-export {
-  useNotifications,
-  useNotificationCount,
-  useMarkNotificationsRead,
-  useDeleteNotification,
-} from './notifications'
-
-// Slack hooks
-export {
-  useSlackStatus,
-  useSlackConnect,
-  useSlackDisconnect,
-  useSlackNotify,
-  useSlackTestConnection,
-} from './slack'
-
-// Simulator hooks
-export {
-  useSimulateScenario,
-  useForecastRoas,
-  usePredictConversions,
-  useModelStatus,
-} from './simulator'
-
-// API Keys hooks
-export {
-  useApiKeys,
-  useCreateApiKey,
-  useDeleteApiKey,
-} from './apiKeys'
-
-// CAPI hooks
-export {
-  useStreamEvent,
-  useStreamBatchEvents,
-  useCapiDataQualityReport,
-  useConnectPlatform,
-  useDisconnectPlatform,
-  usePlatformsStatus,
-} from './capi'
-
-// Meta CAPI hooks
-export {
-  useMetaCapiSendEvents,
-  useMetaCapiValidateEvents,
-  useMetaCapiQualityReport,
-  useMetaCapiHealth,
-} from './metaCapi'
-
-// Clients hooks
-export {
-  useClients,
-  useCreateClient,
-  useClient,
-  useUpdateClient,
-  useDeleteClient,
-  useClientUsers,
-  useInvitePortalUser,
-} from './clients'
-
-// Landing CMS hooks
-export {
-  useLandingPages,
-  useLandingPage,
-  useLandingPosts,
-  useLandingPost,
-  useLandingCategories,
-  useLandingTags,
-} from './landingCms'

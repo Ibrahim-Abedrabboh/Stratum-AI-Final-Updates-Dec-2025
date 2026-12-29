@@ -206,6 +206,16 @@ describe('useOverviewData with real data', () => {
     expect(data.kpis.signalHealth).toEqual({ score: 92, status: 'healthy' })
   })
 
+  it('compares ROAS only with a real previous period', () => {
+    const roas = (value: number, previous_value: number) => {
+      api.overview = ok({ metrics: { spend: { value: 10 }, roas: { value, previous_value } } })
+      return read().kpis.roas
+    }
+    expect(roas(3, 4)).toEqual({ value: 3, changePercent: -25 })
+    // With no history the API repeats the current value.
+    expect(roas(3, 3)).toEqual({ value: 3, changePercent: null })
+  })
+
   it('is nominal only when the gate, signals and pacing are all confirmed good', () => {
     api.trust = ok({ automation_allowed: true, overall_status: 'ok', banners: [] })
     api.signal = ok({ overall_score: 92, status: 'healthy', issues: [] })

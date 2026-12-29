@@ -16,6 +16,7 @@ import type { SignalHealthData } from '@/api/trustLayer';
 import { useAllPacingStatus, usePacingSummary } from '@/api/pacing';
 import { useAutopilotActions } from '@/api/autopilot';
 import type { AutopilotAction } from '@/api/autopilot';
+import { changePercent } from '@/lib/dashboardMetrics';
 import { toUiAction } from './actionLabels';
 import { trustGateStatus } from './trustGateStatus';
 import type {
@@ -234,7 +235,7 @@ export function useOverviewData(): OverviewData {
       // ROAS is undefined without spend; the API sends 0 for it.
       roas:
         roas && overview.metrics.spend?.value > 0
-          ? { value: roas.value, changePercent: roas.change_percent }
+          ? { value: roas.value, changePercent: changePercent(roas) }
           : null,
       // "Breaches" is at risk + will miss.
       pacing: pacing

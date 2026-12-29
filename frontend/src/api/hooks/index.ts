@@ -70,7 +70,7 @@ export {
   type UserRole,
   type User as AdminUser,
   type Tenant,
-  type TenantWithMetrics,
+  type TenantRecord,
   type UserFilters,
   type TenantFilters,
   type CreateUserRequest,

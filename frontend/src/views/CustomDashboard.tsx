@@ -16,7 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { usePriceMetrics } from '@/hooks/usePriceMetrics';
-import { DashboardSimulationProvider } from '@/contexts/DashboardSimulationContext';
+import { DashboardDataProvider } from '@/contexts/DashboardDataContext';
 import { KPIWidget } from '@/components/widgets/KPIWidget';
 import { ChartWidget } from '@/components/widgets/ChartWidget';
 import { CampaignsWidget } from '@/components/widgets/CampaignsWidget';
@@ -382,9 +382,9 @@ function CustomDashboardContent() {
 export function CustomDashboard() {
   return (
     <ErrorBoundary>
-      <DashboardSimulationProvider>
+      <DashboardDataProvider>
         <CustomDashboardContent />
-      </DashboardSimulationProvider>
+      </DashboardDataProvider>
     </ErrorBoundary>
   );
 }
