@@ -173,7 +173,7 @@ export default function TenantSwitcher() {
 
       {isOpen && (
         <div
-          className="absolute top-full right-0 mt-1.5 w-80 rounded-2xl shadow-2xl z-50 overflow-hidden"
+          className="absolute top-full start-0 min-[1440px]:start-auto min-[1440px]:end-0 mt-1.5 w-80 max-w-[calc(100vw-32px)] rounded-2xl shadow-2xl z-50 overflow-hidden"
           style={{
             background: 'hsl(var(--card))',
             backdropFilter: 'blur(40px)',

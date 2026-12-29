@@ -36,6 +36,7 @@ test.describe('Tablet Responsiveness', () => {
   test('should display dashboard on tablet', async ({ page }) => {
     await authenticate(page)
     await page.goto('/dashboard/overview')
-    await expect(page.locator('text=Overview').first()).toBeVisible({ timeout: 15000 })
+    // The sidebar, with its own Overview link, is a closed drawer at this width.
+    await expect(page.locator('header h1')).toContainText('overview', { timeout: 15000 })
   })
 })
