@@ -1160,16 +1160,28 @@ async def refresh_token(
         )
 
     # SECURITY: Check if refresh token has already been revoked (rotation)
+    # Fail closed, like TenantMiddleware and get_current_user: without the
+    # revocation check there is no telling whether this token was rotated or
+    # its user's sessions ended, so issue nothing.
+    from redis.exceptions import RedisError
+
     from app.core.security import is_token_blacklisted
 
     try:
-        if await is_token_blacklisted(payload, token_data.refresh_token):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Refresh token has been revoked",
-            )
-    except ConnectionError:
-        logger.warning("redis_unavailable_during_refresh")
+        revoked = await is_token_blacklisted(payload, token_data.refresh_token)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.warning(
+            "redis_unavailable_during_refresh", error_type=type(exc).__name__
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to verify session. Please try again.",
+        ) from exc
+    if revoked:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token has been revoked",
+        )
 
     user_id = int(payload["sub"])
 
@@ -1659,6 +1671,23 @@ async def reset_password(
     user.password_hash = get_password_hash(request_data.password)
     user.updated_at = datetime.now(timezone.utc)
     await db.commit()
+
+    # A reset is how someone locks out whoever has their old password or a
+    # stolen session, so end every token issued before it (refresh tokens
+    # included). Best effort, like user removal: the password change has
+    # already committed and Redis answered the token lookup a moment ago.
+    from redis.exceptions import RedisError
+
+    from app.core.security import revoke_user_tokens
+
+    try:
+        await revoke_user_tokens(user.id)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.error(
+            "password_reset_session_revocation_failed",
+            user_id=user.id,
+            error_type=type(exc).__name__,
+        )
 
     logger.info("password_reset_completed", user_id=user.id)
 
