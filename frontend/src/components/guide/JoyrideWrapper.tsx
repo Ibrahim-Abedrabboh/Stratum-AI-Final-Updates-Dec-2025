@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react'
-import Joyride, { CallBackProps, STATUS, ACTIONS, EVENTS } from 'react-joyride'
+import { createContext, useContext, useState, useCallback, ReactNode, useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import Joyride, { CallBackProps, Step, STATUS, ACTIONS, EVENTS } from 'react-joyride'
 import {
   TourRole,
   TourConfig,
@@ -19,6 +20,8 @@ interface JoyrideContextType {
   resetAllTours: () => void
   isRunning: boolean
   currentTour: TourConfig | null
+  /** Selector of the element the running tour points at. */
+  currentTarget: string | null
   availableTours: TourConfig[]
   completedTours: string[]
 }
@@ -33,6 +36,9 @@ export function useJoyride() {
   return context
 }
 
+/** Steps are placed for a left-to-right layout; the dashboard mirrors in RTL. */
+const RTL_PLACEMENT: Partial<Record<string, Step['placement']>> = { left: 'right', right: 'left' }
+
 interface JoyrideProviderProps {
   children: ReactNode
   userRole?: TourRole
@@ -40,6 +46,7 @@ interface JoyrideProviderProps {
 }
 
 export function JoyrideProvider({ children, userRole = 'general', autoStart = false }: JoyrideProviderProps) {
+  const { t, i18n } = useTranslation()
   const [run, setRun] = useState(false)
   const [stepIndex, setStepIndex] = useState(0)
   const [currentTour, setCurrentTour] = useState<TourConfig | null>(null)
@@ -68,6 +75,15 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
       }
     }
   }, [autoStart, userRole])
+
+  const isRTL = i18n.dir() === 'rtl'
+  const steps = useMemo<Step[]>(() => {
+    return (currentTour?.steps ?? []).map(({ contentKey, placement, ...step }) => ({
+      ...step,
+      placement: (isRTL && placement && RTL_PLACEMENT[placement]) || placement,
+      content: t(contentKey),
+    }))
+  }, [currentTour, t, isRTL])
 
   const handleJoyrideCallback = useCallback((data: CallBackProps) => {
     const { action, index, status, type } = data
@@ -133,6 +149,7 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
         resetAllTours: handleResetAllTours,
         isRunning: run,
         currentTour,
+        currentTarget: run ? (currentTour?.steps[stepIndex]?.target ?? null) : null,
         availableTours: getAllTours(),
         completedTours,
       }}
@@ -140,7 +157,7 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
       {children}
       {currentTour && (
         <Joyride
-          steps={currentTour.steps}
+          steps={steps}
           run={run}
           stepIndex={stepIndex}
           continuous
@@ -161,10 +178,12 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
               borderRadius: '1rem',
               padding: '1.5rem',
               backgroundColor: '#121212',
+              direction: isRTL ? 'rtl' : 'ltr',
               border: '1px solid rgba(255, 255, 255, 0.1)',
             },
             tooltipContent: {
-              padding: 0,
+              // Keeps the text clear of the close button.
+              padding: '0 1rem',
             },
             buttonNext: {
               borderRadius: '0.5rem',
@@ -174,12 +193,14 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
             },
             buttonBack: {
               borderRadius: '0.5rem',
-              marginRight: '0.75rem',
+              marginLeft: isRTL ? '0.75rem' : 'auto',
+              marginRight: isRTL ? 'auto' : '0.75rem',
               color: '#9ca3af',
             },
             buttonSkip: {
               borderRadius: '0.5rem',
               color: '#6b7280',
+              whiteSpace: 'nowrap',
             },
             spotlight: {
               borderRadius: '0.75rem',
@@ -189,19 +210,25 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
             },
           }}
           floaterProps={{
+            // Keep the tooltip on screen when no side of the target has room.
+            options: { preventOverflow: { boundariesElement: 'viewport' } },
             styles: {
               floater: {
+                // The arrow is laid out left-to-right; the tooltip sets its own direction.
+                direction: 'ltr',
                 filter: 'drop-shadow(0 4px 20px rgba(168, 85, 247, 0.3))',
               },
             },
           }}
           locale={{
-            back: 'Back',
-            close: 'Close',
-            last: 'Complete Tour',
-            next: 'Next',
-            open: 'Start Tour',
-            skip: 'Skip Tour',
+            back: t('tours.controls.back'),
+            close: t('tours.controls.close'),
+            last: t('tours.controls.last'),
+            next: t('tours.controls.next'),
+            // Joyride fills in {step} and {steps} itself.
+            nextLabelWithProgress: t('tours.controls.nextWithProgress'),
+            open: t('tours.controls.open'),
+            skip: t('tours.controls.skip'),
           }}
         />
       )}

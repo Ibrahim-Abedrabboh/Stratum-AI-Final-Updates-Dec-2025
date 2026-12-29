@@ -37,6 +37,8 @@ export interface SidebarItem {
   badge?: string;
   /** Optional decorative icon (lucide-react component). */
   icon?: ComponentType<{ className?: string }>;
+  /** Marks the link as a guided-tour target (`data-tour`). */
+  tourId?: string;
   /** Optional 2nd-level sub-nav (e.g. CDP sub-pages). */
   children?: SidebarItem[];
 }
@@ -57,6 +59,8 @@ interface SidebarProps {
   className?: string;
   /** Storage key override for group-collapse state. */
   storageKey?: string;
+  /** Show every group's items, without changing the stored collapse state. */
+  expandAllGroups?: boolean;
   /** Mobile drawer open state. When undefined, drawer behaviour is disabled. */
   mobileOpen?: boolean;
   /** Fired when the user dismisses the mobile drawer. */
@@ -108,6 +112,7 @@ export function Sidebar({
   footer,
   className,
   storageKey = DEFAULT_STORAGE_KEY,
+  expandAllGroups = false,
   mobileOpen,
   onMobileOpenChange,
 }: SidebarProps) {
@@ -274,6 +279,7 @@ export function Sidebar({
             aria-current={active ? 'page' : undefined}
             onClick={dismissMobile}
             className={linkClasses}
+            data-tour={item.tourId}
           >
             {accentBar}
             {iconEl}
@@ -289,7 +295,7 @@ export function Sidebar({
   const renderedGroups = useMemo(
     () =>
       groups.map((group) => {
-        const isCollapsed = !!collapsed[group.id];
+        const isCollapsed = !expandAllGroups && !!collapsed[group.id];
         const sectionId = `sidebar-group-${group.id}`;
         return (
           <div key={group.id} className="mb-2">
@@ -325,7 +331,7 @@ export function Sidebar({
           </div>
         );
       }),
-    [groups, collapsed, toggleGroup, renderItem]
+    [groups, collapsed, expandAllGroups, toggleGroup, renderItem]
   );
 
   const isMobileMode = typeof mobileOpen === 'boolean';
@@ -362,7 +368,11 @@ export function Sidebar({
           )}
         </div>
       )}
-      <nav className="flex-1 overflow-y-auto px-2 py-4 scrollbar-thin">{renderedGroups}</nav>
+      {/* Tour target: the nav, not the aside. Joyride resets the position of a
+          fixed target, which would break the mobile drawer. */}
+      <nav data-tour="sidebar" className="flex-1 overflow-y-auto px-2 py-4 scrollbar-thin">
+        {renderedGroups}
+      </nav>
       {footer && <div className="px-4 py-3 border-t border-border">{footer}</div>}
     </aside>
   );

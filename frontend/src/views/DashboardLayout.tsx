@@ -19,6 +19,7 @@ import { dropdownVariants } from '@/lib/animations';
 import { Bell, BookOpen, Gift, LogOut, Menu, Search, Settings, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import LearningHub from '@/components/guide/LearningHub';
+import { useJoyride } from '@/components/guide/JoyrideWrapper';
 import { CommandPalette } from '@/components/ui/command-palette';
 import { DemoBanner } from '@/components/demo/DemoBanner';
 import { TrialBanner } from '@/components/billing/TrialBanner';
@@ -39,6 +40,9 @@ import { Sidebar } from '@/components/primitives/nav/Sidebar';
 import { ThemeToggle } from '@/components/primitives/theme/ThemeToggle';
 import { buildDashboardNav } from '@/components/primitives/nav/dashboardNav';
 
+/** Tour steps that point into the sidebar. */
+const SIDEBAR_TOUR_TARGETS = ['[data-tour="sidebar"]', '[data-tour="overview"]'];
+
 export default function DashboardLayout() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
@@ -58,6 +62,12 @@ export default function DashboardLayout() {
 
   const role = (user?.role as AppRole | undefined) ?? undefined;
   const navGroups = buildDashboardNav(role);
+
+  // Below lg the sidebar is an off-canvas drawer, and its groups can be
+  // collapsed. Reveal it while the tour points at it. No transition: the tour
+  // measures its target as soon as the step starts.
+  const { currentTarget } = useJoyride();
+  const tourInSidebar = currentTarget !== null && SIDEBAR_TOUR_TARGETS.includes(currentTarget);
 
   const handleLogout = () => {
     logout();
@@ -128,8 +138,10 @@ export default function DashboardLayout() {
           groups={navGroups}
           currentPath={location.pathname}
           footer={sidebarFooter}
-          mobileOpen={mobileOpen}
+          mobileOpen={mobileOpen || tourInSidebar}
           onMobileOpenChange={setMobileOpen}
+          expandAllGroups={tourInSidebar}
+          className={tourInSidebar ? 'transition-none' : undefined}
         />
 
         <main className="flex flex-1 flex-col overflow-hidden">
@@ -181,7 +193,11 @@ export default function DashboardLayout() {
               <TenantSwitcher />
               <ClientContextSwitcher />
 
-              <ThemeToggle />
+              {/* Below xl the toggle sits in the user menu. In the header it would
+                  push the user menu off screen. */}
+              <div className="hidden xl:block">
+                <ThemeToggle />
+              </div>
 
               <button
                 onClick={() => setLearningHubOpen(!learningHubOpen)}
@@ -237,7 +253,10 @@ export default function DashboardLayout() {
               </button>
 
               <div className="relative">
+                {/* Tour target: every role reaches Settings from this menu; the
+                    sidebar shows it to admins only. */}
                 <button
+                  data-tour="settings"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className={cn(
                     'flex items-center gap-2 p-1.5 rounded-lg transition-colors duration-200 hover:bg-muted/40',
@@ -260,7 +279,7 @@ export default function DashboardLayout() {
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="absolute right-0 mt-2 w-52 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
+                        className="absolute end-0 mt-2 w-52 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
                       >
                         <div className="px-3 py-2 border-b border-border">
                           <p className="text-sm font-medium text-foreground">{user?.name}</p>
@@ -270,6 +289,9 @@ export default function DashboardLayout() {
                               Platform owner
                             </p>
                           )}
+                        </div>
+                        <div className="px-3 py-2 xl:hidden">
+                          <ThemeToggle />
                         </div>
                         {role === 'superadmin' && (
                           <NavLink
