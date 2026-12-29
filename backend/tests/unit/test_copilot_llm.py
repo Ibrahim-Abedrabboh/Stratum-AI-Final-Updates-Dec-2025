@@ -27,11 +27,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.agents.copilot_llm import (
+    SYSTEM_PROMPT,
     Citation,
     LLMResult,
     _format_doc_excerpts,
     generate_llm_message,
 )
+from app.stratum.core.signal_health import SignalHealthConfig
 
 # =============================================================================
 # Fixtures
@@ -385,3 +387,21 @@ class TestLLMResult:
         r = LLMResult(text="x", citations=[Citation("a.md", "A", 0.1)])
         with pytest.raises(Exception):
             r.text = "no"  # type: ignore[misc]
+
+
+# =============================================================================
+# System prompt
+# =============================================================================
+
+
+def test_system_prompt_states_the_real_signal_health_weights():
+    """Copilot must describe the score the calculator computes.
+
+    The prompt used to name five components, with weights, that no code uses.
+    """
+    config = SignalHealthConfig()
+    expected = (
+        f"EMQ {config.emq_weight:.0%}, freshness {config.freshness_weight:.0%}, "
+        f"variance {config.variance_weight:.0%}, anomalies {config.anomaly_weight:.0%}"
+    )
+    assert expected in SYSTEM_PROMPT
