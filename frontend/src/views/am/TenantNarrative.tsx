@@ -185,10 +185,11 @@ export default function TenantNarrative() {
       {showPriceMetrics && <KpiStrip kpis={kpis} emqScore={emqScore ?? undefined} />}
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-foreground/10 pb-4">
+      <div data-tour="narrative-tabs" className="flex items-center gap-2 border-b border-foreground/10 pb-4">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            data-tour={tab.id === 'playbook' ? 'fix-playbook' : undefined}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
               'px-4 py-2 rounded-lg transition-colors',
@@ -283,17 +284,15 @@ export default function TenantNarrative() {
       )}
 
       {activeTab === 'playbook' && (
-        <div data-tour="fix-playbook">
-          <EmqFixPlaybookPanel
-            items={playbook}
-            onItemClick={() => {}}
-            onAssign={() => {}}
-            maxItems={10}
-            emptyMessage={
-              playbookQuery.isError ? 'Fixes could not be loaded.' : 'No fixes recommended right now.'
-            }
-          />
-        </div>
+        <EmqFixPlaybookPanel
+          items={playbook}
+          onItemClick={() => {}}
+          onAssign={() => {}}
+          maxItems={10}
+          emptyMessage={
+            playbookQuery.isError ? 'Fixes could not be loaded.' : 'No fixes recommended right now.'
+          }
+        />
       )}
     </div>
   )
