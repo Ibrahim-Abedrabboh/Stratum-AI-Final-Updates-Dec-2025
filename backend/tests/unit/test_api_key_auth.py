@@ -66,6 +66,21 @@ def _request():
     return SimpleNamespace(state=SimpleNamespace())
 
 
+@pytest.fixture(autouse=True)
+def _owner_has_access(monkeypatch):
+    """The fake session cannot answer the owner lookup, so stub its result.
+
+    ``owner_can_use_key`` runs real SQL; it is covered against the database in
+    tests/integration/test_api_key_owner_access.py. Here it is allowed, except
+    in the test that sets it to refuse.
+    """
+
+    async def allowed(_db, _user_id, _tenant_id):
+        return True
+
+    monkeypatch.setattr("app.auth.api_key.owner_can_use_key", allowed)
+
+
 async def test_valid_key_resolves_principal_and_sets_context():
     record = _key()
     db = _FakeDB(record)
@@ -101,6 +116,23 @@ async def test_inactive_key_rejected():
     with pytest.raises(HTTPException) as exc:
         await get_api_key_principal(_request(), "k", _FakeDB(_key(is_active=False)))
     assert exc.value.status_code == 401
+
+
+async def test_key_rejected_when_owner_lost_access(monkeypatch):
+    async def refused(_db, _user_id, _tenant_id):
+        return False
+
+    monkeypatch.setattr("app.auth.api_key.owner_can_use_key", refused)
+    record = _key()
+    db = _FakeDB(record)
+    req = _request()
+    with pytest.raises(HTTPException) as exc:
+        await get_api_key_principal(req, "k", db)
+    assert exc.value.status_code == 401
+    # Refused before any usage stamp or tenant context is written.
+    assert record.last_used_at is None
+    assert db.committed is False
+    assert not hasattr(req.state, "tenant_id")
 
 
 async def test_expired_key_rejected():

@@ -28,3 +28,8 @@
 # to throwaway users in the test database. Other integration tests use the same
 # value inline. It opens no real account.
 174cae833351738cc1b877c0002545660c15fe4c:backend/tests/integration/test_deleted_tenant_access.py:generic-api-key:35
+
+# False positive in the API-key owner tests: the made-up plaintext key whose
+# hash is seeded into the throwaway test database. It is not a real key and
+# authenticates nothing outside the test run.
+d4c6a5e97b9ea18040bf773de775a3c72d3b48bd:backend/tests/integration/test_api_key_owner_access.py:generic-api-key:20

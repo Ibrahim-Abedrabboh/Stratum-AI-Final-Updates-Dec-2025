@@ -9,7 +9,8 @@ this module, nothing ever *validated* an inbound key — `verify_api_key` had no
 production callers, so keys authenticated nothing (audit P0-4).
 
 `get_api_key_principal` is the missing validator: it reads the ``X-API-Key``
-header, looks the SHA-256 hash up against active, non-expired keys, records
+header, looks the SHA-256 hash up against active, non-expired keys, checks
+that the key's owner still has access to its tenant, records
 ``last_used_at``, and populates tenant context for downstream middleware.
 Apply it (or ``require_api_key_scope``) to any programmatic endpoint.
 """
@@ -44,6 +45,50 @@ class APIKeyPrincipal:
         self.scopes = list(api_key.scopes or [])
 
 
+async def owner_can_use_key(db: AsyncSession, user_id: int, key_tenant_id: int) -> bool:
+    """Whether the user who created a key may still act in the key's tenant.
+
+    A key acts for its owner, so it ends when the owner's access ends: the
+    account must exist, not be deleted or deactivated, and still reach the
+    key's tenant (home tenant, an active membership there, or superadmin).
+    Checked on every use rather than by deactivating keys when a user changes,
+    so every way of removing access (user management, GDPR anonymisation,
+    tenant deletion, demotion) is covered without each having to remember.
+
+    Reads through the SECURITY DEFINER lookups and a temporary tenant visit,
+    so it works under RLS even when the owner lives in another tenant; the
+    caller's tenant scope is restored afterwards.
+    """
+    from app.db.auth_lookup import (
+        account_in_live_tenant,
+        membership_tenant_ids,
+        tenant_visit,
+        user_tenant,
+    )
+    from app.models import User, UserRole
+
+    owner_tenant = await user_tenant(db, user_id)
+    if owner_tenant is None:
+        return False
+
+    async with tenant_visit(db, owner_tenant):
+        owner = (
+            await db.execute(
+                select(User.tenant_id, User.role).where(
+                    User.id == user_id,
+                    User.is_deleted == False,  # noqa: E712
+                    User.is_active == True,  # noqa: E712
+                    account_in_live_tenant(),
+                )
+            )
+        ).one_or_none()
+        if owner is None:
+            return False
+        if owner.role == UserRole.SUPERADMIN or owner.tenant_id == key_tenant_id:
+            return True
+        return key_tenant_id in await membership_tenant_ids(db, user_id)
+
+
 async def get_api_key_principal(
     request: Request,
     presented_key: Annotated[Optional[str], Depends(api_key_header)],
@@ -52,8 +97,9 @@ async def get_api_key_principal(
     """
     Resolve the ``X-API-Key`` header to an authenticated principal.
 
-    Raises 401 when the key is missing, unknown, inactive or expired, or its
-    tenant is deleted.
+    Raises 401 when the key is missing, unknown, inactive or expired, its
+    tenant is deleted, or its owner no longer has access (see
+    :func:`owner_can_use_key`).
     """
     invalid = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -76,6 +122,9 @@ async def get_api_key_principal(
     record = result.scalar_one_or_none()
 
     if record is None or not record.is_active:
+        raise invalid
+
+    if not await owner_can_use_key(db, record.user_id, record.tenant_id):
         raise invalid
 
     if record.expires_at is not None:
