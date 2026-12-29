@@ -62,18 +62,16 @@ describe('EmqScoreCard', () => {
     expect(badges[0]).toHaveTextContent('Unsafe');
   });
 
-  it('renders driver breakdown by default', () => {
+  it('does not invent a driver breakdown when none is given', () => {
     render(<EmqScoreCard score={85} />);
-    expect(screen.getByText('Freshness')).toBeInTheDocument();
-    expect(screen.getByText('Data Loss')).toBeInTheDocument();
-    expect(screen.getByText('Variance')).toBeInTheDocument();
-    expect(screen.getByText('Errors')).toBeInTheDocument();
+    expect(screen.queryByText('Freshness')).not.toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('hides drivers when showDrivers is false', () => {
-    render(<EmqScoreCard score={85} showDrivers={false} />);
+    const drivers = [{ name: 'Freshness', value: 80, weight: 1, status: 'good' as const }];
+    render(<EmqScoreCard score={85} drivers={drivers} showDrivers={false} />);
     expect(screen.queryByText('Freshness')).not.toBeInTheDocument();
-    expect(screen.queryByText('Data Loss')).not.toBeInTheDocument();
   });
 
   it('renders custom drivers', () => {

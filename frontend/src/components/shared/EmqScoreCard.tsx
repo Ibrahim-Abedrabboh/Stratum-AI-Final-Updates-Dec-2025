@@ -22,18 +22,12 @@ interface EmqDriver {
 interface EmqScoreCardProps {
   score: number // 0-100
   previousScore?: number
+  /** Measured drivers. Without them the breakdown is left out. */
   drivers?: EmqDriver[]
   showDrivers?: boolean
   compact?: boolean
   className?: string
 }
-
-const defaultDrivers: EmqDriver[] = [
-  { name: 'Freshness', value: 95, weight: 0.3, status: 'good' },
-  { name: 'Data Loss', value: 88, weight: 0.25, status: 'good' },
-  { name: 'Variance', value: 72, weight: 0.25, status: 'warning' },
-  { name: 'Errors', value: 98, weight: 0.2, status: 'good' },
-]
 
 const driverIcons: Record<string, typeof ClockIcon> = {
   Freshness: ClockIcon,
@@ -81,7 +75,7 @@ function ScoreGauge({ score, size = 120 }: { score: number; size?: number }) {
       </svg>
       {/* Center text */}
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold text-white">{score}</span>
+        <span className="text-3xl font-bold text-foreground">{score}</span>
         <span className="text-xs text-muted-foreground">EMQ</span>
       </div>
     </div>
@@ -91,7 +85,7 @@ function ScoreGauge({ score, size = 120 }: { score: number; size?: number }) {
 export function EmqScoreCard({
   score,
   previousScore,
-  drivers = defaultDrivers,
+  drivers = [],
   showDrivers = true,
   compact = false,
   className,
@@ -107,7 +101,7 @@ export function EmqScoreCard({
         <ScoreGauge score={score} size={60} />
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-white">EMQ Score</span>
+            <span className="text-lg font-semibold text-foreground">EMQ Score</span>
             <ConfidenceBandBadge score={score} size="sm" />
           </div>
           {delta !== null && (
@@ -130,7 +124,7 @@ export function EmqScoreCard({
     )}>
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold text-white">Event Measurement Quality</h3>
+          <h3 className="text-lg font-semibold text-foreground">Event Measurement Quality</h3>
           <p className="text-sm text-muted-foreground mt-1">
             How reliable is your data today?
           </p>
@@ -141,7 +135,7 @@ export function EmqScoreCard({
       <div className="flex items-center gap-8">
         <ScoreGauge score={score} />
 
-        {showDrivers && (
+        {showDrivers && drivers.length > 0 && (
           <div className="flex-1 space-y-3">
             {drivers.map((driver) => {
               const Icon = driverIcons[driver.name] || ChartBarIcon

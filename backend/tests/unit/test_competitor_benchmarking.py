@@ -61,14 +61,24 @@ class TestPercentile:
         assert svc._calculate_percentile(1.5, _ctr_benchmark(svc), True) == 37.5
 
     def test_lower_is_better_cheap_is_top(self, svc):
-        # very cheap CPC -> 10th percentile -> EXCELLENT for lower-better
-        assert svc._calculate_percentile(0.20, _cpc_benchmark(svc), False) == 10.0
+        # A higher percentile is better for every metric, so cheap ranks high
+        assert svc._calculate_percentile(0.20, _cpc_benchmark(svc), False) == 90.0
 
     def test_lower_is_better_expensive_is_bottom(self, svc):
-        assert svc._calculate_percentile(3.0, _cpc_benchmark(svc), False) == 90.0
+        assert svc._calculate_percentile(3.0, _cpc_benchmark(svc), False) == 10.0
 
     def test_lower_is_better_median(self, svc):
         assert svc._calculate_percentile(0.80, _cpc_benchmark(svc), False) == 50.0
+
+    @pytest.mark.parametrize("metric", ["cpc", "cpm", "cpa"])
+    def test_cost_percentile_never_rises_with_cost(self, svc, metric):
+        """The ends used to run the opposite way to the middle."""
+        data = svc._benchmark_data[f"ecommerce_global_meta_{metric}"]
+        costs = [data.p10 / 2, data.p10, data.p25, data.median, data.p75]
+        costs += [(data.p75 + data.p90) / 2, data.p90, data.p90 * 2]
+        ranks = [svc._calculate_percentile(cost, data, False) for cost in costs]
+        assert ranks == sorted(ranks, reverse=True)
+        assert (ranks[0], ranks[-1]) == (90, 10)
 
 
 # =============================================================================
@@ -85,21 +95,8 @@ class TestPerformanceLevel:
             (5, PerformanceLevel.POOR),
         ],
     )
-    def test_higher_better(self, svc, percentile, expected):
-        assert svc._get_performance_level(percentile, True) == expected
-
-    @pytest.mark.parametrize(
-        "percentile,expected",
-        [
-            (5, PerformanceLevel.EXCELLENT),
-            (20, PerformanceLevel.ABOVE_AVERAGE),
-            (50, PerformanceLevel.AVERAGE),
-            (85, PerformanceLevel.BELOW_AVERAGE),
-            (95, PerformanceLevel.POOR),
-        ],
-    )
-    def test_lower_better(self, svc, percentile, expected):
-        assert svc._get_performance_level(percentile, False) == expected
+    def test_level_follows_percentile(self, svc, percentile, expected):
+        assert svc._get_performance_level(percentile) == expected
 
 
 # =============================================================================
@@ -129,6 +126,34 @@ class TestGetBenchmark:
         )
         assert any("Click-Through Rate" in s for s in benchmark.strengths)
         assert any("ROAS" in w for w in benchmark.weaknesses)
+
+    @pytest.mark.parametrize(
+        "cpc,level",
+        [
+            (0.20, PerformanceLevel.EXCELLENT),
+            (0.45, PerformanceLevel.ABOVE_AVERAGE),
+            (0.80, PerformanceLevel.AVERAGE),
+            (1.50, PerformanceLevel.BELOW_AVERAGE),
+            (5.00, PerformanceLevel.BELOW_AVERAGE),
+        ],
+    )
+    def test_cost_level_and_advice_agree_with_cost(self, svc, cpc, level):
+        benchmark = svc.get_benchmark(
+            "t1", Industry.ECOMMERCE, Region.GLOBAL, "meta", {"cpc": cpc}
+        )
+        weak = level == PerformanceLevel.BELOW_AVERAGE
+        strong = level in (PerformanceLevel.EXCELLENT, PerformanceLevel.ABOVE_AVERAGE)
+        assert benchmark.metrics["cpc"].performance_level == level
+        assert benchmark.performance_level == level
+        assert bool(benchmark.weaknesses) == weak
+        assert bool(benchmark.strengths) == strong
+        assert ("reduce competition" in " ".join(benchmark.recommendations)) == weak
+
+    def test_cheapest_cost_is_described_as_top_of_industry(self, svc):
+        benchmark = svc.get_benchmark(
+            "t1", Industry.ECOMMERCE, Region.GLOBAL, "meta", {"cpc": 0.20}
+        )
+        assert benchmark.strengths == ["Cost Per Click (top 10% of industry)"]
 
     def test_unknown_industry_falls_back_to_ecommerce(self, svc):
         benchmark = svc.get_benchmark(

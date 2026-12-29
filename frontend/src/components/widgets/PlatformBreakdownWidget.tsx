@@ -1,14 +1,16 @@
 import { useMemo } from 'react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts'
 import { cn, getPlatformColor } from '@/lib/utils'
-import { useDashboardSimulation } from '@/contexts/DashboardSimulationContext'
+import { useDashboardData } from '@/contexts/DashboardDataContext'
+import { WidgetState } from './WidgetState'
 
 interface PlatformBreakdownWidgetProps {
   className?: string
 }
 
 export function PlatformBreakdownWidget({ className }: PlatformBreakdownWidgetProps) {
-  const { platformSummary } = useDashboardSimulation()
+  const { overview } = useDashboardData()
+  const platformSummary = overview.data?.platforms
 
   const chartData = useMemo(() => {
     if (!platformSummary || platformSummary.length === 0) return []
@@ -16,19 +18,15 @@ export function PlatformBreakdownWidget({ className }: PlatformBreakdownWidgetPr
     const totalSpend = platformSummary.reduce((sum, p) => sum + p.spend, 0)
     if (totalSpend === 0) return []
 
-    return platformSummary.map((p) => ({
-      name: p.platform.replace(' Ads', ''),
+    return platformSummary.filter((p) => p.spend > 0).map((p) => ({
+      name: p.platform.charAt(0).toUpperCase() + p.platform.slice(1),
       value: Math.round(p.spend / totalSpend * 100),
-      color: getPlatformColor(p.platform.replace(' Ads', '').toLowerCase()),
+      color: getPlatformColor(p.platform),
     }))
   }, [platformSummary])
 
   if (chartData.length === 0) {
-    return (
-      <div className={cn('h-full p-4 flex items-center justify-center', className)}>
-        <div className="animate-pulse h-32 w-32 bg-muted rounded-full" />
-      </div>
-    )
+    return <WidgetState query={overview} className={className} />
   }
 
   return (

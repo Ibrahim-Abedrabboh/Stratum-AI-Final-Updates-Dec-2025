@@ -25,7 +25,6 @@ interface SimulationResult {
   estimatedImpressions: number
   estimatedClicks: number
   estimatedConversions: number
-  confidence: number
 }
 
 interface CampaignBaseline {
@@ -44,21 +43,34 @@ interface SimulateSliderProps {
   className?: string
 }
 
-const DEFAULT_CAMPAIGN: CampaignBaseline = {
-  name: 'All Campaigns',
-  currentSpend: 15000,
-  currentRevenue: 52500,
-  currentROAS: 3.5,
-  currentImpressions: 2500000,
-  currentClicks: 75000,
-  currentConversions: 1875,
+/**
+ * What-if sliders over the tenant's own results. Without a baseline there is
+ * nothing to project from, so it says so instead of using sample figures.
+ */
+export function SimulateSlider({ campaign, ...props }: SimulateSliderProps) {
+  const { t } = useTranslation()
+  const usable =
+    campaign &&
+    campaign.currentSpend > 0 &&
+    campaign.currentImpressions > 0 &&
+    campaign.currentClicks > 0 &&
+    campaign.currentConversions > 0
+  if (!usable) {
+    return (
+      <div id="simulator-widget" className={cn('rounded-xl border bg-card p-5', props.className)}>
+        <h3 className="font-semibold">{t('simulator.title')}</h3>
+        <p className="mt-2 text-sm text-muted-foreground">{t('dataState.noBaseline')}</p>
+      </div>
+    )
+  }
+  return <Simulator campaign={campaign} {...props} />
 }
 
-export function SimulateSlider({
-  campaign = DEFAULT_CAMPAIGN,
+function Simulator({
+  campaign,
   onSimulate,
   className,
-}: SimulateSliderProps) {
+}: SimulateSliderProps & { campaign: CampaignBaseline }) {
   const { t } = useTranslation()
   const [inputs, setInputs] = useState<SimulationInput>({
     budgetChange: 0,
@@ -113,10 +125,6 @@ export function SimulateSlider({
       // Calculate new ROAS
       const newROAS = newSpend > 0 ? newRevenue / newSpend : 0
 
-      // Confidence decreases with larger changes
-      const changesMagnitude = Math.abs(budgetChange) + Math.abs(bidChange) + Math.abs(targetAudienceChange)
-      const confidence = Math.max(60, 95 - changesMagnitude * 0.3)
-
       const simulationResult: SimulationResult = {
         estimatedSpend: newSpend,
         estimatedRevenue: newRevenue,
@@ -124,7 +132,6 @@ export function SimulateSlider({
         estimatedImpressions: Math.round(newImpressions),
         estimatedClicks: Math.round(newClicks),
         estimatedConversions: Math.round(newConversions),
-        confidence: Math.round(confidence),
       }
 
       setResult(simulationResult)
@@ -272,11 +279,6 @@ export function SimulateSlider({
         <div className="border-t pt-4">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-medium">{t('simulator.projectedResults')}</span>
-            {result && (
-              <span className="text-xs text-muted-foreground">
-                {result.confidence}% {t('simulator.confidence')}
-              </span>
-            )}
           </div>
 
           {isSimulating ? (

@@ -27,6 +27,8 @@ interface EmqTimelineProps {
   events: TimelineEvent[]
   maxEvents?: number
   showRecoveryTime?: boolean
+  /** Shown when there are no events. */
+  emptyMessage?: string
   className?: string
 }
 
@@ -82,6 +84,7 @@ export function EmqTimeline({
   events,
   maxEvents = 10,
   showRecoveryTime = true,
+  emptyMessage = 'No events to show',
   className,
 }: EmqTimelineProps) {
   const displayEvents = events.slice(0, maxEvents)
@@ -98,7 +101,7 @@ export function EmqTimeline({
             <ClockIcon className="w-5 h-5 text-muted-foreground" />
           </div>
           <div>
-            <h3 className="font-semibold text-white">Incident Timeline</h3>
+            <h3 className="font-semibold text-foreground">Incident Timeline</h3>
             <p className="text-sm text-muted-foreground">
               Recent data quality events
             </p>
@@ -108,6 +111,9 @@ export function EmqTimeline({
 
       {/* Timeline */}
       <div className="p-4">
+        {events.length === 0 && (
+          <p className="py-2 text-center text-sm text-muted-foreground">{emptyMessage}</p>
+        )}
         <div className="relative">
           {displayEvents.map((event, index) => {
             const config = eventConfig[event.type]
@@ -139,7 +145,7 @@ export function EmqTimeline({
                   <div className="flex-1 min-w-0 pt-0.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h4 className="font-medium text-white">
+                        <h4 className="font-medium text-foreground">
                           {event.title}
                         </h4>
                         {event.description && (

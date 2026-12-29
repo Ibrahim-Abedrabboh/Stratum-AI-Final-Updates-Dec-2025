@@ -1,190 +1,103 @@
 /**
- * TrustGateIndicator Component Tests
- *
- * Tests for rendering trust gate status, score display,
- * expand/collapse behavior, and accessibility attributes.
+ * TrustGateIndicator shows the tenant's real trust gate, on every dashboard
+ * page. Without a measurement it must never show a score or a PASS.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import '@/i18n';
 
-// Mock getComputedStyle for DOM access
-const mockGetComputedStyle = vi.fn().mockReturnValue({
-  getPropertyValue: (prop: string) => {
-    const values: Record<string, string> = {
-      '--teal': '#00c7be',
-      '--teal-light': 'rgba(0, 199, 190, 0.15)',
-      '--status-warning': '#f59e0b',
-      '--status-warning-bg': 'rgba(245, 158, 11, 0.15)',
-      '--coral': '#ff6b6b',
-    };
-    return values[prop] || '';
-  },
-});
-Object.defineProperty(window, 'getComputedStyle', { value: mockGetComputedStyle });
-
-// Mock cn utility
-vi.mock('@/lib/utils', () => ({
-  cn: (...args: any[]) => args.filter(Boolean).join(' '),
-}));
-
-// Mock the liveSimulation module
-const mockGetSignalHealth = vi.fn();
-vi.mock('@/lib/liveSimulation', () => ({
-  getSignalHealth: () => mockGetSignalHealth(),
-}));
+const gate = vi.hoisted(() => ({ data: undefined as unknown }));
+const useTrustGateStatus = vi.hoisted(() => vi.fn());
+vi.mock('@/api/trustLayer', () => ({ useTrustGateStatus }));
 
 import { TrustGateIndicator } from './TrustGateIndicator';
 
+const status = (score: number, over = {}) => ({
+  data_available: true,
+  autopilot_mode: 'normal',
+  signal_health: { score, status: 'ok', components: { emq: 90, freshness: 88.4 }, issues: [] },
+  thresholds: { pass_threshold: 70, hold_threshold: 40 },
+  ...over,
+});
+
 describe('TrustGateIndicator', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    vi.useFakeTimers();
-    mockGetSignalHealth.mockReturnValue({
-      overall: 85,
-      emq: 90,
-      apiHealth: 95,
-      eventLoss: 88,
-      platformStability: 80,
-      dataQuality: 75,
-    });
+    sessionStorage.clear();
+    gate.data = undefined;
+    useTrustGateStatus.mockImplementation(() => ({ data: gate.data }));
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
+  it('asks for the given tenant', () => {
+    render(<TrustGateIndicator tenantId={7} />);
+    expect(useTrustGateStatus).toHaveBeenCalledWith(7);
   });
 
-  it('renders with PASS status for healthy signal health (>= 70)', () => {
-    render(<TrustGateIndicator />);
-    expect(screen.getByText('PASS')).toBeInTheDocument();
-    expect(screen.getByText('85')).toBeInTheDocument();
-    expect(screen.getByText('Signal Health')).toBeInTheDocument();
+  it('shows nothing while the gate status is unknown', () => {
+    const { container } = render(<TrustGateIndicator tenantId={7} />);
+    expect(container).toBeEmptyDOMElement();
   });
 
-  it('renders with HOLD status for degraded signal health (40-69)', () => {
-    mockGetSignalHealth.mockReturnValue({
-      overall: 55,
-      emq: 60,
-      apiHealth: 70,
-      eventLoss: 50,
-      platformStability: 45,
-      dataQuality: 40,
-    });
-
-    render(<TrustGateIndicator />);
-    expect(screen.getByText('HOLD')).toBeInTheDocument();
-    expect(screen.getByText('55')).toBeInTheDocument();
-  });
-
-  it('renders with BLOCK status for unhealthy signal health (< 40)', () => {
-    mockGetSignalHealth.mockReturnValue({
-      overall: 25,
-      emq: 30,
-      apiHealth: 20,
-      eventLoss: 25,
-      platformStability: 15,
-      dataQuality: 30,
-    });
-
-    render(<TrustGateIndicator />);
+  it('shows BLOCK and no score when there is no signal data', () => {
+    gate.data = status(0, { data_available: false, autopilot_mode: 'frozen' });
+    render(<TrustGateIndicator tenantId={7} />);
     expect(screen.getByText('BLOCK')).toBeInTheDocument();
-    expect(screen.getByText('25')).toBeInTheDocument();
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+    expect(screen.getByText('No signal data')).toBeInTheDocument();
   });
 
-  it('has accessible role and aria-label', () => {
-    render(<TrustGateIndicator />);
-    const button = screen.getByRole('status');
-    expect(button).toHaveAttribute('aria-label', 'Trust Gate: PASS, Signal Health: 85%');
+  it.each([
+    [85, 'PASS'],
+    [70, 'PASS'],
+    [69.6, 'HOLD'],
+    [40, 'HOLD'],
+    [25, 'BLOCK'],
+  ])('shows a score of %s as %s', (score, label) => {
+    gate.data = status(score);
+    render(<TrustGateIndicator tenantId={7} />);
+    expect(screen.getByText(label)).toBeInTheDocument();
   });
 
-  it('toggles expanded detail panel on click', () => {
-    render(<TrustGateIndicator />);
-    // Initially collapsed
-    expect(screen.queryByText('Signal Components')).not.toBeInTheDocument();
-
-    // Click to expand
-    fireEvent.click(screen.getByRole('status'));
-    expect(screen.getByText('Signal Components')).toBeInTheDocument();
-    expect(screen.getByText('EMQ Score')).toBeInTheDocument();
-    expect(screen.getByText('API Health')).toBeInTheDocument();
-    expect(screen.getByText('Event Loss')).toBeInTheDocument();
-    expect(screen.getByText('Platform Stability')).toBeInTheDocument();
-    expect(screen.getByText('Data Quality')).toBeInTheDocument();
-
-    // Click again to collapse
-    fireEvent.click(screen.getByRole('status'));
-    expect(screen.queryByText('Signal Components')).not.toBeInTheDocument();
-  });
-
-  it('shows correct autopilot status for PASS state', () => {
-    render(<TrustGateIndicator />);
-    fireEvent.click(screen.getByRole('status'));
-    expect(screen.getByText(/Autopilot: Enabled/)).toBeInTheDocument();
-  });
-
-  it('shows "Alert Only" autopilot message for HOLD state', () => {
-    mockGetSignalHealth.mockReturnValue({
-      overall: 50,
-      emq: 55,
-      apiHealth: 60,
-      eventLoss: 45,
-      platformStability: 40,
-      dataQuality: 50,
-    });
-
-    render(<TrustGateIndicator />);
-    fireEvent.click(screen.getByRole('status'));
-    expect(screen.getByText(/Autopilot: Alert Only/)).toBeInTheDocument();
-  });
-
-  it('shows "Manual Required" autopilot message for BLOCK state', () => {
-    mockGetSignalHealth.mockReturnValue({
-      overall: 20,
-      emq: 25,
-      apiHealth: 15,
-      eventLoss: 20,
-      platformStability: 10,
-      dataQuality: 25,
-    });
-
-    render(<TrustGateIndicator />);
-    fireEvent.click(screen.getByRole('status'));
-    expect(screen.getByText(/Autopilot: Manual Required/)).toBeInTheDocument();
-  });
-
-  it('shows component weights in expanded view', () => {
-    render(<TrustGateIndicator />);
-    fireEvent.click(screen.getByRole('status'));
-    expect(screen.getByText('(35%)')).toBeInTheDocument();
-    expect(screen.getByText('(25%)')).toBeInTheDocument();
-    expect(screen.getByText('(20%)')).toBeInTheDocument();
-    const tenPercents = screen.getAllByText('(10%)');
-    expect(tenPercents.length).toBe(2);
-  });
-
-  it('updates health data periodically', () => {
-    render(<TrustGateIndicator />);
-    expect(screen.getByText('85')).toBeInTheDocument();
-
-    mockGetSignalHealth.mockReturnValue({
-      overall: 60,
-      emq: 65,
-      apiHealth: 70,
-      eventLoss: 55,
-      platformStability: 50,
-      dataQuality: 55,
-    });
-
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-
-    expect(screen.getByText('60')).toBeInTheDocument();
+  it('uses the thresholds the API sends', () => {
+    gate.data = status(75, { thresholds: { pass_threshold: 80, hold_threshold: 50 } });
+    render(<TrustGateIndicator tenantId={7} />);
     expect(screen.getByText('HOLD')).toBeInTheDocument();
   });
 
-  it('applies custom className', () => {
-    const { container } = render(<TrustGateIndicator className="my-custom" />);
+  it('describes the gate to assistive technology', () => {
+    gate.data = status(85);
+    render(<TrustGateIndicator tenantId={7} />);
+    expect(screen.getByRole('button', { name: 'Trust gate: PASS. Signal health: 85' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('shows the measured components when expanded', () => {
+    gate.data = status(85, { autopilot_mode: 'limited' });
+    render(<TrustGateIndicator tenantId={7} />);
+    expect(screen.queryByText('emq')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Trust gate/ }));
+    expect(screen.getByText('emq')).toBeInTheDocument();
+    expect(screen.getByText('90')).toBeInTheDocument();
+    expect(screen.getByText('88')).toBeInTheDocument();
+    expect(screen.getByText('Autopilot: Limited')).toBeInTheDocument();
+  });
+
+  it('stays dismissed for the session', () => {
+    gate.data = status(85);
+    const { container, unmount } = render(<TrustGateIndicator tenantId={7} />);
+    fireEvent.click(screen.getByRole('button', { name: /Dismiss/ }));
+    expect(container).toBeEmptyDOMElement();
+    unmount();
+    const second = render(<TrustGateIndicator tenantId={7} />);
+    expect(second.container).toBeEmptyDOMElement();
+  });
+
+  it('applies a custom className', () => {
+    gate.data = status(85);
+    const { container } = render(<TrustGateIndicator tenantId={7} className="my-custom" />);
     expect(container.firstChild).toHaveClass('my-custom');
   });
 });

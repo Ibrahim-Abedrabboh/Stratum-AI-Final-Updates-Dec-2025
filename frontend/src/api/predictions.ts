@@ -1,199 +1,106 @@
 /**
- * Stratum AI - Predictions & Optimization API
+ * Stratum AI - Predictions API
  *
- * ML-powered predictions and budget optimization
+ * Types match backend/app/api/v1/endpoints/predictions.py. Every figure is
+ * computed from the tenant's own campaigns; there is no prediction, and no
+ * budget advice, until the tenant has campaigns.
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiClient, ApiResponse } from './client'
 
-// Types
-export type PredictionType = 'roas' | 'conversions' | 'spend' | 'cpa'
-export type AlertSeverity = 'info' | 'warning' | 'critical'
+/** A suggested budget for one campaign, or the reason there is none. */
+export type OptimalBudget =
+  | {
+      current_daily_budget: number
+      optimal_daily_budget: number
+      change_percent: number
+      expected_roas_at_optimal: number
+      /** 0 to 0.95 */
+      confidence: number
+    }
+  | { error: string }
 
-export interface Prediction {
-  id: string
-  type: PredictionType
-  campaignId: string
-  campaignName: string
+export interface BudgetScenario {
+  budget_change_percent: number
+  new_spend: number
+  predicted_roas: number
+  predicted_revenue: number
+  is_current: boolean
+}
+
+export interface CampaignAnalysis {
+  campaign_id: number
+  campaign_name: string
   platform: string
-  currentValue: number
-  predictedValue: number
-  confidence: number
-  timeframe: string
-  trend: 'up' | 'down' | 'flat'
-  factors: {
-    name: string
-    impact: number
-    direction: 'positive' | 'negative'
-  }[]
-  createdAt: string
+  current_metrics: { roas: number; spend: number; revenue: number }
+  /** 0 to 100 */
+  health_score: number
+  status: string
+  optimal_budget: OptimalBudget
+  budget_scenarios: BudgetScenario[]
+}
+
+export interface LivePredictions {
+  prediction: {
+    portfolio_metrics: {
+      total_spend: number
+      total_revenue: number
+      portfolio_roas: number
+      campaign_count: number
+      avg_health_score: number
+    }
+    campaign_analyses: CampaignAnalysis[]
+  } | null
+  generated_at?: string
 }
 
 export interface PredictionAlert {
-  id: string
-  predictionId: string
-  severity: AlertSeverity
-  title: string
+  campaign_id: number
+  campaign_name: string
+  type: string
+  severity: 'critical' | 'high' | 'medium' | 'low' | 'info'
   message: string
-  campaignId: string
-  platform: string
-  suggestedAction: string | null
-  isRead: boolean
-  createdAt: string
+  recommendation: string
 }
 
+export interface BudgetReallocation {
+  campaign_id: number
+  campaign_name: string
+  current_budget: number
+  recommended_budget: number
+  change_percent: number
+  reason: string
+}
+
+/**
+ * The API also returns potential_uplift. It is a flat 12% of revenue plus
+ * assumed gains, not a prediction, so it is not typed or shown.
+ */
 export interface BudgetOptimization {
-  id: string
-  totalBudget: number
-  optimizedAllocation: {
-    campaignId: string
-    campaignName: string
-    platform: string
-    currentBudget: number
-    recommendedBudget: number
-    expectedRoasChange: number
-    confidence: number
-  }[]
-  estimatedImpact: {
-    currentRoas: number
-    projectedRoas: number
-    revenueChange: number
-  }
-  createdAt: string
+  budget_reallocation?: BudgetReallocation[]
 }
 
-export interface Scenario {
-  id: string
-  name: string
-  description: string | null
-  budgetChange: number
-  parameters: Record<string, unknown>
-  results: {
-    metric: string
-    currentValue: number
-    projectedValue: number
-    change: number
-    confidence: number
-  }[]
-  createdAt: string
-}
-
-export interface CreateScenarioRequest {
-  name: string
-  description?: string
-  budgetChange: number
-  parameters?: Record<string, unknown>
-}
-
-// API Functions
 export const predictionsApi = {
-  /**
-   * Get live predictions
-   */
-  getLivePredictions: async (): Promise<Prediction[]> => {
-    const response = await apiClient.get<ApiResponse<Prediction[]>>('/predictions/live')
+  getLivePredictions: async (): Promise<LivePredictions> => {
+    const response = await apiClient.get<ApiResponse<LivePredictions>>('/predictions/live')
     return response.data.data
   },
 
-  /**
-   * Get predictions for a campaign
-   */
-  getCampaignPredictions: async (campaignId: string): Promise<Prediction[]> => {
-    const response = await apiClient.get<ApiResponse<Prediction[]>>(
-      `/predictions/campaigns/${campaignId}`
+  getPredictionAlerts: async (): Promise<PredictionAlert[]> => {
+    const response = await apiClient.get<ApiResponse<{ alerts?: PredictionAlert[] }>>(
+      '/predictions/alerts'
     )
-    return response.data.data
+    return response.data.data.alerts ?? []
   },
 
-  /**
-   * Get prediction alerts
-   */
-  getPredictionAlerts: async (unreadOnly: boolean = false): Promise<PredictionAlert[]> => {
-    const response = await apiClient.get<ApiResponse<PredictionAlert[]>>(
-      '/predictions/alerts',
-      { params: { unread_only: unreadOnly } }
-    )
-    return response.data.data
-  },
-
-  /**
-   * Mark alert as read
-   */
-  markAlertRead: async (id: string): Promise<void> => {
-    await apiClient.post(`/predictions/alerts/${id}/read`)
-  },
-
-  /**
-   * Refresh predictions
-   */
-  refreshPredictions: async (): Promise<{ success: boolean }> => {
-    const response = await apiClient.post<ApiResponse<{ success: boolean }>>(
-      '/predictions/refresh'
-    )
-    return response.data.data
-  },
-
-  /**
-   * Get budget optimization recommendations
-   */
-  getBudgetOptimization: async (totalBudget?: number): Promise<BudgetOptimization> => {
-    const params = totalBudget ? { total_budget: totalBudget } : {}
+  getBudgetOptimization: async (): Promise<BudgetOptimization> => {
     const response = await apiClient.get<ApiResponse<BudgetOptimization>>(
-      '/predictions/budget-optimization',
-      { params }
+      '/predictions/optimize/budget'
     )
     return response.data.data
-  },
-
-  /**
-   * Apply budget optimization
-   */
-  applyBudgetOptimization: async (optimizationId: string): Promise<{ success: boolean }> => {
-    const response = await apiClient.post<ApiResponse<{ success: boolean }>>(
-      `/predictions/budget-optimization/${optimizationId}/apply`
-    )
-    return response.data.data
-  },
-
-  /**
-   * Get all scenarios
-   */
-  getScenarios: async (): Promise<Scenario[]> => {
-    const response = await apiClient.get<ApiResponse<Scenario[]>>('/predictions/scenarios')
-    return response.data.data
-  },
-
-  /**
-   * Create a scenario
-   */
-  createScenario: async (data: CreateScenarioRequest): Promise<Scenario> => {
-    const response = await apiClient.post<ApiResponse<Scenario>>(
-      '/predictions/scenarios',
-      data
-    )
-    return response.data.data
-  },
-
-  /**
-   * Get scenario by ID
-   */
-  getScenario: async (id: string): Promise<Scenario> => {
-    const response = await apiClient.get<ApiResponse<Scenario>>(
-      `/predictions/scenarios/${id}`
-    )
-    return response.data.data
-  },
-
-  /**
-   * Delete a scenario
-   */
-  deleteScenario: async (id: string): Promise<void> => {
-    await apiClient.delete(`/predictions/scenarios/${id}`)
   },
 }
-
-// React Query Hooks
 
 export function useLivePredictions() {
   return useQuery({
@@ -204,97 +111,18 @@ export function useLivePredictions() {
   })
 }
 
-export function useCampaignPredictions(campaignId: string) {
+export function usePredictionAlerts() {
   return useQuery({
-    queryKey: ['predictions', 'campaigns', campaignId],
-    queryFn: () => predictionsApi.getCampaignPredictions(campaignId),
-    enabled: !!campaignId,
-  })
-}
-
-export function usePredictionAlerts(unreadOnly: boolean = false) {
-  return useQuery({
-    queryKey: ['predictions', 'alerts', unreadOnly],
-    queryFn: () => predictionsApi.getPredictionAlerts(unreadOnly),
+    queryKey: ['predictions', 'alerts'],
+    queryFn: predictionsApi.getPredictionAlerts,
     staleTime: 30 * 1000,
   })
 }
 
-export function useMarkAlertRead() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: predictionsApi.markAlertRead,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['predictions', 'alerts'] })
-    },
-  })
-}
-
-export function useRefreshPredictions() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: predictionsApi.refreshPredictions,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['predictions'] })
-    },
-  })
-}
-
-export function useBudgetOptimization(totalBudget?: number) {
+export function useBudgetOptimization() {
   return useQuery({
-    queryKey: ['predictions', 'budget-optimization', totalBudget],
-    queryFn: () => predictionsApi.getBudgetOptimization(totalBudget),
+    queryKey: ['predictions', 'budget-optimization'],
+    queryFn: predictionsApi.getBudgetOptimization,
     staleTime: 5 * 60 * 1000,
-  })
-}
-
-export function useApplyBudgetOptimization() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: predictionsApi.applyBudgetOptimization,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['predictions', 'budget-optimization'] })
-      queryClient.invalidateQueries({ queryKey: ['campaigns'] })
-    },
-  })
-}
-
-export function useScenarios() {
-  return useQuery({
-    queryKey: ['predictions', 'scenarios'],
-    queryFn: predictionsApi.getScenarios,
-  })
-}
-
-export function useScenario(id: string) {
-  return useQuery({
-    queryKey: ['predictions', 'scenarios', id],
-    queryFn: () => predictionsApi.getScenario(id),
-    enabled: !!id,
-  })
-}
-
-export function useCreateScenario() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: predictionsApi.createScenario,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['predictions', 'scenarios'] })
-    },
-  })
-}
-
-export function useDeleteScenario() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: predictionsApi.deleteScenario,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['predictions', 'scenarios'] })
-    },
   })
 }

@@ -13,15 +13,13 @@
  */
 
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  Pause,
   PlayCircle,
-  ShieldAlert,
-  TrendingUp,
   X,
 } from 'lucide-react';
 import { Card } from '@/components/primitives/Card';
@@ -29,16 +27,33 @@ import { DataTable, type DataTableColumn } from '@/components/primitives/DataTab
 import { LineChart } from '@/components/primitives/Chart';
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
-import { useApproveAction, useDismissAction } from '@/api/autopilot';
+import { useConfirmAction, useDismissAction } from '@/api/autopilot';
+import { useDailyKPIs } from '@/api/pacing';
+import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute';
 import { useAuth } from '@/contexts/AuthContext';
-import { cn } from '@/lib/utils';
-import { mockTrustHolds, mockSignalDrop, mockPacingBreaches, mockRevenueSpend } from './mockData';
-import type { AutopilotDecisionRow, FocusKey, PacingBreachRow, TrustHoldRow } from './types';
+import { cn, formatCompactNumber } from '@/lib/utils';
+import { ACTION_LABEL } from './actionLabels';
+import { TrustScore } from './TrustScore';
+import type {
+  AutopilotDecisionRow,
+  FocusKey,
+  PacingBreachRow,
+  SignalDetail,
+  TrustHoldRow,
+} from './types';
 
 interface FocusPaneProps {
   focus: FocusKey;
   /** Optional autopilot pending list (for the autopilot-pending sub-view). */
   autopilotPending?: AutopilotDecisionRow[];
+  trustHolds?: TrustHoldRow[];
+  /** Set when holds could not be loaded, so the table does not read as empty. */
+  trustHoldsError?: string | null;
+  pacingBreaches?: PacingBreachRow[];
+  pacingError?: string | null;
+  signal?: SignalDetail | null;
+  /** Trust gate, signals and pacing are all confirmed good. */
+  nominal?: boolean;
   loading?: boolean;
 }
 
@@ -73,28 +88,40 @@ function FocusHeader({
 
 // ───────────────────────── Trust holds ─────────────────────────
 
-const TRUST_ACTION_LABEL: Record<TrustHoldRow['recommendedAction'], string> = {
-  scale: 'Scale',
-  pause: 'Pause',
-  hold: 'Hold',
-};
+function formatHeldAt(iso: string | null, locale: string): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString(locale, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
-const TRUST_ACTION_ICON: Record<TrustHoldRow['recommendedAction'], typeof Pause> = {
-  scale: TrendingUp,
-  pause: Pause,
-  hold: ShieldAlert,
-};
-
-function TrustHoldsView({ rows, loading }: { rows: TrustHoldRow[]; loading?: boolean }) {
+function TrustHoldsView({
+  rows,
+  loading,
+  error,
+}: {
+  rows: TrustHoldRow[];
+  loading?: boolean;
+  error?: string;
+}) {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const tenantId = user?.tenant_id ?? 0;
-  const approve = useApproveAction(tenantId);
+  const confirm = useConfirmAction(tenantId);
   const dismiss = useDismissAction(tenantId);
 
-  // Confirm-drawer state. Set when the user clicks the primary action
-  // ([Pause] / [Scale] / [Hold]) on a row; null when the drawer is
-  // closed. The drawer hosts the destructive-action preview because
-  // these mutations affect live ad spend.
+  // Hide what the backend would refuse, as AutopilotPanel does: managers may
+  // dismiss, only admins may override a hold. The backend enforces both.
+  const role = user?.role;
+  const canDismiss = role === undefined || meetsRoleRequirement(role, 'manager');
+  const canOverride = role === undefined || meetsRoleRequirement(role, 'admin');
+
+  // Confirm-drawer state. Set when the user reviews a row; null when the
+  // drawer is closed. The drawer previews the action because running it
+  // affects live ad spend.
   const [pending, setPending] = useState<TrustHoldRow | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -117,109 +144,106 @@ function TrustHoldsView({ rows, loading }: { rows: TrustHoldRow[]; loading?: boo
     }
   };
 
-  const handleApproveConfirm = async () => {
+  const handleOverride = async () => {
     if (!pending) return;
     setErrorMsg(null);
     try {
-      await approve.mutateAsync(pending.id);
+      // Held actions run only through /confirm, which logs the override and
+      // keeps hard blocks and the emergency stop in force.
+      await confirm.mutateAsync({ actionId: pending.id });
       setPending(null);
     } catch (err) {
       setErrorMsg(extractError(err));
     }
   };
 
-  const columns: DataTableColumn<TrustHoldRow>[] = useMemo(
-    () => [
-      {
-        id: 'campaign',
-        header: 'Campaign',
-        cell: (r) => (
-          <div className="min-w-0">
-            <p className="text-foreground font-medium truncate">{r.campaign}</p>
-            <p className="text-meta text-muted-foreground mt-0.5">{r.account}</p>
-          </div>
-        ),
-        className: 'w-2/5',
-      },
-      {
-        id: 'violation',
-        header: 'Violation',
-        cell: (r) => (
-          <div className="flex items-center gap-2">
-            <StatusPill variant={r.severity === 'critical' ? 'unhealthy' : 'degraded'} size="sm">
-              {r.severity}
-            </StatusPill>
-            <span className="text-body text-foreground">{r.violation}</span>
-          </div>
-        ),
-        hideOnMobile: false,
-      },
-      {
-        id: 'detected',
-        header: 'Detected',
-        cell: (r) => (
-          <span className="text-meta text-muted-foreground font-mono tabular-nums">
-            {r.detectedAt}
-          </span>
-        ),
-        hideOnMobile: true,
-        className: 'w-32',
-      },
-      {
-        id: 'actions',
-        header: '',
-        cell: (r) => {
-          const Icon = TRUST_ACTION_ICON[r.recommendedAction];
-          const isDismissing = dismissingId === r.id;
-          return (
-            <div className="flex items-center justify-end gap-1.5">
-              {/* Dismiss — safe path, no drawer. Inline confirm is a
-                  small icon button so it doesn't compete with the
-                  primary action visually. */}
-              <button
-                type="button"
-                onClick={() => handleDismiss(r)}
-                disabled={isDismissing || dismiss.isPending}
-                aria-label={`Dismiss autopilot recommendation for ${r.campaign}`}
-                className={cn(
-                  'inline-flex items-center justify-center w-8 h-8 rounded-full',
-                  'text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  'disabled:opacity-50 disabled:cursor-not-allowed'
-                )}
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-              {/* Primary — destructive, opens drawer. */}
-              <button
-                type="button"
-                onClick={() => setPending(r)}
-                disabled={approve.isPending && pending?.id === r.id}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full',
-                  'text-meta font-medium',
-                  'bg-card border border-border text-foreground',
-                  'hover:border-primary/50 hover:bg-muted transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  'disabled:opacity-50 disabled:cursor-not-allowed'
-                )}
-              >
-                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                {TRUST_ACTION_LABEL[r.recommendedAction]}
-              </button>
-            </div>
-          );
-        },
-        className: 'w-44 text-right',
-      },
-    ],
-    [approve.isPending, dismiss.isPending, dismissingId, pending]
-  );
-
-  const drawerVariant: 'destructive' | 'default' =
-    pending?.recommendedAction === 'pause' || pending?.recommendedAction === 'hold'
-      ? 'destructive'
-      : 'default';
+  const columns: DataTableColumn<TrustHoldRow>[] = [
+    {
+      id: 'campaign',
+      header: t('overviewPage.holds.campaign'),
+      cell: (r) => (
+        <div className="min-w-0">
+          <p className="text-foreground font-medium truncate">{r.campaign}</p>
+          <p className="text-meta text-muted-foreground mt-0.5 capitalize">{r.platform}</p>
+        </div>
+      ),
+      className: 'w-1/3',
+    },
+    {
+      id: 'reason',
+      header: t('overviewPage.holds.reason'),
+      cell: (r) => (
+        <span className="text-body text-foreground">
+          {r.reason ?? t('overviewPage.holds.noReason')}
+        </span>
+      ),
+    },
+    {
+      id: 'action',
+      header: t('overviewPage.holds.action'),
+      cell: (r) => (
+        <span className="text-meta text-muted-foreground font-mono uppercase tracking-[0.06em]">
+          {ACTION_LABEL[r.action]}
+        </span>
+      ),
+      hideOnMobile: true,
+      className: 'w-28',
+    },
+    {
+      id: 'held',
+      header: t('overviewPage.holds.created'),
+      cell: (r) => (
+        <span className="text-meta text-muted-foreground font-mono tabular-nums">
+          {formatHeldAt(r.heldAt, i18n.language)}
+        </span>
+      ),
+      hideOnMobile: true,
+      className: 'w-36',
+    },
+    {
+      id: 'actions',
+      header: '',
+      cell: (r) => (
+        <div className="flex items-center justify-end gap-1.5">
+          {/* Dismiss — safe path, no drawer. */}
+          {canDismiss && (
+            <button
+              type="button"
+              onClick={() => handleDismiss(r)}
+              disabled={dismissingId === r.id || dismiss.isPending}
+              aria-label={t('overviewPage.holds.dismissLabel', { name: r.campaign })}
+              className={cn(
+                'inline-flex items-center justify-center w-8 h-8 rounded-full',
+                'text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'disabled:opacity-50 disabled:cursor-not-allowed'
+              )}
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {/* Override — affects live spend, so it opens the drawer. */}
+          {canOverride && r.canConfirm && (
+            <button
+              type="button"
+              onClick={() => setPending(r)}
+              aria-label={t('overviewPage.holds.reviewLabel', { name: r.campaign })}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full',
+                'text-meta font-medium',
+                'bg-card border border-border text-foreground',
+                'hover:border-primary/50 hover:bg-muted transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              )}
+            >
+              {t('overviewPage.holds.review')}
+            </button>
+          )}
+        </div>
+      ),
+      className: 'w-40 text-end',
+    },
+  ];
 
   return (
     <>
@@ -227,7 +251,7 @@ function TrustHoldsView({ rows, loading }: { rows: TrustHoldRow[]; loading?: boo
         icon={AlertCircle}
         title="Trust holds"
         description="Automations the trust gate is holding for manual review."
-        tone="critical"
+        tone={rows.length > 0 ? 'critical' : 'neutral'}
       />
 
       {errorMsg && (
@@ -244,7 +268,8 @@ function TrustHoldsView({ rows, loading }: { rows: TrustHoldRow[]; loading?: boo
         columns={columns}
         rowKey={(r) => r.id}
         loading={loading}
-        emptyMessage="No trust holds in the last 24 hours."
+        error={error}
+        emptyMessage={t('overviewPage.holds.empty')}
         ariaLabel="Trust holds"
       />
 
@@ -256,56 +281,32 @@ function TrustHoldsView({ rows, loading }: { rows: TrustHoldRow[]; loading?: boo
             setErrorMsg(null);
           }
         }}
-        title={
-          pending
-            ? `${TRUST_ACTION_LABEL[pending.recommendedAction]} ${pending.campaign}?`
-            : 'Confirm action'
-        }
-        description={
-          pending
-            ? `Approving will fire the autopilot's ${TRUST_ACTION_LABEL[pending.recommendedAction].toLowerCase()} action against the live ad platform. This affects spend immediately.`
-            : ''
-        }
-        variant={drawerVariant}
-        confirmLabel={
-          pending
-            ? `Approve ${TRUST_ACTION_LABEL[pending.recommendedAction].toLowerCase()}`
-            : 'Confirm'
-        }
-        cancelLabel="Keep holding"
-        onConfirm={handleApproveConfirm}
-        loading={approve.isPending}
+        title={t('overviewPage.holds.drawerTitle', { name: pending?.campaign ?? '' })}
+        description={t('overviewPage.holds.drawerDescription')}
+        variant="destructive"
+        confirmLabel={t('overviewPage.holds.override')}
+        cancelLabel={t('overviewPage.holds.keep')}
+        onConfirm={handleOverride}
+        loading={confirm.isPending}
       >
         {pending && (
           <Card className="p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                Campaign
-              </span>
-              <span className="text-body font-medium text-foreground truncate ml-3">
-                {pending.campaign}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                Account
-              </span>
-              <span className="text-body text-muted-foreground">{pending.account}</span>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono pt-0.5">
-                Violation
-              </span>
-              <span className="text-body text-foreground text-right">{pending.violation}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono">
-                Action
-              </span>
-              <span className="text-body font-medium text-foreground">
-                {TRUST_ACTION_LABEL[pending.recommendedAction]}
-              </span>
-            </div>
+            {[
+              [t('overviewPage.holds.campaign'), pending.campaign],
+              [t('overviewPage.holds.platform'), pending.platform],
+              [
+                t('overviewPage.holds.reason'),
+                pending.reason ?? t('overviewPage.holds.noReason'),
+              ],
+              [t('overviewPage.holds.action'), ACTION_LABEL[pending.action]],
+            ].map(([label, value]) => (
+              <div key={label} className="flex items-start justify-between gap-3">
+                <span className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono pt-0.5">
+                  {label}
+                </span>
+                <span className="text-body text-foreground text-end">{value}</span>
+              </div>
+            ))}
           </Card>
         )}
       </ConfirmDrawer>
@@ -320,7 +321,22 @@ function extractError(err: unknown): string {
 
 // ───────────────────────── Signal drops ─────────────────────────
 
-function SignalDropsView({ loading }: { loading?: boolean }) {
+const SIGNAL_VARIANT = {
+  ok: 'healthy',
+  risk: 'degraded',
+  degraded: 'degraded',
+  critical: 'unhealthy',
+  no_data: 'neutral',
+} as const;
+
+function SignalDropsView({
+  signal,
+  loading,
+}: {
+  signal: SignalDetail | null;
+  loading?: boolean;
+}) {
+  const { t } = useTranslation();
   if (loading) {
     return (
       <>
@@ -334,55 +350,67 @@ function SignalDropsView({ loading }: { loading?: boolean }) {
     );
   }
 
-  const d = mockSignalDrop;
-  const lossPct = Math.round((1 - d.recentEvents / d.expectedEvents) * 100);
-  const pipelineTone =
-    d.pipelineHealth === 'healthy'
-      ? 'healthy'
-      : d.pipelineHealth === 'degraded'
-        ? 'degraded'
-        : 'unhealthy';
+  const hasDrop = signal?.status === 'degraded' || signal?.status === 'critical';
+  const measured = signal !== null && signal.status !== 'no_data';
 
   return (
     <>
       <FocusHeader
         icon={AlertTriangle}
         title="Signal drops"
-        description="Event-quality fell below the trust gate threshold. Investigate before resuming."
-        tone="warning"
+        description={
+          hasDrop
+            ? 'Event-quality fell below the trust gate threshold. Investigate before resuming.'
+            : measured
+              ? t('overviewPage.signal.noDrop')
+              : t('overviewPage.signal.noData')
+        }
+        tone={hasDrop ? 'warning' : 'neutral'}
       />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-        <Card className="p-5">
-          <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
-            EMQ score
-          </p>
-          <p className="text-display-xs font-medium tabular-nums text-foreground">
-            {d.emqScore}
-            <span className="text-meta text-danger font-mono ml-2">
-              {d.emqDelta > 0 ? '+' : ''}
-              {d.emqDelta}
-            </span>
-          </p>
-        </Card>
-        <Card className="p-5">
-          <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
-            Event loss
-          </p>
-          <p className="text-display-xs font-medium tabular-nums text-foreground">{lossPct}%</p>
-          <p className="text-meta text-muted-foreground mt-1 font-mono tabular-nums">
-            {d.recentEvents.toLocaleString()} / {d.expectedEvents.toLocaleString()} expected
-          </p>
-        </Card>
-        <Card className="p-5">
-          <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
-            Pipeline
-          </p>
-          <StatusPill variant={pipelineTone} size="md" pulse={pipelineTone !== 'healthy'}>
-            {d.pipelineHealth}
-          </StatusPill>
-          <p className="text-meta text-muted-foreground mt-3">{d.affectedPlatforms.join(' · ')}</p>
-        </Card>
-      </div>
+      {signal && signal.issues.length > 0 && (
+        <ul className="mb-5 list-disc ps-5 space-y-1 text-body text-foreground">
+          {signal.issues.map((issue) => (
+            <li key={issue}>{issue}</li>
+          ))}
+        </ul>
+      )}
+      {measured && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <Card className="p-5">
+            <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
+              EMQ score
+            </p>
+            <p className="text-display-xs font-medium tabular-nums text-foreground">
+              {signal.emqScore === null ? '—' : Math.round(signal.emqScore)}
+            </p>
+          </Card>
+          <Card className="p-5">
+            <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
+              Event loss
+            </p>
+            <p className="text-display-xs font-medium tabular-nums text-foreground">
+              {signal.eventLossPct === null ? '—' : `${signal.eventLossPct.toFixed(1)}%`}
+            </p>
+          </Card>
+          <Card className="p-5">
+            <p className="text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono mb-2">
+              Pipeline
+            </p>
+            <StatusPill
+              variant={SIGNAL_VARIANT[signal.status]}
+              size="md"
+              pulse={signal.status !== 'ok'}
+            >
+              {t(`overviewPage.signal.status.${signal.status}`)}
+            </StatusPill>
+            {signal.affectedPlatforms.length > 0 && (
+              <p className="text-meta text-muted-foreground mt-3 capitalize">
+                {signal.affectedPlatforms.join(' · ')}
+              </p>
+            )}
+          </Card>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -405,55 +433,64 @@ function SignalDropsView({ loading }: { loading?: boolean }) {
 
 // ───────────────────────── Pacing breaches ─────────────────────
 
-function PacingBreachesView({ rows, loading }: { rows: PacingBreachRow[]; loading?: boolean }) {
-  const columns: DataTableColumn<PacingBreachRow>[] = useMemo(
-    () => [
-      {
-        id: 'target',
-        header: 'Target',
-        cell: (r) => <span className="text-foreground font-medium truncate">{r.target}</span>,
-      },
-      {
-        id: 'spent',
-        header: 'Spent',
-        cell: (r) => (
-          <span className="text-foreground tabular-nums font-mono">
-            ${r.spent.toLocaleString()}
-            <span className="text-muted-foreground ml-1.5">/ ${r.budget.toLocaleString()}</span>
-          </span>
-        ),
-        sortable: true,
-        sortAccessor: (r) => r.spent,
-      },
-      {
-        id: 'pct',
-        header: '% of target',
-        cell: (r) => (
-          <span
-            className={cn(
-              'tabular-nums font-mono',
-              r.percentOfTarget > 110 || r.percentOfTarget < 80 ? 'text-warning' : 'text-foreground'
-            )}
-          >
-            {r.percentOfTarget}%
-          </span>
-        ),
-        sortable: true,
-        sortAccessor: (r) => r.percentOfTarget,
-        className: 'w-32',
-      },
-      {
-        id: 'days',
-        header: 'Days left',
-        cell: (r) => (
-          <span className="text-muted-foreground tabular-nums font-mono">{r.daysRemaining}d</span>
-        ),
-        hideOnMobile: true,
-        className: 'w-24',
-      },
-    ],
-    []
-  );
+function PacingBreachesView({
+  rows,
+  loading,
+  error,
+}: {
+  rows: PacingBreachRow[];
+  loading?: boolean;
+  error?: string;
+}) {
+  const { t, i18n } = useTranslation();
+  // Targets can be money, counts or ratios, so values show without a unit,
+  // as on the Pacing page.
+  const fmt = (value: number) =>
+    value.toLocaleString(i18n.language, { maximumFractionDigits: 2 });
+
+  const columns: DataTableColumn<PacingBreachRow>[] = [
+    {
+      id: 'target',
+      header: 'Target',
+      cell: (r) => (
+        <div className="min-w-0">
+          <p className="text-foreground font-medium truncate">{r.target}</p>
+          <p className="text-meta text-muted-foreground mt-0.5">
+            {t(`pacing.newTarget.metrics.${r.metric}`)}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'actual',
+      header: t('overviewPage.pacing.actualVsTarget'),
+      cell: (r) => (
+        <span className="text-foreground tabular-nums font-mono">
+          {fmt(r.actual)}
+          <span className="text-muted-foreground ms-1.5">/ {fmt(r.targetValue)}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'pct',
+      header: t('overviewPage.pacing.pctOfPlan'),
+      cell: (r) => (
+        <span className="tabular-nums font-mono text-warning">{Math.round(r.pacingPct)}%</span>
+      ),
+      sortable: true,
+      sortAccessor: (r) => r.pacingPct,
+      className: 'w-36',
+    },
+    {
+      id: 'days',
+      header: 'Days left',
+      cell: (r) => (
+        <span className="text-muted-foreground tabular-nums font-mono">{r.daysRemaining}d</span>
+      ),
+      hideOnMobile: true,
+      className: 'w-24',
+    },
+  ];
 
   return (
     <>
@@ -461,14 +498,15 @@ function PacingBreachesView({ rows, loading }: { rows: PacingBreachRow[]; loadin
         icon={AlertTriangle}
         title="Pacing breaches"
         description="Targets either over- or under-pacing relative to the period plan."
-        tone="warning"
+        tone={rows.length > 0 ? 'warning' : 'neutral'}
       />
       <DataTable
         data={rows}
         columns={columns}
         rowKey={(r) => r.id}
         loading={loading}
-        emptyMessage="All targets pacing within tolerance."
+        error={error}
+        emptyMessage={t('overviewPage.pacing.empty')}
         ariaLabel="Pacing breaches"
       />
     </>
@@ -504,7 +542,7 @@ function AutopilotPendingView({
         header: 'Action',
         cell: (r) => (
           <span className="text-meta text-muted-foreground font-mono uppercase tracking-[0.06em]">
-            {r.action.replace('_', ' ')}
+            {ACTION_LABEL[r.action]}
           </span>
         ),
         hideOnMobile: true,
@@ -512,16 +550,7 @@ function AutopilotPendingView({
       {
         id: 'trust',
         header: 'Trust',
-        cell: (r) => (
-          <span
-            className={cn(
-              'tabular-nums font-mono',
-              r.trust >= 70 ? 'text-success' : r.trust >= 40 ? 'text-warning' : 'text-danger'
-            )}
-          >
-            {r.trust}
-          </span>
-        ),
+        cell: (r) => <TrustScore value={r.trust} />,
         className: 'w-20',
       },
     ],
@@ -550,30 +579,54 @@ function AutopilotPendingView({
 
 // ───────────────────────── All clear ───────────────────────────
 
-function AllClearView({ loading }: { loading?: boolean }) {
+/** Daily rollups are keyed by UTC calendar day. */
+function lastThirtyDays() {
+  const day = (offset: number) =>
+    new Date(Date.now() - offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return { startDate: day(29), endDate: day(0) };
+}
+
+function AllClearView({ nominal, loading }: { nominal: boolean; loading?: boolean }) {
+  const { t, i18n } = useTranslation();
+  const { startDate, endDate } = lastThirtyDays();
+  const daily = useDailyKPIs({ startDate, endDate });
+
   return (
     <>
-      <FocusHeader
-        icon={CheckCircle2}
-        title="System nominal"
-        description="All signals operational. Recent revenue vs. spend."
-        tone="success"
-      />
+      {nominal ? (
+        <FocusHeader
+          icon={CheckCircle2}
+          title="System nominal"
+          description="All signals operational. Recent revenue vs. spend."
+          tone="success"
+        />
+      ) : (
+        <FocusHeader
+          icon={AlertCircle}
+          title={t('overviewPage.noAlerts.title')}
+          description={t('overviewPage.noAlerts.description')}
+        />
+      )}
       <LineChart
-        data={mockRevenueSpend}
+        data={daily.data ?? []}
         series={[
           { dataKey: 'revenue', name: 'Revenue' },
           { dataKey: 'spend', name: 'Spend' },
         ]}
         xKey="date"
-        loading={loading}
+        loading={loading || daily.isLoading}
+        error={daily.isError ? t('overviewPage.daily.error') : undefined}
+        emptyMessage={t('overviewPage.daily.empty')}
         height={260}
         xFormat={(v) => {
           if (typeof v !== 'string') return String(v);
-          const d = new Date(v);
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          return new Date(v).toLocaleDateString(i18n.language, {
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC',
+          });
         }}
-        yFormat={(v) => `$${(v / 1000).toFixed(0)}k`}
+        yFormat={(v) => `$${formatCompactNumber(v)}`}
         tooltipFormat={(v) => `$${v.toLocaleString()}`}
       />
     </>
@@ -582,18 +635,34 @@ function AllClearView({ loading }: { loading?: boolean }) {
 
 // ───────────────────────── Router ──────────────────────────────
 
-export function FocusPane({ focus, autopilotPending = [], loading }: FocusPaneProps) {
+export function FocusPane({
+  focus,
+  autopilotPending = [],
+  trustHolds = [],
+  trustHoldsError,
+  pacingBreaches = [],
+  pacingError,
+  signal = null,
+  nominal = false,
+  loading,
+}: FocusPaneProps) {
   return (
     <Card className="p-6">
-      {focus === 'trust-holds' && <TrustHoldsView rows={mockTrustHolds} loading={loading} />}
-      {focus === 'signal-drops' && <SignalDropsView loading={loading} />}
+      {focus === 'trust-holds' && (
+        <TrustHoldsView rows={trustHolds} loading={loading} error={trustHoldsError ?? undefined} />
+      )}
+      {focus === 'signal-drops' && <SignalDropsView signal={signal} loading={loading} />}
       {focus === 'pacing-breaches' && (
-        <PacingBreachesView rows={mockPacingBreaches} loading={loading} />
+        <PacingBreachesView
+          rows={pacingBreaches}
+          loading={loading}
+          error={pacingError ?? undefined}
+        />
       )}
       {focus === 'autopilot-pending' && (
         <AutopilotPendingView rows={autopilotPending} loading={loading} />
       )}
-      {focus === 'all-clear' && <AllClearView loading={loading} />}
+      {focus === 'all-clear' && <AllClearView nominal={nominal} loading={loading} />}
     </Card>
   );
 }

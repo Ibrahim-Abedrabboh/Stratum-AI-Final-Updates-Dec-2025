@@ -106,15 +106,23 @@ async function mockApiResponses(page: Page) {
     })
   })
 
-  await page.route('**/api/v1/tenants/*/signal-health', async (route) => {
+  await page.route('**/api/v1/trust/tenant/*/signal-health**', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        data: [
-          { platform: 'meta', status: 'ok', emq_score: 88, event_loss_pct: 2 },
-          { platform: 'google', status: 'risk', emq_score: 72, event_loss_pct: 8 },
-        ]
+        success: true,
+        data: {
+          status: 'risk',
+          automation_blocked: false,
+          cards: [],
+          platform_rows: [
+            { platform: 'meta', status: 'ok', emq_score: 88, event_loss_pct: 2 },
+            { platform: 'google', status: 'risk', emq_score: 72, event_loss_pct: 8 },
+          ],
+          issues: [],
+          actions: [],
+        }
       })
     })
   })
@@ -284,6 +292,8 @@ test.describe('Signal Hub', () => {
     // Should show platform signal health
     const metaCard = page.locator('text=meta').or(page.locator('text=Meta'))
     await expect(metaCard.first()).toBeVisible({ timeout: 10000 })
+    // The figure the API served, not a built-in sample
+    await expect(page.getByText('88', { exact: true })).toBeVisible()
   })
 
   test('should display signal diagnostics', async ({ page }) => {

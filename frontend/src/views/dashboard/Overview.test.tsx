@@ -17,15 +17,21 @@ import { HelmetProvider } from 'react-helmet-async';
 // AuthContext → main.tsx → createRoot (pre-existing module-load
 // side-effect tracked separately).
 vi.mock('./overview/useOverviewData', async () => {
-  const mock = await import('./overview/mockData');
+  const mock = await import('./overview/__fixtures__/overviewFixtures');
   return {
     useOverviewData: () => ({
       kpis: mock.mockKpis,
       alertSummaries: mock.mockAlertSummaries,
       autopilotDecisions: mock.mockAutopilotDecisions,
+      trustHolds: [],
+      trustHoldsError: null,
+      pacingBreaches: [],
+      pacingError: null,
+      signal: null,
+      nominal: false,
       isLoading: false,
       error: null,
-      isMock: true,
+      hasTenant: true,
     }),
   };
 });
@@ -48,10 +54,17 @@ vi.mock('@/contexts/AuthContext', () => ({
 }));
 
 vi.mock('@/api/autopilot', () => ({
-  useApproveAction: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
+  useConfirmAction: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
   useDismissAction: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
 }));
 
+vi.mock('@/components/auth/ProtectedRoute', () => ({ meetsRoleRequirement: () => true }));
+vi.mock('@/api/pacing', () => ({
+  useDailyKPIs: () => ({ data: [], isLoading: false, isError: false }),
+}));
+vi.mock('./overview/CommandCenterPanel', () => ({ CommandCenterPanel: () => null }));
+
+import '@/i18n';
 import Overview from './Overview';
 
 beforeAll(() => {

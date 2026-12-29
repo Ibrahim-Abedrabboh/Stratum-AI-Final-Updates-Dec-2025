@@ -4,8 +4,8 @@
  * Three chips: 🔴 trust holds  ·  🟡 signal/pacing  ·  🔵 autopilot pending
  * Clicking a chip drives the FocusPane (selected-alert routing).
  *
- * If alerts = 0, the strip collapses to a single "All clear" chip in
- * a hairline-only treatment so the home doesn't feel empty.
+ * If alerts = 0, the strip collapses to a single line. It says "All clear"
+ * only when `nominal` confirms it; zero alerts alone can also mean no data.
  *
  * "Acknowledge" is intentionally NOT one-click destructive — it opens a
  * preview drawer (out of scope for this commit; the button currently
@@ -13,6 +13,7 @@
  */
 
 import { CheckCircle2, Bell } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/primitives/Card';
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,8 @@ interface SignalStripProps {
   onSelectFocus: (focus: FocusKey) => void;
   onAcknowledgeAll?: () => void;
   loading?: boolean;
+  /** Trust gate, signals and pacing are all confirmed good. */
+  nominal?: boolean;
 }
 
 const SEVERITY_VARIANT = {
@@ -68,9 +71,25 @@ export function SignalStrip({
   onSelectFocus,
   onAcknowledgeAll,
   loading,
+  nominal = false,
 }: SignalStripProps) {
+  const { t } = useTranslation();
   const totalCount = summaries.reduce((sum, s) => sum + s.count, 0);
   const allClear = !loading && totalCount === 0;
+
+  if (allClear && !nominal) {
+    return (
+      <Card className="px-5 py-3 flex items-center gap-3">
+        <Bell className="w-4 h-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
+        <div className="flex-1 min-w-0">
+          <p className="text-body font-medium text-foreground">{t('overviewPage.noAlerts.title')}</p>
+          <p className="text-meta text-muted-foreground">
+            {t('overviewPage.noAlerts.description')}
+          </p>
+        </div>
+      </Card>
+    );
+  }
 
   if (allClear) {
     return (

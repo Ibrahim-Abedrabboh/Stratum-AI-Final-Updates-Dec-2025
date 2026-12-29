@@ -32,6 +32,8 @@ interface EmqFixPlaybookPanelProps {
   onApply?: (item: PlaybookItem) => void
   maxItems?: number
   showEstimates?: boolean
+  /** Shown when there are no items. */
+  emptyMessage?: string
   className?: string
 }
 
@@ -69,6 +71,7 @@ export function EmqFixPlaybookPanel({
   onApply,
   maxItems = 5,
   showEstimates = true,
+  emptyMessage = 'No fixes to show',
   className,
 }: EmqFixPlaybookPanelProps) {
   const displayItems = items.slice(0, maxItems)
@@ -86,7 +89,7 @@ export function EmqFixPlaybookPanel({
             <WrenchScrewdriverIcon className="w-5 h-5 text-stratum-400" />
           </div>
           <div>
-            <h3 className="font-semibold text-white">Fix Playbook</h3>
+            <h3 className="font-semibold text-foreground">Fix Playbook</h3>
             <p className="text-sm text-muted-foreground">
               {items.filter(i => i.status === 'pending').length} fixes pending
             </p>
@@ -96,6 +99,9 @@ export function EmqFixPlaybookPanel({
 
       {/* Items */}
       <div className="divide-y divide-foreground/5">
+        {items.length === 0 && (
+          <p className="p-6 text-center text-sm text-muted-foreground">{emptyMessage}</p>
+        )}
         {displayItems.map((item, index) => {
           const priority = priorityConfig[item.priority]
           const isCompleted = item.status === 'completed'
@@ -130,7 +136,7 @@ export function EmqFixPlaybookPanel({
                     <div>
                       <h4 className={cn(
                         'font-medium',
-                        isCompleted ? 'text-muted-foreground line-through' : 'text-white'
+                        isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'
                       )}>
                         {item.title}
                       </h4>

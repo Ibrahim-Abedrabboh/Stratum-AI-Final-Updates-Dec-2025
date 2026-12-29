@@ -108,6 +108,7 @@ async def get_emq_score(
     - confidenceBand: Data quality band (reliable/directional/unsafe)
     - drivers: Individual EMQ driver components
     - lastUpdated: Timestamp of last score calculation
+    - noData: True when there is no signal data and the figures are placeholders
     """
     validate_tenant_access(request, tenant_id)
 
@@ -134,6 +135,7 @@ async def get_emq_score(
         confidenceBand=data["confidenceBand"],
         drivers=drivers,
         lastUpdated=data["lastUpdated"],
+        noData=data.get("noData", False),
     )
 
     return APIResponse(success=True, data=response_data)

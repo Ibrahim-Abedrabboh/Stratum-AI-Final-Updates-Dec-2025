@@ -15,6 +15,7 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
 
 import { KpiStrip } from './overview/KpiStrip';
 import { SignalStrip } from './overview/SignalStrip';
@@ -56,7 +57,22 @@ function pickDefaultFocus(summaries: AlertSummary[]): FocusKey {
 export default function Overview() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { kpis, alertSummaries, autopilotDecisions, isLoading, error, isMock } = useOverviewData();
+  const { t } = useTranslation();
+
+  const {
+    kpis,
+    alertSummaries,
+    autopilotDecisions,
+    trustHolds,
+    trustHoldsError,
+    pacingBreaches,
+    pacingError,
+    signal,
+    nominal,
+    isLoading,
+    error,
+    hasTenant,
+  } = useOverviewData();
   const { user } = useAuth();
   const tenantId = user?.tenant_id ?? 0;
   const summaries = alertSummaries;
@@ -104,15 +120,13 @@ export default function Overview() {
               What needs your attention right now.
             </p>
           </div>
-          {isMock && (
-            <span
-              className="flex-shrink-0 text-meta uppercase tracking-[0.06em] font-mono text-muted-foreground border border-border rounded-full px-3 py-1"
-              title="Showing mock data — no tenant context detected."
-            >
-              Demo data
-            </span>
-          )}
         </header>
+
+        {!hasTenant && (
+          <p role="status" className="text-body text-muted-foreground">
+            {t('overviewPage.noWorkspace')}
+          </p>
+        )}
 
         <KpiStrip kpis={kpis} loading={isLoading} error={error ?? undefined} />
 
@@ -122,6 +136,7 @@ export default function Overview() {
           onSelectFocus={setFocus}
           onAcknowledgeAll={handleAcknowledgeAll}
           loading={isLoading}
+          nominal={nominal}
         />
 
         {/* Outcome-triggered upgrade nudge — renders only when the
@@ -131,11 +146,21 @@ export default function Overview() {
             invisible in production until Phase B lands. */}
         <OutcomeNudge />
 
-        <FocusPane focus={selectedFocus} autopilotPending={autopilotPending} loading={isLoading} />
+        <FocusPane
+          focus={selectedFocus}
+          autopilotPending={autopilotPending}
+          trustHolds={trustHolds}
+          trustHoldsError={trustHoldsError}
+          pacingBreaches={pacingBreaches}
+          pacingError={pacingError}
+          signal={signal}
+          nominal={nominal}
+          loading={isLoading}
+        />
 
         {/* Campaign actions from the nightly stored scaling scores. Needs a
-            real tenant, so the demo-data state leaves it out. */}
-        {!isMock && tenantId > 0 && <CommandCenterPanel tenantId={tenantId} />}
+            real tenant. */}
+        {hasTenant && tenantId > 0 && <CommandCenterPanel tenantId={tenantId} />}
 
         <RecentAutopilot
           rows={autopilotDecisions}

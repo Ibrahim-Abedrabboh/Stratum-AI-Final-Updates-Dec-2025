@@ -5,140 +5,49 @@
  * with filtering, marking as read, and quick actions.
  */
 
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Activity,
-  AlertTriangle,
   Bell,
   Check,
   CheckCheck,
   Clock,
+  CreditCard,
+  Lock,
+  Plug,
   Settings,
   Shield,
-  Trash2,
   TrendingUp,
-  Users,
   X,
-  XCircle,
-  Zap,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  useMarkNotificationsRead,
+  useNotifications,
+  type AppNotification,
+} from '@/api/notifications';
 import { cn } from '@/lib/utils';
 
-export type NotificationType =
-  | 'trust_gate_pass'
-  | 'trust_gate_hold'
-  | 'trust_gate_block'
-  | 'signal_health'
-  | 'anomaly'
-  | 'campaign'
-  | 'segment'
-  | 'system';
-
-export interface Notification {
-  id: string;
-  type: NotificationType;
-  title: string;
-  message: string;
-  timestamp: Date;
-  read: boolean;
-  actionUrl?: string;
-  metadata?: Record<string, unknown>;
-}
-
-// Demo notifications
-const DEMO_NOTIFICATIONS: Notification[] = [
-  {
-    id: '1',
-    type: 'trust_gate_block',
-    title: 'Trust Gate Blocked',
-    message: 'Budget reallocation for "Summer Sale" blocked due to low signal health (42/100)',
-    timestamp: new Date(Date.now() - 5 * 60 * 1000),
-    read: false,
-    actionUrl: '/dashboard/rules',
-  },
-  {
-    id: '2',
-    type: 'anomaly',
-    title: 'Anomaly Detected',
-    message: 'CTR dropped 45% on Google Ads campaign "Brand Awareness Q1"',
-    timestamp: new Date(Date.now() - 15 * 60 * 1000),
-    read: false,
-    actionUrl: '/dashboard/campaigns',
-  },
-  {
-    id: '3',
-    type: 'trust_gate_pass',
-    title: 'Automation Executed',
-    message: 'Creative rotation completed for "Retargeting" campaign',
-    timestamp: new Date(Date.now() - 30 * 60 * 1000),
-    read: false,
-  },
-  {
-    id: '4',
-    type: 'signal_health',
-    title: 'Signal Health Improved',
-    message: 'Overall signal health increased to 85/100 (+8 from yesterday)',
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    read: true,
-  },
-  {
-    id: '5',
-    type: 'segment',
-    title: 'Segment Updated',
-    message: '"Champions" segment now has 8,500 profiles (+340 this week)',
-    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
-    read: true,
-  },
-  {
-    id: '6',
-    type: 'trust_gate_hold',
-    title: 'Automation on Hold',
-    message: 'Bid adjustment paused - monitoring signal quality',
-    timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
-    read: true,
-  },
-  {
-    id: '7',
-    type: 'campaign',
-    title: 'Campaign Milestone',
-    message: '"TikTok Product Launch" reached 1M impressions',
-    timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    read: true,
-  },
-  {
-    id: '8',
-    type: 'system',
-    title: 'New Feature Available',
-    message: 'Audience Sync now supports Snapchat! Connect your account.',
-    timestamp: new Date(Date.now() - 48 * 60 * 60 * 1000),
-    read: true,
-    actionUrl: '/dashboard/cdp/audience-sync',
-  },
-];
-
-const getNotificationIcon = (type: NotificationType) => {
-  switch (type) {
-    case 'trust_gate_pass':
-      return { icon: Shield, color: 'text-green-500', bg: 'bg-green-500/10' };
-    case 'trust_gate_hold':
-      return { icon: AlertTriangle, color: 'text-yellow-500', bg: 'bg-yellow-500/10' };
-    case 'trust_gate_block':
-      return { icon: XCircle, color: 'text-red-500', bg: 'bg-red-500/10' };
-    case 'signal_health':
-      return { icon: Activity, color: 'text-cyan-500', bg: 'bg-cyan-500/10' };
-    case 'anomaly':
-      return { icon: Zap, color: 'text-purple-500', bg: 'bg-purple-500/10' };
-    case 'campaign':
-      return { icon: TrendingUp, color: 'text-blue-500', bg: 'bg-blue-500/10' };
-    case 'segment':
-      return { icon: Users, color: 'text-orange-500', bg: 'bg-orange-500/10' };
-    case 'system':
-      return { icon: Settings, color: 'text-gray-500', bg: 'bg-gray-500/10' };
-    default:
-      return { icon: Bell, color: 'text-gray-500', bg: 'bg-gray-500/10' };
-  }
+const CATEGORY_ICON: Record<string, typeof Bell> = {
+  trust_gate: Shield,
+  campaign: TrendingUp,
+  billing: CreditCard,
+  security: Lock,
+  integration: Plug,
+  system: Settings,
 };
+
+const TYPE_TONE: Record<string, { color: string; bg: string }> = {
+  success: { color: 'text-success', bg: 'bg-success/10' },
+  warning: { color: 'text-warning', bg: 'bg-warning/10' },
+  alert: { color: 'text-warning', bg: 'bg-warning/10' },
+  error: { color: 'text-danger', bg: 'bg-danger/10' },
+};
+
+const getNotificationIcon = ({ type, category }: AppNotification) => ({
+  icon: CATEGORY_ICON[category] ?? Bell,
+  ...(TYPE_TONE[type] ?? { color: 'text-muted-foreground', bg: 'bg-muted' }),
+});
 
 const formatTimestamp = (date: Date) => {
   const now = new Date();
@@ -160,28 +69,24 @@ interface NotificationCenterProps {
 }
 
 export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps) {
-  const [notifications, setNotifications] = useState<Notification[]>(DEMO_NOTIFICATIONS);
+  const { t } = useTranslation();
+  const query = useNotifications({ limit: 50 });
+  const markRead = useMarkNotificationsRead();
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const notifications = query.data ?? [];
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   const filteredNotifications =
-    filter === 'unread' ? notifications.filter((n) => !n.read) : notifications;
+    filter === 'unread' ? notifications.filter((n) => !n.is_read) : notifications;
 
-  const markAsRead = (id: string) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  };
+  const markAsRead = (id: number) => markRead.mutate({ notification_ids: [id] });
 
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  };
-
-  const deleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
-
-  const clearAll = () => {
-    setNotifications([]);
+  // An empty panel must not claim "all caught up" while loading or after a failure.
+  const statusText = () => {
+    if (query.isLoading) return t('dataState.loading');
+    if (query.isError) return t('dataState.error');
+    return unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!';
   };
 
   // Close on escape
@@ -225,7 +130,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                 <div>
                   <h2 className="font-semibold">Notifications</h2>
                   <p className="text-xs text-muted-foreground">
-                    {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
+                    {statusText()}
                   </p>
                 </div>
               </div>
@@ -263,22 +168,12 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
               <div className="flex items-center gap-1">
                 {unreadCount > 0 && (
                   <button
-                    onClick={markAllAsRead}
+                    onClick={() => markRead.mutate({})}
                     aria-label="Mark all as read"
                     className="p-1.5 rounded-lg hover:bg-accent transition-colors"
                     title="Mark all as read"
                   >
                     <CheckCheck className="h-4 w-4" />
-                  </button>
-                )}
-                {notifications.length > 0 && (
-                  <button
-                    onClick={clearAll}
-                    aria-label="Clear all"
-                    className="p-1.5 rounded-lg hover:bg-accent text-muted-foreground hover:text-destructive transition-colors"
-                    title="Clear all"
-                  >
-                    <Trash2 className="h-4 w-4" />
                   </button>
                 )}
               </div>
@@ -293,15 +188,17 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                   </div>
                   <h3 className="font-medium mb-1">No notifications</h3>
                   <p className="text-sm text-muted-foreground">
-                    {filter === 'unread'
-                      ? "You've read all notifications"
-                      : "You're all caught up!"}
+                    {query.data
+                      ? filter === 'unread'
+                        ? "You've read all notifications"
+                        : "You're all caught up!"
+                      : statusText()}
                   </p>
                 </div>
               ) : (
                 <div className="divide-y">
                   {filteredNotifications.map((notification) => {
-                    const { icon: Icon, color, bg } = getNotificationIcon(notification.type);
+                    const { icon: Icon, color, bg } = getNotificationIcon(notification);
                     return (
                       <motion.div
                         key={notification.id}
@@ -310,12 +207,12 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                         exit={{ opacity: 0, x: -20 }}
                         className={cn(
                           'group relative px-4 py-3 hover:bg-accent/50 transition-colors cursor-pointer',
-                          !notification.read && 'bg-primary/5'
+                          !notification.is_read && 'bg-primary/5'
                         )}
                         onClick={() => {
-                          markAsRead(notification.id);
-                          if (notification.actionUrl && notification.actionUrl.startsWith('/')) {
-                            window.location.href = notification.actionUrl;
+                          if (!notification.is_read) markAsRead(notification.id);
+                          if (notification.action_url && notification.action_url.startsWith('/')) {
+                            window.location.href = notification.action_url;
                           }
                         }}
                       >
@@ -333,12 +230,12 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                               <h4
                                 className={cn(
                                   'text-sm font-medium truncate',
-                                  !notification.read && 'font-semibold'
+                                  !notification.is_read && 'font-semibold'
                                 )}
                               >
                                 {notification.title}
                               </h4>
-                              {!notification.read && (
+                              {!notification.is_read && (
                                 <span className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1.5" />
                               )}
                             </div>
@@ -348,7 +245,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                             <div className="flex items-center gap-2 mt-2">
                               <Clock className="h-3 w-3 text-muted-foreground" />
                               <span className="text-xs text-muted-foreground">
-                                {formatTimestamp(notification.timestamp)}
+                                {formatTimestamp(new Date(notification.created_at))}
                               </span>
                             </div>
                           </div>
@@ -356,7 +253,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
 
                         {/* Quick actions on hover */}
                         <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                          {!notification.read && (
+                          {!notification.is_read && (
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -368,16 +265,6 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                               <Check className="h-3.5 w-3.5" />
                             </button>
                           )}
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteNotification(notification.id);
-                            }}
-                            className="p-1.5 rounded-lg bg-card border hover:bg-destructive/10 hover:text-destructive transition-colors"
-                            title="Delete"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
                         </div>
                       </motion.div>
                     );

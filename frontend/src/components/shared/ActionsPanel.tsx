@@ -23,6 +23,10 @@ interface ActionsPanelProps {
   onQueue?: (action: Action) => void
   onApplyAll?: (actions: Action[]) => void
   maxActions?: number
+  /** Hide the apply and dismiss buttons, for advice that is not a queued action. */
+  readOnly?: boolean
+  /** Shown when there are no pending actions. */
+  emptyMessage?: string
   className?: string
 }
 
@@ -55,6 +59,8 @@ export function ActionsPanel({
   onQueue,
   onApplyAll,
   maxActions = 10,
+  readOnly = false,
+  emptyMessage = 'No pending actions',
   className,
 }: ActionsPanelProps) {
   const [activeFilter, setActiveFilter] = useState<ActionType | 'all'>('all')
@@ -86,7 +92,7 @@ export function ActionsPanel({
       <div className="p-4 border-b border-foreground/10">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-white">Actions</h3>
+            <h3 className="font-semibold text-foreground">Actions</h3>
             <p className="text-sm text-muted-foreground">
               {pendingActions.length} actions pending
             </p>
@@ -129,7 +135,7 @@ export function ActionsPanel({
                 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-colors whitespace-nowrap',
                 activeFilter === tab.type
                   ? 'bg-stratum-500/10 text-stratum-400'
-                  : 'text-muted-foreground hover:text-white'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <Icon className="w-4 h-4" />
@@ -160,6 +166,7 @@ export function ActionsPanel({
               onDismiss={onDismiss}
               onQueue={onQueue}
               disabled={isActionsDisabled}
+              showControls={!readOnly}
               compact
             />
           ))
@@ -168,7 +175,7 @@ export function ActionsPanel({
             <div className="w-12 h-12 rounded-full bg-surface-tertiary flex items-center justify-center mx-auto mb-3">
               <SparklesIcon className="w-6 h-6 text-muted-foreground" />
             </div>
-            <p className="text-muted-foreground">No pending actions</p>
+            <p className="text-muted-foreground">{emptyMessage}</p>
           </div>
         )}
       </div>

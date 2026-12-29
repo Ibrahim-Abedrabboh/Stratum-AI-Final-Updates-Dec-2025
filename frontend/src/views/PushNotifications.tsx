@@ -2,7 +2,7 @@
 // Stratum AI — Push Notifications Manager
 // =============================================================================
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Bell,
   Send,
@@ -15,14 +15,14 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { API_BASE_URL } from '@/api/client';
+import { apiClient, type ApiResponse } from '@/api/client';
+import { getApiErrorMessage } from '@/lib/apiError';
 
 interface Notification {
   id: string;
   title: string;
   body: string;
   sent_count: number;
-  delivered_count: number;
   created_at: string;
 }
 
@@ -50,8 +50,29 @@ export default function PushNotifications() {
     sendToAll: true,
   });
 
-  const API_URL = API_BASE_URL;
-  const getToken = () => sessionStorage.getItem('access_token') || '';
+  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const [subs, history] = await Promise.all([
+        apiClient.get<ApiResponse<Subscriber[]>>('/push-notifications/subscribers'),
+        apiClient.get<ApiResponse<Notification[]>>('/push-notifications/history', {
+          params: { page_size: 100 },
+        }),
+      ]);
+      setSubscribers(subs.data.data);
+      setNotifications(history.data.data);
+      setLoaded(true);
+      setError(null);
+    } catch (err) {
+      setError(getApiErrorMessage(err));
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   useEffect(() => {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
@@ -77,66 +98,29 @@ export default function PushNotifications() {
         ) as BufferSource,
       });
 
-      const token = getToken();
-      await fetch(`${API_URL}/push-notifications/subscribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          endpoint: subscription.endpoint,
-          keys: subscription.toJSON().keys,
-          platform: 'web',
-        }),
+      await apiClient.post('/push-notifications/subscribe', {
+        endpoint: subscription.endpoint,
+        keys: subscription.toJSON().keys,
+        platform: 'web',
       });
-
-      setSubscribers((prev) => [
-        ...prev,
-        {
-          id: `sub_${Date.now()}`,
-          platform: 'web',
-          is_active: true,
-          created_at: new Date().toISOString(),
-        },
-      ]);
-    } catch {
-      // demo
-      setSubscribers((prev) => [
-        ...prev,
-        {
-          id: `sub_${Date.now()}`,
-          platform: 'web',
-          is_active: true,
-          created_at: new Date().toISOString(),
-        },
-      ]);
+      await load();
+    } catch (err) {
+      setError(getApiErrorMessage(err));
     }
   };
 
   const sendNotification = async () => {
-    const token = getToken();
     try {
-      const res = await fetch(`${API_URL}/push-notifications/send`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...form, send_to_all: form.sendToAll }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setNotifications((prev) => [data.data, ...prev]);
-        setForm({ title: '', body: '', url: 'https://stratumai.app', tag: '', sendToAll: true });
-      }
-    } catch {
-      // demo
-      const mock: Notification = {
-        id: `notif_${Date.now()}`,
-        title: form.title,
-        body: form.body,
-        sent_count: 12,
-        delivered_count: 11,
-        created_at: new Date().toISOString(),
-      };
-      setNotifications((prev) => [mock, ...prev]);
+      await apiClient.post('/push-notifications/send', { ...form, send_to_all: form.sendToAll });
+      setForm({ title: '', body: '', url: 'https://stratumai.app', tag: '', sendToAll: true });
+      await load();
+    } catch (err) {
+      setError(getApiErrorMessage(err));
     }
   };
+
+  // Counts stay a dash until they have loaded, so a failure never reads as 0.
+  const count = (value: number) => (loaded ? value : '—');
 
   if (!isSupported) {
     return (
@@ -162,7 +146,7 @@ export default function PushNotifications() {
             <div>
               <h1 className="text-2xl font-bold">Push Notifications</h1>
               <p className="text-sm text-muted-foreground">
-                Web push via VAPID · {subscribers.length} subscribers
+                Web push via VAPID · {count(subscribers.length)} subscribers
               </p>
             </div>
           </div>
@@ -175,6 +159,15 @@ export default function PushNotifications() {
             </button>
           )}
         </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-foreground"
+          >
+            {error}
+          </div>
+        )}
 
         {/* Permission Banner */}
         {permission === 'denied' && (
@@ -302,21 +295,16 @@ export default function PushNotifications() {
               </div>
 
               {/* Quick Stats */}
-              <div className="grid grid-cols-3 gap-3 mt-4">
+              <div className="grid grid-cols-2 gap-3 mt-4">
                 <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center">
                   <Users className="w-5 h-5 text-sky-400 mx-auto mb-1" />
-                  <div className="text-xl font-bold">{subscribers.length}</div>
+                  <div className="text-xl font-bold">{count(subscribers.length)}</div>
                   <div className="text-[10px] text-muted-foreground">Subscribers</div>
                 </div>
                 <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center">
                   <Send className="w-5 h-5 text-emerald-400 mx-auto mb-1" />
-                  <div className="text-xl font-bold">{notifications.length}</div>
+                  <div className="text-xl font-bold">{count(notifications.length)}</div>
                   <div className="text-[10px] text-muted-foreground">Sent</div>
-                </div>
-                <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center">
-                  <Globe className="w-5 h-5 text-purple-400 mx-auto mb-1" />
-                  <div className="text-xl font-bold">95%</div>
-                  <div className="text-[10px] text-muted-foreground">Delivery</div>
                 </div>
               </div>
             </div>
@@ -343,7 +331,7 @@ export default function PushNotifications() {
                 {subscribers.length === 0 && (
                   <tr>
                     <td colSpan={4} className="py-8 text-center text-muted-foreground text-sm">
-                      No subscribers yet. Click "Test Subscribe" to add one.
+                      {loaded ? 'No subscribers yet. Click "Test Subscribe" to add one.' : 'Subscribers have not loaded.'}
                     </td>
                   </tr>
                 )}
@@ -386,7 +374,7 @@ export default function PushNotifications() {
             {notifications.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
                 <Send className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                <p>No notifications sent yet.</p>
+                <p>{loaded ? 'No notifications sent yet.' : 'History has not loaded.'}</p>
               </div>
             )}
             {notifications.map((n) => (
@@ -405,7 +393,7 @@ export default function PushNotifications() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-muted-foreground">
-                    {n.delivered_count}/{n.sent_count} delivered
+                    {n.sent_count} subscribers targeted
                   </div>
                   <div className="text-[10px] text-muted-foreground">
                     {new Date(n.created_at).toLocaleString()}
@@ -418,22 +406,26 @@ export default function PushNotifications() {
 
         {/* Analytics Tab */}
         {activeTab === 'analytics' && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               {
                 label: 'Total Subscribers',
-                value: subscribers.length,
+                value: count(subscribers.length),
                 icon: Users,
                 color: 'text-sky-400',
               },
               {
                 label: 'Notifications Sent',
-                value: notifications.length,
+                value: count(notifications.length),
                 icon: Send,
                 color: 'text-emerald-400',
               },
-              { label: 'Click Rate', value: '12.5%', icon: BarChart3, color: 'text-amber-400' },
-              { label: 'Platforms', value: '1', icon: Globe, color: 'text-purple-400' },
+              {
+                label: 'Platforms',
+                value: count(new Set(subscribers.map((sub) => sub.platform)).size),
+                icon: Globe,
+                color: 'text-purple-400',
+              },
             ].map((m) => (
               <div
                 key={m.label}
