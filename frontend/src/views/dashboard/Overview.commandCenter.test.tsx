@@ -2,7 +2,7 @@
  * Overview mounts the Command Center for real tenants (B-079 follow-up).
  *
  * The Command Center shows the nightly stored campaign scores. It needs a
- * tenant, so it is left out of the demo (mock-data) state.
+ * tenant, so it is left out without one.
  */
 
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
@@ -10,18 +10,24 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 
-const state = vi.hoisted(() => ({ isMock: false }))
+const state = vi.hoisted(() => ({ hasTenant: true }))
 
 vi.mock('./overview/useOverviewData', async () => {
-  const mock = await import('./overview/mockData')
+  const mock = await import('./overview/__fixtures__/overviewFixtures')
   return {
     useOverviewData: () => ({
       kpis: mock.mockKpis,
       alertSummaries: mock.mockAlertSummaries,
       autopilotDecisions: mock.mockAutopilotDecisions,
+      trustHolds: [],
+      trustHoldsError: null,
+      pacingBreaches: [],
+      pacingError: null,
+      signal: null,
+      nominal: false,
       isLoading: false,
       error: null,
-      isMock: state.isMock,
+      hasTenant: state.hasTenant,
     }),
   }
 })
@@ -33,7 +39,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 }))
 
 vi.mock('@/api/autopilot', () => ({
-  useApproveAction: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
+  useConfirmAction: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
   useDismissAction: () => ({ mutateAsync: () => Promise.resolve(), isPending: false }),
 }))
 
@@ -43,6 +49,12 @@ vi.mock('./overview/CommandCenterPanel', () => ({
   ),
 }))
 
+vi.mock('@/components/auth/ProtectedRoute', () => ({ meetsRoleRequirement: () => true }))
+vi.mock('@/api/pacing', () => ({
+  useDailyKPIs: () => ({ data: [], isLoading: false, isError: false }),
+}))
+
+import '@/i18n'
 import Overview from './Overview'
 
 beforeAll(() => {
@@ -71,7 +83,7 @@ function renderOverview() {
 
 describe('Overview Command Center', () => {
   beforeEach(() => {
-    state.isMock = false
+    state.hasTenant = true
   })
 
   it('mounts the Command Center for the signed-in tenant', () => {
@@ -79,9 +91,11 @@ describe('Overview Command Center', () => {
     expect(screen.getByTestId('command-center')).toHaveTextContent('tenant 7')
   })
 
-  it('leaves it out of the demo-data state', () => {
-    state.isMock = true
+  it('leaves it out without a workspace', () => {
+    state.hasTenant = false
     renderOverview()
     expect(screen.queryByTestId('command-center')).not.toBeInTheDocument()
+    expect(screen.queryByText('Demo data')).not.toBeInTheDocument()
+    expect(screen.getByText(/No workspace is linked/)).toBeInTheDocument()
   })
 })

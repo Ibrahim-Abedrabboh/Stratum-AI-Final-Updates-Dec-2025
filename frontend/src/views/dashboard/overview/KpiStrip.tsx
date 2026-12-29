@@ -11,79 +11,93 @@
  */
 
 import { Activity, TrendingUp, Target } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { KPI } from '@/components/primitives/KPI';
-import { mockKpis } from './mockData';
-
-interface KpiData {
-  trustGate: { status: 'pass' | 'hold' | 'block'; holds: number; delta: number };
-  signalHealth: { score: number; delta: number; status: 'healthy' | 'degraded' | 'critical' };
-  roas: { value: number; delta: number };
-  pacing: { onTrack: number; breaches: number; deltaPercent: number };
-}
+import type { OverviewKpis } from './types';
 
 interface KpiStripProps {
-  /** When omitted, the strip falls back to deterministic mock data. */
-  kpis?: KpiData;
+  /** A null block has no data: its card shows a dash and no change figure. */
+  kpis: OverviewKpis;
   loading?: boolean;
   error?: string;
 }
 
+const GATE_LABEL = { pass: 'Pass', hold: 'Hold', block: 'Block' } as const;
+
 export function KpiStrip({ kpis, loading, error }: KpiStripProps) {
-  const k = kpis ?? mockKpis;
+  const { t } = useTranslation();
+  const { trustGate, signalHealth, roas, pacing } = kpis;
+  const noData = t('overviewPage.noData');
 
   // Decide which card gets the "glow" emphasis treatment — typically the
   // most-attention-needing surface. If trust gate is degraded or has holds,
-  // it leads. Else signal health if degraded. Else ROAS.
-  const trustNeedsAttention = k.trustGate.status !== 'pass' || k.trustGate.holds > 0;
-  const signalNeedsAttention = k.signalHealth.score < 70;
-  const trustBlocked = k.trustGate.status === 'block';
-  const trustEmphasis = trustNeedsAttention ? 'glow' : 'default';
-  const trustValue = k.trustGate.status === 'pass' ? 'Pass' : trustBlocked ? 'Block' : 'Hold';
-  const signalEmphasis = !trustNeedsAttention && signalNeedsAttention ? 'glow' : 'default';
+  // it leads. Else signal health if degraded.
+  const trustNeedsAttention =
+    trustGate !== null && (trustGate.status !== 'pass' || trustGate.holds > 0);
+  const signalNeedsAttention = signalHealth !== null && signalHealth.score < 70;
+  const trustBlocked = trustGate?.status === 'block';
+  const holds = trustGate?.holds ?? 0;
+  const targets = pacing ? pacing.onTrack + pacing.breaches : 0;
+
+  const trustFootnote = () => {
+    if (!trustGate) return t('overviewPage.kpi.trustUnavailable');
+    if (trustBlocked) return 'Automation blocked';
+    if (holds > 0) return `${holds} hold${holds === 1 ? '' : 's'} active`;
+    return trustGate.status === 'hold'
+      ? t('overviewPage.kpi.automationOnHold')
+      : 'All automations clear';
+  };
+
+  const pacingFootnote = () => {
+    if (!pacing) return noData;
+    if (targets === 0) return t('overviewPage.kpi.noTargets');
+    return pacing.breaches > 0
+      ? `${pacing.breaches} breach${pacing.breaches === 1 ? '' : 'es'} active`
+      : 'On track across all targets';
+  };
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <KPI
         label="Trust Gate"
-        value={loading ? undefined : trustValue}
-        delta={
-          k.trustGate.holds > 0
-            ? { value: k.trustGate.holds, format: 'absolute', invert: true }
+        value={trustGate ? GATE_LABEL[trustGate.status] : undefined}
+        delta={holds > 0 ? { value: holds, format: 'absolute', invert: true } : undefined}
+        footnote={trustFootnote()}
+        status={
+          trustGate
+            ? {
+                label: trustNeedsAttention ? 'Action needed' : 'Operational',
+                variant: trustBlocked ? 'unhealthy' : trustNeedsAttention ? 'degraded' : 'healthy',
+                pulse: !trustNeedsAttention,
+              }
             : undefined
         }
-        footnote={
-          trustBlocked
-            ? 'Automation blocked'
-            : k.trustGate.holds > 0
-              ? `${k.trustGate.holds} hold${k.trustGate.holds === 1 ? '' : 's'} active`
-              : 'All automations clear'
-        }
-        status={{
-          label: trustNeedsAttention ? 'Action needed' : 'Operational',
-          variant: trustBlocked ? 'unhealthy' : trustNeedsAttention ? 'degraded' : 'healthy',
-          pulse: !trustNeedsAttention,
-        }}
-        emphasis={trustEmphasis}
+        emphasis={trustNeedsAttention ? 'glow' : 'default'}
         loading={loading}
         error={error}
       />
 
       <KPI
         label="Signal Health"
-        value={loading ? undefined : k.signalHealth.score.toString()}
-        delta={{ value: k.signalHealth.delta }}
-        footnote="Composite EMQ + API + event-loss"
+        value={signalHealth?.score.toString()}
+        footnote={signalHealth ? 'Composite EMQ + API + event-loss' : noData}
         icon={<Activity className="w-4 h-4" />}
-        emphasis={signalEmphasis}
+        emphasis={!trustNeedsAttention && signalNeedsAttention ? 'glow' : 'default'}
         loading={loading}
         error={error}
       />
 
       <KPI
         label="ROAS · today"
-        value={loading ? undefined : `${k.roas.value.toFixed(1)}×`}
-        delta={{ value: k.roas.delta, format: 'absolute' }}
-        footnote="Spend-weighted across active accounts"
+        value={roas ? `${roas.value.toFixed(1)}×` : undefined}
+        delta={
+          roas && roas.changePercent !== null
+            ? { value: roas.changePercent, format: 'percent' }
+            : undefined
+        }
+        footnote={
+          roas ? 'Spend-weighted across active accounts' : t('overviewPage.kpi.noSpendToday')
+        }
         icon={<TrendingUp className="w-4 h-4" />}
         loading={loading}
         error={error}
@@ -91,13 +105,8 @@ export function KpiStrip({ kpis, loading, error }: KpiStripProps) {
 
       <KPI
         label="Pacing · today"
-        value={loading ? undefined : `${k.pacing.onTrack}/${k.pacing.onTrack + k.pacing.breaches}`}
-        delta={{ value: k.pacing.deltaPercent }}
-        footnote={
-          k.pacing.breaches > 0
-            ? `${k.pacing.breaches} breach${k.pacing.breaches === 1 ? '' : 'es'} active`
-            : 'On track across all targets'
-        }
+        value={pacing && targets > 0 ? `${pacing.onTrack}/${targets}` : undefined}
+        footnote={pacingFootnote()}
         icon={<Target className="w-4 h-4" />}
         loading={loading}
         error={error}

@@ -331,7 +331,7 @@ export default function DashboardLayout() {
         />
         <WhatsNewModal isOpen={whatsNewOpen} onClose={() => setWhatsNewOpen(false)} />
         <KeyboardShortcutsModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-        <TrustGateIndicator />
+        <TrustGateIndicator tenantId={user?.tenant_id ?? 0} />
         {!onboardingChatOpen && (
           <OnboardingChatButton onClick={() => setOnboardingChatOpen(true)} />
         )}

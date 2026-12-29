@@ -2,11 +2,18 @@
  * Tenant Overview (Head of Marketing View)
  *
  * Primary goal: Trust, control, decisions, reporting
- * Shows EMQ + Confidence + Autopilot Mode + Budget at Risk
+ * Shows EMQ + Confidence + Autopilot Mode + KPIs
+ *
+ * Shows only the tenant's own data. A figure with no source is left out, and
+ * an empty or failed list says so. Left out because the API has no
+ * measurement behind them: budget at risk (a flat amount per queued action),
+ * volatility and EMQ drivers (estimated when absent), and yesterday's EMQ
+ * (score minus 2 when there is no earlier day).
  */
 
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   TrustStatusHeader,
   EmqScoreCard,
@@ -17,6 +24,7 @@ import {
   type PlaybookItem,
   type TimelineEvent,
   type Action,
+  type ActionType,
   type Kpi,
 } from '@/components/shared'
 import {
@@ -27,16 +35,51 @@ import {
   useUpdatePlaybookItem,
 } from '@/api/hooks'
 import { useTenantOverview, useTenantRecommendations } from '@/api/hooks'
+import { useDashboardOverview, type MetricValue } from '@/api/dashboard'
 import { useApproveAction, useDismissAction, useQueueAction } from '@/api/autopilot'
 import { TrustGatePanel } from '@/components/trust/TrustGatePanel'
 import { EmergencyStop } from '@/components/autopilot/EmergencyStop'
 import { useTenantId } from '@/stores/tenantStore'
+import { cn } from '@/lib/utils'
 import { useToast } from '@/components/ui/use-toast'
 import { exportDashboardPDF } from '@/utils/pdfExport'
 import { DocumentArrowDownIcon, CalendarIcon } from '@heroicons/react/24/outline'
-import { Loader2 } from 'lucide-react'
+
+const NO_VALUE = '—'
+
+/**
+ * The previous period's value, or undefined when there was none. With no
+ * history the API sends 0 or repeats the current value.
+ */
+function previousValue(metric: MetricValue): number | undefined {
+  const previous = metric.previous_value
+  return previous && previous !== metric.value ? previous : undefined
+}
+
+function actionType(type: string): ActionType {
+  if (type === 'anomaly_investigation') return 'risk'
+  if (['fix_campaign', 'signal_health', 'creative_refresh'].includes(type)) return 'fix'
+  return 'recommendation'
+}
+
+/** Holds a section's place while its data loads. */
+function SectionSkeleton({ className }: { className: string }) {
+  return (
+    <div
+      role="status"
+      aria-label="Loading"
+      className={cn('rounded-2xl bg-muted/40 animate-pulse', className)}
+    />
+  )
+}
+
+/** First day of a range of `days` days that ends today. */
+function rangeStart(days: number): string {
+  return new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+}
 
 export default function TenantOverview() {
+  const { t } = useTranslation()
   const { tenantId } = useParams<{ tenantId: string }>()
   const navigate = useNavigate()
   const { toast } = useToast()
@@ -48,7 +91,7 @@ export default function TenantOverview() {
 
   // Date range state
   const [dateRange, setDateRange] = useState({
-    start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    start: rangeStart(30),
     end: new Date().toISOString().split('T')[0],
   })
   const [dateRangeLabel, setDateRangeLabel] = useState('Last 30 days')
@@ -62,83 +105,79 @@ export default function TenantOverview() {
   // Fetch data
   const { data: emqData, isLoading: emqLoading } = useEmqScore(tid)
   const { data: autopilotData, isLoading: autopilotLoading } = useAutopilotState(tid)
-  const { data: playbookData } = useEmqPlaybook(tid)
-  const { data: incidentsData } = useEmqIncidents(tid, dateRange.start, dateRange.end)
-  const { data: overviewData, isLoading: overviewLoading } = useTenantOverview(tid)
-  const { data: recommendationsData } = useTenantRecommendations(tid)
+  const playbookQuery = useEmqPlaybook(tid)
+  const incidentsQuery = useEmqIncidents(tid, dateRange.start, dateRange.end)
+  const recommendationsQuery = useTenantRecommendations(tid)
+  const { data: totals, isLoading: totalsLoading } = useTenantOverview(tid)
+  // The only source with a real previous period. It always answers for the
+  // signed-in user's own tenant, so never use it for another tenant.
+  const isOwnTenant = tid === sessionTenantId
+  const { data: periodData, isLoading: periodLoading } = useDashboardOverview(
+    'custom',
+    isOwnTenant,
+    dateRange.start,
+    dateRange.end
+  )
+  const kpisLoading = isOwnTenant ? periodLoading : totalsLoading
 
-  // Show loading state when critical data is still being fetched for the first time
-  const isInitialLoading = (emqLoading || autopilotLoading || overviewLoading) && !emqData && !overviewData
+  // Without signal data the API sends a placeholder score, and fixes chosen
+  // from it. Neither describes this tenant.
+  const emqScore = emqData && !emqData.noData ? emqData.score : null
+  const autopilotMode = autopilotData?.mode ?? null
 
-  // Transform data for components
-  const emqScore = emqData?.score ?? 85
-  const autopilotMode = autopilotData?.mode ?? 'normal'
-  const budgetAtRisk = autopilotData?.budgetAtRisk ?? 0
+  const buildKpis = (): Kpi[] => {
+    const kpi = (
+      id: string,
+      label: string,
+      format: Kpi['format'],
+      value: number | null | undefined,
+      previous?: number
+    ): Kpi => ({
+      id,
+      label,
+      format,
+      value: value ?? NO_VALUE,
+      previousValue: previous,
+      trendIsPositive: id !== 'cpa',
+      confidence: emqScore ?? undefined,
+    })
 
-  const kpis: Kpi[] = [
-    {
-      id: 'spend',
-      label: 'Spend',
-      value: overviewData?.kpis.total_spend ?? 45000,
-      format: 'currency',
-      previousValue: 42000,
-      confidence: emqScore,
-    },
-    {
-      id: 'revenue',
-      label: 'Revenue',
-      value: overviewData?.kpis.total_revenue ?? 180000,
-      format: 'currency',
-      previousValue: 165000,
-      confidence: emqScore,
-    },
-    {
-      id: 'roas',
-      label: 'ROAS',
-      value: overviewData?.kpis.roas ?? 4.0,
-      format: 'multiplier',
-      previousValue: 3.9,
-      confidence: emqScore,
-    },
-    {
-      id: 'cpa',
-      label: 'CPA',
-      value: overviewData?.kpis.cpa ?? 25,
-      format: 'currency',
-      previousValue: 28,
-      trendIsPositive: false,
-      confidence: emqScore,
-    },
-  ]
+    if (isOwnTenant) {
+      const m = periodData?.has_campaigns ? periodData.metrics : undefined
+      const previous = (metric?: MetricValue) => (metric ? previousValue(metric) : undefined)
+      // ROAS needs spend and CPA needs conversions; the API sends 0 without.
+      const roas = m && m.spend.value > 0 ? m.roas : undefined
+      const cpa = m && m.conversions.value > 0 ? m.cpa : undefined
+      return [
+        kpi('spend', 'Spend', 'currency', m?.spend.value, previous(m?.spend)),
+        kpi('revenue', 'Revenue', 'currency', m?.revenue.value, previous(m?.revenue)),
+        kpi('roas', 'ROAS', 'multiplier', roas?.value, previous(roas)),
+        kpi('cpa', 'CPA', 'currency', cpa?.value, previous(cpa)),
+      ]
+    }
 
-  const playbook: PlaybookItem[] = (playbookData as unknown as PlaybookItem[]) ?? ([
-    {
-      id: '1',
-      title: 'Fix Meta pixel data loss',
-      description: 'Meta is reporting 15% lower conversions than GA4. Verify pixel implementation.',
-      priority: 'critical',
-      owner: undefined,
-      estimatedImpact: 8,
-      estimatedTime: '30 min',
-      platform: 'Meta',
-      status: 'pending',
-      actionUrl: undefined,
-    },
-    {
-      id: '2',
-      title: 'Resolve Google Ads API timeout',
-      description: 'Intermittent connection issues causing data freshness delays.',
-      priority: 'high',
-      owner: 'Data Team',
-      estimatedImpact: 5,
-      estimatedTime: '1 hour',
-      platform: 'Google',
-      status: 'in_progress',
-      actionUrl: undefined,
-    },
-  ] as PlaybookItem[])
+    const k = totals?.kpis
+    return [
+      kpi('spend', 'Spend', 'currency', k?.total_spend),
+      kpi('revenue', 'Revenue', 'currency', k?.total_revenue),
+      kpi('roas', 'ROAS', 'multiplier', k && k.total_spend > 0 ? k.roas : null),
+      kpi('cpa', 'CPA', 'currency', k?.cpa || null),
+    ]
+  }
 
-  const timeline: TimelineEvent[] = incidentsData?.map((i) => ({
+  const playbook: PlaybookItem[] =
+    emqScore === null
+      ? []
+      : (playbookQuery.data ?? []).map((item) => ({
+          ...item,
+          owner: item.owner ?? undefined,
+          estimatedTime: item.estimatedTime ?? undefined,
+          platform: item.platform ?? undefined,
+          actionUrl: item.actionUrl ?? undefined,
+        }))
+
+  // emqImpact is left out: the API measures it against a fixed score of 80.
+  const timeline: TimelineEvent[] = (incidentsQuery.data ?? []).map((i) => ({
     id: i.id,
     type: i.type,
     title: i.title,
@@ -147,71 +186,21 @@ export default function TenantOverview() {
     platform: i.platform ?? undefined,
     severity: i.severity,
     recoveryHours: i.recoveryHours ?? undefined,
-    emqImpact: i.emqImpact ?? undefined,
-  })) ?? [
-    {
-      id: '1',
-      type: 'incident_opened',
-      title: 'Meta conversion tracking degraded',
-      description: 'Conversion attribution showing 20% variance from GA4',
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      platform: 'Meta',
-      severity: 'high',
-    },
-    {
-      id: '2',
-      type: 'recovery',
-      title: 'Google Ads sync restored',
-      description: 'API connection stable after maintenance',
-      timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      platform: 'Google',
-      severity: 'medium',
-      recoveryHours: 3,
-      emqImpact: 5,
-    },
-  ]
+  }))
 
-  const actions: Action[] = recommendationsData?.recommendations?.map((r) => ({
-    id: r.id,
-    type: r.priority === 'high' ? 'opportunity' : 'recommendation',
+  const actions: Action[] = (recommendationsQuery.data?.recommendations ?? []).map((r, index) => ({
+    id: r.id ?? `recommendation-${index}`,
+    type: actionType(r.type),
     title: r.title,
     description: r.description,
-    platform: undefined,
-    confidence: 85,
-    estimatedImpact: {
-      metric: 'ROAS',
-      value: r.expected_impact,
-      unit: '%',
-    },
     status: 'pending',
-    priority: r.priority === 'high' ? 1 : 2,
-    createdAt: new Date(),
-  })) as Action[] ?? [
-    {
-      id: '1',
-      type: 'opportunity',
-      title: 'Increase budget on high-performing campaign',
-      description: 'Campaign "Summer Sale" has 5.2x ROAS, recommend 20% budget increase.',
-      platform: 'Meta',
-      confidence: 92,
-      estimatedImpact: { metric: 'Revenue', value: 15, unit: '%' },
-      status: 'pending',
-      priority: 1,
-      createdAt: new Date(),
-    },
-    {
-      id: '2',
-      type: 'risk',
-      title: 'Pause underperforming ad set',
-      description: 'Ad set "Broad Targeting" has 0.8x ROAS over last 7 days.',
-      platform: 'Meta',
-      confidence: 88,
-      estimatedImpact: { metric: 'Waste', value: -2500, unit: '$' },
-      status: 'pending',
-      priority: 2,
-      createdAt: new Date(),
-    },
-  ]
+    priority: r.priority === 'critical' || r.priority === 'high' ? 1 : 2,
+  }))
+
+  const playbookEmpty = () => {
+    if (emqScore === null) return t('trustPage.playbookNoData')
+    return playbookQuery.isError ? t('trustPage.playbookError') : t('trustPage.playbookEmpty')
+  }
 
   // Handler: View EMQ details in signal hub
   const handleViewDetails = () => {
@@ -340,10 +329,9 @@ export default function TenantOverview() {
     const nextRange = ranges[nextIndex]
 
     const end = new Date()
-    const start = new Date(Date.now() - nextRange.days * 24 * 60 * 60 * 1000)
 
     setDateRange({
-      start: start.toISOString().split('T')[0],
+      start: rangeStart(nextRange.days),
       end: end.toISOString().split('T')[0],
     })
     setDateRangeLabel(nextRange.label)
@@ -364,36 +352,25 @@ export default function TenantOverview() {
     }
   }
 
-  if (isInitialLoading) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading overview...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Overview</h1>
+          <h1 className="text-2xl font-bold text-foreground">Overview</h1>
           <p className="text-muted-foreground">Trust & Performance Dashboard</p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={handleDateRangeChange}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-white transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
           >
             <CalendarIcon className="w-4 h-4" />
             {dateRangeLabel}
           </button>
           <button
             onClick={handleExportReport}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-stratum text-white font-medium hover:shadow-glow transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
             Export Report
@@ -403,13 +380,15 @@ export default function TenantOverview() {
 
       {/* Trust Status Header - Always visible */}
       <div data-tour="trust-header">
-        <TrustStatusHeader
-          emqScore={emqScore}
-          autopilotMode={autopilotMode}
-          budgetAtRisk={budgetAtRisk}
-          svi={25}
-          onViewDetails={handleViewDetails}
-        />
+        {emqLoading || autopilotLoading ? (
+          <SectionSkeleton className="h-56" />
+        ) : (
+          <TrustStatusHeader
+            emqScore={emqScore}
+            autopilotMode={autopilotMode}
+            onViewDetails={handleViewDetails}
+          />
+        )}
       </div>
 
       {/* Emergency stop — operator kill switch for autopilot execution */}
@@ -417,7 +396,11 @@ export default function TenantOverview() {
 
       {/* KPI Strip with confidence stamp */}
       <div data-tour="kpi-strip">
-        <KpiStrip kpis={kpis} emqScore={emqScore} />
+        {kpisLoading ? (
+          <SectionSkeleton className="h-32" />
+        ) : (
+          <KpiStrip kpis={buildKpis()} emqScore={emqScore ?? undefined} />
+        )}
       </div>
 
       {/* Main content grid */}
@@ -430,38 +413,59 @@ export default function TenantOverview() {
           </div>
 
           {/* EMQ Score Card */}
-          <EmqScoreCard
-            score={emqScore}
-            previousScore={emqData?.previousScore ?? 82}
-            showDrivers
-          />
+          {emqScore !== null && <EmqScoreCard score={emqScore} showDrivers={false} />}
 
           {/* Fix Playbook */}
           <div data-tour="fix-playbook">
-            <EmqFixPlaybookPanel
-              items={playbook}
-              onItemClick={handlePlaybookItemClick}
-              onAssign={handlePlaybookAssign}
-              onApply={handlePlaybookApply}
-              maxItems={5}
-            />
+            {playbookQuery.isLoading || emqLoading ? (
+              <SectionSkeleton className="h-48" />
+            ) : (
+              <EmqFixPlaybookPanel
+                items={playbook}
+                onItemClick={handlePlaybookItemClick}
+                onAssign={handlePlaybookAssign}
+                onApply={handlePlaybookApply}
+                maxItems={5}
+                emptyMessage={playbookEmpty()}
+              />
+            )}
           </div>
         </div>
 
         {/* Right column - Actions & Timeline */}
         <div className="space-y-6">
           {/* Actions Panel */}
-          <ActionsPanel
-            actions={actions}
-            autopilotMode={autopilotMode}
-            onApply={handleApplyAction}
-            onDismiss={handleDismissAction}
-            onQueue={handleQueueAction}
-            maxActions={5}
-          />
+          {recommendationsQuery.isLoading ? (
+            <SectionSkeleton className="h-48" />
+          ) : (
+            <ActionsPanel
+              actions={actions}
+              // Unknown state fails closed: no action can be applied.
+              autopilotMode={autopilotMode ?? 'frozen'}
+              onApply={handleApplyAction}
+              onDismiss={handleDismissAction}
+              onQueue={handleQueueAction}
+              maxActions={5}
+              emptyMessage={
+                recommendationsQuery.isError ? t('trustPage.actionsError') : undefined
+              }
+            />
+          )}
 
           {/* Incident Timeline */}
-          <EmqTimeline events={timeline} maxEvents={5} />
+          {incidentsQuery.isLoading ? (
+            <SectionSkeleton className="h-48" />
+          ) : (
+            <EmqTimeline
+              events={timeline}
+              maxEvents={5}
+              emptyMessage={
+                incidentsQuery.isError
+                  ? t('trustPage.incidentsError')
+                  : t('trustPage.incidentsEmpty')
+              }
+            />
+          )}
         </div>
       </div>
     </div>

@@ -24,15 +24,17 @@ export interface Action {
   description: string
   platform?: string
   campaign?: string
-  confidence: number // 0-100
-  estimatedImpact: {
+  /** 0-100. Leave out when the source gives no confidence. */
+  confidence?: number
+  /** Leave out when the source gives no estimate. */
+  estimatedImpact?: {
     metric: string
     value: number
     unit: string
   }
   status: ActionStatus
   priority: number
-  createdAt: Date
+  createdAt?: Date
 }
 
 interface ActionCardProps {
@@ -110,12 +112,14 @@ export function ActionCard({
           <Icon className={cn('w-4 h-4', config.color)} />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-medium text-white truncate">{action.title}</h4>
+          <h4 className="text-sm font-medium text-foreground truncate">{action.title}</h4>
           <div className="flex items-center gap-2 mt-0.5">
             {action.platform && (
               <span className="text-xs text-muted-foreground">{action.platform}</span>
             )}
-            <ConfidenceBandBadge score={action.confidence} size="sm" showLabel={false} />
+            {action.confidence !== undefined && (
+              <ConfidenceBandBadge score={action.confidence} size="sm" showLabel={false} />
+            )}
           </div>
         </div>
         {showControls && isActionable && (
@@ -128,7 +132,7 @@ export function ActionCard({
             </button>
             <button
               onClick={() => onDismiss?.(action)}
-              className="p-1.5 rounded-lg bg-surface-tertiary text-muted-foreground hover:text-white transition-colors"
+              className="p-1.5 rounded-lg bg-surface-tertiary text-muted-foreground hover:text-foreground transition-colors"
             >
               <XMarkIcon className="w-4 h-4" />
             </button>
@@ -165,10 +169,12 @@ export function ActionCard({
                     </span>
                   )}
                 </div>
-                <h4 className="font-medium text-white mt-1">{action.title}</h4>
+                <h4 className="font-medium text-foreground mt-1">{action.title}</h4>
                 <p className="text-sm text-muted-foreground mt-1">{action.description}</p>
               </div>
-              <ConfidenceBandBadge score={action.confidence} size="sm" />
+              {action.confidence !== undefined && (
+                <ConfidenceBandBadge score={action.confidence} size="sm" />
+              )}
             </div>
 
             {/* Meta row */}
@@ -183,15 +189,17 @@ export function ActionCard({
                   {action.campaign}
                 </span>
               )}
-              <div className="flex items-center gap-1 text-xs">
-                <span className={cn(
-                  action.estimatedImpact.value > 0 ? 'text-success' : 'text-danger'
-                )}>
-                  {action.estimatedImpact.value > 0 ? '+' : ''}
-                  {action.estimatedImpact.value}{action.estimatedImpact.unit}
-                </span>
-                <span className="text-muted-foreground">{action.estimatedImpact.metric}</span>
-              </div>
+              {action.estimatedImpact && (
+                <div className="flex items-center gap-1 text-xs">
+                  <span className={cn(
+                    action.estimatedImpact.value > 0 ? 'text-success' : 'text-danger'
+                  )}>
+                    {action.estimatedImpact.value > 0 ? '+' : ''}
+                    {action.estimatedImpact.value}{action.estimatedImpact.unit}
+                  </span>
+                  <span className="text-muted-foreground">{action.estimatedImpact.metric}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -209,14 +217,14 @@ export function ActionCard({
           </button>
           <button
             onClick={() => onQueue?.(action)}
-            className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-surface-tertiary text-muted-foreground hover:text-white transition-colors text-sm"
+            className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-surface-tertiary text-muted-foreground hover:text-foreground transition-colors text-sm"
           >
             <ClockIcon className="w-4 h-4" />
             Queue
           </button>
           <button
             onClick={() => onDismiss?.(action)}
-            className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-muted-foreground hover:text-white transition-colors text-sm"
+            className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-muted-foreground hover:text-foreground transition-colors text-sm"
           >
             <XMarkIcon className="w-4 h-4" />
           </button>

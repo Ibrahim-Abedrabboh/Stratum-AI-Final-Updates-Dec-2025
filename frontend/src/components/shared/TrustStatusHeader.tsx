@@ -4,6 +4,7 @@
  * Used on ALL dashboard pages
  */
 
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { ConfidenceBandBadge, getConfidenceBand } from './ConfidenceBandBadge'
 import { AutopilotModeBanner, type AutopilotMode } from './AutopilotModeBanner'
@@ -16,9 +17,12 @@ import {
 } from '@heroicons/react/24/outline'
 
 interface TrustStatusHeaderProps {
-  emqScore: number
-  autopilotMode: AutopilotMode
-  budgetAtRisk: number
+  /** null when no EMQ has been measured */
+  emqScore: number | null
+  /** null when the autopilot state could not be loaded */
+  autopilotMode: AutopilotMode | null
+  /** Leave out when no measured figure exists */
+  budgetAtRisk?: number
   svi?: number // Signal Volatility Index
   currency?: string
   onViewDetails?: () => void
@@ -26,7 +30,15 @@ interface TrustStatusHeaderProps {
   className?: string
 }
 
-function getEmqStatus(score: number) {
+function getEmqStatus(score: number | null) {
+  if (score === null) {
+    return {
+      icon: ShieldExclamationIcon,
+      color: 'text-muted-foreground',
+      bgColor: 'bg-muted',
+      message: null,
+    }
+  }
   const band = getConfidenceBand(score)
   if (band === 'reliable') {
     return {
@@ -55,14 +67,21 @@ function getEmqStatus(score: number) {
 export function TrustStatusHeader({
   emqScore,
   autopilotMode,
-  budgetAtRisk,
+  budgetAtRisk = 0,
   svi,
   currency = 'USD',
   onViewDetails,
   compact = false,
   className,
 }: TrustStatusHeaderProps) {
+  const { t } = useTranslation()
   const status = getEmqStatus(emqScore)
+  const scoreText = emqScore ?? '—'
+  const modeBanner = autopilotMode ? (
+    <AutopilotModeBanner mode={autopilotMode} showDescription={false} compact />
+  ) : (
+    <span className="text-sm text-muted-foreground">{t('trustPage.autopilotUnavailable')}</span>
+  )
   const StatusIcon = status.icon
 
   if (compact) {
@@ -73,11 +92,11 @@ export function TrustStatusHeader({
       )}>
         <div className="flex items-center gap-2">
           <StatusIcon className={cn('w-5 h-5', status.color)} />
-          <span className="text-lg font-bold text-white">{emqScore}</span>
-          <ConfidenceBandBadge score={emqScore} size="sm" />
+          <span className="text-lg font-bold text-foreground">{scoreText}</span>
+          {emqScore !== null && <ConfidenceBandBadge score={emqScore} size="sm" />}
         </div>
         <div className="h-4 w-px bg-foreground/10" />
-        <AutopilotModeBanner mode={autopilotMode} compact />
+        {modeBanner}
         {budgetAtRisk > 0 && (
           <>
             <div className="h-4 w-px bg-foreground/10" />
@@ -108,10 +127,12 @@ export function TrustStatusHeader({
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h2 className="text-2xl font-bold text-white">EMQ {emqScore}</h2>
-                <ConfidenceBandBadge score={emqScore} />
+                <h2 className="text-2xl font-bold text-foreground">EMQ {scoreText}</h2>
+                {emqScore !== null && <ConfidenceBandBadge score={emqScore} />}
               </div>
-              <p className="text-sm text-muted-foreground mt-1">{status.message}</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {status.message ?? t('trustPage.noSignalData')}
+              </p>
             </div>
           </div>
 
@@ -129,7 +150,7 @@ export function TrustStatusHeader({
         {/* Stats row */}
         <div className="flex items-center gap-6 mt-6 pt-6 border-t border-foreground/10">
           <div className="flex-1">
-            <AutopilotModeBanner mode={autopilotMode} showDescription={false} compact />
+            {modeBanner}
           </div>
           {budgetAtRisk > 0 && (
             <div className="flex items-center gap-2">
@@ -154,9 +175,10 @@ export function TrustStatusHeader({
       )}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-white">Can I trust today?</span>
+            <span className="font-medium text-foreground">Can I trust today?</span>
             <span className={cn('font-semibold', status.color)}>
-              {emqScore >= 90 ? 'Yes, data is reliable' :
+              {emqScore === null ? t('trustPage.trustUnknown') :
+               emqScore >= 90 ? 'Yes, data is reliable' :
                emqScore >= 60 ? 'Partially, use with caution' :
                'No, fix data issues first'}
             </span>

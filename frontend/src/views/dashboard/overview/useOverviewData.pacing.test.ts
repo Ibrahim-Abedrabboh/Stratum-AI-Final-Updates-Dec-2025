@@ -17,6 +17,7 @@ vi.mock('@/api/dashboard', () => ({
 vi.mock('@/api/trustLayer', () => ({ useTrustStatus: () => idle }))
 vi.mock('@/api/autopilot', () => ({ useAutopilotActions: () => idle }))
 vi.mock('@/api/pacing', () => ({
+  useAllPacingStatus: () => idle,
   usePacingSummary: () => ({
     data: { asOfDate: '2026-12-20', total: 6, onTrack: 3, atRisk: 2, willMiss: 1 },
     isPending: false,
@@ -33,7 +34,6 @@ describe('useOverviewData pacing KPI', () => {
     expect(result.current.kpis.pacing).toEqual({
       onTrack: 3,
       breaches: 3,
-      deltaPercent: 0,
     })
   })
 })

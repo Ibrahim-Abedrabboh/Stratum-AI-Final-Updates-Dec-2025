@@ -8,6 +8,9 @@
  */
 
 import type { InsightItem } from '@/components/primitives/InsightsPanel';
+import type { TargetMetric } from '@/api/pacing';
+import type { SignalHealthStatus } from '@/api/trustLayer';
+import type { TrustGateKpiStatus } from './trustGateStatus';
 
 export type FocusKey =
   | 'trust-holds'
@@ -28,22 +31,28 @@ export interface AlertSummary {
   label: string;
 }
 
+/** An autopilot action the backend is holding for manual review. */
 export interface TrustHoldRow {
   id: string;
   campaign: string;
-  account: string;
-  violation: string;
-  severity: AlertSeverity;
-  detectedAt: string;
-  recommendedAction: 'scale' | 'pause' | 'hold';
+  platform: string;
+  /** Why it is held, when the backend recorded a reason. */
+  reason: string | null;
+  heldAt: string | null;
+  action: AutopilotDecisionRow['action'];
+  /** True when an operator may confirm it (a soft block with a live token). */
+  canConfirm: boolean;
 }
 
+/** An active target whose pacing is at risk or will miss. */
 export interface PacingBreachRow {
   id: string;
   target: string;
-  budget: number;
-  spent: number;
-  percentOfTarget: number;
+  metric: TargetMetric;
+  actual: number;
+  targetValue: number;
+  /** Actual as a % of what was expected by today. */
+  pacingPct: number;
   daysRemaining: number;
 }
 
@@ -51,26 +60,29 @@ export interface AutopilotDecisionRow {
   id: string;
   time: string;
   campaign: string;
-  action: 'budget_increase' | 'budget_decrease' | 'pause' | 'enable' | 'bid_adjust';
+  action: 'budget_increase' | 'budget_decrease' | 'pause' | 'enable' | 'bid_adjust' | 'other';
   result: 'executed' | 'held' | 'blocked' | 'pending';
-  trust: number;
+  /** Trust score at decision time; null when the backend sent none. */
+  trust: number | null;
   /** Who accepted the action; null when unapproved or auto-executed. */
   acceptedBy: { name: string | null; department: string | null } | null;
 }
 
-export interface SignalDropDetail {
-  emqScore: number;
-  emqDelta: number;
-  pipelineHealth: 'healthy' | 'degraded' | 'unhealthy';
-  recentEvents: number;
-  expectedEvents: number;
+/** Measured signal health. A null figure was not measured. */
+export interface SignalDetail {
+  status: SignalHealthStatus;
+  emqScore: number | null;
+  eventLossPct: number | null;
   affectedPlatforms: string[];
+  issues: string[];
 }
 
-export interface RevenueSpendPoint {
-  date: string;
-  revenue: number;
-  spend: number;
+/** The four overview KPIs. A null block has no data and shows as a dash. */
+export interface OverviewKpis {
+  trustGate: { status: TrustGateKpiStatus; holds: number } | null;
+  signalHealth: { score: number; status: 'healthy' | 'degraded' | 'critical' } | null;
+  roas: { value: number; changePercent: number | null } | null;
+  pacing: { onTrack: number; breaches: number } | null;
 }
 
 export type Insight = InsightItem;

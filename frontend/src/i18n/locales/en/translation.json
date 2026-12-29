@@ -282,6 +282,12 @@
     "createRule": "Create Rule",
     "saveRule": "Save Rule",
     "searchRules": "Search rules...",
+    "searchPlaceholder": "Search rules...",
+    "allStatuses": "All statuses",
+    "active": "Active",
+    "paused": "Paused",
+    "draft": "Draft",
+    "description": "Description",
     "allRules": "All Rules",
     "activeRules": "Active Rules",
     "pausedRules": "Paused Rules",
@@ -569,6 +575,80 @@
       "resolveLabel": "Resolve {{title}}",
       "forecastsTitle": "Forecasts",
       "forecastsHelp": "Daily forecasts are built from your recent daily results, adjusted for the day of the week. Active targets:"
+    }
+  },
+  "overviewPage": {
+    "noData": "No data yet",
+    "noWorkspace": "No workspace is linked to your account, so there is nothing to show yet.",
+    "noAlerts": {
+      "title": "No open alerts",
+      "description": "Nothing is flagged, but system health is not fully confirmed. Check the cards above."
+    },
+    "kpi": {
+      "trustUnavailable": "Trust status unavailable",
+      "automationOnHold": "Automation on hold",
+      "noSpendToday": "No spend recorded today",
+      "noTargets": "No active targets"
+    },
+    "holds": {
+      "campaign": "Campaign",
+      "platform": "Platform",
+      "reason": "Reason",
+      "noReason": "Held for manual review",
+      "action": "Action",
+      "created": "Created",
+      "empty": "No actions are being held.",
+      "dismissLabel": "Dismiss: {{name}}",
+      "review": "Review",
+      "reviewLabel": "Review: {{name}}",
+      "drawerTitle": "Override the hold on {{name}}?",
+      "drawerDescription": "This runs the held action on the live ad platform and can change spend immediately. The override is recorded in the audit log.",
+      "override": "Override and run",
+      "keep": "Keep holding"
+    },
+    "signal": {
+      "noDrop": "No signal drop detected in the latest check.",
+      "noData": "No signal data yet. Connect a platform and send events to see signal health.",
+      "status": {
+        "ok": "Healthy",
+        "risk": "At risk",
+        "degraded": "Degraded",
+        "critical": "Critical",
+        "no_data": "No data"
+      }
+    },
+    "pacing": {
+      "actualVsTarget": "Actual / target",
+      "pctOfPlan": "% of plan to date",
+      "empty": "No targets are off plan."
+    },
+    "daily": {
+      "empty": "No daily results in the last 30 days.",
+      "error": "Daily results could not be loaded."
+    }
+  },
+  "trustPage": {
+    "noSignalData": "No signal data yet, so data quality cannot be scored",
+    "trustUnknown": "Unknown until signal data arrives",
+    "autopilotUnavailable": "Autopilot status unavailable",
+    "playbookEmpty": "No fixes recommended right now.",
+    "playbookNoData": "Fixes appear once signal data arrives.",
+    "playbookError": "Fixes could not be loaded.",
+    "incidentsEmpty": "No incidents in this period.",
+    "incidentsError": "Incidents could not be loaded.",
+    "actionsError": "Actions could not be loaded."
+  },
+  "trustGateIndicator": {
+    "label": "Trust gate: {{status}}. Signal health: {{score}}",
+    "signalHealth": "Signal health",
+    "noData": "No signal data",
+    "dismiss": "Dismiss trust gate indicator",
+    "autopilot": "Autopilot: {{mode}}",
+    "mode": {
+      "normal": "Normal",
+      "limited": "Limited",
+      "cuts_only": "Cuts only",
+      "frozen": "Frozen"
     }
   }
 }

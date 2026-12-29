@@ -18,10 +18,12 @@ export interface EmqDriver {
 
 export interface EmqScore {
   score: number
-  previousScore: number
+  previousScore: number | null
   confidenceBand: 'reliable' | 'directional' | 'unsafe'
   drivers: EmqDriver[]
   lastUpdated: string
+  /** True when there is no signal data: score, previousScore and drivers are placeholders. */
+  noData?: boolean
 }
 
 export interface ConfidenceData {

@@ -325,12 +325,14 @@ export function useTenantRecommendations(tenantId: number, options?: { limit?: n
       const params = options?.limit ? `?limit=${options.limit}` : ''
       const response = await apiClient.get<ApiResponse<{
         recommendations: Array<{
-          id: string
+          id?: string
           type: string
           priority: string
           title: string
           description: string
-          expected_impact: number
+          entity_id?: string | null
+          /** Raw engine values such as { scaling_score }, not a forecast. */
+          expected_impact?: Record<string, unknown> | null
         }>
         total: number
       }>>(`/insights/tenant/${tenantId}/recommendations${params}`)
