@@ -1,12 +1,11 @@
 # Free demo on Oracle Cloud
 
-Runs the backend on one Oracle Cloud Always Free Arm server and the frontend on
-Cloudflare. For demos only: do not put customer data here, and do not reuse
+Runs the full backend on one Oracle Cloud Always Free Arm server (12 GB). The
+1 GB `VM.Standard.E2.1.Micro` server is too small for it. For demos only: do not put customer data here, and do not reuse
 production secrets.
 
 | Part | Where | Address |
 |---|---|---|
-| Frontend | Cloudflare Workers (`wrangler.demo.jsonc`) | `demo.stratumai.app` |
 | API, worker, scheduler, PostgreSQL, Redis | Oracle server (`docker-compose.oracle.yml`) | `demo-api.stratumai.app` |
 
 The existing Hetzner staging and production deployments are not affected.
@@ -66,22 +65,12 @@ cd stratum
 Save a copy of `.env` in a password manager. Then check
 `https://demo-api.stratumai.app/health`.
 
-## 4. Publish the frontend
+## 4. Frontend
 
-From a computer with Node 24, in the repository root:
-
-```bash
-npm --prefix frontend ci --legacy-peer-deps
-VITE_API_URL=https://demo-api.stratumai.app/api/v1 \
-  npm --prefix frontend run build
-npx wrangler deploy --config wrangler.demo.jsonc
-```
-
-Always pass `--config wrangler.demo.jsonc`. Without it, Wrangler uses
-`wrangler.jsonc` and publishes the demo build to production.
-
-Open `https://demo.stratumai.app` and sign in with `SUPERADMIN_EMAIL` and
-`SUPERADMIN_PASSWORD` from the server's `.env`.
+`demo.stratumai.app` is now a static site with sample data that does not use this
+backend. See [DEPLOY.md](../../../DEPLOY.md). To put a working frontend in front of
+this server, use a different hostname with its own Wrangler config, and set that
+address in `FRONTEND_URL` and `CORS_ORIGINS`.
 
 ## Day to day
 
@@ -92,5 +81,5 @@ Open `https://demo.stratumai.app` and sign in with `SUPERADMIN_EMAIL` and
 ./scripts/deploy-oracle.sh update   # backs up, pulls, rebuilds, restarts
 ```
 
-To use different hostnames, change `.env` on the server, the tunnel hostname,
-`wrangler.demo.jsonc` and `VITE_API_URL` together.
+To use a different hostname, change `.env` on the server and the tunnel hostname
+together.

@@ -1,12 +1,13 @@
 // Demo frontend on Cloudflare Workers static assets. Separate Worker name and
 // hostname from wrangler.jsonc, so deploying this never touches production.
-// Guide: backend/docs/06-deploy/oracle-free-demo.md
+// Build with `npm --prefix frontend run build:demo`, then deploy with
+// `npx wrangler deploy --config wrangler.demo.jsonc`. Guide: DEPLOY.md
 {
   "name": "stratumai-demo",
   "compatibility_date": "2026-08-15",
   "routes": [{ "pattern": "demo.stratumai.app", "custom_domain": true }],
   "assets": {
-    "directory": "./frontend/dist",
+    "directory": "./frontend/dist-demo",
     "not_found_handling": "single-page-application"
   }
 }

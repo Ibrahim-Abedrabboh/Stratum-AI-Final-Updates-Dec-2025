@@ -17,9 +17,11 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'dist-demo/**',
       'node_modules/**',
       '**/*.d.ts',
       'vite.config.ts',
+      'vite.demo.ts',
       'tailwind.config.js',
       'postcss.config.js',
       'e2e/**',

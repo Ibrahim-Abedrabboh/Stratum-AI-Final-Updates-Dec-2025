@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { DEMO_OUT_DIR, demoDefine, demoSite } from './vite.demo';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }) => {
@@ -21,8 +22,11 @@ export default defineConfig(({ command, mode }) => {
     );
   }
 
+  const isDemo = mode === 'demo';
+
   return {
-    plugins: [react()],
+    plugins: isDemo ? [react(), demoSite()] : [react()],
+    define: isDemo ? demoDefine : undefined,
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
@@ -39,7 +43,7 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     build: {
-      outDir: 'dist',
+      outDir: isDemo ? DEMO_OUT_DIR : 'dist',
       sourcemap: false,
       // Bump from default 500 — vendor-pdf + vendor-charts are large by
       // nature (jsPDF, html2canvas, recharts) and pre-existing. Bumping
