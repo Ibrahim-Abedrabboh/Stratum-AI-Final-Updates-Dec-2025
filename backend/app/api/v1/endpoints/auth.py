@@ -1311,7 +1311,7 @@ async def revoke_refresh_token(
     Holding a refresh token is enough to use it, so it is enough to end it.
 
     Public (listed in TenantMiddleware's PUBLIC_ENDPOINTS) and rate limited
-    like ``/refresh``. Only verified refresh tokens are revoked. Every token
+    like ``/refresh``, on its own counter so busy logins cannot block logouts. Only verified refresh tokens are revoked. Every token
     gets the same answer, so the reply says nothing about whether a token was
     valid; the only other reply is 503 when Redis cannot record the revocation.
     """
@@ -1321,7 +1321,13 @@ async def revoke_refresh_token(
 
     from redis.exceptions import RedisError
 
+    from app.core.security import is_token_blacklisted
+
     try:
+        # Already dead (revoked, rotated or cut off): nothing to end and
+        # nothing to audit, so replaying an old token cannot flood the trail.
+        if await is_token_blacklisted(payload, revoke_data.refresh_token):
+            return APIResponse(success=True, message="Logged out successfully")
         await blacklist_token(revoke_data.refresh_token, payload)
     except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
         logger.warning(
@@ -1349,7 +1355,9 @@ async def revoke_refresh_token(
                 tenant_id=tenant_id,
                 user_id=user_id,
                 action=AuditAction.LOGOUT,
-                resource_type="user",
+                # Distinct from /logout's "user" row: the web app may call both
+                # (one ends the access token, this one the refresh token).
+                resource_type="refresh_token",
                 resource_id=str(user_id),
                 ip_address=request.client.host if request.client else None,
             )

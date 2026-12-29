@@ -10,7 +10,7 @@ unavailable so the middleware never blocks startup.
 """
 
 import time
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 import redis.asyncio as aioredis
 from fastapi import Request, Response, status
@@ -100,11 +100,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.window_seconds = 60  # fixed 1-minute window
 
         # Stricter limits for authentication endpoints to prevent brute force
-        self._auth_limits = {
+        self._auth_limits: dict[str, dict[str, Any]] = {
             "/api/v1/auth/login": {"rpm": 10, "burst": 5},
             "/api/v1/auth/register": {"rpm": 10, "burst": 5},
             "/api/v1/auth/refresh": {"rpm": 20, "burst": 10},
-            "/api/v1/auth/revoke": {"rpm": 20, "burst": 10},
+            # Own counter ("bucket"): logouts must not be refused because the
+            # same IP (an office NAT) used up the shared login/refresh budget,
+            # nor eat into it.
+            "/api/v1/auth/revoke": {"rpm": 20, "burst": 10, "bucket": "auth-revoke"},
             "/api/v1/auth/forgot-password": {"rpm": 5, "burst": 3},
         }
 
@@ -223,7 +226,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         # Use stricter auth limits if path matches
         if auth_limit:
-            client_id = f"auth:{client_id}"
+            client_id = f"{auth_limit.get('bucket', 'auth')}:{client_id}"
 
         # Try Redis first, fall back to in-memory
         try:

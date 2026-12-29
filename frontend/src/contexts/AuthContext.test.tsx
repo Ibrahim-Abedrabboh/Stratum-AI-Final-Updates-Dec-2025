@@ -453,21 +453,27 @@ describe('AuthContext', () => {
     );
   }
 
-  it('logout sends the refresh token to /auth/logout while the access token is valid', async () => {
+  it('logout revokes the refresh token and ends a still-valid access token', async () => {
     const access = fakeJwt(600);
     await loggedInThenLogout(access, 'refresh-abc');
 
     const calls = sessionCalls();
-    expect(calls).toHaveLength(1);
-    const [url, init] = calls[0];
-    expect(String(url)).toMatch(/\/auth\/logout$/);
-    expect(init.method).toBe('POST');
-    expect(init.keepalive).toBe(true);
-    expect(init.headers.Authorization).toBe(`Bearer ${access}`);
-    expect(JSON.parse(init.body)).toEqual({ refresh_token: 'refresh-abc' });
+    expect(calls).toHaveLength(2);
+    const revoke = calls.find(([url]) => /\/auth\/revoke$/.test(String(url)));
+    const logout = calls.find(([url]) => /\/auth\/logout$/.test(String(url)));
+    expect(revoke).toBeDefined();
+    expect(logout).toBeDefined();
+    // The refresh token never depends on /auth/logout accepting the request.
+    expect(JSON.parse(revoke![1].body)).toEqual({ refresh_token: 'refresh-abc' });
+    expect(revoke![1].keepalive).toBe(true);
+    expect(revoke![1].headers.Authorization).toBeUndefined();
+    expect(logout![1].method).toBe('POST');
+    expect(logout![1].keepalive).toBe(true);
+    expect(logout![1].headers.Authorization).toBe(`Bearer ${access}`);
+    expect(logout![1].body).toBeUndefined();
   });
 
-  it('logout revokes the refresh token through /auth/revoke once the access token has expired', async () => {
+  it('logout only revokes the refresh token once the access token has expired', async () => {
     await loggedInThenLogout(fakeJwt(-60), 'refresh-abc');
 
     const calls = sessionCalls();

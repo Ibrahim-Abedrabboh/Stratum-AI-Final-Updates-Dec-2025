@@ -102,8 +102,40 @@ async def test_revoke_reports_when_redis_is_down(client, test_user, monkeypatch)
     assert resp.status_code == 503, resp.text
 
 
-async def test_revoke_is_rate_limited_like_refresh():
+async def test_revoke_is_rate_limited_like_refresh_on_its_own_counter():
+    """Same budget as /refresh, but logouts neither use nor need the shared
+    login/refresh counter (an office NAT must not block sign-outs)."""
     from app.middleware.rate_limit import RateLimitMiddleware
 
     limits = RateLimitMiddleware(app=lambda *a: None)._auth_limits
-    assert limits.get(_REVOKE) == limits["/api/v1/auth/refresh"]
+    revoke, refresh = limits[_REVOKE], limits["/api/v1/auth/refresh"]
+    assert (revoke["rpm"], revoke["burst"]) == (refresh["rpm"], refresh["burst"])
+    assert revoke.get("bucket", "auth") != refresh.get("bucket", "auth")
+
+
+async def test_replaying_a_revoked_token_adds_no_audit_row(
+    client, db_session, test_user
+):
+    """A dead token gets the usual reply but cannot fake more logouts."""
+    from app.base_models import AuditAction, AuditLog
+    from app.core.security import create_refresh_token
+
+    refresh = create_refresh_token(subject=test_user["id"])
+    for _ in range(3):
+        resp = await client.post(_REVOKE, json={"refresh_token": refresh})
+        assert resp.status_code == 200, resp.text
+
+    rows = (
+        (
+            await db_session.execute(
+                select(AuditLog).where(
+                    AuditLog.user_id == test_user["id"],
+                    AuditLog.action == AuditAction.LOGOUT,
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert len(rows) == 1
+    assert rows[0].resource_type == "refresh_token"
