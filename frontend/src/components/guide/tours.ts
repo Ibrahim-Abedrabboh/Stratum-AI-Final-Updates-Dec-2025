@@ -55,16 +55,6 @@ export const superAdminTour: TourConfig = {
       placement: 'left',
     },
     {
-      target: '[data-tour="top-issues"]',
-      contentKey: 'tours.superadmin.steps.topIssues',
-      placement: 'left',
-    },
-    {
-      target: '[data-tour="autopilot-distribution"]',
-      contentKey: 'tours.superadmin.steps.autopilotDistribution',
-      placement: 'top',
-    },
-    {
       target: '[data-tour="tenant-actions"]',
       contentKey: 'tours.superadmin.steps.tenantActions',
       placement: 'bottom',
@@ -99,9 +89,9 @@ export const accountManagerTour: TourConfig = {
       placement: 'bottom',
     },
     {
-      target: '[data-tour="tenant-narrative"]',
+      target: '[data-tour="narrative-tabs"]',
       contentKey: 'tours.accountManager.steps.tenantNarrative',
-      placement: 'right',
+      placement: 'bottom',
     },
     {
       target: '[data-tour="fix-playbook"]',
@@ -192,11 +182,6 @@ export const mediaBuyerTour: TourConfig = {
       placement: 'left',
     },
     {
-      target: '[data-tour="apply-action"]',
-      contentKey: 'tours.mediaBuyer.steps.applyAction',
-      placement: 'left',
-    },
-    {
       target: '[data-tour="fix-first"]',
       contentKey: 'tours.mediaBuyer.steps.fixFirst',
       placement: 'top',
@@ -239,11 +224,6 @@ export const dataTeamTour: TourConfig = {
       target: '[data-tour="resolution-steps"]',
       contentKey: 'tours.dataTeam.steps.resolutionSteps',
       placement: 'right',
-    },
-    {
-      target: '[data-tour="recovery-metrics"]',
-      contentKey: 'tours.dataTeam.steps.recoveryMetrics',
-      placement: 'left',
     },
     {
       target: '[data-tour="volatility-badge"]',

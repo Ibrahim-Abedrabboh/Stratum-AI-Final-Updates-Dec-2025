@@ -174,22 +174,24 @@ export default function SignalHub() {
             </div>
 
             {health && (health.issues.length > 0 || health.actions.length > 0) && (
-              <Card className="space-y-4 p-6">
+              <Card className="space-y-4 p-6" data-tour="resolution-steps">
                 <TextList title={t('signalHub.issues')} items={health.issues} />
                 <TextList title={t('signalHub.actions')} items={health.actions} />
               </Card>
             )}
           </div>
 
-          <EmqTimeline
-            events={toTimelineEvents(incidentsQuery.data)}
-            maxEvents={8}
-            emptyMessage={
-              incidentsQuery.isError
-                ? t('trustPage.incidentsError')
-                : t('trustPage.incidentsEmpty')
-            }
-          />
+          <div data-tour="active-incidents">
+            <EmqTimeline
+              events={toTimelineEvents(incidentsQuery.data)}
+              maxEvents={8}
+              emptyMessage={
+                incidentsQuery.isError
+                  ? t('trustPage.incidentsError')
+                  : t('trustPage.incidentsEmpty')
+              }
+            />
+          </div>
         </div>
       </div>
     </ErrorBoundary>
