@@ -342,6 +342,8 @@ async def update_metrics(
                 "conversions": m.conversions,
                 "cpa": m.cpa,
                 "roas": m.roas,
+                "date_start": m.date_start.isoformat() if m.date_start else None,
+                "date_end": m.date_end.isoformat() if m.date_end else None,
             }
             for entity_id, m in metrics.items()
         }
@@ -442,6 +444,7 @@ async def refresh_emq(
             {
                 "event_name": emq.event_name,
                 "score": emq.score,
+                "is_estimated": emq.is_estimated,
                 "last_updated": (
                     emq.last_updated.isoformat() if emq.last_updated else None
                 ),
@@ -500,34 +503,23 @@ def calculate_signal_health(
     """
     calculator = SignalHealthCalculator()
 
-    # Convert dicts back to models
+    # Convert dicts back to models. A score that does not say whether it was
+    # measured counts as an estimate, so it cannot pass the gate.
     emq_list = [
         EMQScore(
-            platform=Platform(platform), event_name=e["event_name"], score=e["score"]
+            platform=Platform(platform),
+            event_name=e["event_name"],
+            score=e["score"],
+            is_estimated=e.get("is_estimated", True),
         )
         for e in emq_scores
     ]
-
     metrics_list = [
-        PerformanceMetrics(
-            impressions=m.get("impressions"),
-            clicks=m.get("clicks"),
-            spend=m.get("spend"),
-            conversions=m.get("conversions"),
-            cpa=m.get("cpa"),
-            date_start=(
-                datetime.fromisoformat(m["date_start"]) if m.get("date_start") else None
-            ),
-            date_end=(
-                datetime.fromisoformat(m["date_end"]) if m.get("date_end") else None
-            ),
-        )
+        PerformanceMetrics(**{k: v for k, v in m.items() if v is not None})
         for m in recent_metrics
     ]
 
-    health = calculator.calculate(
-        platform=Platform(platform),
-        account_id=account_id,
+    health = calculator.calculate_from_platform_data(
         emq_scores=emq_list,
         recent_metrics=metrics_list,
     )
@@ -535,17 +527,14 @@ def calculate_signal_health(
     return {
         "platform": platform,
         "account_id": account_id,
-        "score": health.score,
+        "score": health.overall_score,
+        "status": health.status,
         "emq_score": health.emq_score,
         "freshness_score": health.freshness_score,
         "variance_score": health.variance_score,
         "anomaly_score": health.anomaly_score,
-        "is_healthy": health.is_healthy,
-        "is_degraded": health.is_degraded,
-        "is_critical": health.is_critical,
-        "autopilot_allowed": health.autopilot_allowed,
+        "autopilot_allowed": health.is_autopilot_safe(),
         "issues": health.issues,
-        "recommendations": health.recommendations,
         "calculated_at": datetime.now(UTC).isoformat(),
     }
 

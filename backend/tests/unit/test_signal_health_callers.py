@@ -1,7 +1,7 @@
 # =============================================================================
 # Stratum AI - callers of the signal health calculator
 # =============================================================================
-"""The autopilot runner and TrustGatedAutopilot passed the calculator arguments
+"""The autopilot runner, TrustGatedAutopilot and data sync passed the calculator arguments
 it does not accept, so every call raised TypeError.
 
 Beyond not crashing, both must keep failing closed: estimated match quality,
@@ -24,7 +24,7 @@ from app.stratum.models import (
     Platform,
     UnifiedCampaign,
 )
-from app.stratum.workers import automation_runner
+from app.stratum.workers import automation_runner, data_sync
 
 pytestmark = pytest.mark.unit
 
@@ -186,3 +186,81 @@ class TestRunAutopilotForAccount:
         assert "error" not in result
         assert seen.health[0].overall_score == 0.0
         assert seen.dispatched == []
+
+
+class TestDataSyncTasks:
+    """The tasks exchange plain dicts, so evidence must survive that trip."""
+
+    @staticmethod
+    def _score(emq_scores, recent_metrics):
+        return data_sync.calculate_signal_health.run(
+            "meta", "act_1", emq_scores, recent_metrics
+        )
+
+    @staticmethod
+    def _dated_metrics(**values):
+        return _metrics(**values).model_dump(mode="json")
+
+    def test_scores_measured_recent_data(self):
+        result = self._score(
+            [{"event_name": "Purchase", "score": 9.0, "is_estimated": False}],
+            [self._dated_metrics()],
+        )
+
+        assert result["emq_score"] == 90.0
+        assert result["score"] >= 70
+        assert result["status"] == "healthy"
+        assert result["autopilot_allowed"] is True
+
+    @pytest.mark.parametrize(
+        "emq",
+        [
+            pytest.param({"is_estimated": True}, id="estimated"),
+            pytest.param({}, id="provenance unknown"),
+        ],
+    )
+    def test_quality_not_known_to_be_measured_blocks(self, emq):
+        result = self._score(
+            [{"event_name": "Purchase", "score": 9.0, **emq}], [self._dated_metrics()]
+        )
+
+        assert result["score"] == 0.0
+        assert result["status"] == "critical"
+        assert result["autopilot_allowed"] is False
+
+    def test_metrics_with_missing_values_do_not_crash(self):
+        result = self._score(
+            [{"event_name": "Purchase", "score": 9.0, "is_estimated": False}],
+            [{"impressions": None, "clicks": None, "spend": None}],
+        )
+
+        assert result["score"] == 0.0
+
+    @pytest.mark.parametrize("estimated", [True, False])
+    def test_refreshed_scores_and_metrics_feed_the_calculation(
+        self, monkeypatch, estimated
+    ):
+        import app.stratum.adapters.registry as registry
+
+        class FakeAdapter:
+            async def get_emq_scores(self, account_id):
+                return [_emq(9.0, estimated)]
+
+            async def get_metrics(self, date_start, date_end, **kwargs):
+                metrics = _metrics()
+                metrics.date_start, metrics.date_end = date_start, date_end
+                return {"c-1": metrics}
+
+            async def cleanup(self):
+                return None
+
+        async def fake_get_adapter(platform, credentials):
+            return FakeAdapter()
+
+        monkeypatch.setattr(registry, "get_adapter", fake_get_adapter)
+        emq = data_sync.refresh_emq.run("meta", "act_1", {})
+        metrics = data_sync.update_metrics.run("meta", "act_1", "campaign", ["c-1"], {})
+
+        result = self._score(emq["emq_scores"], list(metrics["metrics"].values()))
+
+        assert result["autopilot_allowed"] is not estimated
