@@ -82,7 +82,7 @@ export default function ControlTower() {
       </dl>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="overflow-hidden lg:col-span-2" data-tour="tenant-health">
+        <Card className="overflow-hidden lg:col-span-2" data-tour="tenant-actions">
           <div className="flex items-center justify-between border-b border-border p-4">
             <h2 className="font-semibold text-foreground">Tenants</h2>
             <Link
@@ -118,7 +118,7 @@ export default function ControlTower() {
         </Card>
 
         <div className="space-y-6">
-          <Card className="p-4">
+          <Card className="p-4" data-tour="tenant-health">
             <h2 className="mb-3 font-semibold text-foreground">Measured EMQ today</h2>
             {measured ? (
               <dl className="space-y-2 text-sm">
