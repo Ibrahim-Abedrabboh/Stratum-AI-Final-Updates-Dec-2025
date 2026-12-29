@@ -84,19 +84,21 @@ export default function Console() {
             </div>
 
             {/* Autopilot Mode */}
-            {autopilotMode ? (
-              <AutopilotModeBanner mode={autopilotMode} compact />
-            ) : (
-              <span className="text-sm text-muted-foreground">
-                {t('trustPage.autopilotUnavailable')}
-              </span>
-            )}
+            <div data-tour="allowed-actions">
+              {autopilotMode ? (
+                <AutopilotModeBanner mode={autopilotMode} compact />
+              ) : (
+                <span className="text-sm text-muted-foreground">
+                  {t('trustPage.autopilotUnavailable')}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Mode Warning Banner */}
         {(isFrozen || isCutsOnly) && (
-          <div data-tour="allowed-actions" className={cn(
+          <div className={cn(
             'flex items-center gap-3 p-3 rounded-xl',
             isFrozen ? 'bg-danger/10 text-danger' : 'bg-warning/10 text-warning'
           )}>

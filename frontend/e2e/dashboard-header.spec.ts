@@ -18,7 +18,7 @@ async function openDashboard(page: Page, language: string) {
   await page.addInitScript((lang) => localStorage.setItem('i18nextLng', lang), language)
   const json = (data: unknown) => ({ json: { success: true, data } })
   await page.route('**/auth/tenants', (route) => route.fulfill(json(WORKSPACES)))
-  await page.route(/\/api\/v1\/clients\?/, (route) => route.fulfill(json({ items: CLIENTS })))
+  await page.route(/\/clients\?/, (route) => route.fulfill(json({ items: CLIENTS })))
   await page.goto('/dashboard/plans')
   await expect(clientSwitcher(page)).toBeVisible({ timeout: 15000 })
   await expect(workspaceSwitcher(page)).toBeVisible()
