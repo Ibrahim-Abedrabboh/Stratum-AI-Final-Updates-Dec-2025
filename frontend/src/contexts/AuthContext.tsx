@@ -3,14 +3,24 @@
  * Manages user authentication state across the application
  */
 
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { queryClient } from '@/lib/queryClient';
+import { endClientSession } from '@/api/client';
 import { useTenantStore } from '@/stores/tenantStore';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import IdleTimeoutWarning from '@/components/auth/IdleTimeoutWarning';
 import { tx } from '@/i18n/tx';
 
-const API_BASE = window.__RUNTIME_CONFIG__?.VITE_API_URL || import.meta.env.VITE_API_URL || '/api/v1';
+const API_BASE =
+  window.__RUNTIME_CONFIG__?.VITE_API_URL || import.meta.env.VITE_API_URL || '/api/v1';
 
 /**
  * Whether demo login is enabled. Controlled by VITE_ENABLE_DEMO_MODE env var.
@@ -32,11 +42,79 @@ let _demoCreds: Record<string, { email: string; password: string; user: User }> 
 function getDemoCredentials(): Record<string, { email: string; password: string; user: User }> {
   if (!_demoCreds) {
     _demoCreds = {
-      superadmin: { email: 'demo-superadmin@stratum.ai', password: 'demo-only-not-real', user: { id: 'demo-sa-001', email: 'demo-superadmin@stratum.ai', name: 'Demo Super Admin', role: 'superadmin', organization: 'Demo Organization', permissions: ['all'], tenant_id: 1, user_type: 'agency', cms_role: 'super_admin' } },
-      admin: { email: 'demo-admin@stratum.ai', password: 'demo-only-not-real', user: { id: 'demo-admin-001', email: 'demo-admin@stratum.ai', name: 'Demo Admin', role: 'admin', organization: 'Demo Commerce', permissions: ['all'], tenant_id: 1, user_type: 'agency', cms_role: 'admin' } },
-      manager: { email: 'demo-manager@stratum.ai', password: 'demo-only-not-real', user: { id: 'demo-mgr-001', email: 'demo-manager@stratum.ai', name: 'Demo Manager', role: 'manager', organization: 'Demo Commerce', permissions: ['read'], tenant_id: 1, user_type: 'agency' } },
-      analyst: { email: 'demo-analyst@stratum.ai', password: 'demo-only-not-real', user: { id: 'demo-analyst-001', email: 'demo-analyst@stratum.ai', name: 'Demo Analyst', role: 'analyst', organization: 'Demo Commerce', permissions: ['read'], tenant_id: 1, user_type: 'agency' } },
-      viewer: { email: 'demo-viewer@stratum.ai', password: 'demo-only-not-real', user: { id: 'demo-viewer-001', email: 'demo-viewer@stratum.ai', name: 'Demo Client Viewer', role: 'viewer', organization: 'Demo Commerce', permissions: ['read'], tenant_id: 1, user_type: 'portal', client_id: 1 } },
+      superadmin: {
+        email: 'demo-superadmin@stratum.ai',
+        password: 'demo-only-not-real',
+        user: {
+          id: 'demo-sa-001',
+          email: 'demo-superadmin@stratum.ai',
+          name: 'Demo Super Admin',
+          role: 'superadmin',
+          organization: 'Demo Organization',
+          permissions: ['all'],
+          tenant_id: 1,
+          user_type: 'agency',
+          cms_role: 'super_admin',
+        },
+      },
+      admin: {
+        email: 'demo-admin@stratum.ai',
+        password: 'demo-only-not-real',
+        user: {
+          id: 'demo-admin-001',
+          email: 'demo-admin@stratum.ai',
+          name: 'Demo Admin',
+          role: 'admin',
+          organization: 'Demo Commerce',
+          permissions: ['all'],
+          tenant_id: 1,
+          user_type: 'agency',
+          cms_role: 'admin',
+        },
+      },
+      manager: {
+        email: 'demo-manager@stratum.ai',
+        password: 'demo-only-not-real',
+        user: {
+          id: 'demo-mgr-001',
+          email: 'demo-manager@stratum.ai',
+          name: 'Demo Manager',
+          role: 'manager',
+          organization: 'Demo Commerce',
+          permissions: ['read'],
+          tenant_id: 1,
+          user_type: 'agency',
+        },
+      },
+      analyst: {
+        email: 'demo-analyst@stratum.ai',
+        password: 'demo-only-not-real',
+        user: {
+          id: 'demo-analyst-001',
+          email: 'demo-analyst@stratum.ai',
+          name: 'Demo Analyst',
+          role: 'analyst',
+          organization: 'Demo Commerce',
+          permissions: ['read'],
+          tenant_id: 1,
+          user_type: 'agency',
+        },
+      },
+      viewer: {
+        email: 'demo-viewer@stratum.ai',
+        password: 'demo-only-not-real',
+        user: {
+          id: 'demo-viewer-001',
+          email: 'demo-viewer@stratum.ai',
+          name: 'Demo Client Viewer',
+          role: 'viewer',
+          organization: 'Demo Commerce',
+          permissions: ['read'],
+          tenant_id: 1,
+          user_type: 'portal',
+          client_id: 1,
+        },
+      },
     };
   }
   return _demoCreds;
@@ -119,9 +197,24 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isDemoSession: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string; lockoutSeconds?: number; mfaRequired?: boolean; mfaToken?: string }>;
-  loginMfa: (email: string, mfaToken: string, code: string) => Promise<{ success: boolean; error?: string }>;
-  demoLogin: (role: 'superadmin' | 'admin' | 'manager' | 'analyst' | 'viewer') => Promise<{ success: boolean; error?: string; lockoutSeconds?: number }>;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{
+    success: boolean;
+    error?: string;
+    lockoutSeconds?: number;
+    mfaRequired?: boolean;
+    mfaToken?: string;
+  }>;
+  loginMfa: (
+    email: string,
+    mfaToken: string,
+    code: string
+  ) => Promise<{ success: boolean; error?: string }>;
+  demoLogin: (
+    role: 'superadmin' | 'admin' | 'manager' | 'analyst' | 'viewer'
+  ) => Promise<{ success: boolean; error?: string; lockoutSeconds?: number }>;
   logout: () => void;
   updateUser: (userData: Partial<User>) => void;
 }
@@ -180,7 +273,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (data.data?.available_tenants && Array.isArray(data.data.available_tenants)) {
-      localStorage.setItem('stratum_available_tenants', JSON.stringify(data.data.available_tenants));
+      localStorage.setItem(
+        'stratum_available_tenants',
+        JSON.stringify(data.data.available_tenants)
+      );
     }
 
     const jwtPayload = data.data?.access_token ? decodeJwtPayload(data.data.access_token) : {};
@@ -247,7 +343,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (
     email: string,
     password: string
-  ): Promise<{ success: boolean; error?: string; lockoutSeconds?: number; mfaRequired?: boolean; mfaToken?: string }> => {
+  ): Promise<{
+    success: boolean;
+    error?: string;
+    lockoutSeconds?: number;
+    mfaRequired?: boolean;
+    mfaToken?: string;
+  }> => {
     const MAX_RETRIES = 2;
 
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -383,7 +485,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /** Client-side demo login — creates a mock session without hitting the backend */
   const demoLogin = useCallback(
-    async (role: 'superadmin' | 'admin' | 'manager' | 'analyst' | 'viewer'): Promise<{ success: boolean; error?: string }> => {
+    async (
+      role: 'superadmin' | 'admin' | 'manager' | 'analyst' | 'viewer'
+    ): Promise<{ success: boolean; error?: string }> => {
       if (!isDemoModeEnabled()) return { success: false, error: 'Demo mode is disabled' };
 
       const demo = getDemoCredentials()[role];
@@ -441,6 +545,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionStorage.getItem(ACCESS_TOKEN_KEY),
       sessionStorage.getItem(REFRESH_TOKEN_KEY)
     );
+    // Drop the API client's in-memory token and discard any refresh in flight.
+    endClientSession();
     setUser(null);
     setIsDemoSession(false);
     localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -470,10 +576,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Role-based idle timeout — stricter for privileged roles
   const ROLE_TIMEOUT_MS: Record<string, number> = {
     superadmin: 15 * 60 * 1000, // 15 min
-    admin: 15 * 60 * 1000,      // 15 min
-    manager: 30 * 60 * 1000,    // 30 min
-    analyst: 30 * 60 * 1000,    // 30 min
-    viewer: 60 * 60 * 1000,     // 60 min
+    admin: 15 * 60 * 1000, // 15 min
+    manager: 30 * 60 * 1000, // 30 min
+    analyst: 30 * 60 * 1000, // 30 min
+    viewer: 60 * 60 * 1000, // 60 min
   };
   const idleTimeout = user ? (ROLE_TIMEOUT_MS[user.role] ?? 30 * 60 * 1000) : 30 * 60 * 1000;
 
@@ -505,9 +611,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      {isWarning && (
-        <IdleTimeoutWarning secondsLeft={secondsLeft} onStay={resetTimer} />
-      )}
+      {isWarning && <IdleTimeoutWarning secondsLeft={secondsLeft} onStay={resetTimer} />}
     </AuthContext.Provider>
   );
 }

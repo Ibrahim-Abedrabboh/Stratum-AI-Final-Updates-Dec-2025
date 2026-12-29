@@ -1,8 +1,10 @@
 import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import Joyride, { CallBackProps, STATUS, ACTIONS, EVENTS } from 'react-joyride'
 import {
   TourRole,
   TourConfig,
+  TourStep,
   getTourByRole,
   getAllTours,
   hasTourCompleted,
@@ -23,6 +25,14 @@ interface JoyrideContextType {
   completedTours: string[]
 }
 
+/** Whether the user can see a step's target. Collapsed menus and the closed mobile drawer do not count. */
+function hasVisibleTarget({ target }: TourStep): boolean {
+  const element = typeof target === 'string' ? document.querySelector(target) : target
+  return (
+    !!element && !element.closest('[hidden]') && getComputedStyle(element).visibility !== 'hidden'
+  )
+}
+
 const JoyrideContext = createContext<JoyrideContextType | undefined>(undefined)
 
 export function useJoyride() {
@@ -40,6 +50,7 @@ interface JoyrideProviderProps {
 }
 
 export function JoyrideProvider({ children, userRole = 'general', autoStart = false }: JoyrideProviderProps) {
+  const { t } = useTranslation()
   const [run, setRun] = useState(false)
   const [stepIndex, setStepIndex] = useState(0)
   const [currentTour, setCurrentTour] = useState<TourConfig | null>(null)
@@ -88,7 +99,7 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
 
   const startTour = useCallback((role: TourRole = userRole) => {
     const tour = getTourByRole(role)
-    setCurrentTour(tour)
+    setCurrentTour({ ...tour, steps: tour.steps.filter(hasVisibleTarget) })
     setStepIndex(0)
     setRun(true)
   }, [userRole])
@@ -140,7 +151,9 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
       {children}
       {currentTour && (
         <Joyride
-          steps={currentTour.steps}
+          steps={currentTour.steps.map(({ contentKey, ...step }) =>
+            contentKey ? { ...step, content: t(contentKey) } : step
+          )}
           run={run}
           stepIndex={stepIndex}
           continuous
@@ -196,12 +209,14 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
             },
           }}
           locale={{
-            back: 'Back',
-            close: 'Close',
-            last: 'Complete Tour',
-            next: 'Next',
-            open: 'Start Tour',
-            skip: 'Skip Tour',
+            back: t('tour.back'),
+            close: t('tour.close'),
+            last: t('tour.last'),
+            next: t('tour.next'),
+            // Joyride fills in {step} and {steps} itself.
+            nextLabelWithProgress: t('tour.nextWithProgress'),
+            open: t('tour.open'),
+            skip: t('tour.skip'),
           }}
         />
       )}

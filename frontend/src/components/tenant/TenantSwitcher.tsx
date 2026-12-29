@@ -86,8 +86,12 @@ export default function TenantSwitcher() {
 
       setIsSwitching(true);
       try {
+        // Send the refresh token this switch replaces so the server ends it;
+        // otherwise it stays usable for up to 7 days after we overwrite it.
+        const currentRefreshToken = sessionStorage.getItem('refresh_token');
         const res = await apiClient.post('/auth/switch-tenant', {
           tenant_id: targetTenant.tenant_id,
+          ...(currentRefreshToken ? { refresh_token: currentRefreshToken } : {}),
         });
 
         const data = res.data?.data || res.data;
@@ -174,7 +178,7 @@ export default function TenantSwitcher() {
 
       {isOpen && (
         <div
-          className="absolute top-full end-0 mt-1.5 w-80 rounded-2xl shadow-2xl z-50 overflow-hidden"
+          className="absolute top-full start-0 min-[1440px]:start-auto min-[1440px]:end-0 mt-1.5 w-80 max-w-[calc(100vw-32px)] rounded-2xl shadow-2xl z-50 overflow-hidden"
           style={{
             background: 'hsl(var(--card))',
             backdropFilter: 'blur(40px)',

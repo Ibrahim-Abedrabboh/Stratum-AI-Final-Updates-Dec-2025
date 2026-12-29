@@ -775,7 +775,7 @@
     "searchPlaceholder": "Search guides",
     "noResults": "No guides match your search.",
     "restartTour": "Restart tour",
-    "restartTourDesc": "Replay the short welcome introduction",
+    "restartTourDesc": "Take a quick tour of the dashboard",
     "backToCategories": "Back to categories",
     "guideCount": "Guides: {{total}}",
     "linkNote": "Guides open in a new tab.",
@@ -802,5 +802,18 @@
       "bestPractices": "Best practices",
       "bestPracticesDesc": "Run trust-gated automation, the CDP and integrations safely"
     }
+  },
+  "tour": {
+    "welcome": "Welcome to Stratum AI! Let's take a quick tour of the dashboard.",
+    "sidebar": "The sidebar gives you access to all major features. Your available options depend on your role.",
+    "overview": "The Overview page shows your key metrics and performance at a glance.",
+    "settings": "Open your profile menu to reach settings or log out.",
+    "back": "Back",
+    "close": "Close",
+    "last": "Complete tour",
+    "next": "Next",
+    "nextWithProgress": "Next (step {step} of {steps})",
+    "open": "Start tour",
+    "skip": "Skip tour"
   }
 }

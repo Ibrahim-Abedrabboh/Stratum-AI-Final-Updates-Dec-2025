@@ -204,7 +204,7 @@ async def app():
     router & tenant middleware but drops the problematic I/O middleware.
     """
     from fastapi import FastAPI
-    from fastapi.responses import ORJSONResponse
+    from fastapi.responses import JSONResponse
 
     from app.api.v1 import api_router
     from app.core.config import settings
@@ -212,7 +212,7 @@ async def app():
 
     application = FastAPI(
         title="Stratum AI (test)",
-        default_response_class=ORJSONResponse,
+        default_response_class=JSONResponse,  # as app.main does
     )
 
     # Only the tenant middleware – enough for auth / row-level security

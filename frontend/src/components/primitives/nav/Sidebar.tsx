@@ -38,6 +38,8 @@ export interface SidebarItem {
   badge?: string;
   /** Optional decorative icon (lucide-react component). */
   icon?: ComponentType<{ className?: string }>;
+  /** Marks the link as a guided tour target (`data-tour`). */
+  tourId?: string;
   /** Optional 2nd-level sub-nav (e.g. CDP sub-pages). */
   children?: SidebarItem[];
 }
@@ -273,6 +275,7 @@ export function Sidebar({
           <Link
             to={item.href}
             aria-current={active ? 'page' : undefined}
+            data-tour={item.tourId}
             onClick={dismissMobile}
             className={linkClasses}
           >
@@ -333,13 +336,14 @@ export function Sidebar({
 
   const aside = (
     <aside
+      data-tour="sidebar"
       className={cn(
         'flex flex-col h-full w-60 bg-card border-e border-border',
         isMobileMode &&
           cn(
-            'fixed inset-y-0 start-0 z-50 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            'lg:static lg:translate-x-0 lg:rtl:translate-x-0',
-            mobileOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
+            'fixed inset-y-0 start-0 z-50 transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            'lg:static lg:translate-x-0 lg:rtl:translate-x-0 lg:visible',
+            mobileOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full invisible'
           ),
         className
       )}
