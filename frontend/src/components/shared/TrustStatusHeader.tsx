@@ -126,7 +126,7 @@ export function TrustStatusHeader({
               <StatusIcon className={cn('w-6 h-6', status.color)} />
             </div>
             <div>
-              <div className="flex items-center gap-3">
+              <div data-tour="confidence-band" className="flex items-center gap-3">
                 <h2 className="text-2xl font-bold text-foreground">EMQ {scoreText}</h2>
                 {emqScore !== null && <ConfidenceBandBadge score={emqScore} />}
               </div>
@@ -149,7 +149,7 @@ export function TrustStatusHeader({
 
         {/* Stats row */}
         <div className="flex items-center gap-6 mt-6 pt-6 border-t border-foreground/10">
-          <div className="flex-1">
+          <div data-tour="autopilot-mode" className="flex-1">
             {modeBanner}
           </div>
           {budgetAtRisk > 0 && (

@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import Joyride, { CallBackProps, STATUS, ACTIONS, EVENTS } from 'react-joyride'
+import Joyride, { CallBackProps, Step, STATUS, ACTIONS, EVENTS } from 'react-joyride'
 import {
   TourRole,
   TourConfig,
@@ -33,6 +33,9 @@ function hasVisibleTarget({ target }: TourStep): boolean {
   )
 }
 
+/** Steps are placed for a left-to-right layout; the dashboard mirrors in RTL. */
+const RTL_PLACEMENT: Partial<Record<string, Step['placement']>> = { left: 'right', right: 'left' }
+
 const JoyrideContext = createContext<JoyrideContextType | undefined>(undefined)
 
 export function useJoyride() {
@@ -50,7 +53,8 @@ interface JoyrideProviderProps {
 }
 
 export function JoyrideProvider({ children, userRole = 'general', autoStart = false }: JoyrideProviderProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isRTL = i18n.dir() === 'rtl'
   const [run, setRun] = useState(false)
   const [stepIndex, setStepIndex] = useState(0)
   const [currentTour, setCurrentTour] = useState<TourConfig | null>(null)
@@ -151,9 +155,11 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
       {children}
       {currentTour && (
         <Joyride
-          steps={currentTour.steps.map(({ contentKey, ...step }) =>
-            contentKey ? { ...step, content: t(contentKey) } : step
-          )}
+          steps={currentTour.steps.map(({ contentKey, placement, ...step }) => ({
+            ...step,
+            placement: (isRTL && placement && RTL_PLACEMENT[placement]) || placement,
+            content: t(contentKey),
+          }))}
           run={run}
           stepIndex={stepIndex}
           continuous
@@ -174,10 +180,12 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
               borderRadius: '1rem',
               padding: '1.5rem',
               backgroundColor: '#121212',
+              direction: isRTL ? 'rtl' : 'ltr',
               border: '1px solid rgba(255, 255, 255, 0.1)',
             },
             tooltipContent: {
-              padding: 0,
+              // Keeps the text clear of the close button.
+              padding: '0 1rem',
             },
             buttonNext: {
               borderRadius: '0.5rem',
@@ -187,7 +195,8 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
             },
             buttonBack: {
               borderRadius: '0.5rem',
-              marginRight: '0.75rem',
+              marginLeft: isRTL ? '0.75rem' : 'auto',
+              marginRight: isRTL ? 'auto' : '0.75rem',
               color: '#9ca3af',
             },
             buttonSkip: {
@@ -202,8 +211,12 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
             },
           }}
           floaterProps={{
+            // Keep the tooltip on screen when no side of the target has room.
+            options: { preventOverflow: { boundariesElement: 'viewport' } },
             styles: {
               floater: {
+                // The arrow is laid out left-to-right; the tooltip sets its own direction.
+                direction: 'ltr',
                 filter: 'drop-shadow(0 4px 20px rgba(168, 85, 247, 0.3))',
               },
             },
