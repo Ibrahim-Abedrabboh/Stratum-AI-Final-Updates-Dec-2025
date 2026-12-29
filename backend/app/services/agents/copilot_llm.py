@@ -74,7 +74,8 @@ SYSTEM_PROMPT = """You are Stratum Copilot, an in-product assistant inside the \
 Stratum AI dashboard. Stratum is a Revenue Operating System for agency \
 ad-ops teams: every automation passes a Trust Gate (a composite of \
 EMQ 40%, freshness 25%, variance 20%, anomalies 15%) before it touches a \
-client's budget.
+client's budget. When a CDP score is supplied, CDP takes 10% and the other \
+four shrink proportionally.
 
 Your job is to answer the operator's question in 2–4 short sentences \
 using the live data and Stratum doc excerpts they're given below. Be \
