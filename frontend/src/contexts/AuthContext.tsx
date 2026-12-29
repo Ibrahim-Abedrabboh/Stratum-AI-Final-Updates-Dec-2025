@@ -51,6 +51,46 @@ function decodeJwtPayload(token: string): Record<string, unknown> {
   }
 }
 
+/**
+ * Ask the server to end this session's tokens. Never throws and never blocks.
+ *
+ * Clearing storage alone left the refresh token usable for up to 7 days, so a
+ * copy of it (a shared machine, an extension, an XSS) outlived the logout.
+ * While the access token is still valid, /auth/logout ends both tokens and
+ * audits the logout. An idle logout usually comes after the 30-minute access
+ * token has expired, and /auth/logout refuses that, so the refresh token goes
+ * to /auth/revoke, which needs no access token. ``keepalive`` lets the request
+ * finish when the caller navigates away straight after (idle timeout does).
+ */
+function endServerSession(accessToken: string | null, refreshToken: string | null): void {
+  const exp = accessToken ? Number(decodeJwtPayload(accessToken).exp) : NaN;
+  // A 30-second margin so the token cannot expire while the request is in flight.
+  const accessUsable = !!accessToken && Number.isFinite(exp) && exp * 1000 > Date.now() + 30_000;
+  const body = refreshToken ? JSON.stringify({ refresh_token: refreshToken }) : undefined;
+
+  let request: Promise<Response> | undefined;
+  if (accessUsable) {
+    request = fetch(`${API_BASE}/auth/logout`, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body,
+    });
+  } else if (refreshToken) {
+    request = fetch(`${API_BASE}/auth/revoke`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+  }
+  // Best effort: local sign-out must not wait on, or fail with, the network.
+  request?.catch(() => undefined);
+}
+
 export interface User {
   id: string;
   email: string;
@@ -392,6 +432,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = () => {
+    // Read the tokens before they are cleared below.
+    endServerSession(
+      sessionStorage.getItem(ACCESS_TOKEN_KEY),
+      sessionStorage.getItem(REFRESH_TOKEN_KEY)
+    );
     setUser(null);
     setIsDemoSession(false);
     localStorage.removeItem(AUTH_STORAGE_KEY);

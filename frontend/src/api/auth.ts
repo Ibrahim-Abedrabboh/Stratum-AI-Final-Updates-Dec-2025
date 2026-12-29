@@ -244,10 +244,10 @@ export const authApi = {
   },
 
   /**
-   * Logout - invalidate tokens
+   * Logout - invalidate the access token and, when given, the refresh token
    */
-  logout: async (): Promise<void> => {
-    await apiClient.post('/auth/logout');
+  logout: async (refreshToken?: string | null): Promise<void> => {
+    await apiClient.post('/auth/logout', refreshToken ? { refresh_token: refreshToken } : undefined);
   },
 
   /**
@@ -352,7 +352,7 @@ export function useLogout() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: authApi.logout,
+    mutationFn: () => authApi.logout(sessionStorage.getItem('refresh_token')),
     onSuccess: () => {
       setAccessToken(null);
       setRefreshToken(null);
