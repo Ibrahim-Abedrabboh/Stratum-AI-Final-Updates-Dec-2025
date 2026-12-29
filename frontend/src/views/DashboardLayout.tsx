@@ -238,6 +238,7 @@ export default function DashboardLayout() {
 
               <div className="relative">
                 <button
+                  data-tour="settings"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className={cn(
                     'flex items-center gap-2 p-1.5 rounded-lg transition-colors duration-200 hover:bg-muted/40',

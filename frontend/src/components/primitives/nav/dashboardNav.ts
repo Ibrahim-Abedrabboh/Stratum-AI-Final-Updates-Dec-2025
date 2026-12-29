@@ -221,6 +221,7 @@ const navConfig: NavGroup[] = [
         href: '/dashboard/overview',
         icon: LayoutDashboard,
         section: 'dashboard',
+        tourId: 'overview',
       },
       {
         label: 'Custom Dashboard',
