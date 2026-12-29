@@ -33,3 +33,8 @@
 # hash is seeded into the throwaway test database. It is not a real key and
 # authenticates nothing outside the test run.
 d4c6a5e97b9ea18040bf773de775a3c72d3b48bd:backend/tests/integration/test_api_key_owner_access.py:generic-api-key:20
+
+# False positive in the session-hardening tests: the made-up password of a
+# throwaway user in the test database (the same value other integration tests
+# use inline). It opens no real account.
+2759637c71053ad32bb032fdcddbc96ade7269a7:backend/tests/integration/test_session_hardening.py:generic-api-key:369
