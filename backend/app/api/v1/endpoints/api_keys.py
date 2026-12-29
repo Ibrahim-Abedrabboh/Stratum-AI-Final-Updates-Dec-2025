@@ -54,6 +54,7 @@ class APIKeyResponse(BaseModel):
     """API key response (masked key)."""
 
     id: int
+    user_id: int = Field(description="The user the key acts for (its creator)")
     name: str
     key_prefix: str
     masked_key: str
@@ -123,7 +124,11 @@ async def list_api_keys(
     db: AsyncSession = Depends(get_async_session),
 ) -> APIResponse[list[APIKeyResponse]]:
     """
-    List all API keys for the current user (masked).
+    List every API key in the current tenant (masked), with its owner.
+
+    Superadmins (the router requires one) manage all keys in the tenant they
+    act in, so a disabled user's keys can be found and stopped by anyone
+    allowed to manage keys, not only by their creator.
     """
     user_id = getattr(request.state, "user_id", None)
     tenant_id = getattr(request.state, "tenant_id", None)
@@ -138,7 +143,6 @@ async def list_api_keys(
         select(APIKey)
         .where(
             and_(
-                APIKey.user_id == user_id,
                 APIKey.tenant_id == tenant_id,
             )
         )
@@ -152,6 +156,7 @@ async def list_api_keys(
         data=[
             APIKeyResponse(
                 id=key.id,
+                user_id=key.user_id,
                 name=key.name,
                 key_prefix=key.key_prefix,
                 masked_key=mask_key(key.key_prefix),
@@ -318,7 +323,7 @@ async def delete_api_key(
     db: AsyncSession = Depends(get_async_session),
 ) -> None:
     """
-    Delete (revoke) an API key.
+    Delete (revoke) an API key in the current tenant, whoever created it.
     """
     user_id = getattr(request.state, "user_id", None)
     tenant_id = getattr(request.state, "tenant_id", None)
@@ -334,7 +339,6 @@ async def delete_api_key(
         select(APIKey).where(
             and_(
                 APIKey.id == key_id,
-                APIKey.user_id == user_id,
                 APIKey.tenant_id == tenant_id,
             )
         )
@@ -350,7 +354,9 @@ async def delete_api_key(
     await db.delete(api_key)
     await db.commit()
 
-    logger.info(f"API key deleted: {key_id}")
+    logger.info(
+        "api_key_deleted", key_id=key_id, owner_id=api_key.user_id, by_user_id=user_id
+    )
 
 
 @router.patch("/{key_id}/deactivate", response_model=APIResponse[APIKeyResponse])
@@ -360,7 +366,8 @@ async def deactivate_api_key(
     db: AsyncSession = Depends(get_async_session),
 ) -> APIResponse[APIKeyResponse]:
     """
-    Deactivate an API key without deleting it.
+    Deactivate an API key in the current tenant without deleting it, whoever
+    created it.
     """
     user_id = getattr(request.state, "user_id", None)
     tenant_id = getattr(request.state, "tenant_id", None)
@@ -375,7 +382,6 @@ async def deactivate_api_key(
         select(APIKey).where(
             and_(
                 APIKey.id == key_id,
-                APIKey.user_id == user_id,
                 APIKey.tenant_id == tenant_id,
             )
         )
@@ -395,6 +401,7 @@ async def deactivate_api_key(
         success=True,
         data=APIKeyResponse(
             id=api_key.id,
+            user_id=api_key.user_id,
             name=api_key.name,
             key_prefix=api_key.key_prefix,
             masked_key=mask_key(api_key.key_prefix),
