@@ -7,6 +7,7 @@
 
 import { useState, useCallback, useRef, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { toast } from '@/components/ui/use-toast'
 import {
   ChevronRightIcon,
   ChevronLeftIcon,
@@ -23,6 +24,7 @@ import {
   useAdAccounts,
   useCreateCampaignDraft,
   useSubmitDraft,
+  useUpdateCampaignDraft,
   useCampaignDraft,
 } from '@/api/campaignBuilder'
 
@@ -141,6 +143,9 @@ export default function CampaignBuilder() {
   // API mutation hooks
   const createDraft = useCreateCampaignDraft(tid)
   const submitDraft = useSubmitDraft(tid)
+  // Set once a new draft is saved but its submit fails.
+  const [savedDraftId, setSavedDraftId] = useState<string>()
+  const updateSavedDraft = useUpdateCampaignDraft(tid, savedDraftId ?? '')
   const { data: _existingDraft } = useCampaignDraft(tid, draftId || '')
 
   // Combine ad accounts from all platforms (API data only)
@@ -275,74 +280,62 @@ export default function CampaignBuilder() {
     }
   }
 
+  const draftPayload = () => ({
+    platform: draft.platform || 'meta',
+    ad_account_id: draft.adAccountId,
+    name: draft.name,
+    description: `${draft.objective} campaign`,
+    draft_json: {
+      objective: draft.objective,
+      budget: draft.budget,
+      schedule: draft.schedule,
+      targeting: draft.targeting,
+      creatives: draft.creatives.map((c) => ({
+        id: c.id,
+        name: c.name,
+        type: c.type,
+        headline: c.headline,
+        description: c.description,
+        callToAction: c.callToAction,
+      })),
+    },
+  })
+
   const handleSaveDraft = async () => {
     try {
-      await createDraft.mutateAsync({
-        platform: draft.platform || 'meta',
-        ad_account_id: draft.adAccountId,
-        name: draft.name,
-        description: `${draft.objective} campaign`,
-        draft_json: {
-          objective: draft.objective,
-          budget: draft.budget,
-          schedule: draft.schedule,
-          targeting: draft.targeting,
-          creatives: draft.creatives.map((c) => ({
-            id: c.id,
-            name: c.name,
-            type: c.type,
-            headline: c.headline,
-            description: c.description,
-            callToAction: c.callToAction,
-          })),
-        },
+      await createDraft.mutateAsync(draftPayload())
+      toast({ title: 'Draft saved' })
+      navigate(`/app/${tenantId}/campaigns/drafts`)
+    } catch {
+      toast({
+        title: 'Draft not saved',
+        description: 'Your changes are still on this page. Try again.',
+        variant: 'destructive',
       })
-      alert('Draft saved!')
-      navigate(`/app/${tenantId}/campaigns/drafts`)
-    } catch (error) {
-
-      // Fallback for demo mode
-      alert('Draft saved (demo mode)!')
-      navigate(`/app/${tenantId}/campaigns/drafts`)
     }
   }
 
   const handleSubmitForApproval = async () => {
+    // Keep the ID so that a retry updates the same draft instead of adding another.
+    let id = draftId ?? savedDraftId
     try {
-      if (draftId) {
-        await submitDraft.mutateAsync(draftId)
-        alert('Submitted for approval!')
-      } else {
-        // Save first then submit
-        const newDraft = await createDraft.mutateAsync({
-          platform: draft.platform || 'meta',
-          ad_account_id: draft.adAccountId,
-          name: draft.name,
-          description: `${draft.objective} campaign`,
-          draft_json: {
-            objective: draft.objective,
-            budget: draft.budget,
-            schedule: draft.schedule,
-            targeting: draft.targeting,
-            creatives: draft.creatives.map((c) => ({
-              id: c.id,
-              name: c.name,
-              type: c.type,
-              headline: c.headline,
-              description: c.description,
-              callToAction: c.callToAction,
-            })),
-          },
-        })
-        await submitDraft.mutateAsync(newDraft.id)
-        alert('Submitted for approval!')
+      if (!id) {
+        id = (await createDraft.mutateAsync(draftPayload())).id
+        setSavedDraftId(id)
+      } else if (id === savedDraftId) {
+        await updateSavedDraft.mutateAsync(draftPayload())
       }
+      await submitDraft.mutateAsync(id)
+      toast({ title: 'Submitted for approval' })
       navigate(`/app/${tenantId}/campaigns/drafts`)
-    } catch (error) {
-
-      // Fallback for demo mode
-      alert('Submitted for approval (demo mode)!')
-      navigate(`/app/${tenantId}/campaigns/drafts`)
+    } catch {
+      toast({
+        title: 'Not submitted for approval',
+        description: id
+          ? 'The draft is saved, but it was not submitted. Try again.'
+          : 'The draft was not saved. Try again.',
+        variant: 'destructive',
+      })
     }
   }
 

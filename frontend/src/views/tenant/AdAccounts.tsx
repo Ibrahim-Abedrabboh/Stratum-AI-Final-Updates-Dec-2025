@@ -7,6 +7,7 @@
 
 import { useState, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
+import { toast } from '@/components/ui/use-toast'
 import {
   BuildingStorefrontIcon,
   CheckCircleIcon,
@@ -31,7 +32,7 @@ interface AdAccount {
   timezone: string
   enabled: boolean
   spendCap?: number
-  lastSyncAt: string
+  lastSyncAt: string | null
 }
 
 const platformLabels = {
@@ -71,7 +72,7 @@ export default function AdAccounts() {
       timezone: acc.timezone,
       enabled: acc.is_enabled,
       spendCap: acc.daily_budget_cap,
-      lastSyncAt: acc.last_synced_at || new Date().toISOString(),
+      lastSyncAt: acc.last_synced_at || null,
     }))
   }, [metaAccounts, googleAccounts, tiktokAccounts, snapchatAccounts])
 
@@ -82,9 +83,12 @@ export default function AdAccounts() {
         accountId: account.id,
         data: { is_enabled: !account.enabled },
       })
-    } catch (error) {
-
-      // Fallback: local state update for demo mode
+    } catch {
+      toast({
+        title: 'Account not updated',
+        description: `${account.name} is still ${account.enabled ? 'enabled' : 'disabled'}. Try again.`,
+        variant: 'destructive',
+      })
     }
   }
 
@@ -97,8 +101,12 @@ export default function AdAccounts() {
         syncAccounts.mutateAsync('tiktok'),
         syncAccounts.mutateAsync('snapchat'),
       ])
-    } catch (error) {
-      // no-op
+    } catch {
+      toast({
+        title: 'Sync failed',
+        description: 'One or more platforms could not be synced. Try again.',
+        variant: 'destructive',
+      })
     }
   }
 
@@ -213,7 +221,7 @@ export default function AdAccounts() {
               <div>
                 <p className="text-xs text-muted-foreground">Last Synced</p>
                 <p className="font-medium">
-                  {new Date(account.lastSyncAt).toLocaleDateString()}
+                  {account.lastSyncAt ? new Date(account.lastSyncAt).toLocaleDateString() : 'Never'}
                 </p>
               </div>
             </div>

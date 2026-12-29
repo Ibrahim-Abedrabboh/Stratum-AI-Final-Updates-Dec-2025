@@ -100,6 +100,7 @@ export default function PortalDashboard() {
   }, []);
 
   const [requestSubmitted, setRequestSubmitted] = useState(false);
+  const [requestFailed, setRequestFailed] = useState(false);
   const [requestForm, setRequestForm] = useState<ClientRequest>({
     type: 'general',
     campaignName: '',
@@ -199,8 +200,9 @@ export default function PortalDashboard() {
   }, [fetchDashboardData]);
 
   const handleSubmitRequest = async () => {
+    setRequestFailed(false);
     try {
-      await apiClient.post('/api/v1/portal/requests', {
+      await apiClient.post('/portal/requests', {
         type: requestForm.type,
         campaign_name: requestForm.campaignName,
         description: requestForm.description,
@@ -212,16 +214,8 @@ export default function PortalDashboard() {
         setRequestForm({ type: 'general', campaignName: '', description: '' });
       }, 2000);
       timeoutsRef.current.add(id1);
-    } catch (err) {
-      // If the endpoint doesn't exist yet, still provide UX feedback
-
-      setRequestSubmitted(true);
-      const id2 = setTimeout(() => {
-        setShowRequestModal(false);
-        setRequestSubmitted(false);
-        setRequestForm({ type: 'general', campaignName: '', description: '' });
-      }, 2000);
-      timeoutsRef.current.add(id2);
+    } catch {
+      setRequestFailed(true);
     }
   };
 
@@ -587,6 +581,12 @@ export default function PortalDashboard() {
                     />
                   </div>
                 </div>
+
+                {requestFailed && (
+                  <p role="alert" className="mt-4 text-sm text-destructive">
+                    Your request was not sent. Try again, or contact your account manager.
+                  </p>
+                )}
 
                 {/* Actions */}
                 <div className="flex items-center justify-end gap-3 mt-6">

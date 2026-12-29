@@ -95,9 +95,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
         setTestResult('error');
       }
     } catch {
-      // For demo, simulate success
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      setTestResult('success');
+      setTestResult('error');
     } finally {
       setIsTesting(false);
     }

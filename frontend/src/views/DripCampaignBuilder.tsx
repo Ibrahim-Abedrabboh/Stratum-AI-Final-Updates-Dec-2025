@@ -29,6 +29,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { API_BASE_URL } from '@/api/client';
+import { toast } from '@/components/ui/use-toast';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -279,15 +280,15 @@ export default function DripCampaignBuilder() {
       });
 
       const data = await res.json();
-      if (data.success) {
-        alert('Sequence saved successfully!');
-        return;
-      }
+      if (!res.ok || !data.success) throw new Error('Sequence refused');
+      toast({ title: 'Sequence saved' });
     } catch {
-      // Save locally for demo
+      toast({
+        title: 'Sequence not saved',
+        description: 'Your changes are still on this page. Try again.',
+        variant: 'destructive',
+      });
     }
-    localStorage.setItem('drip_sequence', JSON.stringify(body));
-    alert('Sequence saved locally (demo mode)');
   };
 
   // ── Render ───────────────────────────────────────────────────────────

@@ -21,6 +21,7 @@ import {
   ChatBubbleLeftIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { toast } from '@/components/ui/use-toast';
 import { whatsappApi } from '@/services/api';
 
 interface Template {
@@ -281,11 +282,14 @@ export default function WhatsAppTemplates() {
                 });
                 const newTemplate = res?.data || template;
                 setTemplates((prev) => [{ ...template, id: newTemplate.id || prev.length + 1 }, ...prev]);
+                setShowCreateModal(false);
               } catch {
-                // Fallback: add locally
-                setTemplates((prev) => [{ ...template, id: prev.length + 1 }, ...prev]);
+                toast({
+                  title: 'Template not created',
+                  description: 'Your text is still in the form. Try again.',
+                  variant: 'destructive',
+                });
               }
-              setShowCreateModal(false);
             }}
           />
         )}
