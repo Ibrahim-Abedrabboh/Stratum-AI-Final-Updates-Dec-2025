@@ -1422,6 +1422,10 @@ class SwitchTenantRequest(BaseModel):
     """Request to switch active tenant context."""
 
     tenant_id: int = Field(..., description="Target tenant ID to switch to")
+    refresh_token: Optional[str] = Field(
+        None,
+        description="The session's current refresh token, ended by the switch",
+    )
 
 
 @router.post("/switch-tenant", response_model=APIResponse)
@@ -1507,6 +1511,31 @@ async def switch_tenant(
     )
 
     # Issue new tokens scoped to the target tenant
+    # End the refresh token this switch replaces. The client overwrites it
+    # with the new one, so left alone it stayed usable for up to 7 days and
+    # survived a later logout. Only the switching user's own refresh token is
+    # ended. Done before anything is issued: if Redis cannot record it, the
+    # switch fails rather than leave the old token live next to a new one.
+    if switch_data.refresh_token:
+        old_payload = decode_token(switch_data.refresh_token)
+        if (
+            old_payload
+            and old_payload.get("type") == "refresh"
+            and str(old_payload.get("sub")) == str(user.id)
+        ):
+            from redis.exceptions import RedisError
+
+            try:
+                await blacklist_token(switch_data.refresh_token, old_payload)
+            except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+                logger.warning(
+                    "redis_unavailable_switch_revoke", error_type=type(exc).__name__
+                )
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Unable to switch workspace right now. Please try again.",
+                ) from exc
+
     access_token = create_access_token(
         subject=user.id,
         additional_claims={

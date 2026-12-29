@@ -105,6 +105,41 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+/**
+ * Ask the server to end a refresh token we are discarding. Never throws or
+ * blocks; ``keepalive`` lets it finish while the page navigates to /login.
+ * /auth/revoke needs no access token (the caller's has just failed).
+ */
+function revokeRefreshTokenBestEffort(refreshToken: string): void {
+  try {
+    fetch(`${API_BASE_URL}/auth/revoke`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    })?.catch(() => undefined);
+  } catch {
+    // Best effort: the local sign-out goes ahead regardless.
+  }
+}
+
+// Bumped by every sign-out. A token refresh that started before a sign-out
+// must not store what it gets back, or it signs the user straight back in.
+let sessionGeneration = 0;
+
+/**
+ * Forget this tab's session in the API client. Call on logout, before the
+ * tokens are cleared from storage: drops the in-memory access token (which
+ * would otherwise keep being sent until a reload) and makes any refresh
+ * already in flight discard its result.
+ */
+export function endClientSession(): void {
+  sessionGeneration += 1;
+  setAccessToken(null);
+  isRefreshing = false;
+  refreshSubscribers = [];
+}
+
 // Token refresh mutex — prevents multiple concurrent 401s from each
 // attempting their own refresh.  The first 401 triggers the refresh;
 // subsequent 401s wait for the same promise to resolve.
@@ -144,8 +179,9 @@ apiClient.interceptors.response.use(
 
       isRefreshing = true;
 
+      const refreshToken = sessionStorage.getItem('refresh_token');
+      const generation = sessionGeneration;
       try {
-        const refreshToken = sessionStorage.getItem('refresh_token');
         if (refreshToken) {
           const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
             refresh_token: refreshToken,
@@ -155,6 +191,16 @@ apiClient.interceptors.response.use(
           const tokenData = response.data?.data ?? response.data;
           const newAccessToken = tokenData.access_token;
           const newRefreshToken = tokenData.refresh_token;
+
+          // The user logged out while this refresh was in flight. Logout
+          // ended the old refresh token; the server has just issued a new
+          // one, so end that too and store nothing.
+          if (generation !== sessionGeneration) {
+            if (newRefreshToken) {
+              revokeRefreshTokenBestEffort(newRefreshToken);
+            }
+            return Promise.reject(error);
+          }
 
           if (!newAccessToken) {
             throw new Error('No access_token in refresh response');
@@ -176,8 +222,19 @@ apiClient.interceptors.response.use(
           return apiClient(originalRequest);
         }
       } catch (refreshError) {
+        // Logged out meanwhile: logout already cleared the session, ended the
+        // tokens and owns the navigation.
+        if (generation !== sessionGeneration) {
+          return Promise.reject(error);
+        }
         isRefreshing = false;
         refreshSubscribers = [];
+        // A 429, a 503, a network error or a malformed reply does not mean the
+        // refresh token is dead, and it is about to be thrown away, so end it
+        // on the server first. A 401 means it already is.
+        if (refreshToken && (refreshError as AxiosError)?.response?.status !== 401) {
+          revokeRefreshTokenBestEffort(refreshToken);
+        }
         // Refresh failed - logout user
         setAccessToken(null);
         sessionStorage.removeItem('refresh_token');

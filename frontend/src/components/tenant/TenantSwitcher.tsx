@@ -85,8 +85,12 @@ export default function TenantSwitcher() {
 
       setIsSwitching(true);
       try {
+        // Send the refresh token this switch replaces so the server ends it;
+        // otherwise it stays usable for up to 7 days after we overwrite it.
+        const currentRefreshToken = sessionStorage.getItem('refresh_token');
         const res = await apiClient.post('/auth/switch-tenant', {
           tenant_id: targetTenant.tenant_id,
+          ...(currentRefreshToken ? { refresh_token: currentRefreshToken } : {}),
         });
 
         const data = res.data?.data || res.data;
