@@ -704,5 +704,39 @@
       "optimization": "توزيع الميزانية",
       "scenarios": "سيناريوهات الميزانية"
     }
+  },
+  "learningHub": {
+    "title": "مركز التعلّم",
+    "close": "إغلاق مركز التعلّم",
+    "searchPlaceholder": "ابحث في الأدلة",
+    "noResults": "لا توجد أدلة تطابق بحثك.",
+    "restartTour": "إعادة تشغيل الجولة",
+    "restartTourDesc": "أعد عرض المقدمة الترحيبية القصيرة",
+    "backToCategories": "العودة إلى الفئات",
+    "guideCount": "عدد الأدلة: {{total}}",
+    "linkNote": "تُفتح الأدلة في علامة تبويب جديدة، وهي متاحة بالإنجليزية فقط.",
+    "needHelp": "هل تحتاج إلى مزيد من المساعدة؟",
+    "contactSupport": "تواصل معنا",
+    "categories": {
+      "gettingStarted": "البدء",
+      "analytics": "التحليلات",
+      "automation": "الأتمتة"
+    },
+    "resources": {
+      "quickStart": "دليل البدء السريع",
+      "quickStartDesc": "اربط منصة، وتحقق من سلامة الإشارات، وأعدّ أول أتمتة لك",
+      "firstCampaign": "حملتك الأولى",
+      "firstCampaignDesc": "انقل الأتمتة من الوضع الاستشاري (Advisory) إلى الطيار الآلي",
+      "troubleshooting": "استكشاف الأخطاء وإصلاحها",
+      "troubleshootingDesc": "حل المشكلات الشائعة في الإشارات والبوابات والتكاملات وWebhooks",
+      "signalHealth": "سلامة الإشارات",
+      "signalHealthDesc": "ما الذي تقيسه الدرجة من 0 إلى 100 وكيف تفسّر انخفاضها",
+      "glossary": "مسرد المصطلحات",
+      "glossaryDesc": "تعريفات ROAS وEMQ ومصطلحات المنصة الأخرى",
+      "autopilotRules": "قواعد الطيار الآلي",
+      "autopilotRulesDesc": "أوضاع التطبيق والإجراءات المتاحة وضمانات الأمان",
+      "bestPractices": "أفضل الممارسات",
+      "bestPracticesDesc": "شغّل الأتمتة المحمية ببوابة الثقة وCDP والتكاملات بأمان"
+    }
   }
 }
