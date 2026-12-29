@@ -17,20 +17,23 @@ export const trustEngineArticles: DocArticle[] = [
         type: 'paragraph',
         text: 'The score is computed continuously. As collectors pull metrics, events, and webhook deliveries from your connected platforms, the Health Calculator re-evaluates the blend in near real time — you never wait for a nightly batch to learn that something degraded.',
       },
-      { type: 'heading', text: 'The five weighted components' },
+      { type: 'heading', text: 'The four weighted components' },
       {
         type: 'paragraph',
-        text: 'Signal Health is a weighted average of five inputs. Each measures a different failure mode, so a problem in any one of them pulls the composite down proportionally to its weight:',
+        text: 'Signal Health is a weighted average of four inputs. Each measures a different failure mode, so a problem in any one of them pulls the composite down proportionally to its weight:',
       },
       {
         type: 'list',
         items: [
-          'Event Match Quality (EMQ) — 35%: how well your tracked events match platform data, which directly drives attribution accuracy.',
-          'API Health — 25%: the responsiveness and error rate of the platform APIs feeding your account.',
-          'Event Loss — 20%: the share of expected events that never arrived or were dropped in transit.',
-          'Platform Stability — 10%: how steady the upstream platform has been, independent of your own integration.',
-          'Data Quality — 10%: the completeness and consistency of the fields on the events you do receive.',
+          'Event Match Quality (EMQ) — 40%: how well your tracked events match platform data, which directly drives attribution accuracy.',
+          'Freshness — 25%: how recently data last arrived. It scores in full for 24 hours, then falls to zero at 48 hours.',
+          'Variance — 20%: how closely the revenue your ad platforms report agrees with your analytics. A gap of up to 10% scores in full.',
+          'Anomalies — 15%: whether spend, conversions, CPA, or ROAS have moved far outside their recent range.',
         ],
+      },
+      {
+        type: 'paragraph',
+        text: 'Match quality and a data timestamp are required: if either is missing, the score is 0 and automation is blocked until data arrives. If there is not enough data to judge variance or anomalies, those two use a fixed default score instead.',
       },
       {
         type: 'callout',
@@ -54,7 +57,7 @@ export const trustEngineArticles: DocArticle[] = [
       { type: 'heading', text: 'Reading a drop' },
       {
         type: 'paragraph',
-        text: 'When the composite falls, open the breakdown and look at which component moved. A sudden EMQ collapse usually means an identifier stopped flowing — a broken tag, an expired token, or a CAPI outage. A spike in event loss points at delivery problems, while an API health dip is often the platform itself. Because the weights are fixed and visible, you can always reconstruct exactly why the number changed.',
+        text: 'When the composite falls, open the breakdown and look at which component moved. A sudden EMQ collapse usually means an identifier stopped flowing — a broken tag, an expired token, or a CAPI outage. A freshness drop means data has stopped arriving, while a variance drop means platform and analytics revenue disagree. Because the weights are fixed and visible, you can always reconstruct exactly why the number changed.',
       },
       {
         type: 'callout',
@@ -101,7 +104,7 @@ export const trustEngineArticles: DocArticle[] = [
       { type: 'heading', text: 'A worked example' },
       {
         type: 'paragraph',
-        text: 'Suppose a tracking outage takes your CAPI endpoint offline for twenty minutes. Events stop matching, EMQ falls, and because EMQ carries 35% of the weight the composite drops from 82 into the degraded band at 58. At that moment an autopilot rule wants to shift $400 of budget toward a campaign whose ROAS just spiked.',
+        text: 'Suppose a tracking outage takes your CAPI endpoint offline for twenty minutes. Events stop matching, EMQ falls, and because EMQ carries 40% of the weight the composite drops from 82 into the degraded band at 58. At that moment an autopilot rule wants to shift $400 of budget toward a campaign whose ROAS just spiked.',
       },
       {
         type: 'callout',
