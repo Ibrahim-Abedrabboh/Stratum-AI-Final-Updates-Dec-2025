@@ -35,9 +35,11 @@ logger = logging.getLogger("stratum.signal_health")
 _ANOMALY_METRICS = ("spend", "conversions", "cpa", "roas")
 _MIN_ANOMALY_HISTORY = 7
 
-# How far from its average a metric must also be to hold automation. In steady
-# accounts a few percent is already statistically unusual. A starting point:
-# tune it on real account history.
+# How unusual a metric must be to hold automation: both this many standard
+# deviations and this share away from its average. The z-score is stricter than
+# the anomaly score's, because a false hold stops the whole tenant. Starting
+# points: tune them on real account history.
+_MIN_HOLD_Z_SCORE = 4.0
 _MIN_HOLD_CHANGE = 0.30
 
 
@@ -371,12 +373,10 @@ class SignalHealthCalculator:
             )
         return issues
 
-    def _is_far(self, z_score: float, change: float) -> bool:
+    @staticmethod
+    def _is_far(z_score: float, change: float) -> bool:
         """Whether a deviation is both statistically unusual and large."""
-        return (
-            abs(z_score) > self.config.anomaly_zscore_threshold
-            and abs(change) >= _MIN_HOLD_CHANGE
-        )
+        return abs(z_score) > _MIN_HOLD_Z_SCORE and abs(change) >= _MIN_HOLD_CHANGE
 
     @staticmethod
     def _anomaly_history(

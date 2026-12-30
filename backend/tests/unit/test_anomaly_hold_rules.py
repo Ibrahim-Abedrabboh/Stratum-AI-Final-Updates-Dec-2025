@@ -29,6 +29,13 @@ def test_a_large_change_in_noisy_results_is_ordinary():
     assert _held(170, noisy) == []
 
 
+@pytest.mark.parametrize(("spend", "held"), [(170, False), (190, True)])
+def test_holding_takes_more_than_four_standard_deviations(spend, held):
+    """Average 100, standard deviation 20: 170 is 3.5 away, 190 is 4.5."""
+    history = [{"spend": 80 + 40 * (day % 2)} for day in range(14)]
+    assert bool(_held(spend, history)) is held
+
+
 def test_the_reason_says_how_far_from_average():
     (reason,) = _held(201, _days(100))
     assert "spend" in reason
