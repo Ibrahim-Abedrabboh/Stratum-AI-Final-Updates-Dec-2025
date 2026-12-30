@@ -38,7 +38,14 @@ from app.core.security import (
     verify_password,
 )
 from app.db.session import get_async_session
-from app.models import AuditAction, AuditLog, User
+from app.models import (
+    AuditAction,
+    AuditLog,
+    Tenant,
+    User,
+    UserRole,
+    UserTenantMembership,
+)
 from app.schemas import (
     APIResponse,
     LoginRequest,
@@ -993,7 +1000,6 @@ async def register(
     Requires a verification_token from email or WhatsApp OTP verification.
     Auto-creates a tenant with free tier for new signups.
     """
-    from app.base_models import UserRole
     from app.core.security import encrypt_pii
     from app.models import Tenant, UserTenantMembership
 
@@ -1139,6 +1145,30 @@ async def register(
     )
 
 
+async def _active_membership(
+    db: AsyncSession, user_id: int, tenant_id: int
+) -> Optional[tuple[UserTenantMembership, Tenant]]:
+    """The user's active membership in a live tenant, with the tenant, or None.
+
+    The membership row belongs to that tenant, so it is read inside it (RLS).
+    """
+    from app.db.auth_lookup import tenant_visit
+
+    async with tenant_visit(db, tenant_id):
+        result = await db.execute(
+            select(UserTenantMembership, Tenant)
+            .join(Tenant, UserTenantMembership.tenant_id == Tenant.id)
+            .where(
+                UserTenantMembership.user_id == user_id,
+                UserTenantMembership.tenant_id == tenant_id,
+                UserTenantMembership.is_active == True,
+                Tenant.is_deleted == False,
+            )
+        )
+        row = result.first()
+    return (row[0], row[1]) if row else None
+
+
 @router.post("/refresh", response_model=APIResponse[TokenResponse])
 async def refresh_token(
     token_data: RefreshTokenRequest,
@@ -1206,6 +1236,16 @@ async def refresh_token(
             detail="User not found or inactive",
         )
 
+    # Stay in the workspace the session is in: the token's tenant_id claim
+    # (signed by us). Tokens issued before the claim existed go home. The role
+    # is read now, by the same rule as switch-tenant: users.role at home, the
+    # membership role elsewhere.
+    tenant_id = payload.get("tenant_id") or user.tenant_id
+    role: Optional[UserRole] = user.role
+    if tenant_id != user.tenant_id:
+        found = await _active_membership(db, user.id, int(tenant_id))
+        role = found[0].role if found else None
+
     # SECURITY: rotate by claiming the old refresh token atomically. The check
     # above and a later blacklist write let two refreshes racing with one
     # token both succeed and fork two live sessions; SET NX lets one win.
@@ -1225,16 +1265,24 @@ async def refresh_token(
             detail="Refresh token has been revoked",
         )
 
+    # Access to that workspace is gone. End the session instead of moving it
+    # home, where the user would act in one workspace while seeing another.
+    if role is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="You no longer have access to this workspace. Please sign in again.",
+        )
+
     # Create new tokens
     access_token = create_access_token(
         subject=user.id,
         additional_claims={
-            "tenant_id": user.tenant_id,
-            "role": user.role.value,
+            "tenant_id": tenant_id,
+            "role": UserRole(role).value,
             "cms_role": user.cms_role,
         },
     )
-    refresh_token = create_refresh_token(subject=user.id, tenant_id=user.tenant_id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=tenant_id)
 
     return APIResponse(
         success=True,
@@ -1460,8 +1508,6 @@ async def switch_tenant(
     Switch active tenant context. Issues new JWT tokens scoped to the target tenant.
     The user must have an active membership in the target tenant.
     """
-    from app.models import Tenant, UserTenantMembership
-
     user_id = getattr(request.state, "user_id", None)
     if not user_id:
         raise HTTPException(
@@ -1480,23 +1526,10 @@ async def switch_tenant(
         account_in_live_tenant,
         scope_to_tenant,
         scope_to_user,
-        tenant_visit,
     )
 
-    # Verify user has active membership in target tenant. The membership row
-    # belongs to the target tenant, so it is read inside that tenant (RLS).
-    async with tenant_visit(db, int(target_tenant_id)):
-        result = await db.execute(
-            select(UserTenantMembership, Tenant)
-            .join(Tenant, UserTenantMembership.tenant_id == Tenant.id)
-            .where(
-                UserTenantMembership.user_id == user_id,
-                UserTenantMembership.tenant_id == target_tenant_id,
-                UserTenantMembership.is_active == True,
-                Tenant.is_deleted == False,
-            )
-        )
-        row = result.first()
+    # Verify user has active membership in target tenant.
+    row = await _active_membership(db, int(user_id), int(target_tenant_id))
 
     if not row:
         raise HTTPException(

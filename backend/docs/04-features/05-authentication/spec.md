@@ -177,6 +177,7 @@ class UserRole(str, Enum):
     "exp": 1706014800,               # 7 days later
     "iat": 1705318800,
     "type": "refresh",
+    "tenant_id": 456,                # Workspace the session is in
     "jti": "unique-token-id"         # For revocation
 }
 ```
