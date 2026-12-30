@@ -46,19 +46,19 @@ export const NeuralNetworkBg = memo(function NeuralNetworkBg() {
 
       {/* Gradient Accents */}
       <div
-        className="absolute top-0 left-0 w-[600px] h-[600px]"
+        className="absolute top-0 start-0 w-[600px] h-[600px]"
         style={{
           background: 'radial-gradient(ellipse at 0% 0%, rgba(0, 199, 190, 0.08), transparent 70%)',
         }}
       />
       <div
-        className="absolute bottom-0 right-0 w-[500px] h-[500px]"
+        className="absolute bottom-0 end-0 w-[500px] h-[500px]"
         style={{
           background: 'radial-gradient(ellipse at 100% 100%, rgba(139, 92, 246, 0.06), transparent 70%)',
         }}
       />
       <div
-        className="absolute top-1/2 right-0 w-[400px] h-[400px] -translate-y-1/2"
+        className="absolute top-1/2 end-0 w-[400px] h-[400px] -translate-y-1/2"
         style={{
           background: 'radial-gradient(ellipse at 100% 50%, rgba(52, 199, 89, 0.04), transparent 70%)',
         }}

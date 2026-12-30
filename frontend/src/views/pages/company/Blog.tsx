@@ -11,6 +11,7 @@ import { MktHero, MktCard } from '@/components/landing/marketing';
 import { SEO } from '@/components/common/SEO';
 import { CalendarIcon, ClockIcon, NewspaperIcon, UserIcon } from '@heroicons/react/24/outline';
 import { useCategories, usePosts } from '@/api/cms';
+import { dateLocale, tx } from '@/i18n/tx';
 
 export default function Blog() {
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
@@ -28,7 +29,7 @@ export default function Blog() {
   const categories = categoriesData?.categories || [];
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(dateLocale('en-US'), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -38,17 +39,17 @@ export default function Blog() {
   return (
     <PageLayout>
       <SEO
-        title="Blog"
-        description="Marketing intelligence insights, product updates, and best practices from the Stratum AI team."
+        title={tx('Blog')}
+        description={tx('Marketing intelligence insights, product updates, and best practices from the Stratum AI team.')}
         url="https://stratum-ai.com/blog"
       />
 
       <MktHero
-        badge="Blog"
+        badge={tx('Blog')}
         badgeIcon={NewspaperIcon}
-        title="Insights &"
-        highlight="resources"
-        subtitle="Latest news, guides, and insights from the Stratum AI team."
+        title={tx('Insights &')}
+        highlight={tx('resources')}
+        subtitle={tx('Latest news, guides, and insights from the Stratum AI team.')}
       />
 
       {/* Categories */}
@@ -63,7 +64,7 @@ export default function Blog() {
                   : 'bg-card border-border text-muted-foreground hover:border-secondary/30'
               }`}
             >
-              All
+              {tx('All')}
             </button>
             {categories.map((category) => (
               <button
@@ -98,7 +99,7 @@ export default function Blog() {
             </div>
           ) : posts.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-body text-muted-foreground">No posts found.</p>
+              <p className="text-body text-muted-foreground">{tx('No posts found.')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -125,7 +126,7 @@ export default function Blog() {
                       {post.reading_time_minutes && (
                         <span className="text-meta uppercase text-muted-foreground flex items-center gap-1">
                           <ClockIcon className="w-3 h-3" />
-                          {post.reading_time_minutes} min read
+                          {tx('{{reading_time_minutes}} min read', { reading_time_minutes: post.reading_time_minutes })}
                         </span>
                       )}
                     </div>

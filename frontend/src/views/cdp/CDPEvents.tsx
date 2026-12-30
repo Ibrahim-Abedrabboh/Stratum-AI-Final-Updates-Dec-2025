@@ -23,6 +23,7 @@ import {
   useEventTrends,
   useExportAudience,
 } from '@/api/cdp';
+import { dateLocale, ltrSign, tx } from '@/i18n/tx';
 
 // Severity Badge
 function SeverityBadge({ severity }: { severity: AnomalySeverity }) {
@@ -35,7 +36,7 @@ function SeverityBadge({ severity }: { severity: AnomalySeverity }) {
 
   return (
     <span className={cn('px-2 py-1 rounded-full text-xs font-medium capitalize', config[severity])}>
-      {severity}
+      {tx(severity)}
     </span>
   );
 }
@@ -57,8 +58,8 @@ function VolumeChart({ data, height = 200 }: { data: DailyVolume[]; height?: num
               >
                 {/* Tooltip */}
                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-popover border rounded shadow-lg text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                  <p className="font-medium">{day.count.toLocaleString()} events</p>
-                  <p className="text-muted-foreground">{new Date(day.date).toLocaleDateString()}</p>
+                  <p className="font-medium">{tx('{{count}} events', { count: day.count.toLocaleString() })}</p>
+                  <p className="text-muted-foreground">{new Date(day.date).toLocaleDateString(dateLocale())}</p>
                 </div>
               </div>
             </div>
@@ -69,12 +70,12 @@ function VolumeChart({ data, height = 200 }: { data: DailyVolume[]; height?: num
       <div className="absolute -bottom-6 inset-x-0 flex justify-between text-xs text-muted-foreground">
         <span>
           {data.length > 0
-            ? new Date(data[0].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+            ? new Date(data[0].date).toLocaleDateString(dateLocale('en-US'), { month: 'short', day: 'numeric' })
             : ''}
         </span>
         <span>
           {data.length > 0
-            ? new Date(data[data.length - 1].date).toLocaleDateString('en-US', {
+            ? new Date(data[data.length - 1].date).toLocaleDateString(dateLocale('en-US'), {
                 month: 'short',
                 day: 'numeric',
               })
@@ -98,7 +99,7 @@ function EventsBarChart({ data }: { data: EventByName[] }) {
           <div key={event.event_name}>
             <div className="flex justify-between text-sm mb-1">
               <span className="font-medium truncate">{event.event_name}</span>
-              <span className="text-muted-foreground ml-2">{event.count.toLocaleString()}</span>
+              <span className="text-muted-foreground ms-2">{event.count.toLocaleString()}</span>
             </div>
             <div className="h-2 bg-muted rounded-full overflow-hidden">
               <div
@@ -129,10 +130,10 @@ function TrendIndicator({ trend, change }: { trend: string; change: number }) {
           isUp ? 'text-green-500' : isDown ? 'text-red-500' : 'text-muted-foreground'
         )}
       >
-        {isUp ? '+' : ''}
+        {isUp ? ltrSign('+') : ltrSign('')}
         {change.toFixed(1)}%
       </span>
-      <span className="text-sm text-muted-foreground">vs last period</span>
+      <span className="text-sm text-muted-foreground">{tx('vs last period')}</span>
     </div>
   );
 }
@@ -161,7 +162,7 @@ function EMQDistributionChart({ data }: { data: Array<{ score_range: string; cou
                 style={{ width: `${percent}%` }}
               />
             </div>
-            <span className="text-xs w-12 text-right">{percent.toFixed(1)}%</span>
+            <span className="text-xs w-12 text-end">{percent.toFixed(1)}%</span>
           </div>
         );
       })}
@@ -218,8 +219,8 @@ export default function CDPEvents() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Events Timeline</h1>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Track and analyze every customer interaction across your digital touchpoints. Events power segmentation, attribution, and predictive models. Monitor event volume in real-time, detect anomalies, and understand the full customer journey from first touch to conversion.</p>
+          <h1 className="text-2xl font-bold">{tx('Events Timeline')}</h1>
+          <p className="text-muted-foreground mt-1 max-w-3xl">{tx('Track and analyze every customer interaction across your digital touchpoints. Events power segmentation, attribution, and predictive models. Monitor event volume in real-time, detect anomalies, and understand the full customer journey from first touch to conversion.')}</p>
         </div>
         <div className="flex items-center gap-3">
           <select
@@ -227,17 +228,17 @@ export default function CDPEvents() {
             onChange={(e) => setPeriodDays(Number(e.target.value))}
             className="px-3 py-2 border rounded-lg bg-background text-sm"
           >
-            <option value={7}>Last 7 days</option>
-            <option value={14}>Last 14 days</option>
-            <option value={30}>Last 30 days</option>
-            <option value={90}>Last 90 days</option>
+            <option value={7}>{tx('Last 7 days')}</option>
+            <option value={14}>{tx('Last 14 days')}</option>
+            <option value={30}>{tx('Last 30 days')}</option>
+            <option value={90}>{tx('Last 90 days')}</option>
           </select>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            aria-label="Refresh event data"
+            aria-label={tx('Refresh event data')}
             className="flex items-center gap-2 px-3 py-2 border rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
-            title="Refresh event data"
+            title={tx('Refresh event data')}
           >
             <ArrowPathIcon className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
           </button>
@@ -247,7 +248,7 @@ export default function CDPEvents() {
             className="flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
           >
             <ArrowDownTrayIcon className="h-4 w-4" />
-            Export
+            {tx('Export')}
           </button>
         </div>
       </div>
@@ -257,7 +258,7 @@ export default function CDPEvents() {
         <div className="bg-card rounded-xl border p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-2">
             <ClockIcon className="h-4 w-4" />
-            <span className="text-sm">Total Events</span>
+            <span className="text-sm">{tx('Total Events')}</span>
           </div>
           {statsLoading ? (
             <div className="h-8 w-24 bg-muted animate-pulse rounded" />
@@ -269,7 +270,7 @@ export default function CDPEvents() {
         <div className="bg-card rounded-xl border p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-2">
             <ChartBarIcon className="h-4 w-4" />
-            <span className="text-sm">Unique Profiles</span>
+            <span className="text-sm">{tx('Unique Profiles')}</span>
           </div>
           {statsLoading ? (
             <div className="h-8 w-24 bg-muted animate-pulse rounded" />
@@ -281,7 +282,7 @@ export default function CDPEvents() {
         <div className="bg-card rounded-xl border p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-2">
             <CheckCircleIcon className="h-4 w-4" />
-            <span className="text-sm">Avg EMQ Score</span>
+            <span className="text-sm">{tx('Avg EMQ Score')}</span>
           </div>
           {statsLoading ? (
             <div className="h-8 w-24 bg-muted animate-pulse rounded" />
@@ -293,7 +294,7 @@ export default function CDPEvents() {
         <div className="bg-card rounded-xl border p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-2">
             <ExclamationTriangleIcon className="h-4 w-4" />
-            <span className="text-sm">Week over Week</span>
+            <span className="text-sm">{tx('Week over Week')}</span>
           </div>
           {trendsLoading ? (
             <div className="h-8 w-24 bg-muted animate-pulse rounded" />
@@ -309,7 +310,7 @@ export default function CDPEvents() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Volume Timeline */}
         <div className="lg:col-span-2 bg-card rounded-xl border p-6">
-          <h3 className="text-lg font-semibold mb-4">Event Volume</h3>
+          <h3 className="text-lg font-semibold mb-4">{tx('Event Volume')}</h3>
           {statsLoading ? (
             <div className="h-48 bg-muted animate-pulse rounded" />
           ) : stats?.daily_volume && stats.daily_volume.length > 0 ? (
@@ -318,14 +319,14 @@ export default function CDPEvents() {
             </div>
           ) : (
             <div className="h-48 flex items-center justify-center text-muted-foreground">
-              No event data available
+              {tx('No event data available')}
             </div>
           )}
         </div>
 
         {/* EMQ Distribution */}
         <div className="bg-card rounded-xl border p-6">
-          <h3 className="text-lg font-semibold mb-4">EMQ Score Distribution</h3>
+          <h3 className="text-lg font-semibold mb-4">{tx('EMQ Score Distribution')}</h3>
           {statsLoading ? (
             <div className="space-y-2">
               {[1, 2, 3, 4].map((i) => (
@@ -335,7 +336,7 @@ export default function CDPEvents() {
           ) : stats?.emq_distribution && stats.emq_distribution.length > 0 ? (
             <EMQDistributionChart data={stats.emq_distribution} />
           ) : (
-            <p className="text-muted-foreground text-sm">No EMQ data available</p>
+            <p className="text-muted-foreground text-sm">{tx('No EMQ data available')}</p>
           )}
         </div>
       </div>
@@ -344,15 +345,15 @@ export default function CDPEvents() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-card rounded-xl border p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Top Events</h3>
+            <h3 className="text-lg font-semibold">{tx('Top Events')}</h3>
             <div className="relative">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
                 value={eventFilter}
                 onChange={(e) => setEventFilter(e.target.value)}
-                placeholder="Filter events..."
-                className="pl-9 pr-3 py-1.5 text-sm border rounded-lg bg-background w-40"
+                placeholder={tx('Filter events...')}
+                className="ps-9 pe-3 py-1.5 text-sm border rounded-lg bg-background w-40"
               />
             </div>
           </div>
@@ -365,13 +366,13 @@ export default function CDPEvents() {
           ) : filteredEvents.length > 0 ? (
             <EventsBarChart data={filteredEvents} />
           ) : (
-            <p className="text-muted-foreground text-sm">No events found</p>
+            <p className="text-muted-foreground text-sm">{tx('No events found')}</p>
           )}
         </div>
 
         {/* Events by Source */}
         <div className="bg-card rounded-xl border p-6">
-          <h3 className="text-lg font-semibold mb-4">Events by Source</h3>
+          <h3 className="text-lg font-semibold mb-4">{tx('Events by Source')}</h3>
           {statsLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
@@ -391,7 +392,7 @@ export default function CDPEvents() {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">No source data available</p>
+            <p className="text-muted-foreground text-sm">{tx('No source data available')}</p>
           )}
         </div>
       </div>
@@ -400,10 +401,10 @@ export default function CDPEvents() {
       <div className="bg-card rounded-xl border p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <h3 className="text-lg font-semibold">Anomaly Detection</h3>
+            <h3 className="text-lg font-semibold">{tx('Anomaly Detection')}</h3>
             {anomalies && anomalies.anomaly_count > 0 && (
               <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 rounded-full text-xs font-medium">
-                {anomalies.anomaly_count} detected
+                {tx('{{anomaly_count}} detected', { anomaly_count: anomalies.anomaly_count })}
               </span>
             )}
           </div>
@@ -411,7 +412,7 @@ export default function CDPEvents() {
             onClick={() => setShowAnomalies(!showAnomalies)}
             className="text-sm text-primary hover:underline"
           >
-            {showAnomalies ? 'Hide Details' : 'View Details'}
+            {showAnomalies ? tx('Hide Details') : tx('View Details')}
           </button>
         </div>
 
@@ -423,11 +424,11 @@ export default function CDPEvents() {
             ) : (
               <ExclamationTriangleIcon className="h-5 w-5 text-yellow-500" />
             )}
-            <span className="font-medium capitalize">{summary?.health_status || 'Unknown'}</span>
+            <span className="font-medium capitalize">{tx(summary?.health_status) || tx('Unknown')}</span>
           </div>
           <span className="text-muted-foreground">|</span>
           <span className="text-sm text-muted-foreground">
-            Trend: <span className="capitalize">{summary?.volume_trend || 'N/A'}</span>
+            {tx('Trend:')} <span className="capitalize">{tx(summary?.volume_trend) || 'N/A'}</span>
           </span>
         </div>
 
@@ -449,9 +450,7 @@ export default function CDPEvents() {
                   <div>
                     <p className="font-medium">{anomaly.source_name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {anomaly.metric}: {anomaly.current_value.toLocaleString()} (
-                      {anomaly.pct_change >= 0 ? '+' : ''}
-                      {anomaly.pct_change.toFixed(1)}% from baseline)
+                      {tx('{{metric}}: {{current_value}} ({{pct_change}}{{pct_change2}}% from baseline)', { metric: tx(anomaly.metric), current_value: anomaly.current_value.toLocaleString(), pct_change: anomaly.pct_change >= 0 ? ltrSign('+') : ltrSign(''), pct_change2: anomaly.pct_change.toFixed(1) })}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -462,7 +461,7 @@ export default function CDPEvents() {
                         anomaly.direction === 'high' ? 'text-red-500' : 'text-blue-500'
                       )}
                     >
-                      {anomaly.direction === 'high' ? 'Spike' : 'Drop'}
+                      {anomaly.direction === 'high' ? tx('Spike') : tx('Drop')}
                     </span>
                   </div>
                 </div>
@@ -470,7 +469,7 @@ export default function CDPEvents() {
             ) : (
               <div className="text-center py-8 text-muted-foreground">
                 <CheckCircleIcon className="h-12 w-12 mx-auto mb-3 text-green-500" />
-                <p>No anomalies detected in the last 7 days</p>
+                <p>{tx('No anomalies detected in the last 7 days')}</p>
               </div>
             )}
           </div>

@@ -33,6 +33,7 @@ import {
 import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute';
 import { useOptionalAuth } from '@/contexts/AuthContext';
 import { getApiErrorMessage } from '@/lib/apiError';
+import { tx } from '@/i18n/tx';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -156,7 +157,7 @@ export default function NewsletterCampaignEditor() {
   const handleSendNow = async () => {
     if (!isEditMode) return;
     const confirmed = window.confirm(
-      'Are you sure you want to send this campaign now? This action cannot be undone.',
+      tx('Are you sure you want to send this campaign now? This action cannot be undone.'),
     );
     if (!confirmed) return;
     try {
@@ -234,7 +235,7 @@ export default function NewsletterCampaignEditor() {
   if (isEditMode && campaignLoading) {
     return (
       <div className="flex items-center justify-center h-96 text-foreground/50">
-        Loading campaign...
+        {tx('Loading campaign...')}
       </div>
     );
   }
@@ -249,16 +250,16 @@ export default function NewsletterCampaignEditor() {
           onClick={() => navigate('/dashboard/newsletter/campaigns')}
           className="p-2 rounded-xl hover:bg-muted text-foreground/60 hover:text-foreground transition-colors"
         >
-          <ArrowLeftIcon className="w-5 h-5" />
+          <ArrowLeftIcon className="rtl-flip w-5 h-5" />
         </button>
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            {isEditMode ? 'Edit Campaign' : 'Create Campaign'}
+            {isEditMode ? tx('Edit Campaign') : tx('Create Campaign')}
           </h1>
           <p className="text-sm text-foreground/50 mt-0.5">
             {isEditMode
-              ? 'Update your campaign details and content'
-              : 'Set up a new email campaign'}
+              ? tx('Update your campaign details and content')
+              : tx('Set up a new email campaign')}
           </p>
         </div>
       </div>
@@ -271,28 +272,28 @@ export default function NewsletterCampaignEditor() {
         <div className="lg:col-span-2 space-y-6">
           {/* Campaign Details Card */}
           <div className={CARD_CLASS}>
-            <h2 className="text-lg font-semibold text-foreground mb-4">Campaign Details</h2>
+            <h2 className="text-lg font-semibold text-foreground mb-4">{tx('Campaign Details')}</h2>
 
             {/* Campaign Name */}
             <div className="space-y-1.5 mb-4">
-              <label className="text-sm font-medium text-foreground/70">Campaign Name</label>
+              <label className="text-sm font-medium text-foreground/70">{tx('Campaign Name')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Spring Product Launch"
+                placeholder={tx('e.g. Spring Product Launch')}
                 className={INPUT_CLASS}
               />
             </div>
 
             {/* Subject Line */}
             <div className="space-y-1.5 mb-4">
-              <label className="text-sm font-medium text-foreground/70">Subject Line</label>
+              <label className="text-sm font-medium text-foreground/70">{tx('Subject Line')}</label>
               <input
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. You won't want to miss this..."
+                placeholder={tx('e.g. You won\'t want to miss this...')}
                 className={INPUT_CLASS}
               />
             </div>
@@ -300,24 +301,24 @@ export default function NewsletterCampaignEditor() {
             {/* Preheader Text */}
             <div className="space-y-1.5 mb-4">
               <label className="text-sm font-medium text-foreground/70">
-                Preheader Text{' '}
-                <span className="text-foreground/30 font-normal">(optional)</span>
+                {tx('Preheader Text')}{' '}
+                <span className="text-foreground/30 font-normal">{tx('(optional)')}</span>
               </label>
               <input
                 type="text"
                 value={preheaderText}
                 onChange={(e) => setPreheaderText(e.target.value)}
-                placeholder="Preview text shown in inbox"
+                placeholder={tx('Preview text shown in inbox')}
                 className={INPUT_CLASS}
               />
               <p className="text-xs text-foreground/30">
-                Appears after the subject line in most email clients. Keep it under 100 characters.
+                {tx('Appears after the subject line in most email clients. Keep it under 100 characters.')}
               </p>
             </div>
 
             {/* Template Selector */}
             <div className="space-y-1.5 mb-6">
-              <label className="text-sm font-medium text-foreground/70">Load from Template</label>
+              <label className="text-sm font-medium text-foreground/70">{tx('Load from Template')}</label>
               <select
                 value={templateId ?? ''}
                 onChange={(e) =>
@@ -325,10 +326,10 @@ export default function NewsletterCampaignEditor() {
                 }
                 className={INPUT_CLASS}
               >
-                <option value="">-- Select a template --</option>
+                <option value="">{tx('-- Select a template --')}</option>
                 {templates?.map((tpl) => (
                   <option key={tpl.id} value={tpl.id}>
-                    {tpl.name} ({tpl.category})
+                    {tpl.name} ({tx(tpl.category)})
                   </option>
                 ))}
               </select>
@@ -337,7 +338,7 @@ export default function NewsletterCampaignEditor() {
             {/* Variable Insertion Buttons */}
             <div className="mb-4">
               <label className="text-sm font-medium text-foreground/70 block mb-2">
-                Insert Variable
+                {tx('Insert Variable')}
               </label>
               <div className="flex flex-wrap gap-2">
                 {VARIABLE_TOKENS.map(({ label, token }) => (
@@ -347,7 +348,7 @@ export default function NewsletterCampaignEditor() {
                     onClick={() => insertVariable(token)}
                     className="text-xs bg-muted border border-foreground/[0.08] hover:bg-muted text-foreground/70 hover:text-foreground rounded-lg px-3 py-1.5 transition-colors font-mono"
                   >
-                    {label}
+                    {tx(label)}
                   </button>
                 ))}
               </div>
@@ -355,12 +356,12 @@ export default function NewsletterCampaignEditor() {
 
             {/* Rich Text Editor */}
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground/70">Email Content</label>
+              <label className="text-sm font-medium text-foreground/70">{tx('Email Content')}</label>
               <RichTextEditor
                 key={editorKey}
                 content={contentHtml}
                 onChange={(html: string) => setContentHtml(html)}
-                placeholder="Write your email content..."
+                placeholder={tx('Write your email content...')}
               />
             </div>
           </div>
@@ -374,12 +375,12 @@ export default function NewsletterCampaignEditor() {
           <div className={CARD_CLASS}>
             <div className="flex items-center gap-2 mb-4">
               <UserGroupIcon className="w-5 h-5 text-primary" />
-              <h3 className="text-base font-semibold text-foreground">Audience</h3>
+              <h3 className="text-base font-semibold text-foreground">{tx('Audience')}</h3>
             </div>
 
             {/* Status Filter */}
             <div className="mb-4">
-              <label className="text-sm font-medium text-foreground/70 block mb-2">Status</label>
+              <label className="text-sm font-medium text-foreground/70 block mb-2">{tx('Status')}</label>
               <div className="space-y-2">
                 {STATUS_OPTIONS.map((status) => (
                   <label
@@ -392,7 +393,7 @@ export default function NewsletterCampaignEditor() {
                       onChange={() => toggleAudienceStatus(status)}
                       className="rounded border-foreground/20 bg-muted text-primary focus:ring-primary/50"
                     />
-                    <span className="capitalize">{status}</span>
+                    <span className="capitalize">{tx(status)}</span>
                   </label>
                 ))}
               </div>
@@ -401,7 +402,7 @@ export default function NewsletterCampaignEditor() {
             {/* Min Lead Score */}
             <div className="mb-4">
               <label className="text-sm font-medium text-foreground/70 block mb-1.5">
-                Min Lead Score
+                {tx('Min Lead Score')}
               </label>
               <input
                 type="number"
@@ -421,7 +422,7 @@ export default function NewsletterCampaignEditor() {
 
             {/* Platform Filter */}
             <div className="mb-4">
-              <label className="text-sm font-medium text-foreground/70 block mb-2">Platform</label>
+              <label className="text-sm font-medium text-foreground/70 block mb-2">{tx('Platform')}</label>
               <div className="space-y-2">
                 {PLATFORM_OPTIONS.map((platform) => (
                   <label
@@ -434,7 +435,7 @@ export default function NewsletterCampaignEditor() {
                       onChange={() => toggleAudiencePlatform(platform)}
                       className="rounded border-foreground/20 bg-muted text-primary focus:ring-primary/50"
                     />
-                    <span className="capitalize">{platform}</span>
+                    <span className="capitalize">{tx(platform)}</span>
                   </label>
                 ))}
               </div>
@@ -443,7 +444,7 @@ export default function NewsletterCampaignEditor() {
             {/* Live Audience Count */}
             <div className="pt-3 border-t border-foreground/[0.08]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-foreground/50">Estimated audience</span>
+                <span className="text-sm text-foreground/50">{tx('Estimated audience')}</span>
                 <span className="text-lg font-bold text-primary">
                   {canSend && audienceCount !== undefined
                     ? audienceCount.toLocaleString()
@@ -457,22 +458,22 @@ export default function NewsletterCampaignEditor() {
           <div className={CARD_CLASS}>
             <div className="flex items-center gap-2 mb-4">
               <EnvelopeIcon className="w-5 h-5 text-primary" />
-              <h3 className="text-base font-semibold text-foreground">Sender Settings</h3>
+              <h3 className="text-base font-semibold text-foreground">{tx('Sender Settings')}</h3>
             </div>
 
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground/70">From Name</label>
+                <label className="text-sm font-medium text-foreground/70">{tx('From Name')}</label>
                 <input
                   type="text"
                   value={fromName}
                   onChange={(e) => setFromName(e.target.value)}
-                  placeholder="Stratum AI"
+                  placeholder={tx('Stratum AI')}
                   className={INPUT_CLASS}
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground/70">From Email</label>
+                <label className="text-sm font-medium text-foreground/70">{tx('From Email')}</label>
                 <input
                   type="email"
                   value={fromEmail}
@@ -482,7 +483,7 @@ export default function NewsletterCampaignEditor() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground/70">Reply-To Email</label>
+                <label className="text-sm font-medium text-foreground/70">{tx('Reply-To Email')}</label>
                 <input
                   type="email"
                   value={replyToEmail}
@@ -496,7 +497,7 @@ export default function NewsletterCampaignEditor() {
 
           {/* Actions Panel */}
           <div className={CARD_CLASS}>
-            <h3 className="text-base font-semibold text-foreground mb-4">Actions</h3>
+            <h3 className="text-base font-semibold text-foreground mb-4">{tx('Actions')}</h3>
 
             <div className="space-y-3">
               {/* Save Draft */}
@@ -507,8 +508,8 @@ export default function NewsletterCampaignEditor() {
                 className={`${BUTTON_SECONDARY} w-full flex items-center justify-center gap-2`}
               >
                 {createCampaign.isPending || updateCampaign.isPending
-                  ? 'Saving...'
-                  : 'Save Draft'}
+                  ? tx('Saving...')
+                  : tx('Save Draft')}
               </button>
 
               {/* Send Test Email (only in edit mode) */}
@@ -519,7 +520,7 @@ export default function NewsletterCampaignEditor() {
                   className={`${BUTTON_SECONDARY} w-full flex items-center justify-center gap-2`}
                 >
                   <EnvelopeIcon className="w-4 h-4" />
-                  Send Test Email
+                  {tx('Send Test Email')}
                 </button>
               )}
 
@@ -529,14 +530,13 @@ export default function NewsletterCampaignEditor() {
                   className="text-sm text-red-600 dark:text-red-400 rounded-xl bg-red-500/10 px-3 py-2"
                   role="alert"
                 >
-                  {getApiErrorMessage(sendError)}
+                  {tx(getApiErrorMessage(sendError))}
                 </p>
               )}
 
               {isEditMode && !canSend && (
                 <p className="text-sm text-foreground/60" role="note">
-                  Only Stratum platform admins can send or schedule newsletters. Save a draft and
-                  send yourself a test email to preview it.
+                  {tx('Only Stratum platform admins can send or schedule newsletters. Save a draft and send yourself a test email to preview it.')}
                 </p>
               )}
 
@@ -548,7 +548,7 @@ export default function NewsletterCampaignEditor() {
                   className={`${BUTTON_SECONDARY} w-full flex items-center justify-center gap-2`}
                 >
                   <CalendarDaysIcon className="w-4 h-4" />
-                  Schedule
+                  {tx('Schedule')}
                 </button>
               )}
 
@@ -561,7 +561,7 @@ export default function NewsletterCampaignEditor() {
                   className={`${BUTTON_PRIMARY} w-full flex items-center justify-center gap-2`}
                 >
                   <PaperAirplaneIcon className="w-4 h-4" />
-                  {sendCampaign.isPending ? 'Sending...' : 'Send Now'}
+                  {sendCampaign.isPending ? tx('Sending...') : tx('Send Now')}
                 </button>
               )}
             </div>
@@ -576,7 +576,7 @@ export default function NewsletterCampaignEditor() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-card border border-foreground/[0.08] rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">Schedule Campaign</h3>
+              <h3 className="text-lg font-semibold text-foreground">{tx('Schedule Campaign')}</h3>
               <button
                 type="button"
                 onClick={() => setShowScheduleModal(false)}
@@ -588,7 +588,7 @@ export default function NewsletterCampaignEditor() {
 
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground/70">Send Date &amp; Time</label>
+                <label className="text-sm font-medium text-foreground/70">{tx('Send Date & Time')}</label>
                 <input
                   type="datetime-local"
                   value={scheduledAt}
@@ -603,7 +603,7 @@ export default function NewsletterCampaignEditor() {
                   onClick={() => setShowScheduleModal(false)}
                   className={`${BUTTON_SECONDARY} flex-1`}
                 >
-                  Cancel
+                  {tx('Cancel')}
                 </button>
                 <button
                   type="button"
@@ -611,7 +611,7 @@ export default function NewsletterCampaignEditor() {
                   disabled={!scheduledAt || scheduleCampaign.isPending}
                   className={`${BUTTON_PRIMARY} flex-1`}
                 >
-                  {scheduleCampaign.isPending ? 'Scheduling...' : 'Confirm Schedule'}
+                  {scheduleCampaign.isPending ? tx('Scheduling...') : tx('Confirm Schedule')}
                 </button>
               </div>
             </div>
@@ -626,7 +626,7 @@ export default function NewsletterCampaignEditor() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-card border border-foreground/[0.08] rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">Send Test Email</h3>
+              <h3 className="text-lg font-semibold text-foreground">{tx('Send Test Email')}</h3>
               <button
                 type="button"
                 onClick={() => setShowTestEmailModal(false)}
@@ -639,7 +639,7 @@ export default function NewsletterCampaignEditor() {
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-foreground/70">
-                  Recipient Emails
+                  {tx('Recipient Emails')}
                 </label>
                 <textarea
                   value={testEmails}
@@ -649,7 +649,7 @@ export default function NewsletterCampaignEditor() {
                   className={INPUT_CLASS}
                 />
                 <p className="text-xs text-foreground/30">
-                  Separate multiple email addresses with commas.
+                  {tx('Separate multiple email addresses with commas.')}
                 </p>
               </div>
 
@@ -659,7 +659,7 @@ export default function NewsletterCampaignEditor() {
                   onClick={() => setShowTestEmailModal(false)}
                   className={`${BUTTON_SECONDARY} flex-1`}
                 >
-                  Cancel
+                  {tx('Cancel')}
                 </button>
                 <button
                   type="button"
@@ -667,7 +667,7 @@ export default function NewsletterCampaignEditor() {
                   disabled={!testEmails.trim() || sendTestEmail.isPending}
                   className={`${BUTTON_PRIMARY} flex-1`}
                 >
-                  {sendTestEmail.isPending ? 'Sending...' : 'Send Test'}
+                  {sendTestEmail.isPending ? tx('Sending...') : tx('Send Test')}
                 </button>
               </div>
             </div>

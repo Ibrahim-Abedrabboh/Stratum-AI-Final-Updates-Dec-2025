@@ -29,6 +29,7 @@ import {
   XCircleIcon,
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type TabType = 'templates' | 'schedules' | 'history' | 'delivery'
 
@@ -64,24 +65,24 @@ export default function Reporting() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Automated Reporting</h1>
+          <h1 className="text-2xl font-bold">{tx('Automated Reporting')}</h1>
           <p className="text-muted-foreground">
-            Create, schedule, and deliver automated performance reports
+            {tx('Create, schedule, and deliver automated performance reports')}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            aria-label="Refresh reporting data"
+            aria-label={tx('Refresh reporting data')}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border hover:bg-accent transition-colors"
-            title="Refresh reporting data"
+            title={tx('Refresh reporting data')}
           >
             <ArrowPathIcon className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
           </button>
           <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
             <PlusIcon className="h-4 w-4" />
-            New Template
+            {tx('New Template')}
           </button>
         </div>
       </div>
@@ -100,7 +101,7 @@ export default function Reporting() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </nav>
@@ -117,9 +118,9 @@ export default function Reporting() {
                     <DocumentTextIcon className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-medium">{template.name}</h3>
+                    <h3 className="font-medium">{tx(template.name)}</h3>
                     <p className="text-sm text-muted-foreground capitalize">
-                      {template.reportType.replace('_', ' ')}
+                      {tx(template.reportType.replace('_', ' '))}
                     </p>
                   </div>
                 </div>
@@ -127,7 +128,7 @@ export default function Reporting() {
 
               {template.description && (
                 <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-                  {template.description}
+                  {tx(template.description)}
                 </p>
               )}
 
@@ -137,14 +138,14 @@ export default function Reporting() {
                     key={idx}
                     className="px-2 py-1 rounded-full text-xs bg-muted"
                   >
-                    {section}
+                    {tx(section)}
                   </span>
                 ))}
               </div>
 
               <div className="flex items-center justify-between pt-4 border-t">
                 <span className="text-xs text-muted-foreground">
-                  Format: {template.defaultFormat.toUpperCase()}
+                  {tx('Format: {{defaultFormat}}', { defaultFormat: template.defaultFormat.toUpperCase() })}
                 </span>
                 <button
                   onClick={() => generateReport.mutate({ templateId: template.id, startDate: new Date().toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0] })}
@@ -152,7 +153,7 @@ export default function Reporting() {
                   className="flex items-center gap-1 text-sm text-primary hover:underline"
                 >
                   <PlayIcon className="h-4 w-4" />
-                  Generate
+                  {tx('Generate')}
                 </button>
               </div>
             </div>
@@ -161,7 +162,7 @@ export default function Reporting() {
           {/* Add Template Card */}
           <button className="rounded-xl border-2 border-dashed bg-card p-6 flex flex-col items-center justify-center gap-3 text-muted-foreground hover:text-foreground hover:border-primary transition-colors">
             <PlusIcon className="h-8 w-8" />
-            <span className="font-medium">Create Template</span>
+            <span className="font-medium">{tx('Create Template')}</span>
           </button>
         </div>
       )}
@@ -172,12 +173,12 @@ export default function Reporting() {
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium">Schedule</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Template</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Frequency</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Next Run</th>
-                <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
-                <th className="px-4 py-3 text-center text-sm font-medium">Actions</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Schedule')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Template')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Frequency')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Next Run')}</th>
+                <th className="px-4 py-3 text-center text-sm font-medium">{tx('Status')}</th>
+                <th className="px-4 py-3 text-center text-sm font-medium">{tx('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -187,27 +188,27 @@ export default function Reporting() {
                     <p className="font-medium">{schedule.name}</p>
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    {templates?.find((t) => t.id === schedule.templateId)?.name || 'Unknown'}
+                    {templates?.find((t) => t.id === schedule.templateId)?.name || tx('Unknown')}
                   </td>
                   <td className="px-4 py-3 text-sm capitalize">
-                    {schedule.frequency}
+                    {tx(schedule.frequency)}
                   </td>
                   <td className="px-4 py-3 text-sm">
                     <div className="flex items-center gap-1">
                       <ClockIcon className="h-4 w-4 text-muted-foreground" />
                       {schedule.nextRunAt
-                        ? new Date(schedule.nextRunAt).toLocaleString()
+                        ? new Date(schedule.nextRunAt).toLocaleString(dateLocale())
                         : '-'}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">
                     {schedule.isActive ? (
                       <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
-                        Active
+                        {tx('Active')}
                       </span>
                     ) : (
                       <span className="px-2 py-1 rounded-full text-xs bg-gray-100 dark:bg-gray-900/20 text-foreground">
-                        Paused
+                        {tx('Paused')}
                       </span>
                     )}
                   </td>
@@ -217,7 +218,7 @@ export default function Reporting() {
                         <button
                           onClick={() => pauseSchedule.mutate(schedule.id)}
                           className="p-1 rounded hover:bg-muted"
-                          title="Pause"
+                          title={tx('Pause')}
                         >
                           <PauseIcon className="h-4 w-4" />
                         </button>
@@ -225,7 +226,7 @@ export default function Reporting() {
                         <button
                           onClick={() => resumeSchedule.mutate(schedule.id)}
                           className="p-1 rounded hover:bg-muted"
-                          title="Resume"
+                          title={tx('Resume')}
                         >
                           <PlayIcon className="h-4 w-4" />
                         </button>
@@ -233,7 +234,7 @@ export default function Reporting() {
                       <button
                         onClick={() => generateReport.mutate({ templateId: schedule.templateId, startDate: new Date().toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0] })}
                         className="p-1 rounded hover:bg-muted"
-                        title="Run Now"
+                        title={tx('Run Now')}
                       >
                         <ArrowDownTrayIcon className="h-4 w-4" />
                       </button>
@@ -252,11 +253,11 @@ export default function Reporting() {
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium">Report</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Generated</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Period</th>
-                <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
-                <th className="px-4 py-3 text-center text-sm font-medium">Actions</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Report')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Generated')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Period')}</th>
+                <th className="px-4 py-3 text-center text-sm font-medium">{tx('Status')}</th>
+                <th className="px-4 py-3 text-center text-sm font-medium">{tx('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -264,33 +265,33 @@ export default function Reporting() {
                 <tr key={execution.id} className="hover:bg-muted/30">
                   <td className="px-4 py-3">
                     <p className="font-medium">
-                      {templates?.find((t) => t.id === execution.templateId)?.name || 'Unknown'}
+                      {templates?.find((t) => t.id === execution.templateId)?.name || tx('Unknown')}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {execution.executionType === 'scheduled' ? 'Scheduled' : 'Manual'}
+                      {execution.executionType === 'scheduled' ? tx('Scheduled') : tx('Manual')}
                     </p>
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    {new Date(execution.startedAt).toLocaleString()}
+                    {new Date(execution.startedAt).toLocaleString(dateLocale())}
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    {new Date(execution.dateRangeStart).toLocaleDateString()} -{' '}
-                    {new Date(execution.dateRangeEnd).toLocaleDateString()}
+                    {new Date(execution.dateRangeStart).toLocaleDateString(dateLocale())} -{' '}
+                    {new Date(execution.dateRangeEnd).toLocaleDateString(dateLocale())}
                   </td>
                   <td className="px-4 py-3 text-center">
                     {execution.status === 'completed' ? (
                       <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
                         <CheckCircleIcon className="h-3 w-3" />
-                        Completed
+                        {tx('Completed')}
                       </span>
                     ) : execution.status === 'failed' ? (
                       <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300">
                         <XCircleIcon className="h-3 w-3" />
-                        Failed
+                        {tx('Failed')}
                       </span>
                     ) : (
                       <span className="px-2 py-1 rounded-full text-xs bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
-                        {execution.status}
+                        {tx(execution.status)}
                       </span>
                     )}
                   </td>
@@ -303,7 +304,7 @@ export default function Reporting() {
                         rel="noopener noreferrer"
                       >
                         <ArrowDownTrayIcon className="h-4 w-4" />
-                        Download
+                        {tx('Download')}
                       </a>
                     )}
                   </td>
@@ -325,9 +326,9 @@ export default function Reporting() {
                   <EnvelopeIcon className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="font-medium">Email Delivery</h3>
+                  <h3 className="font-medium">{tx('Email Delivery')}</h3>
                   <p className="text-sm text-muted-foreground">
-                    Send reports directly to email addresses
+                    {tx('Send reports directly to email addresses')}
                   </p>
                 </div>
               </div>
@@ -339,12 +340,12 @@ export default function Reporting() {
                     : 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
                 )}
               >
-                {deliveryConfigs?.find((c) => c.channel === 'email')?.isActive ? 'Enabled' : 'Disabled'}
+                {deliveryConfigs?.find((c) => c.channel === 'email')?.isActive ? tx('Enabled') : tx('Disabled')}
               </span>
             </div>
             <div className="p-4 rounded-lg bg-muted/50 text-sm">
               <p className="text-muted-foreground">
-                Default recipients and SMTP settings can be configured here.
+                {tx('Default recipients and SMTP settings can be configured here.')}
               </p>
             </div>
           </div>
@@ -357,9 +358,9 @@ export default function Reporting() {
                   <ChatBubbleLeftIcon className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <h3 className="font-medium">Slack Delivery</h3>
+                  <h3 className="font-medium">{tx('Slack Delivery')}</h3>
                   <p className="text-sm text-muted-foreground">
-                    Post reports to Slack channels
+                    {tx('Post reports to Slack channels')}
                   </p>
                 </div>
               </div>
@@ -371,12 +372,12 @@ export default function Reporting() {
                     : 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
                 )}
               >
-                {deliveryConfigs?.find((c) => c.channel === 'slack')?.isActive ? 'Enabled' : 'Disabled'}
+                {deliveryConfigs?.find((c) => c.channel === 'slack')?.isActive ? tx('Enabled') : tx('Disabled')}
               </span>
             </div>
             <div className="p-4 rounded-lg bg-muted/50 text-sm">
               <p className="text-muted-foreground">
-                Configure Slack webhook URL and default channels.
+                {tx('Configure Slack webhook URL and default channels.')}
               </p>
             </div>
           </div>
@@ -389,9 +390,9 @@ export default function Reporting() {
                   <ChatBubbleLeftIcon className="h-5 w-5 text-emerald-600" />
                 </div>
                 <div>
-                  <h3 className="font-medium">WhatsApp Delivery</h3>
+                  <h3 className="font-medium">{tx('WhatsApp Delivery')}</h3>
                   <p className="text-sm text-muted-foreground">
-                    Send report summaries via WhatsApp
+                    {tx('Send report summaries via WhatsApp')}
                   </p>
                 </div>
               </div>
@@ -403,12 +404,12 @@ export default function Reporting() {
                     : 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
                 )}
               >
-                {deliveryConfigs?.find((c) => (c.channel as string) === 'whatsapp')?.isActive ? 'Enabled' : 'Disabled'}
+                {deliveryConfigs?.find((c) => (c.channel as string) === 'whatsapp')?.isActive ? tx('Enabled') : tx('Disabled')}
               </span>
             </div>
             <div className="p-4 rounded-lg bg-muted/50 text-sm">
               <p className="text-muted-foreground">
-                Configure WhatsApp Business API for report delivery.
+                {tx('Configure WhatsApp Business API for report delivery.')}
               </p>
             </div>
           </div>

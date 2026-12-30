@@ -183,7 +183,7 @@ PRICING_CONTENT = {
         },
         {
             "question": "What payment methods do you accept?",
-            "answer": "We accept all major credit cards, ACH transfers, and wire transfers for annual Enterprise plans.",
+            "answer": "We accept all major credit cards, ACH transfers, and wire transfers for Enterprise plans.",
         },
     ],
 }
@@ -303,7 +303,7 @@ FAQ_ITEMS = [
     },
     {
         "title": "How can I contact the team?",
-        "content": "Email us at support@stratum.ai for support, sales@stratum.ai for sales inquiries, or use the in-app chat. Enterprise customers have direct Slack channels with our team.",
+        "content": "Email us at support@stratumai.app for support, sales@stratumai.app for sales inquiries, or use the in-app chat. Enterprise customers have direct Slack channels with our team.",
         "faq_category": "support",
         "display_order": 18,
     },

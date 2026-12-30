@@ -19,6 +19,7 @@ import {
 import { FormField } from '@/components/ui/form-field'
 import { useCreateTarget, type TargetMetric, type TargetPeriod } from '@/api/pacing'
 import { useTeamMembers } from '@/api/team'
+import { tx } from '@/i18n/tx'
 
 const METRICS: TargetMetric[] = [
   'spend',
@@ -181,7 +182,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
               role="alert"
               className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 px-4 py-3 text-sm text-red-700 dark:text-red-300"
             >
-              {submitError}
+              {tx(submitError)}
             </div>
           )}
 
@@ -279,7 +280,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
                 <option value="">{t('pacing.newTarget.allPlatforms')}</option>
                 {PLATFORMS.map((p) => (
                   <option key={p} value={p}>
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
+                    {tx(p.charAt(0).toUpperCase() + p.slice(1))}
                   </option>
                 ))}
               </select>

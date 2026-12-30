@@ -13,6 +13,7 @@ import { apiClient } from '@/api/client';
 import { Card } from '@/components/primitives/Card';
 import { CheckCircle2, XCircle, KeyRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 type SectionMap = Record<string, Record<string, Record<string, boolean | string | null>>>;
 type InfraMap = Record<string, boolean | string | null>;
@@ -46,40 +47,38 @@ export default function ConsoleCredentials() {
       <div>
         <h1 className="text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2">
           <KeyRound className="w-5 h-5 text-primary" />
-          Credentials Health
+          {tx('Credentials Health')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Presence-only check across every external-service credential the platform reads
-          from settings. No actual secret values are returned — green means the env var
-          is set on this deploy, red means it isn't.
+          {tx('Presence-only check across every external-service credential the platform reads from settings. No actual secret values are returned — green means the env var is set on this deploy, red means it isn\'t.')}
         </p>
       </div>
 
       {isPending && (
         <Card>
-          <div className="text-sm text-muted-foreground">Loading credential health…</div>
+          <div className="text-sm text-muted-foreground">{tx('Loading credential health…')}</div>
         </Card>
       )}
 
       {error && (
         <Card className="border-destructive/30">
           <div className="text-sm text-destructive">
-            Couldn't load credentials health: {(error as Error).message}
+            {tx('Couldn\'t load credentials health: {{message}}', { message: tx((error as Error).message) })}
           </div>
         </Card>
       )}
 
       {data && (
         <div className="space-y-4">
-          <PlatformsSection title="Ad Platforms" sub={data.ad_platforms} />
-          <PlatformsSection title="Billing" sub={data.billing} />
-          <PlatformsSection title="Email" sub={data.email} />
-          <PlatformsSection title="AI" sub={data.ai} />
+          <PlatformsSection title={tx('Ad Platforms')} sub={data.ad_platforms} />
+          <PlatformsSection title={tx('Billing')} sub={data.billing} />
+          <PlatformsSection title={tx('Email')} sub={data.email} />
+          <PlatformsSection title={tx('AI')} sub={data.ai} />
           <Card>
             <div className="mb-4">
-              <h2 className="text-lg font-semibold text-foreground">Infrastructure</h2>
+              <h2 className="text-lg font-semibold text-foreground">{tx('Infrastructure')}</h2>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Non-secret config values shown directly, secret presence as boolean.
+                {tx('Non-secret config values shown directly, secret presence as boolean.')}
               </p>
             </div>
             <CredRows fields={data.infra} />
@@ -103,13 +102,13 @@ function PlatformsSection({ title, sub }: PlatformsSectionProps) {
   return (
     <Card>
       <div className="mb-4">
-        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+        <h2 className="text-lg font-semibold text-foreground">{tx(title)}</h2>
       </div>
       <div className="space-y-5">
         {entries.map(([providerKey, fields]) => (
           <div key={providerKey}>
             <div className="text-sm font-mono uppercase tracking-wider text-muted-foreground mb-2">
-              {providerKey.replace(/_/g, ' ')}
+              {tx(providerKey.replace(/_/g, ' '))}
             </div>
             <CredRows fields={fields} />
           </div>
@@ -126,7 +125,7 @@ function CredRows({ fields }: { fields: Record<string, boolean | string | null> 
       {entries.map(([key, value]) => (
         <div key={key} className="py-2.5 flex items-center justify-between gap-3 first:pt-0 last:pb-0">
           <div className="text-sm font-mono text-foreground/90 truncate">
-            {key.replace(/_/g, ' ')}
+            {tx(key.replace(/_/g, ' '))}
           </div>
           <div className="flex-shrink-0">
             <Indicator value={value} />
@@ -149,7 +148,7 @@ function Indicator({ value }: { value: boolean | string | null }) {
     return (
       <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium text-success')}>
         <CheckCircle2 className="w-4 h-4" />
-        Set
+        {tx('Set')}
       </span>
     );
   }
@@ -157,7 +156,7 @@ function Indicator({ value }: { value: boolean | string | null }) {
     return (
       <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium text-destructive')}>
         <XCircle className="w-4 h-4" />
-        Not set
+        {tx('Not set')}
       </span>
     );
   }

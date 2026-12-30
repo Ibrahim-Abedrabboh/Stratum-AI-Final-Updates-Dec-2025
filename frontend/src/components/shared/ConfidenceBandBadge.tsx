@@ -4,6 +4,7 @@
  */
 
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 export type ConfidenceBand = 'reliable' | 'directional' | 'unsafe'
 
@@ -65,7 +66,7 @@ export function ConfidenceBandBadge({
         sizeClasses[size],
         className
       )}
-      title={config.description}
+      title={tx(config.description)}
     >
       <span
         className={cn(
@@ -75,7 +76,7 @@ export function ConfidenceBandBadge({
           band === 'unsafe' && 'bg-danger'
         )}
       />
-      {showLabel && config.label}
+      {showLabel && tx(config.label)}
     </span>
   )
 }

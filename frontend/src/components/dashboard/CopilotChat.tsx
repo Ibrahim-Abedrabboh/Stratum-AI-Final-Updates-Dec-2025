@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useCopilotChat, streamCopilotMessage } from '@/api/copilot';
 import type { CopilotMessage, CopilotDataCard, CopilotCitation } from '@/api/copilot';
+import { tx } from '@/i18n/tx';
 
 function DataCard({ card }: { card: CopilotDataCard }) {
   const statusColors: Record<string, string> = {
@@ -33,7 +34,7 @@ function DataCard({ card }: { card: CopilotDataCard }) {
 
   return (
     <div className="flex items-center justify-between bg-muted/30 rounded-lg px-3 py-2 border border-border/50">
-      <span className="text-[11px] text-muted-foreground font-medium">{card.label}</span>
+      <span className="text-[11px] text-muted-foreground font-medium">{tx(card.label)}</span>
       <div className="flex items-center gap-1.5">
         <span className={cn('text-sm font-bold', valueColor)}>{card.value}</span>
         {card.change != null && (
@@ -44,9 +45,9 @@ function DataCard({ card }: { card: CopilotDataCard }) {
             )}
           >
             {card.change >= 0 ? (
-              <TrendingUp className="w-3 h-3 mr-0.5" />
+              <TrendingUp className="w-3 h-3 me-0.5" />
             ) : (
-              <TrendingDown className="w-3 h-3 mr-0.5" />
+              <TrendingDown className="w-3 h-3 me-0.5" />
             )}
             {Math.abs(card.change).toFixed(1)}%
           </span>
@@ -70,12 +71,12 @@ function MessageBubble({ msg }: { msg: CopilotMessage }) {
           </strong>
         );
       }
-      return <span key={i}>{part}</span>;
+      return <span key={i}>{tx(part)}</span>;
     });
   };
 
   return (
-    <div className={cn('flex gap-2.5 max-w-[95%]', isUser ? 'ml-auto flex-row-reverse' : '')}>
+    <div className={cn('flex gap-2.5 max-w-[95%]', isUser ? 'ms-auto flex-row-reverse' : '')}>
       <div
         className={cn(
           'w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5',
@@ -92,8 +93,8 @@ function MessageBubble({ msg }: { msg: CopilotMessage }) {
         className={cn(
           'rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
           isUser
-            ? 'bg-primary text-primary-foreground rounded-tr-md'
-            : 'bg-muted/50 border border-border/50 text-foreground rounded-tl-md'
+            ? 'bg-primary text-primary-foreground rounded-se-md'
+            : 'bg-muted/50 border border-border/50 text-foreground rounded-ss-md'
         )}
       >
         <div className="whitespace-pre-wrap">{formatContent(msg.content)}</div>
@@ -112,7 +113,7 @@ function MessageBubble({ msg }: { msg: CopilotMessage }) {
           <div className="mt-3 pt-2.5 border-t border-border/50 space-y-1">
             <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               <BookOpen className="w-3 h-3" />
-              Sources
+              {tx('Sources')}
             </div>
             <ul className="space-y-1">
               {msg.citations.map((c, i) => (
@@ -122,8 +123,8 @@ function MessageBubble({ msg }: { msg: CopilotMessage }) {
                 >
                   <span className="font-mono text-muted-foreground/70 tabular-nums">{i + 1}.</span>
                   <span className="font-medium text-foreground/80 truncate">{c.title}</span>
-                  <span className="font-mono text-muted-foreground/70 truncate ml-auto">
-                    {c.source_path.replace(/^docs\//, '')}
+                  <span className="font-mono text-muted-foreground/70 truncate ms-auto">
+                    {tx(c.source_path.replace(/^docs\//, ''))}
                   </span>
                 </li>
               ))}
@@ -141,8 +142,8 @@ function SuggestionChip({ text, onClick }: { text: string; onClick: () => void }
       onClick={onClick}
       className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-full transition-colors whitespace-nowrap"
     >
-      <ChevronRight className="w-3 h-3" />
-      {text}
+      <ChevronRight className="rtl-flip w-3 h-3" />
+      {tx(text)}
     </button>
   );
 }
@@ -310,17 +311,17 @@ export function CopilotChat() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-20 right-4 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:scale-105 transition-transform transition-colors flex items-center justify-center group"
-          aria-label="Open AI Copilot"
+          className="fixed bottom-20 end-4 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:scale-105 transition-transform transition-colors flex items-center justify-center group"
+          aria-label={tx('Open AI Copilot')}
         >
           <Sparkles className="w-6 h-6 group-hover:rotate-12 transition-transform" />
-          <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white" />
+          <span className="absolute -top-1 -end-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white" />
         </button>
       )}
 
       {/* Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-[400px] h-[600px] max-h-[80vh] max-w-[calc(100vw-3rem)] rounded-2xl border bg-card shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed bottom-6 end-6 z-50 w-[400px] h-[600px] max-h-[80vh] max-w-[calc(100vw-3rem)] rounded-2xl border bg-card shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b bg-primary text-primary-foreground">
             <div className="flex items-center gap-2.5">
@@ -328,15 +329,15 @@ export function CopilotChat() {
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold tracking-tight">AI Copilot</h3>
-                <p className="text-[10px] text-foreground/70 font-medium">Stratum Intelligence</p>
+                <h3 className="text-sm font-bold tracking-tight">{tx('AI Copilot')}</h3>
+                <p className="text-[10px] text-foreground/70 font-medium">{tx('Stratum Intelligence')}</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 rounded-lg hover:bg-foreground/20 transition-colors"
-                aria-label="Minimize"
+                aria-label={tx('Minimize')}
               >
                 <Minimize2 className="w-4 h-4" />
               </button>
@@ -347,7 +348,7 @@ export function CopilotChat() {
                   setSessionId(undefined);
                 }}
                 className="p-1.5 rounded-lg hover:bg-foreground/20 transition-colors"
-                aria-label="Close"
+                aria-label={tx('Close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -366,10 +367,10 @@ export function CopilotChat() {
                 <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
                   <Bot className="w-3.5 h-3.5 text-white" />
                 </div>
-                <div className="bg-muted/50 border border-border/50 rounded-2xl rounded-tl-md px-4 py-3">
+                <div className="bg-muted/50 border border-border/50 rounded-2xl rounded-ss-md px-4 py-3">
                   <div className="flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-500" />
-                    <span className="text-xs text-muted-foreground">Analyzing your data...</span>
+                    <span className="text-xs text-muted-foreground">{tx('Analyzing your data...')}</span>
                   </div>
                 </div>
               </div>
@@ -382,7 +383,7 @@ export function CopilotChat() {
           {suggestions.length > 0 && !chatMutation.isPending && (
             <div className="px-4 pb-2 flex flex-wrap gap-1.5">
               {suggestions.map((s, i) => (
-                <SuggestionChip key={i} text={s} onClick={() => handleSuggestion(s)} />
+                <SuggestionChip key={i} text={tx(s)} onClick={() => handleSuggestion(s)} />
               ))}
             </div>
           )}
@@ -396,15 +397,15 @@ export function CopilotChat() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about your campaigns..."
-                aria-label="Ask about your campaigns"
+                placeholder={tx('Ask about your campaigns...')}
+                aria-label={tx('Ask about your campaigns')}
                 className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none py-1.5"
                 disabled={chatMutation.isPending || isStreaming}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || chatMutation.isPending || isStreaming}
-                aria-label="Send message"
+                aria-label={tx('Send message')}
                 className={cn(
                   'p-1.5 rounded-lg transition-colors',
                   input.trim() ? 'text-violet-600 hover:bg-violet-100' : 'text-muted-foreground/40'

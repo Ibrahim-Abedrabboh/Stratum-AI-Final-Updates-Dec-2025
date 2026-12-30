@@ -7,6 +7,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SEO } from '@/components/common/SEO';
 import { ErrorScreen } from '@/components/common/ErrorScreen';
+import { tx } from '@/i18n/tx';
 
 export default function NotFound() {
   const navigate = useNavigate();
@@ -15,16 +16,16 @@ export default function NotFound() {
   return (
     <>
       <SEO
-        title="Page Not Found"
-        description="The page you're looking for doesn't exist or has been moved."
+        title={tx('Page Not Found')}
+        description={tx('The page you\'re looking for doesn\'t exist or has been moved.')}
         noIndex
       />
       <ErrorScreen
         code="404"
         status="No route"
         tone="neutral"
-        title="No signal at this address"
-        body="The page you're looking for doesn't exist or has been moved. Let's get you back to something live."
+        title={tx('No signal at this address')}
+        body={tx('The page you\'re looking for doesn\'t exist or has been moved. Let\'s get you back to something live.')}
         diagnostics={[
           { label: 'Requested', value: pathname || '/' },
           { label: 'Resolution', value: 'no matching route' },

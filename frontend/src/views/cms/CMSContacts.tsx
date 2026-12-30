@@ -20,6 +20,7 @@ import {
   useMarkContactResponded,
   useMarkContactSpam,
 } from '@/api/cms';
+import { dateLocale, tx } from '@/i18n/tx';
 
 export default function CMSContacts() {
   const [filters, setFilters] = useState<ContactFilters>({
@@ -64,8 +65,8 @@ export default function CMSContacts() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Contact Submissions</h1>
-          <p className="text-foreground/60 mt-1">{total} message{total !== 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold text-white">{tx('Contact Submissions')}</h1>
+          <p className="text-foreground/60 mt-1">{tx('{{total}} message{{s}}', { total, s: total !== 1 ? 's' : '' })}</p>
         </div>
       </div>
 
@@ -86,7 +87,7 @@ export default function CMSContacts() {
           }`}
         >
           <FunnelIcon className="w-4 h-4" />
-          Unread Only
+          {tx('Unread Only')}
         </button>
         <button
           onClick={() =>
@@ -103,7 +104,7 @@ export default function CMSContacts() {
           }`}
         >
           <ExclamationTriangleIcon className="w-4 h-4" />
-          {filters.exclude_spam ? 'Show Spam' : 'Showing Spam'}
+          {filters.exclude_spam ? tx('Show Spam') : tx('Showing Spam')}
         </button>
       </div>
 
@@ -116,7 +117,7 @@ export default function CMSContacts() {
         ) : contacts.length === 0 ? (
           <div className="text-center py-20">
             <EnvelopeIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-            <p className="text-foreground/60">No messages found</p>
+            <p className="text-foreground/60">{tx('No messages found')}</p>
           </div>
         ) : (
           <div className="divide-y divide-foreground/5">
@@ -124,7 +125,7 @@ export default function CMSContacts() {
               <button
                 key={contact.id}
                 onClick={() => openDetail(contact)}
-                className={`w-full text-left px-6 py-4 hover:bg-foreground/5 transition-colors ${!contact.is_read ? 'bg-purple-500/5' : ''}`}
+                className={`w-full text-start px-6 py-4 hover:bg-foreground/5 transition-colors ${!contact.is_read ? 'bg-purple-500/5' : ''}`}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3 min-w-0">
@@ -144,12 +145,12 @@ export default function CMSContacts() {
                         </span>
                         {contact.is_spam && (
                           <span className="px-2 py-0.5 text-xs bg-red-500/20 text-red-400 rounded-full">
-                            Spam
+                            {tx('Spam')}
                           </span>
                         )}
                         {contact.is_responded && (
                           <span className="px-2 py-0.5 text-xs bg-green-500/20 text-green-400 rounded-full">
-                            Responded
+                            {tx('Responded')}
                           </span>
                         )}
                       </div>
@@ -164,7 +165,7 @@ export default function CMSContacts() {
                     </div>
                   </div>
                   <span className="text-xs text-foreground/30 whitespace-nowrap flex-shrink-0">
-                    {new Date(contact.created_at).toLocaleDateString()}
+                    {new Date(contact.created_at).toLocaleDateString(dateLocale())}
                   </span>
                 </div>
               </button>
@@ -177,7 +178,7 @@ export default function CMSContacts() {
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-foreground/50">
-            Page {filters.page} of {totalPages}
+            {tx('Page {{page}} of {{totalPages}}', { page: filters.page, totalPages })}
           </p>
           <div className="flex gap-2">
             <button
@@ -185,14 +186,14 @@ export default function CMSContacts() {
               disabled={filters.page === 1}
               className="px-3 py-1.5 text-sm bg-foreground/5 border border-foreground/10 rounded-lg text-foreground/60 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              Previous
+              {tx('Previous')}
             </button>
             <button
               onClick={() => setFilters((f) => ({ ...f, page: (f.page || 1) + 1 }))}
               disabled={filters.page === totalPages}
               className="px-3 py-1.5 text-sm bg-foreground/5 border border-foreground/10 rounded-lg text-foreground/60 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              Next
+              {tx('Next')}
             </button>
           </div>
         </div>
@@ -203,7 +204,7 @@ export default function CMSContacts() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10">
-              <h2 className="text-lg font-semibold text-white">Message from {selectedContact.name}</h2>
+              <h2 className="text-lg font-semibold text-white">{tx('Message from {{name}}', { name: selectedContact.name })}</h2>
               <button
                 onClick={() => setSelectedContact(null)}
                 className="p-2 text-foreground/40 hover:text-white"
@@ -216,34 +217,34 @@ export default function CMSContacts() {
               {/* Contact info */}
               <div className="grid grid-cols-2 gap-4 p-4 bg-foreground/5 rounded-xl">
                 <div>
-                  <p className="text-xs text-foreground/40 mb-1">Name</p>
+                  <p className="text-xs text-foreground/40 mb-1">{tx('Name')}</p>
                   <p className="text-white font-medium">{selectedContact.name}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-foreground/40 mb-1">Email</p>
+                  <p className="text-xs text-foreground/40 mb-1">{tx('Email')}</p>
                   <p className="text-white">{selectedContact.email}</p>
                 </div>
                 {selectedContact.company && (
                   <div>
-                    <p className="text-xs text-foreground/40 mb-1">Company</p>
+                    <p className="text-xs text-foreground/40 mb-1">{tx('Company')}</p>
                     <p className="text-white">{selectedContact.company}</p>
                   </div>
                 )}
                 {selectedContact.phone && (
                   <div>
-                    <p className="text-xs text-foreground/40 mb-1">Phone</p>
+                    <p className="text-xs text-foreground/40 mb-1">{tx('Phone')}</p>
                     <p className="text-white">{selectedContact.phone}</p>
                   </div>
                 )}
                 <div>
-                  <p className="text-xs text-foreground/40 mb-1">Received</p>
+                  <p className="text-xs text-foreground/40 mb-1">{tx('Received')}</p>
                   <p className="text-white">
-                    {new Date(selectedContact.created_at).toLocaleString()}
+                    {new Date(selectedContact.created_at).toLocaleString(dateLocale())}
                   </p>
                 </div>
                 {selectedContact.source_page && (
                   <div>
-                    <p className="text-xs text-foreground/40 mb-1">Source Page</p>
+                    <p className="text-xs text-foreground/40 mb-1">{tx('Source Page')}</p>
                     <p className="text-white">{selectedContact.source_page}</p>
                   </div>
                 )}
@@ -252,14 +253,14 @@ export default function CMSContacts() {
               {/* Subject */}
               {selectedContact.subject && (
                 <div>
-                  <p className="text-xs text-foreground/40 mb-1">Subject</p>
+                  <p className="text-xs text-foreground/40 mb-1">{tx('Subject')}</p>
                   <p className="text-white font-medium">{selectedContact.subject}</p>
                 </div>
               )}
 
               {/* Message */}
               <div>
-                <p className="text-xs text-foreground/40 mb-2">Message</p>
+                <p className="text-xs text-foreground/40 mb-2">{tx('Message')}</p>
                 <div className="p-4 bg-foreground/5 rounded-xl text-foreground/80 whitespace-pre-wrap">
                   {selectedContact.message}
                 </div>
@@ -267,13 +268,13 @@ export default function CMSContacts() {
 
               {/* Response Notes */}
               <div>
-                <label className="block text-xs text-foreground/40 mb-2">Response Notes</label>
+                <label className="block text-xs text-foreground/40 mb-2">{tx('Response Notes')}</label>
                 <textarea
                   value={responseNotes}
                   onChange={(e) => setResponseNotes(e.target.value)}
                   rows={3}
                   className="w-full px-4 py-3 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
-                  placeholder="Add notes about your response..."
+                  placeholder={tx('Add notes about your response...')}
                 />
               </div>
             </div>
@@ -290,14 +291,14 @@ export default function CMSContacts() {
                 className="flex items-center gap-2 px-3 py-2 text-sm text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors"
               >
                 <ExclamationTriangleIcon className="w-4 h-4" />
-                {selectedContact.is_spam ? 'Not Spam' : 'Mark as Spam'}
+                {selectedContact.is_spam ? tx('Not Spam') : tx('Mark as Spam')}
               </button>
               <div className="flex gap-3">
                 <button
                   onClick={() => setSelectedContact(null)}
                   className="px-4 py-2 text-foreground/60 hover:text-white"
                 >
-                  Close
+                  {tx('Close')}
                 </button>
                 {!selectedContact.is_responded && (
                   <button
@@ -306,7 +307,7 @@ export default function CMSContacts() {
                     className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                   >
                     <ChatBubbleLeftIcon className="w-4 h-4" />
-                    {markRespondedMutation.isPending ? 'Saving...' : 'Mark Responded'}
+                    {markRespondedMutation.isPending ? tx('Saving...') : tx('Mark Responded')}
                   </button>
                 )}
               </div>

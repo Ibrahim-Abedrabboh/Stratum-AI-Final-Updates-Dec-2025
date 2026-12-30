@@ -8,7 +8,6 @@
  */
 
 import { useMemo, useState, type FormEvent } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/primitives/Card'
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill'
 import {
@@ -18,6 +17,7 @@ import {
   type GateDecision,
 } from '@/api/trustLayer'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 interface TrustGatePanelProps {
   tenantId: number
@@ -58,7 +58,7 @@ const fieldClass =
 
 function ActionChips({ actions, restricted }: { actions: string[]; restricted?: boolean }) {
   if (actions.length === 0) {
-    return <p className="text-sm text-muted-foreground">None</p>
+    return <p className="text-sm text-muted-foreground">{tx('None')}</p>
   }
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -72,7 +72,7 @@ function ActionChips({ actions, restricted }: { actions: string[]; restricted?: 
               : 'border-border text-muted-foreground'
           )}
         >
-          {action}
+          {tx(action)}
         </li>
       ))}
     </ul>
@@ -80,7 +80,6 @@ function ActionChips({ actions, restricted }: { actions: string[]; restricted?: 
 }
 
 export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
-  const { t } = useTranslation()
   const { data, isLoading, isError, refetch } = useTrustGateStatus(tenantId)
   const evaluate = useEvaluateTrustGate(tenantId)
 
@@ -129,10 +128,10 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
     return (
       <Card className={className}>
         <Card.Header>
-          <Card.Title>Trust Gate</Card.Title>
+          <Card.Title>{tx('Trust Gate')}</Card.Title>
         </Card.Header>
         <Card.Body>
-          <div className="animate-pulse space-y-3" aria-label="Loading trust gate status">
+          <div className="animate-pulse space-y-3" aria-label={tx('Loading trust gate status')}>
             <div className="h-8 w-32 rounded-lg bg-muted" />
             <div className="h-4 w-3/4 rounded bg-muted" />
             <div className="h-4 w-1/2 rounded bg-muted" />
@@ -146,16 +145,16 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
     return (
       <Card className={className}>
         <Card.Header>
-          <Card.Title>Trust Gate</Card.Title>
+          <Card.Title>{tx('Trust Gate')}</Card.Title>
         </Card.Header>
         <Card.Body>
-          <p className="text-sm text-muted-foreground">Could not load the trust gate status.</p>
+          <p className="text-sm text-muted-foreground">{tx('Could not load the trust gate status.')}</p>
           <button
             type="button"
             onClick={() => refetch()}
             className="mt-3 rounded-full border border-border px-4 py-1.5 text-sm text-foreground hover:border-primary/40"
           >
-            Retry
+            {tx('Retry')}
           </button>
         </Card.Body>
       </Card>
@@ -168,15 +167,15 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
     <Card className={className}>
       <Card.Header className="flex-row items-center justify-between">
         <div>
-          <Card.Title>Trust Gate</Card.Title>
+          <Card.Title>{tx('Trust Gate')}</Card.Title>
           <Card.Description>
             {data.data_available && data.as_of_date
-              ? `Signal health as of ${data.as_of_date}`
-              : 'No signal health rollup yet — automation is blocked by default'}
+              ? tx('Signal health as of {{as_of_date}}', { as_of_date: data.as_of_date })
+              : tx('No signal health rollup yet — automation is blocked by default')}
           </Card.Description>
         </div>
         <StatusPill variant={MODE_VARIANT[data.autopilot_mode]} pulse={data.autopilot_mode === 'normal'}>
-          Autopilot: {MODE_LABEL[data.autopilot_mode]}
+          {tx('Autopilot: {{value}}', { value: tx(MODE_LABEL[data.autopilot_mode]) })}
         </StatusPill>
       </Card.Header>
 
@@ -187,8 +186,7 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
             {Math.round(data.signal_health.score)}
           </span>
           <span className="text-sm text-muted-foreground">
-            signal health · pass ≥ {data.thresholds.pass_threshold} · hold ≥{' '}
-            {data.thresholds.hold_threshold}
+            {tx('signal health · pass ≥ {{pass_threshold}} · hold ≥ {{hold_threshold}}', { pass_threshold: data.thresholds.pass_threshold, hold_threshold: data.thresholds.hold_threshold })}
           </span>
         </div>
         <p className="text-sm text-muted-foreground">{data.mode_reason}</p>
@@ -196,7 +194,7 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
           <ul className="space-y-1">
             {data.signal_health.issues.map((issue) => (
               <li key={issue} className="text-sm text-warning">
-                {issue}
+                {tx(issue)}
               </li>
             ))}
           </ul>
@@ -216,13 +214,13 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
         {componentRows.length > 0 && (
           <div>
             <h4 className="mb-2 font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground">
-              Contributing signals
+              {tx('Contributing signals')}
             </h4>
             <ul className="space-y-1">
               {componentRows.map(({ name, score, measured }) => (
                 <li key={name} className="flex items-baseline justify-between gap-3 text-sm">
                   <span data-slot="component-name" className="capitalize text-foreground">
-                    {name}
+                    {tx(name.replace(/_/g, ' '))}
                   </span>
                   {measured ? (
                     <span className="flex items-baseline gap-2">
@@ -240,15 +238,15 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
                         }
                       >
                         {score >= data.thresholds.pass_threshold
-                          ? 'Pass'
+                          ? tx('Pass')
                           : score >= data.thresholds.hold_threshold
-                            ? 'Hold'
-                            : 'Block'}
+                            ? tx('Hold')
+                            : tx('Block')}
                       </StatusPill>
                     </span>
                   ) : (
                     <StatusPill size="sm" variant="neutral">
-                      {t('trustGatePanel.notMeasured')}
+                      {tx('Not measured')}
                     </StatusPill>
                   )}
                 </li>
@@ -260,13 +258,13 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <h4 className="mb-2 font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground">
-              Allowed now
+              {tx('Allowed now')}
             </h4>
             <ActionChips actions={data.allowed_actions} />
           </div>
           <div>
             <h4 className="mb-2 font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground">
-              Restricted
+              {tx('Restricted')}
             </h4>
             <ActionChips actions={data.restricted_actions} restricted />
           </div>
@@ -275,11 +273,11 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
         {/* "Would this run right now?" preview */}
         <form onSubmit={handleEvaluate} className="space-y-3 border-t border-border pt-4">
           <h4 className="font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground">
-            Would this run right now?
+            {tx('Would this run right now?')}
           </h4>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Action</span>
+              <span className="mb-1 block text-muted-foreground">{tx('Action')}</span>
               <select
                 value={selectedAction}
                 onChange={(e) => setActionType(e.target.value)}
@@ -288,13 +286,13 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
               >
                 {actionOptions.map((action) => (
                   <option key={action} value={action}>
-                    {action}
+                    {tx(action)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Platform</span>
+              <span className="mb-1 block text-muted-foreground">{tx('Platform')}</span>
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value)}
@@ -302,19 +300,19 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
               >
                 {PLATFORMS.map((p) => (
                   <option key={p} value={p}>
-                    {p}
+                    {tx(p)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-muted-foreground">Entity ID</span>
+              <span className="mb-1 block text-muted-foreground">{tx('Entity ID')}</span>
               <input
                 type="text"
                 value={entityId}
                 onChange={(e) => setEntityId(e.target.value)}
                 className={fieldClass}
-                placeholder="campaign id"
+                placeholder={tx('campaign id')}
               />
             </label>
           </div>
@@ -326,32 +324,31 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
               'hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50'
             )}
           >
-            {evaluate.isPending ? 'Evaluating…' : 'Evaluate'}
+            {evaluate.isPending ? tx('Evaluating…') : tx('Evaluate')}
           </button>
 
           <div aria-live="polite">
             {evaluate.isError && (
               <p className="text-sm text-danger">
-                Evaluation failed —{' '}
-                {evaluate.error instanceof Error ? evaluate.error.message : 'try again'}
+                {tx('Evaluation failed — {{error}}', { error: evaluate.error instanceof Error ? tx(evaluate.error.message) : tx('try again') })}
               </p>
             )}
             {result && !evaluate.isPending && (
               <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-4">
                 <div className="flex items-center gap-3">
                   <StatusPill variant={DECISION_VARIANT[result.decision]}>
-                    {DECISION_LABEL[result.decision]}
+                    {tx(DECISION_LABEL[result.decision])}
                   </StatusPill>
                   <span className="font-mono text-[10.5px] text-muted-foreground">
                     {result.action.type} · {result.action.entity} · {result.action.platform}
                   </span>
                 </div>
-                <p className="text-sm text-foreground">{result.reason}</p>
+                <p className="text-sm text-foreground">{tx(result.reason)}</p>
                 {result.recommendations.length > 0 && (
-                  <ul className="list-disc space-y-1 pl-5">
+                  <ul className="list-disc space-y-1 ps-5">
                     {result.recommendations.map((rec) => (
                       <li key={rec} className="text-sm text-muted-foreground">
-                        {rec}
+                        {tx(rec)}
                       </li>
                     ))}
                   </ul>

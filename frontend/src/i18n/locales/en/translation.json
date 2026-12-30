@@ -389,7 +389,14 @@
       "decrease_budget": "Decrease Budget",
       "send_email": "Send Email Notification",
       "send_slack": "Send Slack Notification"
-    }
+    },
+    "totalRules": "Total rules",
+    "triggersToday": "Triggers today",
+    "actionsExecuted": "Actions executed",
+    "appliesTo": "Applies to",
+    "cooldown": "Cooldown",
+    "triggered": "Triggered",
+    "createFirst": "Create your first rule"
   },
   "guide": {
     "welcome": {
@@ -707,9 +714,6 @@
     "incidentsEmpty": "No incidents in this period.",
     "incidentsError": "Incidents could not be loaded.",
     "actionsError": "Actions could not be loaded."
-  },
-  "trustGatePanel": {
-    "notMeasured": "Not measured"
   },
   "trustGateIndicator": {
     "label": "Trust gate: {{status}}. Signal health: {{score}}",

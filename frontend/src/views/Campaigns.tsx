@@ -24,6 +24,7 @@ import { toast } from '@/components/ui/use-toast'
 import { StatusPill } from '@/components/primitives/StatusPill'
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable'
 import { statusVariant, statusLabel } from '@/lib/statusVariant'
+import { tx } from '@/i18n/tx'
 
 interface Campaign {
   id: number
@@ -102,7 +103,7 @@ export function Campaigns() {
   const activeCount = campaigns.filter((c) => c.status === 'active').length
   const pausedCount = campaigns.filter((c) => c.status === 'paused').length
   const contextLine = campaigns.length
-    ? `${activeCount} active · ${pausedCount} paused`
+    ? tx('{{active}} active · {{paused}} paused', { active: activeCount, paused: pausedCount })
     : t('campaigns.subtitle')
 
   const stats = useMemo((): StatRowItem[] => {
@@ -133,8 +134,8 @@ export function Campaigns() {
 
   const showFailure = (error: unknown) =>
     toast({
-      title: 'Campaign not changed',
-      description: error instanceof Error ? error.message : 'Try again.',
+      title: tx('Campaign not changed'),
+      description: error instanceof Error ? tx(error.message) : tx('Try again.'),
       variant: 'destructive',
     })
 
@@ -154,7 +155,7 @@ export function Campaigns() {
     action.mutate(String(campaign.id), { onError: showFailure })
   }
 
-  const numeric = 'text-right font-mono tabular-nums'
+  const numeric = 'text-end font-mono tabular-nums'
 
   const columns: DataTableColumn<Campaign>[] = [
     {
@@ -163,7 +164,7 @@ export function Campaigns() {
       header: (
         <input
           type="checkbox"
-          aria-label="Select all campaigns"
+          aria-label={tx('Select all campaigns')}
           checked={pageRows.length > 0 && selectedCampaigns.length === pageRows.length}
           onChange={toggleSelectAll}
           className="rounded border-muted-foreground/50"
@@ -172,7 +173,7 @@ export function Campaigns() {
       cell: (c) => (
         <input
           type="checkbox"
-          aria-label={`Select ${c.name}`}
+          aria-label={tx('Select {{name}}', { name: c.name })}
           checked={selectedCampaigns.includes(c.id)}
           onChange={() => toggleSelectCampaign(c.id)}
           className="rounded border-muted-foreground/50"
@@ -198,7 +199,7 @@ export function Campaigns() {
       header: 'Status',
       cell: (c) => (
         <StatusPill size="sm" variant={statusVariant(c.status)}>
-          {statusLabel(c.status)}
+          {tx(statusLabel(c.status))}
         </StatusPill>
       ),
     },
@@ -209,7 +210,7 @@ export function Campaigns() {
             header: 'Spend',
             sortable: true,
             sortAccessor: (c: Campaign) => c.spend,
-            headerClassName: 'text-right',
+            headerClassName: 'text-end',
             cellClassName: numeric,
             cell: (c: Campaign) => formatCurrency(c.spend),
           },
@@ -218,7 +219,7 @@ export function Campaigns() {
             header: 'Budget',
             sortable: true,
             sortAccessor: (c: Campaign) => c.budget,
-            headerClassName: 'text-right',
+            headerClassName: 'text-end',
             cellClassName: numeric,
             cell: (c: Campaign) => formatCurrency(c.budget),
           },
@@ -227,7 +228,7 @@ export function Campaigns() {
             header: 'ROAS',
             sortable: true,
             sortAccessor: (c: Campaign) => c.roas,
-            headerClassName: 'text-right',
+            headerClassName: 'text-end',
             cellClassName: numeric,
             cell: (c: Campaign) => `${c.roas.toFixed(2)}×`,
           },
@@ -238,7 +239,7 @@ export function Campaigns() {
       header: 'Conv.',
       sortable: true,
       sortAccessor: (c) => c.conversions,
-      headerClassName: 'text-right',
+      headerClassName: 'text-end',
       cellClassName: numeric,
       cell: (c) => formatCompactNumber(c.conversions),
     },
@@ -246,14 +247,14 @@ export function Campaigns() {
       id: 'actions',
       header: '',
       className: 'w-32',
-      cellClassName: 'text-right',
+      cellClassName: 'text-end',
       // Hidden until hover, but always reachable by keyboard via focus-within.
       cell: (c) => (
         <div className="flex justify-end gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100">
           <button
             type="button"
             onClick={() => navigate(`/dashboard/campaigns/${c.id}`)}
-            aria-label={`View ${c.name}`}
+            aria-label={tx('View {{name}}', { name: c.name })}
             className="rounded-full p-2 hover:bg-muted"
           >
             <Eye className="h-4 w-4" />
@@ -261,7 +262,7 @@ export function Campaigns() {
           <button
             type="button"
             onClick={() => navigate(`/dashboard/campaigns/${c.id}/edit`)}
-            aria-label={`Edit ${c.name}`}
+            aria-label={tx('Edit {{name}}', { name: c.name })}
             className="rounded-full p-2 hover:bg-muted"
           >
             <Pencil className="h-4 w-4" />
@@ -269,7 +270,7 @@ export function Campaigns() {
           <button
             type="button"
             onClick={() => toggleStatus(c)}
-            aria-label={c.status === 'active' ? `Pause ${c.name}` : `Activate ${c.name}`}
+            aria-label={c.status === 'active' ? tx('Pause {{name}}', { name: c.name }) : tx('Activate {{name}}', { name: c.name })}
             className="rounded-full p-2 hover:bg-muted"
           >
             {c.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -290,7 +291,7 @@ export function Campaigns() {
               type="button"
               onClick={() => refetchCampaigns()}
               disabled={isLoading}
-              aria-label="Refresh campaigns"
+              aria-label={tx('Refresh campaigns')}
               className="rounded-full border border-border p-2 hover:bg-muted"
             >
               <RefreshCw className={cn('h-4 w-4', isLoading && 'animate-spin')} />
@@ -311,14 +312,14 @@ export function Campaigns() {
 
       <div className="flex flex-col gap-3 border-b border-border py-4 md:flex-row md:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             aria-label={t('campaigns.searchPlaceholder')}
             placeholder={t('campaigns.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-full border border-border bg-background py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full rounded-full border border-border bg-background py-2 ps-10 pe-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>
         <div className="flex gap-2">
@@ -341,9 +342,9 @@ export function Campaigns() {
             className="rounded-full border border-border bg-background px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
           >
             <option value="all">{t('campaigns.allPlatforms')}</option>
-            <option value="google">Google Ads</option>
-            <option value="meta">Meta Ads</option>
-            <option value="tiktok">TikTok Ads</option>
+            <option value="google">{tx('Google Ads')}</option>
+            <option value="meta">{tx('Meta Ads')}</option>
+            <option value="tiktok">{tx('TikTok Ads')}</option>
           </select>
         </div>
       </div>
@@ -351,7 +352,7 @@ export function Campaigns() {
       {selectedCampaigns.length > 0 && (
         <div className="mt-4 flex items-center gap-4 rounded-2xl border border-border bg-card px-4 py-3">
           <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-            {selectedCampaigns.length} selected
+            {tx('{{count}} selected', { count: selectedCampaigns.length })}
           </span>
           <div className="flex gap-2">
             <button
@@ -365,7 +366,7 @@ export function Campaigns() {
               ) : (
                 <Pause className="h-4 w-4" />
               )}
-              Pause
+              {tx('Pause')}
             </button>
             <button
               type="button"
@@ -378,7 +379,7 @@ export function Campaigns() {
               ) : (
                 <Play className="h-4 w-4" />
               )}
-              Activate
+              {tx('Activate')}
             </button>
             <button
               type="button"
@@ -391,7 +392,7 @@ export function Campaigns() {
               ) : (
                 <Trash2 className="h-4 w-4" />
               )}
-              Delete
+              {tx('Delete')}
             </button>
           </div>
         </div>
@@ -402,36 +403,36 @@ export function Campaigns() {
         columns={columns}
         rowKey={(c) => c.id}
         loading={isLoading}
-        ariaLabel="Campaigns"
+        ariaLabel={tx('Campaigns')}
         className="mt-4"
-        emptyMessage="No campaigns yet. Connect a platform to import them."
+        emptyMessage={tx('No campaigns yet. Connect a platform to import them.')}
         // An empty table and a failed fetch must never look identical.
-        error={error ? 'Could not load campaigns. Retry, or check the integration.' : undefined}
+        error={error ? tx('Could not load campaigns. Retry, or check the integration.') : undefined}
       />
 
       {totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
           <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-            Page {page} of {totalPages}
+            {tx('Page {{page}} of {{totalPages}}', { page, totalPages })}
           </span>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              aria-label="Previous page"
+              aria-label={tx('Previous page')}
               className="rounded-full border border-border p-2 disabled:opacity-40"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="rtl-flip h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              aria-label="Next page"
+              aria-label={tx('Next page')}
               className="rounded-full border border-border p-2 disabled:opacity-40"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="rtl-flip h-4 w-4" />
             </button>
           </div>
         </div>

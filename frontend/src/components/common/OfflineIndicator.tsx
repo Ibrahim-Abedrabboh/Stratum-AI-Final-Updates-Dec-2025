@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { WifiIcon } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface OfflineIndicatorProps {
   className?: string;
@@ -56,7 +57,7 @@ export function OfflineIndicator({ className }: OfflineIndicatorProps) {
       )}
     >
       <WifiIcon className="w-4 h-4" aria-hidden="true" />
-      <span>{isOnline ? 'Back online' : 'You are offline'}</span>
+      <span>{isOnline ? tx('Back online') : tx('You are offline')}</span>
     </div>
   );
 }

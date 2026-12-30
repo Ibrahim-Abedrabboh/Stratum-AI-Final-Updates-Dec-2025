@@ -14,6 +14,7 @@ import {
   ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import { API_BASE_URL } from '@/api/client';
+import { tx } from '@/i18n/tx';
 
 interface NLQResult {
   question: string;
@@ -66,10 +67,10 @@ export default function AIInsights() {
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <SparklesIcon className="w-8 h-8 text-primary" />
-            AI Intelligence Layer
+            {tx('AI Intelligence Layer')}
           </h1>
           <p className="text-muted-foreground mt-2">
-            Natural language queries, anomaly root-cause analysis, and predictive forecasting
+            {tx('Natural language queries, anomaly root-cause analysis, and predictive forecasting')}
           </p>
         </header>
 
@@ -90,7 +91,7 @@ export default function AIInsights() {
               )}
             >
               <tab.icon className="w-5 h-5" />
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </div>
@@ -124,9 +125,9 @@ function NLQPanel() {
       });
       const data = await res.json();
       if (data.success) setResult(data.data);
-      else setError(data.message || 'Failed to process question');
+      else setError(data.message || tx('Failed to process question'));
     } catch (e) {
-      setError('Network error');
+      setError(tx('Network error'));
     }
     setLoading(false);
   };
@@ -135,14 +136,14 @@ function NLQPanel() {
     <div className="space-y-6">
       <div className={PANEL_SURFACE}>
         <label className="block text-sm font-medium text-foreground mb-2">
-          Ask anything about your data
+          {tx('Ask anything about your data')}
         </label>
         <div className="flex gap-3">
           <input
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && ask()}
-            placeholder="e.g. What are my top campaigns by ROAS?"
+            placeholder={tx('e.g. What are my top campaigns by ROAS?')}
             className={cn(FIELD_SURFACE, 'flex-1 px-4 py-3')}
           />
           <button
@@ -155,7 +156,7 @@ function NLQPanel() {
             ) : (
               <PaperAirplaneIcon className="w-5 h-5" />
             )}
-            Ask
+            {tx('Ask')}
           </button>
         </div>
         <div className="flex flex-wrap gap-2 mt-3">
@@ -170,7 +171,7 @@ function NLQPanel() {
               onClick={() => setQuestion(s)}
               className="text-xs bg-muted/40 hover:bg-muted/60 text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-full transition-colors"
             >
-              {s}
+              {tx(s)}
             </button>
           ))}
         </div>
@@ -178,7 +179,7 @@ function NLQPanel() {
 
       {error && (
         <div className="bg-danger/10 border border-danger/30 text-danger rounded-lg p-4">
-          {error}
+          {tx(error)}
         </div>
       )}
 
@@ -186,12 +187,12 @@ function NLQPanel() {
         <div className="space-y-4">
           <div className={PANEL_SURFACE}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">{result.question}</h3>
+              <h3 className="text-lg font-semibold">{tx(result.question)}</h3>
               <span className="text-xs text-muted-foreground">
-                {result.execution_time_ms}ms · {result.result_count} rows
+                {tx('{{execution_time_ms}}ms · {{result_count}} rows', { execution_time_ms: result.execution_time_ms, result_count: result.result_count })}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground mb-4">{result.explanation}</p>
+            <p className="text-sm text-muted-foreground mb-4">{tx(result.explanation)}</p>
 
             {result.results.length > 0 && (
               <div className="overflow-x-auto">
@@ -199,8 +200,8 @@ function NLQPanel() {
                   <thead>
                     <tr className="border-b border-border text-muted-foreground">
                       {Object.keys(result.results[0]).map((k) => (
-                        <th key={k} className="text-left py-2 px-3 font-medium">
-                          {k}
+                        <th key={k} className="text-start py-2 px-3 font-medium">
+                          {tx(k)}
                         </th>
                       ))}
                     </tr>
@@ -222,7 +223,7 @@ function NLQPanel() {
 
             <details className="mt-4">
               <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
-                View generated SQL
+                {tx('View generated SQL')}
               </summary>
               <pre className="mt-2 bg-muted/60 rounded-lg p-3 text-xs text-muted-foreground overflow-x-auto">
                 {result.generated_sql}
@@ -232,7 +233,7 @@ function NLQPanel() {
 
           {result.suggestions.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              <span className="text-sm text-muted-foreground">Try:</span>
+              <span className="text-sm text-muted-foreground">{tx('Try:')}</span>
               {result.suggestions.map((s) => (
                 <button
                   key={s}
@@ -242,7 +243,7 @@ function NLQPanel() {
                   }}
                   className="text-sm text-primary hover:underline"
                 >
-                  {s}
+                  {tx(s)}
                 </button>
               ))}
             </div>
@@ -289,7 +290,7 @@ function AnomalyPanel() {
       <div className={PANEL_SURFACE}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Metric</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Metric')}</label>
             <select
               value={metric}
               onChange={(e) => setMetric(e.target.value)}
@@ -303,7 +304,7 @@ function AnomalyPanel() {
             </select>
           </div>
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Severity</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Severity')}</label>
             <select
               value={severity}
               onChange={(e) => setSeverity(e.target.value)}
@@ -311,14 +312,14 @@ function AnomalyPanel() {
             >
               {['critical', 'high', 'medium', 'low'].map((s) => (
                 <option key={s} value={s} className="bg-card">
-                  {s}
+                  {tx(s)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="block text-sm text-muted-foreground mb-1">
-              Campaign ID (optional)
+              {tx('Campaign ID (optional)')}
             </label>
             <input
               value={campaignId}
@@ -338,7 +339,7 @@ function AnomalyPanel() {
           ) : (
             <ExclamationTriangleIcon className="w-5 h-5" />
           )}
-          Analyze Anomaly
+          {tx('Analyze Anomaly')}
         </button>
       </div>
 
@@ -346,9 +347,9 @@ function AnomalyPanel() {
         <div className="space-y-4">
           <div className={PANEL_SURFACE}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">Anomaly: {result.metric.toUpperCase()}</h3>
+              <h3 className="text-lg font-semibold">{tx('Anomaly: {{metric}}', { metric: result.metric.toUpperCase() })}</h3>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Confidence</span>
+                <span className="text-sm text-muted-foreground">{tx('Confidence')}</span>
                 <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
                   <div
                     className="h-full bg-primary rounded-full"
@@ -361,7 +362,7 @@ function AnomalyPanel() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h4 className="text-sm font-medium text-foreground mb-3">Root Causes</h4>
+                <h4 className="text-sm font-medium text-foreground mb-3">{tx('Root Causes')}</h4>
                 {result.root_causes.map((rc, i) => (
                   <div key={i} className="bg-muted/40 border border-border/50 rounded-lg p-4 mb-3">
                     <div className="flex items-center gap-2 mb-1">
@@ -375,28 +376,28 @@ function AnomalyPanel() {
                               : 'bg-warning/15 text-warning'
                         )}
                       >
-                        {rc.impact}
+                        {tx(rc.impact)}
                       </span>
                       <span className="font-medium">{rc.cause}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">{rc.detail}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tx(rc.detail)}</p>
                   </div>
                 ))}
               </div>
 
               <div>
-                <h4 className="text-sm font-medium text-foreground mb-3">Contributing Factors</h4>
+                <h4 className="text-sm font-medium text-foreground mb-3">{tx('Contributing Factors')}</h4>
                 <ul className="space-y-2">
                   {result.contributing_factors.map((f, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                       <ChevronDownIcon className="w-4 h-4 mt-0.5 text-muted-foreground/60 rotate-[-90deg]" />
-                      {f}
+                      {tx(f)}
                     </li>
                   ))}
                 </ul>
 
                 <h4 className="text-sm font-medium text-foreground mt-6 mb-3">
-                  Recommended Actions
+                  {tx('Recommended Actions')}
                 </h4>
                 <div className="space-y-2">
                   {result.recommended_actions.map((a, i) => (
@@ -404,7 +405,7 @@ function AnomalyPanel() {
                       <div className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                         {i + 1}
                       </div>
-                      <span className="text-sm text-foreground">{a}</span>
+                      <span className="text-sm text-foreground">{tx(a)}</span>
                     </div>
                   ))}
                 </div>
@@ -464,7 +465,7 @@ function PredictPanel() {
       <div className={PANEL_SURFACE}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Campaign ID</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Campaign ID')}</label>
             <input
               value={campaignId}
               onChange={(e) => setCampaignId(e.target.value)}
@@ -473,7 +474,7 @@ function PredictPanel() {
             />
           </div>
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Days Ahead: {days}</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Days Ahead: {{days}}', { days })}</label>
             <input
               type="range"
               min={1}
@@ -485,7 +486,7 @@ function PredictPanel() {
           </div>
           <div>
             <label className="block text-sm text-muted-foreground mb-1">
-              Hypothetical Daily Budget (USD, optional)
+              {tx('Hypothetical Daily Budget (USD, optional)')}
             </label>
             <input
               value={budgetScenario}
@@ -505,7 +506,7 @@ function PredictPanel() {
           ) : (
             <ChartBarIcon className="w-5 h-5" />
           )}
-          Generate Forecast
+          {tx('Generate Forecast')}
         </button>
       </div>
 
@@ -515,7 +516,7 @@ function PredictPanel() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-lg font-semibold">{result.campaign_name}</h3>
-                <p className="text-sm text-muted-foreground">Campaign #{result.campaign_id}</p>
+                <p className="text-sm text-muted-foreground">{tx('Campaign #{{campaign_id}}', { campaign_id: result.campaign_id })}</p>
               </div>
               <div className={cn('text-lg font-bold capitalize', trendColor(result.trend))}>
                 {result.trend}
@@ -546,40 +547,40 @@ function PredictPanel() {
                 },
               ].map((m) => (
                 <div key={m.label} className="bg-muted/40 border border-border/50 rounded-lg p-4">
-                  <div className="text-xs text-muted-foreground mb-1">{m.label}</div>
-                  <div className={cn('text-xl font-bold', m.color)}>{m.value}</div>
+                  <div className="text-xs text-muted-foreground mb-1">{tx(m.label)}</div>
+                  <div className={cn('text-xl font-bold', m.color)}>{tx(m.value)}</div>
                 </div>
               ))}
             </div>
 
             <div className="mb-4">
               <div className="flex justify-between text-sm text-muted-foreground mb-2">
-                <span>Confidence Interval</span>
+                <span>{tx('Confidence Interval')}</span>
                 <span>
                   ${result.confidence_interval.lower.toLocaleString()} — $
                   {result.confidence_interval.upper.toLocaleString()}
                 </span>
               </div>
               <div className="h-3 bg-muted rounded-full overflow-hidden relative">
-                <div className="absolute left-1/4 right-1/4 top-0 bottom-0 bg-primary/30 rounded-full" />
+                <div className="absolute start-1/4 end-1/4 top-0 bottom-0 bg-primary/30 rounded-full" />
                 <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-primary" />
               </div>
             </div>
 
             <div className="bg-muted/40 border border-border/50 rounded-lg p-4 mb-4">
-              <h4 className="text-sm font-medium text-foreground mb-2">Recommendation</h4>
-              <p className="text-sm text-muted-foreground">{result.recommendation}</p>
+              <h4 className="text-sm font-medium text-foreground mb-2">{tx('Recommendation')}</h4>
+              <p className="text-sm text-muted-foreground">{tx(result.recommendation)}</p>
             </div>
 
             <div>
-              <h4 className="text-sm font-medium text-foreground mb-2">Risk Factors</h4>
+              <h4 className="text-sm font-medium text-foreground mb-2">{tx('Risk Factors')}</h4>
               <div className="flex flex-wrap gap-2">
                 {result.risk_factors.map((r, i) => (
                   <span
                     key={i}
                     className="text-xs bg-warning/15 text-warning px-3 py-1 rounded-full"
                   >
-                    {r}
+                    {tx(r)}
                   </span>
                 ))}
               </div>

@@ -31,6 +31,7 @@ import { WidgetConfig, WidgetType, defaultWidgets, availableWidgets } from '@/co
 
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
+import { isArabic, tx } from '@/i18n/tx';
 
 const GRID_COLS = 12;
 const ROW_HEIGHT = 80;
@@ -57,7 +58,7 @@ class WidgetErrorBoundary extends Component<
         <div className="h-full flex items-center justify-center p-4 text-center">
           <div>
             <AlertTriangle className="w-6 h-6 text-amber-500 mx-auto mb-2" />
-            <p className="text-xs text-muted-foreground">Failed to load {this.props.widgetTitle}</p>
+            <p className="text-xs text-muted-foreground">{tx('Failed to load {{widgetTitle}}', { widgetTitle: tx(this.props.widgetTitle) })}</p>
           </div>
         </div>
       );
@@ -170,7 +171,7 @@ function CustomDashboardContent() {
 
   const renderWidget = (widget: WidgetConfig) => {
     const type = widget.type;
-    if (!type) return <div className="p-4 text-muted-foreground">Unknown widget</div>;
+    if (!type) return <div className="p-4 text-muted-foreground">{tx('Unknown widget')}</div>;
 
     if (type.startsWith('kpi-')) {
       const kpiType = type.replace('kpi-', '') as
@@ -206,7 +207,7 @@ function CustomDashboardContent() {
       case 'budget-optimizer':
         return <BudgetOptimizerWidget className="h-full" />;
       default:
-        return <div className="p-4 text-muted-foreground">Unknown widget</div>;
+        return <div className="p-4 text-muted-foreground">{tx('Unknown widget')}</div>;
     }
   };
 
@@ -248,28 +249,28 @@ function CustomDashboardContent() {
                 className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add Widget
+                {tx('Add Widget')}
               </button>
               <button
                 onClick={handleReset}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
-                Reset
+                {tx('Reset')}
               </button>
               <button
                 onClick={() => setIsEditing(false)}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
                 <X className="w-4 h-4" />
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSave}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
                 <Save className="w-4 h-4" />
-                Save Layout
+                {tx('Save Layout')}
               </button>
             </>
           ) : (
@@ -278,7 +279,7 @@ function CustomDashboardContent() {
               className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
               <Settings className="w-4 h-4" />
-              Customize
+              {tx('Customize')}
             </button>
           )}
         </div>
@@ -286,13 +287,12 @@ function CustomDashboardContent() {
 
       {isEditing && (
         <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-sm">
-          <strong>Edit Mode:</strong> Drag widgets to rearrange, resize from corners, or remove
-          widgets.
+          <strong>{tx('Edit Mode:')}</strong> {tx('Drag widgets to rearrange, resize from corners, or remove widgets.')}
         </div>
       )}
 
       {/* Grid Layout */}
-      <div ref={containerRef} className="w-full">
+      <div ref={containerRef} className="w-full" dir="ltr">
         <GridLayout
           className="layout"
           layout={layout}
@@ -309,6 +309,7 @@ function CustomDashboardContent() {
           {visibleWidgets.map((widget) => (
             <div
               key={widget.id}
+              dir={isArabic() ? 'rtl' : 'ltr'}
               className={cn(
                 'rounded-xl border bg-card overflow-hidden',
                 isEditing && 'ring-2 ring-primary/20'
@@ -323,7 +324,7 @@ function CustomDashboardContent() {
               >
                 <div className="flex items-center gap-2">
                   {isEditing && <GripVertical className="w-4 h-4 text-muted-foreground" />}
-                  <span className="font-medium text-sm">{widget.title}</span>
+                  <span className="font-medium text-sm">{tx(widget.title)}</span>
                 </div>
                 {isEditing && (
                   <button
@@ -351,7 +352,7 @@ function CustomDashboardContent() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-background rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[80vh] overflow-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">Add Widget</h2>
+              <h2 className="text-xl font-bold">{tx('Add Widget')}</h2>
               <button
                 onClick={() => setShowAddWidget(false)}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -365,10 +366,10 @@ function CustomDashboardContent() {
                 <button
                   key={widget.type}
                   onClick={() => handleAddWidget(widget.type)}
-                  className="p-4 rounded-lg border hover:border-primary hover:bg-primary/5 transition-colors text-left"
+                  className="p-4 rounded-lg border hover:border-primary hover:bg-primary/5 transition-colors text-start"
                 >
-                  <p className="font-medium">{widget.title}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{widget.description}</p>
+                  <p className="font-medium">{tx(widget.title)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{tx(widget.description)}</p>
                 </button>
               ))}
             </div>

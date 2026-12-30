@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle, Info, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useNotifications } from '@/api/notifications'
 import { WidgetState } from './WidgetState'
+import { dateLocale, tx } from '@/i18n/tx'
 
 interface AlertsWidgetProps {
   className?: string
@@ -20,7 +21,7 @@ export function AlertsWidget({ className }: AlertsWidgetProps) {
   const alerts = query.data ?? []
 
   if (alerts.length === 0) {
-    return <WidgetState query={query} emptyMessage="No notifications" className={className} />
+    return <WidgetState query={query} emptyMessage={tx('No notifications')} className={className} />
   }
 
   return (
@@ -42,9 +43,9 @@ export function AlertsWidget({ className }: AlertsWidgetProps) {
             >
               <Icon className={cn('w-5 h-5 flex-shrink-0 mt-0.5', config.color)} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">{alert.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{alert.message}</p>
-                <p className="text-xs text-muted-foreground mt-1">{new Date(alert.created_at).toLocaleString()}</p>
+                <p className="text-sm font-medium">{tx(alert.title)}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{tx(alert.message)}</p>
+                <p className="text-xs text-muted-foreground mt-1">{new Date(alert.created_at).toLocaleString(dateLocale())}</p>
               </div>
             </div>
           )

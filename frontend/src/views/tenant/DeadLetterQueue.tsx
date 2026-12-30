@@ -20,6 +20,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { LoadError } from '@/components/ui/LoadError'
 import { cn } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 // Types
 type DLQStatus = 'pending' | 'retrying' | 'failed' | 'resolved'
@@ -190,7 +191,7 @@ export default function DeadLetterQueue() {
   const deleteEntry = useDeleteEntry()
 
   const handleRetryAll = () => {
-    if (window.confirm('Are you sure you want to retry all pending and failed entries?')) {
+    if (window.confirm(tx('Are you sure you want to retry all pending and failed entries?'))) {
       retryAll.mutate({
         status: filterStatus || undefined,
         platform: filterPlatform || undefined,
@@ -199,14 +200,14 @@ export default function DeadLetterQueue() {
   }
 
   const handleResolve = (entry: DLQEntry) => {
-    const reason = window.prompt('Enter resolution reason:')
+    const reason = window.prompt(tx('Enter resolution reason:'))
     if (reason) {
       resolveEntry.mutate({ entryId: entry.id, reason })
     }
   }
 
   const handleDelete = (entry: DLQEntry) => {
-    if (window.confirm('Are you sure you want to delete this entry? This cannot be undone.')) {
+    if (window.confirm(tx('Are you sure you want to delete this entry? This cannot be undone.'))) {
       deleteEntry.mutate(entry.id)
     }
   }
@@ -214,8 +215,8 @@ export default function DeadLetterQueue() {
   if (isError) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Dead Letter Queue</h1>
-        <LoadError what="Failed events" />
+        <h1 className="text-2xl font-bold">{tx('Dead Letter Queue')}</h1>
+        <LoadError what={tx('Failed events')} />
       </div>
     )
   }
@@ -225,9 +226,9 @@ export default function DeadLetterQueue() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Dead Letter Queue</h1>
+          <h1 className="text-2xl font-bold">{tx('Dead Letter Queue')}</h1>
           <p className="text-muted-foreground">
-            Manage failed CAPI events and retry delivery
+            {tx('Manage failed CAPI events and retry delivery')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -237,7 +238,7 @@ export default function DeadLetterQueue() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted disabled:opacity-50"
           >
             <ArrowPathIcon className={cn('h-4 w-4', retryAll.isPending && 'animate-spin')} />
-            Retry All
+            {tx('Retry All')}
           </button>
         </div>
       </div>
@@ -248,35 +249,35 @@ export default function DeadLetterQueue() {
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
               <DocumentMagnifyingGlassIcon className="h-5 w-5 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Total</p>
+              <p className="text-sm text-muted-foreground">{tx('Total')}</p>
             </div>
             <p className="text-2xl font-bold mt-1">{stats.total.toLocaleString()}</p>
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
               <ClockIcon className="h-5 w-5 text-amber-500" />
-              <p className="text-sm text-muted-foreground">Pending</p>
+              <p className="text-sm text-muted-foreground">{tx('Pending')}</p>
             </div>
             <p className="text-2xl font-bold mt-1 text-amber-600">{stats.pending.toLocaleString()}</p>
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
               <ArrowPathIcon className="h-5 w-5 text-blue-500" />
-              <p className="text-sm text-muted-foreground">Retrying</p>
+              <p className="text-sm text-muted-foreground">{tx('Retrying')}</p>
             </div>
             <p className="text-2xl font-bold mt-1 text-blue-600">{stats.retrying.toLocaleString()}</p>
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
               <XCircleIcon className="h-5 w-5 text-red-500" />
-              <p className="text-sm text-muted-foreground">Failed</p>
+              <p className="text-sm text-muted-foreground">{tx('Failed')}</p>
             </div>
             <p className="text-2xl font-bold mt-1 text-red-600">{stats.failed.toLocaleString()}</p>
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
               <CheckCircleIcon className="h-5 w-5 text-emerald-500" />
-              <p className="text-sm text-muted-foreground">Resolved</p>
+              <p className="text-sm text-muted-foreground">{tx('Resolved')}</p>
             </div>
             <p className="text-2xl font-bold mt-1 text-emerald-600">{stats.resolved.toLocaleString()}</p>
           </div>
@@ -286,7 +287,7 @@ export default function DeadLetterQueue() {
       {/* Platform Breakdown */}
       {stats && (
         <div className="rounded-xl border bg-card p-6 shadow-card">
-          <h3 className="font-semibold mb-4">Failures by Platform</h3>
+          <h3 className="font-semibold mb-4">{tx('Failures by Platform')}</h3>
           <div className="flex gap-4 flex-wrap">
             {Object.entries(stats.byPlatform).map(([platform, count]) => (
               <div
@@ -312,22 +313,22 @@ export default function DeadLetterQueue() {
           onChange={(e) => setFilterStatus(e.target.value as DLQStatus | '')}
           className="px-3 py-2 rounded-lg border bg-background"
         >
-          <option value="">All Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="retrying">Retrying</option>
-          <option value="failed">Failed</option>
-          <option value="resolved">Resolved</option>
+          <option value="">{tx('All Statuses')}</option>
+          <option value="pending">{tx('Pending')}</option>
+          <option value="retrying">{tx('Retrying')}</option>
+          <option value="failed">{tx('Failed')}</option>
+          <option value="resolved">{tx('Resolved')}</option>
         </select>
         <select
           value={filterPlatform}
           onChange={(e) => setFilterPlatform(e.target.value as Platform | '')}
           className="px-3 py-2 rounded-lg border bg-background"
         >
-          <option value="">All Platforms</option>
-          <option value="meta">Meta</option>
-          <option value="google">Google</option>
-          <option value="tiktok">TikTok</option>
-          <option value="snapchat">Snapchat</option>
+          <option value="">{tx('All Platforms')}</option>
+          <option value="meta">{tx('Meta')}</option>
+          <option value="google">{tx('Google')}</option>
+          <option value="tiktok">{tx('TikTok')}</option>
+          <option value="snapchat">{tx('Snapchat')}</option>
         </select>
       </div>
 
@@ -337,13 +338,13 @@ export default function DeadLetterQueue() {
         <table className="w-full">
           <thead className="bg-muted/50">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-medium">Event</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">Platform</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">Error</th>
-              <th className="px-4 py-3 text-center text-sm font-medium">Retries</th>
-              <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
-              <th className="px-4 py-3 text-left text-sm font-medium">First Failed</th>
-              <th className="px-4 py-3 text-right text-sm font-medium">Actions</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{tx('Event')}</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{tx('Platform')}</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{tx('Error')}</th>
+              <th className="px-4 py-3 text-center text-sm font-medium">{tx('Retries')}</th>
+              <th className="px-4 py-3 text-center text-sm font-medium">{tx('Status')}</th>
+              <th className="px-4 py-3 text-start text-sm font-medium">{tx('First Failed')}</th>
+              <th className="px-4 py-3 text-end text-sm font-medium">{tx('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -351,8 +352,8 @@ export default function DeadLetterQueue() {
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center">
                   <CheckCircleIcon className="h-12 w-12 mx-auto text-emerald-500 mb-3" />
-                  <p className="text-lg font-medium">No Failed Events</p>
-                  <p className="text-muted-foreground">All CAPI events are being delivered successfully</p>
+                  <p className="text-lg font-medium">{tx('No Failed Events')}</p>
+                  <p className="text-muted-foreground">{tx('All CAPI events are being delivered successfully')}</p>
                 </td>
               </tr>
             ) : (
@@ -364,15 +365,15 @@ export default function DeadLetterQueue() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={cn('px-2 py-1 rounded text-xs capitalize', platformColors[entry.platform])}>
-                      {entry.platform}
+                      {tx(entry.platform)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <p className="text-sm text-red-600 dark:text-red-400 truncate max-w-xs">
-                      {entry.errorMessage}
+                      {tx(entry.errorMessage)}
                     </p>
                     {entry.errorCode && (
-                      <p className="text-xs text-muted-foreground">Code: {entry.errorCode}</p>
+                      <p className="text-xs text-muted-foreground">{tx('Code: {{errorCode}}', { errorCode: entry.errorCode })}</p>
                     )}
                   </td>
                   <td className="px-4 py-3 text-center">
@@ -385,11 +386,11 @@ export default function DeadLetterQueue() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span className={cn('px-2 py-1 rounded-full text-xs', statusColors[entry.status])}>
-                      {entry.status}
+                      {tx(entry.status)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    {new Date(entry.firstFailedAt).toLocaleString()}
+                    {new Date(entry.firstFailedAt).toLocaleString(dateLocale())}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
@@ -399,7 +400,7 @@ export default function DeadLetterQueue() {
                           setShowPayloadModal(true)
                         }}
                         className="p-2 rounded hover:bg-muted"
-                        title="View Payload"
+                        title={tx('View Payload')}
                       >
                         <EyeIcon className="h-4 w-4" />
                       </button>
@@ -408,7 +409,7 @@ export default function DeadLetterQueue() {
                           onClick={() => retryEntry.mutate(entry.id)}
                           disabled={retryEntry.isPending}
                           className="p-2 rounded hover:bg-muted text-blue-600"
-                          title="Retry"
+                          title={tx('Retry')}
                         >
                           <ArrowPathIcon className={cn('h-4 w-4', retryEntry.isPending && 'animate-spin')} />
                         </button>
@@ -417,7 +418,7 @@ export default function DeadLetterQueue() {
                         <button
                           onClick={() => handleResolve(entry)}
                           className="p-2 rounded hover:bg-muted text-emerald-600"
-                          title="Mark Resolved"
+                          title={tx('Mark Resolved')}
                         >
                           <CheckCircleIcon className="h-4 w-4" />
                         </button>
@@ -425,7 +426,7 @@ export default function DeadLetterQueue() {
                       <button
                         onClick={() => handleDelete(entry)}
                         className="p-2 rounded hover:bg-muted text-red-600"
-                        title="Delete"
+                        title={tx('Delete')}
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>
@@ -444,7 +445,7 @@ export default function DeadLetterQueue() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-card rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden">
             <div className="p-4 border-b flex items-center justify-between">
-              <h3 className="font-semibold">Event Payload</h3>
+              <h3 className="font-semibold">{tx('Event Payload')}</h3>
               <button
                 onClick={() => setShowPayloadModal(false)}
                 className="p-2 rounded hover:bg-muted"
@@ -454,19 +455,19 @@ export default function DeadLetterQueue() {
             </div>
             <div className="p-4 overflow-auto max-h-[60vh]">
               <div className="mb-4">
-                <p className="text-sm text-muted-foreground">Event ID</p>
+                <p className="text-sm text-muted-foreground">{tx('Event ID')}</p>
                 <p className="font-mono text-sm">{selectedEntry.eventId}</p>
               </div>
               <div className="mb-4">
-                <p className="text-sm text-muted-foreground">Event Type</p>
+                <p className="text-sm text-muted-foreground">{tx('Event Type')}</p>
                 <p className="font-medium">{selectedEntry.eventType}</p>
               </div>
               <div className="mb-4">
-                <p className="text-sm text-muted-foreground">Error Message</p>
-                <p className="text-red-600">{selectedEntry.errorMessage}</p>
+                <p className="text-sm text-muted-foreground">{tx('Error Message')}</p>
+                <p className="text-red-600">{tx(selectedEntry.errorMessage)}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground mb-2">Payload</p>
+                <p className="text-sm text-muted-foreground mb-2">{tx('Payload')}</p>
                 <pre className="bg-muted rounded-lg p-4 overflow-auto text-xs font-mono">
                   {JSON.stringify(selectedEntry.payload, null, 2)}
                 </pre>
@@ -477,7 +478,7 @@ export default function DeadLetterQueue() {
                 onClick={() => setShowPayloadModal(false)}
                 className="px-4 py-2 rounded-lg border hover:bg-muted"
               >
-                Close
+                {tx('Close')}
               </button>
               <button
                 onClick={() => {
@@ -487,7 +488,7 @@ export default function DeadLetterQueue() {
                 disabled={selectedEntry.status === 'resolved'}
                 className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                Retry Event
+                {tx('Retry Event')}
               </button>
             </div>
           </div>

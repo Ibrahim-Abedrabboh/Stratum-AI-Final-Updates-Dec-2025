@@ -26,6 +26,7 @@ import {
   SparklesIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const iconMap: Record<string, typeof ShieldCheckIcon> = {
   ShieldCheckIcon,
@@ -133,11 +134,11 @@ export default function Features() {
       <SEO {...pageSEO.features} url="https://stratumai.app/features" />
 
       <MktHero
-        badge="Platform Features"
+        badge={tx('Platform Features')}
         badgeIcon={SparklesIcon}
-        title="Everything you need to"
-        highlight="scale revenue operations"
-        subtitle="From signal-health monitoring to ML-powered predictions, Stratum AI provides the complete toolkit for modern growth teams."
+        title={tx('Everything you need to')}
+        highlight={tx('scale revenue operations')}
+        subtitle={tx('From signal-health monitoring to ML-powered predictions, Stratum AI provides the complete toolkit for modern growth teams.')}
         primary={{ label: 'Start Free Trial', href: '/signup' }}
         secondary={{ label: 'View Pricing', href: '/pricing' }}
       />
@@ -145,18 +146,18 @@ export default function Features() {
       <section className="pb-24 lg:pb-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="Capabilities"
-            title="One platform,"
-            highlight="every signal"
-            subtitle="Each capability is wired into the same trust layer — so automation only acts on data you can rely on."
+            eyebrow={tx('Capabilities')}
+            title={tx('One platform,')}
+            highlight={tx('every signal')}
+            subtitle={tx('Each capability is wired into the same trust layer — so automation only acts on data you can rely on.')}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((feature, i) => (
               <MktFeatureCard
                 key={feature.title}
                 icon={feature.icon}
-                title={feature.title}
-                description={feature.description}
+                title={tx(feature.title)}
+                description={tx(feature.description)}
                 delay={(i % 3) * 0.05}
               />
             ))}

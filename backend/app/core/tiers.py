@@ -6,7 +6,7 @@ Defines subscription tiers and their feature access.
 
 Tiers:
 - STARTER: Basic features for small teams ($499/mo)
-- PROFESSIONAL: Advanced features for growing teams ($999/mo)
+- PROFESSIONAL: Advanced features for growing teams ($1,499/mo)
 - ENTERPRISE: Full features for large organizations (Custom)
 """
 
@@ -371,7 +371,7 @@ TIER_PRICING = {
     },
     SubscriptionTier.PROFESSIONAL: {
         "name": "Professional",
-        "price": 999,
+        "price": 1499,
         "currency": "USD",
         "billing_period": "monthly",
         "ad_spend_limit": 500000,

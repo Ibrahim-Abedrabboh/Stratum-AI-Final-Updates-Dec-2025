@@ -4,6 +4,7 @@
  */
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface AuthLeftPanelProps {
   className?: string;
@@ -13,10 +14,10 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
   return (
     <section
       className={cn(
-        'hidden lg:flex w-2/5 bg-[#0B0B0B] relative flex-col justify-between p-12 border-r border-[#1F1F1F] overflow-hidden',
+        'hidden lg:flex w-2/5 bg-[#0B0B0B] relative flex-col justify-between p-12 border-e border-[#1F1F1F] overflow-hidden',
         className
       )}
-      style={{ fontFamily: 'Geist, system-ui, sans-serif' }}
+      style={{ fontFamily: 'Geist, Cairo, system-ui, sans-serif' }}
     >
       {/* Side ember glow */}
       <div
@@ -31,14 +32,14 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
 
       {/* Top: logo + back-home (plain <a> for full page load → figma landing) */}
       <div className="relative z-10 flex items-center justify-between">
-        <a href="/landing.html" className="flex items-center gap-2" aria-label="Stratum AI home">
+        <a href="/landing.html" className="flex items-center gap-2" aria-label={tx('Stratum AI home')}>
           <span className="text-[19px] font-medium tracking-tight text-white">stratum.ai</span>
         </a>
         <a
           href="/landing.html"
           className="text-[12px] text-[#9A9A9A] hover:text-white transition-colors flex items-center gap-1"
         >
-          ← Back to site
+          {tx('← Back to site')}
         </a>
       </div>
 
@@ -67,24 +68,23 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
             className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]"
             style={{ boxShadow: '0 0 8px #FF5A1F' }}
           />
-          Trust-gated automation
+          {tx('Trust-gated automation')}
         </span>
         <p className="text-[28px] leading-tight tracking-tight text-white mt-6 mb-6">
-          Automation that declines to act on data it cannot trust.
+          {tx('Automation that declines to act on data it cannot trust.')}
         </p>
         <p className="text-sm leading-relaxed text-[#9A9A9A]">
-          Every automated decision is gated on signal health, recorded with the reason it
-          passed or was held, and reversible.
+          {tx('Every automated decision is gated on signal health, recorded with the reason it passed or was held, and reversible.')}
         </p>
       </div>
 
       {/* Bottom: status marker */}
       <div
         className="relative z-10 flex items-center gap-2 text-[11px] text-[#6B6B6B] uppercase tracking-[0.12em]"
-        style={{ fontFamily: 'Geist Mono, monospace' }}
+        style={{ fontFamily: 'Geist Mono, Cairo, monospace' }}
       >
         <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]" />
-        Trust engine — operational
+        {tx('Trust engine — operational')}
       </div>
     </section>
   );

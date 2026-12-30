@@ -4,6 +4,7 @@ import { Check, Loader2, ArrowLeft, Zap, Shield, Building2 } from 'lucide-react'
 import { cn } from '@/lib/utils';
 import { useCreateCheckout, usePaymentConfig } from '@/api/payments';
 import { openPaddleCheckout } from '@/lib/paddle';
+import { tx } from '@/i18n/tx';
 
 const TIER_DETAILS = {
   starter: {
@@ -22,7 +23,7 @@ const TIER_DETAILS = {
   },
   professional: {
     name: 'Professional',
-    price: 999,
+    price: 1499,
     icon: Shield,
     description: 'For scaling teams',
     popular: true,
@@ -138,19 +139,19 @@ export default function CheckoutPage() {
         <button
           onClick={() => navigate(-1)}
           className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-8"
-          aria-label="Go back"
+          aria-label={tx('Go back')}
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="text-sm">Back</span>
+          <ArrowLeft className="rtl-flip w-4 h-4" />
+          <span className="text-sm">{tx('Back')}</span>
         </button>
 
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-3xl font-bold font-display text-foreground mb-2">
-            Choose your plan
+            {tx('Choose your plan')}
           </h1>
           <p className="text-muted-foreground">
-            14-day free trial on all plans. No credit card required to start.
+            {tx('14-day free trial on all plans. No credit card required to start.')}
           </p>
         </div>
 
@@ -166,18 +167,18 @@ export default function CheckoutPage() {
                 key={key}
                 onClick={() => setSelectedTier(key)}
                 className={cn(
-                  'relative text-left rounded-2xl p-6 border-2 transition-colors duration-200',
+                  'relative text-start rounded-2xl p-6 border-2 transition-colors duration-200',
                   isSelected
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
                     : 'border-border hover:border-primary/30 bg-card',
                   isPopular && !isSelected && 'border-primary/20'
                 )}
-                aria-label={`Select ${tier.name} plan at $${tier.price} per month`}
+                aria-label={tx('Select {{name}} plan at ${{price}} per month', { name: tx(tier.name), price: tier.price.toLocaleString() })}
                 aria-pressed={isSelected}
               >
                 {isPopular && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-primary text-primary-foreground text-xs font-semibold rounded-full">
-                    Most Popular
+                    {tx('Most Popular')}
                   </div>
                 )}
 
@@ -189,13 +190,13 @@ export default function CheckoutPage() {
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-foreground">{tier.name}</div>
-                    <div className="text-xs text-muted-foreground">{tier.description}</div>
+                    <div className="font-semibold text-foreground">{tx(tier.name)}</div>
+                    <div className="text-xs text-muted-foreground">{tx(tier.description)}</div>
                   </div>
                 </div>
 
                 <div className="mb-5">
-                  <span className="text-3xl font-bold font-display text-foreground">${tier.price}</span>
+                  <span className="text-3xl font-bold font-display text-foreground">${tier.price.toLocaleString()}</span>
                   <span className="text-muted-foreground text-sm">/mo</span>
                 </div>
 
@@ -206,14 +207,14 @@ export default function CheckoutPage() {
                         'w-4 h-4 mt-0.5 shrink-0',
                         isSelected ? 'text-primary' : 'text-muted-foreground'
                       )} />
-                      <span className="text-foreground/80">{feature}</span>
+                      <span className="text-foreground/80">{tx(feature)}</span>
                     </li>
                   ))}
                 </ul>
 
                 {/* Selection indicator */}
                 <div className={cn(
-                  'absolute top-4 right-4 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors',
+                  'absolute top-4 end-4 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors',
                   isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/30'
                 )}>
                   {isSelected && <Check className="w-3 h-3 text-primary-foreground" />}
@@ -232,30 +233,28 @@ export default function CheckoutPage() {
           >
             {checkout.isPending ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                {config?.gateway === 'paddle' ? 'Opening checkout...' : 'Redirecting to checkout...'}
+                <Loader2 className="w-4 h-4 me-2 animate-spin" />
+                {config?.gateway === 'paddle' ? tx('Opening checkout...') : tx('Redirecting to checkout...')}
               </>
             ) : (
-              `Start 14-day free trial — ${TIER_DETAILS[selectedTier].name}`
+              tx('Start 14-day free trial — {{name}}', { name: tx(TIER_DETAILS[selectedTier].name) })
             )}
           </button>
 
           {checkout.isError && (
             <p className="text-sm text-destructive" role="alert">
-              Something went wrong. Please try again.
+              {tx('Something went wrong. Please try again.')}
             </p>
           )}
 
           {overlayError && !checkout.isError && (
             <p className="text-sm text-destructive" role="alert">
-              Couldn't open the payment window. Disable your ad blocker and try
-              again, or contact support if it persists.
+              {tx('Couldn\'t open the payment window. Disable your ad blocker and try again, or contact support if it persists.')}
             </p>
           )}
 
           <p className="text-xs text-muted-foreground text-center max-w-md">
-            You won't be charged during your 14-day trial. Cancel anytime before it ends.
-            After the trial, you'll be billed ${TIER_DETAILS[selectedTier].price}/month.
+            {tx('You won\'t be charged during your 14-day trial. Cancel anytime before it ends. After the trial, you\'ll be billed ${{price}}/month.', { price: TIER_DETAILS[selectedTier].price.toLocaleString() })}
           </p>
         </div>
       </div>

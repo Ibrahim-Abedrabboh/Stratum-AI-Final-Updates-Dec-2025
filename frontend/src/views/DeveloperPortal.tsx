@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 import { API_BASE_URL } from '@/api/client';
+import { tx } from '@/i18n/tx';
 
 const API_URL = API_BASE_URL;
 const getToken = () => sessionStorage.getItem('access_token') || '';
@@ -112,9 +113,9 @@ export default function DeveloperPortal() {
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <CodeBracketIcon className="w-8 h-8 text-primary" />
-            Developer Portal
+            {tx('Developer Portal')}
           </h1>
-          <p className="text-gray-400 mt-2">API keys, usage analytics, webhook management, and SDK quickstart</p>
+          <p className="text-gray-400 mt-2">{tx('API keys, usage analytics, webhook management, and SDK quickstart')}</p>
         </header>
 
         <div className="flex gap-2 mb-6">
@@ -133,7 +134,7 @@ export default function DeveloperPortal() {
               )}
             >
               <tab.icon className="w-5 h-5" />
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </div>
@@ -159,18 +160,18 @@ function KeysPanel() {
     <div className="space-y-4">
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">API Keys</h3>
+          <h3 className="text-lg font-semibold">{tx('API Keys')}</h3>
           <button className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors">
-            <PlusIcon className="w-4 h-4" /> Create Key
+            <PlusIcon className="w-4 h-4" /> {tx('Create Key')}
           </button>
         </div>
         <div className="space-y-3">
           {keys.map((k) => (
             <div key={k.id} className="flex items-center justify-between bg-foreground/[0.03] border border-foreground/5 rounded-lg p-4">
               <div>
-                <div className="font-medium">{k.name}</div>
+                <div className="font-medium">{tx(k.name)}</div>
                 <div className="text-xs text-gray-500">{k.prefix}</div>
-                <div className="text-xs text-gray-600 mt-1">Created {k.created_at} · Last used {k.last_used}</div>
+                <div className="text-xs text-gray-600 mt-1">{tx('Created {{created_at}} · Last used {{last_used}}', { created_at: k.created_at, last_used: k.last_used })}</div>
               </div>
               <button className="text-red-400 hover:text-red-300 p-2">
                 <TrashIcon className="w-4 h-4" />
@@ -220,21 +221,21 @@ function UsagePanel() {
           { label: 'Error Rate', value: `${(usage.daily_trend.reduce((a, d) => a + d.errors, 0) / usage.daily_trend.reduce((a, d) => a + d.requests, 0) * 100).toFixed(2)}%`, color: 'text-yellow-400' },
         ].map((m) => (
           <div key={m.label} className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center">
-            <div className={`text-2xl font-bold ${m.color}`}>{m.value}</div>
-            <div className="text-xs text-gray-500 mt-1">{m.label}</div>
+            <div className={`text-2xl font-bold ${m.color}`}>{tx(m.value)}</div>
+            <div className="text-xs text-gray-500 mt-1">{tx(m.label)}</div>
           </div>
         ))}
       </div>
 
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
-        <h3 className="text-lg font-semibold mb-4">Daily Requests</h3>
+        <h3 className="text-lg font-semibold mb-4">{tx('Daily Requests')}</h3>
         <div className="flex items-end gap-2 h-40">
           {usage.daily_trend.map((d, i) => (
             <div key={i} className="flex-1 flex flex-col items-center gap-1">
               <div className="w-full bg-foreground/10 rounded-t relative" style={{ height: `${(d.requests / maxReq) * 100}%` }}>
-                <div className="absolute bottom-0 left-0 right-0 bg-primary/40 rounded-t" style={{ height: '100%' }} />
+                <div className="absolute bottom-0 start-0 end-0 bg-primary/40 rounded-t" style={{ height: '100%' }} />
                 {d.errors > 0 && (
-                  <div className="absolute bottom-0 left-0 right-0 bg-red-500/60 rounded-t" style={{ height: `${(d.errors / d.requests) * 100}%` }} />
+                  <div className="absolute bottom-0 start-0 end-0 bg-red-500/60 rounded-t" style={{ height: `${(d.errors / d.requests) * 100}%` }} />
                 )}
               </div>
               <span className="text-xs text-gray-500">{d.date.slice(5)}</span>
@@ -242,13 +243,13 @@ function UsagePanel() {
           ))}
         </div>
         <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-          <div className="flex items-center gap-1"><span className="w-3 h-3 bg-primary/40 rounded" /> Requests</div>
-          <div className="flex items-center gap-1"><span className="w-3 h-3 bg-red-500/60 rounded" /> Errors</div>
+          <div className="flex items-center gap-1"><span className="w-3 h-3 bg-primary/40 rounded" /> {tx('Requests')}</div>
+          <div className="flex items-center gap-1"><span className="w-3 h-3 bg-red-500/60 rounded" /> {tx('Errors')}</div>
         </div>
       </div>
 
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
-        <h3 className="text-lg font-semibold mb-4">Endpoint Breakdown</h3>
+        <h3 className="text-lg font-semibold mb-4">{tx('Endpoint Breakdown')}</h3>
         <div className="space-y-3">
           {usage.endpoint_breakdown.map((ep, i) => (
             <div key={i} className="flex items-center gap-4">
@@ -256,8 +257,8 @@ function UsagePanel() {
               <div className="flex-1 bg-foreground/10 rounded-full h-2 overflow-hidden">
                 <div className="h-full bg-primary/50 rounded-full" style={{ width: `${(ep.requests / usage.endpoint_breakdown[0].requests) * 100}%` }} />
               </div>
-              <div className="w-20 text-right text-sm text-gray-400">{ep.requests.toLocaleString()}</div>
-              <div className="w-20 text-right text-xs text-gray-500">{ep.avg_latency_ms}ms</div>
+              <div className="w-20 text-end text-sm text-gray-400">{ep.requests.toLocaleString()}</div>
+              <div className="w-20 text-end text-xs text-gray-500">{tx('{{avg_latency_ms}}ms', { avg_latency_ms: ep.avg_latency_ms })}</div>
             </div>
           ))}
         </div>
@@ -290,16 +291,16 @@ function WebhooksPanel() {
         method: 'POST',
         headers: { Authorization: `Bearer ${getToken()}` },
       });
-      alert('Test event sent! Check webhook logs.');
+      alert(tx('Test event sent! Check webhook logs.'));
     } catch (e) { /* ignore */ }
   };
 
   return (
     <div className="space-y-6">
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
-        <h3 className="text-lg font-semibold mb-4">Create Webhook</h3>
+        <h3 className="text-lg font-semibold mb-4">{tx('Create Webhook')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <input value={newWebhook.name} onChange={(e) => setNewWebhook({ ...newWebhook, name: e.target.value })} placeholder="Webhook name" className="bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-white text-sm" />
+          <input value={newWebhook.name} onChange={(e) => setNewWebhook({ ...newWebhook, name: e.target.value })} placeholder={tx('Webhook name')} className="bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-white text-sm" />
           <input value={newWebhook.url} onChange={(e) => setNewWebhook({ ...newWebhook, url: e.target.value })} placeholder="https://..." className="bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-white text-sm" />
         </div>
         <div className="flex gap-2 mb-4">
@@ -316,7 +317,7 @@ function WebhooksPanel() {
                 newWebhook.events.includes(e) ? 'bg-primary/20 border-primary text-primary' : 'bg-foreground/[0.03] border-foreground/10 text-gray-400'
               )}
             >
-              {e}
+              {tx(e)}
             </button>
           ))}
         </div>
@@ -329,7 +330,7 @@ function WebhooksPanel() {
           }}
           className="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
         >
-          <PlusIcon className="w-4 h-4" /> Register Webhook
+          <PlusIcon className="w-4 h-4" /> {tx('Register Webhook')}
         </button>
       </div>
 
@@ -337,31 +338,31 @@ function WebhooksPanel() {
         <div key={wh.id} className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h4 className="font-medium">{wh.name}</h4>
+              <h4 className="font-medium">{tx(wh.name)}</h4>
               <p className="text-xs text-gray-500">{wh.url}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className={cn('text-xs px-2 py-0.5 rounded-full', wh.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400')}>{wh.is_active ? 'Active' : 'Inactive'}</span>
+              <span className={cn('text-xs px-2 py-0.5 rounded-full', wh.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400')}>{wh.is_active ? tx('Active') : tx('Inactive')}</span>
               <span className={cn('text-xs px-2 py-0.5 rounded-full', healthColor(wh.health_status))}>{wh.health_status}</span>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4 mb-3">
             <div className="bg-foreground/[0.03] rounded-lg p-3 text-center">
               <div className="text-lg font-bold">{wh.delivery_count.toLocaleString()}</div>
-              <div className="text-xs text-gray-500">Deliveries</div>
+              <div className="text-xs text-gray-500">{tx('Deliveries')}</div>
             </div>
             <div className="bg-foreground/[0.03] rounded-lg p-3 text-center">
               <div className="text-lg font-bold text-red-400">{wh.failure_count}</div>
-              <div className="text-xs text-gray-500">Failures</div>
+              <div className="text-xs text-gray-500">{tx('Failures')}</div>
             </div>
             <div className="bg-foreground/[0.03] rounded-lg p-3 text-center">
               <div className="text-lg font-bold">{wh.failure_count > 0 ? ((wh.failure_count / wh.delivery_count) * 100).toFixed(2) : '0.00'}%</div>
-              <div className="text-xs text-gray-500">Error Rate</div>
+              <div className="text-xs text-gray-500">{tx('Error Rate')}</div>
             </div>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => testWebhook(wh.id)} className="text-xs bg-foreground/[0.03] hover:bg-foreground/[0.06] text-primary px-3 py-1.5 rounded-lg transition-colors">Test</button>
-            <button onClick={() => setWebhooks(webhooks.filter((w) => w.id !== wh.id))} className="text-xs bg-foreground/[0.03] hover:bg-foreground/[0.06] text-red-400 px-3 py-1.5 rounded-lg transition-colors">Delete</button>
+            <button onClick={() => testWebhook(wh.id)} className="text-xs bg-foreground/[0.03] hover:bg-foreground/[0.06] text-primary px-3 py-1.5 rounded-lg transition-colors">{tx('Test')}</button>
+            <button onClick={() => setWebhooks(webhooks.filter((w) => w.id !== wh.id))} className="text-xs bg-foreground/[0.03] hover:bg-foreground/[0.06] text-red-400 px-3 py-1.5 rounded-lg transition-colors">{tx('Delete')}</button>
           </div>
         </div>
       ))}
@@ -404,10 +405,10 @@ function SDKPanel() {
         <div className="bg-black/40 border border-foreground/10 rounded-lg p-4 relative">
           <button
             onClick={() => copy(example.code)}
-            className="absolute top-3 right-3 text-xs bg-foreground/[0.05] hover:bg-foreground/[0.1] text-gray-400 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1"
+            className="absolute top-3 end-3 text-xs bg-foreground/[0.05] hover:bg-foreground/[0.1] text-gray-400 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1"
           >
             {copied ? <CheckCircleIcon className="w-3 h-3 text-green-400" /> : <DocumentDuplicateIcon className="w-3 h-3" />}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? tx('Copied') : tx('Copy')}
           </button>
           <div className="text-xs text-gray-500 mb-2">{example.install}</div>
           <pre className="text-sm font-mono text-gray-300 overflow-x-auto">{example.code}</pre>
@@ -415,14 +416,14 @@ function SDKPanel() {
       </div>
 
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
-        <h3 className="text-lg font-semibold mb-4">API Reference</h3>
-        <p className="text-sm text-gray-400 mb-4">Interactive documentation is available at:</p>
+        <h3 className="text-lg font-semibold mb-4">{tx('API Reference')}</h3>
+        <p className="text-sm text-gray-400 mb-4">{tx('Interactive documentation is available at:')}</p>
         <a href="https://api.stratumai.app/docs" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-sm">
           https://api.stratumai.app/docs
         </a>
         <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
           {['Campaigns', 'Analytics', 'CDP', 'Autopilot', 'Trust Engine', 'Reporting', 'Integrations', 'Compliance'].map((ep) => (
-            <div key={ep} className="bg-foreground/[0.03] border border-foreground/5 rounded-lg p-3 text-center text-sm text-gray-300">{ep}</div>
+            <div key={ep} className="bg-foreground/[0.03] border border-foreground/5 rounded-lg p-3 text-center text-sm text-gray-300">{tx(ep)}</div>
           ))}
         </div>
       </div>

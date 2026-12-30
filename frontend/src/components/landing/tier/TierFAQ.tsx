@@ -3,6 +3,7 @@ import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { Badge } from '@/components/ui/badge';
 import { ContextualHelp } from '@/components/guide/SmartTooltip';
 import type { TierContent, TierFAQ as TierFAQType } from '@/config/tierLandingContent';
+import { tx } from '@/i18n/tx';
 
 // Technical terms with definitions for contextual help
 const termDefinitions: Record<string, { definition: string; example?: string }> = {
@@ -69,12 +70,12 @@ function FAQItem({
   return (
     <div className="border-b border-foreground/5 last:border-0">
       <button
-        className="w-full py-6 flex items-start justify-between gap-4 text-left group"
+        className="w-full py-6 flex items-start justify-between gap-4 text-start group"
         onClick={onToggle}
         aria-expanded={isOpen}
       >
         <span className="text-white font-medium group-hover:text-gray-300 transition-colors">
-          {faq.question}
+          {tx(faq.question)}
         </span>
         <span
           className={`flex-shrink-0 p-1 rounded-full ${isOpen ? `bg-gradient-to-r ${gradientClass}` : 'bg-foreground/10'} transition-colors`}
@@ -89,7 +90,7 @@ function FAQItem({
           isOpen ? 'max-h-96 pb-6' : 'max-h-0'
         }`}
       >
-        <p className="text-gray-400 leading-relaxed pr-12">{renderAnswerWithTerms(faq.answer)}</p>
+        <p className="text-gray-400 leading-relaxed pe-12">{renderAnswerWithTerms(tx(faq.answer))}</p>
       </div>
     </div>
   );
@@ -111,17 +112,17 @@ export function TierFAQ({ content }: TierFAQProps) {
             variant="outline"
             className={`mb-4 px-4 py-1 ${visuals.accentColor} border-foreground/20 bg-foreground/5`}
           >
-            FAQs
+            {tx('FAQs')}
           </Badge>
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Questions about{' '}
+            {tx('Questions about')}{' '}
             <span className={`bg-gradient-to-r ${gradientClass} text-foreground`}>
               {name}
             </span>
             ?
           </h2>
           <p className="text-lg text-gray-400">
-            Everything you need to know about the {name} plan.
+            {tx('Everything you need to know about the {{name}} plan.', { name })}
           </p>
         </div>
 
@@ -140,12 +141,12 @@ export function TierFAQ({ content }: TierFAQProps) {
 
         {/* Contact CTA */}
         <div className="mt-12 text-center">
-          <p className="text-gray-500 mb-4">Still have questions? We're here to help.</p>
+          <p className="text-gray-500 mb-4">{tx('Still have questions? We\'re here to help.')}</p>
           <a
             href="/contact"
             className={`inline-flex items-center gap-2 ${visuals.accentColor} hover:underline`}
           >
-            Contact our team
+            {tx('Contact our team')}
             <ChevronDownIcon className="w-4 h-4 -rotate-90" />
           </a>
         </div>

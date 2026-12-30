@@ -36,6 +36,7 @@ import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
 import { apiClient } from '@/api/client';
 import { useCRMConnections, useTriggerCRMSync } from '@/api/hooks';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // =============================================================================
 // Types & catalog
@@ -179,11 +180,10 @@ export default function IntegrationsHub() {
         <div>
           <h1 className="text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2">
             <Plug className="w-5 h-5 text-primary" />
-            Integrations
+            {tx('Integrations')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Connect Stratum to the platforms you run ads on, your CRM, and your downstream tools.
-            Credentials are encrypted at rest and never returned to the dashboard.
+            {tx('Connect Stratum to the platforms you run ads on, your CRM, and your downstream tools. Credentials are encrypted at rest and never returned to the dashboard.')}
           </p>
         </div>
         <button
@@ -198,14 +198,14 @@ export default function IntegrationsHub() {
           )}
         >
           <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
-          Refresh
+          {tx('Refresh')}
         </button>
       </div>
 
       {/* Section: Ad Platforms */}
       <Section
-        title="Ad Platforms"
-        subtitle="OAuth into the platforms running your media. Each connection grants Stratum scoped read + write access."
+        title={tx('Ad Platforms')}
+        subtitle={tx('OAuth into the platforms running your media. Each connection grants Stratum scoped read + write access.')}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {AD_PLATFORMS.map((p) => (
@@ -224,8 +224,8 @@ export default function IntegrationsHub() {
 
       {/* Section: Server-Side Tracking */}
       <Section
-        title="Server-Side Tracking"
-        subtitle="CAPI / Conversions API tokens. Server-to-server event delivery — bypasses ad-blockers and improves match quality."
+        title={tx('Server-Side Tracking')}
+        subtitle={tx('CAPI / Conversions API tokens. Server-to-server event delivery — bypasses ad-blockers and improves match quality.')}
       >
         <Card>
           <div className="flex items-start justify-between gap-4">
@@ -234,10 +234,9 @@ export default function IntegrationsHub() {
                 <Webhook className="w-5 h-5 text-primary" />
               </div>
               <div className="min-w-0">
-                <div className="font-medium text-foreground">Conversions API</div>
+                <div className="font-medium text-foreground">{tx('Conversions API')}</div>
                 <div className="text-sm text-muted-foreground mt-0.5">
-                  Configure pixel/dataset IDs and access tokens for Meta CAPI, Google server-side,
-                  TikTok Events, and Snapchat CAPI on the dedicated setup page.
+                  {tx('Configure pixel/dataset IDs and access tokens for Meta CAPI, Google server-side, TikTok Events, and Snapchat CAPI on the dedicated setup page.')}
                 </div>
               </div>
             </div>
@@ -250,7 +249,7 @@ export default function IntegrationsHub() {
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              Open setup
+              {tx('Open setup')}
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -259,8 +258,8 @@ export default function IntegrationsHub() {
 
       {/* Section: CRM */}
       <Section
-        title="CRM"
-        subtitle="Sync contacts, deals, and pipeline stages for closed-loop attribution."
+        title={tx('CRM')}
+        subtitle={tx('Sync contacts, deals, and pipeline stages for closed-loop attribution.')}
       >
         <Card>
           <div className="flex items-start justify-between gap-4">
@@ -270,7 +269,7 @@ export default function IntegrationsHub() {
               </div>
               <div className="min-w-0">
                 <div className="font-medium text-foreground flex items-center gap-2">
-                  HubSpot
+                  {tx('HubSpot')}
                   {hubspot && (
                     <StatusPill
                       variant={
@@ -281,14 +280,14 @@ export default function IntegrationsHub() {
                             : 'degraded'
                       }
                     >
-                      {hubspot.status}
+                      {tx(hubspot.status)}
                     </StatusPill>
                   )}
                 </div>
                 <div className="text-sm text-muted-foreground mt-0.5">
                   {hubspot
-                    ? `Connected · ${hubspot.last_sync_at ? `last sync ${formatRelative(hubspot.last_sync_at)}` : 'never synced'}`
-                    : 'Not connected. Use the campaigns connection wizard to OAuth into your HubSpot portal.'}
+                    ? tx('Connected · {{last_sync_at}}', { last_sync_at: hubspot.last_sync_at ? tx('last sync {{last_sync_at}}', { last_sync_at: tx(formatRelative(hubspot.last_sync_at)) }) : tx('never synced') })
+                    : tx('Not connected. Use the campaigns connection wizard to OAuth into your HubSpot portal.')}
                 </div>
               </div>
             </div>
@@ -306,7 +305,7 @@ export default function IntegrationsHub() {
                   )}
                 >
                   <RefreshCw className={cn('w-4 h-4', triggerSync.isPending && 'animate-spin')} />
-                  Sync now
+                  {tx('Sync now')}
                 </button>
               ) : (
                 <Link
@@ -318,7 +317,7 @@ export default function IntegrationsHub() {
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                   )}
                 >
-                  Connect
+                  {tx('Connect')}
                   <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
               )}
@@ -329,8 +328,8 @@ export default function IntegrationsHub() {
 
       {/* Section: Outbound */}
       <Section
-        title="Outbound"
-        subtitle="Push Stratum events to Zapier, Make, Slack, or any HTTPS endpoint."
+        title={tx('Outbound')}
+        subtitle={tx('Push Stratum events to Zapier, Make, Slack, or any HTTPS endpoint.')}
       >
         <Card>
           <div className="flex items-start justify-between gap-4">
@@ -339,10 +338,9 @@ export default function IntegrationsHub() {
                 <Sparkles className="w-5 h-5 text-secondary" />
               </div>
               <div className="min-w-0">
-                <div className="font-medium text-foreground">Zapier · Make · Slack · Teams</div>
+                <div className="font-medium text-foreground">{tx('Zapier · Make · Slack · Teams')}</div>
                 <div className="text-sm text-muted-foreground mt-0.5">
-                  Wire Stratum's events (campaign created, ROAS alert, trust gate blocked, daily
-                  summary, anomaly detected) into your team's tools.
+                  {tx('Wire Stratum\'s events (campaign created, ROAS alert, trust gate blocked, daily summary, anomaly detected) into your team\'s tools.')}
                 </div>
               </div>
             </div>
@@ -355,7 +353,7 @@ export default function IntegrationsHub() {
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              Open hub
+              {tx('Open hub')}
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -368,10 +366,10 @@ export default function IntegrationsHub() {
         onOpenChange={(open) => {
           if (!open) setConfirmDisconnect(null);
         }}
-        title={`Disconnect ${confirmDisconnect?.name}?`}
-        description="Stratum will stop pulling data and any active automations on this platform will halt at the next trust-gate evaluation. You can reconnect any time."
+        title={tx('Disconnect {{name}}?', { name: tx(confirmDisconnect?.name) })}
+        description={tx('Stratum will stop pulling data and any active automations on this platform will halt at the next trust-gate evaluation. You can reconnect any time.')}
         variant="destructive"
-        confirmLabel="Disconnect"
+        confirmLabel={tx('Disconnect')}
         onConfirm={handleDisconnect}
         loading={actionPlatform === confirmDisconnect?.id}
       />
@@ -393,8 +391,8 @@ function Section({ title, subtitle, children }: SectionProps) {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-        <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>
+        <h2 className="text-lg font-semibold text-foreground">{tx(title)}</h2>
+        <p className="text-sm text-muted-foreground mt-0.5">{tx(subtitle)}</p>
       </div>
       {children}
     </section>
@@ -435,26 +433,25 @@ function PlatformCard({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-foreground truncate">{platform.name}</span>
+            <span className="font-medium text-foreground truncate">{tx(platform.name)}</span>
             {isConnected && (
-              <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" aria-label="Connected" />
+              <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" aria-label={tx('Connected')} />
             )}
             {isExpired && (
-              <AlertTriangle className="w-4 h-4 text-warning flex-shrink-0" aria-label="Expired" />
+              <AlertTriangle className="w-4 h-4 text-warning flex-shrink-0" aria-label={tx('Expired')} />
             )}
             {isError && (
-              <XCircle className="w-4 h-4 text-destructive flex-shrink-0" aria-label="Error" />
+              <XCircle className="w-4 h-4 text-destructive flex-shrink-0" aria-label={tx('Error')} />
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">{platform.description}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{tx(platform.description)}</p>
           {isConnected && (
             <div className="text-xs text-muted-foreground font-mono mt-2">
-              {status?.account_count ?? 0} account{status?.account_count === 1 ? '' : 's'} ·{' '}
-              {status?.expires_at ? `expires ${formatRelative(status.expires_at)}` : 'no expiry'}
+              {tx('{{account_count}} account{{s}} · {{expires_at}}', { account_count: status?.account_count ?? 0, s: status?.account_count === 1 ? '' : 's', expires_at: status?.expires_at ? tx('expires {{expires_at}}', { expires_at: tx(formatRelative(status.expires_at)) }) : tx('no expiry') })}
             </div>
           )}
           {(isExpired || isError) && status?.error && (
-            <div className="text-xs text-destructive mt-2">{status.error}</div>
+            <div className="text-xs text-destructive mt-2">{tx(status.error)}</div>
           )}
         </div>
       </div>
@@ -473,7 +470,7 @@ function PlatformCard({
             )}
           >
             <Cable className="w-4 h-4" />
-            Connect
+            {tx('Connect')}
           </button>
         )}
         {isConnected && (
@@ -490,7 +487,7 @@ function PlatformCard({
               )}
             >
               <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
-              Refresh token
+              {tx('Refresh token')}
             </button>
             <button
               type="button"
@@ -504,7 +501,7 @@ function PlatformCard({
               )}
             >
               <Trash2 className="w-4 h-4" />
-              Disconnect
+              {tx('Disconnect')}
             </button>
           </>
         )}
@@ -520,7 +517,7 @@ function PlatformCard({
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
             )}
           >
-            Reconnect
+            {tx('Reconnect')}
           </button>
         )}
       </div>
@@ -534,10 +531,10 @@ function formatRelative(iso: string | null | undefined): string {
     const d = new Date(iso);
     const diffMs = d.getTime() - Date.now();
     const absHours = Math.abs(diffMs) / 3_600_000;
-    if (absHours < 1) return 'less than 1h ago';
-    if (absHours < 24) return `${Math.round(absHours)}h ${diffMs > 0 ? 'from now' : 'ago'}`;
+    if (absHours < 1) return tx('less than 1h ago');
+    if (absHours < 24) return tx('{{absHours}}h {{diffMs}}', { absHours: Math.round(absHours), diffMs: diffMs > 0 ? tx('from now') : tx('ago') });
     const absDays = Math.round(absHours / 24);
-    return `${absDays}d ${diffMs > 0 ? 'from now' : 'ago'}`;
+    return tx('{{absDays}}d {{diffMs}}', { absDays, diffMs: diffMs > 0 ? tx('from now') : tx('ago') });
   } catch {
     return iso;
   }

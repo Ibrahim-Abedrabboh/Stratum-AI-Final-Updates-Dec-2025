@@ -25,6 +25,7 @@ import { useAutopilotLevel } from '@/stores/featureFlagsStore'
 import { useOptionalAuth } from '@/contexts/AuthContext'
 import { meetsRoleRequirement } from '@/components/auth/ProtectedRoute'
 import { getApiErrorMessage } from '@/lib/apiError'
+import { dateLocale, tx } from '@/i18n/tx'
 
 // =============================================================================
 // Types
@@ -66,7 +67,7 @@ const StatusBadge: React.FC<{ status: ActionStatus }> = ({ status }) => {
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClasses[status]}`}
       role="status"
     >
-      {getActionStatusLabel(status)}
+      {tx(getActionStatusLabel(status))}
     </span>
   )
 }
@@ -89,13 +90,13 @@ const ActionRow: React.FC<ActionRowProps> = ({
         className="w-full px-4 py-3 flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors focus:outline-none focus-visible:bg-muted"
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
-        aria-label={`${getActionTypeLabel(action.action_type)} - ${action.entity_name || action.entity_id}`}
+        aria-label={`${tx(getActionTypeLabel(action.action_type))} - ${action.entity_name || action.entity_id}`}
       >
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 rtl:space-x-reverse">
           <span className="text-lg" aria-hidden="true">{getPlatformIcon(action.platform)}</span>
-          <div className="text-left">
+          <div className="text-start">
             <div className="font-medium text-foreground">
-              {getActionTypeLabel(action.action_type)}
+              {tx(getActionTypeLabel(action.action_type))}
             </div>
             <div className="text-sm text-muted-foreground">
               {action.entity_name || action.entity_id}
@@ -103,49 +104,49 @@ const ActionRow: React.FC<ActionRowProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 rtl:space-x-reverse">
           <StatusBadge status={action.status} />
 
           {action.status === 'queued' && canManage && (
-            <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center space-x-2 rtl:space-x-reverse" onClick={(e) => e.stopPropagation()}>
               <button
                 onClick={() => onApprove(action.id)}
                 disabled={isProcessing}
                 className="px-3 py-1 text-sm font-medium text-white bg-emerald-600 rounded hover:bg-emerald-700 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-                aria-label={`Approve action: ${getActionTypeLabel(action.action_type)}`}
+                aria-label={tx('Approve action: {{action_type}}', { action_type: tx(getActionTypeLabel(action.action_type)) })}
               >
-                Approve
+                {tx('Approve')}
               </button>
               <button
                 onClick={() => onDismiss(action.id)}
                 disabled={isProcessing}
                 className="px-3 py-1 text-sm font-medium text-foreground bg-muted rounded hover:bg-muted/80 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                aria-label={`Dismiss action: ${getActionTypeLabel(action.action_type)}`}
+                aria-label={tx('Dismiss action: {{action_type}}', { action_type: tx(getActionTypeLabel(action.action_type)) })}
               >
-                Dismiss
+                {tx('Dismiss')}
               </button>
             </div>
           )}
 
           {action.status === 'pending_approval' && action.requires_confirmation && canManage && (
-            <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center space-x-2 rtl:space-x-reverse" onClick={(e) => e.stopPropagation()}>
 {canOverride && (
               <button
                 onClick={() => onConfirm(action.id)}
                 disabled={isProcessing}
                 className="px-3 py-1 text-sm font-medium text-white bg-orange-600 rounded hover:bg-orange-700 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
-                aria-label={`Confirm and execute soft-blocked action: ${getActionTypeLabel(action.action_type)}`}
+                aria-label={tx('Confirm and execute soft-blocked action: {{action_type}}', { action_type: tx(getActionTypeLabel(action.action_type)) })}
               >
-                Confirm &amp; Execute
+                {tx('Confirm & Execute')}
               </button>
               )}
               <button
                 onClick={() => onDismiss(action.id)}
                 disabled={isProcessing}
                 className="px-3 py-1 text-sm font-medium text-foreground bg-muted rounded hover:bg-muted/80 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                aria-label={`Dismiss soft-blocked action: ${getActionTypeLabel(action.action_type)}`}
+                aria-label={tx('Dismiss soft-blocked action: {{action_type}}', { action_type: tx(getActionTypeLabel(action.action_type)) })}
               >
-                Dismiss
+                {tx('Dismiss')}
               </button>
             </div>
           )}
@@ -166,32 +167,32 @@ const ActionRow: React.FC<ActionRowProps> = ({
           <div className="bg-muted/50 rounded-lg p-3 space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <span className="text-muted-foreground">Entity Type:</span>
-                <span className="ml-2 text-foreground capitalize">{action.entity_type}</span>
+                <span className="text-muted-foreground">{tx('Entity Type:')}</span>
+                <span className="ms-2 text-foreground capitalize">{tx(action.entity_type)}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Platform:</span>
-                <span className="ml-2 text-foreground capitalize">{action.platform}</span>
+                <span className="text-muted-foreground">{tx('Platform:')}</span>
+                <span className="ms-2 text-foreground capitalize">{action.platform}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Created:</span>
-                <span className="ml-2 text-foreground">
-                  {new Date(action.created_at).toLocaleString()}
+                <span className="text-muted-foreground">{tx('Created:')}</span>
+                <span className="ms-2 text-foreground">
+                  {new Date(action.created_at).toLocaleString(dateLocale())}
                 </span>
               </div>
               {action.approved_at && (
                 <div>
-                  <span className="text-muted-foreground">Approved:</span>
-                  <span className="ml-2 text-foreground">
-                    {new Date(action.approved_at).toLocaleString()}
+                  <span className="text-muted-foreground">{tx('Approved:')}</span>
+                  <span className="ms-2 text-foreground">
+                    {new Date(action.approved_at).toLocaleString(dateLocale())}
                   </span>
                 </div>
               )}
               {action.approved_by && (
                 <div>
-                  <span className="text-muted-foreground">Accepted by:</span>
-                  <span className="ml-2 text-foreground">
-                    {action.approved_by.name ?? 'Unknown user'}
+                  <span className="text-muted-foreground">{tx('Accepted by:')}</span>
+                  <span className="ms-2 text-foreground">
+                    {action.approved_by.name ?? tx('Unknown user')}
                     {action.approved_by.department && (
                       <span className="text-muted-foreground">
                         {' '}
@@ -203,9 +204,9 @@ const ActionRow: React.FC<ActionRowProps> = ({
               )}
               {action.applied_at && (
                 <div>
-                  <span className="text-muted-foreground">Applied:</span>
-                  <span className="ml-2 text-foreground">
-                    {new Date(action.applied_at).toLocaleString()}
+                  <span className="text-muted-foreground">{tx('Applied:')}</span>
+                  <span className="ms-2 text-foreground">
+                    {new Date(action.applied_at).toLocaleString(dateLocale())}
                   </span>
                 </div>
               )}
@@ -213,7 +214,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
 
             {action.action_json && Object.keys(action.action_json).length > 0 && (
               <div>
-                <div className="text-muted-foreground mb-1">Details:</div>
+                <div className="text-muted-foreground mb-1">{tx('Details:')}</div>
                 <pre className="bg-card border border-border rounded p-2 text-xs overflow-x-auto text-foreground">
                   {JSON.stringify(action.action_json, null, 2)}
                 </pre>
@@ -222,8 +223,8 @@ const ActionRow: React.FC<ActionRowProps> = ({
 
             {action.error && (
               <div className="mt-2 p-2 bg-red-500/10 border border-red-500/30 rounded" role="alert">
-                <span className="text-red-600 dark:text-red-400 font-medium">Error:</span>
-                <span className="ml-2 text-red-600 dark:text-red-400">{action.error}</span>
+                <span className="text-red-600 dark:text-red-400 font-medium">{tx('Error:')}</span>
+                <span className="ms-2 text-red-600 dark:text-red-400">{tx(action.error)}</span>
               </div>
             )}
           </div>
@@ -250,9 +251,9 @@ const AutopilotLevelIndicator: React.FC<{ level: number; name: string }> = ({ le
     <div
       className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${colors[level as keyof typeof colors] || colors[0]}`}
       role="status"
-      aria-label={`Autopilot level: ${name}`}
+      aria-label={tx('Autopilot level: {{name}}', { name })}
     >
-      <span className="mr-2" aria-hidden="true">{icons[level as keyof typeof icons] || '💡'}</span>
+      <span className="me-2" aria-hidden="true">{icons[level as keyof typeof icons] || '💡'}</span>
       {name}
     </div>
   )
@@ -302,9 +303,9 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
       <div className="bg-card rounded-lg border border-border p-6">
         <div className="text-center">
           <div className="text-4xl mb-3" aria-hidden="true">💡</div>
-          <h3 className="text-lg font-medium text-foreground mb-2">Autopilot: Suggest Only</h3>
+          <h3 className="text-lg font-medium text-foreground mb-2">{tx('Autopilot: Suggest Only')}</h3>
           <p className="text-muted-foreground">
-            Autopilot is in suggest-only mode. You'll see recommendations but no actions will be queued for execution.
+            {tx('Autopilot is in suggest-only mode. You\'ll see recommendations but no actions will be queued for execution.')}
           </p>
         </div>
       </div>
@@ -331,8 +332,8 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
       {/* Header */}
       <div className="px-6 py-4 border-b border-border">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <h3 className="text-lg font-semibold text-foreground">Autopilot Actions</h3>
+          <div className="flex items-center space-x-3 rtl:space-x-reverse">
+            <h3 className="text-lg font-semibold text-foreground">{tx('Autopilot Actions')}</h3>
             {status && (
               <AutopilotLevelIndicator
                 level={status.autopilot_level}
@@ -341,22 +342,22 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
             )}
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-3 rtl:space-x-reverse">
             {queuedActions.length > 0 && canManage && (
               <button
                 onClick={() => approveAll.mutate(queuedActions.map((a) => a.id))}
                 disabled={isProcessing}
                 className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-                aria-label={`Approve all ${queuedActions.length} pending actions`}
+                aria-label={tx('Approve all {{count}} pending actions', { count: queuedActions.length })}
               >
-                Approve All ({queuedActions.length})
+                {tx('Approve All ({{count}})', { count: queuedActions.length })}
               </button>
             )}
 
             <button
               onClick={() => refetch()}
               className="p-2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-              aria-label="Refresh actions list"
+              aria-label={tx('Refresh actions list')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -367,7 +368,7 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
 
         {/* Filters */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Filter:</span>
+          <span className="text-sm text-muted-foreground">{tx('Filter:')}</span>
           {(['', 'queued', 'pending_approval', 'approved', 'applied', 'failed', 'dismissed'] as const).map((filter) => (
             <button
               key={filter}
@@ -379,7 +380,7 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
               }`}
               aria-pressed={statusFilter === filter}
             >
-              {filter === '' ? 'All' : getActionStatusLabel(filter)}
+              {filter === '' ? tx('All') : tx(getActionStatusLabel(filter))}
             </button>
           ))}
         </div>
@@ -390,9 +391,9 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
         <div
           className="px-6 py-3 bg-red-500/10 border-b border-red-500/30 text-sm text-red-700 dark:text-red-400"
           role="alert"
-          aria-label="Action failed"
+          aria-label={tx('Action failed')}
         >
-          {getApiErrorMessage(failedMutation.error)}
+          {tx(getApiErrorMessage(failedMutation.error))}
         </div>
       )}
 
@@ -401,7 +402,7 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
           className="px-6 py-3 border-b border-border text-sm text-muted-foreground"
           role="note"
         >
-          View only: approving or dismissing actions requires the Manager role.
+          {tx('View only: approving or dismissing actions requires the Manager role.')}
         </div>
       )}
 
@@ -409,11 +410,11 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
       {status && status.pending_actions > 0 && (
         <div className="px-6 py-3 bg-amber-500/10 border-b border-amber-500/30" role="alert">
           <div className="flex items-center">
-            <svg className="w-5 h-5 text-amber-500 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <svg className="w-5 h-5 text-amber-500 me-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
             <span className="text-amber-700 dark:text-amber-400 font-medium">
-              {status.pending_actions} action{status.pending_actions > 1 ? 's' : ''} pending approval
+              {tx('{{pending_actions}} action{{s}} pending approval', { pending_actions: status.pending_actions, s: status.pending_actions > 1 ? 's' : '' })}
             </span>
           </div>
         </div>
@@ -424,9 +425,9 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
         {actions.length === 0 ? (
           <div className="px-6 py-8 text-center">
             <div className="text-muted-foreground text-4xl mb-3" aria-hidden="true">🤖</div>
-            <div className="text-foreground">No actions {statusFilter ? `with status "${statusFilter}"` : ''}</div>
+            <div className="text-foreground">{tx('No actions {{statusFilter}}', { statusFilter: statusFilter ? tx('with status "{{statusFilter}}"', { statusFilter: tx(statusFilter) }) : '' })}</div>
             <div className="text-sm text-muted-foreground mt-1">
-              Actions will appear here when recommendations are generated.
+              {tx('Actions will appear here when recommendations are generated.')}
             </div>
           </div>
         ) : (
@@ -449,12 +450,12 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
       {status && status.caps && (
         <div className="px-6 py-3 bg-muted/50 border-t border-border text-sm text-muted-foreground">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="font-medium text-foreground">Auto-execution caps:</span>
-            <span>Max ${status.caps.max_daily_budget_change}/day budget change</span>
+            <span className="font-medium text-foreground">{tx('Auto-execution caps:')}</span>
+            <span>{tx('Max ${{max_daily_budget_change}}/day budget change', { max_daily_budget_change: status.caps.max_daily_budget_change })}</span>
             <span className="hidden sm:inline">•</span>
-            <span>Max {status.caps.max_budget_pct_change}% change</span>
+            <span>{tx('Max {{max_budget_pct_change}}% change', { max_budget_pct_change: status.caps.max_budget_pct_change })}</span>
             <span className="hidden sm:inline">•</span>
-            <span>Max {status.caps.max_actions_per_day} actions/day</span>
+            <span>{tx('Max {{max_actions_per_day}} actions/day', { max_actions_per_day: status.caps.max_actions_per_day })}</span>
           </div>
         </div>
       )}

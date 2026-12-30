@@ -703,6 +703,7 @@ class GoogleAdsAdapter(BaseAdapter):
                     platform=Platform.GOOGLE,
                     event_name=ca.name,
                     score=base_score,
+                    is_estimated=True,
                     last_updated=datetime.now(UTC),
                 )
                 emq_scores.append(emq)

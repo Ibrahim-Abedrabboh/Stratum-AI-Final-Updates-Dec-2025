@@ -33,6 +33,7 @@ import { KPI } from '@/components/primitives/KPI';
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
 import { cn } from '@/lib/utils';
+import { dateLocale, ltrSign, tx } from '@/i18n/tx';
 
 const PRIORITY_VARIANT: Record<PlaybookItem['priority'], StatusPillVariant> = {
   critical: 'unhealthy',
@@ -58,10 +59,10 @@ function todayIso(): string {
 }
 
 function trendIcon(trend: 'up' | 'down' | 'flat') {
-  if (trend === 'up') return <ArrowUpRight className="h-3.5 w-3.5 text-success" aria-label="up" />;
+  if (trend === 'up') return <ArrowUpRight className="h-3.5 w-3.5 text-success" aria-label={tx('up')} />;
   if (trend === 'down')
-    {return <ArrowDownRight className="h-3.5 w-3.5 text-danger" aria-label="down" />;}
-  return <Minus className="h-3.5 w-3.5 text-muted-foreground" aria-label="flat" />;
+    {return <ArrowDownRight className="h-3.5 w-3.5 text-danger" aria-label={tx('down')} />;}
+  return <Minus className="h-3.5 w-3.5 text-muted-foreground" aria-label={tx('flat')} />;
 }
 
 interface IncidentRow {
@@ -97,7 +98,7 @@ export default function EMQDiagnostics() {
     return (
       <div className="p-6">
         <Card className="p-8 text-center text-muted-foreground">
-          Select a tenant to view EMQ diagnostics.
+          {tx('Select a tenant to view EMQ diagnostics.')}
         </Card>
       </div>
     );
@@ -109,7 +110,7 @@ export default function EMQDiagnostics() {
       header: 'When',
       cell: (r) => (
         <span className="font-mono text-xs text-muted-foreground">
-          {new Date(r.timestamp).toLocaleString()}
+          {new Date(r.timestamp).toLocaleString(dateLocale())}
         </span>
       ),
     },
@@ -118,7 +119,7 @@ export default function EMQDiagnostics() {
       header: 'Severity',
       cell: (r) => (
         <StatusPill variant={PRIORITY_VARIANT[r.severity]} size="sm">
-          {r.severity}
+          {tx(r.severity)}
         </StatusPill>
       ),
     },
@@ -131,8 +132,8 @@ export default function EMQDiagnostics() {
     {
       id: 'emqImpact',
       header: 'EMQ impact',
-      cellClassName: 'text-right',
-      headerClassName: 'text-right',
+      cellClassName: 'text-end',
+      headerClassName: 'text-end',
       cell: (r) =>
         r.emqImpact == null ? (
           '—'
@@ -145,23 +146,22 @@ export default function EMQDiagnostics() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">EMQ Diagnostics</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{tx('EMQ Diagnostics')}</h1>
         <p className="text-sm text-muted-foreground">
-          Event measurement quality, confidence band, fix playbook, and the last {windowDays} days
-          of incidents.
+          {tx('Event measurement quality, confidence band, fix playbook, and the last {{windowDays}} days of incidents.', { windowDays })}
         </p>
       </header>
 
       <section className="grid gap-4 md:grid-cols-3">
         <KPI
-          label="EMQ score"
+          label={tx('EMQ score')}
           value={score ? score.score.toFixed(1) : undefined}
           delta={delta}
           emphasis={score?.confidenceBand === 'reliable' ? 'glow' : 'default'}
           loading={scoreQuery.isLoading}
         />
         <KPI
-          label="Confidence band"
+          label={tx('Confidence band')}
           value={
             confidence?.band
               ? confidence.band[0].toUpperCase() + confidence.band.slice(1)
@@ -170,7 +170,7 @@ export default function EMQDiagnostics() {
           loading={confidenceQuery.isLoading}
         />
         <KPI
-          label="Open playbook items"
+          label={tx('Open playbook items')}
           value={playbook.filter((p) => p.status !== 'completed').length.toString()}
           loading={playbookQuery.isLoading}
         />
@@ -179,7 +179,7 @@ export default function EMQDiagnostics() {
       <section className="grid gap-4 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Drivers
+            {tx('Drivers')}
           </h2>
           <ul className="space-y-3">
             {(score?.drivers ?? []).map((d) => (
@@ -189,11 +189,11 @@ export default function EMQDiagnostics() {
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-medium">{d.name}</p>
+                    <p className="truncate text-sm font-medium">{tx(d.name)}</p>
                     {trendIcon(d.trend)}
                   </div>
                   <p className="font-mono text-xs text-muted-foreground">
-                    weight {Math.round(d.weight * 100)}%
+                    {tx('weight {{weight}}%', { weight: Math.round(d.weight * 100) })}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -208,14 +208,14 @@ export default function EMQDiagnostics() {
                     }
                     size="sm"
                   >
-                    {d.status}
+                    {tx(d.status)}
                   </StatusPill>
                 </div>
               </li>
             ))}
             {!scoreQuery.isLoading && (score?.drivers ?? []).length === 0 && (
               <li className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                No driver data yet.
+                {tx('No driver data yet.')}
               </li>
             )}
           </ul>
@@ -223,7 +223,7 @@ export default function EMQDiagnostics() {
 
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Confidence factors
+            {tx('Confidence factors')}
           </h2>
           <ul className="space-y-2">
             {(confidence?.factors ?? []).map((f) => (
@@ -231,7 +231,7 @@ export default function EMQDiagnostics() {
                 key={f.name}
                 className="flex items-center justify-between rounded-xl border border-border bg-muted/40 p-3 text-sm"
               >
-                <span className="truncate">{f.name}</span>
+                <span className="truncate">{tx(f.name)}</span>
                 <span
                   className={cn(
                     'font-mono tabular-nums',
@@ -240,14 +240,14 @@ export default function EMQDiagnostics() {
                     f.status === 'neutral' && 'text-muted-foreground'
                   )}
                 >
-                  {f.contribution > 0 ? '+' : ''}
+                  {f.contribution > 0 ? ltrSign('+') : ltrSign('')}
                   {f.contribution.toFixed(1)}
                 </span>
               </li>
             ))}
             {!confidenceQuery.isLoading && (confidence?.factors ?? []).length === 0 && (
               <li className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                No factor data yet.
+                {tx('No factor data yet.')}
               </li>
             )}
           </ul>
@@ -257,9 +257,9 @@ export default function EMQDiagnostics() {
       <Card className="p-6">
         <header className="mb-4 flex items-center justify-between">
           <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Fix playbook
+            {tx('Fix playbook')}
           </h2>
-          <span className="text-xs text-muted-foreground">{playbook.length} items</span>
+          <span className="text-xs text-muted-foreground">{tx('{{count}} items', { count: playbook.length })}</span>
         </header>
         <ul className="space-y-3">
           {playbook.map((p) => (
@@ -270,20 +270,19 @@ export default function EMQDiagnostics() {
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center gap-2">
                   <StatusPill variant={PRIORITY_VARIANT[p.priority]} size="sm">
-                    {p.priority}
+                    {tx(p.priority)}
                   </StatusPill>
                   <StatusPill variant={STATUS_VARIANT[p.status]} size="sm">
-                    {p.status.replace('_', ' ')}
+                    {tx(p.status.replace('_', ' '))}
                   </StatusPill>
                   {p.platform && (
                     <span className="font-mono text-xs text-muted-foreground">{p.platform}</span>
                   )}
                 </div>
-                <p className="truncate text-sm font-medium">{p.title}</p>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
+                <p className="truncate text-sm font-medium">{tx(p.title)}</p>
+                <p className="line-clamp-2 text-sm text-muted-foreground">{tx(p.description)}</p>
                 <p className="font-mono text-xs text-muted-foreground">
-                  +{p.estimatedImpact.toFixed(1)} EMQ
-                  {p.estimatedTime ? ` · ${p.estimatedTime}` : ''}
+                  {tx('+{{estimatedImpact}} EMQ{{estimatedTime}}', { estimatedImpact: p.estimatedImpact.toFixed(1), estimatedTime: p.estimatedTime ? ` · ${p.estimatedTime}` : '' })}
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-2">
@@ -301,9 +300,9 @@ export default function EMQDiagnostics() {
                     }
                     className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 font-mono text-xs uppercase tracking-wider hover:bg-muted disabled:opacity-50"
                   >
-                    {p.status === 'pending' ? 'Start' : 'Complete'}
+                    {p.status === 'pending' ? tx('Start') : tx('Complete')}
                     {p.status === 'pending' ? (
-                      <ArrowRight className="h-3 w-3" />
+                      <ArrowRight className="rtl-flip h-3 w-3" />
                     ) : (
                       <CheckCircle2 className="h-3 w-3" />
                     )}
@@ -314,7 +313,7 @@ export default function EMQDiagnostics() {
                     href={p.actionUrl}
                     className="text-xs text-primary underline-offset-4 hover:underline"
                   >
-                    Open
+                    {tx('Open')}
                   </a>
                 )}
               </div>
@@ -323,7 +322,7 @@ export default function EMQDiagnostics() {
           {!playbookQuery.isLoading && playbook.length === 0 && (
             <li className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
               <CheckCircle2 className="mx-auto mb-2 h-5 w-5 text-success" />
-              No fixes pending — nice.
+              {tx('No fixes pending — nice.')}
             </li>
           )}
         </ul>
@@ -334,14 +333,14 @@ export default function EMQDiagnostics() {
       <Card className="p-6">
         <header className="mb-4 flex items-center justify-between">
           <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Recent incidents
+            {tx('Recent incidents')}
           </h2>
-          <span className="text-xs text-muted-foreground">last {windowDays}d</span>
+          <span className="text-xs text-muted-foreground">{tx('last {{windowDays}}d', { windowDays })}</span>
         </header>
         {!incidentsQuery.isLoading && incidents.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-6 text-sm text-muted-foreground">
             <AlertTriangle className="h-5 w-5" />
-            No incidents in the window.
+            {tx('No incidents in the window.')}
           </div>
         ) : (
           <DataTable<IncidentRow>
@@ -349,7 +348,7 @@ export default function EMQDiagnostics() {
             columns={incidentColumns}
             loading={incidentsQuery.isLoading}
             rowKey={(r) => r.id}
-            ariaLabel="Recent EMQ incidents"
+            ariaLabel={tx('Recent EMQ incidents')}
           />
         )}
       </Card>
@@ -367,11 +366,11 @@ function FixGuideSection({ tenantId }: { tenantId: number }) {
     <Card className="p-6 space-y-4">
       <header className="flex items-center justify-between">
         <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-          Step-by-step fix guide
+          {tx('Step-by-step fix guide')}
         </h2>
         {playbookQuery.data?.estimated_total_impact != null && (
           <span className="font-mono text-xs text-muted-foreground">
-            +{playbookQuery.data.estimated_total_impact.toFixed(1)} EMQ available
+            {tx('+{{estimated_total_impact}} EMQ available', { estimated_total_impact: playbookQuery.data.estimated_total_impact.toFixed(1) })}
           </span>
         )}
       </header>
@@ -387,7 +386,7 @@ function FixGuideSection({ tenantId }: { tenantId: number }) {
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <StatusPill variant={PRIORITY_VARIANT[it.priority]} size="sm">
-                      {it.priority}
+                      {tx(it.priority)}
                     </StatusPill>
                     {it.platform && (
                       <span className="font-mono text-xs text-muted-foreground">
@@ -395,11 +394,11 @@ function FixGuideSection({ tenantId }: { tenantId: number }) {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm font-medium">{it.title}</p>
-                  <p className="text-sm text-muted-foreground">{it.description}</p>
+                  <p className="text-sm font-medium">{tx(it.title)}</p>
+                  <p className="text-sm text-muted-foreground">{tx(it.description)}</p>
                 </div>
                 <span className="font-mono text-xs text-muted-foreground shrink-0">
-                  +{it.estimated_impact.toFixed(1)} EMQ
+                  {tx('+{{estimated_impact}} EMQ', { estimated_impact: it.estimated_impact.toFixed(1) })}
                 </span>
               </summary>
               {it.steps.length > 0 && (
@@ -409,7 +408,7 @@ function FixGuideSection({ tenantId }: { tenantId: number }) {
                       <span className="font-mono text-xs text-muted-foreground tabular-nums">
                         {idx + 1}.
                       </span>
-                      <span>{step}</span>
+                      <span>{tx(step)}</span>
                     </li>
                   ))}
                 </ol>
@@ -419,7 +418,7 @@ function FixGuideSection({ tenantId }: { tenantId: number }) {
         ))}
         {!playbookQuery.isLoading && items.length === 0 && (
           <li className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            No step-by-step fixes available — connect a platform to detect issues.
+            {tx('No step-by-step fixes available — connect a platform to detect issues.')}
           </li>
         )}
       </ul>
@@ -427,8 +426,8 @@ function FixGuideSection({ tenantId }: { tenantId: number }) {
       {history.length > 0 && (
         <details className="rounded-xl border border-border bg-muted/40 p-4">
           <summary className="cursor-pointer text-sm font-medium">
-            Recent fix activity
-            <span className="ml-2 font-mono text-xs text-muted-foreground">
+            {tx('Recent fix activity')}
+            <span className="ms-2 font-mono text-xs text-muted-foreground">
               {historyQuery.data?.total ?? history.length}
             </span>
           </summary>
@@ -439,12 +438,12 @@ function FixGuideSection({ tenantId }: { tenantId: number }) {
                 className="flex items-baseline justify-between gap-2 text-muted-foreground"
               >
                 <span>
-                  <span className="font-mono text-xs">{h.action_type}</span>
+                  <span className="font-mono text-xs">{tx(h.action_type)}</span>
                   {h.entity_id && ` · ${h.entity_id}`}
                 </span>
                 {h.timestamp && (
                   <span className="font-mono text-xs tabular-nums">
-                    {new Date(h.timestamp).toLocaleString()}
+                    {new Date(h.timestamp).toLocaleString(dateLocale())}
                   </span>
                 )}
               </li>

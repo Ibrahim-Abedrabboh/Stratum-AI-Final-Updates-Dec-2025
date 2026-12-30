@@ -54,6 +54,7 @@ import {
   getPlatformById,
   type PlatformCredentialConfig,
 } from '@/components/integrations/PlatformSetupModal';
+import { dateLocale, tx } from '@/i18n/tx';
 
 type SettingsTab =
   | 'profile'
@@ -150,15 +151,15 @@ export function Settings() {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as SettingsTab)}
                   className={cn(
-                    'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors',
+                    'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-start transition-colors',
                     activeTab === tab.id
                       ? 'bg-primary/10 text-primary font-medium'
                       : 'hover:bg-muted text-muted-foreground'
                   )}
                 >
                   <Icon className="w-5 h-5" />
-                  <span>{tab.label}</span>
-                  {activeTab === tab.id && <ChevronRight className="w-4 h-4 ml-auto" />}
+                  <span>{tx(tab.label)}</span>
+                  {activeTab === tab.id && <ChevronRight className="rtl-flip w-4 h-4 ms-auto" />}
                 </button>
               );
             })}
@@ -201,9 +202,9 @@ function ProfileSettings() {
       if (user && setUser) {
         setUser({ ...user, full_name: newFullName, timezone: timezoneVal });
       }
-      toast({ title: 'Profile saved', description: 'Your changes have been saved.' });
+      toast({ title: tx('Profile saved'), description: tx('Your changes have been saved.') });
     } catch {
-      toast({ title: 'Error', description: 'Failed to save profile.', variant: 'destructive' });
+      toast({ title: tx('Error'), description: tx('Failed to save profile.'), variant: 'destructive' });
     } finally {
       setProfileSaving(false);
     }
@@ -232,7 +233,7 @@ function ProfileSettings() {
           {user?.avatar_url ? (
             <img
               src={user.avatar_url}
-              alt={fullName}
+              alt={tx(fullName)}
               className="w-full h-full rounded-full object-cover"
               loading="lazy"
               decoding="async"
@@ -296,14 +297,14 @@ function ProfileSettings() {
           onChange={(e) => setTimezoneVal(e.target.value)}
           className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
-          <option value="America/New_York">Eastern Time (ET)</option>
-          <option value="America/Chicago">Central Time (CT)</option>
-          <option value="America/Denver">Mountain Time (MT)</option>
-          <option value="America/Los_Angeles">Pacific Time (PT)</option>
-          <option value="Europe/London">Greenwich Mean Time (GMT)</option>
-          <option value="Europe/Kyiv">Eastern European Time (EET)</option>
-          <option value="Asia/Riyadh">Arabia Standard Time (AST)</option>
-          <option value="Asia/Dubai">Gulf Standard Time (GST)</option>
+          <option value="America/New_York">{tx('Eastern Time (ET)')}</option>
+          <option value="America/Chicago">{tx('Central Time (CT)')}</option>
+          <option value="America/Denver">{tx('Mountain Time (MT)')}</option>
+          <option value="America/Los_Angeles">{tx('Pacific Time (PT)')}</option>
+          <option value="Europe/London">{tx('Greenwich Mean Time (GMT)')}</option>
+          <option value="Europe/Kyiv">{tx('Eastern European Time (EET)')}</option>
+          <option value="Asia/Riyadh">{tx('Arabia Standard Time (AST)')}</option>
+          <option value="Asia/Dubai">{tx('Gulf Standard Time (GST)')}</option>
         </select>
       </div>
 
@@ -318,7 +319,7 @@ function ProfileSettings() {
           ) : (
             <Save className="w-4 h-4" />
           )}
-          Save Profile
+          {tx('Save Profile')}
         </button>
       </div>
     </div>
@@ -342,11 +343,11 @@ function OrganizationSettings() {
     try {
       await apiClient.patch(`/tenants/${tenant.id}`, { name });
       setTenant({ ...tenant, name });
-      toast({ title: 'Organization saved' });
+      toast({ title: tx('Organization saved') });
     } catch {
       toast({
-        title: 'Organization not saved',
-        description: 'The company name was not changed. Try again.',
+        title: tx('Organization not saved'),
+        description: tx('The company name was not changed. Try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -406,15 +407,15 @@ function OrganizationSettings() {
         setInviteEmail('');
         setInviteRole('analyst');
         toast({
-          title: 'Success',
-          description: 'Invitation sent successfully',
+          title: tx('Success'),
+          description: tx('Invitation sent successfully'),
         });
       }
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { detail?: string } } };
       toast({
-        title: 'Error',
-        description: axiosErr.response?.data?.detail || 'Failed to invite user',
+        title: tx('Error'),
+        description: tx(axiosErr.response?.data?.detail) || tx('Failed to invite user'),
         variant: 'destructive',
       });
     } finally {
@@ -424,7 +425,7 @@ function OrganizationSettings() {
 
   // Remove user
   const handleRemove = async (userId: number) => {
-    if (!confirm('Are you sure you want to remove this user?')) return;
+    if (!confirm(tx('Are you sure you want to remove this user?'))) return;
     setRemovingUserId(userId);
     try {
       const { apiClient } = await import('@/api/client');
@@ -434,7 +435,7 @@ function OrganizationSettings() {
       }
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { detail?: string } } };
-      alert(axiosErr.response?.data?.detail || 'Failed to remove user');
+      alert(tx(axiosErr.response?.data?.detail) || tx('Failed to remove user'));
     } finally {
       setRemovingUserId(null);
     }
@@ -467,7 +468,7 @@ function OrganizationSettings() {
             }
             className="flex-shrink-0 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            Save organization
+            {tx('Save organization')}
           </button>
         </div>
       </div>
@@ -479,22 +480,22 @@ function OrganizationSettings() {
           disabled
           className="w-full px-4 py-2 rounded-lg border bg-muted text-muted-foreground"
         >
-          <option value="ecommerce">E-commerce</option>
-          <option value="saas">SaaS</option>
-          <option value="retail">Retail</option>
-          <option value="finance">Finance</option>
-          <option value="healthcare">Healthcare</option>
+          <option value="ecommerce">{tx('E-commerce')}</option>
+          <option value="saas">{tx('SaaS')}</option>
+          <option value="retail">{tx('Retail')}</option>
+          <option value="finance">{tx('Finance')}</option>
+          <option value="healthcare">{tx('Healthcare')}</option>
         </select>
       </div>
 
       <div className="p-4 rounded-lg border bg-muted/30">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-medium capitalize">{plan} Plan</p>
-            <p className="text-sm text-muted-foreground">Max {maxUsers} team members</p>
+            <p className="font-medium capitalize">{tx('{{plan}} Plan', { plan })}</p>
+            <p className="text-sm text-muted-foreground">{tx('Max {{maxUsers}} team members', { maxUsers })}</p>
           </div>
           <span className="px-2 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-            Active
+            {tx('Active')}
           </span>
         </div>
       </div>
@@ -515,7 +516,7 @@ function OrganizationSettings() {
                 <div className="flex items-center gap-3">
                   <span className="text-sm">{member.email}</span>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-muted capitalize">
-                    {member.role}
+                    {tx(member.role)}
                   </span>
                 </div>
                 <button
@@ -523,7 +524,7 @@ function OrganizationSettings() {
                   disabled={removingUserId === member.id}
                   className="text-sm text-red-500 hover:underline disabled:opacity-50"
                 >
-                  {removingUserId === member.id ? 'Removing...' : 'Remove'}
+                  {removingUserId === member.id ? tx('Removing...') : tx('Remove')}
                 </button>
               </div>
             ))
@@ -541,10 +542,10 @@ function OrganizationSettings() {
       {showInviteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-background p-6 rounded-xl border shadow-lg max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold mb-4">Invite Team Member</h3>
+            <h3 className="text-lg font-semibold mb-4">{tx('Invite Team Member')}</h3>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-1 block">Email</label>
+                <label className="text-sm font-medium mb-1 block">{tx('Email')}</label>
                 <input
                   type="email"
                   value={inviteEmail}
@@ -554,16 +555,16 @@ function OrganizationSettings() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Role</label>
+                <label className="text-sm font-medium mb-1 block">{tx('Role')}</label>
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
-                  <option value="admin">Admin - Full access to all features</option>
-                  <option value="manager">Manager - Manage campaigns and team</option>
-                  <option value="analyst">Analyst - View reports and analytics</option>
-                  <option value="viewer">Viewer - Read-only access</option>
+                  <option value="admin">{tx('Admin - Full access to all features')}</option>
+                  <option value="manager">{tx('Manager - Manage campaigns and team')}</option>
+                  <option value="analyst">{tx('Analyst - View reports and analytics')}</option>
+                  <option value="viewer">{tx('Viewer - Read-only access')}</option>
                 </select>
               </div>
             </div>
@@ -572,14 +573,14 @@ function OrganizationSettings() {
                 onClick={() => setShowInviteModal(false)}
                 className="px-4 py-2 text-sm rounded-lg border hover:bg-muted"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleInvite}
                 disabled={!inviteEmail || isInviting}
                 className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                {isInviting ? 'Inviting...' : 'Send Invite'}
+                {isInviting ? tx('Inviting...') : tx('Send Invite')}
               </button>
             </div>
           </div>
@@ -640,8 +641,8 @@ function NotificationSettings() {
             onError: () => {
               setSaveStatus('idle');
               toast({
-                title: 'Error',
-                description: 'Failed to save notification preferences.',
+                title: tx('Error'),
+                description: tx('Failed to save notification preferences.'),
                 variant: 'destructive',
               });
             },
@@ -667,12 +668,12 @@ function NotificationSettings() {
             {saveStatus === 'saving' ? (
               <>
                 <Loader2 className="w-3 h-3 animate-spin" />
-                Saving...
+                {tx('Saving...')}
               </>
             ) : (
               <>
                 <Check className="w-3 h-3 text-green-500" />
-                Saved
+                {tx('Saved')}
               </>
             )}
           </span>
@@ -696,7 +697,7 @@ function NotificationSettings() {
               <span
                 className={cn(
                   'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-                  value ? 'translate-x-7' : 'translate-x-1'
+                  value ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
                 )}
               />
             </button>
@@ -746,7 +747,7 @@ function SecuritySettings() {
       setMfaStep('setup');
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
-      setMfaError(axiosErr.response?.data?.detail || 'Failed to start MFA setup');
+      setMfaError(tx(axiosErr.response?.data?.detail) || tx('Failed to start MFA setup'));
     } finally {
       setMfaLoading(false);
     }
@@ -754,7 +755,7 @@ function SecuritySettings() {
 
   const handleMfaVerify = async () => {
     if (mfaCode.length < 6) {
-      setMfaError('Please enter a 6-digit code');
+      setMfaError(tx('Please enter a 6-digit code'));
       return;
     }
     setMfaLoading(true);
@@ -767,11 +768,11 @@ function SecuritySettings() {
         setMfaEnabled(true);
         setMfaStep('done');
       } else {
-        setMfaError(data?.message || 'Invalid code. Try again.');
+        setMfaError(data?.message || tx('Invalid code. Try again.'));
       }
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
-      setMfaError(axiosErr.response?.data?.detail || 'Verification failed');
+      setMfaError(tx(axiosErr.response?.data?.detail) || tx('Verification failed'));
     } finally {
       setMfaLoading(false);
       setMfaCode('');
@@ -780,7 +781,7 @@ function SecuritySettings() {
 
   const handleMfaDisable = async () => {
     if (mfaCode.length < 6) {
-      setMfaError('Please enter your 6-digit code');
+      setMfaError(tx('Please enter your 6-digit code'));
       return;
     }
     setMfaLoading(true);
@@ -793,11 +794,11 @@ function SecuritySettings() {
         setMfaStep('idle');
         setMfaSetupData(null);
       } else {
-        setMfaError(data?.message || 'Invalid code. MFA not disabled.');
+        setMfaError(data?.message || tx('Invalid code. MFA not disabled.'));
       }
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
-      setMfaError(axiosErr.response?.data?.detail || 'Failed to disable MFA');
+      setMfaError(tx(axiosErr.response?.data?.detail) || tx('Failed to disable MFA'));
     } finally {
       setMfaLoading(false);
       setMfaCode('');
@@ -821,11 +822,11 @@ function SecuritySettings() {
           <div className="flex items-center justify-between p-4 rounded-xl border border-foreground/10 glass">
             <div>
               <p className="font-medium">
-                {mfaEnabled ? '2FA is Enabled' : t('settings.enable2FA')}
+                {mfaEnabled ? tx('2FA is Enabled') : t('settings.enable2FA')}
               </p>
               <p className="text-sm text-muted-foreground">
                 {mfaEnabled
-                  ? 'Your account is protected with two-factor authentication.'
+                  ? tx('Your account is protected with two-factor authentication.')
                   : t('settings.enable2FADesc')}
               </p>
             </div>
@@ -838,7 +839,7 @@ function SecuritySettings() {
                 }}
                 className="px-4 py-2 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
               >
-                Disable 2FA
+                {tx('Disable 2FA')}
               </button>
             ) : (
               <button
@@ -856,25 +857,25 @@ function SecuritySettings() {
         {/* MFA Setup - Show QR Code */}
         {mfaStep === 'setup' && mfaSetupData && (
           <div className="p-4 rounded-xl border border-foreground/10 glass space-y-4">
-            <p className="font-medium">Scan this QR code with your authenticator app</p>
+            <p className="font-medium">{tx('Scan this QR code with your authenticator app')}</p>
             <div className="flex justify-center">
               <img
                 src={`data:image/png;base64,${mfaSetupData.qr_code_base64}`}
-                alt="MFA QR Code"
+                alt={tx('MFA QR Code')}
                 className="w-48 h-48 rounded-lg bg-white p-2"
                 loading="lazy"
                 decoding="async"
               />
             </div>
             <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-1">Or enter this secret manually:</p>
+              <p className="text-xs text-muted-foreground mb-1">{tx('Or enter this secret manually:')}</p>
               <code className="text-sm bg-foreground/5 px-3 py-1 rounded-lg select-all">
                 {mfaSetupData.secret}
               </code>
             </div>
             <div className="space-y-2">
               <label className="text-sm text-muted-foreground">
-                Enter the 6-digit code from your app:
+                {tx('Enter the 6-digit code from your app:')}
               </label>
               <div className="flex gap-2">
                 <input
@@ -891,13 +892,13 @@ function SecuritySettings() {
                   className="px-6 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {mfaLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Verify
+                  {tx('Verify')}
                 </button>
               </div>
             </div>
             {mfaError && (
               <p className="text-sm text-red-400 flex items-center gap-1">
-                <AlertTriangle className="w-4 h-4" /> {mfaError}
+                <AlertTriangle className="w-4 h-4" /> {tx(mfaError)}
               </p>
             )}
             <button
@@ -908,7 +909,7 @@ function SecuritySettings() {
               }}
               className="text-sm text-muted-foreground hover:text-white transition-colors"
             >
-              Cancel setup
+              {tx('Cancel setup')}
             </button>
           </div>
         )}
@@ -918,13 +919,12 @@ function SecuritySettings() {
           <div className="p-4 rounded-xl border border-green-500/20 glass space-y-4">
             <div className="flex items-center gap-2 text-green-400">
               <Shield className="w-5 h-5" />
-              <p className="font-medium">Two-Factor Authentication Enabled!</p>
+              <p className="font-medium">{tx('Two-Factor Authentication Enabled!')}</p>
             </div>
             {mfaBackupCodes.length > 0 && (
               <div>
                 <p className="text-sm text-muted-foreground mb-2">
-                  Save these backup codes somewhere safe. You can use them if you lose access to
-                  your authenticator app.
+                  {tx('Save these backup codes somewhere safe. You can use them if you lose access to your authenticator app.')}
                 </p>
                 <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-foreground/5 border border-foreground/10">
                   {mfaBackupCodes.map((code, i) => (
@@ -942,7 +942,7 @@ function SecuritySettings() {
               }}
               className="px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
-              Done
+              {tx('Done')}
             </button>
           </div>
         )}
@@ -950,9 +950,9 @@ function SecuritySettings() {
         {/* MFA Disable - Enter Code */}
         {mfaStep === 'disable' && (
           <div className="p-4 rounded-xl border border-red-500/20 glass space-y-4">
-            <p className="font-medium text-red-400">Disable Two-Factor Authentication</p>
+            <p className="font-medium text-red-400">{tx('Disable Two-Factor Authentication')}</p>
             <p className="text-sm text-muted-foreground">
-              Enter a code from your authenticator app to confirm disabling 2FA.
+              {tx('Enter a code from your authenticator app to confirm disabling 2FA.')}
             </p>
             <div className="flex gap-2">
               <input
@@ -969,12 +969,12 @@ function SecuritySettings() {
                 className="px-6 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
               >
                 {mfaLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                Disable
+                {tx('Disable')}
               </button>
             </div>
             {mfaError && (
               <p className="text-sm text-red-400 flex items-center gap-1">
-                <AlertTriangle className="w-4 h-4" /> {mfaError}
+                <AlertTriangle className="w-4 h-4" /> {tx(mfaError)}
               </p>
             )}
             <button
@@ -985,7 +985,7 @@ function SecuritySettings() {
               }}
               className="text-sm text-muted-foreground hover:text-white transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
           </div>
         )}
@@ -993,11 +993,11 @@ function SecuritySettings() {
 
       <div className="border-t border-foreground/10 pt-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-medium">API Keys</h3>
+          <h3 className="font-medium">{tx('API Keys')}</h3>
         </div>
 
         <Link to="/dashboard/api-keys" className="text-sm text-primary hover:underline">
-          Manage API keys
+          {tx('Manage API keys')}
         </Link>
       </div>
     </div>
@@ -1236,7 +1236,7 @@ export function IntegrationSettings() {
   };
 
   const deleteWebhook = (id: string) => {
-    if (confirm('Are you sure you want to delete this webhook?')) {
+    if (confirm(tx('Are you sure you want to delete this webhook?'))) {
       setWebhooks(webhooks.filter((w) => w.id !== id));
     }
   };
@@ -1287,9 +1287,9 @@ export function IntegrationSettings() {
           <IntegrationIcon type={integration.id} />
         </div>
         <div>
-          <p className="font-medium">{integration.name}</p>
+          <p className="font-medium">{tx(integration.name)}</p>
           {showDescription && (
-            <p className="text-sm text-muted-foreground">{integration.description}</p>
+            <p className="text-sm text-muted-foreground">{tx(integration.description)}</p>
           )}
           {!showDescription && (
             <p className="text-sm text-muted-foreground">
@@ -1301,7 +1301,7 @@ export function IntegrationSettings() {
       <div className="flex items-center gap-3">
         {integration.connected && (
           <span className="px-2.5 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
-            Connected
+            {tx('Connected')}
           </span>
         )}
         <button
@@ -1311,7 +1311,7 @@ export function IntegrationSettings() {
           }}
           className="px-3 py-1.5 rounded-xl text-xs font-medium border border-foreground/10 hover:bg-foreground/5 text-foreground/50 hover:text-foreground/80 transition-colors"
         >
-          View Setup
+          {tx('View Setup')}
         </button>
         <button
           onClick={(e) => {
@@ -1339,16 +1339,16 @@ export function IntegrationSettings() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="font-medium">Webhooks</h3>
+            <h3 className="font-medium">{tx('Webhooks')}</h3>
             <p className="text-sm text-muted-foreground">
-              Receive real-time notifications for platform events
+              {tx('Receive real-time notifications for platform events')}
             </p>
           </div>
           <button
             onClick={() => setShowAddWebhook(true)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            <span>+ Add Webhook Endpoint</span>
+            <span>{tx('+ Add Webhook Endpoint')}</span>
           </button>
         </div>
 
@@ -1364,28 +1364,28 @@ export function IntegrationSettings() {
                         key={event}
                         className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs"
                       >
-                        {event}
+                        {tx(event)}
                       </span>
                     ))}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 ml-4">
+                <div className="flex items-center gap-2 ms-4">
                   <span className="px-2.5 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
-                    Active
+                    {tx('Active')}
                   </span>
                   <button className="px-3 py-1.5 rounded-lg border border-foreground/10 hover:bg-foreground/5 text-sm">
-                    Edit
+                    {tx('Edit')}
                   </button>
                   <button
                     onClick={() => deleteWebhook(webhook.id)}
                     className="px-3 py-1.5 rounded-lg border border-red-500/30 hover:bg-red-500/10 text-red-400 text-sm"
                   >
-                    Delete
+                    {tx('Delete')}
                   </button>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Last triggered: {webhook.lastTriggered}
+                {tx('Last triggered: {{lastTriggered}}', { lastTriggered: webhook.lastTriggered })}
               </p>
             </div>
           ))}
@@ -1395,11 +1395,11 @@ export function IntegrationSettings() {
         {showAddWebhook && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
             <div className="w-full max-w-lg rounded-2xl border border-foreground/10 glass-strong p-6">
-              <h3 className="text-lg font-semibold mb-4">Add Webhook Endpoint</h3>
+              <h3 className="text-lg font-semibold mb-4">{tx('Add Webhook Endpoint')}</h3>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Endpoint URL</label>
+                  <label className="block text-sm font-medium mb-2">{tx('Endpoint URL')}</label>
                   <input
                     type="url"
                     value={newWebhookUrl}
@@ -1410,21 +1410,21 @@ export function IntegrationSettings() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">Events to Subscribe</label>
+                  <label className="block text-sm font-medium mb-2">{tx('Events to Subscribe')}</label>
                   <div className="grid grid-cols-2 gap-2">
                     {webhookEventTypes.map((event) => (
                       <button
                         key={event.id}
                         onClick={() => toggleWebhookEvent(event.id)}
                         className={cn(
-                          'p-3 rounded-xl border text-left transition-colors',
+                          'p-3 rounded-xl border text-start transition-colors',
                           newWebhookEvents.includes(event.id)
                             ? 'border-primary bg-primary/10'
                             : 'border-foreground/10 hover:border-foreground/20'
                         )}
                       >
-                        <p className="font-medium text-sm">{event.label}</p>
-                        <p className="text-xs text-muted-foreground">{event.description}</p>
+                        <p className="font-medium text-sm">{tx(event.label)}</p>
+                        <p className="text-xs text-muted-foreground">{tx(event.description)}</p>
                       </button>
                     ))}
                   </div>
@@ -1436,14 +1436,14 @@ export function IntegrationSettings() {
                   onClick={() => setShowAddWebhook(false)}
                   className="px-4 py-2 rounded-xl border border-foreground/10 hover:bg-foreground/5"
                 >
-                  Cancel
+                  {tx('Cancel')}
                 </button>
                 <button
                   onClick={addWebhook}
                   disabled={!newWebhookUrl || newWebhookEvents.length === 0}
                   className="px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
-                  Add Webhook
+                  {tx('Add Webhook')}
                 </button>
               </div>
             </div>
@@ -1454,12 +1454,12 @@ export function IntegrationSettings() {
       {/* Ad Platforms */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-medium">Ad Platforms</h3>
+          <h3 className="font-medium">{tx('Ad Platforms')}</h3>
           <button
             onClick={() => navigate('/dashboard/campaigns/connect')}
             className="px-4 py-2 rounded-xl text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            Manage Connections
+            {tx('Manage Connections')}
           </button>
         </div>
         <div className="space-y-3">
@@ -1475,7 +1475,7 @@ export function IntegrationSettings() {
 
       {/* Analytics & Tracking */}
       <div>
-        <h3 className="font-medium mb-3">Analytics & Tracking</h3>
+        <h3 className="font-medium mb-3">{tx('Analytics & Tracking')}</h3>
         <div className="space-y-3">
           {analyticsIntegrations.map((integration) => (
             <IntegrationCard
@@ -1490,7 +1490,7 @@ export function IntegrationSettings() {
 
       {/* Connected Services (E-commerce & Payments) */}
       <div>
-        <h3 className="font-medium mb-3">Connected Services</h3>
+        <h3 className="font-medium mb-3">{tx('Connected Services')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {commerceIntegrations.map((integration) => (
             <div
@@ -1501,15 +1501,15 @@ export function IntegrationSettings() {
               <div className={cn('p-3 rounded-xl bg-black/30 inline-flex mb-3', integration.color)}>
                 <IntegrationIcon type={integration.id} />
               </div>
-              <h4 className="font-medium mb-1">{integration.name}</h4>
-              <p className="text-xs text-muted-foreground mb-3">{integration.description}</p>
+              <h4 className="font-medium mb-1">{tx(integration.name)}</h4>
+              <p className="text-xs text-muted-foreground mb-3">{tx(integration.description)}</p>
               {integration.connected ? (
                 <span className="px-3 py-1.5 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30 inline-block">
-                  Connected
+                  {tx('Connected')}
                 </span>
               ) : (
                 <span className="px-3 py-1.5 rounded-full bg-gray-500/20 text-gray-400 text-xs font-medium border border-gray-500/30 inline-block">
-                  Not Connected
+                  {tx('Not Connected')}
                 </span>
               )}
             </div>
@@ -1529,7 +1529,7 @@ function PreferenceSettings() {
   // the same hook, so the two stay in sync. Local useState here was a
   // bug: it tracked a value nothing read, so clicks did nothing.
   const { theme, setTheme } = useTheme();
-  const [language, setLanguage] = useState(i18n.language);
+  const [language, setLanguage] = useState(i18n.language.split('-')[0]);
 
   const handleLanguageChange = (lang: string) => {
     setLanguage(lang);
@@ -1555,7 +1555,7 @@ function PreferenceSettings() {
                 theme === opt ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
               )}
             >
-              {opt}
+              {tx(opt)}
             </button>
           ))}
         </div>
@@ -1568,7 +1568,8 @@ function PreferenceSettings() {
           onChange={(e) => handleLanguageChange(e.target.value)}
           className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
-          <option value="en">English</option>
+          <option value="en">{tx('English')}</option>
+          <option value="ar">العربية</option>
           <option value="uk">Українська</option>
         </select>
       </div>
@@ -1638,25 +1639,25 @@ function PriceMetricsToggle() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <p className="font-medium">Show Price Metrics</p>
+              <p className="font-medium">{tx('Show Price Metrics')}</p>
               {saveStatus === 'saving' && (
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Loader2 className="w-3 h-3 animate-spin" />
-                  Saving...
+                  {tx('Saving...')}
                 </span>
               )}
               {saveStatus === 'saved' && (
                 <span className="flex items-center gap-1 text-xs text-green-500">
                   <Check className="w-3 h-3" />
-                  Saved
+                  {tx('Saved')}
                 </span>
               )}
               {saveStatus === 'error' && (
-                <span className="text-xs text-red-500">Failed to save</span>
+                <span className="text-xs text-red-500">{tx('Failed to save')}</span>
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              Toggle visibility of spend, revenue, ROAS, and CPA across all dashboard views
+              {tx('Toggle visibility of spend, revenue, ROAS, and CPA across all dashboard views')}
             </p>
           </div>
         </div>
@@ -1671,7 +1672,7 @@ function PriceMetricsToggle() {
           <span
             className={cn(
               'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-              showPriceMetrics ? 'translate-x-7' : 'translate-x-1'
+              showPriceMetrics ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
             )}
           />
         </button>
@@ -1797,7 +1798,7 @@ function MetricVisibilitySettings() {
       <div className="border-t pt-6">
         <div className="flex items-center gap-2 mb-4">
           <Eye className="w-5 h-5 text-muted-foreground" />
-          <h3 className="font-medium">Metric Visibility</h3>
+          <h3 className="font-medium">{tx('Metric Visibility')}</h3>
         </div>
         <div className="flex items-center justify-center p-4">
           <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
@@ -1811,27 +1812,26 @@ function MetricVisibilitySettings() {
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Eye className="w-5 h-5 text-muted-foreground" />
-          <h3 className="font-medium">Metric Visibility</h3>
+          <h3 className="font-medium">{tx('Metric Visibility')}</h3>
         </div>
         {saveStatus !== 'idle' && (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {saveStatus === 'saving' ? (
               <>
                 <Loader2 className="w-3 h-3 animate-spin" />
-                Saving...
+                {tx('Saving...')}
               </>
             ) : (
               <>
                 <Check className="w-3 h-3 text-green-500" />
-                Saved
+                {tx('Saved')}
               </>
             )}
           </span>
         )}
       </div>
       <p className="text-sm text-muted-foreground mb-4">
-        Choose which metrics to show on the dashboard. Hidden metrics will not appear in cards or
-        tables.
+        {tx('Choose which metrics to show on the dashboard. Hidden metrics will not appear in cards or tables.')}
       </p>
       <div className="space-y-3">
         {metricsByCategory.map((cat) => {
@@ -1843,23 +1843,23 @@ function MetricVisibilitySettings() {
               <div className="flex items-center justify-between p-3 bg-muted/30">
                 <button
                   onClick={() => toggleExpand(cat.id)}
-                  className="flex items-center gap-2 flex-1 text-left"
+                  className="flex items-center gap-2 flex-1 text-start"
                 >
                   {isExpanded ? (
                     <ChevronDown className="w-4 h-4 text-muted-foreground" />
                   ) : (
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                    <ChevronRight className="rtl-flip w-4 h-4 text-muted-foreground" />
                   )}
-                  <span className="text-sm font-medium">{cat.label}</span>
+                  <span className="text-sm font-medium">{tx(cat.label)}</span>
                   <span className="text-xs text-muted-foreground">
-                    ({cat.visibleCount}/{cat.totalCount} visible)
+                    {tx('({{visibleCount}}/{{totalCount}} visible)', { visibleCount: cat.visibleCount, totalCount: cat.totalCount })}
                   </span>
                 </button>
                 <button
                   onClick={() => handleToggleCategory(cat.id, allVisible ? 'hide' : 'show')}
                   className="text-xs px-2 py-1 rounded border hover:bg-muted transition-colors text-muted-foreground"
                 >
-                  {allVisible ? 'Hide All' : 'Show All'}
+                  {allVisible ? tx('Hide All') : tx('Show All')}
                 </button>
               </div>
               {/* Metric rows */}
@@ -1881,16 +1881,16 @@ function MetricVisibilitySettings() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className={cn('text-sm', isHidden && 'text-muted-foreground')}>
-                                {getMetricLabel(metric.id)}
+                                {tx(getMetricLabel(metric.id))}
                               </span>
                               {metric.showWithCostTrigger && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold uppercase">
-                                  Cost
+                                  {tx('Cost')}
                                 </span>
                               )}
                               {metric.isPriceMetric && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase">
-                                  Price
+                                  {tx('Price')}
                                 </span>
                               )}
                             </div>
@@ -1903,7 +1903,7 @@ function MetricVisibilitySettings() {
                                     PLATFORM_BADGE_COLORS[p]
                                   )}
                                 >
-                                  {PLATFORM_BADGE_LABELS[p]}
+                                  {tx(PLATFORM_BADGE_LABELS[p])}
                                 </span>
                               ))}
                             </div>
@@ -1912,14 +1912,14 @@ function MetricVisibilitySettings() {
                         <button
                           onClick={() => handleToggle(metric.id)}
                           className={cn(
-                            'relative w-10 h-5 rounded-full transition-colors shrink-0 ml-3',
+                            'relative w-10 h-5 rounded-full transition-colors shrink-0 ms-3',
                             !isHidden ? 'bg-primary' : 'bg-muted'
                           )}
                         >
                           <span
                             className={cn(
                               'absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform',
-                              !isHidden ? 'translate-x-5' : 'translate-x-0.5'
+                              !isHidden ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0.5 rtl:-translate-x-0.5'
                             )}
                           />
                         </button>
@@ -1959,8 +1959,8 @@ function BillingSettings() {
       window.location.href = portal_url;
     } catch {
       toast({
-        title: 'Error',
-        description: 'Could not open billing portal.',
+        title: tx('Error'),
+        description: tx('Could not open billing portal.'),
         variant: 'destructive',
       });
     }
@@ -1969,20 +1969,20 @@ function BillingSettings() {
   const handleCancel = async () => {
     if (
       !confirm(
-        'Are you sure you want to cancel your subscription? You will retain access until the end of the current period.'
+        tx('Are you sure you want to cancel your subscription? You will retain access until the end of the current period.')
       )
     )
       {return;}
     try {
       await cancelSub.mutateAsync(undefined);
       toast({
-        title: 'Subscription canceled',
-        description: 'Your plan will remain active until the end of the billing period.',
+        title: tx('Subscription canceled'),
+        description: tx('Your plan will remain active until the end of the billing period.'),
       });
     } catch {
       toast({
-        title: 'Error',
-        description: 'Failed to cancel subscription.',
+        title: tx('Error'),
+        description: tx('Failed to cancel subscription.'),
         variant: 'destructive',
       });
     }
@@ -1992,13 +1992,13 @@ function BillingSettings() {
     try {
       await reactivateSub.mutateAsync();
       toast({
-        title: 'Subscription reactivated',
-        description: 'Your plan will continue as normal.',
+        title: tx('Subscription reactivated'),
+        description: tx('Your plan will continue as normal.'),
       });
     } catch {
       toast({
-        title: 'Error',
-        description: 'Failed to reactivate subscription.',
+        title: tx('Error'),
+        description: tx('Failed to reactivate subscription.'),
         variant: 'destructive',
       });
     }
@@ -2020,7 +2020,7 @@ function BillingSettings() {
   };
 
   const formatDate = (d: string | null | undefined) =>
-    d ? new Date(d).toLocaleDateString() : '--';
+    d ? new Date(d).toLocaleDateString(dateLocale()) : '--';
   const formatCurrency = (amount: number, currency = 'usd') =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount / 100);
 
@@ -2041,7 +2041,7 @@ function BillingSettings() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div>
-              <p className="font-medium capitalize">{planName} Plan</p>
+              <p className="font-medium capitalize">{tx('{{planName}} Plan', { planName: tx(planName) })}</p>
               <div className="flex items-center gap-2 mt-1">
                 <span
                   className={cn(
@@ -2049,11 +2049,11 @@ function BillingSettings() {
                     statusColor(sub?.status)
                   )}
                 >
-                  {sub?.status || 'inactive'}
+                  {sub?.status || tx('inactive')}
                 </span>
                 {isCanceling && (
                   <span className="text-xs text-amber-600">
-                    Cancels {formatDate(sub?.current_period_end)}
+                    {tx('Cancels {{current_period_end}}', { current_period_end: formatDate(sub?.current_period_end) })}
                   </span>
                 )}
               </div>
@@ -2063,7 +2063,7 @@ function BillingSettings() {
                 </p>
               )}
               {sub?.trial_end && (
-                <p className="text-sm text-blue-600 mt-1">Trial ends {formatDate(sub.trial_end)}</p>
+                <p className="text-sm text-blue-600 mt-1">{tx('Trial ends {{trial_end}}', { trial_end: formatDate(sub.trial_end) })}</p>
               )}
             </div>
           </div>
@@ -2075,14 +2075,14 @@ function BillingSettings() {
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm disabled:opacity-50"
               >
                 {reactivateSub.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
-                Reactivate
+                {tx('Reactivate')}
               </button>
             ) : (
               <button
                 onClick={() => navigate('/checkout')}
                 className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm"
               >
-                Upgrade Plan
+                {tx('Upgrade Plan')}
               </button>
             )}
           </div>
@@ -2094,7 +2094,7 @@ function BillingSettings() {
         <div className="p-4 rounded-lg border">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Next payment</p>
+              <p className="text-sm text-muted-foreground">{tx('Next payment')}</p>
               <p className="font-medium">
                 {formatCurrency(
                   overview.upcoming_invoice.amount_due,
@@ -2119,7 +2119,7 @@ function BillingSettings() {
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg border hover:bg-muted transition-colors text-sm disabled:opacity-50"
           >
             {createPortal.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
-            Manage Subscription
+            {tx('Manage Subscription')}
           </button>
         </div>
         <div className="p-4 rounded-lg border">
@@ -2135,21 +2135,21 @@ function BillingSettings() {
                       </p>
                       {pm.exp_month && (
                         <p className="text-xs text-muted-foreground">
-                          Expires {pm.exp_month}/{pm.exp_year}
+                          {tx('Expires {{exp_month}}/{{exp_year}}', { exp_month: pm.exp_month, exp_year: pm.exp_year })}
                         </p>
                       )}
                     </div>
                   </div>
                   {pm.is_default && (
                     <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                      Default
+                      {tx('Default')}
                     </span>
                   )}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-center py-2">No payment method on file.</p>
+            <p className="text-muted-foreground text-center py-2">{tx('No payment method on file.')}</p>
           )}
         </div>
       </div>
@@ -2169,27 +2169,27 @@ function BillingSettings() {
                   <tr className="border-b bg-muted/50">
                     <th
                       scope="col"
-                      className="text-left px-4 py-2 font-medium text-muted-foreground"
+                      className="text-start px-4 py-2 font-medium text-muted-foreground"
                     >
-                      Date
+                      {tx('Date')}
                     </th>
                     <th
                       scope="col"
-                      className="text-left px-4 py-2 font-medium text-muted-foreground"
+                      className="text-start px-4 py-2 font-medium text-muted-foreground"
                     >
-                      Amount
+                      {tx('Amount')}
                     </th>
                     <th
                       scope="col"
-                      className="text-left px-4 py-2 font-medium text-muted-foreground"
+                      className="text-start px-4 py-2 font-medium text-muted-foreground"
                     >
-                      Status
+                      {tx('Status')}
                     </th>
                     <th
                       scope="col"
-                      className="text-right px-4 py-2 font-medium text-muted-foreground"
+                      className="text-end px-4 py-2 font-medium text-muted-foreground"
                     >
-                      Invoice
+                      {tx('Invoice')}
                     </th>
                   </tr>
                 </thead>
@@ -2214,7 +2214,7 @@ function BillingSettings() {
                           {inv.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-end">
                         {inv.invoice_pdf ? (
                           <a
                             href={inv.invoice_pdf}
@@ -2223,7 +2223,7 @@ function BillingSettings() {
                             className="inline-flex items-center gap-1 text-primary hover:underline"
                           >
                             <Download className="w-3.5 h-3.5" />
-                            PDF
+                            {tx('PDF')}
                           </a>
                         ) : inv.hosted_invoice_url ? (
                           <a
@@ -2232,7 +2232,7 @@ function BillingSettings() {
                             rel="noopener noreferrer"
                             className="text-primary hover:underline"
                           >
-                            View
+                            {tx('View')}
                           </a>
                         ) : (
                           <span className="text-muted-foreground">--</span>
@@ -2246,8 +2246,8 @@ function BillingSettings() {
           ) : (
             <div className="p-6 text-center text-muted-foreground">
               <CreditCard className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p>No billing history available</p>
-              <p className="text-sm mt-1">Invoices will appear here once billing is configured</p>
+              <p>{tx('No billing history available')}</p>
+              <p className="text-sm mt-1">{tx('Invoices will appear here once billing is configured')}</p>
             </div>
           )}
         </div>
@@ -2262,7 +2262,7 @@ function BillingSettings() {
             className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700 transition-colors disabled:opacity-50"
           >
             {cancelSub.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
-            Cancel Subscription
+            {tx('Cancel Subscription')}
           </button>
         </div>
       )}
@@ -2295,21 +2295,21 @@ function ComparePlansPanel() {
 
   return (
     <div className="pt-6 border-t space-y-3">
-      <h3 className="text-base font-semibold">Compare plans</h3>
+      <h3 className="text-base font-semibold">{tx('Compare plans')}</h3>
       <p className="text-sm text-muted-foreground">
-        What's included in each tier. Limits sourced from the backend tier registry.
+        {tx('What\'s included in each tier. Limits sourced from the backend tier registry.')}
       </p>
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-left font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          <thead className="bg-muted/40 text-start font-mono text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
-              <th className="px-4 py-2">Limit</th>
+              <th className="px-4 py-2">{tx('Limit')}</th>
               {tiers.map((t) => (
                 <th key={t.tier} className="px-4 py-2 capitalize">
-                  {t.tier}
+                  {tx(t.tier)}
                   {t.is_current && (
-                    <span className="ml-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] text-primary">
-                      current
+                    <span className="ms-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] text-primary">
+                      {tx('current')}
                     </span>
                   )}
                 </th>
@@ -2319,7 +2319,7 @@ function ComparePlansPanel() {
           <tbody>
             {limitKeys.map((key) => (
               <tr key={key} className="border-t">
-                <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{key}</td>
+                <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{tx(key)}</td>
                 {tiers.map((t) => (
                   <td key={t.tier} className="px-4 py-2 tabular-nums">
                     {String(limits?.[t.tier]?.[key] ?? '—')}
@@ -2333,7 +2333,7 @@ function ComparePlansPanel() {
                   colSpan={tiers.length + 1}
                   className="px-4 py-3 text-center text-muted-foreground"
                 >
-                  No limit data available.
+                  {tx('No limit data available.')}
                 </td>
               </tr>
             )}
@@ -2362,8 +2362,8 @@ function GDPRSettings() {
     } catch {
       setExportStatus('idle');
       toast({
-        title: 'Export failed',
-        description: 'Your data could not be exported. Try again.',
+        title: tx('Export failed'),
+        description: tx('Your data could not be exported. Try again.'),
         variant: 'destructive',
       });
     }
@@ -2473,10 +2473,9 @@ function TrustEngineSettings() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold">Trust Engine Configuration</h2>
+          <h2 className="text-lg font-semibold">{tx('Trust Engine Configuration')}</h2>
           <p className="text-sm text-muted-foreground">
-            Configure signal health thresholds that control when automations can execute. The Trust
-            Engine ensures automations only run when signal quality meets safety requirements.
+            {tx('Configure signal health thresholds that control when automations can execute. The Trust Engine ensures automations only run when signal quality meets safety requirements.')}
           </p>
         </div>
         <button
@@ -2490,12 +2489,12 @@ function TrustEngineSettings() {
           )}
         >
           {saveStatus === 'saving'
-            ? 'Saving…'
+            ? tx('Saving…')
             : saveStatus === 'saved'
-              ? 'Saved ✓'
+              ? tx('Saved ✓')
               : saveStatus === 'error'
-                ? 'Retry'
-                : 'Save thresholds'}
+                ? tx('Retry')
+                : tx('Save thresholds')}
         </button>
       </div>
 
@@ -2504,9 +2503,9 @@ function TrustEngineSettings() {
         <div className="p-4 rounded-xl border border-green-500/20 bg-green-500/5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <label className="font-medium text-green-400">Healthy Threshold</label>
+              <label className="font-medium text-green-400">{tx('Healthy Threshold')}</label>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Signal health at or above this value enables autopilot execution
+                {tx('Signal health at or above this value enables autopilot execution')}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -2533,9 +2532,9 @@ function TrustEngineSettings() {
         <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <label className="font-medium text-amber-400">Degraded Threshold</label>
+              <label className="font-medium text-amber-400">{tx('Degraded Threshold')}</label>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Below healthy but above this value triggers alerts and holds execution
+                {tx('Below healthy but above this value triggers alerts and holds execution')}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -2561,9 +2560,9 @@ function TrustEngineSettings() {
         {/* Below Degraded Info */}
         <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5">
           <div>
-            <label className="font-medium text-red-400">Unhealthy Zone</label>
+            <label className="font-medium text-red-400">{tx('Unhealthy Zone')}</label>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Below {degradedThreshold}: All automations blocked. Manual action required.
+              {tx('Below {{degradedThreshold}}: All automations blocked. Manual action required.', { degradedThreshold })}
             </p>
           </div>
         </div>
@@ -2572,10 +2571,9 @@ function TrustEngineSettings() {
         <div className="p-4 rounded-xl border border-foreground/10 bg-foreground/5">
           <div className="flex items-center justify-between">
             <div>
-              <label className="font-medium">Autopilot Mode</label>
+              <label className="font-medium">{tx('Autopilot Mode')}</label>
               <p className="text-sm text-muted-foreground mt-0.5">
-                When enabled, automations execute automatically when signal health is above the
-                healthy threshold ({healthyThreshold})
+                {tx('When enabled, automations execute automatically when signal health is above the healthy threshold ({{healthyThreshold}})', { healthyThreshold })}
               </p>
             </div>
             <button
@@ -2588,7 +2586,7 @@ function TrustEngineSettings() {
               <span
                 className={cn(
                   'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-                  autopilotEnabled ? 'translate-x-7' : 'translate-x-1'
+                  autopilotEnabled ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
                 )}
               />
             </button>
@@ -2597,27 +2595,25 @@ function TrustEngineSettings() {
 
         {/* Visual summary */}
         <div className="p-4 rounded-xl border border-foreground/10 bg-foreground/5">
-          <h3 className="font-medium mb-3">Trust Gate Logic</h3>
+          <h3 className="font-medium mb-3">{tx('Trust Gate Logic')}</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-3">
               <span className="w-3 h-3 rounded-full bg-green-500" />
               <span>
-                Score {'>='} {healthyThreshold}: <strong className="text-green-400">PASS</strong> -
-                Autopilot {autopilotEnabled ? 'executes' : 'disabled (manual only)'}
+                {tx('Score >= {{healthyThreshold}}:', { healthyThreshold })} <strong className="text-green-400">{tx('PASS')}</strong> {tx('- Autopilot {{autopilotEnabled}}', { autopilotEnabled: autopilotEnabled ? tx('executes') : tx('disabled (manual only)') })}
               </span>
             </div>
             <div className="flex items-center gap-3">
               <span className="w-3 h-3 rounded-full bg-amber-500" />
               <span>
-                Score {degradedThreshold}-{healthyThreshold - 1}:{' '}
-                <strong className="text-amber-400">HOLD</strong> - Alert only, no auto-execution
+                {tx('Score {{degradedThreshold}}-{{healthyThreshold}}:', { degradedThreshold, healthyThreshold: healthyThreshold - 1 })}{' '}
+                <strong className="text-amber-400">{tx('HOLD')}</strong> {tx('- Alert only, no auto-execution')}
               </span>
             </div>
             <div className="flex items-center gap-3">
               <span className="w-3 h-3 rounded-full bg-red-500" />
               <span>
-                Score {'<'} {degradedThreshold}: <strong className="text-red-400">BLOCK</strong> -
-                Manual action required
+                {tx('Score < {{degradedThreshold}}:', { degradedThreshold })} <strong className="text-red-400">{tx('BLOCK')}</strong> {tx('- Manual action required')}
               </span>
             </div>
           </div>

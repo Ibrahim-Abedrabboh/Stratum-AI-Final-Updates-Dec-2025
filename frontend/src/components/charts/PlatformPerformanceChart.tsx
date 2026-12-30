@@ -19,6 +19,7 @@ import { PlatformSummary } from '@/types/dashboard'
 import { ChartSkeleton } from '@/components/ui/Skeleton'
 import { NoChartDataState } from '@/components/ui/EmptyState'
 import { ErrorBoundary, ChartErrorFallback } from '@/components/ui/ErrorBoundary'
+import { tx } from '@/i18n/tx'
 
 interface PlatformPerformanceChartProps {
   data: PlatformSummary[]
@@ -39,8 +40,8 @@ function PlatformPerformanceChartInner({
 
   return (
     <div className="rounded-xl border bg-card p-6">
-      <h3 className="text-lg font-semibold text-foreground mb-4">{title}</h3>
-      <div style={{ height }} role="img" aria-label={`${title} showing spend and revenue comparison`}>
+      <h3 className="text-lg font-semibold text-foreground mb-4">{tx(title)}</h3>
+      <div style={{ height }} role="img" aria-label={tx('{{title}} showing spend and revenue comparison', { title: tx(title) })}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
@@ -93,14 +94,14 @@ function PlatformPerformanceChartInner({
             />
             <Bar
               dataKey="spend"
-              name="Spend"
+              name={tx('Spend')}
               fill="url(#spendGradient)"
               radius={[4, 4, 0, 0]}
               animationDuration={chartTheme.animation.duration}
             />
             <Bar
               dataKey="revenue"
-              name="Revenue"
+              name={tx('Revenue')}
               fill="url(#revenueGradient)"
               radius={[4, 4, 0, 0]}
               animationDuration={chartTheme.animation.duration}

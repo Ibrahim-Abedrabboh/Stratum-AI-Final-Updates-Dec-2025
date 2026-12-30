@@ -29,6 +29,7 @@ import {
   TrashIcon,
   ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 interface Competitor {
   id: number
@@ -122,7 +123,7 @@ export function Competitors() {
 
   // Handle delete competitor
   const handleDeleteCompetitor = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this competitor?')) return
+    if (!confirm(tx('Are you sure you want to delete this competitor?'))) return
     try {
       await deleteCompetitor.mutateAsync(id)
       refetchCompetitors()
@@ -170,11 +171,11 @@ export function Competitors() {
   )
 
   const formatLastRefresh = (date: Date | null) => {
-    if (!date) return 'Never'
+    if (!date) return tx('Never')
     const hours = Math.floor((Date.now() - date.getTime()) / (60 * 60 * 1000))
-    if (hours < 1) return 'Just now'
-    if (hours < 24) return `${hours}h ago`
-    return `${Math.floor(hours / 24)}d ago`
+    if (hours < 1) return tx('Just now')
+    if (hours < 24) return tx('{{hours}}h ago', { hours })
+    return tx('{{days}}d ago', { days: Math.floor(hours / 24) })
   }
 
   // Stats — counts of things we observed, not estimates of things we did not.
@@ -193,15 +194,15 @@ export function Competitors() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Competitor Intelligence</h1>
-          <p className="text-muted-foreground">Track competitor activity and market share</p>
+          <h1 className="text-2xl font-bold text-foreground">{tx('Competitor Intelligence')}</h1>
+          <p className="text-muted-foreground">{tx('Track competitor activity and market share')}</p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <PlusIcon className="w-4 h-4" />
-          Add Competitor
+          {tx('Add Competitor')}
         </button>
       </div>
 
@@ -210,32 +211,32 @@ export function Competitors() {
           also divided by competitors.length, rendering NaN% on an empty list. */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground mb-1">Tracked Competitors</div>
+          <div className="text-sm text-muted-foreground mb-1">{tx('Tracked Competitors')}</div>
           <div className="text-2xl font-bold">{stats.totalCompetitors}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground mb-1">Successfully Scanned</div>
+          <div className="text-sm text-muted-foreground mb-1">{tx('Successfully Scanned')}</div>
           <div className="text-2xl font-bold">{stats.scanned}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground mb-1">Running Ads</div>
+          <div className="text-sm text-muted-foreground mb-1">{tx('Running Ads')}</div>
           <div className="text-2xl font-bold text-green-500">{stats.runningAds}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground mb-1">Active Ads Seen</div>
+          <div className="text-sm text-muted-foreground mb-1">{tx('Active Ads Seen')}</div>
           <div className="text-2xl font-bold">{stats.totalActiveAds}</div>
         </div>
       </div>
 
       {/* Search */}
       <div className="relative max-w-md">
-        <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+        <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Search competitors..."
+          placeholder={tx('Search competitors...')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
 
@@ -243,7 +244,7 @@ export function Competitors() {
       {isLoadingCompetitors && (
         <div className="flex items-center justify-center gap-2 py-12 text-muted-foreground">
           <ArrowPathIcon className="w-5 h-5 animate-spin" />
-          Loading competitors...
+          {tx('Loading competitors...')}
         </div>
       )}
 
@@ -251,16 +252,16 @@ export function Competitors() {
       {!isLoadingCompetitors && competitors.length === 0 && (
         <div className="text-center py-12 rounded-xl border bg-card">
           <EyeIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">No competitors tracked yet</h3>
+          <h3 className="text-lg font-semibold mb-2">{tx('No competitors tracked yet')}</h3>
           <p className="text-muted-foreground mb-4 max-w-md mx-auto">
-            Start tracking your competitors to monitor their ad spend, keyword overlap, and share of voice.
+            {tx('Start tracking your competitors to monitor their ad spend, keyword overlap, and share of voice.')}
           </p>
           <button
             onClick={() => setIsModalOpen(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
-            Add Your First Competitor
+            {tx('Add Your First Competitor')}
           </button>
         </div>
       )}
@@ -299,12 +300,12 @@ export function Competitors() {
                       : 'bg-muted text-muted-foreground'
                 )}>
                   {competitor.activeAds === null
-                    ? 'Ad activity unknown'
+                    ? tx('Ad activity unknown')
                     : competitor.activeAds > 0
-                      ? 'Active on Meta'
-                      : 'No ads detected'}
+                      ? tx('Active on Meta')
+                      : tx('No ads detected')}
                 </span>
-                <button aria-label="More options" className="p-1 rounded hover:bg-muted transition-colors">
+                <button aria-label={tx('More options')} className="p-1 rounded hover:bg-muted transition-colors">
                   <EllipsisHorizontalIcon className="w-5 h-5" />
                 </button>
               </div>
@@ -312,17 +313,17 @@ export function Competitors() {
 
             <div className="grid grid-cols-2 gap-4 mb-4">
               <div>
-                <div className="text-sm text-muted-foreground">Active ads</div>
+                <div className="text-sm text-muted-foreground">{tx('Active ads')}</div>
                 <div className="font-semibold">
                   {competitor.activeAds === null ? (
-                    <span className="text-muted-foreground">Unknown</span>
+                    <span className="text-muted-foreground">{tx('Unknown')}</span>
                   ) : (
                     competitor.activeAds
                   )}
                 </div>
               </div>
               <div>
-                <div className="text-sm text-muted-foreground">Platforms</div>
+                <div className="text-sm text-muted-foreground">{tx('Platforms')}</div>
                 <div className="font-semibold">
                   {competitor.platforms.length > 0 ? (
                     competitor.platforms.join(', ')
@@ -336,13 +337,13 @@ export function Competitors() {
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">
                 {competitor.source === 'meta_ad_library'
-                  ? 'Meta Ad Library'
+                  ? tx('Meta Ad Library')
                   : competitor.source === 'website_scrape'
-                    ? 'Website scrape'
-                    : 'Not reachable'}
+                    ? tx('Website scrape')
+                    : tx('Not reachable')}
               </span>
               <span className="text-muted-foreground">
-                Scanned {formatLastRefresh(competitor.lastScanned)}
+                {tx('Scanned {{lastScanned}}', { lastScanned: formatLastRefresh(competitor.lastScanned) })}
               </span>
             </div>
 
@@ -359,10 +360,10 @@ export function Competitors() {
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
-                title={`Search "${competitor.name}" in Meta Ads Library`}
+                title={tx('Search "{{name}}" in Meta Ads Library', { name: competitor.name })}
               >
                 <span className="font-bold">M</span>
-                Meta Ads Library
+                {tx('Meta Ads Library')}
                 <ArrowTopRightOnSquareIcon className="w-3 h-3" />
               </a>
               <a
@@ -371,10 +372,10 @@ export function Competitors() {
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
-                title={`Search "${competitor.name}" in Google Transparency`}
+                title={tx('Search "{{name}}" in Google Transparency', { name: competitor.name })}
               >
                 <span className="font-bold">G</span>
-                Google Transparency
+                {tx('Google Transparency')}
                 <ArrowTopRightOnSquareIcon className="w-3 h-3" />
               </a>
               <button
@@ -382,8 +383,8 @@ export function Competitors() {
                   e.stopPropagation()
                   handleDeleteCompetitor(competitor.id)
                 }}
-                className="ml-auto p-1.5 rounded-md text-red-500 hover:bg-red-500/10 transition-colors"
-                title="Delete competitor"
+                className="ms-auto p-1.5 rounded-md text-red-500 hover:bg-red-500/10 transition-colors"
+                title={tx('Delete competitor')}
               >
                 <TrashIcon className="w-4 h-4" />
               </button>
@@ -397,7 +398,7 @@ export function Competitors() {
       {!isLoadingCompetitors && competitors.length > 0 && filteredCompetitors.length === 0 && (
         <div className="text-center py-12">
           <MagnifyingGlassIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">No competitors match your search</p>
+          <p className="text-muted-foreground">{tx('No competitors match your search')}</p>
         </div>
       )}
 
@@ -415,9 +416,9 @@ export function Competitors() {
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b">
               <div>
-                <h2 className="text-xl font-semibold">Add Competitor</h2>
+                <h2 className="text-xl font-semibold">{tx('Add Competitor')}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Track competitor ads via Meta Ads Library & Google Transparency
+                  {tx('Track competitor ads via Meta Ads Library & Google Transparency')}
                 </p>
               </div>
               <button
@@ -433,13 +434,13 @@ export function Competitors() {
               {/* Competitor Name */}
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Competitor Name *
+                  {tx('Competitor Name *')}
                 </label>
                 <input
                   type="text"
                   value={newCompetitor.name}
                   onChange={(e) => setNewCompetitor(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="e.g., Competitor Inc"
+                  placeholder={tx('e.g., Competitor Inc')}
                   className="w-full px-4 py-2.5 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
               </div>
@@ -447,24 +448,24 @@ export function Competitors() {
               {/* Domain/Website */}
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Website / Domain *
+                  {tx('Website / Domain *')}
                 </label>
                 <input
                   type="text"
                   value={newCompetitor.domain}
                   onChange={(e) => setNewCompetitor(prev => ({ ...prev, domain: e.target.value }))}
-                  placeholder="e.g., competitor.com"
+                  placeholder={tx('e.g., competitor.com')}
                   className="w-full px-4 py-2.5 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Used to search ads in Meta Ads Library and Google Transparency
+                  {tx('Used to search ads in Meta Ads Library and Google Transparency')}
                 </p>
               </div>
 
               {/* Country Selection */}
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Competitor's Country *
+                  {tx('Competitor\'s Country *')}
                 </label>
                 <select
                   value={newCompetitor.country}
@@ -473,19 +474,19 @@ export function Competitors() {
                 >
                   {COUNTRIES.map((country) => (
                     <option key={country.code} value={country.code}>
-                      {country.flag} {country.name}
+                      {country.flag} {tx(country.name)}
                     </option>
                   ))}
                 </select>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Select the country where competitor runs ads (for Meta Ads Library filter)
+                  {tx('Select the country where competitor runs ads (for Meta Ads Library filter)')}
                 </p>
               </div>
 
               {/* Platform Selection */}
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Platforms to Track
+                  {tx('Platforms to Track')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {PLATFORMS.map((platform) => (
@@ -503,7 +504,7 @@ export function Competitors() {
                       <span className="w-5 h-5 rounded bg-muted flex items-center justify-center text-xs font-bold">
                         {platform.icon}
                       </span>
-                      <span className="text-sm">{platform.name}</span>
+                      <span className="text-sm">{tx(platform.name)}</span>
                       {newCompetitor.platforms.includes(platform.id) && (
                         <CheckIcon className="w-4 h-4" />
                       )}
@@ -515,7 +516,7 @@ export function Competitors() {
               {/* Quick Links Preview - shows when name is entered */}
               {newCompetitor.name && (
                 <div className="p-4 rounded-lg bg-muted/50 space-y-3">
-                  <p className="text-sm font-medium">Preview Ad Library Links for "{newCompetitor.name}":</p>
+                  <p className="text-sm font-medium">{tx('Preview Ad Library Links for "{{name}}":', { name: tx(newCompetitor.name) })}</p>
                   <div className="space-y-2">
                     <a
                       href={getMetaAdsLibraryUrl(newCompetitor.name, newCompetitor.country)}
@@ -524,7 +525,7 @@ export function Competitors() {
                       className="flex items-center gap-2 text-sm text-primary hover:underline"
                     >
                       <ArrowTopRightOnSquareIcon className="w-4 h-4" />
-                      Search "{newCompetitor.name}" in Meta Ads Library ({COUNTRIES.find(c => c.code === newCompetitor.country)?.name})
+                      {tx('Search "{{name}}" in Meta Ads Library ({{name2}})', { name: tx(newCompetitor.name), name2: tx(COUNTRIES.find(c => c.code === newCompetitor.country)?.name) })}
                     </a>
                     <a
                       href={getGoogleTransparencyUrl(newCompetitor.name)}
@@ -533,7 +534,7 @@ export function Competitors() {
                       className="flex items-center gap-2 text-sm text-primary hover:underline"
                     >
                       <ArrowTopRightOnSquareIcon className="w-4 h-4" />
-                      Search "{newCompetitor.name}" in Google Ads Transparency
+                      {tx('Search "{{name}}" in Google Ads Transparency', { name: tx(newCompetitor.name) })}
                     </a>
                   </div>
                 </div>
@@ -546,7 +547,7 @@ export function Competitors() {
                 onClick={() => setIsModalOpen(false)}
                 className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleAddCompetitor}
@@ -556,12 +557,12 @@ export function Competitors() {
                 {isSubmitting ? (
                   <>
                     <ArrowPathIcon className="w-4 h-4 animate-spin" />
-                    Adding...
+                    {tx('Adding...')}
                   </>
                 ) : (
                   <>
                     <PlusIcon className="w-4 h-4" />
-                    Add Competitor
+                    {tx('Add Competitor')}
                   </>
                 )}
               </button>

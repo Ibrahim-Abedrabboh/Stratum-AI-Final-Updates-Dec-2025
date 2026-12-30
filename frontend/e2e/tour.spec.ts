@@ -45,7 +45,7 @@ for (const lang of ['en', 'ar'] as const) {
       await page.goto('/dashboard/overview')
       await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr')
 
-      await page.getByRole('button', { name: 'Learning Hub', exact: true }).click()
+      await page.getByRole('button', { name: /^(Learning Hub|مركز التعلّم)$/ }).click()
       await page.getByRole('button', { name: COPY[lang].learningHub.restartTour }).click()
 
       const tooltip = page.getByRole('alertdialog')

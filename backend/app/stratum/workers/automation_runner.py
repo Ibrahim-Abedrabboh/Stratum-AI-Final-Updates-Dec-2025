@@ -525,9 +525,7 @@ async def run_autopilot_for_account(
             adsets = await adapter.get_adsets(account_id, campaign.campaign_id)
 
             # Calculate signal health
-            signal_health = calculator.calculate(
-                platform=platform_enum,
-                account_id=account_id,
+            signal_health = calculator.calculate_from_platform_data(
                 emq_scores=emq_scores,
                 recent_metrics=[metrics],
             )

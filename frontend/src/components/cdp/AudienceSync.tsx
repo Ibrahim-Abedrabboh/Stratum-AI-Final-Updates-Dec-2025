@@ -43,6 +43,7 @@ import {
   useSyncHistory,
   useTriggerSync,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Platform configurations
 const PLATFORM_CONFIG: Record<
@@ -146,7 +147,7 @@ function StatusBadge({ status }: { status: SyncStatus | null }) {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-500">
         <Clock className="w-3 h-3" />
-        Never synced
+        {tx('Never synced')}
       </span>
     );
   }
@@ -160,7 +161,7 @@ function StatusBadge({ status }: { status: SyncStatus | null }) {
       )}
     >
       {config.icon}
-      {config.label}
+      {tx(config.label)}
     </span>
   );
 }
@@ -230,8 +231,8 @@ function CreateAudienceModal({
       <div className="absolute inset-0 bg-black/50" role="presentation" onClick={onClose} />
       <div className="relative bg-card border rounded-xl shadow-xl w-full max-w-lg mx-4 max-h-[90vh] overflow-auto">
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-semibold">Create Platform Audience</h2>
-          <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-muted transition-colors">
+          <h2 className="text-lg font-semibold">{tx('Create Platform Audience')}</h2>
+          <button onClick={onClose} aria-label={tx('Close')} className="p-2 rounded-lg hover:bg-muted transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -239,17 +240,17 @@ function CreateAudienceModal({
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           {/* Segment selection */}
           <div>
-            <label className="block text-sm font-medium mb-1.5">CDP Segment</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('CDP Segment')}</label>
             <select
               value={segmentId}
               onChange={(e) => setSegmentId(e.target.value)}
               className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               required
             >
-              <option value="">Select a segment...</option>
+              <option value="">{tx('Select a segment...')}</option>
               {segments.map((segment) => (
                 <option key={segment.id} value={segment.id}>
-                  {segment.name} ({segment.profile_count?.toLocaleString() || 0} profiles)
+                  {tx('{{name}} ({{profile_count}} profiles)', { name: segment.name, profile_count: segment.profile_count?.toLocaleString() || 0 })}
                 </option>
               ))}
             </select>
@@ -257,7 +258,7 @@ function CreateAudienceModal({
 
           {/* Platform selection */}
           <div>
-            <label className="block text-sm font-medium mb-1.5">Ad Platform</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('Ad Platform')}</label>
             <div className="grid grid-cols-2 gap-2">
               {connectedPlatforms.map((p) => (
                 <button
@@ -275,13 +276,13 @@ function CreateAudienceModal({
                   )}
                 >
                   <PlatformIcon platform={p.platform} size="sm" />
-                  <span className="font-medium">{PLATFORM_CONFIG[p.platform].name}</span>
+                  <span className="font-medium">{tx(PLATFORM_CONFIG[p.platform].name)}</span>
                 </button>
               ))}
             </div>
             {connectedPlatforms.length === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
-                No platforms connected. Connect platforms in Settings.
+                {tx('No platforms connected. Connect platforms in Settings.')}
               </p>
             )}
           </div>
@@ -289,14 +290,14 @@ function CreateAudienceModal({
           {/* Ad Account selection */}
           {platform && adAccounts.length > 0 && (
             <div>
-              <label className="block text-sm font-medium mb-1.5">Ad Account</label>
+              <label className="block text-sm font-medium mb-1.5">{tx('Ad Account')}</label>
               <select
                 value={adAccountId}
                 onChange={(e) => setAdAccountId(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
                 required
               >
-                <option value="">Select an ad account...</option>
+                <option value="">{tx('Select an ad account...')}</option>
                 {adAccounts.map((account) => (
                   <option key={account.ad_account_id} value={account.ad_account_id}>
                     {account.ad_account_name || account.ad_account_id}
@@ -308,12 +309,12 @@ function CreateAudienceModal({
 
           {/* Audience name */}
           <div>
-            <label className="block text-sm font-medium mb-1.5">Audience Name</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('Audience Name')}</label>
             <input
               type="text"
               value={audienceName}
               onChange={(e) => setAudienceName(e.target.value)}
-              placeholder="e.g., High Value Customers"
+              placeholder={tx('e.g., High Value Customers')}
               className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               required
             />
@@ -321,11 +322,11 @@ function CreateAudienceModal({
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium mb-1.5">Description (optional)</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('Description (optional)')}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe this audience..."
+              placeholder={tx('Describe this audience...')}
               rows={2}
               className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 resize-none"
             />
@@ -342,23 +343,23 @@ function CreateAudienceModal({
                 className="w-4 h-4 rounded border-gray-300"
               />
               <label htmlFor="autoSync" className="text-sm font-medium">
-                Auto-sync audience
+                {tx('Auto-sync audience')}
               </label>
             </div>
             {autoSync && (
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">every</span>
+                <span className="text-sm text-muted-foreground">{tx('every')}</span>
                 <select
                   value={syncInterval}
                   onChange={(e) => setSyncInterval(Number(e.target.value))}
                   className="px-2 py-1 rounded border bg-background text-sm"
                 >
-                  <option value={1}>1 hour</option>
-                  <option value={6}>6 hours</option>
-                  <option value={12}>12 hours</option>
-                  <option value={24}>24 hours</option>
-                  <option value={48}>48 hours</option>
-                  <option value={168}>1 week</option>
+                  <option value={1}>{tx('1 hour')}</option>
+                  <option value={6}>{tx('6 hours')}</option>
+                  <option value={12}>{tx('12 hours')}</option>
+                  <option value={24}>{tx('24 hours')}</option>
+                  <option value={48}>{tx('48 hours')}</option>
+                  <option value={168}>{tx('1 week')}</option>
                 </select>
               </div>
             )}
@@ -371,7 +372,7 @@ function CreateAudienceModal({
               onClick={onClose}
               className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
@@ -385,7 +386,7 @@ function CreateAudienceModal({
               ) : (
                 <Plus className="w-4 h-4" />
               )}
-              Create Audience
+              {tx('Create Audience')}
             </button>
           </div>
         </form>
@@ -407,27 +408,27 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
 
   const formatDuration = (ms: number | null) => {
     if (!ms) return '-';
-    if (ms < 1000) return `${ms}ms`;
-    if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
-    return `${(ms / 60000).toFixed(1)}m`;
+    if (ms < 1000) return tx('{{ms}}ms', { ms });
+    if (ms < 60000) return tx('{{ms}}s', { ms: (ms / 1000).toFixed(1) });
+    return tx('{{ms}}m', { ms: (ms / 60000).toFixed(1) });
   };
 
   const formatDate = (date: string | null) => {
     if (!date) return '-';
-    return new Date(date).toLocaleString();
+    return new Date(date).toLocaleString(dateLocale());
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 w-full max-w-lg bg-card border-l shadow-xl z-50 overflow-hidden flex flex-col">
+    <div className="fixed inset-y-0 end-0 w-full max-w-lg bg-card border-s shadow-xl z-50 overflow-hidden flex flex-col">
       <div className="flex items-center justify-between p-4 border-b">
         <div>
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <History className="w-5 h-5" />
-            Sync History
+            {tx('Sync History')}
           </h2>
-          <p className="text-sm text-muted-foreground">{audienceName}</p>
+          <p className="text-sm text-muted-foreground">{tx(audienceName)}</p>
         </div>
-        <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-muted transition-colors">
+        <button onClick={onClose} aria-label={tx('Close')} className="p-2 rounded-lg hover:bg-muted transition-colors">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -440,8 +441,8 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
         ) : jobs.length === 0 ? (
           <div className="text-center py-12">
             <History className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-semibold mb-2">No sync history</h3>
-            <p className="text-sm text-muted-foreground">This audience hasn't been synced yet.</p>
+            <h3 className="font-semibold mb-2">{tx('No sync history')}</h3>
+            <p className="text-sm text-muted-foreground">{tx('This audience hasn\'t been synced yet.')}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -451,7 +452,7 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
                   <div className="flex items-center gap-2">
                     <StatusBadge status={job.status} />
                     <span className="text-sm text-muted-foreground capitalize">
-                      {job.operation}
+                      {tx(job.operation)}
                     </span>
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -461,31 +462,30 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
 
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div>
-                    <div className="text-muted-foreground">Profiles</div>
+                    <div className="text-muted-foreground">{tx('Profiles')}</div>
                     <div className="font-semibold">{job.profiles_sent.toLocaleString()}</div>
                   </div>
                   <div>
-                    <div className="text-muted-foreground">Added</div>
+                    <div className="text-muted-foreground">{tx('Added')}</div>
                     <div className="font-semibold text-green-500">
                       +{job.profiles_added.toLocaleString()}
                     </div>
                   </div>
                   <div>
-                    <div className="text-muted-foreground">Duration</div>
+                    <div className="text-muted-foreground">{tx('Duration')}</div>
                     <div className="font-semibold">{formatDuration(job.duration_ms)}</div>
                   </div>
                 </div>
 
                 {job.profiles_failed > 0 && (
                   <div className="mt-2 text-sm text-red-500">
-                    {job.profiles_failed.toLocaleString()} profiles failed
+                    {tx('{{profiles_failed}} profiles failed', { profiles_failed: job.profiles_failed.toLocaleString() })}
                   </div>
                 )}
 
                 {job.profiles_suppressed > 0 && (
                   <div className="mt-2 text-sm text-warning">
-                    {job.profiles_suppressed.toLocaleString()} profiles withheld — no
-                    advertising consent
+                    {tx('{{profiles_suppressed}} profiles withheld — no advertising consent', { profiles_suppressed: job.profiles_suppressed.toLocaleString() })}
                   </div>
                 )}
 
@@ -496,7 +496,7 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
                 )}
 
                 <div className="mt-2 text-xs text-muted-foreground">
-                  Triggered by: {job.triggered_by || 'manual'}
+                  {tx('Triggered by: {{triggered_by}}', { triggered_by: job.triggered_by || tx('manual') })}
                 </div>
               </div>
             ))}
@@ -575,9 +575,9 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <Download className="w-5 h-5" />
-            Export Custom Audience
+            {tx('Export Custom Audience')}
           </h2>
-          <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-muted transition-colors">
+          <button onClick={onClose} aria-label={tx('Close')} className="p-2 rounded-lg hover:bg-muted transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -585,25 +585,25 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
         <div className="p-4 space-y-4">
           {/* Segment selection */}
           <div>
-            <label className="block text-sm font-medium mb-1.5">Segment (optional)</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('Segment (optional)')}</label>
             <select
               value={segmentId}
               onChange={(e) => setSegmentId(e.target.value)}
               className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
             >
-              <option value="">All profiles</option>
+              <option value="">{tx('All profiles')}</option>
               {segments.map((segment) => (
                 <option key={segment.id} value={segment.id}>
-                  {segment.name} ({segment.profile_count?.toLocaleString() || 0} profiles)
+                  {tx('{{name}} ({{profile_count}} profiles)', { name: segment.name, profile_count: segment.profile_count?.toLocaleString() || 0 })}
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-muted-foreground">Leave empty to export all profiles</p>
+            <p className="mt-1 text-xs text-muted-foreground">{tx('Leave empty to export all profiles')}</p>
           </div>
 
           {/* Format selection */}
           <div>
-            <label className="block text-sm font-medium mb-1.5">Export Format</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('Export Format')}</label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -616,7 +616,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
                 )}
               >
                 <FileSpreadsheet className="w-5 h-5" />
-                <span className="font-medium">CSV</span>
+                <span className="font-medium">{tx('CSV')}</span>
               </button>
               <button
                 type="button"
@@ -629,14 +629,14 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
                 )}
               >
                 <FileJson className="w-5 h-5" />
-                <span className="font-medium">JSON</span>
+                <span className="font-medium">{tx('JSON')}</span>
               </button>
             </div>
           </div>
 
           {/* Include options */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium">Include Data</label>
+            <label className="block text-sm font-medium">{tx('Include Data')}</label>
             <div className="space-y-2">
               <label className="flex items-center gap-2">
                 <input
@@ -645,7 +645,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
                   onChange={(e) => setIncludeTraits(e.target.checked)}
                   className="w-4 h-4 rounded border-gray-300"
                 />
-                <span className="text-sm">Profile traits & attributes</span>
+                <span className="text-sm">{tx('Profile traits & attributes')}</span>
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -654,7 +654,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
                   onChange={(e) => setIncludeEvents(e.target.checked)}
                   className="w-4 h-4 rounded border-gray-300"
                 />
-                <span className="text-sm">Recent events (last 30 days)</span>
+                <span className="text-sm">{tx('Recent events (last 30 days)')}</span>
               </label>
             </div>
           </div>
@@ -662,9 +662,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
           {/* Info box */}
           <div className="p-3 rounded-lg bg-muted/30 border text-sm">
             <p className="text-muted-foreground">
-              Export includes: email, phone, identifiers, lifecycle stage
-              {includeTraits && ', custom traits'}
-              {includeEvents && ', event history'}
+              {tx('Export includes: email, phone, identifiers, lifecycle stage{{includeTraits}}{{includeEvents}}', { includeTraits: includeTraits && tx(', custom traits'), includeEvents: includeEvents && tx(', event history') })}
             </p>
           </div>
 
@@ -675,7 +673,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
               onClick={onClose}
               className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               onClick={handleExport}
@@ -687,7 +685,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              Export {format.toUpperCase()}
+              {tx('Export {{format}}', { format: format.toUpperCase() })}
             </button>
           </div>
         </div>
@@ -709,8 +707,8 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
   const [isExpanded, setIsExpanded] = useState(false);
 
   const formatDate = (date: string | null) => {
-    if (!date) return 'Never';
-    return new Date(date).toLocaleDateString();
+    if (!date) return tx('Never');
+    return new Date(date).toLocaleDateString(dateLocale());
   };
 
   const matchRate = audience.match_rate ? `${audience.match_rate.toFixed(1)}%` : '-';
@@ -723,7 +721,7 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
           <div>
             <h3 className="font-semibold">{audience.platform_audience_name}</h3>
             <p className="text-sm text-muted-foreground">
-              {PLATFORM_CONFIG[audience.platform]?.name} • {audience.ad_account_id}
+              {tx(PLATFORM_CONFIG[audience.platform]?.name)} • {audience.ad_account_id}
             </p>
           </div>
         </div>
@@ -736,15 +734,15 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
 
       <div className="grid grid-cols-3 gap-4 text-sm mb-4">
         <div>
-          <div className="text-muted-foreground">Platform Size</div>
+          <div className="text-muted-foreground">{tx('Platform Size')}</div>
           <div className="font-semibold">{audience.platform_size?.toLocaleString() || '-'}</div>
         </div>
         <div>
-          <div className="text-muted-foreground">Match Rate</div>
+          <div className="text-muted-foreground">{tx('Match Rate')}</div>
           <div className="font-semibold">{matchRate}</div>
         </div>
         <div>
-          <div className="text-muted-foreground">Last Sync</div>
+          <div className="text-muted-foreground">{tx('Last Sync')}</div>
           <div className="font-semibold">{formatDate(audience.last_sync_at)}</div>
         </div>
       </div>
@@ -753,7 +751,7 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
       {audience.auto_sync && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
           <RefreshCw className="w-3 h-3" />
-          <span>Auto-sync every {audience.sync_interval_hours}h</span>
+          <span>{tx('Auto-sync every {{sync_interval_hours}}h', { sync_interval_hours: audience.sync_interval_hours })}</span>
         </div>
       )}
 
@@ -765,11 +763,11 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
           className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary/20 text-sm font-medium transition-colors disabled:opacity-50"
         >
           {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-          Sync Now
+          {tx('Sync Now')}
         </button>
         <button
           onClick={onViewHistory}
-          aria-label="View history"
+          aria-label={tx('View history')}
           className="px-3 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-sm font-medium transition-colors"
         >
           <History className="w-4 h-4" />
@@ -778,11 +776,11 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
           onClick={() => setIsExpanded(!isExpanded)}
           className="px-3 py-1.5 rounded-md bg-muted hover:bg-muted/80 text-sm font-medium transition-colors"
         >
-          {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+          {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="rtl-flip w-4 h-4" />}
         </button>
         <button
           onClick={onDelete}
-          aria-label="Delete"
+          aria-label={tx('Delete')}
           className="px-3 py-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 text-sm font-medium transition-colors"
         >
           <Trash2 className="w-4 h-4" />
@@ -793,18 +791,18 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
       {isExpanded && (
         <div className="mt-4 pt-4 border-t space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Segment ID</span>
+            <span className="text-muted-foreground">{tx('Segment ID')}</span>
             <span className="font-mono text-xs">{audience.segment_id}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Platform Audience ID</span>
+            <span className="text-muted-foreground">{tx('Platform Audience ID')}</span>
             <span className="font-mono text-xs">
-              {audience.platform_audience_id || 'Not created yet'}
+              {audience.platform_audience_id || tx('Not created yet')}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Created</span>
-            <span>{new Date(audience.created_at).toLocaleDateString()}</span>
+            <span className="text-muted-foreground">{tx('Created')}</span>
+            <span>{new Date(audience.created_at).toLocaleDateString(dateLocale())}</span>
           </div>
         </div>
       )}
@@ -868,7 +866,7 @@ export function AudienceSync() {
   const handleDelete = async (audienceId: string) => {
     if (
       !confirm(
-        'Are you sure you want to delete this audience? This will also remove it from the ad platform.'
+        tx('Are you sure you want to delete this audience? This will also remove it from the ad platform.')
       )
     ) {
       return;
@@ -890,10 +888,10 @@ export function AudienceSync() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <ArrowUpRight className="w-6 h-6 text-primary" />
-            Audience Sync
+            {tx('Audience Sync')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Push CDP segments to ad platforms for targeting
+            {tx('Push CDP segments to ad platforms for targeting')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -903,7 +901,7 @@ export function AudienceSync() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted disabled:opacity-50 transition-colors"
           >
             <Download className="w-4 h-4" />
-            Export
+            {tx('Export')}
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
@@ -911,23 +909,23 @@ export function AudienceSync() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            New Audience
+            {tx('New Audience')}
           </button>
         </div>
       </div>
 
       {/* Connected platforms summary */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm text-muted-foreground">Connected:</span>
+        <span className="text-sm text-muted-foreground">{tx('Connected:')}</span>
         {connectedPlatforms.length === 0 ? (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-amber-500">No platforms connected</span>
+            <span className="text-sm text-amber-500">{tx('No platforms connected')}</span>
             <Link
               to="/dashboard/settings"
               className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
             >
               <Link2 className="w-3 h-3" />
-              Connect platforms
+              {tx('Connect platforms')}
             </Link>
           </div>
         ) : (
@@ -937,7 +935,7 @@ export function AudienceSync() {
               className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted text-sm"
             >
               <PlatformIcon platform={p.platform} size="sm" />
-              <span>{PLATFORM_CONFIG[p.platform].name}</span>
+              <span>{tx(PLATFORM_CONFIG[p.platform].name)}</span>
               <span className="text-muted-foreground">({p.ad_accounts.length})</span>
             </div>
           ))
@@ -947,13 +945,13 @@ export function AudienceSync() {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search audiences..."
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+            placeholder={tx('Search audiences...')}
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
@@ -961,10 +959,10 @@ export function AudienceSync() {
           onChange={(e) => setPlatformFilter(e.target.value as SyncPlatform | '')}
           className="px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
         >
-          <option value="">All Platforms</option>
+          <option value="">{tx('All Platforms')}</option>
           {Object.entries(PLATFORM_CONFIG).map(([key, config]) => (
             <option key={key} value={key}>
-              {config.name}
+              {tx(config.name)}
             </option>
           ))}
         </select>
@@ -978,13 +976,13 @@ export function AudienceSync() {
       ) : filteredAudiences.length === 0 ? (
         <div className="text-center py-12 bg-card border rounded-xl">
           <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="font-semibold mb-2">No audiences yet</h3>
+          <h3 className="font-semibold mb-2">{tx('No audiences yet')}</h3>
           <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
             {connectedPlatforms.length === 0
-              ? 'Connect your ad platforms (Meta, Google, TikTok, Snapchat) to start syncing audiences.'
+              ? tx('Connect your ad platforms (Meta, Google, TikTok, Snapchat) to start syncing audiences.')
               : segments.length === 0
-                ? 'Create a CDP segment first, then sync it to your ad platforms.'
-                : 'Create your first platform audience to start syncing.'}
+                ? tx('Create a CDP segment first, then sync it to your ad platforms.')
+                : tx('Create your first platform audience to start syncing.')}
           </p>
           {connectedPlatforms.length === 0 ? (
             <Link
@@ -992,7 +990,7 @@ export function AudienceSync() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <Link2 className="w-4 h-4" />
-              Connect Platforms
+              {tx('Connect Platforms')}
             </Link>
           ) : segments.length === 0 ? (
             <Link
@@ -1000,7 +998,7 @@ export function AudienceSync() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Create Segment
+              {tx('Create Segment')}
             </Link>
           ) : (
             <button
@@ -1008,7 +1006,7 @@ export function AudienceSync() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Create Audience
+              {tx('Create Audience')}
             </button>
           )}
         </div>

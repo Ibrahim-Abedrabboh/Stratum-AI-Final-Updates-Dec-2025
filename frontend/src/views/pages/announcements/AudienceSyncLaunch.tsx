@@ -19,6 +19,7 @@ import {
   ShieldCheckIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const platforms = [
   {
@@ -125,17 +126,17 @@ export default function AudienceSyncLaunch() {
   return (
     <PageLayout>
       <SEO
-        title="Audience Sync Launch"
-        description="Push your CDP segments to Meta, Google, TikTok, and Snapchat with one click. Keep your audiences fresh with automated syncing and maximize ad targeting precision."
+        title={tx('Audience Sync Launch')}
+        description={tx('Push your CDP segments to Meta, Google, TikTok, and Snapchat with one click. Keep your audiences fresh with automated syncing and maximize ad targeting precision.')}
         url="https://stratumai.app/announcements/audience-sync-launch"
       />
 
       <MktHero
-        badge="New Feature"
+        badge={tx('New Feature')}
         badgeIcon={ArrowPathIcon}
-        title="Multi-Platform"
-        highlight="Audience Sync"
-        subtitle="Push your CDP segments to Meta, Google, TikTok, and Snapchat with one click. Keep your audiences fresh with automated syncing and maximize your ad targeting precision."
+        title={tx('Multi-Platform')}
+        highlight={tx('Audience Sync')}
+        subtitle={tx('Push your CDP segments to Meta, Google, TikTok, and Snapchat with one click. Keep your audiences fresh with automated syncing and maximize your ad targeting precision.')}
         primary={{ label: 'Start Free Trial', href: '/signup' }}
         secondary={{ label: 'Learn More', href: '/solutions/audience-sync' }}
       >
@@ -145,9 +146,9 @@ export default function AudienceSyncLaunch() {
               <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mx-auto mb-3 text-secondary">
                 {platform.logo}
               </div>
-              <p className="text-h3 text-foreground font-semibold">{platform.name}</p>
+              <p className="text-h3 text-foreground font-semibold">{tx(platform.name)}</p>
               <p className="mt-1 text-meta uppercase text-muted-foreground">
-                {platform.description}
+                {tx(platform.description)}
               </p>
             </MktCard>
           ))}
@@ -158,18 +159,18 @@ export default function AudienceSyncLaunch() {
       <section className="pb-12">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="Why Audience Sync"
-            title="Targeting that stays"
-            highlight="fresh"
-            subtitle="Stop wasting time with manual exports and CSV uploads. Stratum's Audience Sync keeps your targeting fresh and your campaigns optimized."
+            eyebrow={tx('Why Audience Sync')}
+            title={tx('Targeting that stays')}
+            highlight={tx('fresh')}
+            subtitle={tx('Stop wasting time with manual exports and CSV uploads. Stratum\'s Audience Sync keeps your targeting fresh and your campaigns optimized.')}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((feature, i) => (
               <MktFeatureCard
                 key={feature.title}
                 icon={feature.icon}
-                title={feature.title}
-                description={feature.description}
+                title={tx(feature.title)}
+                description={tx(feature.description)}
                 delay={(i % 3) * 0.05}
               />
             ))}
@@ -180,16 +181,16 @@ export default function AudienceSyncLaunch() {
       {/* How it works */}
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <MktSectionHeader eyebrow="How it works" title="Live in" highlight="four steps" />
+          <MktSectionHeader eyebrow={tx('How it works')} title={tx('Live in')} highlight={tx('four steps')} />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {steps.map((item, i) => (
               <MktCard key={item.step} delay={i * 0.05} className="p-8">
                 <div className="w-11 h-11 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-5">
                   <span className="text-h3 font-semibold text-secondary">{item.step}</span>
                 </div>
-                <h3 className="text-h3 text-foreground font-semibold mb-2">{item.title}</h3>
+                <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(item.title)}</h3>
                 <p className="text-body text-muted-foreground leading-relaxed">
-                  {item.description}
+                  {tx(item.description)}
                 </p>
               </MktCard>
             ))}

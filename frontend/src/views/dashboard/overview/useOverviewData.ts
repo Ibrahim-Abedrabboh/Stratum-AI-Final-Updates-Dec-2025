@@ -27,6 +27,7 @@ import type {
   SignalDetail,
   TrustHoldRow,
 } from './types';
+import { dateLocale } from '@/i18n/tx';
 
 export interface OverviewData {
   kpis: OverviewKpis;
@@ -80,7 +81,7 @@ const STATUS_TO_RESULT: Record<string, AutopilotDecisionRow['result']> = {
 function formatTime(iso: string | undefined): string {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleTimeString('en-US', {
+    return new Date(iso).toLocaleTimeString(dateLocale('en-US'), {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,

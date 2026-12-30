@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { BarChart3, Calculator, Clock, DollarSign, TrendingUp, Users } from 'lucide-react';
 import { cn, formatCurrency } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface CDPROICalculatorProps {
   className?: string;
@@ -109,9 +110,9 @@ export function CDPROICalculator({
           <Calculator className="w-5 h-5 text-primary" />
         </div>
         <div>
-          <h3 className="font-semibold text-lg">CDP ROI Calculator</h3>
+          <h3 className="font-semibold text-lg">{tx('CDP ROI Calculator')}</h3>
           <p className="text-sm text-muted-foreground">
-            Estimate the impact of improved identity resolution
+            {tx('Estimate the impact of improved identity resolution')}
           </p>
         </div>
       </div>
@@ -120,7 +121,7 @@ export function CDPROICalculator({
         {/* Inputs */}
         <div className="space-y-5">
           <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">
-            Your Metrics
+            {tx('Your Metrics')}
           </h4>
 
           {/* Monthly Sessions */}
@@ -129,7 +130,7 @@ export function CDPROICalculator({
               id="monthly-sessions-label"
               className="flex items-center justify-between text-sm mb-2"
             >
-              <span>Monthly Website Sessions</span>
+              <span>{tx('Monthly Website Sessions')}</span>
               <span className="text-primary">
                 {inputs.monthlySessions.toLocaleString()}
               </span>
@@ -146,7 +147,7 @@ export function CDPROICalculator({
               aria-valuemin={10000}
               aria-valuemax={1000000}
               aria-valuenow={inputs.monthlySessions}
-              aria-valuetext={`${inputs.monthlySessions.toLocaleString()} sessions`}
+              aria-valuetext={tx('{{monthlySessions}} sessions', { monthlySessions: inputs.monthlySessions.toLocaleString() })}
             />
             <div
               className="flex justify-between text-xs text-muted-foreground mt-1"
@@ -164,7 +165,7 @@ export function CDPROICalculator({
               id="conversion-rate-label"
               className="flex items-center justify-between text-sm mb-2"
             >
-              <span>Conversion Rate</span>
+              <span>{tx('Conversion Rate')}</span>
               <span className="text-primary">{inputs.conversionRate}%</span>
             </label>
             <input
@@ -186,7 +187,7 @@ export function CDPROICalculator({
           {/* Average Order Value */}
           <div>
             <label id="aov-label" className="flex items-center justify-between text-sm mb-2">
-              <span>Average Order Value</span>
+              <span>{tx('Average Order Value')}</span>
               <span className="text-primary">{format(inputs.averageOrderValue)}</span>
             </label>
             <input
@@ -211,7 +212,7 @@ export function CDPROICalculator({
               id="gross-margin-label"
               className="flex items-center justify-between text-sm mb-2"
             >
-              <span>Gross Margin</span>
+              <span>{tx('Gross Margin')}</span>
               <span className="text-primary">{inputs.grossMarginPercent}%</span>
             </label>
             <input
@@ -236,7 +237,7 @@ export function CDPROICalculator({
               id="current-match-rate-label"
               className="flex items-center justify-between text-sm mb-2"
             >
-              <span>Current Identity Match Rate</span>
+              <span>{tx('Current Identity Match Rate')}</span>
               <span className="text-amber-500">{inputs.currentMatchRate}%</span>
             </label>
             <input
@@ -261,7 +262,7 @@ export function CDPROICalculator({
               id="improvement-label"
               className="flex items-center justify-between text-sm mb-2"
             >
-              <span>Expected Match Rate Improvement</span>
+              <span>{tx('Expected Match Rate Improvement')}</span>
               <span className="text-green-500">
                 +{inputs.expectedMatchRateImprovement}%
               </span>
@@ -288,7 +289,7 @@ export function CDPROICalculator({
               id="monthly-fee-label"
               className="flex items-center justify-between text-sm mb-2"
             >
-              <span>Monthly CDP Cost</span>
+              <span>{tx('Monthly CDP Cost')}</span>
               <span className="text-muted-foreground">
                 {format(inputs.monthlyPlatformFee)}
               </span>
@@ -313,7 +314,7 @@ export function CDPROICalculator({
         {/* Outputs */}
         <div className="space-y-5">
           <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">
-            Projected Impact
+            {tx('Projected Impact')}
           </h4>
 
           {/* Match Rate Comparison */}
@@ -321,22 +322,22 @@ export function CDPROICalculator({
             <div className="p-4 rounded-lg bg-muted/30 border border-border">
               <div className="flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-amber-500" />
-                <span className="text-xs text-muted-foreground">Current Attributed</span>
+                <span className="text-xs text-muted-foreground">{tx('Current Attributed')}</span>
               </div>
               <p className="text-2xl font-bold text-amber-500">
                 {outputs.currentAttributedConversions.toLocaleString()}
               </p>
-              <p className="text-xs text-muted-foreground">conversions/mo</p>
+              <p className="text-xs text-muted-foreground">{tx('conversions/mo')}</p>
             </div>
             <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
               <div className="flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-green-500" />
-                <span className="text-xs text-muted-foreground">Projected Attributed</span>
+                <span className="text-xs text-muted-foreground">{tx('Projected Attributed')}</span>
               </div>
               <p className="text-2xl font-bold text-green-500">
                 {outputs.projectedAttributedConversions.toLocaleString()}
               </p>
-              <p className="text-xs text-muted-foreground">conversions/mo</p>
+              <p className="text-xs text-muted-foreground">{tx('conversions/mo')}</p>
             </div>
           </div>
 
@@ -344,17 +345,17 @@ export function CDPROICalculator({
           <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
             <div className="flex items-center gap-2 mb-3">
               <TrendingUp className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium">Incremental Impact</span>
+              <span className="text-sm font-medium">{tx('Incremental Impact')}</span>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-muted-foreground">Additional Conversions</p>
+                <p className="text-xs text-muted-foreground">{tx('Additional Conversions')}</p>
                 <p className="text-xl font-bold text-primary">
                   +{outputs.incrementalConversions.toLocaleString()}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Incremental Revenue</p>
+                <p className="text-xs text-muted-foreground">{tx('Incremental Revenue')}</p>
                 <p className="text-xl font-bold text-primary">
                   +{format(outputs.incrementalRevenue)}
                 </p>
@@ -367,7 +368,7 @@ export function CDPROICalculator({
             <div className="p-4 rounded-lg bg-muted/30 border border-border">
               <div className="flex items-center gap-2 mb-2">
                 <BarChart3 className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">Monthly ROI</span>
+                <span className="text-xs text-muted-foreground">{tx('Monthly ROI')}</span>
               </div>
               <p
                 className={cn(
@@ -385,7 +386,7 @@ export function CDPROICalculator({
             <div className="p-4 rounded-lg bg-muted/30 border border-border">
               <div className="flex items-center gap-2 mb-2">
                 <Clock className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">Payback Period</span>
+                <span className="text-xs text-muted-foreground">{tx('Payback Period')}</span>
               </div>
               <p
                 className={cn(
@@ -397,7 +398,7 @@ export function CDPROICalculator({
                       : 'text-muted-foreground'
                 )}
               >
-                {outputs.paybackPeriodMonths < 1 ? '<1' : outputs.paybackPeriodMonths.toFixed(1)} mo
+                {tx('{{paybackPeriodMonths}} mo', { paybackPeriodMonths: outputs.paybackPeriodMonths < 1 ? '<1' : outputs.paybackPeriodMonths.toFixed(1) })}
               </p>
             </div>
           </div>
@@ -406,7 +407,7 @@ export function CDPROICalculator({
           <div className="p-4 rounded-lg bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20">
             <div className="flex items-center gap-2 mb-2">
               <DollarSign className="w-5 h-5 text-primary" />
-              <span className="text-sm font-medium">12-Month Net Value</span>
+              <span className="text-sm font-medium">{tx('12-Month Net Value')}</span>
             </div>
             <p
               className={cn(
@@ -417,23 +418,23 @@ export function CDPROICalculator({
               {format(outputs.annualValue)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              After CDP costs ({format(inputs.monthlyPlatformFee * 12)}/year)
+              {tx('After CDP costs ({{monthlyPlatformFee}}/year)', { monthlyPlatformFee: format(inputs.monthlyPlatformFee * 12) })}
             </p>
           </div>
 
           {/* Summary */}
           <div className="p-4 rounded-lg bg-muted/20 border border-border">
             <p className="text-sm text-muted-foreground leading-relaxed">
-              By improving identity match rate from{' '}
-              <span className="font-medium text-amber-500">{inputs.currentMatchRate}%</span> to{' '}
+              {tx('By improving identity match rate from')}{' '}
+              <span className="font-medium text-amber-500">{inputs.currentMatchRate}%</span> {tx('to')}{' '}
               <span className="font-medium text-green-500">
                 {Math.min(inputs.currentMatchRate + inputs.expectedMatchRateImprovement, 100)}%
               </span>
-              , you could recover{' '}
+              {tx(', you could recover')}{' '}
               <span className="font-medium text-primary">
-                {outputs.incrementalConversions.toLocaleString()} conversions
+                {tx('{{incrementalConversions}} conversions', { incrementalConversions: outputs.incrementalConversions.toLocaleString() })}
               </span>{' '}
-              per month that are currently unattributed.
+              {tx('per month that are currently unattributed.')}
             </p>
           </div>
         </div>

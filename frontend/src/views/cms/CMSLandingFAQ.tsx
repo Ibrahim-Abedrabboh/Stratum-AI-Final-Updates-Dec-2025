@@ -19,6 +19,7 @@ import {
   useUpdatePost,
   useDeletePost,
 } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 const FAQ_CATEGORIES = [
   { value: 'general', label: 'General' },
@@ -112,15 +113,15 @@ export default function CMSLandingFAQ() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Landing FAQ</h1>
-          <p className="text-foreground/60 mt-1">{items.length} FAQ item{items.length !== 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold text-white">{tx('Landing FAQ')}</h1>
+          <p className="text-foreground/60 mt-1">{tx('{{count}} FAQ item{{s}}', { count: items.length, s: items.length !== 1 ? 's' : '' })}</p>
         </div>
         <button
           onClick={() => openEditor()}
           className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          Add FAQ
+          {tx('Add FAQ')}
         </button>
       </div>
 
@@ -132,13 +133,13 @@ export default function CMSLandingFAQ() {
       ) : items.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
           <QuestionMarkCircleIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-          <p className="text-foreground/60 mb-4">No FAQ items yet</p>
+          <p className="text-foreground/60 mb-4">{tx('No FAQ items yet')}</p>
           <button
             onClick={() => openEditor()}
             className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
-            Add first FAQ
+            {tx('Add first FAQ')}
           </button>
         </div>
       ) : (
@@ -146,7 +147,7 @@ export default function CMSLandingFAQ() {
           {grouped.map((group) => (
             <div key={group.value}>
               <h2 className="text-sm font-medium text-foreground/50 uppercase tracking-wider mb-3">
-                {group.label} ({group.items.length})
+                {tx(group.label)} ({group.items.length})
               </h2>
               <div className="rounded-2xl bg-foreground/5 border border-foreground/10 divide-y divide-foreground/5 overflow-hidden">
                 {group.items.map((faq) => (
@@ -154,12 +155,12 @@ export default function CMSLandingFAQ() {
                     <div className="flex items-center justify-between px-6 py-4">
                       <button
                         onClick={() => setExpandedId(expandedId === faq.id ? null : faq.id)}
-                        className="flex items-center gap-3 flex-1 text-left min-w-0"
+                        className="flex items-center gap-3 flex-1 text-start min-w-0"
                       >
                         <ChevronDownIcon
                           className={`w-4 h-4 text-foreground/40 transition-transform flex-shrink-0 ${expandedId === faq.id ? 'rotate-180' : ''}`}
                         />
-                        <span className="text-white font-medium truncate">{faq.question}</span>
+                        <span className="text-white font-medium truncate">{tx(faq.question)}</span>
                       </button>
                       <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
@@ -177,9 +178,9 @@ export default function CMSLandingFAQ() {
                       </div>
                     </div>
                     {expandedId === faq.id && (
-                      <div className="px-6 pb-4 pl-13">
-                        <div className="ml-7 text-foreground/60 text-sm whitespace-pre-wrap">
-                          {faq.answer}
+                      <div className="px-6 pb-4 ps-13">
+                        <div className="ms-7 text-foreground/60 text-sm whitespace-pre-wrap">
+                          {tx(faq.answer)}
                         </div>
                       </div>
                     )}
@@ -193,14 +194,14 @@ export default function CMSLandingFAQ() {
           {items.filter((i) => !FAQ_CATEGORIES.some((c) => c.value === i.category)).length > 0 && (
             <div>
               <h2 className="text-sm font-medium text-foreground/50 uppercase tracking-wider mb-3">
-                Uncategorized
+                {tx('Uncategorized')}
               </h2>
               <div className="rounded-2xl bg-foreground/5 border border-foreground/10 divide-y divide-foreground/5 overflow-hidden">
                 {items
                   .filter((i) => !FAQ_CATEGORIES.some((c) => c.value === i.category))
                   .map((faq) => (
                     <div key={faq.id} className="flex items-center justify-between px-6 py-4 group">
-                      <span className="text-white font-medium truncate">{faq.question}</span>
+                      <span className="text-white font-medium truncate">{tx(faq.question)}</span>
                       <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
                           onClick={() => openEditor(faq)}
@@ -229,7 +230,7 @@ export default function CMSLandingFAQ() {
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-lg">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10">
               <h2 className="text-lg font-semibold text-white">
-                {editingFAQ ? 'Edit FAQ' : 'Add FAQ'}
+                {editingFAQ ? tx('Edit FAQ') : tx('Add FAQ')}
               </h2>
               <button
                 onClick={() => setShowEditor(false)}
@@ -242,32 +243,32 @@ export default function CMSLandingFAQ() {
             <div className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  Question *
+                  {tx('Question *')}
                 </label>
                 <input
                   type="text"
                   value={formData.question}
                   onChange={(e) => setFormData((f) => ({ ...f, question: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="What is...?"
+                  placeholder={tx('What is...?')}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Answer *</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Answer *')}</label>
                 <textarea
                   value={formData.answer}
                   onChange={(e) => setFormData((f) => ({ ...f, answer: e.target.value }))}
                   rows={5}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
-                  placeholder="The answer is..."
+                  placeholder={tx('The answer is...')}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    Category
+                    {tx('Category')}
                   </label>
                   <select
                     value={formData.category}
@@ -276,13 +277,13 @@ export default function CMSLandingFAQ() {
                   >
                     {FAQ_CATEGORIES.map((cat) => (
                       <option key={cat.value} value={cat.value} className="bg-neutral-900">
-                        {cat.label}
+                        {tx(cat.label)}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Order</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Order')}</label>
                   <input
                     type="number"
                     value={formData.displayOrder}
@@ -300,7 +301,7 @@ export default function CMSLandingFAQ() {
                 onClick={() => setShowEditor(false)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSave}
@@ -312,7 +313,7 @@ export default function CMSLandingFAQ() {
                 }
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {createMutation.isPending || updateMutation.isPending ? 'Saving...' : 'Save'}
+                {createMutation.isPending || updateMutation.isPending ? tx('Saving...') : tx('Save')}
               </button>
             </div>
           </div>
@@ -323,21 +324,21 @@ export default function CMSLandingFAQ() {
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-white mb-2">Delete FAQ</h3>
-            <p className="text-foreground/60 mb-6">Remove this FAQ item from the landing page?</p>
+            <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete FAQ')}</h3>
+            <p className="text-foreground/60 mb-6">{tx('Remove this FAQ item from the landing page?')}</p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>
             </div>
           </div>

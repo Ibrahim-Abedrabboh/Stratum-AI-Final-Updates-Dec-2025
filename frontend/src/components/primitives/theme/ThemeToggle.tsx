@@ -6,6 +6,7 @@
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme, type Theme } from './ThemeProvider';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface Option {
   value: Theme;
@@ -29,7 +30,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
   return (
     <div
       role="radiogroup"
-      aria-label="Theme"
+      aria-label={tx('Theme')}
       className={cn(
         'inline-flex items-center gap-0.5 p-1 rounded-full',
         'bg-card border border-border',
@@ -44,8 +45,8 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={label}
-            title={label}
+            aria-label={tx(label)}
+            title={tx(label)}
             onClick={() => setTheme(value)}
             className={cn(
               'h-7 w-7 inline-flex items-center justify-center rounded-full',

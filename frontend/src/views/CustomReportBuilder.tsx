@@ -21,6 +21,7 @@ import {
 import { cn } from '@/lib/utils';
 import { usePriceMetrics } from '@/hooks/usePriceMetrics';
 import { METRIC_REGISTRY, type MetricCategory } from '@/constants/metrics';
+import { tx } from '@/i18n/tx';
 
 // =============================================================================
 // Types
@@ -403,7 +404,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
     const newViz: Visualization = {
       id: Date.now().toString(),
       type: type as Visualization['type'],
-      title: `New ${type} chart`,
+      title: tx('New {{type}} chart', { type }),
       metrics: formData.metrics.slice(0, 1).map((m) => m.id),
       dimensions: formData.dimensions.slice(0, 1).map((d) => d.id),
       config: {},
@@ -453,13 +454,13 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
         <div className="flex items-center justify-between p-6 border-b">
           <div>
             <h2 className="text-xl font-semibold">
-              {report ? 'Edit Report' : 'Create Custom Report'}
+              {report ? tx('Edit Report') : tx('Create Custom Report')}
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Build a custom report with your chosen metrics and visualizations
+              {tx('Build a custom report with your chosen metrics and visualizations')}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-muted rounded-lg">
+          <button onClick={onClose} aria-label={tx('Close')} className="p-2 hover:bg-muted rounded-lg">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
@@ -482,7 +483,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
               )}
             >
               <tab.icon className="w-4 h-4" />
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </div>
@@ -494,18 +495,18 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
               {/* Report Name & Description */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="report-name" className="block text-sm font-medium mb-2">Report Name</label>
+                  <label htmlFor="report-name" className="block text-sm font-medium mb-2">{tx('Report Name')}</label>
                   <input
                     id="report-name"
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary"
-                    placeholder="Enter report name..."
+                    placeholder={tx('Enter report name...')}
                   />
                 </div>
                 <div>
-                  <label htmlFor="date-range" className="block text-sm font-medium mb-2">Date Range</label>
+                  <label htmlFor="date-range" className="block text-sm font-medium mb-2">{tx('Date Range')}</label>
                   <select
                     id="date-range"
                     value={formData.dateRange.type}
@@ -517,29 +518,29 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                     }
                     className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary"
                   >
-                    <option value="last_7_days">Last 7 Days</option>
-                    <option value="last_30_days">Last 30 Days</option>
-                    <option value="last_90_days">Last 90 Days</option>
-                    <option value="custom">Custom Range</option>
+                    <option value="last_7_days">{tx('Last 7 Days')}</option>
+                    <option value="last_30_days">{tx('Last 30 Days')}</option>
+                    <option value="last_90_days">{tx('Last 90 Days')}</option>
+                    <option value="custom">{tx('Custom Range')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="report-description" className="block text-sm font-medium mb-2">Description</label>
+                <label htmlFor="report-description" className="block text-sm font-medium mb-2">{tx('Description')}</label>
                 <textarea
                   id="report-description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary"
                   rows={2}
-                  placeholder="Describe what this report shows..."
+                  placeholder={tx('Describe what this report shows...')}
                 />
               </div>
 
               {/* Data Source Selection */}
               <div>
-                <label className="block text-sm font-medium mb-3">Data Source</label>
+                <label className="block text-sm font-medium mb-3">{tx('Data Source')}</label>
                 <div className="grid grid-cols-3 gap-3">
                   {DATA_SOURCES.map((source) => (
                     <button
@@ -553,14 +554,14 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                         })
                       }
                       className={cn(
-                        'p-4 rounded-lg border text-left transition-colors',
+                        'p-4 rounded-lg border text-start transition-colors',
                         formData.dataSource === source.id
                           ? 'border-primary bg-primary/5'
                           : 'hover:border-muted-foreground/50'
                       )}
                     >
-                      <div className="font-medium text-sm">{source.name}</div>
-                      <div className="text-xs text-muted-foreground mt-1">{source.description}</div>
+                      <div className="font-medium text-sm">{tx(source.name)}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{tx(source.description)}</div>
                     </button>
                   ))}
                 </div>
@@ -570,14 +571,14 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                 <>
                   {/* Metrics Selection */}
                   <div>
-                    <label className="block text-sm font-medium mb-3">Select Metrics</label>
+                    <label className="block text-sm font-medium mb-3">{tx('Select Metrics')}</label>
                     <div className="flex flex-wrap gap-2 mb-3">
                       {formData.metrics.map((metric) => (
                         <span
                           key={metric.id}
                           className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm"
                         >
-                          {metric.name}
+                          {tx(metric.name)}
                           <button
                             onClick={() => handleRemoveMetric(metric.id)}
                             className="hover:bg-primary/20 rounded-full p-0.5"
@@ -596,7 +597,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                             onClick={() => handleAddMetric(metric)}
                             className="px-3 py-1 rounded-full border text-sm hover:border-primary hover:text-primary transition-colors"
                           >
-                            + {metric.name}
+                            + {tx(metric.name)}
                           </button>
                         ))}
                     </div>
@@ -604,14 +605,14 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
 
                   {/* Dimensions Selection */}
                   <div>
-                    <label className="block text-sm font-medium mb-3">Select Dimensions</label>
+                    <label className="block text-sm font-medium mb-3">{tx('Select Dimensions')}</label>
                     <div className="flex flex-wrap gap-2 mb-3">
                       {formData.dimensions.map((dimension) => (
                         <span
                           key={dimension.id}
                           className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-sm"
                         >
-                          {dimension.name}
+                          {tx(dimension.name)}
                           <button
                             onClick={() => handleRemoveDimension(dimension.id)}
                             className="hover:bg-blue-500/20 rounded-full p-0.5"
@@ -630,7 +631,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                             onClick={() => handleAddDimension(dimension)}
                             className="px-3 py-1 rounded-full border text-sm hover:border-blue-500 hover:text-blue-500 transition-colors"
                           >
-                            + {dimension.name}
+                            + {tx(dimension.name)}
                           </button>
                         ))}
                     </div>
@@ -644,7 +645,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
             <div className="space-y-6">
               {/* Add Visualization */}
               <div>
-                <label className="block text-sm font-medium mb-3">Add Visualization</label>
+                <label className="block text-sm font-medium mb-3">{tx('Add Visualization')}</label>
                 <div className="flex flex-wrap gap-3">
                   {VISUALIZATION_TYPES.map((vizType) => (
                     <button
@@ -654,13 +655,13 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                       className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <vizType.icon className="w-4 h-4" />
-                      {vizType.name}
+                      {tx(vizType.name)}
                     </button>
                   ))}
                 </div>
                 {formData.metrics.length === 0 && (
                   <p className="text-sm text-muted-foreground mt-2">
-                    Select at least one metric in the Data tab to add visualizations
+                    {tx('Select at least one metric in the Data tab to add visualizations')}
                   </p>
                 )}
               </div>
@@ -668,14 +669,14 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
               {/* Visualization List */}
               <div>
                 <label className="block text-sm font-medium mb-3">
-                  Report Visualizations ({formData.visualizations.length})
+                  {tx('Report Visualizations ({{count}})', { count: formData.visualizations.length })}
                 </label>
                 {formData.visualizations.length === 0 ? (
                   <div className="text-center py-8 border rounded-lg border-dashed">
                     <ChartBarIcon className="w-10 h-10 mx-auto text-muted-foreground mb-2" />
-                    <p className="text-muted-foreground">No visualizations added yet</p>
+                    <p className="text-muted-foreground">{tx('No visualizations added yet')}</p>
                     <p className="text-sm text-muted-foreground">
-                      Click a chart type above to add one
+                      {tx('Click a chart type above to add one')}
                     </p>
                   </div>
                 ) : (
@@ -708,7 +709,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                           </div>
                           <div className="space-y-2 text-sm">
                             <div>
-                              <span className="text-muted-foreground">Metrics: </span>
+                              <span className="text-muted-foreground">{tx('Metrics:')} </span>
                               <select
                                 value={viz.metrics[0] || ''}
                                 onChange={(e) => {
@@ -720,14 +721,14 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                               >
                                 {formData.metrics.map((m) => (
                                   <option key={m.id} value={m.id}>
-                                    {m.name}
+                                    {tx(m.name)}
                                   </option>
                                 ))}
                               </select>
                             </div>
                             {viz.type !== 'metric' && (
                               <div>
-                                <span className="text-muted-foreground">Group by: </span>
+                                <span className="text-muted-foreground">{tx('Group by:')} </span>
                                 <select
                                   value={viz.dimensions[0] || ''}
                                   onChange={(e) => {
@@ -737,10 +738,10 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                                   }}
                                   className="px-2 py-1 rounded border bg-background text-xs"
                                 >
-                                  <option value="">None</option>
+                                  <option value="">{tx('None')}</option>
                                   {formData.dimensions.map((d) => (
                                     <option key={d.id} value={d.id}>
-                                      {d.name}
+                                      {tx(d.name)}
                                     </option>
                                   ))}
                                 </select>
@@ -761,9 +762,9 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
               {/* Enable Schedule */}
               <div className="flex items-center justify-between p-4 rounded-lg border">
                 <div>
-                  <div className="font-medium">Scheduled Delivery</div>
+                  <div className="font-medium">{tx('Scheduled Delivery')}</div>
                   <div className="text-sm text-muted-foreground">
-                    Automatically send this report on a regular schedule
+                    {tx('Automatically send this report on a regular schedule')}
                   </div>
                 </div>
                 <button
@@ -780,8 +781,8 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                 >
                   <span
                     className={cn(
-                      'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform',
-                      formData.schedule.enabled ? 'translate-x-6' : ''
+                      'absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform',
+                      formData.schedule.enabled ? 'translate-x-6 rtl:-translate-x-6' : ''
                     )}
                   />
                 </button>
@@ -791,7 +792,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                 <>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-sm font-medium mb-2">Frequency</label>
+                      <label className="block text-sm font-medium mb-2">{tx('Frequency')}</label>
                       <select
                         value={formData.schedule.frequency}
                         onChange={(e) =>
@@ -802,13 +803,13 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                         }
                         className="w-full px-3 py-2 rounded-lg border bg-background"
                       >
-                        <option value="daily">Daily</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="monthly">Monthly</option>
+                        <option value="daily">{tx('Daily')}</option>
+                        <option value="weekly">{tx('Weekly')}</option>
+                        <option value="monthly">{tx('Monthly')}</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2">Time</label>
+                      <label className="block text-sm font-medium mb-2">{tx('Time')}</label>
                       <input
                         type="time"
                         value={formData.schedule.time}
@@ -822,7 +823,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2">Format</label>
+                      <label className="block text-sm font-medium mb-2">{tx('Format')}</label>
                       <select
                         value={formData.schedule.format}
                         onChange={(e) =>
@@ -833,15 +834,15 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                         }
                         className="w-full px-3 py-2 rounded-lg border bg-background"
                       >
-                        <option value="pdf">PDF</option>
-                        <option value="csv">CSV</option>
-                        <option value="excel">Excel</option>
+                        <option value="pdf">{tx('PDF')}</option>
+                        <option value="csv">{tx('CSV')}</option>
+                        <option value="excel">{tx('Excel')}</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium mb-2">Recipients</label>
+                    <label className="block text-sm font-medium mb-2">{tx('Recipients')}</label>
                     <div className="flex gap-2 mb-3">
                       <input
                         type="email"
@@ -849,13 +850,13 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                         onChange={(e) => setNewRecipient(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleAddRecipient()}
                         className="flex-1 px-3 py-2 rounded-lg border bg-background"
-                        placeholder="Enter email address..."
+                        placeholder={tx('Enter email address...')}
                       />
                       <button
                         onClick={handleAddRecipient}
                         className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
                       >
-                        Add
+                        {tx('Add')}
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -864,7 +865,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                           key={email}
                           className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-muted text-sm"
                         >
-                          {email}
+                          {tx(email)}
                           <button
                             onClick={() => handleRemoveRecipient(email)}
                             className="hover:bg-muted-foreground/20 rounded-full p-0.5"
@@ -887,7 +888,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
             onClick={onClose}
             className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
-            Cancel
+            {tx('Cancel')}
           </button>
           <div className="flex items-center gap-3">
             <button
@@ -897,7 +898,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
               }}
               className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
-              Save as Draft
+              {tx('Save as Draft')}
             </button>
             <button
               onClick={() => {
@@ -907,7 +908,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
               disabled={!formData.name || !formData.dataSource || formData.metrics.length === 0}
               className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Publish Report
+              {tx('Publish Report')}
             </button>
           </div>
         </div>
@@ -933,9 +934,9 @@ const ReportCard = memo(function ReportCard({ report, onEdit, onDuplicate, onDel
     <div className="bg-card rounded-xl border p-5 hover:border-primary/50 transition-colors">
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
-          <h2 className="font-semibold">{report.name}</h2>
+          <h2 className="font-semibold">{tx(report.name)}</h2>
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-            {report.description}
+            {tx(report.description)}
           </p>
         </div>
         <span
@@ -946,26 +947,26 @@ const ReportCard = memo(function ReportCard({ report, onEdit, onDuplicate, onDel
               : 'bg-yellow-500/10 text-yellow-500'
           )}
         >
-          {report.status}
+          {tx(report.status)}
         </span>
       </div>
 
       <div className="space-y-2 text-sm mb-4">
         <div className="flex items-center gap-2 text-muted-foreground">
           <TableCellsIcon className="w-4 h-4" />
-          <span>{dataSource?.name || 'Unknown source'}</span>
+          <span>{tx(dataSource?.name) || tx('Unknown source')}</span>
         </div>
         <div className="flex items-center gap-2 text-muted-foreground">
           <ChartBarIcon className="w-4 h-4" />
           <span>
-            {report.metrics.length} metrics, {report.visualizations.length} charts
+            {tx('{{count}} metrics, {{count2}} charts', { count: report.metrics.length, count2: report.visualizations.length })}
           </span>
         </div>
         {report.schedule.enabled && (
           <div className="flex items-center gap-2 text-blue-500">
             <ClockIcon className="w-4 h-4" />
             <span className="capitalize">
-              {report.schedule.frequency} at {report.schedule.time}
+              {tx('{{frequency}} at {{time}}', { frequency: tx(report.schedule.frequency), time: tx(report.schedule.time) })}
             </span>
           </div>
         )}
@@ -977,25 +978,25 @@ const ReportCard = memo(function ReportCard({ report, onEdit, onDuplicate, onDel
           className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-muted hover:bg-muted/80 text-sm"
         >
           <PencilIcon className="w-4 h-4" />
-          Edit
+          {tx('Edit')}
         </button>
         <button className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-sm">
           <EyeIcon className="w-4 h-4" />
-          View
+          {tx('View')}
         </button>
         <button
           onClick={() => onDuplicate(report)}
           className="p-1.5 rounded-lg hover:bg-muted"
-          title="Duplicate"
-          aria-label="Duplicate report"
+          title={tx('Duplicate')}
+          aria-label={tx('Duplicate report')}
         >
           <DocumentDuplicateIcon className="w-4 h-4" />
         </button>
         <button
           onClick={() => onDelete(report.id)}
           className="p-1.5 rounded-lg hover:bg-destructive/10 hover:text-destructive"
-          title="Delete"
-          aria-label="Delete report"
+          title={tx('Delete')}
+          aria-label={tx('Delete report')}
         >
           <TrashIcon className="w-4 h-4" />
         </button>
@@ -1070,10 +1071,10 @@ export default function CustomReportBuilder() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-3">
             <DocumentChartBarIcon className="w-8 h-8 text-primary" />
-            Custom Report Builder
+            {tx('Custom Report Builder')}
           </h1>
           <p className="text-muted-foreground mt-1">
-            Create custom reports with your own metrics, dimensions, and visualizations
+            {tx('Create custom reports with your own metrics, dimensions, and visualizations')}
           </p>
         </div>
         <button
@@ -1081,22 +1082,22 @@ export default function CustomReportBuilder() {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          Create Report
+          {tx('Create Report')}
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         <div className="p-4 rounded-xl bg-card border">
-          <div className="text-sm text-muted-foreground">Total Reports</div>
+          <div className="text-sm text-muted-foreground">{tx('Total Reports')}</div>
           <div className="text-2xl font-bold mt-1">{stats.total}</div>
         </div>
         <div className="p-4 rounded-xl bg-card border">
-          <div className="text-sm text-muted-foreground">Published</div>
+          <div className="text-sm text-muted-foreground">{tx('Published')}</div>
           <div className="text-2xl font-bold mt-1 text-green-500">{stats.published}</div>
         </div>
         <div className="p-4 rounded-xl bg-card border">
-          <div className="text-sm text-muted-foreground">Scheduled</div>
+          <div className="text-sm text-muted-foreground">{tx('Scheduled')}</div>
           <div className="text-2xl font-bold mt-1 text-blue-500">{stats.scheduled}</div>
         </div>
       </div>
@@ -1106,14 +1107,14 @@ export default function CustomReportBuilder() {
         <div className="flex-1">
           <input
             type="text"
-            placeholder="Search reports..."
+            placeholder={tx('Search reports...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full max-w-md px-4 py-2 rounded-lg border bg-background"
           />
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Status:</span>
+          <span className="text-sm text-muted-foreground">{tx('Status:')}</span>
           {['all', 'published', 'draft'].map((status) => (
             <button
               key={status}
@@ -1125,7 +1126,7 @@ export default function CustomReportBuilder() {
                   : 'bg-muted hover:bg-muted/80'
               )}
             >
-              {status}
+              {tx(status)}
             </button>
           ))}
         </div>
@@ -1135,11 +1136,11 @@ export default function CustomReportBuilder() {
       {filteredReports.length === 0 ? (
         <div className="text-center py-12 bg-card rounded-xl border">
           <DocumentChartBarIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <h2 className="text-lg font-medium mb-2">No reports found</h2>
+          <h2 className="text-lg font-medium mb-2">{tx('No reports found')}</h2>
           <p className="text-muted-foreground mb-4">
             {searchQuery
-              ? 'Try a different search term'
-              : 'Create your first custom report to get started'}
+              ? tx('Try a different search term')
+              : tx('Create your first custom report to get started')}
           </p>
           {!searchQuery && (
             <button
@@ -1147,7 +1148,7 @@ export default function CustomReportBuilder() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <PlusIcon className="w-5 h-5" />
-              Create Report
+              {tx('Create Report')}
             </button>
           )}
         </div>

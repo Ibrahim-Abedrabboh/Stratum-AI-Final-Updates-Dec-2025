@@ -24,6 +24,7 @@ import {
 import { cn } from '@/lib/utils'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { apiClient } from '@/api/client'
+import { dateLocale, tx } from '@/i18n/tx'
 
 // Types
 interface Tenant {
@@ -93,7 +94,7 @@ export function Tenants() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string; error?: string } }; message?: string };
       const message = axiosErr?.response?.data?.detail || axiosErr?.response?.data?.error || axiosErr?.message || 'Failed to load tenants'
-      setError(message)
+      setError(tx(message))
       setTenants([])
     } finally {
       setIsLoading(false)
@@ -165,7 +166,7 @@ export function Tenants() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const message = axiosErr?.response?.data?.detail || 'Failed to create tenant'
-      alert(message)
+      alert(tx(message))
     }
   }
 
@@ -184,7 +185,7 @@ export function Tenants() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const message = axiosErr?.response?.data?.detail || 'Failed to update tenant'
-      alert(message)
+      alert(tx(message))
     }
   }
 
@@ -198,7 +199,7 @@ export function Tenants() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const message = axiosErr?.response?.data?.detail || 'Failed to delete tenant'
-      alert(message)
+      alert(tx(message))
     }
   }
 
@@ -212,7 +213,7 @@ export function Tenants() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
       const message = axiosErr?.response?.data?.detail || 'Failed to update features'
-      alert(message)
+      alert(tx(message))
     }
   }
 
@@ -222,7 +223,7 @@ export function Tenants() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground">Loading tenants...</p>
+          <p className="text-muted-foreground">{tx('Loading tenants...')}</p>
         </div>
       </div>
     )
@@ -236,14 +237,14 @@ export function Tenants() {
           <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto">
             <AlertTriangle className="h-6 w-6 text-red-500" />
           </div>
-          <h2 className="text-lg font-semibold">Failed to Load Tenants</h2>
-          <p className="text-muted-foreground text-sm">{error}</p>
+          <h2 className="text-lg font-semibold">{tx('Failed to Load Tenants')}</h2>
+          <p className="text-muted-foreground text-sm">{tx(error)}</p>
           <button
             onClick={fetchTenants}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
-            Retry
+            {tx('Retry')}
           </button>
         </div>
       </div>
@@ -258,16 +259,16 @@ export function Tenants() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Building2 className="h-7 w-7 text-primary" />
-            Tenant Management
+            {tx('Tenant Management')}
           </h1>
-          <p className="text-muted-foreground">Manage organizations and their subscriptions</p>
+          <p className="text-muted-foreground">{tx('Manage organizations and their subscriptions')}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchTenants}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border hover:bg-muted transition-colors"
-            title="Refresh"
-            aria-label="Refresh tenants"
+            title={tx('Refresh')}
+            aria-label={tx('Refresh tenants')}
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -276,31 +277,31 @@ export function Tenants() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Add Tenant
+            {tx('Add Tenant')}
           </button>
         </div>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        <StatsCard icon={Building2} label="Total Tenants" value={stats.total} />
-        <StatsCard icon={Crown} label="Enterprise" value={stats.enterprise} color="amber" />
-        <StatsCard icon={Zap} label="Professional" value={stats.professional} color="purple" />
-        <StatsCard icon={Shield} label="Starter" value={stats.starter} color="blue" />
-        <StatsCard icon={Globe} label="Free" value={stats.free} color="gray" />
-        <StatsCard icon={Users} label="Total Users" value={stats.totalUsers} color="green" />
+        <StatsCard icon={Building2} label={tx('Total Tenants')} value={stats.total} />
+        <StatsCard icon={Crown} label={tx('Enterprise')} value={stats.enterprise} color="amber" />
+        <StatsCard icon={Zap} label={tx('Professional')} value={stats.professional} color="purple" />
+        <StatsCard icon={Shield} label={tx('Starter')} value={stats.starter} color="blue" />
+        <StatsCard icon={Globe} label={tx('Free')} value={stats.free} color="gray" />
+        <StatsCard icon={Users} label={tx('Total Users')} value={stats.totalUsers} color="green" />
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-4 items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search tenants by name, slug, or domain..."
+            placeholder={tx('Search tenants by name, slug, or domain...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -311,11 +312,11 @@ export function Tenants() {
             onChange={(e) => setPlanFilter(e.target.value)}
             className="px-3 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="all">All Plans</option>
-            <option value="enterprise">Enterprise</option>
-            <option value="professional">Professional</option>
-            <option value="starter">Starter</option>
-            <option value="free">Free</option>
+            <option value="all">{tx('All Plans')}</option>
+            <option value="enterprise">{tx('Enterprise')}</option>
+            <option value="professional">{tx('Professional')}</option>
+            <option value="starter">{tx('Starter')}</option>
+            <option value="free">{tx('Free')}</option>
           </select>
         </div>
 
@@ -325,9 +326,9 @@ export function Tenants() {
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
             className="px-3 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="name">Sort by Name</option>
-            <option value="created_at">Sort by Created</option>
-            <option value="user_count">Sort by Users</option>
+            <option value="name">{tx('Sort by Name')}</option>
+            <option value="created_at">{tx('Sort by Created')}</option>
+            <option value="user_count">{tx('Sort by Users')}</option>
           </select>
           <button
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
@@ -344,12 +345,12 @@ export function Tenants() {
         <table className="w-full">
           <thead className="bg-muted/50">
             <tr>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Organization</th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Plan</th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Users</th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Features</th>
-              <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Created</th>
-              <th scope="col" className="px-4 py-3 text-right text-sm font-medium">Actions</th>
+              <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Organization')}</th>
+              <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Plan')}</th>
+              <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Users')}</th>
+              <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Features')}</th>
+              <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Created')}</th>
+              <th scope="col" className="px-4 py-3 text-end text-sm font-medium">{tx('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -375,8 +376,8 @@ export function Tenants() {
               <tr>
                 <td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">
                   {tenants.length === 0
-                    ? 'No tenants found. Create your first tenant to get started.'
-                    : 'No tenants found matching your criteria'}
+                    ? tx('No tenants found. Create your first tenant to get started.')
+                    : tx('No tenants found matching your criteria')}
                 </td>
               </tr>
             )}
@@ -388,7 +389,7 @@ export function Tenants() {
       {/* Create Modal */}
       {showCreateModal && (
         <TenantFormModal
-          title="Create New Tenant"
+          title={tx('Create New Tenant')}
           onClose={() => setShowCreateModal(false)}
           onSubmit={handleCreateTenant}
         />
@@ -397,7 +398,7 @@ export function Tenants() {
       {/* Edit Modal */}
       {showEditModal && selectedTenant && (
         <TenantFormModal
-          title="Edit Tenant"
+          title={tx('Edit Tenant')}
           tenant={selectedTenant}
           onClose={() => {
             setShowEditModal(false)
@@ -463,8 +464,8 @@ function StatsCard({
           <Icon className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold">{tx(value)}</p>
+          <p className="text-xs text-muted-foreground">{tx(label)}</p>
         </div>
       </div>
     </div>
@@ -503,11 +504,11 @@ function TenantRow({
       </td>
       <td className="px-4 py-4">
         <span className={cn('px-2 py-1 rounded-full text-xs font-medium text-white', plan.color)}>
-          {plan.label}
+          {tx(plan.label)}
         </span>
         {tenant.plan_expires_at && (
           <p className="text-xs text-muted-foreground mt-1">
-            Expires: {new Date(tenant.plan_expires_at).toLocaleDateString()}
+            {tx('Expires: {{value}}', { value: new Date(tenant.plan_expires_at).toLocaleDateString(dateLocale()) })}
           </p>
         )}
       </td>
@@ -528,16 +529,16 @@ function TenantRow({
       <td className="px-4 py-4">
         <button onClick={onManageFeatures} className="flex items-center gap-2 text-sm hover:text-primary transition-colors">
           <Zap className="h-4 w-4" />
-          {enabledFeatures} enabled
+          {tx('{{enabledFeatures}} enabled', { enabledFeatures })}
         </button>
       </td>
       <td className="px-4 py-4">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Calendar className="h-4 w-4" />
-          {new Date(tenant.created_at).toLocaleDateString()}
+          {new Date(tenant.created_at).toLocaleDateString(dateLocale())}
         </div>
       </td>
-      <td className="px-4 py-4 text-right">
+      <td className="px-4 py-4 text-end">
         <div className="relative inline-block">
           <button
             onClick={() => setShowMenu(!showMenu)}
@@ -548,7 +549,7 @@ function TenantRow({
           {showMenu && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setShowMenu(false)} />
-              <div className="absolute right-0 top-full mt-1 w-48 rounded-lg border bg-card shadow-lg z-20">
+              <div className="absolute end-0 top-full mt-1 w-48 rounded-lg border bg-card shadow-lg z-20">
                 <button
                   onClick={() => {
                     setShowMenu(false)
@@ -557,7 +558,7 @@ function TenantRow({
                   className="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted transition-colors"
                 >
                   <Edit className="h-4 w-4" />
-                  Edit Tenant
+                  {tx('Edit Tenant')}
                 </button>
                 <button
                   onClick={() => {
@@ -567,7 +568,7 @@ function TenantRow({
                   className="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted transition-colors"
                 >
                   <Settings className="h-4 w-4" />
-                  Manage Features
+                  {tx('Manage Features')}
                 </button>
                 <hr className="my-1" />
                 <button
@@ -578,7 +579,7 @@ function TenantRow({
                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
-                  Delete Tenant
+                  {tx('Delete Tenant')}
                 </button>
               </div>
             </>
@@ -646,15 +647,15 @@ function TenantFormModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className="w-full max-w-lg bg-card rounded-xl shadow-xl border">
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted transition-colors" aria-label="Close">
+          <h2 className="text-lg font-semibold">{tx(title)}</h2>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted transition-colors" aria-label={tx('Close')}>
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Organization Name *</label>
+            <label className="block text-sm font-medium mb-1">{tx('Organization Name *')}</label>
             <input
               type="text"
               value={formData.name}
@@ -663,13 +664,13 @@ function TenantFormModal({
                 'w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20',
                 errors.name && 'border-red-500'
               )}
-              placeholder="Acme Corporation"
+              placeholder={tx('Acme Corporation')}
             />
-            {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+            {errors.name && <p className="text-xs text-red-500 mt-1">{tx(errors.name)}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Slug *</label>
+            <label className="block text-sm font-medium mb-1">{tx('Slug *')}</label>
             <input
               type="text"
               value={formData.slug}
@@ -678,14 +679,14 @@ function TenantFormModal({
                 'w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20',
                 errors.slug && 'border-red-500'
               )}
-              placeholder="acme-corp"
+              placeholder={tx('acme-corp')}
             />
             {errors.slug && <p className="text-xs text-red-500 mt-1">{errors.slug}</p>}
-            <p className="text-xs text-muted-foreground mt-1">Used in URLs: {formData.slug || 'slug'}.stratum.ai</p>
+            <p className="text-xs text-muted-foreground mt-1">{tx('Used in URLs: {{slug}}.stratum.ai', { slug: formData.slug || tx('slug') })}</p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Custom Domain</label>
+            <label className="block text-sm font-medium mb-1">{tx('Custom Domain')}</label>
             <input
               type="text"
               value={formData.domain}
@@ -696,7 +697,7 @@ function TenantFormModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Subscription Plan</label>
+            <label className="block text-sm font-medium mb-2">{tx('Subscription Plan')}</label>
             <div className="grid grid-cols-2 gap-2">
               {(Object.entries(planConfig) as [keyof typeof planConfig, typeof planConfig.free][]).map(
                 ([key, config]) => (
@@ -705,7 +706,7 @@ function TenantFormModal({
                     type="button"
                     onClick={() => setFormData({ ...formData, plan: key })}
                     className={cn(
-                      'p-3 rounded-lg border text-left transition-colors',
+                      'p-3 rounded-lg border text-start transition-colors',
                       formData.plan === key
                         ? 'border-primary bg-primary/10'
                         : 'hover:bg-muted'
@@ -713,10 +714,10 @@ function TenantFormModal({
                   >
                     <div className="flex items-center gap-2 mb-1">
                       <span className={cn('w-2 h-2 rounded-full', config.color)} />
-                      <span className="font-medium">{config.label}</span>
+                      <span className="font-medium">{tx(config.label)}</span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {config.limits.users} users, {config.limits.campaigns} campaigns
+                      {tx('{{users}} users, {{campaigns}} campaigns', { users: config.limits.users, campaigns: config.limits.campaigns })}
                     </p>
                   </button>
                 )
@@ -730,13 +731,13 @@ function TenantFormModal({
               onClick={onClose}
               className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
               className="flex-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
-              {tenant ? 'Save Changes' : 'Create Tenant'}
+              {tenant ? tx('Save Changes') : tx('Create Tenant')}
             </button>
           </div>
         </form>
@@ -764,14 +765,13 @@ function DeleteConfirmModal({
           <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="h-6 w-6 text-red-500" />
           </div>
-          <h2 className="text-lg font-semibold mb-2">Delete Tenant</h2>
+          <h2 className="text-lg font-semibold mb-2">{tx('Delete Tenant')}</h2>
           <p className="text-muted-foreground mb-4">
-            Are you sure you want to delete <strong>{tenant.name}</strong>? This action cannot be undone and will delete
-            all associated data.
+            {tx('Are you sure you want to delete')} <strong>{tenant.name}</strong>{tx('? This action cannot be undone and will delete all associated data.')}
           </p>
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-1 text-left">
-              Type "{tenant.slug}" to confirm
+            <label className="block text-sm font-medium mb-1 text-start">
+              {tx('Type "{{slug}}" to confirm', { slug: tenant.slug })}
             </label>
             <input
               type="text"
@@ -786,14 +786,14 @@ function DeleteConfirmModal({
               onClick={onClose}
               className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               onClick={onConfirm}
               disabled={confirmText !== tenant.slug}
               className="flex-1 px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Delete Tenant
+              {tx('Delete Tenant')}
             </button>
           </div>
         </div>
@@ -831,10 +831,10 @@ function FeaturesModal({
       <div className="w-full max-w-lg bg-card rounded-xl shadow-xl border">
         <div className="flex items-center justify-between p-4 border-b">
           <div>
-            <h2 className="text-lg font-semibold">Feature Flags</h2>
+            <h2 className="text-lg font-semibold">{tx('Feature Flags')}</h2>
             <p className="text-sm text-muted-foreground">{tenant.name}</p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted transition-colors" aria-label="Close">
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted transition-colors" aria-label={tx('Close')}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -846,8 +846,8 @@ function FeaturesModal({
               className="flex items-center justify-between p-4 rounded-lg border hover:bg-muted/30 transition-colors"
             >
               <div>
-                <p className="font-medium">{flag.label}</p>
-                <p className="text-sm text-muted-foreground">{flag.description}</p>
+                <p className="font-medium">{tx(flag.label)}</p>
+                <p className="text-sm text-muted-foreground">{tx(flag.description)}</p>
               </div>
               <button
                 onClick={() => toggleFeature(flag.key)}
@@ -859,7 +859,7 @@ function FeaturesModal({
                 <span
                   className={cn(
                     'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-                    features[flag.key] ? 'translate-x-7' : 'translate-x-1'
+                    features[flag.key] ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
@@ -872,13 +872,13 @@ function FeaturesModal({
             onClick={onClose}
             className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
-            Cancel
+            {tx('Cancel')}
           </button>
           <button
             onClick={() => onSave(features)}
             className="flex-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            Save Features
+            {tx('Save Features')}
           </button>
         </div>
       </div>

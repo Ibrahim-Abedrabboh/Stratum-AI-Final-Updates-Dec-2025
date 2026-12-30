@@ -5,6 +5,7 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 const TooltipProvider = TooltipPrimitive.Provider;
 
@@ -75,7 +76,7 @@ interface TooltipShortcutProps {
 }
 
 const TooltipShortcut = ({ keys }: TooltipShortcutProps) => (
-  <span className="flex items-center gap-0.5 ml-1">
+  <span className="flex items-center gap-0.5 ms-1">
     {keys.map((key, index) => (
       <kbd
         key={index}
@@ -132,7 +133,7 @@ const SimpleTooltip = ({
       <Tooltip delayDuration={delayDuration}>
         <TooltipTrigger asChild={asChild}>{children}</TooltipTrigger>
         <TooltipContent side={side} align={align} variant={variant} size={size} shortcut={shortcut}>
-          {content}
+          {tx(content)}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

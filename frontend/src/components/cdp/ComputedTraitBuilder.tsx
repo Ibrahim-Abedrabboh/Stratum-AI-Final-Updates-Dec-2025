@@ -14,6 +14,7 @@ import {
   useCreateComputedTrait,
   useDeleteComputedTrait,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 const TRAIT_TYPES = [
   { value: 'count', label: 'Count', icon: Hash, description: 'Count of events' },
@@ -115,8 +116,8 @@ export function ComputedTraitBuilder() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Computed Traits</h2>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Build calculated profile properties from raw event data -- like lifetime value, purchase count, or days since last visit. Computed traits update automatically and can be used in segments, personalization rules, and campaign targeting.</p>
+          <h2 className="text-2xl font-bold">{tx('Computed Traits')}</h2>
+          <p className="text-muted-foreground mt-1 max-w-3xl">{tx('Build calculated profile properties from raw event data -- like lifetime value, purchase count, or days since last visit. Computed traits update automatically and can be used in segments, personalization rules, and campaign targeting.')}</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -130,7 +131,7 @@ export function ComputedTraitBuilder() {
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            New Trait
+            {tx('New Trait')}
           </button>
         </div>
       </div>
@@ -138,11 +139,11 @@ export function ComputedTraitBuilder() {
       {/* Create Form */}
       {showForm && (
         <div className="p-6 rounded-xl border bg-card">
-          <h3 className="text-lg font-semibold mb-4">Create Computed Trait</h3>
+          <h3 className="text-lg font-semibold mb-4">{tx('Create Computed Trait')}</h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Display Name</label>
+                <label className="block text-sm font-medium mb-1">{tx('Display Name')}</label>
                 <input
                   type="text"
                   value={formData.display_name}
@@ -153,18 +154,18 @@ export function ComputedTraitBuilder() {
                       name: e.target.value.toLowerCase().replace(/\s+/g, '_'),
                     })
                   }
-                  placeholder="e.g., Total Purchases"
+                  placeholder={tx('e.g., Total Purchases')}
                   className="w-full px-3 py-2 rounded-lg border bg-background"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Internal Name</label>
+                <label className="block text-sm font-medium mb-1">{tx('Internal Name')}</label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., total_purchases"
+                  placeholder={tx('e.g., total_purchases')}
                   className="w-full px-3 py-2 rounded-lg border bg-background font-mono text-sm"
                   required
                 />
@@ -172,19 +173,19 @@ export function ComputedTraitBuilder() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Description</label>
+              <label className="block text-sm font-medium mb-1">{tx('Description')}</label>
               <input
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Optional description"
+                placeholder={tx('Optional description')}
                 className="w-full px-3 py-2 rounded-lg border bg-background"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Trait Type</label>
+                <label className="block text-sm font-medium mb-1">{tx('Trait Type')}</label>
                 <select
                   value={formData.trait_type}
                   onChange={(e) => setFormData({ ...formData, trait_type: e.target.value })}
@@ -192,13 +193,13 @@ export function ComputedTraitBuilder() {
                 >
                   {TRAIT_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
-                      {type.label} - {type.description}
+                      {tx(type.label)} - {tx(type.description)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Output Type</label>
+                <label className="block text-sm font-medium mb-1">{tx('Output Type')}</label>
                 <select
                   value={formData.output_type}
                   onChange={(e) => setFormData({ ...formData, output_type: e.target.value })}
@@ -206,7 +207,7 @@ export function ComputedTraitBuilder() {
                 >
                   {OUTPUT_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
-                      {type.label}
+                      {tx(type.label)}
                     </option>
                   ))}
                 </select>
@@ -214,34 +215,34 @@ export function ComputedTraitBuilder() {
             </div>
 
             <div className="p-4 rounded-lg bg-muted/50 space-y-4">
-              <h4 className="font-medium">Source Configuration</h4>
+              <h4 className="font-medium">{tx('Source Configuration')}</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Event Name</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Event Name')}</label>
                   <input
                     type="text"
                     value={formData.event_name}
                     onChange={(e) => setFormData({ ...formData, event_name: e.target.value })}
-                    placeholder="e.g., Purchase, PageView"
+                    placeholder={tx('e.g., Purchase, PageView')}
                     className="w-full px-3 py-2 rounded-lg border bg-background"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">
-                    Property (for aggregations)
+                    {tx('Property (for aggregations)')}
                   </label>
                   <input
                     type="text"
                     value={formData.property}
                     onChange={(e) => setFormData({ ...formData, property: e.target.value })}
-                    placeholder="e.g., total, price"
+                    placeholder={tx('e.g., total, price')}
                     className="w-full px-3 py-2 rounded-lg border bg-background"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Time Window (days)</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Time Window (days)')}</label>
                   <input
                     type="number"
                     value={formData.time_window_days || ''}
@@ -251,18 +252,18 @@ export function ComputedTraitBuilder() {
                         time_window_days: e.target.value ? parseInt(e.target.value) : null,
                       })
                     }
-                    placeholder="Leave empty for all time"
+                    placeholder={tx('Leave empty for all time')}
                     className="w-full px-3 py-2 rounded-lg border bg-background"
                     min={1}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Default Value</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Default Value')}</label>
                   <input
                     type="text"
                     value={formData.default_value}
                     onChange={(e) => setFormData({ ...formData, default_value: e.target.value })}
-                    placeholder="Value when no data"
+                    placeholder={tx('Value when no data')}
                     className="w-full px-3 py-2 rounded-lg border bg-background"
                   />
                 </div>
@@ -278,14 +279,14 @@ export function ComputedTraitBuilder() {
                 }}
                 className="px-4 py-2 rounded-lg border hover:bg-muted"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={createMutation.isPending}
                 className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                {createMutation.isPending ? 'Creating...' : 'Create Trait'}
+                {createMutation.isPending ? tx('Creating...') : tx('Create Trait')}
               </button>
             </div>
           </form>
@@ -300,8 +301,8 @@ export function ComputedTraitBuilder() {
       ) : traits.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground">
           <Calculator className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p>No computed traits defined yet.</p>
-          <p className="text-sm">Create your first trait to start enriching profiles.</p>
+          <p>{tx('No computed traits defined yet.')}</p>
+          <p className="text-sm">{tx('Create your first trait to start enriching profiles.')}</p>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -342,19 +343,19 @@ export function ComputedTraitBuilder() {
 
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="px-2 py-1 rounded-full text-xs bg-primary/10 text-primary">
-                    {typeInfo.label}
+                    {tx(typeInfo.label)}
                   </span>
                   <span className="px-2 py-1 rounded-full text-xs bg-muted">
-                    Output: {trait.output_type}
+                    {tx('Output: {{output_type}}', { output_type: trait.output_type })}
                   </span>
                   {!!trait.source_config?.event_name && (
                     <span className="px-2 py-1 rounded-full text-xs bg-muted">
-                      Event: {String(trait.source_config.event_name)}
+                      {tx('Event: {{String}}', { String: String(trait.source_config.event_name) })}
                     </span>
                   )}
                   {!!trait.source_config?.time_window_days && (
                     <span className="px-2 py-1 rounded-full text-xs bg-muted">
-                      Window: {String(trait.source_config.time_window_days)}d
+                      {tx('Window: {{String}}d', { String: String(trait.source_config.time_window_days) })}
                     </span>
                   )}
                   <span
@@ -365,13 +366,13 @@ export function ComputedTraitBuilder() {
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    {trait.is_active ? 'Active' : 'Inactive'}
+                    {trait.is_active ? tx('Active') : tx('Inactive')}
                   </span>
                 </div>
 
                 {trait.last_computed_at && (
                   <p className="text-xs text-muted-foreground mt-3">
-                    Last computed: {new Date(trait.last_computed_at).toLocaleString()}
+                    {tx('Last computed: {{value}}', { value: new Date(trait.last_computed_at).toLocaleString(dateLocale()) })}
                   </p>
                 )}
               </div>

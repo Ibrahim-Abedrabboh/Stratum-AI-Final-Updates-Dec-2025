@@ -35,6 +35,7 @@ import {
   useSearchProfiles,
   useSegments,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Lifecycle stages
 const LIFECYCLE_STAGES: { value: LifecycleStage; label: string; color: string }[] = [
@@ -91,10 +92,10 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
       <div className="flex items-center justify-between">
         <h3 className="font-medium flex items-center gap-2">
           <Filter className="w-4 h-4" />
-          Filters
+          {tx('Filters')}
           {activeFilterCount > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium">
-              {activeFilterCount} active
+              {tx('{{activeFilterCount}} active', { activeFilterCount })}
             </span>
           )}
         </h3>
@@ -103,14 +104,14 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
             onClick={onClear}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            Clear all
+            {tx('Clear all')}
           </button>
         )}
       </div>
 
       {/* Lifecycle Stage */}
       <div>
-        <label className="block text-sm font-medium mb-2">Lifecycle Stage</label>
+        <label className="block text-sm font-medium mb-2">{tx('Lifecycle Stage')}</label>
         <div className="flex flex-wrap gap-2">
           {LIFECYCLE_STAGES.map((stage) => (
             <button
@@ -129,7 +130,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
                   : 'hover:border-primary/50'
               )}
             >
-              {stage.label}
+              {tx(stage.label)}
             </button>
           ))}
         </div>
@@ -138,13 +139,13 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
       {/* Segment filter */}
       {segments.length > 0 && (
         <div>
-          <label className="block text-sm font-medium mb-2">Segment</label>
+          <label className="block text-sm font-medium mb-2">{tx('Segment')}</label>
           <select
             value={filters.segment_ids?.[0] || ''}
             onChange={(e) => updateFilter('segment_ids', e.target.value ? [e.target.value] : [])}
             className="w-full px-3 py-2 rounded-lg border bg-background"
           >
-            <option value="">All segments</option>
+            <option value="">{tx('All segments')}</option>
             {segments.map((segment) => (
               <option key={segment.id} value={segment.id}>
                 {segment.name} ({segment.profile_count.toLocaleString()})
@@ -156,7 +157,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
 
       {/* RFM Segment */}
       <div>
-        <label className="block text-sm font-medium mb-2">RFM Segment</label>
+        <label className="block text-sm font-medium mb-2">{tx('RFM Segment')}</label>
         <select
           value={filters.rfm_segments?.[0] || ''}
           onChange={(e) =>
@@ -164,10 +165,10 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
           }
           className="w-full px-3 py-2 rounded-lg border bg-background"
         >
-          <option value="">All RFM segments</option>
+          <option value="">{tx('All RFM segments')}</option>
           {RFM_SEGMENTS.map((segment) => (
             <option key={segment.value} value={segment.value}>
-              {segment.label}
+              {tx(segment.label)}
             </option>
           ))}
         </select>
@@ -178,7 +179,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <Mail className="w-4 h-4" />
-            Has Email
+            {tx('Has Email')}
           </label>
           <select
             value={filters.has_email === undefined ? '' : String(filters.has_email)}
@@ -190,15 +191,15 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
             }
             className="w-full px-3 py-2 rounded-lg border bg-background"
           >
-            <option value="">Any</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
+            <option value="">{tx('Any')}</option>
+            <option value="true">{tx('Yes')}</option>
+            <option value="false">{tx('No')}</option>
           </select>
         </div>
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <Phone className="w-4 h-4" />
-            Has Phone
+            {tx('Has Phone')}
           </label>
           <select
             value={filters.has_phone === undefined ? '' : String(filters.has_phone)}
@@ -210,9 +211,9 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
             }
             className="w-full px-3 py-2 rounded-lg border bg-background"
           >
-            <option value="">Any</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
+            <option value="">{tx('Any')}</option>
+            <option value="true">{tx('Yes')}</option>
+            <option value="false">{tx('No')}</option>
           </select>
         </div>
       </div>
@@ -222,7 +223,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <Activity className="w-4 h-4" />
-            Min Events
+            {tx('Min Events')}
           </label>
           <input
             type="number"
@@ -238,7 +239,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <Activity className="w-4 h-4" />
-            Max Events
+            {tx('Max Events')}
           </label>
           <input
             type="number"
@@ -246,7 +247,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
             onChange={(e) =>
               updateFilter('max_events', e.target.value ? Number(e.target.value) : undefined)
             }
-            placeholder="No limit"
+            placeholder={tx('No limit')}
             min={0}
             className="w-full px-3 py-2 rounded-lg border bg-background"
           />
@@ -258,7 +259,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <DollarSign className="w-4 h-4" />
-            Min Revenue
+            {tx('Min Revenue')}
           </label>
           <input
             type="number"
@@ -274,7 +275,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <DollarSign className="w-4 h-4" />
-            Max Revenue
+            {tx('Max Revenue')}
           </label>
           <input
             type="number"
@@ -282,7 +283,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
             onChange={(e) =>
               updateFilter('max_revenue', e.target.value ? Number(e.target.value) : undefined)
             }
-            placeholder="No limit"
+            placeholder={tx('No limit')}
             min={0}
             className="w-full px-3 py-2 rounded-lg border bg-background"
           />
@@ -294,7 +295,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <Calendar className="w-4 h-4" />
-            Last Seen After
+            {tx('Last Seen After')}
           </label>
           <input
             type="date"
@@ -306,7 +307,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
         <div>
           <label className="flex items-center gap-2 text-sm font-medium mb-2">
             <Calendar className="w-4 h-4" />
-            Last Seen Before
+            {tx('Last Seen Before')}
           </label>
           <input
             type="date"
@@ -321,7 +322,7 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
       <div>
         <label className="flex items-center gap-2 text-sm font-medium mb-2">
           <Target className="w-4 h-4" />
-          Customer Status
+          {tx('Customer Status')}
         </label>
         <select
           value={filters.is_customer === undefined ? '' : String(filters.is_customer)}
@@ -333,9 +334,9 @@ function FilterPanel({ filters, onFilterChange, onClear }: FilterPanelProps) {
           }
           className="w-full px-3 py-2 rounded-lg border bg-background"
         >
-          <option value="">All profiles</option>
-          <option value="true">Customers only</option>
-          <option value="false">Non-customers only</option>
+          <option value="">{tx('All profiles')}</option>
+          <option value="true">{tx('Customers only')}</option>
+          <option value="false">{tx('Non-customers only')}</option>
         </select>
       </div>
     </div>
@@ -367,35 +368,35 @@ function ProfileCard({ profile, onView }: ProfileCardProps) {
                 className={cn('w-2 h-2 rounded-full', lifecycleConfig?.color || 'bg-gray-500')}
               />
               <span className="text-xs text-muted-foreground capitalize">
-                {profile.lifecycle_stage}
+                {tx(profile.lifecycle_stage)}
               </span>
             </div>
           </div>
         </div>
-        <button onClick={onView} aria-label="View profile" className="p-2 rounded-lg hover:bg-muted transition-colors">
+        <button onClick={onView} aria-label={tx('View profile')} className="p-2 rounded-lg hover:bg-muted transition-colors">
           <Eye className="w-4 h-4" />
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <span className="text-muted-foreground">Events</span>
-          <span className="ml-2 font-medium">{profile.total_events.toLocaleString()}</span>
+          <span className="text-muted-foreground">{tx('Events')}</span>
+          <span className="ms-2 font-medium">{profile.total_events.toLocaleString()}</span>
         </div>
         <div>
-          <span className="text-muted-foreground">Revenue</span>
-          <span className="ml-2 font-medium">${profile.total_revenue.toLocaleString()}</span>
+          <span className="text-muted-foreground">{tx('Revenue')}</span>
+          <span className="ms-2 font-medium">${profile.total_revenue.toLocaleString()}</span>
         </div>
         <div>
-          <span className="text-muted-foreground">First Seen</span>
-          <span className="ml-2 font-medium text-xs">
-            {new Date(profile.first_seen_at).toLocaleDateString()}
+          <span className="text-muted-foreground">{tx('First Seen')}</span>
+          <span className="ms-2 font-medium text-xs">
+            {new Date(profile.first_seen_at).toLocaleDateString(dateLocale())}
           </span>
         </div>
         <div>
-          <span className="text-muted-foreground">Last Seen</span>
-          <span className="ml-2 font-medium text-xs">
-            {new Date(profile.last_seen_at).toLocaleDateString()}
+          <span className="text-muted-foreground">{tx('Last Seen')}</span>
+          <span className="ms-2 font-medium text-xs">
+            {new Date(profile.last_seen_at).toLocaleDateString(dateLocale())}
           </span>
         </div>
       </div>
@@ -408,7 +409,7 @@ function ProfileCard({ profile, onView }: ProfileCardProps) {
             className="px-2 py-0.5 rounded-full bg-muted text-xs"
             title={id.identifier_hash}
           >
-            {id.identifier_type}
+            {tx(id.identifier_type)}
           </span>
         ))}
       </div>
@@ -493,10 +494,10 @@ export function ProfileSearch() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Search className="w-6 h-6 text-primary" />
-            Profile Search
+            {tx('Profile Search')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Search and export profiles with advanced filtering
+            {tx('Search and export profiles with advanced filtering')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -508,7 +509,7 @@ export function ProfileSearch() {
             )}
           >
             <Filter className="w-4 h-4" />
-            Filters
+            {tx('Filters')}
           </button>
           <div className="relative">
             <button
@@ -521,7 +522,7 @@ export function ProfileSearch() {
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              Export
+              {tx('Export')}
             </button>
           </div>
         </div>
@@ -533,28 +534,28 @@ export function ProfileSearch() {
           <div className="p-4 rounded-xl border bg-card">
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <Users className="w-4 h-4" />
-              Total Profiles
+              {tx('Total Profiles')}
             </div>
             <div className="text-2xl font-bold">{statistics.total_profiles.toLocaleString()}</div>
           </div>
           <div className="p-4 rounded-xl border bg-card">
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <Mail className="w-4 h-4" />
-              Email Coverage
+              {tx('Email Coverage')}
             </div>
             <div className="text-2xl font-bold">{statistics.email_coverage_pct.toFixed(1)}%</div>
           </div>
           <div className="p-4 rounded-xl border bg-card">
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <Target className="w-4 h-4" />
-              Customers
+              {tx('Customers')}
             </div>
             <div className="text-2xl font-bold">{statistics.total_customers.toLocaleString()}</div>
           </div>
           <div className="p-4 rounded-xl border bg-card">
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <Activity className="w-4 h-4" />
-              Active (30d)
+              {tx('Active (30d)')}
             </div>
             <div className="text-2xl font-bold">
               {statistics.active_profiles_30d.toLocaleString()}
@@ -580,13 +581,13 @@ export function ProfileSearch() {
           {/* Search bar and sort */}
           <div className="flex flex-col sm:flex-row gap-3 mb-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by external ID or profile data..."
-                className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+                placeholder={tx('Search by external ID or profile data...')}
+                className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select
@@ -601,7 +602,7 @@ export function ProfileSearch() {
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {tx(option.label)}
                 </option>
               ))}
             </select>
@@ -612,8 +613,8 @@ export function ProfileSearch() {
               }
               className="px-3 py-2 rounded-lg border bg-background"
             >
-              <option value="desc">Descending</option>
-              <option value="asc">Ascending</option>
+              <option value="desc">{tx('Descending')}</option>
+              <option value="asc">{tx('Ascending')}</option>
             </select>
             <button
               onClick={() => refetch()}
@@ -627,7 +628,7 @@ export function ProfileSearch() {
           {/* Results count */}
           <div className="flex items-center justify-between mb-4">
             <div className="text-sm text-muted-foreground">
-              {isLoading ? 'Searching...' : `${total.toLocaleString()} profiles found`}
+              {isLoading ? tx('Searching...') : tx('{{total}} profiles found', { total: total.toLocaleString() })}
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -636,7 +637,7 @@ export function ProfileSearch() {
                 className="flex items-center gap-1 px-3 py-1.5 rounded-md border hover:bg-muted text-sm transition-colors disabled:opacity-50"
               >
                 <FileJson className="w-4 h-4" />
-                JSON
+                {tx('JSON')}
               </button>
               <button
                 onClick={() => handleExport('csv')}
@@ -644,7 +645,7 @@ export function ProfileSearch() {
                 className="flex items-center gap-1 px-3 py-1.5 rounded-md border hover:bg-muted text-sm transition-colors disabled:opacity-50"
               >
                 <FileText className="w-4 h-4" />
-                CSV
+                {tx('CSV')}
               </button>
             </div>
           </div>
@@ -657,9 +658,9 @@ export function ProfileSearch() {
           ) : profiles.length === 0 ? (
             <div className="text-center py-12 bg-card border rounded-xl">
               <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="font-semibold mb-2">No profiles found</h3>
+              <h3 className="font-semibold mb-2">{tx('No profiles found')}</h3>
               <p className="text-sm text-muted-foreground">
-                Try adjusting your filters or search query
+                {tx('Try adjusting your filters or search query')}
               </p>
             </div>
           ) : (
@@ -677,10 +678,10 @@ export function ProfileSearch() {
               {/* Pagination info */}
               <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
                 <span>
-                  Showing {profiles.length} of {total.toLocaleString()} profiles
+                  {tx('Showing {{count}} of {{total}} profiles', { count: profiles.length, total: total.toLocaleString() })}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span>Results per page:</span>
+                  <span>{tx('Results per page:')}</span>
                   <select
                     value={filters.limit}
                     onChange={(e) => setFilters({ ...filters, limit: Number(e.target.value) })}
@@ -703,7 +704,7 @@ export function ProfileSearch() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-background rounded-xl border max-w-2xl w-full max-h-[80vh] overflow-y-auto">
             <div className="p-4 border-b flex items-center justify-between sticky top-0 bg-background">
-              <h3 className="font-semibold">Profile Details</h3>
+              <h3 className="font-semibold">{tx('Profile Details')}</h3>
               <button
                 onClick={() => setSelectedProfile(null)}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -719,9 +720,9 @@ export function ProfileSearch() {
                 </div>
                 <div>
                   <div className="text-lg font-semibold">
-                    {selectedProfile.external_id || 'Anonymous Profile'}
+                    {selectedProfile.external_id || tx('Anonymous Profile')}
                   </div>
-                  <div className="text-sm text-muted-foreground">ID: {selectedProfile.id}</div>
+                  <div className="text-sm text-muted-foreground">{tx('ID: {{id}}', { id: selectedProfile.id })}</div>
                   <div className="flex items-center gap-2 mt-1">
                     <span
                       className={cn(
@@ -731,7 +732,7 @@ export function ProfileSearch() {
                         'text-white'
                       )}
                     >
-                      {selectedProfile.lifecycle_stage}
+                      {tx(selectedProfile.lifecycle_stage)}
                     </span>
                   </div>
                 </div>
@@ -740,25 +741,25 @@ export function ProfileSearch() {
               {/* Stats */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="p-3 rounded-lg bg-muted/50">
-                  <div className="text-xs text-muted-foreground">Events</div>
+                  <div className="text-xs text-muted-foreground">{tx('Events')}</div>
                   <div className="font-semibold">
                     {selectedProfile.total_events.toLocaleString()}
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-muted/50">
-                  <div className="text-xs text-muted-foreground">Sessions</div>
+                  <div className="text-xs text-muted-foreground">{tx('Sessions')}</div>
                   <div className="font-semibold">
                     {selectedProfile.total_sessions.toLocaleString()}
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-muted/50">
-                  <div className="text-xs text-muted-foreground">Purchases</div>
+                  <div className="text-xs text-muted-foreground">{tx('Purchases')}</div>
                   <div className="font-semibold">
                     {selectedProfile.total_purchases.toLocaleString()}
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-muted/50">
-                  <div className="text-xs text-muted-foreground">Revenue</div>
+                  <div className="text-xs text-muted-foreground">{tx('Revenue')}</div>
                   <div className="font-semibold">
                     ${selectedProfile.total_revenue.toLocaleString()}
                   </div>
@@ -767,7 +768,7 @@ export function ProfileSearch() {
 
               {/* Identifiers */}
               <div>
-                <h4 className="font-medium mb-2">Identifiers</h4>
+                <h4 className="font-medium mb-2">{tx('Identifiers')}</h4>
                 <div className="space-y-2">
                   {selectedProfile.identifiers?.map((id, index) => (
                     <div
@@ -776,15 +777,15 @@ export function ProfileSearch() {
                     >
                       <div className="flex items-center gap-2">
                         <Tag className="w-4 h-4 text-muted-foreground" />
-                        <span className="font-medium capitalize">{id.identifier_type}</span>
+                        <span className="font-medium capitalize">{tx(id.identifier_type)}</span>
                         {id.is_primary && (
                           <span className="px-1.5 py-0.5 rounded text-xs bg-primary/10 text-primary">
-                            Primary
+                            {tx('Primary')}
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <span>Confidence: {(id.confidence_score * 100).toFixed(0)}%</span>
+                        <span>{tx('Confidence: {{confidence_score}}%', { confidence_score: (id.confidence_score * 100).toFixed(0) })}</span>
                       </div>
                     </div>
                   ))}
@@ -794,7 +795,7 @@ export function ProfileSearch() {
               {/* Profile data */}
               {Object.keys(selectedProfile.profile_data || {}).length > 0 && (
                 <div>
-                  <h4 className="font-medium mb-2">Profile Data</h4>
+                  <h4 className="font-medium mb-2">{tx('Profile Data')}</h4>
                   <pre className="p-3 rounded-lg bg-muted/50 text-sm overflow-x-auto">
                     {JSON.stringify(selectedProfile.profile_data, null, 2)}
                   </pre>
@@ -804,7 +805,7 @@ export function ProfileSearch() {
               {/* Computed traits */}
               {Object.keys(selectedProfile.computed_traits || {}).length > 0 && (
                 <div>
-                  <h4 className="font-medium mb-2">Computed Traits</h4>
+                  <h4 className="font-medium mb-2">{tx('Computed Traits')}</h4>
                   <pre className="p-3 rounded-lg bg-muted/50 text-sm overflow-x-auto">
                     {JSON.stringify(selectedProfile.computed_traits, null, 2)}
                   </pre>
@@ -814,27 +815,27 @@ export function ProfileSearch() {
               {/* Timestamps */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-muted-foreground">First Seen:</span>
-                  <span className="ml-2">
-                    {new Date(selectedProfile.first_seen_at).toLocaleString()}
+                  <span className="text-muted-foreground">{tx('First Seen:')}</span>
+                  <span className="ms-2">
+                    {new Date(selectedProfile.first_seen_at).toLocaleString(dateLocale())}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Last Seen:</span>
-                  <span className="ml-2">
-                    {new Date(selectedProfile.last_seen_at).toLocaleString()}
+                  <span className="text-muted-foreground">{tx('Last Seen:')}</span>
+                  <span className="ms-2">
+                    {new Date(selectedProfile.last_seen_at).toLocaleString(dateLocale())}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Created:</span>
-                  <span className="ml-2">
-                    {new Date(selectedProfile.created_at).toLocaleString()}
+                  <span className="text-muted-foreground">{tx('Created:')}</span>
+                  <span className="ms-2">
+                    {new Date(selectedProfile.created_at).toLocaleString(dateLocale())}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Updated:</span>
-                  <span className="ml-2">
-                    {new Date(selectedProfile.updated_at).toLocaleString()}
+                  <span className="text-muted-foreground">{tx('Updated:')}</span>
+                  <span className="ms-2">
+                    {new Date(selectedProfile.updated_at).toLocaleString(dateLocale())}
                   </span>
                 </div>
               </div>

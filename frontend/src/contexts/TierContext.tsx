@@ -12,6 +12,7 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/api/client';
+import { tx } from '@/i18n/tx';
 
 // =============================================================================
 // Types
@@ -258,13 +259,13 @@ export function UpgradePrompt({ feature: _feature, requiredTier, className = '' 
     <div
       className={`p-6 bg-gray-800/50 border border-orange-500/30 rounded-lg text-center ${className}`}
     >
-      <div className="text-orange-400 text-lg font-semibold mb-2">Upgrade Required</div>
-      <p className="text-gray-400 mb-4">This feature requires {requiredTier || 'a higher'} tier.</p>
+      <div className="text-orange-400 text-lg font-semibold mb-2">{tx('Upgrade Required')}</div>
+      <p className="text-gray-400 mb-4">{tx('This feature requires {{requiredTier}} tier.', { requiredTier: tx(requiredTier) || tx('a higher') })}</p>
       <a
         href="/settings/billing"
         className="inline-block px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors"
       >
-        Upgrade Now
+        {tx('Upgrade Now')}
       </a>
     </div>
   );

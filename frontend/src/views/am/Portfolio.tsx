@@ -15,6 +15,7 @@ import { DataTable, type DataTableColumn } from '@/components/primitives/DataTab
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { useEmqScores, useTenants } from '@/api/hooks'
 import type { TenantRecord } from '@/api/admin'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type Band = ConfidenceBand | 'no_data'
 
@@ -89,7 +90,7 @@ export default function Portfolio() {
       id: 'expires',
       header: 'Plan expires',
       cell: (r) =>
-        r.tenant.plan_expires_at ? new Date(r.tenant.plan_expires_at).toLocaleDateString() : '—',
+        r.tenant.plan_expires_at ? new Date(r.tenant.plan_expires_at).toLocaleDateString(dateLocale()) : '—',
       hideOnMobile: true,
     },
     {
@@ -100,7 +101,7 @@ export default function Portfolio() {
           to={`/dashboard/am/tenant/${r.tenant.id}`}
           className="flex items-center justify-end gap-1 text-primary hover:underline"
         >
-          View
+          {tx('View')}
           <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         </Link>
       ),
@@ -109,11 +110,11 @@ export default function Portfolio() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Portfolio" context="Manage your assigned tenants" />
+      <PageHeader title={tx('My Portfolio')} context="Manage your assigned tenants" />
 
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-5">
         <Card className="p-4">
-          <dt className="text-sm text-muted-foreground">Total tenants</dt>
+          <dt className="text-sm text-muted-foreground">{tx('Total tenants')}</dt>
           <dd className="text-2xl font-bold text-foreground">
             {tenantsQuery.data ? rows.length : '—'}
           </dd>
@@ -124,7 +125,7 @@ export default function Portfolio() {
             className="p-4"
             data-tour={band === 'unsafe' ? 'priority-alerts' : undefined}
           >
-            <dt className="text-sm text-muted-foreground">{BAND_LABEL[band]}</dt>
+            <dt className="text-sm text-muted-foreground">{tx(BAND_LABEL[band])}</dt>
             <dd className="text-2xl font-bold text-foreground">{countOf(band)}</dd>
           </Card>
         ))}
@@ -135,23 +136,23 @@ export default function Portfolio() {
           <MagnifyingGlassIcon className="absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            aria-label="Search tenants"
-            placeholder="Search tenants..."
+            aria-label={tx('Search tenants')}
+            placeholder={tx('Search tenants...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-lg border border-border bg-card py-2 pe-4 ps-10 text-foreground"
           />
         </div>
         <select
-          aria-label="Filter by EMQ"
+          aria-label={tx('Filter by EMQ')}
           value={bandFilter}
           onChange={(e) => setBandFilter(e.target.value as Band | 'all')}
           className="rounded-lg border border-border bg-card px-3 py-2 text-foreground"
         >
-          <option value="all">All EMQ bands</option>
+          <option value="all">{tx('All EMQ bands')}</option>
           {Object.entries(BAND_LABEL).map(([band, label]) => (
             <option key={band} value={band}>
-              {label}
+              {tx(label)}
             </option>
           ))}
         </select>
@@ -163,9 +164,9 @@ export default function Portfolio() {
           columns={columns}
           rowKey={(r) => r.tenant.id}
           loading={tenantsQuery.isLoading}
-          error={tenantsQuery.isError ? 'Tenants could not be loaded.' : undefined}
-          emptyMessage={rows.length === 0 ? 'No tenants yet.' : 'No tenants match your filters.'}
-          ariaLabel="Tenant portfolio"
+          error={tenantsQuery.isError ? tx('Tenants could not be loaded.') : undefined}
+          emptyMessage={rows.length === 0 ? tx('No tenants yet.') : tx('No tenants match your filters.')}
+          ariaLabel={tx('Tenant portfolio')}
         />
       </div>
     </div>

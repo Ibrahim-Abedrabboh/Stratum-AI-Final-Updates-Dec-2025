@@ -4,6 +4,7 @@ import {
   RocketLaunchIcon,
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 export function HowItWorks() {
   const steps = [
@@ -39,17 +40,17 @@ export function HowItWorks() {
         {/* Section header */}
         <div className="text-center mb-20">
           <h2 className="text-h1 text-white mb-4">
-            How it works
+            {tx('How it works')}
           </h2>
           <p className="text-body text-muted-foreground max-w-2xl mx-auto">
-            From connection to optimization in three simple steps
+            {tx('From connection to optimization in three simple steps')}
           </p>
         </div>
 
         {/* Steps */}
         <div className="relative">
           {/* Connection line */}
-          <div className="hidden md:block absolute top-24 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-cyan-500/50 via-stratum-500/50 to-amber-500/50" />
+          <div className="hidden md:block absolute top-24 start-[16.67%] end-[16.67%] h-px bg-gradient-to-r from-cyan-500/50 via-stratum-500/50 to-amber-500/50" />
 
           <div className="grid md:grid-cols-3 gap-8 md:gap-12">
             {steps.map((step, index) => (
@@ -60,14 +61,14 @@ export function HowItWorks() {
                     <step.icon className={`w-10 h-10 ${step.color}`} />
                   </div>
                   {/* Number badge */}
-                  <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-surface-primary border border-foreground/10 flex items-center justify-center">
+                  <div className="absolute -top-2 -end-2 w-8 h-8 rounded-full bg-surface-primary border border-foreground/10 flex items-center justify-center">
                     <span className="text-meta text-white font-bold">{step.number}</span>
                   </div>
                 </div>
 
                 {/* Content */}
-                <h3 className="text-h3 text-white mb-3">{step.title}</h3>
-                <p className="text-body text-muted-foreground max-w-sm mx-auto">{step.description}</p>
+                <h3 className="text-h3 text-white mb-3">{tx(step.title)}</h3>
+                <p className="text-body text-muted-foreground max-w-sm mx-auto">{tx(step.description)}</p>
 
                 {/* Arrow for mobile */}
                 {index < steps.length - 1 && (
@@ -93,23 +94,22 @@ export function HowItWorks() {
                 <CheckCircleIcon className="w-6 h-6 text-success" />
               </div>
               <div>
-                <h4 className="text-h3 text-white mb-2">The Result?</h4>
+                <h4 className="text-h3 text-white mb-2">{tx('The Result?')}</h4>
                 <p className="text-body text-muted-foreground mb-4">
-                  Teams using Stratum AI report an average <span className="text-success font-semibold">23% improvement in ROAS</span> within
-                  the first 90 days, with <span className="text-success font-semibold">60% less time</span> spent on manual optimization.
+                  {tx('Teams using Stratum AI report an average')} <span className="text-success font-semibold">{tx('23% improvement in ROAS')}</span> {tx('within the first 90 days, with')} <span className="text-success font-semibold">{tx('60% less time')}</span> {tx('spent on manual optimization.')}
                 </p>
                 <div className="flex flex-wrap gap-4 text-meta text-muted-foreground">
                   <span className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                    Fewer false optimizations
+                    {tx('Fewer false optimizations')}
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                    Faster recovery from issues
+                    {tx('Faster recovery from issues')}
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                    Stable platform learning
+                    {tx('Stable platform learning')}
                   </span>
                 </div>
               </div>

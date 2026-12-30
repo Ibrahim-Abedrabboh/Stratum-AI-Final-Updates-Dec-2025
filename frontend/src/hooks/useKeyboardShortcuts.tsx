@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useJoyride } from '@/components/guide/JoyrideWrapper';
+import { tx } from '@/i18n/tx';
 
 interface ShortcutAction {
   key: string;
@@ -223,7 +224,7 @@ export function KeyboardShortcutsHelp({
       {/* Modal */}
       <div className="relative bg-surface-secondary border border-foreground/10 rounded-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">Keyboard Shortcuts</h2>
+          <h2 className="text-xl font-bold text-white">{tx('Keyboard Shortcuts')}</h2>
           <button
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-foreground/5 text-muted-foreground hover:text-white transition-colors"
@@ -242,11 +243,11 @@ export function KeyboardShortcutsHelp({
         <div className="space-y-6">
           {Object.entries(categories).map(([category, label]) => (
             <div key={category}>
-              <h3 className="text-sm font-medium text-muted-foreground mb-3">{label}</h3>
+              <h3 className="text-sm font-medium text-muted-foreground mb-3">{tx(label)}</h3>
               <div className="space-y-2">
                 {groupedShortcuts[category]?.map((shortcut, i) => (
                   <div key={i} className="flex items-center justify-between py-2">
-                    <span className="text-white">{shortcut.description}</span>
+                    <span className="text-white">{tx(shortcut.description)}</span>
                     <kbd className="px-2 py-1 rounded bg-surface-tertiary border border-foreground/10 text-muted-foreground text-sm font-mono">
                       {formatKey(shortcut)}
                     </kbd>
@@ -259,8 +260,7 @@ export function KeyboardShortcutsHelp({
 
         <div className="mt-6 pt-4 border-t border-foreground/10">
           <p className="text-sm text-muted-foreground text-center">
-            Press <kbd className="px-1 py-0.5 rounded bg-surface-tertiary text-xs">?</kbd> anytime
-            to show this help
+            {tx('Press')} <kbd className="px-1 py-0.5 rounded bg-surface-tertiary text-xs">?</kbd> {tx('anytime to show this help')}
           </p>
         </div>
       </div>

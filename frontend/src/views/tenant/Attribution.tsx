@@ -27,6 +27,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { LoadError } from '@/components/ui/LoadError'
 import { cn } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 // ---------------------------------------------------------------------------
 // Local view-model types
@@ -141,9 +142,9 @@ export default function Attribution() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Multi-Touch Attribution</h1>
+          <h1 className="text-2xl font-bold">{tx('Multi-Touch Attribution')}</h1>
           <p className="text-muted-foreground">
-            Understand the true impact of each channel on conversions
+            {tx('Understand the true impact of each channel on conversions')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -154,7 +155,7 @@ export default function Attribution() {
           >
             {models.map((model) => (
               <option key={model} value={model}>
-                {modelLabels[model]}
+                {tx(modelLabels[model])}
               </option>
             ))}
           </select>
@@ -175,7 +176,7 @@ export default function Attribution() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </nav>
@@ -188,47 +189,47 @@ export default function Attribution() {
           {loadingSummary && (
             <div className="flex items-center justify-center py-12">
               <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-3 text-muted-foreground">Loading attribution data...</span>
+              <span className="ms-3 text-muted-foreground">{tx('Loading attribution data...')}</span>
             </div>
           )}
 
           {/* Empty State — Data Import Explanation */}
-          {summaryFailed && <LoadError what="Attribution data" />}
+          {summaryFailed && <LoadError what={tx('Attribution data')} />}
           {!loadingSummary && !summaryFailed && !summary && (
             <div className="rounded-xl border bg-card p-8 shadow-card">
               <div className="text-center mb-6">
                 <ChartPieIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-                <h3 className="mt-4 text-lg font-semibold">No Attribution Data Yet</h3>
+                <h3 className="mt-4 text-lg font-semibold">{tx('No Attribution Data Yet')}</h3>
                 <p className="text-muted-foreground mt-2 max-w-lg mx-auto">
-                  Attribution data is automatically imported from your connected ad platforms and website analytics.
+                  {tx('Attribution data is automatically imported from your connected ad platforms and website analytics.')}
                 </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                 <div className="rounded-lg border p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <LinkIcon className="h-5 w-5 text-primary" />
-                    <h4 className="font-medium text-sm">1. Connect Platforms</h4>
+                    <h4 className="font-medium text-sm">{tx('1. Connect Platforms')}</h4>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Link your Meta, Google, TikTok, or Snapchat ad accounts from the Connect Platforms page.
+                    {tx('Link your Meta, Google, TikTok, or Snapchat ad accounts from the Connect Platforms page.')}
                   </p>
                 </div>
                 <div className="rounded-lg border p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <CloudArrowUpIcon className="h-5 w-5 text-primary" />
-                    <h4 className="font-medium text-sm">2. Data Sync</h4>
+                    <h4 className="font-medium text-sm">{tx('2. Data Sync')}</h4>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Conversion events, touchpoints, and channel data are synced automatically every 6 hours.
+                    {tx('Conversion events, touchpoints, and channel data are synced automatically every 6 hours.')}
                   </p>
                 </div>
                 <div className="rounded-lg border p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <SparklesIcon className="h-5 w-5 text-primary" />
-                    <h4 className="font-medium text-sm">3. AI Attribution</h4>
+                    <h4 className="font-medium text-sm">{tx('3. AI Attribution')}</h4>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Train Markov or Shapley models for data-driven attribution once sufficient data is collected.
+                    {tx('Train Markov or Shapley models for data-driven attribution once sufficient data is collected.')}
                   </p>
                 </div>
               </div>
@@ -239,20 +240,20 @@ export default function Attribution() {
           {summary && (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Total Conversions</p>
+                <p className="text-sm text-muted-foreground">{tx('Total Conversions')}</p>
                 <p className="text-2xl font-bold">{summary.totalConversions.toLocaleString()}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Total Revenue</p>
+                <p className="text-sm text-muted-foreground">{tx('Total Revenue')}</p>
                 <p className="text-2xl font-bold">${summary.totalRevenue.toLocaleString()}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Unique Channels</p>
+                <p className="text-sm text-muted-foreground">{tx('Unique Channels')}</p>
                 <p className="text-2xl font-bold">{summary.channelBreakdown.length}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
-                <p className="text-sm text-muted-foreground">Model</p>
-                <p className="text-xl font-bold">{modelLabels[selectedModel]}</p>
+                <p className="text-sm text-muted-foreground">{tx('Model')}</p>
+                <p className="text-xl font-bold">{tx(modelLabels[selectedModel])}</p>
               </div>
             </div>
           )}
@@ -260,7 +261,7 @@ export default function Attribution() {
           {/* Channel Attribution */}
           {summary && (
             <div className="rounded-xl border bg-card p-6 shadow-card">
-              <h2 className="text-lg font-semibold mb-4">Channel Attribution</h2>
+              <h2 className="text-lg font-semibold mb-4">{tx('Channel Attribution')}</h2>
               <div className="space-y-4">
                 {summary.channelBreakdown.map((channel: ChannelBreakdown) => (
                   <div key={channel.channel}>
@@ -268,7 +269,7 @@ export default function Attribution() {
                       <span className="font-medium">{channel.channel}</span>
                       <div className="flex gap-4">
                         <span className="text-muted-foreground">
-                          {channel.conversions.toLocaleString()} conversions
+                          {tx('{{conversions}} conversions', { conversions: channel.conversions.toLocaleString() })}
                         </span>
                         <span className="font-medium">
                           ${channel.attributedRevenue.toLocaleString()}
@@ -292,15 +293,15 @@ export default function Attribution() {
             <div className="flex items-start gap-3">
               <LightBulbIcon className="h-5 w-5 text-amber-500 mt-0.5" />
               <div>
-                <h3 className="font-medium">About {modelLabels[selectedModel]}</h3>
+                <h3 className="font-medium">{tx('About {{value}}', { value: tx(modelLabels[selectedModel]) })}</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {selectedModel === 'first_touch' && 'Gives 100% credit to the first touchpoint in the customer journey.'}
-                  {selectedModel === 'last_touch' && 'Gives 100% credit to the last touchpoint before conversion.'}
-                  {selectedModel === 'linear' && 'Distributes credit equally across all touchpoints in the journey.'}
-                  {selectedModel === 'time_decay' && 'Gives more credit to touchpoints closer to the conversion time.'}
-                  {selectedModel === 'position_based' && 'Gives 40% to first, 40% to last, and 20% distributed among middle touchpoints.'}
-                  {selectedModel === 'markov' && 'Uses transition probabilities to determine each channel\'s contribution to conversions.'}
-                  {selectedModel === 'shapley' && 'Uses game theory to fairly distribute credit based on each channel\'s marginal contribution.'}
+                  {selectedModel === 'first_touch' && tx('Gives 100% credit to the first touchpoint in the customer journey.')}
+                  {selectedModel === 'last_touch' && tx('Gives 100% credit to the last touchpoint before conversion.')}
+                  {selectedModel === 'linear' && tx('Distributes credit equally across all touchpoints in the journey.')}
+                  {selectedModel === 'time_decay' && tx('Gives more credit to touchpoints closer to the conversion time.')}
+                  {selectedModel === 'position_based' && tx('Gives 40% to first, 40% to last, and 20% distributed among middle touchpoints.')}
+                  {selectedModel === 'markov' && tx('Uses transition probabilities to determine each channel\'s contribution to conversions.')}
+                  {selectedModel === 'shapley' && tx('Uses game theory to fairly distribute credit based on each channel\'s marginal contribution.')}
                 </p>
               </div>
             </div>
@@ -319,9 +320,9 @@ export default function Attribution() {
                   <BeakerIcon className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <h3 className="font-medium">Markov Chain Model</h3>
+                  <h3 className="font-medium">{tx('Markov Chain Model')}</h3>
                   <p className="text-sm text-muted-foreground">
-                    Probabilistic model based on channel transitions
+                    {tx('Probabilistic model based on channel transitions')}
                   </p>
                 </div>
               </div>
@@ -335,7 +336,7 @@ export default function Attribution() {
                 ) : (
                   <SparklesIcon className="h-4 w-4" />
                 )}
-                Train Markov Model
+                {tx('Train Markov Model')}
               </button>
             </div>
 
@@ -345,9 +346,9 @@ export default function Attribution() {
                   <ChartPieIcon className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="font-medium">Shapley Value Model</h3>
+                  <h3 className="font-medium">{tx('Shapley Value Model')}</h3>
                   <p className="text-sm text-muted-foreground">
-                    Game theory-based fair attribution
+                    {tx('Game theory-based fair attribution')}
                   </p>
                 </div>
               </div>
@@ -361,7 +362,7 @@ export default function Attribution() {
                 ) : (
                   <SparklesIcon className="h-4 w-4" />
                 )}
-                Train Shapley Model
+                {tx('Train Shapley Model')}
               </button>
             </div>
           </div>
@@ -370,16 +371,16 @@ export default function Attribution() {
           {loadingModels && (
             <div className="flex items-center justify-center py-12">
               <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-3 text-muted-foreground">Loading trained models...</span>
+              <span className="ms-3 text-muted-foreground">{tx('Loading trained models...')}</span>
             </div>
           )}
 
           {!loadingModels && (!trainedModels || trainedModels.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-8 text-center">
               <BeakerIcon className="h-10 w-10 mx-auto text-muted-foreground" />
-              <h3 className="mt-3 font-semibold">No Trained Models</h3>
+              <h3 className="mt-3 font-semibold">{tx('No Trained Models')}</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Train a Markov or Shapley model above to get started with data-driven attribution.
+                {tx('Train a Markov or Shapley model above to get started with data-driven attribution.')}
               </p>
             </div>
           )}
@@ -387,28 +388,28 @@ export default function Attribution() {
           {!loadingModels && trainedModels && trainedModels.length > 0 && (
             <div className="rounded-xl border bg-card shadow-card overflow-hidden">
               <div className="p-4 border-b">
-                <h3 className="font-medium">Trained Models</h3>
+                <h3 className="font-medium">{tx('Trained Models')}</h3>
               </div>
               <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Model</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Type</th>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Trained</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Accuracy</th>
-                    <th className="px-4 py-3 text-center text-sm font-medium">Status</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Model')}</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Type')}</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Trained')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Accuracy')}</th>
+                    <th className="px-4 py-3 text-center text-sm font-medium">{tx('Status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {trainedModels.map((model: TrainedModelView) => (
                     <tr key={model.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3 font-medium">{model.name}</td>
-                      <td className="px-4 py-3 text-sm capitalize">{model.modelType.replace('_', ' ')}</td>
+                      <td className="px-4 py-3 font-medium">{tx(model.name)}</td>
+                      <td className="px-4 py-3 text-sm capitalize">{tx(model.modelType.replace('_', ' '))}</td>
                       <td className="px-4 py-3 text-sm">
-                        {new Date(model.trainedAt).toLocaleDateString()}
+                        {new Date(model.trainedAt).toLocaleDateString(dateLocale())}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium">
+                      <td className="px-4 py-3 text-end font-medium">
                         {model.accuracy ? `${(model.accuracy * 100).toFixed(1)}%` : '-'}
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -420,7 +421,7 @@ export default function Attribution() {
                             model.status === 'failed' && 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300'
                           )}
                         >
-                          {model.status}
+                          {tx(model.status)}
                         </span>
                       </td>
                     </tr>
@@ -439,17 +440,17 @@ export default function Attribution() {
           {loadingPaths && (
             <div className="flex items-center justify-center py-12">
               <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-              <span className="ml-3 text-muted-foreground">Loading conversion paths...</span>
+              <span className="ms-3 text-muted-foreground">{tx('Loading conversion paths...')}</span>
             </div>
           )}
 
-          {pathsFailed && <LoadError what="Conversion paths" />}
+          {pathsFailed && <LoadError what={tx('Conversion paths')} />}
           {!loadingPaths && !pathsFailed && (!topPaths || topPaths.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-12 text-center">
               <ArrowsRightLeftIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-              <h3 className="mt-4 font-semibold">No Conversion Paths Yet</h3>
+              <h3 className="mt-4 font-semibold">{tx('No Conversion Paths Yet')}</h3>
               <p className="text-muted-foreground mt-2">
-                Conversion path data will appear once enough touchpoint data has been collected from your connected platforms.
+                {tx('Conversion path data will appear once enough touchpoint data has been collected from your connected platforms.')}
               </p>
             </div>
           )}
@@ -457,19 +458,19 @@ export default function Attribution() {
           {!loadingPaths && topPaths && topPaths.length > 0 && (
             <div className="rounded-xl border bg-card shadow-card overflow-hidden">
               <div className="p-4 border-b">
-                <h3 className="font-medium">Top Conversion Paths</h3>
+                <h3 className="font-medium">{tx('Top Conversion Paths')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Most common channel sequences leading to conversions
+                  {tx('Most common channel sequences leading to conversions')}
                 </p>
               </div>
               <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium">Path</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Conversions</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Revenue</th>
-                    <th className="px-4 py-3 text-right text-sm font-medium">Avg. Time</th>
+                    <th className="px-4 py-3 text-start text-sm font-medium">{tx('Path')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Conversions')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Revenue')}</th>
+                    <th className="px-4 py-3 text-end text-sm font-medium">{tx('Avg. Time')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -480,7 +481,7 @@ export default function Attribution() {
                           {path.path.map((channel: string, i: number) => (
                             <span key={i} className="flex items-center gap-1">
                               <span className="px-2 py-1 rounded bg-muted text-xs font-medium">
-                                {channel}
+                                {tx(channel)}
                               </span>
                               {i < path.path.length - 1 && (
                                 <ArrowsRightLeftIcon className="h-3 w-3 text-muted-foreground" />
@@ -489,14 +490,14 @@ export default function Attribution() {
                           ))}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right font-medium">
+                      <td className="px-4 py-3 text-end font-medium">
                         {path.conversions.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium">
+                      <td className="px-4 py-3 text-end font-medium">
                         ${path.totalRevenue.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-muted-foreground">
-                        {path.avgTimeToConversion.toFixed(1)} days
+                      <td className="px-4 py-3 text-end text-sm text-muted-foreground">
+                        {tx('{{avgTimeToConversion}} days', { avgTimeToConversion: path.avgTimeToConversion.toFixed(1) })}
                       </td>
                     </tr>
                   ))}
@@ -512,17 +513,17 @@ export default function Attribution() {
       {activeTab === 'compare' && loadingComparison && (
         <div className="flex items-center justify-center py-12">
           <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
-          <span className="ml-3 text-muted-foreground">Loading model comparison...</span>
+          <span className="ms-3 text-muted-foreground">{tx('Loading model comparison...')}</span>
         </div>
       )}
 
-      {activeTab === 'compare' && comparisonFailed && <LoadError what="The model comparison" />}
+      {activeTab === 'compare' && comparisonFailed && <LoadError what={tx('The model comparison')} />}
       {activeTab === 'compare' && !loadingComparison && !comparisonFailed && !comparison && (
         <div className="rounded-xl border bg-muted/30 p-12 text-center">
           <ChartPieIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-          <h3 className="mt-4 font-semibold">No Comparison Data</h3>
+          <h3 className="mt-4 font-semibold">{tx('No Comparison Data')}</h3>
           <p className="text-muted-foreground mt-2">
-            Model comparison data will be available once attribution data is collected.
+            {tx('Model comparison data will be available once attribution data is collected.')}
           </p>
         </div>
       )}
@@ -530,19 +531,19 @@ export default function Attribution() {
       {activeTab === 'compare' && comparison && (
         <div className="rounded-xl border bg-card shadow-card overflow-hidden">
           <div className="p-4 border-b">
-            <h3 className="font-medium">Attribution Model Comparison</h3>
+            <h3 className="font-medium">{tx('Attribution Model Comparison')}</h3>
             <p className="text-sm text-muted-foreground">
-              See how different models attribute revenue to each channel
+              {tx('See how different models attribute revenue to each channel')}
             </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-muted/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Channel</th>
+                  <th className="px-4 py-3 text-start text-sm font-medium">{tx('Channel')}</th>
                   {comparison.models.map((model: string) => (
-                    <th key={model} className="px-4 py-3 text-right text-sm font-medium">
-                      {modelLabels[model as AttributionModel] || model}
+                    <th key={model} className="px-4 py-3 text-end text-sm font-medium">
+                      {tx(modelLabels[model as AttributionModel]) || tx(model)}
                     </th>
                   ))}
                 </tr>
@@ -552,7 +553,7 @@ export default function Attribution() {
                   <tr key={channel.channel} className="hover:bg-muted/30">
                     <td className="px-4 py-3 font-medium">{channel.channel}</td>
                     {comparison.models.map((model: string) => (
-                      <td key={model} className="px-4 py-3 text-right">
+                      <td key={model} className="px-4 py-3 text-end">
                         ${channel.attributionByModel[model]?.toLocaleString() || '0'}
                       </td>
                     ))}

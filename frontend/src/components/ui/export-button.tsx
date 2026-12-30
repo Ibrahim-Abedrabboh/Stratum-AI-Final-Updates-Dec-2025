@@ -6,6 +6,7 @@ import * as React from 'react';
 import { AlertCircle, Check, Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PdfExportOptions, usePdfExport } from '@/hooks/usePdfExport';
+import { tx } from '@/i18n/tx';
 
 /**
  * Normalize a value for CSV output.
@@ -162,8 +163,8 @@ export function ExportButton({
     if (isExporting) {
       return (
         <>
-          <Loader2 className="h-4 w-4 animate-spin mr-2" />
-          <span>Exporting {progress}%</span>
+          <Loader2 className="h-4 w-4 animate-spin me-2" />
+          <span>{tx('Exporting {{progress}}%', { progress })}</span>
         </>
       );
     }
@@ -171,8 +172,8 @@ export function ExportButton({
     if (exportStatus === 'success') {
       return (
         <>
-          <Check className="h-4 w-4 mr-2 text-green-500" />
-          <span>Exported!</span>
+          <Check className="h-4 w-4 me-2 text-green-500" />
+          <span>{tx('Exported!')}</span>
         </>
       );
     }
@@ -180,16 +181,16 @@ export function ExportButton({
     if (exportStatus === 'error') {
       return (
         <>
-          <AlertCircle className="h-4 w-4 mr-2 text-red-500" />
-          <span>Failed</span>
+          <AlertCircle className="h-4 w-4 me-2 text-red-500" />
+          <span>{tx('Failed')}</span>
         </>
       );
     }
 
     return (
       <>
-        <Download className="h-4 w-4 mr-2" />
-        <span>Export</span>
+        <Download className="h-4 w-4 me-2" />
+        <span>{tx('Export')}</span>
       </>
     );
   };
@@ -233,15 +234,15 @@ export function ExportButton({
       </button>
 
       {showDropdown && !isExporting && (
-        <div className="absolute right-0 mt-2 w-48 py-2 rounded-lg border bg-card shadow-lg z-50 animate-in fade-in-0 zoom-in-95">
+        <div className="absolute end-0 mt-2 w-48 py-2 rounded-lg border bg-card shadow-lg z-50 animate-in fade-in-0 zoom-in-95">
           <button
             onClick={handlePdfExport}
             className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted transition-colors"
           >
             <FileText className="h-4 w-4 text-red-500" />
-            <div className="text-left">
-              <div className="font-medium">PDF Report</div>
-              <div className="text-xs text-muted-foreground">Professional document</div>
+            <div className="text-start">
+              <div className="font-medium">{tx('PDF Report')}</div>
+              <div className="text-xs text-muted-foreground">{tx('Professional document')}</div>
             </div>
           </button>
           <button
@@ -249,9 +250,9 @@ export function ExportButton({
             className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted transition-colors"
           >
             <FileSpreadsheet className="h-4 w-4 text-green-500" />
-            <div className="text-left">
-              <div className="font-medium">CSV Spreadsheet</div>
-              <div className="text-xs text-muted-foreground">For Excel/Sheets</div>
+            <div className="text-start">
+              <div className="font-medium">{tx('CSV Spreadsheet')}</div>
+              <div className="text-xs text-muted-foreground">{tx('For Excel/Sheets')}</div>
             </div>
           </button>
         </div>

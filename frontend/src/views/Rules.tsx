@@ -24,6 +24,7 @@ import { StatRow, type StatRowItem } from '@/components/primitives/StatRow'
 import { StatusPill } from '@/components/primitives/StatusPill'
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable'
 import { statusVariant, statusLabel } from '@/lib/statusVariant'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type RuleStatus = 'active' | 'paused' | 'draft'
 type RuleAction = 'apply_label' | 'send_alert' | 'pause_campaign' | 'adjust_budget' | 'notify_slack' | 'notify_whatsapp'
@@ -181,15 +182,15 @@ export function Rules() {
   }
 
   const formatLastTriggered = (date: string | null) => {
-    if (!date) return 'Never'
+    if (!date) return tx('Never')
     const d = new Date(date)
     const now = new Date()
     const diffHours = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60))
 
-    if (diffHours < 1) return 'Just now'
-    if (diffHours < 24) return `${diffHours}h ago`
-    if (diffHours < 48) return 'Yesterday'
-    return d.toLocaleDateString()
+    if (diffHours < 1) return tx('Just now')
+    if (diffHours < 24) return tx('{{hours}}h ago', { hours: diffHours })
+    if (diffHours < 48) return tx('Yesterday')
+    return d.toLocaleDateString(dateLocale())
   }
 
   const columns: DataTableColumn<Rule>[] = [
@@ -202,7 +203,7 @@ export function Rules() {
         <div className="min-w-0">
           <div className="truncate font-medium text-foreground">{r.name}</div>
           {r.description ? (
-            <div className="truncate text-xs text-muted-foreground">{r.description}</div>
+            <div className="truncate text-xs text-muted-foreground">{tx(r.description)}</div>
           ) : null}
         </div>
       ),
@@ -212,7 +213,7 @@ export function Rules() {
       header: 'Status',
       cell: (r) => (
         <StatusPill size="sm" variant={statusVariant(r.status)}>
-          {statusLabel(r.status)}
+          {tx(statusLabel(r.status))}
         </StatusPill>
       ),
     },
@@ -223,19 +224,19 @@ export function Rules() {
       // The rule reads as a sentence in mono: IF <field> <op> <value> THEN <action>.
       cell: (r) => (
         <span className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground">
-          <span className="text-primary">IF</span>
+          <span className="text-primary">{tx('IF')}</span>
           <span className="text-foreground">{r.condition.field}</span>
-          <span>{getOperatorLabel(r.condition.operator)}</span>
+          <span>{tx(getOperatorLabel(r.condition.operator))}</span>
           <span className="text-foreground">
             {!showPriceMetrics && COST_RELATED_FIELDS.includes(r.condition.field)
               ? '***'
-              : r.condition.value}
+              : tx(r.condition.value)}
           </span>
-          <ChevronRight className="h-3 w-3" />
-          <span className="text-primary">THEN</span>
+          <ChevronRight className="rtl-flip h-3 w-3" />
+          <span className="text-primary">{tx('THEN')}</span>
           <span className="inline-flex items-center gap-1 text-foreground">
             {getActionIcon(r.action.type)}
-            {getActionLabel(r.action.type)}
+            {tx(getActionLabel(r.action.type))}
           </span>
         </span>
       ),
@@ -245,23 +246,23 @@ export function Rules() {
       header: 'Triggers',
       sortable: true,
       sortAccessor: (r) => r.triggerCount,
-      headerClassName: 'text-right',
-      cellClassName: 'text-right font-mono tabular-nums',
+      headerClassName: 'text-end',
+      cellClassName: 'text-end font-mono tabular-nums',
       cell: (r) => String(r.triggerCount),
     },
     {
       id: 'last',
       header: 'Last fired',
       hideOnMobile: true,
-      headerClassName: 'text-right',
-      cellClassName: 'text-right font-mono text-xs',
+      headerClassName: 'text-end',
+      cellClassName: 'text-end font-mono text-xs',
       cell: (r) => formatLastTriggered(r.lastTriggered),
     },
     {
       id: 'actions',
       header: '',
       className: 'w-32',
-      cellClassName: 'text-right',
+      cellClassName: 'text-end',
       // Hidden until hover, always reachable by keyboard via focus-within.
       cell: (r) => (
         <div className="flex justify-end gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100">
@@ -269,7 +270,7 @@ export function Rules() {
             type="button"
             onClick={() => handleToggleRule(r.id, r.status)}
             disabled={toggleRule.isPending}
-            aria-label={r.status === 'active' ? `Pause ${r.name}` : `Activate ${r.name}`}
+            aria-label={r.status === 'active' ? tx('Pause {{name}}', { name: r.name }) : tx('Activate {{name}}', { name: r.name })}
             className="rounded-full p-2 hover:bg-muted disabled:opacity-50"
           >
             {r.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -277,7 +278,7 @@ export function Rules() {
           <button
             type="button"
             onClick={() => handleEditRule(r)}
-            aria-label={`Edit ${r.name}`}
+            aria-label={tx('Edit {{name}}', { name: r.name })}
             className="rounded-full p-2 hover:bg-muted"
           >
             <Edit className="h-4 w-4" />
@@ -286,7 +287,7 @@ export function Rules() {
             type="button"
             onClick={() => handleDuplicateRule(r.id)}
             disabled={duplicateRule.isPending}
-            aria-label={`Duplicate ${r.name}`}
+            aria-label={tx('Duplicate {{name}}', { name: r.name })}
             className="rounded-full p-2 hover:bg-muted disabled:opacity-50"
           >
             <Copy className="h-4 w-4" />
@@ -302,7 +303,7 @@ export function Rules() {
         title={t('rules.title')}
         context={
           rules.length
-            ? `${rules.filter((r) => r.status === 'active').length} active · ${rules.filter((r) => r.status === 'paused').length} paused`
+            ? tx('{{active}} active · {{paused}} paused', { active: rules.filter((r) => r.status === 'active').length, paused: rules.filter((r) => r.status === 'paused').length })
             : t('rules.subtitle')
         }
         actions={
@@ -311,7 +312,7 @@ export function Rules() {
               type="button"
               onClick={() => refetch()}
               disabled={isLoading}
-              aria-label="Refresh rules"
+              aria-label={tx('Refresh rules')}
               className="rounded-full border border-border p-2 hover:bg-muted"
             >
               <RefreshCw className={cn('h-4 w-4', isLoading && 'animate-spin')} />
@@ -333,13 +334,13 @@ export function Rules() {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={t('rules.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -360,11 +361,11 @@ export function Rules() {
         columns={columns}
         rowKey={(r) => r.id}
         loading={isLoading}
-        ariaLabel="Automation rules"
+        ariaLabel={tx('Automation rules')}
         className="mt-4"
-        emptyMessage="No automation rules yet. Create one to act on signal changes."
+        emptyMessage={tx('No automation rules yet. Create one to act on signal changes.')}
         // An empty list and a failed fetch must never look identical.
-        error={error ? "Could not load rules. Retry, or check the connection." : undefined}
+        error={error ? tx('Could not load rules. Retry, or check the connection.') : undefined}
       />
 
       {/* Create / Edit Rule Modal */}
@@ -428,7 +429,7 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div className="bg-background rounded-xl p-6 w-full max-w-2xl mx-4">
         <h2 className="text-xl font-bold mb-4">
-          {isEditing ? 'Edit Rule' : t('rules.createRule')}
+          {isEditing ? tx('Edit Rule') : t('rules.createRule')}
         </h2>
 
         <div className="space-y-4">
@@ -439,7 +440,7 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
-              placeholder="e.g., Pause Low Performers"
+              placeholder={tx('e.g., Pause Low Performers')}
             />
           </div>
 
@@ -450,7 +451,7 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
               rows={2}
-              placeholder="Describe what this rule does..."
+              placeholder={tx('Describe what this rule does...')}
             />
           </div>
 
@@ -475,7 +476,7 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
               >
                 {operatorsList.map((op) => (
                   <option key={op.value} value={op.value}>
-                    {op.label}
+                    {tx(op.label)}
                   </option>
                 ))}
               </select>
@@ -484,7 +485,7 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
                 value={conditionValue}
                 onChange={(e) => setConditionValue(e.target.value)}
                 className="w-32 px-3 py-2 rounded-lg border bg-background"
-                placeholder="Value"
+                placeholder={tx('Value')}
               />
             </div>
           </div>
@@ -496,12 +497,12 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
               onChange={(e) => setActionType(e.target.value as RuleAction)}
               className="w-full px-3 py-2 rounded-lg border bg-background"
             >
-              <option value="apply_label">Apply Label</option>
-              <option value="send_alert">Send Alert</option>
-              <option value="pause_campaign">Pause Campaign</option>
-              <option value="adjust_budget">Adjust Budget</option>
-              <option value="notify_slack">Notify Slack</option>
-              <option value="notify_whatsapp">Notify WhatsApp</option>
+              <option value="apply_label">{tx('Apply Label')}</option>
+              <option value="send_alert">{tx('Send Alert')}</option>
+              <option value="pause_campaign">{tx('Pause Campaign')}</option>
+              <option value="adjust_budget">{tx('Adjust Budget')}</option>
+              <option value="notify_slack">{tx('Notify Slack')}</option>
+              <option value="notify_whatsapp">{tx('Notify WhatsApp')}</option>
             </select>
           </div>
         </div>
@@ -519,9 +520,9 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin inline mr-2" />
+              <Loader2 className="w-4 h-4 animate-spin inline me-2" />
             ) : null}
-            {isEditing ? 'Save Changes' : t('rules.createRule')}
+            {isEditing ? tx('Save Changes') : t('rules.createRule')}
           </button>
         </div>
       </div>

@@ -21,6 +21,7 @@ import { Card } from '@/components/primitives/Card';
 import { KPI } from '@/components/primitives/KPI';
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
+import { dateLocale, tx } from '@/i18n/tx';
 
 const PLATFORMS = ['meta', 'google', 'tiktok', 'snapchat'] as const;
 
@@ -52,7 +53,7 @@ function parseCSV(text: string): { rows: OfflineConversionRecord[]; error: strin
   const headers = lines[0].split(',').map((h) => h.trim());
   for (const required of REQUIRED_HEADERS) {
     if (!headers.includes(required)) {
-      return { rows: [], error: `Missing required column: ${required}` };
+      return { rows: [], error: tx('Missing required column: {{required}}', { required }) };
     }
   }
   const rows: OfflineConversionRecord[] = [];
@@ -74,7 +75,7 @@ const batchColumns: DataTableColumn<OfflineConversionBatch>[] = [
     header: 'Uploaded',
     cell: (b) => (
       <span className="font-mono text-xs text-muted-foreground">
-        {b.created_at ? new Date(b.created_at).toLocaleString() : '—'}
+        {b.created_at ? new Date(b.created_at).toLocaleString(dateLocale()) : '—'}
       </span>
     ),
     sortable: true,
@@ -99,7 +100,7 @@ const batchColumns: DataTableColumn<OfflineConversionBatch>[] = [
     header: 'Status',
     cell: (b) => (
       <StatusPill variant={statusVariant(b.status)} size="sm">
-        {b.status}
+        {tx(b.status)}
       </StatusPill>
     ),
   },
@@ -109,8 +110,8 @@ const batchColumns: DataTableColumn<OfflineConversionBatch>[] = [
     cell: (b) => (
       <span className="font-mono text-xs">
         <span className="text-success">{b.successful}</span>
-        {b.failed > 0 && <span className="text-danger"> / {b.failed} failed</span>}
-        <span className="text-muted-foreground"> · {b.total_records} total</span>
+        {b.failed > 0 && <span className="text-danger"> {tx('/ {{failed}} failed', { failed: b.failed })}</span>}
+        <span className="text-muted-foreground"> {tx('· {{total_records}} total', { total_records: b.total_records })}</span>
       </span>
     ),
   },
@@ -135,7 +136,7 @@ export default function OfflineConversions() {
     const text = await file.text();
     const { rows, error } = parseCSV(text);
     if (error) {
-      setParseError(error);
+      setParseError(tx(error));
       return;
     }
     setParsed(rows);
@@ -173,28 +174,27 @@ export default function OfflineConversions() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-          Offline Conversions
+          {tx('Offline Conversions')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Upload CSV-formatted offline conversion events to an ad platform and review prior batches.
-          Required columns: <code>event_name, event_time</code>. Optional:
+          {tx('Upload CSV-formatted offline conversion events to an ad platform and review prior batches. Required columns:')} <code>event_name, event_time</code>{tx('. Optional:')}
           <code> value, currency, email, phone, external_id, click_id</code>.
         </p>
       </header>
 
       <section className="grid gap-4 md:grid-cols-3">
         <KPI
-          label="Recent batches"
+          label={tx('Recent batches')}
           value={batchesQuery.isLoading ? undefined : totals.total.toString()}
           loading={batchesQuery.isLoading}
         />
         <KPI
-          label="Records ingested"
+          label={tx('Records ingested')}
           value={batchesQuery.isLoading ? undefined : totals.successful.toLocaleString()}
           loading={batchesQuery.isLoading}
         />
         <KPI
-          label="Failed records"
+          label={tx('Failed records')}
           value={batchesQuery.isLoading ? undefined : totals.failed.toLocaleString()}
           loading={batchesQuery.isLoading}
           status={
@@ -208,7 +208,7 @@ export default function OfflineConversions() {
       <Card className="p-6 space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Platform</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Platform')}</label>
             <select
               value={platform}
               onChange={(e) => setPlatform(e.target.value as (typeof PLATFORMS)[number])}
@@ -216,26 +216,26 @@ export default function OfflineConversions() {
             >
               {PLATFORMS.map((p) => (
                 <option key={p} value={p} className="bg-card">
-                  {p}
+                  {tx(p)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="block text-sm text-muted-foreground mb-1">
-              Batch name (optional)
+              {tx('Batch name (optional)')}
             </label>
             <input
               value={batchName}
               onChange={(e) => setBatchName(e.target.value)}
-              placeholder="e.g. q1-purchases-2026"
+              placeholder={tx('e.g. q1-purchases-2026')}
               className={FIELD_SURFACE}
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm text-muted-foreground mb-1">CSV file</label>
+          <label className="block text-sm text-muted-foreground mb-1">{tx('CSV file')}</label>
           <input
             type="file"
             accept=".csv,text/csv"
@@ -243,14 +243,14 @@ export default function OfflineConversions() {
               const f = e.target.files?.[0];
               if (f) handleFile(f);
             }}
-            className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-muted/60 file:text-foreground hover:file:bg-muted"
+            className="block w-full text-sm text-muted-foreground file:me-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-muted/60 file:text-foreground hover:file:bg-muted"
           />
           {fileName && (
             <p className="mt-2 text-xs text-muted-foreground font-mono">
-              {fileName} — {parsed.length} record{parsed.length === 1 ? '' : 's'} parsed
+              {tx('{{fileName}} — {{count}} record{{s}} parsed', { fileName, count: parsed.length, s: parsed.length === 1 ? '' : 's' })}
             </p>
           )}
-          {parseError && <p className="mt-2 text-sm text-danger">{parseError}</p>}
+          {parseError && <p className="mt-2 text-sm text-danger">{tx(parseError)}</p>}
         </div>
 
         <button
@@ -263,13 +263,13 @@ export default function OfflineConversions() {
           ) : (
             <CloudArrowUpIcon className="w-5 h-5" />
           )}
-          Upload {parsed.length > 0 && `(${parsed.length})`}
+          {tx('Upload {{count}}', { count: parsed.length > 0 && `(${parsed.length})` })}
         </button>
       </Card>
 
       {upload.isError && (
         <Card className="p-4 bg-danger/10 border border-danger/30 text-danger text-sm">
-          Could not reach the offline-conversion service.
+          {tx('Could not reach the offline-conversion service.')}
         </Card>
       )}
 
@@ -277,29 +277,29 @@ export default function OfflineConversions() {
         <Card className="p-6 space-y-2">
           <header className="flex items-center gap-2">
             <StatusPill variant={latest.success ? 'healthy' : 'unhealthy'} size="sm">
-              {latest.success ? 'Uploaded' : 'Failed'}
+              {latest.success ? tx('Uploaded') : tx('Failed')}
             </StatusPill>
             <span className="font-mono text-xs text-muted-foreground">{latest.batch_id}</span>
           </header>
           <p className="text-sm">
-            <span className="text-success font-medium">{latest.successful}</span> succeeded
+            <span className="text-success font-medium">{latest.successful}</span> {tx('succeeded')}
             {latest.failed > 0 && (
               <>
-                , <span className="text-danger font-medium">{latest.failed}</span> failed
+                , <span className="text-danger font-medium">{latest.failed}</span> {tx('failed')}
               </>
             )}
-            <span className="text-muted-foreground"> · {latest.total_records} total</span>
+            <span className="text-muted-foreground"> {tx('· {{total_records}} total', { total_records: latest.total_records })}</span>
           </p>
           {latest.errors && latest.errors.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm text-danger">
               {latest.errors.slice(0, 5).map((e, i) => (
                 <li key={i} className="font-mono text-xs">
-                  {e}
+                  {tx(e)}
                 </li>
               ))}
               {latest.errors.length > 5 && (
                 <li className="font-mono text-xs text-muted-foreground">
-                  …and {latest.errors.length - 5} more
+                  {tx('…and {{count}} more', { count: latest.errors.length - 5 })}
                 </li>
               )}
             </ul>
@@ -310,21 +310,21 @@ export default function OfflineConversions() {
       <Card className="p-6">
         <header className="mb-4 flex items-center justify-between">
           <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Recent batches
+            {tx('Recent batches')}
           </h2>
-          <span className="text-xs text-muted-foreground">{platform}</span>
+          <span className="text-xs text-muted-foreground">{tx(platform)}</span>
         </header>
         {batchesQuery.isError ? (
-          <p className="text-sm text-danger">Could not load batch history.</p>
+          <p className="text-sm text-danger">{tx('Could not load batch history.')}</p>
         ) : !batchesQuery.isLoading && (batchesQuery.data ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">No batches yet for {platform}.</p>
+          <p className="text-sm text-muted-foreground">{tx('No batches yet for {{platform}}.', { platform: tx(platform) })}</p>
         ) : (
           <DataTable<OfflineConversionBatch>
             data={batchesQuery.data ?? []}
             columns={batchColumns}
             loading={batchesQuery.isLoading}
             rowKey={(b) => b.batch_id}
-            ariaLabel="Offline conversion upload batches"
+            ariaLabel={tx('Offline conversion upload batches')}
           />
         )}
       </Card>

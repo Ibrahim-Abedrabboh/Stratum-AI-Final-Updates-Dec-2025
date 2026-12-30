@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Lock, CheckCircle, Eye, EyeOff, AlertTriangle, AlertCircle } from 'lucide-react';
 import { useResetPassword } from '@/api/auth';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
+import { tx } from '@/i18n/tx';
 
 const resetPasswordSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
@@ -50,16 +51,16 @@ export default function ResetPassword() {
               <AlertTriangle className="w-8 h-8 text-red-400" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
-              Invalid reset link
+              {tx('Invalid reset link')}
             </h2>
             <p className="text-sm text-muted-foreground mb-8">
-              This password reset link is invalid or has expired. Request a new link.
+              {tx('This password reset link is invalid or has expired. Request a new link.')}
             </p>
             <Link
               to="/forgot-password"
               className="block w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 text-center"
             >
-              Request new link
+              {tx('Request new link')}
             </Link>
           </div>
         </section>
@@ -82,16 +83,16 @@ export default function ResetPassword() {
               <CheckCircle className="w-8 h-8 text-emerald-400" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
-              Password reset complete
+              {tx('Password reset complete')}
             </h2>
             <p className="text-sm text-muted-foreground mb-8">
-              Your password has been updated. Sign in with your new credentials.
+              {tx('Your password has been updated. Sign in with your new credentials.')}
             </p>
             <button
               onClick={() => navigate('/login')}
               className="w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200"
             >
-              Sign in
+              {tx('Sign in')}
             </button>
           </div>
         </section>
@@ -109,10 +110,10 @@ export default function ResetPassword() {
           {/* Header */}
           <div className="mb-8">
             <h2 className="text-2xl font-semibold text-foreground mb-2">
-              Set new password
+              {tx('Set new password')}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Enter your new password below.
+              {tx('Enter your new password below.')}
             </p>
           </div>
 
@@ -121,63 +122,63 @@ export default function ResetPassword() {
             {apiError && (
               <div className="flex items-center gap-2 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-400">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{apiError}</span>
+                <span>{tx(apiError)}</span>
               </div>
             )}
 
             {/* New Password */}
             <div className="space-y-2">
-              <label htmlFor="reset-password" className="text-xs font-medium text-muted-foreground ml-1">
-                New password
+              <label htmlFor="reset-password" className="text-xs font-medium text-muted-foreground ms-1">
+                {tx('New password')}
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
                 <input
                   {...register('password')}
                   id="reset-password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Min. 8 characters"
-                  className="w-full bg-muted border border-border rounded-lg pl-11 pr-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
+                  placeholder={tx('Min. 8 characters')}
+                  className="w-full bg-muted border border-border rounded-lg ps-11 pe-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
                 />
                 <button
                   type="button"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
+                  className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? tx('Hide password') : tx('Show password')}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-xs text-red-400 mt-1 ml-1">{errors.password.message}</p>
+                <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.password.message)}</p>
               )}
             </div>
 
             {/* Confirm Password */}
             <div className="space-y-2">
-              <label htmlFor="reset-confirm-password" className="text-xs font-medium text-muted-foreground ml-1">
-                Confirm password
+              <label htmlFor="reset-confirm-password" className="text-xs font-medium text-muted-foreground ms-1">
+                {tx('Confirm password')}
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
                 <input
                   {...register('confirmPassword')}
                   id="reset-confirm-password"
                   type={showConfirmPassword ? 'text' : 'password'}
-                  placeholder="Re-enter password"
-                  className="w-full bg-muted border border-border rounded-lg pl-11 pr-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
+                  placeholder={tx('Re-enter password')}
+                  className="w-full bg-muted border border-border rounded-lg ps-11 pe-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
                 />
                 <button
                   type="button"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
+                  className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showConfirmPassword ? tx('Hide password') : tx('Show password')}
                 >
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="text-xs text-red-400 mt-1 ml-1">{errors.confirmPassword.message}</p>
+                <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.confirmPassword.message)}</p>
               )}
             </div>
 
@@ -193,10 +194,10 @@ export default function ResetPassword() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  Resetting...
+                  {tx('Resetting...')}
                 </span>
               ) : (
-                'Reset password'
+                tx('Reset password')
               )}
             </button>
           </form>

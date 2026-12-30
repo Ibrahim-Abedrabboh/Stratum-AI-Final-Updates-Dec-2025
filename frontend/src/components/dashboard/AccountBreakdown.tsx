@@ -20,6 +20,7 @@ import {
   XCircle,
   Layers,
 } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 // Platform icon/color mapping
 const PLATFORM_CONFIG: Record<string, { color: string; label: string }> = {
@@ -122,16 +123,16 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
   const SortIcon = ({ field }: { field: SortField }) => {
     if (sortField !== field) return null;
     return sortDir === 'desc' ? (
-      <ChevronDown className="w-3 h-3 inline ml-1" />
+      <ChevronDown className="w-3 h-3 inline ms-1" />
     ) : (
-      <ChevronUp className="w-3 h-3 inline ml-1" />
+      <ChevronUp className="w-3 h-3 inline ms-1" />
     );
   };
 
   if (error) {
     return (
       <div className={cn('rounded-xl border border-red-500/20 bg-card p-6', className)}>
-        <p className="text-red-400 text-sm">Failed to load account breakdown</p>
+        <p className="text-red-400 text-sm">{tx('Failed to load account breakdown')}</p>
       </div>
     );
   }
@@ -145,10 +146,9 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
             <Layers className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-foreground">Account Breakdown</h3>
+            <h3 className="text-lg font-semibold text-foreground">{tx('Account Breakdown')}</h3>
             <p className="text-sm text-muted-foreground">
-              Performance by ad account
-              {totals && ` \u2022 ${sortedAccounts.length} accounts, ${totals.campaigns} campaigns`}
+              {tx('Performance by ad account{{totals}}', { totals: totals && tx(' • {{count}} accounts, {{campaigns}} campaigns', { count: sortedAccounts.length, campaigns: totals.campaigns }) })}
             </p>
           </div>
         </div>
@@ -164,7 +164,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                 : 'bg-muted/50 text-muted-foreground hover:bg-muted',
             )}
           >
-            All
+            {tx('All')}
           </button>
           {platforms.map((p) => {
             const config = PLATFORM_CONFIG[p] || { color: 'text-gray-400', label: p };
@@ -179,7 +179,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                     : 'bg-muted/50 text-muted-foreground hover:bg-muted',
                 )}
               >
-                {config.label}
+                {tx(config.label)}
               </button>
             );
           })}
@@ -190,21 +190,21 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
       {totals && (
         <div className="grid grid-cols-4 gap-px bg-border/30">
           <div className="bg-card p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">Total Spend</p>
+            <p className="text-xs text-muted-foreground mb-1">{tx('Total Spend')}</p>
             <p className="text-lg font-bold text-foreground">{formatCurrency(totals.spend)}</p>
           </div>
           <div className="bg-card p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">Total Revenue</p>
+            <p className="text-xs text-muted-foreground mb-1">{tx('Total Revenue')}</p>
             <p className="text-lg font-bold text-foreground">{formatCurrency(totals.revenue)}</p>
           </div>
           <div className="bg-card p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">Blended ROAS</p>
+            <p className="text-xs text-muted-foreground mb-1">{tx('Blended ROAS')}</p>
             <p className="text-lg font-bold text-foreground">
               {totals.spend > 0 ? (totals.revenue / totals.spend).toFixed(2) : '0.00'}x
             </p>
           </div>
           <div className="bg-card p-4 text-center">
-            <p className="text-xs text-muted-foreground mb-1">Total Conversions</p>
+            <p className="text-xs text-muted-foreground mb-1">{tx('Total Conversions')}</p>
             <p className="text-lg font-bold text-foreground">{formatNumber(totals.conversions)}</p>
           </div>
         </div>
@@ -215,48 +215,48 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
         {isLoading ? (
           <div className="p-8 text-center">
             <div className="inline-block w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-muted-foreground mt-2">Loading accounts...</p>
+            <p className="text-sm text-muted-foreground mt-2">{tx('Loading accounts...')}</p>
           </div>
         ) : sortedAccounts.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-sm text-muted-foreground">No account data available</p>
+            <p className="text-sm text-muted-foreground">{tx('No account data available')}</p>
           </div>
         ) : (
           <table className="w-full">
             <thead>
               <tr className="border-b border-border/50 text-xs text-muted-foreground">
-                <th className="text-left p-3 pl-6 font-medium">Account</th>
-                <th className="text-left p-3 font-medium">Platform</th>
-                <th className="text-left p-3 font-medium">Signal</th>
+                <th className="text-start p-3 ps-6 font-medium">{tx('Account')}</th>
+                <th className="text-start p-3 font-medium">{tx('Platform')}</th>
+                <th className="text-start p-3 font-medium">{tx('Signal')}</th>
                 <th
-                  className="text-right p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-end p-3 font-medium cursor-pointer hover:text-foreground"
                   onClick={() => handleSort('spend')}
                 >
-                  Spend <SortIcon field="spend" />
+                  {tx('Spend')} <SortIcon field="spend" />
                 </th>
                 <th
-                  className="text-right p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-end p-3 font-medium cursor-pointer hover:text-foreground"
                   onClick={() => handleSort('revenue')}
                 >
-                  Revenue <SortIcon field="revenue" />
+                  {tx('Revenue')} <SortIcon field="revenue" />
                 </th>
                 <th
-                  className="text-right p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-end p-3 font-medium cursor-pointer hover:text-foreground"
                   onClick={() => handleSort('roas')}
                 >
-                  ROAS <SortIcon field="roas" />
+                  {tx('ROAS')} <SortIcon field="roas" />
                 </th>
                 <th
-                  className="text-right p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-end p-3 font-medium cursor-pointer hover:text-foreground"
                   onClick={() => handleSort('conversions')}
                 >
-                  Conv. <SortIcon field="conversions" />
+                  {tx('Conv.')} <SortIcon field="conversions" />
                 </th>
                 <th
-                  className="text-right p-3 pr-6 font-medium cursor-pointer hover:text-foreground"
+                  className="text-end p-3 pe-6 font-medium cursor-pointer hover:text-foreground"
                   onClick={() => handleSort('campaign_count')}
                 >
-                  Campaigns <SortIcon field="campaign_count" />
+                  {tx('Campaigns')} <SortIcon field="campaign_count" />
                 </th>
               </tr>
             </thead>
@@ -281,7 +281,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                         setExpandedAccount(isExpanded ? null : account.account_id)
                       }
                     >
-                      <td className="p-3 pl-6">
+                      <td className="p-3 ps-6">
                         <div>
                           <p className="text-sm font-medium text-foreground">
                             {account.account_name}
@@ -295,7 +295,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                       </td>
                       <td className="p-3">
                         <span className={cn('text-sm font-medium', platformCfg.color)}>
-                          {platformCfg.label}
+                          {tx(platformCfg.label)}
                         </span>
                       </td>
                       <td className="p-3">
@@ -308,19 +308,19 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                             )}
                           >
                             {statusCfg.icon}
-                            {health?.status || 'ok'}
+                            {health?.status || tx('ok')}
                           </span>
                         ) : (
                           <span className="text-xs text-muted-foreground">--</span>
                         )}
                       </td>
-                      <td className="p-3 text-right text-sm tabular-nums text-foreground">
+                      <td className="p-3 text-end text-sm tabular-nums text-foreground">
                         {formatCurrency(account.spend)}
                       </td>
-                      <td className="p-3 text-right text-sm tabular-nums text-foreground">
+                      <td className="p-3 text-end text-sm tabular-nums text-foreground">
                         {formatCurrency(account.revenue)}
                       </td>
-                      <td className="p-3 text-right text-sm tabular-nums">
+                      <td className="p-3 text-end text-sm tabular-nums">
                         <span
                           className={cn(
                             'font-medium',
@@ -334,10 +334,10 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                           {account.roas.toFixed(2)}x
                         </span>
                       </td>
-                      <td className="p-3 text-right text-sm tabular-nums text-foreground">
+                      <td className="p-3 text-end text-sm tabular-nums text-foreground">
                         {formatNumber(account.conversions)}
                       </td>
-                      <td className="p-3 pr-6 text-right text-sm tabular-nums text-muted-foreground">
+                      <td className="p-3 pe-6 text-end text-sm tabular-nums text-muted-foreground">
                         {account.campaign_count}
                       </td>
                     </tr>
@@ -345,26 +345,26 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                     {/* Expanded detail row */}
                     {isExpanded && (
                       <tr className="bg-muted/10">
-                        <td colSpan={8} className="p-4 pl-6 pr-6">
+                        <td colSpan={8} className="p-4 ps-6 pe-6">
                           <div className="grid grid-cols-4 gap-4">
                             <div className="flex items-center gap-2">
                               <DollarSign className="w-4 h-4 text-muted-foreground" />
                               <div>
-                                <p className="text-xs text-muted-foreground">CTR</p>
+                                <p className="text-xs text-muted-foreground">{tx('CTR')}</p>
                                 <p className="text-sm font-medium">{account.ctr.toFixed(2)}%</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
                               <TrendingUp className="w-4 h-4 text-muted-foreground" />
                               <div>
-                                <p className="text-xs text-muted-foreground">Impressions</p>
+                                <p className="text-xs text-muted-foreground">{tx('Impressions')}</p>
                                 <p className="text-sm font-medium">{formatNumber(account.impressions)}</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
                               <Activity className="w-4 h-4 text-muted-foreground" />
                               <div>
-                                <p className="text-xs text-muted-foreground">Clicks</p>
+                                <p className="text-xs text-muted-foreground">{tx('Clicks')}</p>
                                 <p className="text-sm font-medium">{formatNumber(account.clicks)}</p>
                               </div>
                             </div>
@@ -372,7 +372,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                               <div className="flex items-center gap-2">
                                 <Activity className="w-4 h-4 text-muted-foreground" />
                                 <div>
-                                  <p className="text-xs text-muted-foreground">EMQ Score</p>
+                                  <p className="text-xs text-muted-foreground">{tx('EMQ Score')}</p>
                                   <p className="text-sm font-medium">
                                     {health.emq_score != null ? `${health.emq_score.toFixed(0)}/100` : '--'}
                                   </p>
@@ -381,9 +381,9 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                             )}
                           </div>
                           <p className="text-xs text-muted-foreground mt-2">
-                            Account ID: {account.account_id}
+                            {tx('Account ID: {{account_id}}', { account_id: account.account_id })}
                             {!account.is_enabled && (
-                              <span className="ml-2 text-red-400">(Disabled)</span>
+                              <span className="ms-2 text-red-400">{tx('(Disabled)')}</span>
                             )}
                           </p>
                         </td>

@@ -18,6 +18,7 @@ import {
   useUpdatePost,
   useDeletePost,
 } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 export default function CMSLandingFeatures() {
   const { data: layers, isLoading } = useFeatureLayers();
@@ -95,15 +96,15 @@ export default function CMSLandingFeatures() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Landing Features</h1>
-          <p className="text-foreground/60 mt-1">Manage feature sections on the landing page</p>
+          <h1 className="text-2xl font-bold text-white">{tx('Landing Features')}</h1>
+          <p className="text-foreground/60 mt-1">{tx('Manage feature sections on the landing page')}</p>
         </div>
         <button
           onClick={() => openEditor()}
           className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          Add Feature
+          {tx('Add Feature')}
         </button>
       </div>
 
@@ -115,16 +116,16 @@ export default function CMSLandingFeatures() {
       ) : !layers || layers.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
           <SparklesIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-          <p className="text-foreground/60 mb-2">No feature layers configured</p>
+          <p className="text-foreground/60 mb-2">{tx('No feature layers configured')}</p>
           <p className="text-foreground/40 text-sm mb-6">
-            Create feature posts with the &quot;landing-features&quot; category to populate this section.
+            {tx('Create feature posts with the "landing-features" category to populate this section.')}
           </p>
           <button
             onClick={() => openEditor()}
             className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
-            Add first feature
+            {tx('Add first feature')}
           </button>
         </div>
       ) : (
@@ -139,11 +140,11 @@ export default function CMSLandingFeatures() {
                   </div>
                   <div>
                     <h3 className="text-white font-semibold">{layer.name}</h3>
-                    <p className="text-sm text-foreground/50">{layer.description}</p>
+                    <p className="text-sm text-foreground/50">{tx(layer.description)}</p>
                   </div>
                 </div>
                 <span className="text-xs text-foreground/40">
-                  {layer.features.length} feature{layer.features.length !== 1 ? 's' : ''}
+                  {tx('{{count}} feature{{s}}', { count: layer.features.length, s: layer.features.length !== 1 ? 's' : '' })}
                 </span>
               </div>
 
@@ -155,8 +156,8 @@ export default function CMSLandingFeatures() {
                     className="flex items-center justify-between px-6 py-3 hover:bg-foreground/5 transition-colors group"
                   >
                     <div className="min-w-0">
-                      <p className="text-white font-medium truncate">{feature.title}</p>
-                      <p className="text-sm text-foreground/40 truncate">{feature.description}</p>
+                      <p className="text-white font-medium truncate">{tx(feature.title)}</p>
+                      <p className="text-sm text-foreground/40 truncate">{tx(feature.description)}</p>
                     </div>
                     <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
@@ -185,7 +186,7 @@ export default function CMSLandingFeatures() {
                 className="flex items-center gap-2 w-full px-6 py-3 text-sm text-foreground/40 hover:text-white hover:bg-foreground/5 transition-colors"
               >
                 <PlusIcon className="w-4 h-4" />
-                Add feature to this layer
+                {tx('Add feature to this layer')}
               </button>
             </div>
           ))}
@@ -198,7 +199,7 @@ export default function CMSLandingFeatures() {
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-lg">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10">
               <h2 className="text-lg font-semibold text-white">
-                {editingFeature ? 'Edit Feature' : 'Add Feature'}
+                {editingFeature ? tx('Edit Feature') : tx('Add Feature')}
               </h2>
               <button
                 onClick={() => setShowEditor(false)}
@@ -210,42 +211,42 @@ export default function CMSLandingFeatures() {
 
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Title *</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Title *')}</label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData((f) => ({ ...f, title: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="Feature title"
+                  placeholder={tx('Feature title')}
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  Description
+                  {tx('Description')}
                 </label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData((f) => ({ ...f, description: e.target.value }))}
                   rows={3}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
-                  placeholder="Feature description..."
+                  placeholder={tx('Feature description...')}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Layer</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Layer')}</label>
                   <input
                     type="text"
                     value={formData.layerId}
                     onChange={(e) => setFormData((f) => ({ ...f, layerId: e.target.value }))}
                     className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                    placeholder="Layer ID"
+                    placeholder={tx('Layer ID')}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">Order</label>
+                  <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Order')}</label>
                   <input
                     type="number"
                     value={formData.displayOrder}
@@ -263,14 +264,14 @@ export default function CMSLandingFeatures() {
                 onClick={() => setShowEditor(false)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSave}
                 disabled={!formData.title || createMutation.isPending || updateMutation.isPending}
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {createMutation.isPending || updateMutation.isPending ? 'Saving...' : 'Save'}
+                {createMutation.isPending || updateMutation.isPending ? tx('Saving...') : tx('Save')}
               </button>
             </div>
           </div>

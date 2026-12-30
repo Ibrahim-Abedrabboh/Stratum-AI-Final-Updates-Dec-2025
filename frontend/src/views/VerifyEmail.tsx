@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle, AlertTriangle, Mail, ArrowRight } from 'lucide-react';
 import { useVerifyEmail, useResendVerification } from '@/api/auth';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
+import { tx } from '@/i18n/tx';
 
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
@@ -16,7 +17,7 @@ export default function VerifyEmail() {
   const isLoading = verifyMutation.isPending;
   const isSuccess = verifyMutation.isSuccess;
   const error = verifyMutation.error?.message ||
-    (verifyMutation.isError ? 'Verification failed' : '');
+    (verifyMutation.isError ? tx('Verification failed') : '');
 
   useEffect(() => {
     if (token && !verifyMutation.isPending && !verifyMutation.isSuccess && !verifyMutation.isError) {
@@ -35,16 +36,16 @@ export default function VerifyEmail() {
               <AlertTriangle className="w-8 h-8 text-red-400" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
-              Invalid verification link
+              {tx('Invalid verification link')}
             </h2>
             <p className="text-sm text-muted-foreground mb-8">
-              The verification link is missing or invalid. Check your inbox for the correct link.
+              {tx('The verification link is missing or invalid. Check your inbox for the correct link.')}
             </p>
             <Link
               to="/login"
               className="block w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 text-center"
             >
-              Back to login
+              {tx('Back to login')}
             </Link>
           </div>
         </section>
@@ -61,10 +62,10 @@ export default function VerifyEmail() {
           <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
             <div className="w-16 h-16 rounded-full border-4 border-secondary/20 border-t-[#FF5A1F] animate-spin mx-auto mb-6" />
             <h2 className="text-2xl font-semibold text-foreground mb-2">
-              Verifying your email
+              {tx('Verifying your email')}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Please wait while we verify your email address...
+              {tx('Please wait while we verify your email address...')}
             </p>
           </div>
         </section>
@@ -83,17 +84,17 @@ export default function VerifyEmail() {
               <CheckCircle className="w-8 h-8 text-emerald-400" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
-              Email verified
+              {tx('Email verified')}
             </h2>
             <p className="text-sm text-muted-foreground mb-8">
-              Your email has been verified. You can now access your dashboard.
+              {tx('Your email has been verified. You can now access your dashboard.')}
             </p>
             <Link
               to="/login"
               className="inline-flex items-center justify-center gap-2 w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200"
             >
-              Continue to dashboard
-              <ArrowRight className="w-4 h-4" />
+              {tx('Continue to dashboard')}
+              <ArrowRight className="rtl-flip w-4 h-4" />
             </Link>
           </div>
         </section>
@@ -111,35 +112,35 @@ export default function VerifyEmail() {
             <AlertTriangle className="w-8 h-8 text-red-400" />
           </div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">
-            Verification failed
+            {tx('Verification failed')}
           </h2>
           <p className="text-sm text-muted-foreground mb-8">
-            {error || 'The verification link is invalid or has expired.'}
+            {tx(error) || tx('The verification link is invalid or has expired.')}
           </p>
           <div className="space-y-4">
             <Link
               to="/signup"
               className="block w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 text-center"
             >
-              Create account
+              {tx('Create account')}
             </Link>
             {!showResendForm ? (
               <button
                 onClick={() => setShowResendForm(true)}
                 className="text-xs text-muted-foreground hover:text-secondary transition-colors duration-200 font-medium"
               >
-                Resend verification
+                {tx('Resend verification')}
               </button>
             ) : (
-              <div className="space-y-3 text-left">
+              <div className="space-y-3 text-start">
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+                  <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
                   <input
                     type="email"
                     value={resendEmail}
                     onChange={(e) => setResendEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    className="w-full bg-muted border border-border rounded-lg pl-11 pr-4 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
+                    placeholder={tx('Enter your email')}
+                    className="w-full bg-muted border border-border rounded-lg ps-11 pe-4 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
                   />
                 </div>
                 <button
@@ -154,19 +155,19 @@ export default function VerifyEmail() {
                   className="text-xs text-secondary hover:text-secondary transition-colors duration-200 disabled:opacity-50 font-medium"
                 >
                   {resendMutation.isPending
-                    ? 'Sending...'
+                    ? tx('Sending...')
                     : resendMutation.isSuccess
-                      ? 'Verification sent!'
-                      : 'Send verification'}
+                      ? tx('Verification sent!')
+                      : tx('Send verification')}
                 </button>
                 {resendMutation.isError && (
                   <p className="text-xs text-red-400">
-                    {resendMutation.error?.message || 'Failed to resend verification.'}
+                    {tx(resendMutation.error?.message) || tx('Failed to resend verification.')}
                   </p>
                 )}
                 {resendMutation.isSuccess && (
                   <p className="text-xs text-emerald-400">
-                    Verification sent. Check your inbox.
+                    {tx('Verification sent. Check your inbox.')}
                   </p>
                 )}
               </div>

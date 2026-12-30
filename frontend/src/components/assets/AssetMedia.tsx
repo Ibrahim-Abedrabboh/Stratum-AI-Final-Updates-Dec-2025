@@ -4,6 +4,7 @@ import { FileText, Image as ImageIcon, Loader2, Video } from 'lucide-react'
 import { isStoredFile, useAssetFile } from '@/api/assetFiles'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 export interface AssetMediaItem {
   id: number
@@ -66,10 +67,10 @@ export function AssetMedia({ asset, full = false, className }: AssetMediaProps) 
       )}
       role={message ? undefined : 'img'}
       aria-label={message ? undefined : asset.name}
-      title={message ?? undefined}
+      title={tx(message) ?? undefined}
     >
       <Icon className={full ? 'w-10 h-10' : 'w-6 h-6'} aria-hidden="true" />
-      {message && <p className={full ? 'text-sm' : 'sr-only'}>{message}</p>}
+      {message && <p className={full ? 'text-sm' : 'sr-only'}>{tx(message)}</p>}
     </div>
   )
 }

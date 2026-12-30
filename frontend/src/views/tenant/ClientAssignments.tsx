@@ -29,6 +29,7 @@ import {
   UserIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { tx } from '@/i18n/tx';
 
 // Types
 interface Client {
@@ -107,7 +108,7 @@ const AssignmentRow = memo(function AssignmentRow({
             {assignment.is_primary && (
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20">
                 <StarIconSolid className="w-3 h-3" />
-                Primary
+                {tx('Primary')}
               </span>
             )}
           </div>
@@ -119,8 +120,8 @@ const AssignmentRow = memo(function AssignmentRow({
           <button
             onClick={() => onTogglePrimary(clientId, assignment.id)}
             className="p-1.5 rounded-lg hover:bg-accent transition-colors"
-            title="Set as primary"
-            aria-label="Set as primary"
+            title={tx('Set as primary')}
+            aria-label={tx('Set as primary')}
           >
             <StarIcon className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -130,16 +131,16 @@ const AssignmentRow = memo(function AssignmentRow({
             <button
               onClick={() => onConfirmRemove(clientId, assignment.id)}
               className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-              title="Confirm remove"
-              aria-label="Confirm remove"
+              title={tx('Confirm remove')}
+              aria-label={tx('Confirm remove')}
             >
               <CheckIcon className="w-4 h-4" />
             </button>
             <button
               onClick={onCancelRemove}
               className="p-1.5 rounded-lg hover:bg-accent transition-colors"
-              title="Cancel"
-              aria-label="Cancel"
+              title={tx('Cancel')}
+              aria-label={tx('Cancel')}
             >
               <XMarkIcon className="w-4 h-4 text-muted-foreground" />
             </button>
@@ -148,8 +149,8 @@ const AssignmentRow = memo(function AssignmentRow({
           <button
             onClick={() => onRequestRemove(clientId, assignment.id)}
             className="p-1.5 rounded-lg hover:bg-red-500/10 text-muted-foreground hover:text-red-400 transition-colors"
-            title="Remove assignment"
-            aria-label="Remove assignment"
+            title={tx('Remove assignment')}
+            aria-label={tx('Remove assignment')}
           >
             <TrashIcon className="w-4 h-4" />
           </button>
@@ -199,7 +200,7 @@ export default function ClientAssignments() {
           assignments: (assignments[index] ?? []).map((a: Record<string, any>) => ({
             id: a.user_id,
             email: a.user_email || '',
-            full_name: a.user_name || a.user_email || `User ${a.user_id}`,
+            full_name: a.user_name || a.user_email || tx('User {{id}}', { id: a.user_id }),
             role: a.user_role || 'analyst',
             is_primary: a.is_primary ?? false,
             assigned_at: a.created_at || '',
@@ -219,9 +220,9 @@ export default function ClientAssignments() {
       const axiosErr = err as { response?: { status?: number } };
       const status = axiosErr?.response?.status;
       if (status === 401 || status === 403) {
-        setError('Authentication required. Please sign in again.');
+        setError(tx('Authentication required. Please sign in again.'));
       } else {
-        setError('Unable to load client assignment data.');
+        setError(tx('Unable to load client assignment data.'));
       }
     } finally {
       setIsLoading(false);
@@ -288,7 +289,7 @@ export default function ClientAssignments() {
         })
       );
     } catch {
-      toast({ title: 'Person not assigned', description: 'Try again.', variant: 'destructive' });
+      toast({ title: tx('Person not assigned'), description: tx('Try again.'), variant: 'destructive' });
     }
   };
 
@@ -298,8 +299,8 @@ export default function ClientAssignments() {
     } catch {
       setConfirmRemove(null);
       toast({
-        title: 'Person not removed',
-        description: 'They still have access to this client. Try again.',
+        title: tx('Person not removed'),
+        description: tx('They still have access to this client. Try again.'),
         variant: 'destructive',
       });
       return;
@@ -320,7 +321,7 @@ export default function ClientAssignments() {
     try {
       await apiClient.patch(`/clients/${clientId}/assignments/${userId}`, { is_primary: true });
     } catch {
-      toast({ title: 'Primary not changed', description: 'Try again.', variant: 'destructive' });
+      toast({ title: tx('Primary not changed'), description: tx('Try again.'), variant: 'destructive' });
       return;
     }
     setClients((prev) =>
@@ -342,9 +343,9 @@ export default function ClientAssignments() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <ExclamationTriangleIcon className="w-12 h-12 text-amber-400 mx-auto mb-3" />
-          <h3 className="text-lg font-medium text-foreground">Access Restricted</h3>
+          <h3 className="text-lg font-medium text-foreground">{tx('Access Restricted')}</h3>
           <p className="text-muted-foreground text-sm mt-1">
-            Only Admin and Super Admin users can manage client assignments.
+            {tx('Only Admin and Super Admin users can manage client assignments.')}
           </p>
         </div>
       </div>
@@ -356,7 +357,7 @@ export default function ClientAssignments() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm text-muted-foreground">Loading client assignments...</p>
+          <p className="text-sm text-muted-foreground">{tx('Loading client assignments...')}</p>
         </div>
       </div>
     );
@@ -367,13 +368,13 @@ export default function ClientAssignments() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <ExclamationTriangleIcon className="w-12 h-12 text-red-400 mx-auto mb-3" />
-          <h3 className="text-lg font-medium text-foreground">Error</h3>
-          <p className="text-muted-foreground text-sm mt-1">{error}</p>
+          <h3 className="text-lg font-medium text-foreground">{tx('Error')}</h3>
+          <p className="text-muted-foreground text-sm mt-1">{tx(error)}</p>
           <button
             onClick={fetchData}
             className="mt-4 px-4 py-2 rounded-lg bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
           >
-            Retry
+            {tx('Retry')}
           </button>
         </div>
       </div>
@@ -385,22 +386,22 @@ export default function ClientAssignments() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Client Assignments</h1>
+          <h1 className="text-2xl font-bold text-foreground">{tx('Client Assignments')}</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Assign managers and analysts to specific clients for scoped access.
+            {tx('Assign managers and analysts to specific clients for scoped access.')}
           </p>
         </div>
       </div>
 
       {/* Search */}
       <div className="relative max-w-md">
-        <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search clients..."
-          className="w-full pl-10 pr-4 py-2.5 bg-card border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50"
+          placeholder={tx('Search clients...')}
+          className="w-full ps-10 pe-4 py-2.5 bg-card border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50"
         />
       </div>
 
@@ -421,7 +422,7 @@ export default function ClientAssignments() {
                   <h3 className="font-semibold text-foreground">{client.name}</h3>
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     {client.domain && <span>{client.domain}</span>}
-                    <span>{client.campaign_count} campaigns</span>
+                    <span>{tx('{{campaign_count}} campaigns', { campaign_count: client.campaign_count })}</span>
                     <span
                       className={`inline-flex items-center gap-1 ${
                         client.status === 'active' ? 'text-emerald-400' : 'text-amber-400'
@@ -432,7 +433,7 @@ export default function ClientAssignments() {
                           client.status === 'active' ? 'bg-emerald-400' : 'bg-amber-400'
                         }`}
                       />
-                      {client.status}
+                      {tx(client.status)}
                     </span>
                   </div>
                 </div>
@@ -442,7 +443,7 @@ export default function ClientAssignments() {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
               >
                 <PlusIcon className="w-4 h-4" />
-                Assign User
+                {tx('Assign User')}
               </button>
             </div>
 
@@ -450,12 +451,12 @@ export default function ClientAssignments() {
             {client.assignments.length === 0 ? (
               <div className="p-6 text-center">
                 <UserGroupIcon className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">No users assigned to this client</p>
+                <p className="text-sm text-muted-foreground">{tx('No users assigned to this client')}</p>
                 <button
                   onClick={() => handleOpenAssignModal(client)}
                   className="mt-2 text-sm text-primary hover:text-primary/80 transition-colors"
                 >
-                  Assign someone
+                  {tx('Assign someone')}
                 </button>
               </div>
             ) : (
@@ -486,7 +487,7 @@ export default function ClientAssignments() {
       {filteredClients.length === 0 && (
         <div className="text-center py-12">
           <BuildingOfficeIcon className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-          <p className="text-muted-foreground">No clients found matching your search.</p>
+          <p className="text-muted-foreground">{tx('No clients found matching your search.')}</p>
         </div>
       )}
 
@@ -500,9 +501,9 @@ export default function ClientAssignments() {
           <div className="relative bg-card border border-border rounded-2xl w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between p-5 border-b border-border">
               <div>
-                <h3 className="text-lg font-semibold text-foreground">Assign User</h3>
+                <h3 className="text-lg font-semibold text-foreground">{tx('Assign User')}</h3>
                 <p className="text-sm text-muted-foreground mt-0.5">
-                  Assign a manager or analyst to{' '}
+                  {tx('Assign a manager or analyst to')}{' '}
                   <span className="text-foreground font-medium">{selectedClient.name}</span>
                 </p>
               </div>
@@ -517,13 +518,13 @@ export default function ClientAssignments() {
             <div className="p-5">
               {/* Search */}
               <div className="relative mb-4">
-                <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   type="text"
                   value={assignSearch}
                   onChange={(e) => setAssignSearch(e.target.value)}
-                  placeholder="Search users..."
-                  className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  placeholder={tx('Search users...')}
+                  className="w-full ps-10 pe-4 py-2.5 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
                 />
               </div>
 
@@ -536,7 +537,7 @@ export default function ClientAssignments() {
                       handleAssignUser(selectedClient.id, availUser.id);
                       setShowAssignModal(false);
                     }}
-                    className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-accent transition-colors text-left"
+                    className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-accent transition-colors text-start"
                   >
                     <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
                       <UserIcon className="w-4 h-4 text-muted-foreground" />
@@ -552,7 +553,7 @@ export default function ClientAssignments() {
                 ))}
                 {getAvailableUsersForClient(selectedClient).length === 0 && (
                   <p className="text-center text-sm text-muted-foreground py-6">
-                    No available users to assign
+                    {tx('No available users to assign')}
                   </p>
                 )}
               </div>

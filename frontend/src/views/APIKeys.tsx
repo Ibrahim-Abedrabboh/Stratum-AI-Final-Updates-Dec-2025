@@ -28,6 +28,7 @@ import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { cn } from '@/lib/utils';
 import { Copy, KeyRound, Plus, Trash2 } from 'lucide-react';
+import { dateLocale, tx } from '@/i18n/tx';
 
 const SCOPE_PRESETS: { value: string; label: string; description: string }[] = [
   { value: 'read', label: 'Read', description: 'GET endpoints across the platform' },
@@ -121,7 +122,7 @@ export default function APIKeys() {
               key={s}
               className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
             >
-              {s}
+              {tx(s)}
             </span>
           ))}
         </div>
@@ -133,7 +134,7 @@ export default function APIKeys() {
       header: 'Last used',
       cell: (k) => (
         <span className="text-xs font-mono tabular-nums text-muted-foreground">
-          {k.last_used_at ? formatDate(k.last_used_at) : 'Never'}
+          {k.last_used_at ? formatDate(k.last_used_at) : tx('Never')}
         </span>
       ),
       sortable: true,
@@ -145,7 +146,7 @@ export default function APIKeys() {
       header: 'Expires',
       cell: (k) => (
         <span className="text-xs text-muted-foreground">
-          {k.expires_at ? formatDate(k.expires_at) : 'No expiry'}
+          {k.expires_at ? formatDate(k.expires_at) : tx('No expiry')}
         </span>
       ),
       hideOnMobile: true,
@@ -155,7 +156,7 @@ export default function APIKeys() {
       header: 'Status',
       cell: (k) => (
         <StatusPill variant={k.is_active ? 'healthy' : 'unhealthy'}>
-          {k.is_active ? 'active' : 'revoked'}
+          {k.is_active ? tx('active') : tx('revoked')}
         </StatusPill>
       ),
     },
@@ -167,7 +168,7 @@ export default function APIKeys() {
           <button
             type="button"
             onClick={() => setRevokeTarget(k)}
-            aria-label={`Revoke ${k.name}`}
+            aria-label={tx('Revoke {{name}}', { name: k.name })}
             className={cn(
               'p-2 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/5',
               'transition-colors',
@@ -177,8 +178,8 @@ export default function APIKeys() {
             <Trash2 className="w-4 h-4" />
           </button>
         ) : null,
-      cellClassName: 'text-right',
-      headerClassName: 'text-right',
+      cellClassName: 'text-end',
+      headerClassName: 'text-end',
     },
   ];
 
@@ -189,11 +190,10 @@ export default function APIKeys() {
         <div>
           <h1 className="text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2">
             <KeyRound className="w-5 h-5 text-primary" />
-            API Keys
+            {tx('API Keys')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Server-to-server credentials for the Stratum public API. Keys are scoped and
-            audit-logged on every call.
+            {tx('Server-to-server credentials for the Stratum public API. Keys are scoped and audit-logged on every call.')}
           </p>
         </div>
         <button
@@ -206,7 +206,7 @@ export default function APIKeys() {
           )}
         >
           <Plus className="w-4 h-4" />
-          New API key
+          {tx('New API key')}
         </button>
       </div>
 
@@ -216,10 +216,10 @@ export default function APIKeys() {
           data={keysQuery.data ?? []}
           columns={columns}
           loading={keysQuery.isPending}
-          error={keysQuery.error?.message}
-          emptyMessage="No API keys yet. Click 'New API key' to mint your first one."
+          error={tx(keysQuery.error?.message)}
+          emptyMessage={tx('No API keys yet. Click \'New API key\' to mint your first one.')}
           rowKey={(k) => k.id}
-          ariaLabel="API keys"
+          ariaLabel={tx('API keys')}
         />
       </Card>
 
@@ -230,9 +230,9 @@ export default function APIKeys() {
           setCreateOpen(open);
           if (!open) resetForm();
         }}
-        title="Create API key"
-        description="Give it a name and pick the scopes. The secret will be shown once."
-        confirmLabel="Create key"
+        title={tx('Create API key')}
+        description={tx('Give it a name and pick the scopes. The secret will be shown once.')}
+        confirmLabel={tx('Create key')}
         onConfirm={handleCreate}
         loading={createMutation.isPending}
         disabled={!name.trim() || scopes.size === 0}
@@ -243,14 +243,14 @@ export default function APIKeys() {
               htmlFor="key-name"
               className="text-xs font-mono uppercase tracking-wider text-muted-foreground"
             >
-              Name
+              {tx('Name')}
             </label>
             <input
               id="key-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Reporting integration"
+              placeholder={tx('e.g. Reporting integration')}
               autoComplete="off"
               className={cn(
                 'mt-1.5 h-10 w-full px-3 rounded-lg bg-card border border-border text-foreground',
@@ -261,7 +261,7 @@ export default function APIKeys() {
 
           <div>
             <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-              Scopes
+              {tx('Scopes')}
             </div>
             <div className="space-y-2">
               {SCOPE_PRESETS.map((s) => (
@@ -281,7 +281,7 @@ export default function APIKeys() {
                     className="mt-0.5"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-foreground">{s.label}</div>
+                    <div className="text-sm font-medium text-foreground">{tx(s.label)}</div>
                     <div className="text-xs text-muted-foreground mt-0.5">{s.description}</div>
                   </div>
                 </label>
@@ -294,7 +294,7 @@ export default function APIKeys() {
               htmlFor="key-expires"
               className="text-xs font-mono uppercase tracking-wider text-muted-foreground"
             >
-              Expires after (days, optional)
+              {tx('Expires after (days, optional)')}
             </label>
             <input
               id="key-expires"
@@ -305,7 +305,7 @@ export default function APIKeys() {
               onChange={(e) =>
                 setExpiresInDays(e.target.value === '' ? '' : Number(e.target.value))
               }
-              placeholder="No expiry"
+              placeholder={tx('No expiry')}
               autoComplete="off"
               className={cn(
                 'mt-1.5 h-10 w-full px-3 rounded-lg bg-card border border-border text-foreground font-mono',
@@ -325,10 +325,10 @@ export default function APIKeys() {
             setCopied(false);
           }
         }}
-        title="Save your API key now"
-        description="This is the only time we will show the full secret. Store it in your password manager or secrets vault before closing."
+        title={tx('Save your API key now')}
+        description={tx('This is the only time we will show the full secret. Store it in your password manager or secrets vault before closing.')}
         variant="warning"
-        confirmLabel="I've saved it"
+        confirmLabel={tx('I\'ve saved it')}
         cancelLabel=""
         onConfirm={() => {
           setShowSecret(null);
@@ -338,7 +338,7 @@ export default function APIKeys() {
         {showSecret && (
           <div className="space-y-3 mt-3">
             <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-              Secret
+              {tx('Secret')}
             </div>
             <div className="flex items-stretch gap-2">
               <code className="flex-1 px-3 py-2 rounded-lg bg-muted/60 border border-border text-foreground font-mono text-sm break-all">
@@ -347,21 +347,20 @@ export default function APIKeys() {
               <button
                 type="button"
                 onClick={copySecret}
-                aria-label="Copy secret"
+                aria-label={tx('Copy secret')}
                 className={cn(
                   'flex-shrink-0 px-3 rounded-lg border border-border text-sm transition-colors',
                   'hover:text-foreground',
                   copied ? 'text-success border-success/40' : 'text-muted-foreground'
                 )}
               >
-                <Copy className="w-4 h-4 inline mr-1.5" />
-                {copied ? 'Copied' : 'Copy'}
+                <Copy className="w-4 h-4 inline me-1.5" />
+                {copied ? tx('Copied') : tx('Copy')}
               </button>
             </div>
             <div className="text-xs text-muted-foreground">
-              Use it as{' '}
-              <code className="font-mono">Authorization: Bearer {showSecret.key_prefix}...</code> on
-              every request.
+              {tx('Use it as')}{' '}
+              <code className="font-mono">Authorization: Bearer {showSecret.key_prefix}...</code> {tx('on every request.')}
             </div>
           </div>
         )}
@@ -373,10 +372,10 @@ export default function APIKeys() {
         onOpenChange={(open) => {
           if (!open) setRevokeTarget(null);
         }}
-        title={`Revoke ${revokeTarget?.name ?? 'API key'}?`}
-        description="Any service using this key will start receiving 401 immediately. This cannot be undone."
+        title={tx('Revoke {{name}}?', { name: revokeTarget?.name ?? tx('API key') })}
+        description={tx('Any service using this key will start receiving 401 immediately. This cannot be undone.')}
         variant="destructive"
-        confirmLabel="Revoke key"
+        confirmLabel={tx('Revoke key')}
         onConfirm={handleRevoke}
         loading={deleteMutation.isPending}
       />
@@ -387,7 +386,7 @@ export default function APIKeys() {
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString('en-US', {
+    return new Date(iso).toLocaleString(dateLocale('en-US'), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

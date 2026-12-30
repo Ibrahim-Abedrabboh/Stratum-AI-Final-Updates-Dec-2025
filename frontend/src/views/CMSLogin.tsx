@@ -19,6 +19,7 @@ import {
   PhotoIcon,
   TagIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 export default function CMSLogin() {
   const navigate = useNavigate();
@@ -50,16 +51,16 @@ export default function CMSLogin() {
         if (parsedUser?.cms_role) {
           navigate('/cms');
         } else {
-          setError('No CMS role assigned. Contact your CMS administrator.');
+          setError(tx('No CMS role assigned. Contact your CMS administrator.'));
           // The login above started a real session (tokens in sessionStorage);
           // end it properly so it is cleared here and revoked on the server.
           logout();
         }
       } else {
-        setError(result.error || 'Invalid credentials');
+        setError(tx(result.error) || tx('Invalid credentials'));
       }
     } catch {
-      setError('An error occurred. Please try again.');
+      setError(tx('An error occurred. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -71,8 +72,8 @@ export default function CMSLogin() {
       <div className="hidden lg:flex lg:w-1/2 bg-muted/50 p-12 flex-col justify-between relative overflow-hidden">
         {/* Background pattern */}
         <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-20 left-20 w-64 h-64 bg-purple-500 rounded-full blur-3xl" />
-          <div className="absolute bottom-20 right-20 w-64 h-64 bg-cyan-500 rounded-full blur-3xl" />
+          <div className="absolute top-20 start-20 w-64 h-64 bg-purple-500 rounded-full blur-3xl" />
+          <div className="absolute bottom-20 end-20 w-64 h-64 bg-cyan-500 rounded-full blur-3xl" />
         </div>
 
         {/* Logo */}
@@ -82,8 +83,8 @@ export default function CMSLogin() {
               <PencilSquareIcon className="w-6 h-6 text-foreground" />
             </div>
             <div>
-              <span className="text-xl font-bold text-foreground">Stratum</span>
-              <span className="text-xl font-light text-purple-400 ml-1">CMS</span>
+              <span className="text-xl font-bold text-foreground">{tx('Stratum')}</span>
+              <span className="text-xl font-light text-purple-400 ms-1">{tx('CMS')}</span>
             </div>
           </div>
         </div>
@@ -91,13 +92,14 @@ export default function CMSLogin() {
         {/* Feature highlights */}
         <div className="relative z-10 space-y-8">
           <h1 className="text-4xl font-bold text-foreground leading-tight">
-            Content Management
+            {tx('Content Management')}
             <br />
-            <span className=" text-foreground">Made Simple</span>
+            <span className=" text-foreground">
+              {tx('Made Simple')}
+            </span>
           </h1>
           <p className="text-lg text-foreground/60 max-w-md">
-            Manage your website content, blog posts, FAQs, and pricing pages from one centralized
-            dashboard.
+            {tx('Manage your website content, blog posts, FAQs, and pricing pages from one centralized dashboard.')}
           </p>
 
           {/* Feature cards */}
@@ -107,10 +109,8 @@ export default function CMSLogin() {
                 <DocumentTextIcon className="w-5 h-5 text-purple-400" />
               </div>
               <div>
-                <div className="text-foreground font-medium">Blog & Content</div>
-                <div className="text-sm text-foreground/50">
-                  Create, edit, and publish blog posts
-                </div>
+                <div className="text-foreground font-medium">{tx('Blog & Content')}</div>
+                <div className="text-sm text-foreground/50">{tx('Create, edit, and publish blog posts')}</div>
               </div>
             </div>
             <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
@@ -118,8 +118,8 @@ export default function CMSLogin() {
                 <PhotoIcon className="w-5 h-5 text-cyan-400" />
               </div>
               <div>
-                <div className="text-foreground font-medium">Landing Pages</div>
-                <div className="text-sm text-foreground/50">Manage features, FAQ, and pricing</div>
+                <div className="text-foreground font-medium">{tx('Landing Pages')}</div>
+                <div className="text-sm text-foreground/50">{tx('Manage features, FAQ, and pricing')}</div>
               </div>
             </div>
             <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
@@ -127,8 +127,8 @@ export default function CMSLogin() {
                 <TagIcon className="w-5 h-5 text-orange-400" />
               </div>
               <div>
-                <div className="text-foreground font-medium">Categories & Tags</div>
-                <div className="text-sm text-foreground/50">Organize content with taxonomy</div>
+                <div className="text-foreground font-medium">{tx('Categories & Tags')}</div>
+                <div className="text-sm text-foreground/50">{tx('Organize content with taxonomy')}</div>
               </div>
             </div>
           </div>
@@ -136,7 +136,7 @@ export default function CMSLogin() {
 
         {/* Footer */}
         <div className="relative z-10 text-sm text-foreground/40">
-          <p>Stratum AI Content Management System</p>
+          <p>{tx('Stratum AI Content Management System')}</p>
         </div>
       </div>
 
@@ -149,22 +149,22 @@ export default function CMSLogin() {
               <PencilSquareIcon className="w-6 h-6 text-foreground" />
             </div>
             <div>
-              <span className="text-xl font-bold text-foreground">Stratum</span>
-              <span className="text-xl font-light text-purple-400 ml-1">CMS</span>
+              <span className="text-xl font-bold text-foreground">{tx('Stratum')}</span>
+              <span className="text-xl font-light text-purple-400 ms-1">{tx('CMS')}</span>
             </div>
           </div>
 
           {/* Form header */}
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-foreground mb-2">CMS Admin Login</h2>
-            <p className="text-foreground/60">Sign in to manage your content</p>
+            <h2 className="text-2xl font-bold text-foreground mb-2">{tx('CMS Admin Login')}</h2>
+            <p className="text-foreground/60">{tx('Sign in to manage your content')}</p>
           </div>
 
           {/* Error alert */}
           {error && (
             <Alert variant="destructive" className="mb-6 bg-red-500/10 border-red-500/30">
               <ExclamationTriangleIcon className="w-4 h-4" />
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription>{tx(error)}</AlertDescription>
             </Alert>
           )}
 
@@ -172,7 +172,7 @@ export default function CMSLogin() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-foreground/80">
-                Email Address
+                {tx('Email Address')}
               </Label>
               <Input
                 id="email"
@@ -188,7 +188,7 @@ export default function CMSLogin() {
 
             <div className="space-y-2">
               <Label htmlFor="password" className="text-foreground/80">
-                Password
+                {tx('Password')}
               </Label>
               <div className="relative">
                 <Input
@@ -196,16 +196,16 @@ export default function CMSLogin() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={tx('Enter your password')}
                   required
                   autoComplete="current-password"
-                  className="bg-foreground/5 border-foreground/10 text-foreground placeholder:text-foreground/30 focus:border-purple-500 focus:ring-purple-500/20 pr-10"
+                  className="bg-foreground/5 border-foreground/10 text-foreground placeholder:text-foreground/30 focus:border-purple-500 focus:ring-purple-500/20 pe-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground/60"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground/60"
+                  aria-label={showPassword ? tx('Hide password') : tx('Show password')}
                 >
                   {showPassword ? (
                     <EyeSlashIcon className="w-5 h-5" />
@@ -239,10 +239,10 @@ export default function CMSLogin() {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  Signing in...
+                  {tx('Signing in...')}
                 </span>
               ) : (
-                'Sign In to CMS'
+                tx('Sign In to CMS')
               )}
             </Button>
           </form>
@@ -250,14 +250,14 @@ export default function CMSLogin() {
           {/* Footer links */}
           <div className="mt-8 text-center space-y-4">
             <p className="text-sm text-foreground/40">
-              Need access?{' '}
+              {tx('Need access?')}{' '}
               <a href="mailto:admin@stratum.ai" className="text-purple-400 hover:underline">
-                Contact your administrator
+                {tx('Contact your administrator')}
               </a>
             </p>
             <div className="pt-4 border-t border-foreground/10">
               <Link to="/login" className="text-sm text-foreground/60 hover:text-foreground">
-                Back to main login
+                {tx('Back to main login')}
               </Link>
             </div>
           </div>

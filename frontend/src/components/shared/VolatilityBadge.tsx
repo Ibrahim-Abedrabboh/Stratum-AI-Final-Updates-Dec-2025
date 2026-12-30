@@ -5,6 +5,7 @@
 
 import { cn } from '@/lib/utils'
 import { ArrowTrendingUpIcon, ArrowTrendingDownIcon } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 interface VolatilityBadgeProps {
   svi: number // Signal Volatility Index 0-100
@@ -37,7 +38,7 @@ export function VolatilityBadge({
   const isCritical = svi >= threshold * 2
 
   const Icon = isUnstable ? ArrowTrendingUpIcon : ArrowTrendingDownIcon
-  const label = isCritical ? 'High Volatility' : isUnstable ? 'Unstable' : 'Stable'
+  const label = isCritical ? tx('High Volatility') : isUnstable ? tx('Unstable') : tx('Stable')
 
   return (
     <span
@@ -49,10 +50,10 @@ export function VolatilityBadge({
         sizeClasses[size],
         className
       )}
-      title={`Signal Volatility Index: ${svi}%`}
+      title={tx('Signal Volatility Index: {{svi}}%', { svi })}
     >
       <Icon className={iconSizes[size]} />
-      <span>{label}</span>
+      <span>{tx(label)}</span>
       {showValue && (
         <span className="opacity-70">({svi}%)</span>
       )}

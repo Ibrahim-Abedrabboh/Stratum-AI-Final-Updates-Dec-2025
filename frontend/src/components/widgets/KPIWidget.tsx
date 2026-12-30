@@ -3,6 +3,7 @@ import { cn, formatCurrency, formatCompactNumber, formatPercent } from '@/lib/ut
 import { useDashboardData } from '@/contexts/DashboardDataContext'
 import { changePercent } from '@/lib/dashboardMetrics'
 import { WidgetState } from './WidgetState'
+import { ltrSign, tx } from '@/i18n/tx'
 
 interface KPIWidgetProps {
   type: 'spend' | 'revenue' | 'roas' | 'conversions' | 'ctr' | 'impressions'
@@ -40,7 +41,7 @@ export function KPIWidget({ type, className }: KPIWidgetProps) {
   return (
     <div className={cn('h-full p-4 flex flex-col justify-between', className)}>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">{cfg.label}</span>
+        <span className="text-sm text-muted-foreground">{tx(cfg.label)}</span>
         <Icon className={cn('w-5 h-5', cfg.color)} />
       </div>
 
@@ -54,9 +55,9 @@ export function KPIWidget({ type, className }: KPIWidgetProps) {
             <TrendingDown className="w-4 h-4 text-red-500" />
           )}
           <span className={cn('text-sm font-medium', trend === 'up' ? 'text-green-500' : 'text-red-500')}>
-            {change > 0 ? '+' : ''}{change.toFixed(1)}%
+            {change > 0 ? ltrSign('+') : ltrSign('')}{change.toFixed(1)}%
           </span>
-          <span className="text-xs text-muted-foreground">vs previous 30 days</span>
+          <span className="text-xs text-muted-foreground">{tx('vs previous 30 days')}</span>
         </div>
         )}
       </div>

@@ -287,7 +287,7 @@ export function generateDailyTrend(): DailyPerformance[] {
   for (let i = 29; i >= 0; i--) {
     const date = new Date(now)
     date.setDate(date.getDate() - i)
-    const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const dateStr = date.toLocaleDateString(dateLocale('en-US'), { month: 'short', day: 'numeric' })
     const daySeed = i * 17 + timeSeed * 0.001
     const dayOfWeek = date.getDay()
 
@@ -573,6 +573,7 @@ export function getSignalHealth(): SignalHealthDetail {
 // ============================================================================
 
 import { useState, useEffect, useCallback } from 'react'
+import { dateLocale } from '@/i18n/tx'
 
 export function useLiveSimulation(refreshInterval = 10000) {
   const [campaigns, setCampaigns] = useState<Campaign[]>([])

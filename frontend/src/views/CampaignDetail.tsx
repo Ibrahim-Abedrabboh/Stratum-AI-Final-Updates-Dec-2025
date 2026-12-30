@@ -22,6 +22,7 @@ import { useCampaign, usePauseCampaign, useActivateCampaign, useSyncCampaign } f
 import { toast } from '@/components/ui/use-toast'
 import { usePriceMetrics } from '@/hooks/usePriceMetrics'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
+import { dateLocale, tx } from '@/i18n/tx'
 
 function CampaignDetail() {
   const { id } = useParams<{ id: string }>()
@@ -48,8 +49,8 @@ function CampaignDetail() {
       }
     } catch (error) {
       toast({
-        title: 'Campaign not changed',
-        description: error instanceof Error ? error.message : 'Try again.',
+        title: tx('Campaign not changed'),
+        description: error instanceof Error ? tx(error.message) : tx('Try again.'),
         variant: 'destructive',
       })
     }
@@ -70,7 +71,7 @@ function CampaignDetail() {
     }
     return (
       <span className={cn('px-3 py-1 rounded-full text-sm font-medium', styles[status] || styles.draft)}>
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {tx(status.charAt(0).toUpperCase() + status.slice(1))}
       </span>
     )
   }
@@ -89,7 +90,7 @@ function CampaignDetail() {
           src={logo}
           alt={platform}
           className="w-8 h-8 rounded-full"
-          title={platform.charAt(0).toUpperCase() + platform.slice(1)}
+          title={tx(platform.charAt(0).toUpperCase() + platform.slice(1))}
         />
       )
     }
@@ -97,7 +98,7 @@ function CampaignDetail() {
       <div
         className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold"
         style={{ backgroundColor: getPlatformColor(platform) }}
-        title={platform.charAt(0).toUpperCase() + platform.slice(1)}
+        title={tx(platform.charAt(0).toUpperCase() + platform.slice(1))}
       >
         {platform.charAt(0).toUpperCase()}
       </div>
@@ -108,7 +109,7 @@ function CampaignDetail() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-96">
-        <LoadingSpinner size="lg" label="Loading campaign details..." />
+        <LoadingSpinner size="lg" label={tx('Loading campaign details...')} />
       </div>
     )
   }
@@ -121,23 +122,23 @@ function CampaignDetail() {
           onClick={handleBack}
           className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="rtl-flip w-4 h-4" />
           <span>{t('common.back', 'Back to Campaigns')}</span>
         </button>
 
         <div className="flex flex-col items-center justify-center p-12 rounded-xl border bg-card">
           <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Campaign not found</h3>
+          <h3 className="text-lg font-semibold mb-2">{tx('Campaign not found')}</h3>
           <p className="text-muted-foreground text-center max-w-md mb-6">
             {error instanceof Error
-              ? error.message
-              : 'The campaign you are looking for does not exist or you do not have permission to view it.'}
+              ? tx(error.message)
+              : tx('The campaign you are looking for does not exist or you do not have permission to view it.')}
           </p>
           <button
             onClick={handleBack}
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            Return to Campaigns
+            {tx('Return to Campaigns')}
           </button>
         </div>
       </div>
@@ -153,8 +154,8 @@ function CampaignDetail() {
         onClick={handleBack}
         className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Campaigns</span>
+        <ArrowLeft className="rtl-flip w-4 h-4" />
+        <span>{tx('Back to Campaigns')}</span>
       </button>
 
       {/* Header */}
@@ -165,10 +166,10 @@ function CampaignDetail() {
             <h1 className="text-2xl font-bold">{campaign.name}</h1>
             <div className="flex items-center gap-3 mt-1">
               {getStatusBadge(campaign.status)}
-              <span className="text-sm text-muted-foreground capitalize">{campaign.platform}</span>
+              <span className="text-sm text-muted-foreground capitalize">{tx(campaign.platform)}</span>
               {campaign.objective && (
                 <span className="text-sm text-muted-foreground capitalize">
-                  {campaign.objective}
+                  {tx(campaign.objective)}
                 </span>
               )}
             </div>
@@ -180,14 +181,14 @@ function CampaignDetail() {
             onClick={handleSync}
             disabled={syncCampaign.isPending}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border hover:bg-muted transition-colors text-sm disabled:opacity-50"
-            title="Sync campaign data"
+            title={tx('Sync campaign data')}
           >
             {syncCampaign.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
-            Sync
+            {tx('Sync')}
           </button>
 
           {(campaign.status === 'active' || campaign.status === 'paused') && (
@@ -208,7 +209,7 @@ function CampaignDetail() {
               ) : (
                 <Play className="w-4 h-4" />
               )}
-              {campaign.status === 'active' ? 'Pause' : 'Activate'}
+              {campaign.status === 'active' ? tx('Pause') : tx('Activate')}
             </button>
           )}
         </div>
@@ -221,7 +222,7 @@ function CampaignDetail() {
             <div className="rounded-xl border bg-card p-5">
               <div className="flex items-center gap-2 text-muted-foreground mb-2">
                 <DollarSign className="w-4 h-4" />
-                <span className="text-sm font-medium">Spend</span>
+                <span className="text-sm font-medium">{tx('Spend')}</span>
               </div>
               <p className="text-2xl font-bold">{formatCurrency(metrics.spend)}</p>
             </div>
@@ -231,7 +232,7 @@ function CampaignDetail() {
             <div className="rounded-xl border bg-card p-5">
               <div className="flex items-center gap-2 text-muted-foreground mb-2">
                 <TrendingUp className="w-4 h-4" />
-                <span className="text-sm font-medium">Revenue</span>
+                <span className="text-sm font-medium">{tx('Revenue')}</span>
               </div>
               <p className="text-2xl font-bold text-green-500">{formatCurrency(metrics.revenue)}</p>
             </div>
@@ -241,7 +242,7 @@ function CampaignDetail() {
             <div className="rounded-xl border bg-card p-5">
               <div className="flex items-center gap-2 text-muted-foreground mb-2">
                 <BarChart3 className="w-4 h-4" />
-                <span className="text-sm font-medium">ROAS</span>
+                <span className="text-sm font-medium">{tx('ROAS')}</span>
               </div>
               <p
                 className={cn(
@@ -259,7 +260,7 @@ function CampaignDetail() {
           <div className="rounded-xl border bg-card p-5">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
               <Target className="w-4 h-4" />
-              <span className="text-sm font-medium">Conversions</span>
+              <span className="text-sm font-medium">{tx('Conversions')}</span>
             </div>
             <p className="text-2xl font-bold">{formatCompactNumber(metrics.conversions)}</p>
           </div>
@@ -267,7 +268,7 @@ function CampaignDetail() {
           <div className="rounded-xl border bg-card p-5">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
               <Eye className="w-4 h-4" />
-              <span className="text-sm font-medium">Impressions</span>
+              <span className="text-sm font-medium">{tx('Impressions')}</span>
             </div>
             <p className="text-2xl font-bold">{formatCompactNumber(metrics.impressions)}</p>
           </div>
@@ -275,7 +276,7 @@ function CampaignDetail() {
           <div className="rounded-xl border bg-card p-5">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
               <MousePointerClick className="w-4 h-4" />
-              <span className="text-sm font-medium">Clicks</span>
+              <span className="text-sm font-medium">{tx('Clicks')}</span>
             </div>
             <p className="text-2xl font-bold">{formatCompactNumber(metrics.clicks)}</p>
           </div>
@@ -283,7 +284,7 @@ function CampaignDetail() {
           <div className="rounded-xl border bg-card p-5">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
               <ExternalLink className="w-4 h-4" />
-              <span className="text-sm font-medium">CTR</span>
+              <span className="text-sm font-medium">{tx('CTR')}</span>
             </div>
             <p className="text-2xl font-bold">{formatPercent(metrics.ctr)}</p>
           </div>
@@ -292,7 +293,7 @@ function CampaignDetail() {
             <div className="rounded-xl border bg-card p-5">
               <div className="flex items-center gap-2 text-muted-foreground mb-2">
                 <TrendingDown className="w-4 h-4" />
-                <span className="text-sm font-medium">CPA</span>
+                <span className="text-sm font-medium">{tx('CPA')}</span>
               </div>
               <p className="text-2xl font-bold">{formatCurrency(metrics.cpa)}</p>
             </div>
@@ -302,28 +303,28 @@ function CampaignDetail() {
 
       {/* Campaign Details Card */}
       <div className="rounded-xl border bg-card p-6">
-        <h2 className="text-lg font-semibold mb-4">Campaign Details</h2>
+        <h2 className="text-lg font-semibold mb-4">{tx('Campaign Details')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
           <div className="flex items-center justify-between py-2 border-b border-border/50">
-            <span className="text-muted-foreground text-sm">Platform</span>
-            <span className="font-medium capitalize">{campaign.platform}</span>
+            <span className="text-muted-foreground text-sm">{tx('Platform')}</span>
+            <span className="font-medium capitalize">{tx(campaign.platform)}</span>
           </div>
 
           <div className="flex items-center justify-between py-2 border-b border-border/50">
-            <span className="text-muted-foreground text-sm">Status</span>
+            <span className="text-muted-foreground text-sm">{tx('Status')}</span>
             {getStatusBadge(campaign.status)}
           </div>
 
           {campaign.objective && (
             <div className="flex items-center justify-between py-2 border-b border-border/50">
-              <span className="text-muted-foreground text-sm">Objective</span>
-              <span className="font-medium capitalize">{campaign.objective}</span>
+              <span className="text-muted-foreground text-sm">{tx('Objective')}</span>
+              <span className="font-medium capitalize">{tx(campaign.objective)}</span>
             </div>
           )}
 
           {showPriceMetrics && campaign.budget != null && (
             <div className="flex items-center justify-between py-2 border-b border-border/50">
-              <span className="text-muted-foreground text-sm">Budget</span>
+              <span className="text-muted-foreground text-sm">{tx('Budget')}</span>
               <span className="font-medium">
                 {formatCurrency(campaign.budget, campaign.currency || 'USD')}
               </span>
@@ -332,7 +333,7 @@ function CampaignDetail() {
 
           {showPriceMetrics && campaign.dailyBudget != null && (
             <div className="flex items-center justify-between py-2 border-b border-border/50">
-              <span className="text-muted-foreground text-sm">Daily Budget</span>
+              <span className="text-muted-foreground text-sm">{tx('Daily Budget')}</span>
               <span className="font-medium">
                 {formatCurrency(campaign.dailyBudget, campaign.currency || 'USD')}
               </span>
@@ -342,10 +343,10 @@ function CampaignDetail() {
           {campaign.startDate && (
             <div className="flex items-center justify-between py-2 border-b border-border/50">
               <span className="text-muted-foreground text-sm flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5" /> Start Date
+                <Calendar className="w-3.5 h-3.5" /> {tx('Start Date')}
               </span>
               <span className="font-medium">
-                {new Date(campaign.startDate).toLocaleDateString()}
+                {new Date(campaign.startDate).toLocaleDateString(dateLocale())}
               </span>
             </div>
           )}
@@ -353,28 +354,28 @@ function CampaignDetail() {
           {campaign.endDate && (
             <div className="flex items-center justify-between py-2 border-b border-border/50">
               <span className="text-muted-foreground text-sm flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5" /> End Date
+                <Calendar className="w-3.5 h-3.5" /> {tx('End Date')}
               </span>
               <span className="font-medium">
-                {new Date(campaign.endDate).toLocaleDateString()}
+                {new Date(campaign.endDate).toLocaleDateString(dateLocale())}
               </span>
             </div>
           )}
 
           {campaign.lastSyncedAt && (
             <div className="flex items-center justify-between py-2 border-b border-border/50">
-              <span className="text-muted-foreground text-sm">Last Synced</span>
+              <span className="text-muted-foreground text-sm">{tx('Last Synced')}</span>
               <span className="font-medium">
-                {new Date(campaign.lastSyncedAt).toLocaleString()}
+                {new Date(campaign.lastSyncedAt).toLocaleString(dateLocale())}
               </span>
             </div>
           )}
 
           {campaign.createdAt && (
             <div className="flex items-center justify-between py-2 border-b border-border/50">
-              <span className="text-muted-foreground text-sm">Created</span>
+              <span className="text-muted-foreground text-sm">{tx('Created')}</span>
               <span className="font-medium">
-                {new Date(campaign.createdAt).toLocaleDateString()}
+                {new Date(campaign.createdAt).toLocaleDateString(dateLocale())}
               </span>
             </div>
           )}
@@ -384,23 +385,23 @@ function CampaignDetail() {
       {/* CPC and Reach (if available) */}
       {metrics && (metrics.cpc != null || metrics.reach != null || metrics.frequency != null) && (
         <div className="rounded-xl border bg-card p-6">
-          <h2 className="text-lg font-semibold mb-4">Additional Metrics</h2>
+          <h2 className="text-lg font-semibold mb-4">{tx('Additional Metrics')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {showPriceMetrics && metrics.cpc != null && (
               <div className="flex items-center justify-between py-2 border-b border-border/50">
-                <span className="text-muted-foreground text-sm">Cost Per Click</span>
+                <span className="text-muted-foreground text-sm">{tx('Cost Per Click')}</span>
                 <span className="font-medium">{formatCurrency(metrics.cpc)}</span>
               </div>
             )}
             {metrics.reach != null && (
               <div className="flex items-center justify-between py-2 border-b border-border/50">
-                <span className="text-muted-foreground text-sm">Reach</span>
+                <span className="text-muted-foreground text-sm">{tx('Reach')}</span>
                 <span className="font-medium">{formatCompactNumber(metrics.reach)}</span>
               </div>
             )}
             {metrics.frequency != null && (
               <div className="flex items-center justify-between py-2 border-b border-border/50">
-                <span className="text-muted-foreground text-sm">Frequency</span>
+                <span className="text-muted-foreground text-sm">{tx('Frequency')}</span>
                 <span className="font-medium">{metrics.frequency.toFixed(2)}</span>
               </div>
             )}

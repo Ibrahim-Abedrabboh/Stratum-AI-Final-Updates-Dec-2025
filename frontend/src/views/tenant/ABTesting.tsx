@@ -35,6 +35,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { LoadError } from '@/components/ui/LoadError'
 import { cn } from '@/lib/utils'
+import { ltrSign, tx } from '@/i18n/tx'
 
 type TabType = 'active' | 'completed' | 'drafts' | 'power-analysis'
 
@@ -102,11 +103,11 @@ export default function ABTesting() {
         <div>
           <h3 className="font-semibold">{test.name}</h3>
           <p className="text-sm text-muted-foreground">
-            {testTypeLabels[test.testType]} Test
+            {tx('{{value}} Test', { value: tx(testTypeLabels[test.testType]) })}
           </p>
         </div>
         <span className={cn('px-2 py-1 rounded-full text-xs', statusColors[test.status])}>
-          {test.status}
+          {tx(test.status)}
         </span>
       </div>
 
@@ -114,21 +115,21 @@ export default function ABTesting() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm mb-4">
         <div>
-          <p className="text-muted-foreground">Variants</p>
+          <p className="text-muted-foreground">{tx('Variants')}</p>
           <p className="font-medium">{test.variants.length}</p>
         </div>
         <div>
-          <p className="text-muted-foreground">Sample Size</p>
+          <p className="text-muted-foreground">{tx('Sample Size')}</p>
           <p className="font-medium">
             {test.currentSampleSize.toLocaleString()} / {test.targetSampleSize.toLocaleString()}
           </p>
         </div>
         <div>
-          <p className="text-muted-foreground">Primary Metric</p>
-          <p className="font-medium capitalize">{test.primaryMetric.replace('_', ' ')}</p>
+          <p className="text-muted-foreground">{tx('Primary Metric')}</p>
+          <p className="font-medium capitalize">{tx(test.primaryMetric.replace('_', ' '))}</p>
         </div>
         <div>
-          <p className="text-muted-foreground">Confidence</p>
+          <p className="text-muted-foreground">{tx('Confidence')}</p>
           <p className="font-medium">{(test.confidenceLevel * 100).toFixed(0)}%</p>
         </div>
       </div>
@@ -154,7 +155,7 @@ export default function ABTesting() {
             className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-lg border hover:bg-muted text-sm"
           >
             <PauseIcon className="h-4 w-4" />
-            Pause
+            {tx('Pause')}
           </button>
           <button
             onClick={(e) => {
@@ -164,7 +165,7 @@ export default function ABTesting() {
             className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 text-sm"
           >
             <StopIcon className="h-4 w-4" />
-            Stop
+            {tx('Stop')}
           </button>
         </div>
       )}
@@ -178,7 +179,7 @@ export default function ABTesting() {
           className="w-full flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-sm"
         >
           <PlayIcon className="h-4 w-4" />
-          Resume
+          {tx('Resume')}
         </button>
       )}
 
@@ -191,7 +192,7 @@ export default function ABTesting() {
           className="w-full flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm"
         >
           <PlayIcon className="h-4 w-4" />
-          Start Test
+          {tx('Start Test')}
         </button>
       )}
     </div>
@@ -200,8 +201,8 @@ export default function ABTesting() {
   if (isError) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold">A/B Testing</h1>
-        <LoadError what="Tests" />
+        <h1 className="text-2xl font-bold">{tx('A/B Testing')}</h1>
+        <LoadError what={tx('Tests')} />
       </div>
     )
   }
@@ -211,9 +212,9 @@ export default function ABTesting() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">A/B Testing</h1>
+          <h1 className="text-2xl font-bold">{tx('A/B Testing')}</h1>
           <p className="text-muted-foreground">
-            Run experiments to optimize campaigns, creatives, and audiences
+            {tx('Run experiments to optimize campaigns, creatives, and audiences')}
           </p>
         </div>
         <button
@@ -221,7 +222,7 @@ export default function ABTesting() {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <PlusIcon className="h-4 w-4" />
-          New Test
+          {tx('New Test')}
         </button>
       </div>
 
@@ -239,7 +240,7 @@ export default function ABTesting() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
               {tab.count !== undefined && tab.count > 0 && (
                 <span className="px-2 py-0.5 text-xs rounded-full bg-muted">
                   {tab.count}
@@ -258,8 +259,8 @@ export default function ABTesting() {
             {activeTests?.length === 0 ? (
               <div className="rounded-xl border bg-card p-12 text-center">
                 <BeakerIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                <p className="text-lg font-medium">No Active Tests</p>
-                <p className="text-muted-foreground">Start a new A/B test to begin experimenting</p>
+                <p className="text-lg font-medium">{tx('No Active Tests')}</p>
+                <p className="text-muted-foreground">{tx('Start a new A/B test to begin experimenting')}</p>
               </div>
             ) : (
               activeTests?.map(renderTestCard)
@@ -273,7 +274,7 @@ export default function ABTesting() {
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3 mb-4">
                   <ChartBarIcon className="h-6 w-6 text-primary" />
-                  <h2 className="text-lg font-semibold">Test Results</h2>
+                  <h2 className="text-lg font-semibold">{tx('Test Results')}</h2>
                 </div>
 
                 {/* Statistical Significance */}
@@ -281,16 +282,16 @@ export default function ABTesting() {
                   {testResults.isSignificant ? (
                     <>
                       <CheckCircleIcon className="h-5 w-5 text-emerald-500" />
-                      <span className="text-emerald-600 font-medium">Statistically Significant</span>
+                      <span className="text-emerald-600 font-medium">{tx('Statistically Significant')}</span>
                     </>
                   ) : (
                     <>
                       <XCircleIcon className="h-5 w-5 text-amber-500" />
-                      <span className="text-amber-600 font-medium">Not Yet Significant</span>
+                      <span className="text-amber-600 font-medium">{tx('Not Yet Significant')}</span>
                     </>
                   )}
                   <span className="text-sm text-muted-foreground">
-                    (p-value: {testResults.pValue.toFixed(4)})
+                    {tx('(p-value: {{pValue}})', { pValue: testResults.pValue.toFixed(4) })}
                   </span>
                 </div>
 
@@ -298,13 +299,13 @@ export default function ABTesting() {
                 <div className="rounded-lg bg-muted/50 p-4 mb-4">
                   <div className="flex items-center gap-2 mb-2">
                     <ArrowTrendingUpIcon className="h-5 w-5 text-primary" />
-                    <span className="font-medium">Conversion Uplift</span>
+                    <span className="font-medium">{tx('Conversion Uplift')}</span>
                   </div>
                   <p className="text-3xl font-bold text-primary">
-                    {testResults.uplift > 0 ? '+' : ''}{testResults.uplift.toFixed(1)}%
+                    {testResults.uplift > 0 ? ltrSign('+') : ltrSign('')}{testResults.uplift.toFixed(1)}%
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    95% CI: [{testResults.upliftRange.lower.toFixed(1)}%, {testResults.upliftRange.upper.toFixed(1)}%]
+                    {tx('95% CI: [{{lower}}%, {{upper}}%]', { lower: testResults.upliftRange.lower.toFixed(1), upper: testResults.upliftRange.upper.toFixed(1) })}
                   </p>
                 </div>
 
@@ -322,35 +323,35 @@ export default function ABTesting() {
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{variant.name}</span>
                           {variant.isControl && (
-                            <span className="px-2 py-0.5 text-xs rounded bg-muted">Control</span>
+                            <span className="px-2 py-0.5 text-xs rounded bg-muted">{tx('Control')}</span>
                           )}
                           {variant.isWinner && (
                             <span className="px-2 py-0.5 text-xs rounded bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700">
-                              Winner
+                              {tx('Winner')}
                             </span>
                           )}
                         </div>
                       </div>
                       <div className="grid grid-cols-3 gap-4 text-sm">
                         <div>
-                          <p className="text-muted-foreground">Sample Size</p>
+                          <p className="text-muted-foreground">{tx('Sample Size')}</p>
                           <p className="font-medium">{variant.sampleSize.toLocaleString()}</p>
                         </div>
                         <div>
-                          <p className="text-muted-foreground">Conversions</p>
+                          <p className="text-muted-foreground">{tx('Conversions')}</p>
                           <p className="font-medium">{variant.conversions.toLocaleString()}</p>
                         </div>
                         <div>
-                          <p className="text-muted-foreground">Conv. Rate</p>
+                          <p className="text-muted-foreground">{tx('Conv. Rate')}</p>
                           <p className="font-medium">{variant.conversionRate.toFixed(2)}%</p>
                         </div>
                       </div>
                       {variant.relativeUplift !== undefined && !variant.isControl && (
                         <p className="text-sm mt-2">
                           <span className={variant.relativeUplift > 0 ? 'text-emerald-600' : 'text-red-600'}>
-                            {variant.relativeUplift > 0 ? '+' : ''}{variant.relativeUplift.toFixed(1)}%
+                            {variant.relativeUplift > 0 ? ltrSign('+') : ltrSign('')}{variant.relativeUplift.toFixed(1)}%
                           </span>
-                          <span className="text-muted-foreground"> vs control</span>
+                          <span className="text-muted-foreground"> {tx('vs control')}</span>
                         </p>
                       )}
                     </div>
@@ -362,9 +363,9 @@ export default function ABTesting() {
                   <div className="flex items-start gap-2">
                     <LightBulbIcon className="h-5 w-5 text-blue-600 mt-0.5" />
                     <div>
-                      <p className="font-medium text-blue-900 dark:text-blue-100">Recommendation</p>
+                      <p className="font-medium text-blue-900 dark:text-blue-100">{tx('Recommendation')}</p>
                       <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
-                        {testResults.recommendation}
+                        {tx(testResults.recommendation)}
                       </p>
                     </div>
                   </div>
@@ -376,22 +377,22 @@ export default function ABTesting() {
                 <div className="rounded-xl border bg-card p-6 shadow-card">
                   <div className="flex items-center gap-3 mb-4">
                     <SparklesIcon className="h-6 w-6 text-purple-600" />
-                    <h2 className="text-lg font-semibold">Projected LTV Impact</h2>
+                    <h2 className="text-lg font-semibold">{tx('Projected LTV Impact')}</h2>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="rounded-lg bg-muted/50 p-4">
-                      <p className="text-sm text-muted-foreground">Control LTV</p>
+                      <p className="text-sm text-muted-foreground">{tx('Control LTV')}</p>
                       <p className="text-2xl font-bold">${ltvImpact.controlLTV.toFixed(2)}</p>
                     </div>
                     <div className="rounded-lg bg-muted/50 p-4">
-                      <p className="text-sm text-muted-foreground">Projected Revenue Lift</p>
+                      <p className="text-sm text-muted-foreground">{tx('Projected Revenue Lift')}</p>
                       <p className="text-2xl font-bold text-emerald-600">
                         +${ltvImpact.projectedRevenueLift.toLocaleString()}
                       </p>
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground mt-3">
-                    Based on {(ltvImpact.confidenceLevel * 100).toFixed(0)}% confidence level
+                    {tx('Based on {{confidenceLevel}}% confidence level', { confidenceLevel: (ltvImpact.confidenceLevel * 100).toFixed(0) })}
                   </p>
                 </div>
               )}
@@ -406,8 +407,8 @@ export default function ABTesting() {
           {completedTests?.length === 0 ? (
             <div className="col-span-full rounded-xl border bg-card p-12 text-center">
               <CheckCircleIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-              <p className="text-lg font-medium">No Completed Tests</p>
-              <p className="text-muted-foreground">Completed tests will appear here</p>
+              <p className="text-lg font-medium">{tx('No Completed Tests')}</p>
+              <p className="text-muted-foreground">{tx('Completed tests will appear here')}</p>
             </div>
           ) : (
             completedTests?.map(renderTestCard)
@@ -421,8 +422,8 @@ export default function ABTesting() {
           {draftTests?.length === 0 ? (
             <div className="col-span-full rounded-xl border bg-card p-12 text-center">
               <BeakerIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-              <p className="text-lg font-medium">No Draft Tests</p>
-              <p className="text-muted-foreground">Create a new test to get started</p>
+              <p className="text-lg font-medium">{tx('No Draft Tests')}</p>
+              <p className="text-muted-foreground">{tx('Create a new test to get started')}</p>
             </div>
           ) : (
             draftTests?.map(renderTestCard)
@@ -436,13 +437,13 @@ export default function ABTesting() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center gap-3 mb-6">
               <CalculatorIcon className="h-6 w-6 text-primary" />
-              <h2 className="text-lg font-semibold">Power Analysis Calculator</h2>
+              <h2 className="text-lg font-semibold">{tx('Power Analysis Calculator')}</h2>
             </div>
 
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">
-                  Baseline Conversion Rate (%)
+                  {tx('Baseline Conversion Rate (%)')}
                 </label>
                 <input
                   type="number"
@@ -460,7 +461,7 @@ export default function ABTesting() {
 
               <div>
                 <label className="block text-sm font-medium mb-1">
-                  Minimum Detectable Effect (%)
+                  {tx('Minimum Detectable Effect (%)')}
                 </label>
                 <input
                   type="number"
@@ -475,12 +476,12 @@ export default function ABTesting() {
                   step="1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  The minimum improvement you want to detect
+                  {tx('The minimum improvement you want to detect')}
                 </p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Confidence Level</label>
+                <label className="block text-sm font-medium mb-1">{tx('Confidence Level')}</label>
                 <select
                   value={powerAnalysisParams.confidenceLevel}
                   onChange={(e) =>
@@ -498,7 +499,7 @@ export default function ABTesting() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Daily Traffic</label>
+                <label className="block text-sm font-medium mb-1">{tx('Daily Traffic')}</label>
                 <input
                   type="number"
                   value={powerAnalysisParams.dailyTraffic}
@@ -518,7 +519,7 @@ export default function ABTesting() {
                 disabled={powerAnalysis.isPending}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                {powerAnalysis.isPending ? 'Calculating...' : 'Calculate Sample Size'}
+                {powerAnalysis.isPending ? tx('Calculating...') : tx('Calculate Sample Size')}
               </button>
             </div>
           </div>
@@ -526,11 +527,11 @@ export default function ABTesting() {
           {/* Results */}
           {powerAnalysis.data && (
             <div className="rounded-xl border bg-card p-6 shadow-card">
-              <h3 className="font-semibold mb-4">Analysis Results</h3>
+              <h3 className="font-semibold mb-4">{tx('Analysis Results')}</h3>
 
               <div className="space-y-4">
                 <div className="rounded-lg bg-primary/10 p-4">
-                  <p className="text-sm text-muted-foreground">Required Sample Size (per variant)</p>
+                  <p className="text-sm text-muted-foreground">{tx('Required Sample Size (per variant)')}</p>
                   <p className="text-3xl font-bold text-primary">
                     {powerAnalysis.data.requiredSampleSize.toLocaleString()}
                   </p>
@@ -538,11 +539,11 @@ export default function ABTesting() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="rounded-lg bg-muted/50 p-4">
-                    <p className="text-sm text-muted-foreground">Estimated Duration</p>
-                    <p className="text-xl font-bold">{powerAnalysis.data.estimatedDuration} days</p>
+                    <p className="text-sm text-muted-foreground">{tx('Estimated Duration')}</p>
+                    <p className="text-xl font-bold">{tx('{{estimatedDuration}} days', { estimatedDuration: powerAnalysis.data.estimatedDuration })}</p>
                   </div>
                   <div className="rounded-lg bg-muted/50 p-4">
-                    <p className="text-sm text-muted-foreground">Statistical Power</p>
+                    <p className="text-sm text-muted-foreground">{tx('Statistical Power')}</p>
                     <p className="text-xl font-bold">{(powerAnalysis.data.currentPower * 100).toFixed(0)}%</p>
                   </div>
                 </div>
@@ -550,12 +551,12 @@ export default function ABTesting() {
                 {powerAnalysis.data.recommendations.length > 0 && (
                   <div className="rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 p-4">
                     <p className="font-medium text-blue-900 dark:text-blue-100 mb-2">
-                      Recommendations
+                      {tx('Recommendations')}
                     </p>
                     <ul className="list-disc list-inside space-y-1">
                       {powerAnalysis.data.recommendations.map((rec, idx) => (
                         <li key={idx} className="text-sm text-blue-700 dark:text-blue-300">
-                          {rec}
+                          {tx(rec)}
                         </li>
                       ))}
                     </ul>

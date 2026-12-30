@@ -18,6 +18,7 @@ import {
   ShoppingBagIcon,
   TrophyIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const fallbackCaseStudies = [
   {
@@ -168,11 +169,11 @@ export default function CaseStudiesPage() {
   return (
     <PageLayout>
       <MktHero
-        badge="Case Studies"
+        badge={tx('Case Studies')}
         badgeIcon={TrophyIcon}
-        title="Success stories from"
-        highlight="industry leaders"
-        subtitle="Discover how companies across industries use Stratum AI to transform their marketing performance with trust-gated automation."
+        title={tx('Success stories from')}
+        highlight={tx('industry leaders')}
+        subtitle={tx('Discover how companies across industries use Stratum AI to transform their marketing performance with trust-gated automation.')}
       />
 
       {/* Stats */}
@@ -183,7 +184,7 @@ export default function CaseStudiesPage() {
               <MktStat
                 key={stat.label}
                 value={stat.value}
-                label={stat.label}
+                label={tx(stat.label)}
                 delay={(i % 4) * 0.05}
               />
             ))}
@@ -206,7 +207,7 @@ export default function CaseStudiesPage() {
                     <div>
                       <h3 className="text-h3 text-foreground font-semibold">{study.company}</h3>
                       <span className="text-micro uppercase text-muted-foreground">
-                        {study.industry}
+                        {tx(study.industry)}
                       </span>
                     </div>
                   </div>
@@ -215,10 +216,10 @@ export default function CaseStudiesPage() {
 
                 {/* Headline */}
                 <h4 className="text-h3 text-foreground font-semibold mb-3 group-hover:text-secondary transition-colors">
-                  {study.headline}
+                  {tx(study.headline)}
                 </h4>
 
-                <p className="text-body text-muted-foreground mb-5">{study.description}</p>
+                <p className="text-body text-muted-foreground mb-5">{tx(study.description)}</p>
 
                 {/* Metrics */}
                 <div className="grid grid-cols-3 gap-2 mb-5">
@@ -228,10 +229,10 @@ export default function CaseStudiesPage() {
                       className="p-2 rounded-xl bg-card border border-border text-center"
                     >
                       <div className="text-display-xs text-gradient-primary font-medium">
-                        {metric.value}
+                        {tx(metric.value)}
                       </div>
                       <div className="mt-1 text-micro uppercase text-muted-foreground">
-                        {metric.label}
+                        {tx(metric.label)}
                       </div>
                     </div>
                   ))}
@@ -239,10 +240,10 @@ export default function CaseStudiesPage() {
 
                 {/* Quote */}
                 <div className="rounded-xl bg-secondary/5 p-4 mb-5">
-                  <p className="text-body text-muted-foreground italic">"{study.quote}"</p>
+                  <p className="text-body text-muted-foreground italic">"{tx(study.quote)}"</p>
                   <p className="mt-2 text-meta uppercase text-muted-foreground">
                     {study.author}
-                    {study.role ? `, ${study.role}` : ''}
+                    {study.role ? `, ${tx(study.role)}` : ''}
                   </p>
                 </div>
 
@@ -251,8 +252,8 @@ export default function CaseStudiesPage() {
                   to={`/case-studies/${study.id}`}
                   className="mt-auto inline-flex items-center gap-2 text-body font-medium text-secondary hover:gap-3 transition-all"
                 >
-                  <span>Read Full Story</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{tx('Read Full Story')}</span>
+                  <ArrowRight className="rtl-flip w-4 h-4" />
                 </Link>
               </MktCard>
             ))}

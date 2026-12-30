@@ -14,8 +14,7 @@ import {
   SparklesIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-
-type BillingCycle = 'monthly' | 'annual';
+import { tx } from '@/i18n/tx';
 
 interface PricingFeature {
   name: string;
@@ -31,8 +30,7 @@ const pricingTiers = [
     name: 'Starter',
     description: 'For growing teams getting started with AI-powered revenue ops',
     icon: RocketLaunchIcon,
-    monthlyPrice: 299,
-    annualPrice: 249,
+    monthlyPrice: 499,
     color: 'from-blue-500 to-cyan-500',
     bgColor: 'from-blue-500/5 to-cyan-500/5',
     borderColor: 'border-blue-500/20',
@@ -50,8 +48,7 @@ const pricingTiers = [
     name: 'Professional',
     description: 'For scaling teams that need full AI capabilities',
     icon: SparklesIcon,
-    monthlyPrice: 799,
-    annualPrice: 649,
+    monthlyPrice: 1499,
     color: 'from-purple-500 to-violet-500',
     bgColor: 'from-purple-500/10 to-violet-500/5',
     borderColor: 'border-purple-500/30',
@@ -70,7 +67,6 @@ const pricingTiers = [
     description: 'For large organizations with custom requirements',
     icon: BuildingOffice2Icon,
     monthlyPrice: null,
-    annualPrice: null,
     color: 'from-orange-500 to-amber-500',
     bgColor: 'from-orange-500/5 to-amber-500/5',
     borderColor: 'border-orange-500/20',
@@ -222,7 +218,6 @@ const FeatureValue = ({ value }: { value: boolean | string }) => {
 export default function AIPricing() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
   const [showAllFeatures, setShowAllFeatures] = useState(false);
 
   return (
@@ -236,7 +231,7 @@ export default function AIPricing() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-left mb-16"
+          className="text-start mb-16"
         >
           {/* Badge - Centered above hero */}
           <div className="flex justify-start mb-8">
@@ -248,48 +243,22 @@ export default function AIPricing() {
               }}
             >
               <SparklesIcon className="w-4 h-4" style={{ color: 'hsl(var(--success))' }} />
-              <span className="text-sm font-medium" style={{ color: 'hsl(var(--success))' }}>AI-Powered Pricing</span>
+              <span className="text-sm font-medium" style={{ color: 'hsl(var(--success))' }}>{tx('AI-Powered Pricing')}</span>
             </div>
           </div>
 
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-            <span className="text-white">Pay for the AI</span>
+            <span className="text-white">{tx('Pay for the AI')}</span>
             <br />
             <span style={{ color: 'hsl(var(--success))' }}>
-              Power You Need
+              {tx('Power You Need')}
             </span>
           </h2>
 
-          <p className="text-lg max-w-2xl mb-10 text-foreground/50">
-            All plans include the core platform. Upgrade for advanced AI models and higher limits.
+          <p className="text-lg max-w-2xl text-foreground/50">
+            {tx('All plans include the core platform. Upgrade for advanced AI models and higher limits.')}
           </p>
 
-          {/* Billing Toggle */}
-          <div className="inline-flex items-center gap-4 p-1.5 rounded-full bg-foreground/[0.03] border border-foreground/[0.05]">
-            <button
-              onClick={() => setBillingCycle('monthly')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
-                billingCycle === 'monthly'
-                  ? 'bg-foreground/10 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingCycle('annual')}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
-                billingCycle === 'annual'
-                  ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Annual
-              <span className="ml-2 text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">
-                Save 20%
-              </span>
-            </button>
-          </div>
         </motion.div>
 
         {/* Pricing Cards */}
@@ -300,7 +269,7 @@ export default function AIPricing() {
           className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16"
         >
           {pricingTiers.map((tier, index) => {
-            const price = billingCycle === 'monthly' ? tier.monthlyPrice : tier.annualPrice;
+            const price = tier.monthlyPrice;
 
             return (
               <motion.div
@@ -314,9 +283,9 @@ export default function AIPricing() {
               >
                 {/* Popular Badge */}
                 {tier.popular && (
-                  <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-purple-500 to-violet-500 text-center py-2">
+                  <div className="absolute top-0 start-0 end-0 bg-gradient-to-r from-purple-500 to-violet-500 text-center py-2">
                     <span className="text-xs font-semibold text-white uppercase tracking-wider">
-                      Most Popular
+                      {tx('Most Popular')}
                     </span>
                   </div>
                 )}
@@ -328,26 +297,21 @@ export default function AIPricing() {
                       <tier.icon className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <h3 className="text-xl font-semibold text-white">{tier.name}</h3>
+                      <h3 className="text-xl font-semibold text-white">{tx(tier.name)}</h3>
                     </div>
                   </div>
 
-                  <p className="text-sm text-gray-400 mb-6">{tier.description}</p>
+                  <p className="text-sm text-gray-400 mb-6">{tx(tier.description)}</p>
 
                   {/* Price */}
                   <div className="mb-6">
                     {price ? (
                       <div className="flex items-baseline gap-2">
-                        <span className="text-4xl font-bold text-white">${price}</span>
+                        <span className="text-4xl font-bold text-white">${price.toLocaleString()}</span>
                         <span className="text-gray-500">/month</span>
                       </div>
                     ) : (
-                      <div className="text-2xl font-bold text-white">Custom Pricing</div>
-                    )}
-                    {billingCycle === 'annual' && price && (
-                      <div className="text-xs text-gray-500 mt-1">
-                        Billed annually (${price * 12}/year)
-                      </div>
+                      <div className="text-2xl font-bold text-white">{tx('Custom Pricing')}</div>
                     )}
                   </div>
 
@@ -360,31 +324,31 @@ export default function AIPricing() {
                         : 'bg-foreground/[0.05] border border-foreground/10 text-white hover:bg-foreground/10'
                     }`}
                   >
-                    {tier.cta}
+                    {tx(tier.cta)}
                     {tier.id !== 'enterprise' && (
-                      <ArrowRightIcon className="inline-block w-4 h-4 ml-2" />
+                      <ArrowRightIcon className="rtl-flip inline-block w-4 h-4 ms-2" />
                     )}
                   </a>
 
                   {/* Limits */}
                   <div className="mt-6 pt-6 border-t border-foreground/[0.05] grid grid-cols-2 gap-4">
                     <div>
-                      <div className="text-lg font-semibold text-white">{tier.limits.profiles}</div>
-                      <div className="text-xs text-gray-500">Profiles</div>
+                      <div className="text-lg font-semibold text-white">{tx(tier.limits.profiles)}</div>
+                      <div className="text-xs text-gray-500">{tx('Profiles')}</div>
                     </div>
                     <div>
-                      <div className="text-lg font-semibold text-white">{tier.limits.events}</div>
-                      <div className="text-xs text-gray-500">Events</div>
+                      <div className="text-lg font-semibold text-white">{tx(tier.limits.events)}</div>
+                      <div className="text-xs text-gray-500">{tx('Events')}</div>
                     </div>
                     <div>
                       <div className="text-lg font-semibold text-white">
-                        {tier.limits.platforms}
+                        {tx(tier.limits.platforms)}
                       </div>
-                      <div className="text-xs text-gray-500">Platforms</div>
+                      <div className="text-xs text-gray-500">{tx('Platforms')}</div>
                     </div>
                     <div>
-                      <div className="text-lg font-semibold text-white">{tier.limits.users}</div>
-                      <div className="text-xs text-gray-500">Users</div>
+                      <div className="text-lg font-semibold text-white">{tx(tier.limits.users)}</div>
+                      <div className="text-xs text-gray-500">{tx('Users')}</div>
                     </div>
                   </div>
                 </div>
@@ -394,12 +358,12 @@ export default function AIPricing() {
         </motion.div>
 
         {/* Feature Comparison Toggle */}
-        <div className="text-left mb-8">
+        <div className="text-start mb-8">
           <button
             onClick={() => setShowAllFeatures(!showAllFeatures)}
             className="inline-flex items-center gap-2 text-sm text-purple-400 hover:text-purple-300 transition-colors"
           >
-            {showAllFeatures ? 'Hide' : 'Show'} detailed feature comparison
+            {tx('{{showAllFeatures}} detailed feature comparison', { showAllFeatures: showAllFeatures ? tx('Hide') : tx('Show') })}
             <motion.svg
               animate={{ rotate: showAllFeatures ? 180 : 0 }}
               className="w-4 h-4"
@@ -430,17 +394,17 @@ export default function AIPricing() {
           <div className="rounded-3xl border border-border bg-card overflow-hidden">
             {/* Header */}
             <div className="grid grid-cols-4 gap-4 p-6 border-b border-foreground/[0.05] bg-foreground/[0.02]">
-              <div className="text-sm font-medium text-gray-400">Feature</div>
-              <div className="text-sm font-medium text-center text-blue-400">Starter</div>
-              <div className="text-sm font-medium text-center text-purple-400">Professional</div>
-              <div className="text-sm font-medium text-center text-orange-400">Enterprise</div>
+              <div className="text-sm font-medium text-gray-400">{tx('Feature')}</div>
+              <div className="text-sm font-medium text-center text-blue-400">{tx('Starter')}</div>
+              <div className="text-sm font-medium text-center text-purple-400">{tx('Professional')}</div>
+              <div className="text-sm font-medium text-center text-orange-400">{tx('Enterprise')}</div>
             </div>
 
             {/* Feature Categories */}
             {featureCategories.map((category) => (
               <div key={category.category}>
                 <div className="px-6 py-3 bg-foreground/[0.02] border-b border-foreground/[0.05]">
-                  <span className="text-sm font-semibold text-white">{category.category}</span>
+                  <span className="text-sm font-semibold text-white">{tx(category.category)}</span>
                 </div>
                 {category.features.map((feature, index) => (
                   <div
@@ -450,12 +414,12 @@ export default function AIPricing() {
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-gray-300">{feature.name}</span>
+                      <span className="text-sm text-gray-300">{tx(feature.name)}</span>
                       {feature.tooltip && (
                         <div className="group relative">
                           <InformationCircleIcon className="w-4 h-4 text-gray-500 cursor-help" />
-                          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-3 py-2 bg-gray-900 border border-foreground/10 rounded-lg text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                            {feature.tooltip}
+                          <div className="absolute start-full ms-2 top-1/2 -translate-y-1/2 px-3 py-2 bg-gray-900 border border-foreground/10 rounded-lg text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                            {tx(feature.tooltip)}
                           </div>
                         </div>
                       )}
@@ -475,17 +439,17 @@ export default function AIPricing() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.4, duration: 0.6 }}
-          className="mt-16 text-left"
+          className="mt-16 text-start"
         >
           <p className="text-gray-400 mb-4">
-            Need custom integrations, dedicated support, or volume pricing?
+            {tx('Need custom integrations, dedicated support, or volume pricing?')}
           </p>
           <a
             href="/contact"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 text-white font-medium hover:brightness-110 transition-colors"
           >
-            Talk to Sales
-            <ArrowRightIcon className="w-4 h-4" />
+            {tx('Talk to Sales')}
+            <ArrowRightIcon className="rtl-flip w-4 h-4" />
           </a>
         </motion.div>
       </div>

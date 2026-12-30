@@ -20,6 +20,7 @@ import {
   type NewsletterCampaign,
   type CampaignStatus,
 } from '@/api/newsletter';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // ---------------------------------------------------------------------------
 // Theme constants — wired to the figma semantic tokens. The old
@@ -71,7 +72,7 @@ function StatCard({
               margin: 0,
             }}
           >
-            {title}
+            {tx(title)}
           </p>
           {loading ? (
             <div
@@ -94,7 +95,7 @@ function StatCard({
                 marginTop: '0.5rem',
               }}
             >
-              {value}
+              {tx(value)}
             </p>
           )}
         </div>
@@ -145,7 +146,7 @@ function StatusBadge({ status }: { status: CampaignStatus }) {
         textTransform: 'capitalize',
       }}
     >
-      {status}
+      {tx(status)}
     </span>
   );
 }
@@ -180,7 +181,7 @@ function SubscriberOverviewChart({
                 marginBottom: '0.25rem',
               }}
             >
-              <span style={{ fontWeight: 500, color: theme.textPrimary }}>{seg.label}</span>
+              <span style={{ fontWeight: 500, color: theme.textPrimary }}>{tx(seg.label)}</span>
               <span style={{ color: theme.textSecondary }}>
                 {seg.count.toLocaleString()} ({pct.toFixed(1)}%)
               </span>
@@ -269,7 +270,7 @@ export default function NewsletterDashboard() {
             margin: 0,
           }}
         >
-          Newsletter & Email Campaigns
+          {tx('Newsletter & Email Campaigns')}
         </h1>
         <p
           style={{
@@ -278,7 +279,7 @@ export default function NewsletterDashboard() {
             fontSize: '0.875rem',
           }}
         >
-          Manage campaigns, track engagement, and grow your subscriber base
+          {tx('Manage campaigns, track engagement, and grow your subscriber base')}
         </p>
       </div>
 
@@ -291,25 +292,25 @@ export default function NewsletterDashboard() {
         }}
       >
         <StatCard
-          title="Total Campaigns"
+          title={tx('Total Campaigns')}
           value={campaignData?.total?.toLocaleString() || '0'}
           icon={DocumentTextIcon}
           loading={campaignsLoading}
         />
         <StatCard
-          title="Active Subscribers"
+          title={tx('Active Subscribers')}
           value={subscriberStats?.active?.toLocaleString() || '0'}
           icon={UserGroupIcon}
           loading={subscriberLoading}
         />
         <StatCard
-          title="Avg Open Rate"
+          title={tx('Avg Open Rate')}
           value={isLoading ? '...' : `${avgOpenRate.toFixed(1)}%`}
           icon={EnvelopeOpenIcon}
           loading={campaignsLoading}
         />
         <StatCard
-          title="Avg Click Rate"
+          title={tx('Avg Click Rate')}
           value={isLoading ? '...' : `${avgClickRate.toFixed(1)}%`}
           icon={CursorArrowRaysIcon}
           loading={campaignsLoading}
@@ -350,7 +351,7 @@ export default function NewsletterDashboard() {
                 margin: 0,
               }}
             >
-              Recent Campaigns
+              {tx('Recent Campaigns')}
             </h3>
             <Link
               to="/dashboard/newsletter/campaigns"
@@ -360,7 +361,7 @@ export default function NewsletterDashboard() {
                 textDecoration: 'none',
               }}
             >
-              View all
+              {tx('View all')}
             </Link>
           </div>
 
@@ -389,9 +390,9 @@ export default function NewsletterDashboard() {
               <DocumentTextIcon
                 style={{ height: '2.5rem', width: '2.5rem', margin: '0 auto 0.75rem' }}
               />
-              <p style={{ margin: 0, fontSize: '0.875rem' }}>No campaigns yet</p>
+              <p style={{ margin: 0, fontSize: '0.875rem' }}>{tx('No campaigns yet')}</p>
               <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem' }}>
-                Create your first campaign to get started
+                {tx('Create your first campaign to get started')}
               </p>
             </div>
           ) : (
@@ -423,7 +424,7 @@ export default function NewsletterDashboard() {
                             letterSpacing: '0.05em',
                           }}
                         >
-                          {col}
+                          {tx(col)}
                         </th>
                       )
                     )}
@@ -440,7 +441,7 @@ export default function NewsletterDashboard() {
                         ? ((campaign.total_clicked / campaign.total_sent) * 100).toFixed(1)
                         : '--';
                     const sentDate = campaign.sent_at
-                      ? new Date(campaign.sent_at).toLocaleDateString()
+                      ? new Date(campaign.sent_at).toLocaleDateString(dateLocale())
                       : '--';
 
                     return (
@@ -527,7 +528,7 @@ export default function NewsletterDashboard() {
                 margin: '0 0 1rem 0',
               }}
             >
-              Quick Actions
+              {tx('Quick Actions')}
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <Link
@@ -547,7 +548,7 @@ export default function NewsletterDashboard() {
                 }}
               >
                 <PlusCircleIcon style={{ height: '1.25rem', width: '1.25rem' }} />
-                New Campaign
+                {tx('New Campaign')}
               </Link>
               <Link
                 to="/dashboard/newsletter/campaigns"
@@ -566,7 +567,7 @@ export default function NewsletterDashboard() {
                 }}
               >
                 <QueueListIcon style={{ height: '1.25rem', width: '1.25rem' }} />
-                View All Campaigns
+                {tx('View All Campaigns')}
               </Link>
               <Link
                 to="/dashboard/newsletter/subscribers"
@@ -585,7 +586,7 @@ export default function NewsletterDashboard() {
                 }}
               >
                 <UsersIcon style={{ height: '1.25rem', width: '1.25rem' }} />
-                Manage Subscribers
+                {tx('Manage Subscribers')}
               </Link>
             </div>
           </div>
@@ -608,7 +609,7 @@ export default function NewsletterDashboard() {
                 margin: '0 0 1rem 0',
               }}
             >
-              Subscriber Overview
+              {tx('Subscriber Overview')}
             </h3>
             {subscriberLoading ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -642,7 +643,7 @@ export default function NewsletterDashboard() {
                 >
                   <div>
                     <p style={{ color: theme.textMuted, margin: 0, fontSize: '0.75rem' }}>
-                      Total Subscribers
+                      {tx('Total Subscribers')}
                     </p>
                     <p
                       style={{
@@ -656,7 +657,7 @@ export default function NewsletterDashboard() {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <p style={{ color: theme.textMuted, margin: 0, fontSize: '0.75rem' }}>
-                      Retention Rate
+                      {tx('Retention Rate')}
                     </p>
                     <p
                       style={{
@@ -675,7 +676,7 @@ export default function NewsletterDashboard() {
               </>
             ) : (
               <p style={{ color: theme.textMuted, fontSize: '0.875rem', margin: 0 }}>
-                No subscriber data available
+                {tx('No subscriber data available')}
               </p>
             )}
           </div>

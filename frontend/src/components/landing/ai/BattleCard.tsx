@@ -13,6 +13,7 @@ import {
   TrophyIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 type FeatureStatus = 'yes' | 'no' | 'partial' | 'unique';
 
@@ -302,7 +303,7 @@ export default function BattleCard() {
 
   const handleDownload = () => {
     // In production, this would trigger a PDF download
-    alert('Battle Card PDF download would trigger here');
+    alert(tx('Battle Card PDF download would trigger here'));
   };
 
   return (
@@ -329,22 +330,21 @@ export default function BattleCard() {
             >
               <TrophyIcon className="w-4 h-4" style={{ color: 'hsl(var(--primary))' }} />
               <span className="text-sm font-medium" style={{ color: 'hsl(var(--primary))' }}>
-                Competitive Battle Card
+                {tx('Competitive Battle Card')}
               </span>
             </div>
           </div>
 
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6 text-center">
-            <span className="text-foreground">See How We</span>
+            <span className="text-foreground">{tx('See How We')}</span>
             <br />
             <span style={{ color: 'hsl(var(--primary))' }}>
-              Stack Up
+              {tx('Stack Up')}
             </span>
           </h2>
 
           <p className="text-lg max-w-2xl mx-auto mb-8 text-center text-foreground/50">
-            The only platform with Trust-Gated execution, built-in AI predictions, and visual
-            identity resolution.
+            {tx('The only platform with Trust-Gated execution, built-in AI predictions, and visual identity resolution.')}
           </p>
 
           {/* Download Button */}
@@ -353,7 +353,7 @@ export default function BattleCard() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-foreground/[0.05] border border-foreground/10 hover:bg-foreground/10 transition-colors text-sm font-medium text-foreground"
           >
             <ArrowDownTrayIcon className="w-4 h-4" />
-            Download Sales Battle Card (PDF)
+            {tx('Download Sales Battle Card (PDF)')}
           </button>
         </motion.div>
 
@@ -366,19 +366,19 @@ export default function BattleCard() {
         >
           <div className="flex items-center gap-2">
             <StatusIcon status="unique" />
-            <span className="text-foreground/50">Unique to Stratum AI</span>
+            <span className="text-foreground/50">{tx('Unique to Stratum AI')}</span>
           </div>
           <div className="flex items-center gap-2">
             <StatusIcon status="yes" />
-            <span className="text-foreground/50">Full Support</span>
+            <span className="text-foreground/50">{tx('Full Support')}</span>
           </div>
           <div className="flex items-center gap-2">
             <StatusIcon status="partial" />
-            <span className="text-foreground/50">Partial/Limited</span>
+            <span className="text-foreground/50">{tx('Partial/Limited')}</span>
           </div>
           <div className="flex items-center gap-2">
             <StatusIcon status="no" />
-            <span className="text-foreground/50">Not Available</span>
+            <span className="text-foreground/50">{tx('Not Available')}</span>
           </div>
         </motion.div>
 
@@ -391,7 +391,7 @@ export default function BattleCard() {
         >
           {/* Table Header */}
           <div className="grid grid-cols-6 gap-4 p-6 border-b border-foreground/[0.05] bg-foreground/[0.02]">
-            <div className="text-sm font-medium text-gray-400">Feature</div>
+            <div className="text-sm font-medium text-gray-400">{tx('Feature')}</div>
             {competitors.map((comp) => (
               <div
                 key={comp.id}
@@ -399,8 +399,8 @@ export default function BattleCard() {
                   comp.highlight ? 'text-purple-400' : 'text-gray-400'
                 }`}
               >
-                {comp.name}
-                {comp.highlight && <div className="text-xs text-purple-500 mt-1">You are here</div>}
+                {tx(comp.name)}
+                {comp.highlight && <div className="text-xs text-purple-500 mt-1">{tx('You are here')}</div>}
               </div>
             ))}
           </div>
@@ -429,9 +429,9 @@ export default function BattleCard() {
                       />
                     </svg>
                   </motion.div>
-                  <span className="text-sm font-semibold text-foreground">{category.name}</span>
+                  <span className="text-sm font-semibold text-foreground">{tx(category.name)}</span>
                   <span className="text-xs text-gray-500">
-                    ({category.features.length} features)
+                    {tx('({{count}} features)', { count: category.features.length })}
                   </span>
                 </div>
               </button>
@@ -454,10 +454,10 @@ export default function BattleCard() {
                     } hover:bg-foreground/[0.02] transition-colors`}
                   >
                     <div className="group relative">
-                      <span className="text-sm text-gray-300">{row.feature}</span>
+                      <span className="text-sm text-gray-300">{tx(row.feature)}</span>
                       {row.tooltip && (
-                        <div className="absolute left-0 bottom-full mb-2 px-3 py-2 bg-gray-900 border border-foreground/10 rounded-lg text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                          {row.tooltip}
+                        <div className="absolute start-0 bottom-full mb-2 px-3 py-2 bg-gray-900 border border-foreground/10 rounded-lg text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                          {tx(row.tooltip)}
                         </div>
                       )}
                     </div>
@@ -520,10 +520,10 @@ export default function BattleCard() {
                 <span
                   className={`text-xs font-medium bg-gradient-to-r ${item.color} text-foreground`}
                 >
-                  {item.title}
+                  {tx(item.title)}
                 </span>
               </div>
-              <p className="text-sm text-gray-400">{item.description}</p>
+              <p className="text-sm text-gray-400">{tx(item.description)}</p>
             </div>
           ))}
         </motion.div>

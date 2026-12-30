@@ -20,6 +20,7 @@ import { PlatformSummary } from '@/types/dashboard'
 import { ChartSkeleton } from '@/components/ui/Skeleton'
 import { NoChartDataState } from '@/components/ui/EmptyState'
 import { ErrorBoundary, ChartErrorFallback } from '@/components/ui/ErrorBoundary'
+import { tx } from '@/i18n/tx'
 
 interface ROASByPlatformChartProps {
   data: PlatformSummary[]
@@ -49,13 +50,13 @@ function ROASByPlatformChartInner({
   return (
     <div className="rounded-xl border bg-card p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+        <h3 className="text-lg font-semibold text-foreground">{tx(title)}</h3>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="w-2 h-2 rounded-full bg-amber-500" />
-          <span>Target: {targetROAS}x</span>
+          <span>{tx('Target: {{targetROAS}}x', { targetROAS })}</span>
         </div>
       </div>
-      <div style={{ height }} role="img" aria-label={`${title} showing ROAS values`}>
+      <div style={{ height }} role="img" aria-label={tx('{{title}} showing ROAS values', { title: tx(title) })}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={sortedData}
@@ -122,7 +123,7 @@ function ROASByPlatformChartInner({
             />
             <Bar
               dataKey="roas"
-              name="ROAS"
+              name={tx('ROAS')}
               radius={[0, 4, 4, 0]}
               animationDuration={chartTheme.animation.duration}
             >

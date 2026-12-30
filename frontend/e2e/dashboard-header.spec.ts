@@ -26,9 +26,9 @@ async function openDashboard(page: Page, language: string) {
 
 const header = (page: Page) => page.locator('header').first()
 const clientSwitcher = (page: Page) =>
-  header(page).getByRole('button', { name: /Select Client|Fabrikam/ })
+  header(page).getByRole('button', { name: /Select Client|اختر عميلًا|Fabrikam/ })
 const workspaceSwitcher = (page: Page) =>
-  header(page).getByRole('button', { name: /Select Workspace|Northwind/ })
+  header(page).getByRole('button', { name: /Select Workspace|اختيار مساحة العمل|Northwind/ })
 
 /** Labels of visible controls in the header that cross its left, right or bottom edge. */
 const controlsOutside = (page: Page) =>
@@ -60,7 +60,7 @@ for (const language of ['en', 'ar']) {
     const profile = header(page).locator('[data-tour="settings"]')
     await profile.click()
     // The theme control moves into the profile menu when the header is narrow.
-    const dark = header(page).getByRole('radio', { name: 'Dark theme' })
+    const dark = header(page).getByRole('radio', { name: /^(Dark theme|المظهر الداكن)$/ })
     await expect(dark).toBeInViewport({ ratio: 1 })
     await dark.click()
     await expect(dark).toBeChecked()

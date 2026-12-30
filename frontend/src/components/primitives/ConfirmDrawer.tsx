@@ -36,6 +36,7 @@ import * as React from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export type ConfirmDrawerVariant = 'default' | 'destructive' | 'warning';
 
@@ -117,17 +118,17 @@ export function ConfirmDrawer({
               )}
               <div className="min-w-0 flex-1">
                 <Dialog.Title className="text-h3 font-medium tracking-tight text-foreground">
-                  {title}
+                  {tx(title)}
                 </Dialog.Title>
                 {description && (
                   <Dialog.Description className="text-body text-muted-foreground mt-1.5">
-                    {description}
+                    {tx(description)}
                   </Dialog.Description>
                 )}
               </div>
               <Dialog.Close
                 className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Close"
+                aria-label={tx('Close')}
               >
                 <X className="w-4 h-4" />
               </Dialog.Close>
@@ -143,8 +144,8 @@ export function ConfirmDrawer({
               >
                 {warning ??
                   (variant === 'destructive'
-                    ? 'This action affects live campaigns and cannot be undone in-place.'
-                    : 'Review the changes below before confirming.')}
+                    ? tx('This action affects live campaigns and cannot be undone in-place.')
+                    : tx('Review the changes below before confirming.'))}
               </div>
             )}
           </div>
@@ -168,7 +169,7 @@ export function ConfirmDrawer({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              {cancelLabel}
+              {tx(cancelLabel)}
             </Dialog.Close>
             <button
               type="button"
@@ -204,7 +205,7 @@ export function ConfirmDrawer({
                   />
                 </svg>
               )}
-              {loading ? 'Working…' : confirmLabel}
+              {loading ? tx('Working…') : tx(confirmLabel)}
             </button>
           </div>
         </Dialog.Content>

@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useUnifiedNotifications } from '@/api/dashboard';
 import type { PrioritizedNotification, NotificationGroup } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const priorityConfig = {
   critical: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', dot: 'bg-red-500' },
@@ -49,7 +50,7 @@ function PriorityBadge({ score, label }: { score: number; label: string }) {
   return (
     <div className={cn('flex items-center gap-1.5 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider', config.bg, config.color)}>
       <span className={cn('w-1.5 h-1.5 rounded-full', config.dot)} />
-      {label} ({Math.round(score)})
+      {tx(label)} ({Math.round(score)})
     </div>
   );
 }
@@ -64,17 +65,17 @@ function NotificationRow({ notification }: { notification: PrioritizedNotificati
     <div className={cn('rounded-lg border transition-colors', config.border, expanded ? config.bg + '/30' : 'bg-background')}>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full p-3 flex items-start gap-3 text-left"
+        className="w-full p-3 flex items-start gap-3 text-start"
       >
         <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5', config.bg)}>
           <TypeIcon className={cn('w-3.5 h-3.5', config.color)} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-foreground truncate">{notification.title}</span>
-            <PriorityBadge score={notification.priority_score} label={notification.priority_label} />
+            <span className="text-sm font-semibold text-foreground truncate">{tx(notification.title)}</span>
+            <PriorityBadge score={notification.priority_score} label={tx(notification.priority_label)} />
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{notification.message}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{tx(notification.message)}</p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0 mt-1">
           <SourceIcon className="w-3 h-3 text-muted-foreground" />
@@ -82,21 +83,21 @@ function NotificationRow({ notification }: { notification: PrioritizedNotificati
         </div>
       </button>
       {expanded && (
-        <div className="px-3 pb-3 space-y-2 border-t border-inherit ml-10">
-          <p className="text-xs text-muted-foreground leading-relaxed pt-2">{notification.message}</p>
+        <div className="px-3 pb-3 space-y-2 border-t border-inherit ms-10">
+          <p className="text-xs text-muted-foreground leading-relaxed pt-2">{tx(notification.message)}</p>
           <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
-            <span>Urgency: {Math.round(notification.urgency)}</span>
-            <span>Impact: {Math.round(notification.impact)}</span>
-            <span>Actionability: {Math.round(notification.actionability)}</span>
-            <span className="capitalize">{notification.source.replace('_', ' ')}</span>
+            <span>{tx('Urgency: {{urgency}}', { urgency: Math.round(notification.urgency) })}</span>
+            <span>{tx('Impact: {{impact}}', { impact: Math.round(notification.impact) })}</span>
+            <span>{tx('Actionability: {{actionability}}', { actionability: Math.round(notification.actionability) })}</span>
+            <span className="capitalize">{tx(notification.source.replace('_', ' '))}</span>
           </div>
           {notification.suggested_action && (
             <div className={cn('flex items-center gap-2 p-2 rounded-lg border', config.border, config.bg + '/50')}>
-              <ArrowRight className={cn('w-3.5 h-3.5 flex-shrink-0', config.color)} />
+              <ArrowRight className={cn('rtl-flip', 'w-3.5 h-3.5 flex-shrink-0', config.color)} />
               <div className="flex-1">
-                <span className={cn('text-xs font-semibold', config.color)}>{notification.suggested_action.label}</span>
+                <span className={cn('text-xs font-semibold', config.color)}>{tx(notification.suggested_action.label)}</span>
                 {notification.suggested_action.description && (
-                  <span className="text-[10px] text-muted-foreground ml-1">— {notification.suggested_action.description}</span>
+                  <span className="text-[10px] text-muted-foreground ms-1">— {tx(notification.suggested_action.description)}</span>
                 )}
               </div>
             </div>
@@ -117,7 +118,7 @@ function GroupSection({ group }: { group: NotificationGroup }) {
         className="w-full px-6 py-3 flex items-center justify-between hover:bg-muted/30 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">{group.label}</span>
+          <span className="text-sm font-semibold text-foreground">{tx(group.label)}</span>
           <span className="text-[10px] font-medium text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
             {group.count}
           </span>
@@ -151,7 +152,7 @@ export function UnifiedNotificationsCard() {
           <div className="relative w-10 h-10 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Bell className="w-5 h-5 text-blue-500" />
             {data.unread_count > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
                 {data.unread_count > 9 ? '9+' : data.unread_count}
               </span>
             )}
@@ -159,14 +160,14 @@ export function UnifiedNotificationsCard() {
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
-                Notifications
+                {tx('Notifications')}
               </h2>
               <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center gap-1">
-                <Zap className="w-3 h-3" />AI-PRIORITIZED
+                <Zap className="w-3 h-3" />{tx('AI-PRIORITIZED')}
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-              {data.summary}
+              {tx(data.summary)}
             </p>
           </div>
         </div>
@@ -179,7 +180,7 @@ export function UnifiedNotificationsCard() {
                 viewMode === 'priority' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              Priority
+              {tx('Priority')}
             </button>
             <button
               onClick={() => setViewMode('grouped')}
@@ -187,13 +188,13 @@ export function UnifiedNotificationsCard() {
                 viewMode === 'grouped' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              Grouped
+              {tx('Grouped')}
             </button>
           </div>
           <button
             onClick={() => setDismissed(true)}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-            aria-label="Dismiss"
+            aria-label={tx('Dismiss')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -206,23 +207,23 @@ export function UnifiedNotificationsCard() {
           {data.critical_count > 0 && (
             <span className="flex items-center gap-1.5 text-red-600 font-semibold">
               <span className="w-2 h-2 rounded-full bg-red-500" />
-              {data.critical_count} critical
+              {tx('{{critical_count}} critical', { critical_count: data.critical_count })}
             </span>
           )}
           {data.high_count > 0 && (
             <span className="flex items-center gap-1.5 text-orange-600 font-semibold">
               <span className="w-2 h-2 rounded-full bg-orange-500" />
-              {data.high_count} high
+              {tx('{{high_count}} high', { high_count: data.high_count })}
             </span>
           )}
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <Globe className="w-3.5 h-3.5" />
-            {data.total_count} total
+            {tx('{{total_count}} total', { total_count: data.total_count })}
           </span>
           {data.unread_count > 0 && (
             <span className="flex items-center gap-1.5 text-blue-600 font-semibold">
               <Bell className="w-3.5 h-3.5" />
-              {data.unread_count} unread
+              {tx('{{unread_count}} unread', { unread_count: data.unread_count })}
             </span>
           )}
         </div>
@@ -232,7 +233,7 @@ export function UnifiedNotificationsCard() {
       {viewMode === 'priority' ? (
         <div className="border-t">
           <div className="px-6 py-3">
-            <span className="text-sm font-semibold text-foreground">All Notifications</span>
+            <span className="text-sm font-semibold text-foreground">{tx('All Notifications')}</span>
           </div>
           <div className="px-6 pb-4 space-y-2">
             {data.notifications.map((n) => (

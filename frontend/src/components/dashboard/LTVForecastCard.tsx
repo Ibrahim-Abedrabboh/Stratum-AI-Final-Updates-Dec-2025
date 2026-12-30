@@ -27,6 +27,7 @@ import {
   type LTVDistributionBucket,
   type LTVInsight,
 } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 // ── Config ──────────────────────────────────────────────────────────────────
 
@@ -63,7 +64,7 @@ function HealthBadge({ health }: { health: string }) {
   const cfg = healthConfig[health as keyof typeof healthConfig] || healthConfig.poor;
   return (
     <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.color}`}>
-      {cfg.label}
+      {tx(cfg.label)}
     </span>
   );
 }
@@ -74,19 +75,19 @@ function SegmentRow({ segment }: { segment: SegmentForecast }) {
 
   return (
     <div className={`border rounded-xl transition-colors ${open ? 'border-foreground/15' : ''}`}>
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 rounded-xl transition-colors">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
         <div className="w-10 h-10 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
           <DollarSign className="w-5 h-5 text-muted-foreground/50" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm text-foreground truncate">{segment.segment_label}</span>
-            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${risk.bg} ${risk.color}`}>{risk.label}</span>
+            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${risk.bg} ${risk.color}`}>{tx(risk.label)}</span>
           </div>
           <div className="flex gap-3 mt-0.5 text-xs text-muted-foreground">
-            <span>LTV: <strong className="text-foreground">{fmt(segment.current_avg_ltv)}</strong></span>
-            <span>CAC: <strong className="text-foreground">{fmt(segment.cac)}</strong></span>
-            <span>LTV:CAC: <strong className="text-foreground">{segment.ltv_to_cac_ratio.toFixed(1)}x</strong></span>
+            <span>{tx('LTV:')} <strong className="text-foreground">{fmt(segment.current_avg_ltv)}</strong></span>
+            <span>{tx('CAC:')} <strong className="text-foreground">{fmt(segment.cac)}</strong></span>
+            <span>{tx('LTV:CAC:')} <strong className="text-foreground">{segment.ltv_to_cac_ratio.toFixed(1)}x</strong></span>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -103,26 +104,26 @@ function SegmentRow({ segment }: { segment: SegmentForecast }) {
               <Minus className="w-3 h-3" />0%
             </span>
           )}
-          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="w-4 h-4 text-muted-foreground/50" />}
+          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="rtl-flip w-4 h-4 text-muted-foreground/50" />}
         </div>
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Customers</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Customers')}</div>
               <div className="text-sm font-bold text-foreground">{segment.customer_count.toLocaleString()}</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">12m Projected</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('12m Projected')}</div>
               <div className="text-sm font-bold text-foreground">{fmt(segment.projected_12m_ltv)}</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Revenue</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Revenue')}</div>
               <div className="text-sm font-bold text-foreground">{fmt(segment.total_revenue)}</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Rev Share</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Rev Share')}</div>
               <div className="text-sm font-bold text-foreground">{segment.revenue_contribution_pct.toFixed(1)}%</div>
             </div>
           </div>
@@ -141,16 +142,16 @@ function CohortRow({ cohort }: { cohort: CohortLTV }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-foreground">{cohort.cohort_label}</span>
-          <span className="text-[10px] text-muted-foreground/50">{cohort.size.toLocaleString()} customers</span>
+          <span className="text-[10px] text-muted-foreground/50">{tx('{{size}} customers', { size: cohort.size.toLocaleString() })}</span>
         </div>
         <div className="flex gap-3 text-xs text-muted-foreground mt-0.5">
-          <span>LTV: <strong className="text-foreground">{fmt(cohort.avg_ltv)}</strong></span>
-          <span>Ret: <strong className="text-foreground">{cohort.retention_rate.toFixed(0)}%</strong></span>
-          <span>AOV: <strong className="text-foreground">{fmt(cohort.avg_order_value)}</strong></span>
+          <span>{tx('LTV:')} <strong className="text-foreground">{fmt(cohort.avg_ltv)}</strong></span>
+          <span>{tx('Ret:')} <strong className="text-foreground">{cohort.retention_rate.toFixed(0)}%</strong></span>
+          <span>{tx('AOV:')} <strong className="text-foreground">{fmt(cohort.avg_order_value)}</strong></span>
         </div>
       </div>
-      <div className="text-right shrink-0">
-        <div className="text-xs text-muted-foreground/50">12m Projected</div>
+      <div className="text-end shrink-0">
+        <div className="text-xs text-muted-foreground/50">{tx('12m Projected')}</div>
         <div className="text-sm font-bold text-indigo-600">{fmt(cohort.projected_ltv_12m)}</div>
       </div>
     </div>
@@ -174,7 +175,7 @@ function DistributionBar({ buckets }: { buckets: LTVDistributionBucket[] }) {
               key={i}
               className={`${colors[i % colors.length]} relative group`}
               style={{ width: `${pct}%` }}
-              title={`${b.bucket_label}: ${b.count} customers (${pct.toFixed(0)}%)`}
+              title={tx('{{bucket_label}}: {{count}} customers ({{pct}}%)', { bucket_label: b.bucket_label, count: b.count, pct: pct.toFixed(0) })}
             />
           );
         })}
@@ -201,8 +202,8 @@ function InsightRow({ insight }: { insight: LTVInsight }) {
         <Icon className={`w-4 h-4 ${cfg.color}`} />
       </div>
       <div className="flex-1">
-        <div className="text-sm font-semibold text-foreground">{insight.title}</div>
-        <div className="text-xs text-muted-foreground mt-0.5">{insight.description}</div>
+        <div className="text-sm font-semibold text-foreground">{tx(insight.title)}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{tx(insight.description)}</div>
       </div>
       {insight.action_label && (
         <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-lg shrink-0 ${cfg.bg} ${cfg.color}`}>
@@ -252,10 +253,10 @@ export function LTVForecastCard() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-foreground">Customer LTV Forecast</h3>
+                <h3 className="font-semibold text-foreground">{tx('Customer LTV Forecast')}</h3>
                 <HealthBadge health={data.ltv_health} />
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">{data.summary}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{tx(data.summary)}</p>
             </div>
           </div>
         </div>
@@ -263,19 +264,19 @@ export function LTVForecastCard() {
         {/* KPI strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Avg LTV</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Avg LTV')}</div>
             <div className="text-lg font-bold text-foreground">{fmt(data.overall_avg_ltv)}</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">12m Projected</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('12m Projected')}</div>
             <div className="text-lg font-bold text-indigo-600">{fmt(data.projected_avg_ltv_12m)}</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">LTV:CAC</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('LTV:CAC')}</div>
             <div className={`text-lg font-bold ${hcfg.color}`}>{data.avg_ltv_to_cac.toFixed(1)}x</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Customers</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Customers')}</div>
             <div className="text-lg font-bold text-foreground">{data.total_customers.toLocaleString()}</div>
           </div>
         </div>
@@ -284,12 +285,12 @@ export function LTVForecastCard() {
         <div className="flex gap-3 mt-3 text-xs">
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 rounded-lg text-emerald-600">
             <BarChart3 className="w-3.5 h-3.5" />
-            <span>Top 20% = {data.high_value_pct.toFixed(0)}% revenue</span>
+            <span>{tx('Top 20% = {{high_value_pct}}% revenue', { high_value_pct: data.high_value_pct.toFixed(0) })}</span>
           </div>
           {data.at_risk_revenue_pct > 0 && (
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 rounded-lg text-amber-600">
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>{data.at_risk_revenue_pct.toFixed(0)}% at-risk revenue</span>
+              <span>{tx('{{at_risk_revenue_pct}}% at-risk revenue', { at_risk_revenue_pct: data.at_risk_revenue_pct.toFixed(0) })}</span>
             </div>
           )}
         </div>
@@ -307,9 +308,9 @@ export function LTVForecastCard() {
                 : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
             }`}
           >
-            {t.label}
+            {tx(t.label)}
             {t.count !== undefined && (
-              <span className="ml-1 text-[10px] text-muted-foreground/50">({t.count})</span>
+              <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>
             )}
           </button>
         ))}
@@ -324,7 +325,7 @@ export function LTVForecastCard() {
         {tab === 'segments' && data.segments.length === 0 && (
           <div className="text-center py-8 text-sm text-muted-foreground/50">
             <Target className="w-8 h-8 mx-auto mb-2 text-muted-foreground/30" />
-            No segment data available yet.
+            {tx('No segment data available yet.')}
           </div>
         )}
       </div>

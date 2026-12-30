@@ -25,6 +25,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Local type definition (not yet exported from API module)
 interface CompetitorScanResult {
@@ -161,7 +162,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
       });
       setScanResult(result);
     } catch (err) {
-      setScanError(err instanceof Error ? err.message : 'Scan failed. Try again.');
+      setScanError(err instanceof Error ? tx(err.message) : tx('Scan failed. Try again.'));
     } finally {
       setIsScanning(false);
     }
@@ -222,14 +223,14 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b shrink-0">
           <div>
-            <h2 className="text-xl font-semibold">Add Competitor</h2>
+            <h2 className="text-xl font-semibold">{tx('Add Competitor')}</h2>
             <p className="text-sm text-muted-foreground">
-              Scan website for social links & check Meta Ad Library
+              {tx('Scan website for social links & check Meta Ad Library')}
             </p>
           </div>
           <button
             onClick={handleClose}
-            aria-label="Close"
+            aria-label={tx('Close')}
             className="p-2 rounded-lg hover:bg-muted transition-colors"
           >
             <XMarkIcon className="w-5 h-5" />
@@ -242,53 +243,53 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
           <div className="p-6 space-y-5">
             {/* Competitor Name */}
             <div>
-              <label className="block text-sm font-medium mb-2">Competitor Name *</label>
+              <label className="block text-sm font-medium mb-2">{tx('Competitor Name *')}</label>
               <input
                 type="text"
                 value={newCompetitor.name}
                 onChange={(e) => setNewCompetitor((prev) => ({ ...prev, name: e.target.value }))}
-                placeholder="e.g., Competitor Inc"
+                placeholder={tx('e.g., Competitor Inc')}
                 className="w-full px-4 py-2.5 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
             </div>
 
             {/* Domain/Website */}
             <div>
-              <label className="block text-sm font-medium mb-2">Website / Domain *</label>
+              <label className="block text-sm font-medium mb-2">{tx('Website / Domain *')}</label>
               <input
                 type="text"
                 value={newCompetitor.domain}
                 onChange={(e) =>
                   setNewCompetitor((prev) => ({ ...prev, domain: e.target.value }))
                 }
-                placeholder="e.g., competitor.com"
+                placeholder={tx('e.g., competitor.com')}
                 className="w-full px-4 py-2.5 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                We'll scrape this website to find their Facebook & Instagram accounts
+                {tx('We\'ll scrape this website to find their Facebook & Instagram accounts')}
               </p>
             </div>
 
             {/* Facebook Page Name */}
             <div>
               <label className="block text-sm font-medium mb-2">
-                Facebook Page Name
+                {tx('Facebook Page Name')}
               </label>
               <input
                 type="text"
                 value={newCompetitor.fb_page_name}
                 onChange={(e) => setNewCompetitor((prev) => ({ ...prev, fb_page_name: e.target.value }))}
-                placeholder="e.g. Nike"
+                placeholder={tx('e.g. Nike')}
                 className="w-full px-4 py-2.5 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Used to search Meta Ads Library directly — no scraping needed
+                {tx('Used to search Meta Ads Library directly — no scraping needed')}
               </p>
             </div>
 
             {/* Country Selection */}
             <div>
-              <label className="block text-sm font-medium mb-2">Country *</label>
+              <label className="block text-sm font-medium mb-2">{tx('Country *')}</label>
               <select
                 value={newCompetitor.country}
                 onChange={(e) =>
@@ -298,18 +299,18 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
               >
                 {COUNTRIES.map((country) => (
                   <option key={country.code} value={country.code}>
-                    {country.flag} {country.name}
+                    {country.flag} {tx(country.name)}
                   </option>
                 ))}
               </select>
               <p className="text-xs text-muted-foreground mt-1">
-                Used to search Meta Ad Library for ads in this country
+                {tx('Used to search Meta Ad Library for ads in this country')}
               </p>
             </div>
 
             {/* Platform Selection */}
             <div>
-              <label className="block text-sm font-medium mb-2">Platforms to Track</label>
+              <label className="block text-sm font-medium mb-2">{tx('Platforms to Track')}</label>
               <div className="flex flex-wrap gap-2">
                 {PLATFORMS.map((platform) => (
                   <button
@@ -326,7 +327,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                     <span className="w-5 h-5 rounded bg-muted flex items-center justify-center text-xs font-bold">
                       {platform.icon}
                     </span>
-                    <span className="text-sm">{platform.name}</span>
+                    <span className="text-sm">{tx(platform.name)}</span>
                     {newCompetitor.platforms.includes(platform.id) && (
                       <CheckIcon className="w-4 h-4" />
                     )}
@@ -345,12 +346,12 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                 {isScanning ? (
                   <>
                     <ArrowPathIcon className="w-5 h-5 animate-spin" />
-                    Scanning website & Meta Ad Library...
+                    {tx('Scanning website & Meta Ad Library...')}
                   </>
                 ) : (
                   <>
                     <MagnifyingGlassIcon className="w-5 h-5" />
-                    Scan Competitor
+                    {tx('Scan Competitor')}
                   </>
                 )}
               </button>
@@ -361,7 +362,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
               <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-400">
                 <div className="flex items-center gap-2">
                   <ExclamationTriangleIcon className="w-5 h-5 shrink-0" />
-                  {scanError}
+                  {tx(scanError)}
                 </div>
               </div>
             )}
@@ -377,7 +378,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                     ) : (
                       <XCircleIcon className="w-5 h-5 text-amber-500" />
                     )}
-                    Social Media Links
+                    {tx('Social Media Links')}
                   </div>
 
                   {hasSocialLinks ? (
@@ -404,7 +405,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           className="flex items-center gap-2 text-sm text-pink-500 hover:underline"
                         >
                           <span className="w-6 h-6 rounded bg-pink-500/10 flex items-center justify-center text-xs font-bold text-pink-500">
-                            IG
+                            {tx('IG')}
                           </span>
                           {socialLinks.instagram}
                           <ArrowTopRightOnSquareIcon className="w-3 h-3" />
@@ -432,7 +433,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           className="flex items-center gap-2 text-sm text-foreground hover:underline"
                         >
                           <span className="w-6 h-6 rounded bg-muted flex items-center justify-center text-xs font-bold">
-                            TT
+                            {tx('TT')}
                           </span>
                           {socialLinks.tiktok}
                           <ArrowTopRightOnSquareIcon className="w-3 h-3" />
@@ -446,7 +447,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
                         >
                           <span className="w-6 h-6 rounded bg-blue-600/10 flex items-center justify-center text-xs font-bold text-blue-600">
-                            in
+                            {tx('in')}
                           </span>
                           {socialLinks.linkedin}
                           <ArrowTopRightOnSquareIcon className="w-3 h-3" />
@@ -455,8 +456,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      No social media links found on this website
-                      {scanResult.scrape_error && ` (${scanResult.scrape_error})`}
+                      {tx('No social media links found on this website{{scrape_error}}', { scrape_error: scanResult.scrape_error && ` (${scanResult.scrape_error})` })}
                     </p>
                   )}
                 </div>
@@ -475,18 +475,18 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                       {adLibrary?.has_ads ? (
                         <>
                           <CheckCircleIcon className="w-5 h-5 text-green-500" />
-                          <span className="text-green-500">Active Ads Found</span>
+                          <span className="text-green-500">{tx('Active Ads Found')}</span>
                         </>
                       ) : (
                         <>
                           <XCircleIcon className="w-5 h-5 text-amber-500" />
-                          <span className="text-amber-500">No Active Ads</span>
+                          <span className="text-amber-500">{tx('No Active Ads')}</span>
                         </>
                       )}
                     </div>
                     {adLibrary?.has_ads && (
                       <span className="px-2 py-0.5 rounded-full text-xs bg-green-500/10 text-green-500 font-medium">
-                        {adLibrary.ad_count}+ ads
+                        {tx('{{ad_count}}+ ads', { ad_count: adLibrary.ad_count })}
                       </span>
                     )}
                   </div>
@@ -494,16 +494,16 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                   {/* Show which account was searched */}
                   <div className="text-xs text-muted-foreground space-y-0.5">
                     {scanResult.fb_page_name && (
-                      <p>FB Page: <span className="font-medium text-foreground">{scanResult.fb_page_name}</span></p>
+                      <p>{tx('FB Page:')} <span className="font-medium text-foreground">{scanResult.fb_page_name}</span></p>
                     )}
                     {scanResult.ig_account_name && (
-                      <p>IG Account: <span className="font-medium text-foreground">@{scanResult.ig_account_name}</span></p>
+                      <p>{tx('IG Account:')} <span className="font-medium text-foreground">@{scanResult.ig_account_name}</span></p>
                     )}
                     {adLibrary?.search_query && (
-                      <p>Searched: <span className="font-medium text-foreground">"{adLibrary.search_query}"</span></p>
+                      <p>{tx('Searched:')} <span className="font-medium text-foreground">"{adLibrary.search_query}"</span></p>
                     )}
                     {adLibrary?.has_ads && adLibrary.page_name && (
-                      <p>Ad Page: <span className="font-medium text-foreground">{adLibrary.page_name}</span></p>
+                      <p>{tx('Ad Page:')} <span className="font-medium text-foreground">{adLibrary.page_name}</span></p>
                     )}
                   </div>
 
@@ -517,16 +517,16 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-medium truncate flex-1">
-                              {ad.link_title || ad.page_name || 'Ad'}
+                              {ad.link_title || ad.page_name || tx('Ad')}
                             </span>
                             {ad.snapshot_url && (
                               <a
                                 href={ad.snapshot_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-primary hover:underline flex items-center gap-1 shrink-0 ml-2"
+                                className="text-primary hover:underline flex items-center gap-1 shrink-0 ms-2"
                               >
-                                View
+                                {tx('View')}
                                 <ArrowTopRightOnSquareIcon className="w-3 h-3" />
                               </a>
                             )}
@@ -538,11 +538,11 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           )}
                           <div className="flex items-center gap-3 text-muted-foreground">
                             {ad.start_date && (
-                              <span>Started: {new Date(ad.start_date).toLocaleDateString()}</span>
+                              <span>{tx('Started: {{value}}', { value: new Date(ad.start_date).toLocaleDateString(dateLocale()) })}</span>
                             )}
                             {ad.platforms && ad.platforms.length > 0 && (
                               <span>
-                                Platforms: {ad.platforms.join(', ')}
+                                {tx('Platforms: {{platforms}}', { platforms: ad.platforms.join(', ') })}
                               </span>
                             )}
                           </div>
@@ -553,7 +553,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
 
                   {adLibrary?.error && adLibrary.error !== 'no_access_token' && (
                     <p className="text-xs text-amber-500">
-                      API note: {adLibrary.error}
+                      {tx('API note: {{error}}', { error: tx(adLibrary.error) })}
                     </p>
                   )}
 
@@ -566,7 +566,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                       className="flex items-center gap-2 text-xs text-primary hover:underline"
                     >
                       <ArrowTopRightOnSquareIcon className="w-3 h-3" />
-                      View in Meta Ad Library
+                      {tx('View in Meta Ad Library')}
                     </a>
                   )}
                 </div>
@@ -580,7 +580,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
                   >
                     <span className="font-bold">M</span>
-                    Meta Ad Library
+                    {tx('Meta Ad Library')}
                     <ArrowTopRightOnSquareIcon className="w-3 h-3" />
                   </a>
                   <a
@@ -590,7 +590,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
                   >
                     <span className="font-bold">G</span>
-                    Google Transparency
+                    {tx('Google Transparency')}
                     <ArrowTopRightOnSquareIcon className="w-3 h-3" />
                   </a>
                 </div>
@@ -605,7 +605,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
             onClick={handleClose}
             className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
-            Cancel
+            {tx('Cancel')}
           </button>
           <button
             onClick={handleAddCompetitor}
@@ -615,12 +615,12 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
             {isSubmitting ? (
               <>
                 <ArrowPathIcon className="w-4 h-4 animate-spin" />
-                Adding...
+                {tx('Adding...')}
               </>
             ) : (
               <>
                 <PlusIcon className="w-4 h-4" />
-                Add & Track
+                {tx('Add & Track')}
               </>
             )}
           </button>

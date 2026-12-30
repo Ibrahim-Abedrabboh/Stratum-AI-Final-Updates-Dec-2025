@@ -34,6 +34,7 @@ import { KPI } from '@/components/primitives/KPI';
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
+import { ltrSign, tx } from '@/i18n/tx';
 
 const FIELD_SURFACE =
   'w-full bg-muted/40 border border-border rounded-lg px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary';
@@ -60,11 +61,11 @@ function parseCampaigns(text: string): {
     try {
       const parsed = JSON.parse(lines[i]) as CampaignBudgetInput;
       if (!parsed.campaign_id || !parsed.campaign_name || !parsed.platform) {
-        return { rows: [], error: `Line ${i + 1}: missing required fields.` };
+        return { rows: [], error: tx('Line {{i}}: missing required fields.', { i: i + 1 }) };
       }
       rows.push(parsed);
     } catch (e) {
-      return { rows: [], error: `Line ${i + 1}: invalid JSON.` };
+      return { rows: [], error: tx('Line {{i}}: invalid JSON.', { i: i + 1 }) };
     }
   }
   return { rows, error: null };
@@ -87,15 +88,15 @@ const changeColumns: DataTableColumn<ReallocationChange>[] = [
     id: 'current',
     header: 'Current',
     cell: (c) => <span className="font-mono text-xs">${c.current_budget.toFixed(2)}</span>,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'new',
     header: 'New',
     cell: (c) => <span className="font-mono text-xs font-medium">${c.new_budget.toFixed(2)}</span>,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'change',
@@ -110,19 +111,19 @@ const changeColumns: DataTableColumn<ReallocationChange>[] = [
               : 'text-muted-foreground'
         }`}
       >
-        {c.change_percent > 0 ? '+' : ''}
+        {c.change_percent > 0 ? ltrSign('+') : ltrSign('')}
         {c.change_percent.toFixed(1)}%
       </span>
     ),
     sortable: true,
     sortAccessor: (c) => c.change_percent,
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'reason',
     header: 'Reason',
-    cell: (c) => <span className="text-xs text-muted-foreground">{c.reason}</span>,
+    cell: (c) => <span className="text-xs text-muted-foreground">{tx(c.reason)}</span>,
   },
 ];
 
@@ -146,11 +147,11 @@ export default function BudgetReallocation() {
     setPlan(null);
     const { rows, error } = parseCampaigns(input);
     if (error) {
-      setParseError(error);
+      setParseError(tx(error));
       return;
     }
     if (rows.length === 0) {
-      setParseError('Add at least one campaign.');
+      setParseError(tx('Add at least one campaign.'));
       return;
     }
     try {
@@ -206,21 +207,20 @@ export default function BudgetReallocation() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-          Budget Reallocation
+          {tx('Budget Reallocation')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Plan → review → approve → execute. Each step is auditable; rollback reverts a
-          previously-executed plan in one operation.
+          {tx('Plan → review → approve → execute. Each step is auditable; rollback reverts a previously-executed plan in one operation.')}
         </p>
       </header>
 
       <Card className="p-6 space-y-4">
         <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-          1 · Plan
+          {tx('1 · Plan')}
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Strategy</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Strategy')}</label>
             <select
               value={strategy}
               onChange={(e) => setStrategy(e.target.value)}
@@ -228,14 +228,14 @@ export default function BudgetReallocation() {
             >
               {STRATEGIES.map((s) => (
                 <option key={s.value} value={s.value} className="bg-card">
-                  {s.label}
+                  {tx(s.label)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="block text-sm text-muted-foreground mb-1">
-              Max change: {maxChange}%
+              {tx('Max change: {{maxChange}}%', { maxChange })}
             </label>
             <input
               type="range"
@@ -249,7 +249,7 @@ export default function BudgetReallocation() {
           </div>
           <div>
             <label className="block text-sm text-muted-foreground mb-1">
-              Min campaign budget ($)
+              {tx('Min campaign budget ($)')}
             </label>
             <input
               type="number"
@@ -263,7 +263,7 @@ export default function BudgetReallocation() {
         </div>
         <div>
           <label className="block text-sm text-muted-foreground mb-1">
-            Campaigns (one JSON object per line)
+            {tx('Campaigns (one JSON object per line)')}
           </label>
           <textarea
             value={input}
@@ -272,7 +272,7 @@ export default function BudgetReallocation() {
             className="w-full bg-muted/60 border border-border rounded-lg p-4 font-mono text-xs text-foreground focus:outline-none focus:border-primary resize-y"
             spellCheck={false}
           />
-          {parseError && <p className="mt-2 text-sm text-danger">{parseError}</p>}
+          {parseError && <p className="mt-2 text-sm text-danger">{tx(parseError)}</p>}
         </div>
         <button
           onClick={generatePlan}
@@ -284,23 +284,23 @@ export default function BudgetReallocation() {
           ) : (
             <CalculatorIcon className="w-5 h-5" />
           )}
-          Generate plan
+          {tx('Generate plan')}
         </button>
-        {create.isError && <p className="text-sm text-danger">Could not generate plan.</p>}
+        {create.isError && <p className="text-sm text-danger">{tx('Could not generate plan.')}</p>}
       </Card>
 
       {plan && (
         <>
           <section className="grid gap-4 md:grid-cols-3">
             <KPI
-              label="Total budget"
+              label={tx('Total budget')}
               value={`$${plan.total_budget.toLocaleString()}`}
               status={{ label: plan.status, variant: isExecuted ? 'healthy' : 'neutral' }}
             />
-            <KPI label="Campaigns affected" value={plan.campaigns_affected.toString()} />
+            <KPI label={tx('Campaigns affected')} value={plan.campaigns_affected.toString()} />
             <KPI
-              label="Projected ROAS Δ"
-              value={`${plan.projected_impact.roas_change > 0 ? '+' : ''}${plan.projected_impact.roas_change.toFixed(2)}x`}
+              label={tx('Projected ROAS Δ')}
+              value={`${plan.projected_impact.roas_change > 0 ? ltrSign('+') : ltrSign('')}${plan.projected_impact.roas_change.toFixed(2)}x`}
               delta={{
                 value: plan.projected_impact.roas_change,
                 format: 'absolute',
@@ -311,7 +311,7 @@ export default function BudgetReallocation() {
           <Card className="p-6 space-y-4">
             <header className="flex items-center justify-between">
               <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-                2 · Review
+                {tx('2 · Review')}
               </h2>
               <span className="font-mono text-xs text-muted-foreground">{plan.plan_id}</span>
             </header>
@@ -319,13 +319,13 @@ export default function BudgetReallocation() {
               data={plan.changes}
               columns={changeColumns}
               rowKey={(c) => c.campaign_id}
-              ariaLabel="Reallocation changes"
+              ariaLabel={tx('Reallocation changes')}
             />
           </Card>
 
           <Card className="p-6 space-y-4">
             <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-              3 · Approve and execute
+              {tx('3 · Approve and execute')}
             </h2>
             <div className="flex flex-wrap gap-3">
               <button
@@ -338,7 +338,7 @@ export default function BudgetReallocation() {
                 ) : (
                   <CheckCircleIcon className="w-4 h-4" />
                 )}
-                {isApproved || isExecuted ? 'Approved' : 'Approve'}
+                {isApproved || isExecuted ? tx('Approved') : tx('Approve')}
               </button>
               <button
                 onClick={() => setConfirmExecute(true)}
@@ -350,7 +350,7 @@ export default function BudgetReallocation() {
                 ) : (
                   <PlayIcon className="w-4 h-4" />
                 )}
-                Execute
+                {tx('Execute')}
               </button>
               <button
                 onClick={() => setConfirmRollback(true)}
@@ -362,9 +362,9 @@ export default function BudgetReallocation() {
                 ) : (
                   <ArrowUturnLeftIcon className="w-4 h-4" />
                 )}
-                Rollback
+                {tx('Rollback')}
               </button>
-              <span className="ml-2 inline-flex items-center">
+              <span className="ms-2 inline-flex items-center">
                 <StatusPill
                   variant={
                     status === 'executed'
@@ -377,13 +377,13 @@ export default function BudgetReallocation() {
                   }
                   size="sm"
                 >
-                  {status || 'pending'}
+                  {status || tx('pending')}
                 </StatusPill>
               </span>
             </div>
             {(approve.isError || execute.isError || rollback.isError) && (
               <p className="text-sm text-danger">
-                One of the lifecycle calls failed — check the server logs.
+                {tx('One of the lifecycle calls failed — check the server logs.')}
               </p>
             )}
           </Card>
@@ -394,9 +394,9 @@ export default function BudgetReallocation() {
         open={confirmExecute}
         onOpenChange={setConfirmExecute}
         onConfirm={onExecute}
-        title="Execute reallocation plan?"
-        description={`This will apply the new budgets to ${plan?.campaigns_affected ?? 0} campaign${plan?.campaigns_affected === 1 ? '' : 's'} immediately on the platform. Reversible via Rollback.`}
-        confirmLabel="Execute now"
+        title={tx('Execute reallocation plan?')}
+        description={tx('This will apply the new budgets to {{campaigns_affected}} campaign{{s}} immediately on the platform. Reversible via Rollback.', { campaigns_affected: plan?.campaigns_affected ?? 0, s: plan?.campaigns_affected === 1 ? '' : 's' })}
+        confirmLabel={tx('Execute now')}
         variant="warning"
         loading={execute.isPending}
       />
@@ -405,9 +405,9 @@ export default function BudgetReallocation() {
         open={confirmRollback}
         onOpenChange={setConfirmRollback}
         onConfirm={onRollback}
-        title="Rollback executed plan?"
-        description="Restores each campaign's pre-plan budget. Use this only if the executed reallocation produced unexpected results."
-        confirmLabel="Rollback"
+        title={tx('Rollback executed plan?')}
+        description={tx('Restores each campaign\'s pre-plan budget. Use this only if the executed reallocation produced unexpected results.')}
+        confirmLabel={tx('Rollback')}
         variant="destructive"
         loading={rollback.isPending}
       />

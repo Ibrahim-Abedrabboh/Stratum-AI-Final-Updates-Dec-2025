@@ -26,6 +26,7 @@ import {
   ArrowTrendingUpIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 type ActionTab = 'all' | 'opportunities' | 'risks' | 'fixes'
 
@@ -69,15 +70,15 @@ export default function Console() {
       <div data-tour="console-header" className="sticky top-0 z-10 bg-surface-primary pb-4">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Daily Console</h1>
-            <p className="text-muted-foreground">Optimize fast, but safely</p>
+            <h1 className="text-2xl font-bold text-foreground">{tx('Daily Console')}</h1>
+            <p className="text-muted-foreground">{tx('Optimize fast, but safely')}</p>
           </div>
           <div className="flex items-center gap-4">
             {/* EMQ Score */}
             <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-secondary border border-foreground/10">
               <span className="text-2xl font-bold text-foreground">{emqScore ?? '—'}</span>
               <div className="flex flex-col">
-                <span className="text-xs text-muted-foreground">EMQ</span>
+                <span className="text-xs text-muted-foreground">{tx('EMQ')}</span>
                 {emqScore !== null && <ConfidenceBandBadge score={emqScore} size="sm" />}
               </div>
             </div>
@@ -104,12 +105,12 @@ export default function Console() {
             <ExclamationTriangleIcon className="w-5 h-5" />
             <div>
               <span className="font-medium">
-                {isFrozen ? 'Autopilot Frozen' : 'Cuts Only Mode'}
+                {isFrozen ? tx('Autopilot Frozen') : tx('Cuts Only Mode')}
               </span>
-              <span className="text-sm opacity-80 ml-2">
+              <span className="text-sm opacity-80 ms-2">
                 {isFrozen
-                  ? 'All automation paused. Focus on fixing data issues.'
-                  : 'Only pause and reduction actions are allowed.'}
+                  ? tx('All automation paused. Focus on fixing data issues.')
+                  : tx('Only pause and reduction actions are allowed.')}
               </span>
             </div>
           </div>
@@ -132,7 +133,7 @@ export default function Console() {
               )}
             >
               {Icon && <Icon className="w-4 h-4" />}
-              {tab.label}
+              {tx(tab.label)}
               <span className={cn(
                 'text-xs px-2 py-0.5 rounded-full',
                 activeTab === tab.id ? 'bg-stratum-500/20' : 'bg-surface-tertiary'

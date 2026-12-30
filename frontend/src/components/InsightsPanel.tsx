@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { useTenantRecommendations, type Recommendation } from '@/api/hooks/useTenantDashboard'
 import { useToast } from '@/components/ui/use-toast'
+import { dateLocale, tx } from '@/i18n/tx'
 
 interface InsightsPanelProps {
   tenantId: number
@@ -45,42 +46,42 @@ const typeConfig = {
     icon: TrendingUp,
     color: 'text-emerald-500',
     bgColor: 'bg-emerald-50 dark:bg-emerald-900/20',
-    borderColor: 'border-l-emerald-500',
+    borderColor: 'border-s-emerald-500',
     label: 'Scale Opportunity',
   },
   watch: {
     icon: Eye,
     color: 'text-amber-500',
     bgColor: 'bg-amber-50 dark:bg-amber-900/20',
-    borderColor: 'border-l-amber-500',
+    borderColor: 'border-s-amber-500',
     label: 'Monitor',
   },
   fix: {
     icon: AlertCircle,
     color: 'text-red-500',
     bgColor: 'bg-red-50 dark:bg-red-900/20',
-    borderColor: 'border-l-red-500',
+    borderColor: 'border-s-red-500',
     label: 'Needs Attention',
   },
   pause: {
     icon: TrendingDown,
     color: 'text-gray-500',
     bgColor: 'bg-muted/20',
-    borderColor: 'border-l-gray-500',
+    borderColor: 'border-s-gray-500',
     label: 'Consider Pausing',
   },
   creative_refresh: {
     icon: RefreshCw,
     color: 'text-purple-500',
     bgColor: 'bg-purple-50 dark:bg-purple-900/20',
-    borderColor: 'border-l-purple-500',
+    borderColor: 'border-s-purple-500',
     label: 'Creative Refresh',
   },
   budget_shift: {
     icon: DollarSign,
     color: 'text-blue-500',
     bgColor: 'bg-blue-50 dark:bg-blue-900/20',
-    borderColor: 'border-l-blue-500',
+    borderColor: 'border-s-blue-500',
     label: 'Budget Optimization',
   },
 }
@@ -136,7 +137,7 @@ const InsightCard: React.FC<{
     >
       {/* Subtle corner accent */}
       <div
-        className="absolute top-0 right-0 w-24 h-24 bg-primary opacity-5 rounded-bl-full"
+        className="absolute top-0 end-0 w-24 h-24 bg-primary opacity-5 rounded-es-full"
       />
 
       <div className="p-4">
@@ -149,24 +150,24 @@ const InsightCard: React.FC<{
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${priority.color}`}>
-                {priority.label}
+                {tx(priority.label)}
               </span>
-              <span className="text-xs text-muted-foreground">{config.label}</span>
+              <span className="text-xs text-muted-foreground">{tx(config.label)}</span>
             </div>
 
             <h4 className="font-medium text-foreground line-clamp-1">
-              {recommendation.title}
+              {tx(recommendation.title)}
             </h4>
 
             <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-              {recommendation.description}
+              {tx(recommendation.description)}
             </p>
           </div>
 
           <button
             onClick={() => onDismiss?.(recommendation.id)}
             className="p-1 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-            aria-label="Dismiss insight"
+            aria-label={tx('Dismiss insight')}
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -179,7 +180,7 @@ const InsightCard: React.FC<{
               <div className="flex items-center gap-1.5">
                 <Zap className="h-4 w-4 text-amber-500" />
                 <span className="text-sm font-medium text-amber-600 dark:text-amber-400">
-                  +{(recommendation.roas_impact * 100).toFixed(0)}% ROAS
+                  {tx('+{{roas_impact}}% ROAS', { roas_impact: (recommendation.roas_impact * 100).toFixed(0) })}
                 </span>
               </div>
             )}
@@ -188,9 +189,9 @@ const InsightCard: React.FC<{
                 {recommendation.impact_estimate}
               </span>
             )}
-            <div className="flex items-center gap-1 ml-auto text-xs text-muted-foreground">
+            <div className="flex items-center gap-1 ms-auto text-xs text-muted-foreground">
               <Clock className="h-3 w-3" aria-hidden="true" />
-              <span>{new Date(recommendation.created_at).toLocaleDateString()}</span>
+              <span>{new Date(recommendation.created_at).toLocaleDateString(dateLocale())}</span>
             </div>
           </div>
         )}
@@ -199,7 +200,7 @@ const InsightCard: React.FC<{
         {recommendation.confidence > 0 && (
           <div className="mt-3">
             <div className="flex items-center justify-between text-xs mb-1">
-              <span className="text-muted-foreground">Confidence</span>
+              <span className="text-muted-foreground">{tx('Confidence')}</span>
               <span className="font-medium text-foreground">
                 {(recommendation.confidence * 100).toFixed(0)}%
               </span>
@@ -224,17 +225,17 @@ const InsightCard: React.FC<{
           aria-expanded={isExpanded}
         >
           <ChevronRight
-            className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
+            className={`rtl-flip h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
             aria-hidden="true"
           />
-          {isExpanded ? 'Hide actions' : 'Show actions'}
+          {isExpanded ? tx('Hide actions') : tx('Show actions')}
         </button>
 
         {/* Expanded actions */}
         {isExpanded && recommendation.actions && recommendation.actions.length > 0 && (
           <div className="mt-4 pt-4 border-t border-border motion-enter">
             <p className="text-xs font-medium text-muted-foreground mb-2">
-              Recommended Actions
+              {tx('Recommended Actions')}
             </p>
             <div className="space-y-2">
               {recommendation.actions.map((action, idx) => (
@@ -251,10 +252,10 @@ const InsightCard: React.FC<{
                   `}
                 >
                   <span className="text-sm text-foreground">
-                    {action.label}
+                    {tx(action.label)}
                   </span>
                   {isApplying ? (
-                    <RefreshCw className="h-4 w-4 text-muted-foreground animate-spin" aria-label="Applying..." />
+                    <RefreshCw className="h-4 w-4 text-muted-foreground animate-spin" aria-label={tx('Applying...')} />
                   ) : (
                     <CheckCircle2 className="h-4 w-4 text-emerald-500" aria-hidden="true" />
                   )}
@@ -289,8 +290,8 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
   const handleDismiss = (id: string) => {
     setDismissedIds((prev) => new Set([...prev, id]))
     toast({
-      title: 'Insight dismissed',
-      description: 'The insight has been removed from your list.',
+      title: tx('Insight dismissed'),
+      description: tx('The insight has been removed from your list.'),
     })
   }
 
@@ -300,13 +301,13 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
         await onApply(id, action)
       }
       toast({
-        title: 'Action applied',
-        description: `Successfully applied "${action}" for the recommendation.`,
+        title: tx('Action applied'),
+        description: tx('Successfully applied "{{action}}" for the recommendation.', { action: tx(action) }),
       })
     } catch (error) {
       toast({
-        title: 'Action failed',
-        description: error instanceof Error ? error.message : 'Failed to apply action. Please try again.',
+        title: tx('Action failed'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to apply action. Please try again.'),
         variant: 'destructive',
       })
     }
@@ -329,9 +330,9 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
         <div className="flex items-center gap-2 mb-4">
           <Lightbulb className="h-5 w-5 text-amber-500" aria-hidden="true" />
-          <h3 className="text-lg font-semibold text-foreground">AI Insights</h3>
+          <h3 className="text-lg font-semibold text-foreground">{tx('AI Insights')}</h3>
         </div>
-        <div className="space-y-4" aria-busy="true" aria-label="Loading insights">
+        <div className="space-y-4" aria-busy="true" aria-label={tx('Loading insights')}>
           {[1, 2, 3].map((i) => (
             <div key={i} className="skeleton h-24 rounded-xl" />
           ))}
@@ -345,12 +346,12 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
         <div className="text-center py-8" role="alert">
           <AlertCircle className="h-8 w-8 text-red-500 mx-auto mb-2" aria-hidden="true" />
-          <p className="text-muted-foreground">Failed to load insights</p>
+          <p className="text-muted-foreground">{tx('Failed to load insights')}</p>
           <button
             onClick={() => refetch()}
             className="mt-2 text-sm text-primary hover:underline focus:outline-none focus-visible:underline"
           >
-            Try again
+            {tx('Try again')}
           </button>
         </div>
       </div>
@@ -371,10 +372,10 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
             </div>
             <div>
               <h3 className="text-lg font-semibold text-foreground">
-                AI Insights
+                {tx('AI Insights')}
               </h3>
               <p className="text-xs text-muted-foreground">
-                Powered by Quantum Ember Analytics
+                {tx('Powered by Quantum Ember Analytics')}
               </p>
             </div>
           </div>
@@ -382,7 +383,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
           <button
             onClick={() => refetch()}
             className="p-2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-            aria-label="Refresh insights"
+            aria-label={tx('Refresh insights')}
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -404,9 +405,9 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
         ) : (
           <div className="text-center py-8">
             <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto mb-3" aria-hidden="true" />
-            <p className="text-foreground font-medium">All caught up!</p>
+            <p className="text-foreground font-medium">{tx('All caught up!')}</p>
             <p className="text-sm text-muted-foreground mt-1">
-              No new insights at this time
+              {tx('No new insights at this time')}
             </p>
           </div>
         )}
@@ -419,7 +420,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
             onClick={handleViewAllInsights}
             className="text-sm text-primary hover:text-primary/80 font-medium transition-colors focus:outline-none focus-visible:underline"
           >
-            View all insights
+            {tx('View all insights')}
           </button>
         </div>
       )}

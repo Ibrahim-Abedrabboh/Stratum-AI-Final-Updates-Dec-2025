@@ -19,6 +19,7 @@
 import { type KeyboardEvent, type ReactNode, useMemo, useState, useCallback } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export interface DataTableColumn<T> {
   /** Stable unique id — used for sort state. Falls back to header text. */
@@ -131,7 +132,7 @@ export function DataTable<T>({
           className
         )}
       >
-        {error}
+        {tx(error)}
       </div>
     );
   }
@@ -141,7 +142,7 @@ export function DataTable<T>({
       <div className="overflow-x-auto">
         <table
           className="w-full border-collapse text-sm"
-          aria-label={ariaLabel}
+          aria-label={tx(ariaLabel)}
           aria-busy={loading || undefined}
         >
           <thead className="bg-muted/40">
@@ -157,7 +158,7 @@ export function DataTable<T>({
                       isSorted ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'
                     }
                     className={cn(
-                      'px-4 py-3 text-left',
+                      'px-4 py-3 text-start',
                       'text-meta uppercase tracking-[0.06em] text-muted-foreground font-mono font-medium',
                       'border-b border-border',
                       col.hideOnMobile && 'hidden md:table-cell',
@@ -170,12 +171,12 @@ export function DataTable<T>({
                         type="button"
                         onClick={() => toggleSort(id)}
                         className={cn(
-                          'inline-flex items-center gap-1 text-left',
+                          'inline-flex items-center gap-1 text-start',
                           'hover:text-foreground transition-colors',
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded'
                         )}
                       >
-                        {col.header}
+                        {tx(col.header)}
                         {isSorted ? (
                           sort.direction === 'asc' ? (
                             <ChevronUp className="w-3 h-3" aria-hidden="true" />
@@ -187,7 +188,7 @@ export function DataTable<T>({
                         )}
                       </button>
                     ) : (
-                      col.header
+                      tx(col.header)
                     )}
                   </th>
                 );
@@ -219,7 +220,7 @@ export function DataTable<T>({
                   colSpan={columns.length}
                   className="px-4 py-10 text-center text-meta uppercase tracking-[0.06em] text-muted-foreground"
                 >
-                  {emptyMessage}
+                  {tx(emptyMessage)}
                 </td>
               </tr>
             ) : (

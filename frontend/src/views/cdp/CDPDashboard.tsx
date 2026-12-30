@@ -24,6 +24,7 @@ import {
   useProfileStatistics,
   useSegments,
 } from '@/api/cdp';
+import { ltrSign, tx } from '@/i18n/tx';
 
 // Stat Card Component
 function StatCard({
@@ -49,11 +50,11 @@ function StatCard({
     <div className={cn('metric-card p-6', variant)}>
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="text-sm font-medium text-muted-foreground">{tx(title)}</p>
           {loading ? (
             <div className="h-8 w-24 bg-muted animate-pulse rounded mt-2" />
           ) : (
-            <p className="text-2xl font-bold mt-2">{value}</p>
+            <p className="text-2xl font-bold mt-2">{tx(value)}</p>
           )}
           {change !== undefined && (
             <div className="flex items-center gap-1 mt-2">
@@ -68,10 +69,10 @@ function StatCard({
                   change >= 0 ? 'text-green-500' : 'text-red-500'
                 )}
               >
-                {change >= 0 ? '+' : ''}
+                {change >= 0 ? ltrSign('+') : ltrSign('')}
                 {change.toFixed(1)}%
               </span>
-              {changeLabel && <span className="text-sm text-muted-foreground">{changeLabel}</span>}
+              {changeLabel && <span className="text-sm text-muted-foreground">{tx(changeLabel)}</span>}
             </div>
           )}
         </div>
@@ -113,7 +114,7 @@ function HealthBadge({ status }: { status: string }) {
       )}
     >
       <config.icon className="h-4 w-4" />
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+      {tx(status.charAt(0).toUpperCase() + status.slice(1))}
     </span>
   );
 }
@@ -137,7 +138,7 @@ function LifecycleChart({ data }: { data: Record<string, number> }) {
         return (
           <div key={stage.key}>
             <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium">{stage.label}</span>
+              <span className="font-medium">{tx(stage.label)}</span>
               <span className="text-muted-foreground">
                 {count.toLocaleString()} ({percentage.toFixed(1)}%)
               </span>
@@ -170,7 +171,7 @@ function EventVolumeChart({ data }: { data: Array<{ date: string; count: number 
             <div
               className="w-full bg-primary/80 rounded-t hover:bg-primary transition-colors"
               style={{ height: `${(day.count / maxCount) * 100}%`, minHeight: '4px' }}
-              title={`${day.date}: ${day.count.toLocaleString()} events`}
+              title={tx('{{date}}: {{count}} events', { date: day.date, count: day.count.toLocaleString() })}
             />
           </div>
           {/* Every column keeps the label row, so all tracks are equally tall. */}
@@ -208,9 +209,9 @@ export default function CDPDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Customer Data Platform</h1>
+          <h1 className="text-2xl font-bold">{tx('Customer Data Platform')}</h1>
           <p className="text-muted-foreground mt-1">
-            Unified customer profiles, segments, and behavioral data
+            {tx('Unified customer profiles, segments, and behavioral data')}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -218,9 +219,9 @@ export default function CDPDashboard() {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            aria-label="Refresh CDP data"
+            aria-label={tx('Refresh CDP data')}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-background hover:bg-accent transition-colors"
-            title="Refresh CDP data"
+            title={tx('Refresh CDP data')}
           >
             <ArrowPathIcon className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
           </button>
@@ -230,21 +231,21 @@ export default function CDPDashboard() {
       {/* Quick Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Total Profiles"
+          title={tx('Total Profiles')}
           value={profileStats?.total_profiles?.toLocaleString() || '0'}
           change={
             profileStats?.new_profiles_7d
               ? (profileStats.new_profiles_7d / (profileStats.total_profiles || 1)) * 100
               : undefined
           }
-          changeLabel="new this week"
+          changeLabel={tx('new this week')}
           icon={UserGroupIcon}
           href="/dashboard/cdp/profiles"
           loading={profileLoading}
           variant="success"
         />
         <StatCard
-          title="Active Segments"
+          title={tx('Active Segments')}
           value={activeSegments}
           icon={TagIcon}
           href="/dashboard/cdp/segments"
@@ -252,17 +253,17 @@ export default function CDPDashboard() {
           variant="premium"
         />
         <StatCard
-          title="Events (30d)"
+          title={tx('Events (30d)')}
           value={eventStats?.total_events?.toLocaleString() || '0'}
           change={anomalySummary?.wow_change_pct}
-          changeLabel="vs last week"
+          changeLabel={tx('vs last week')}
           icon={ClockIcon}
           href="/dashboard/cdp/events"
           loading={eventLoading}
           variant="active"
         />
         <StatCard
-          title="Avg EMQ Score"
+          title={tx('Avg EMQ Score')}
           value={eventStats?.avg_emq_score?.toFixed(1) || 'N/A'}
           icon={ShareIcon}
           href="/dashboard/cdp/identity"
@@ -275,7 +276,7 @@ export default function CDPDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Lifecycle Distribution */}
         <div className="metric-card info p-6">
-          <h3 className="text-lg font-semibold mb-4">Profile Lifecycle</h3>
+          <h3 className="text-lg font-semibold mb-4">{tx('Profile Lifecycle')}</h3>
           {profileLoading ? (
             <div className="space-y-4">
               {[1, 2, 3, 4].map((i) => (
@@ -285,15 +286,15 @@ export default function CDPDashboard() {
           ) : profileStats?.lifecycle_distribution ? (
             <LifecycleChart data={profileStats.lifecycle_distribution} />
           ) : (
-            <p className="text-muted-foreground text-sm">No data available</p>
+            <p className="text-muted-foreground text-sm">{tx('No data available')}</p>
           )}
           <div className="mt-4 pt-4 border-t grid grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-muted-foreground">Email Coverage</p>
+              <p className="text-muted-foreground">{tx('Email Coverage')}</p>
               <p className="font-semibold">{profileStats?.email_coverage_pct?.toFixed(1) || 0}%</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Phone Coverage</p>
+              <p className="text-muted-foreground">{tx('Phone Coverage')}</p>
               <p className="font-semibold">{profileStats?.phone_coverage_pct?.toFixed(1) || 0}%</p>
             </div>
           </div>
@@ -302,9 +303,9 @@ export default function CDPDashboard() {
         {/* Event Volume */}
         <div className="metric-card active p-6 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Event Volume (Last 14 Days)</h3>
+            <h3 className="text-lg font-semibold">{tx('Event Volume (Last 14 Days)')}</h3>
             <Link to="/dashboard/cdp/events" className="text-sm text-primary hover:underline">
-              View all events
+              {tx('View all events')}
             </Link>
           </div>
           {eventLoading ? (
@@ -312,11 +313,11 @@ export default function CDPDashboard() {
           ) : eventStats?.daily_volume?.length ? (
             <EventVolumeChart data={eventStats.daily_volume} />
           ) : (
-            <p className="text-muted-foreground text-sm">No event data available</p>
+            <p className="text-muted-foreground text-sm">{tx('No event data available')}</p>
           )}
           {eventStats?.events_by_name && eventStats.events_by_name.length > 0 && (
             <div className="mt-4 pt-4 border-t">
-              <p className="text-sm font-medium mb-2">Top Events</p>
+              <p className="text-sm font-medium mb-2">{tx('Top Events')}</p>
               <div className="flex flex-wrap gap-2">
                 {eventStats.events_by_name.slice(0, 5).map((event) => (
                   <span
@@ -342,8 +343,8 @@ export default function CDPDashboard() {
             <UserGroupIcon className="h-5 w-5 text-blue-500" />
           </div>
           <div>
-            <p className="font-medium">View Profiles</p>
-            <p className="text-sm text-muted-foreground">Browse & manage customers</p>
+            <p className="font-medium">{tx('View Profiles')}</p>
+            <p className="text-sm text-muted-foreground">{tx('Browse & manage customers')}</p>
           </div>
         </Link>
         <Link
@@ -354,8 +355,8 @@ export default function CDPDashboard() {
             <TagIcon className="h-5 w-5 text-purple-500" />
           </div>
           <div>
-            <p className="font-medium">Build Segments</p>
-            <p className="text-sm text-muted-foreground">Create audience segments</p>
+            <p className="font-medium">{tx('Build Segments')}</p>
+            <p className="text-sm text-muted-foreground">{tx('Create audience segments')}</p>
           </div>
         </Link>
         <Link
@@ -366,8 +367,8 @@ export default function CDPDashboard() {
             <ClockIcon className="h-5 w-5 text-green-500" />
           </div>
           <div>
-            <p className="font-medium">Event Timeline</p>
-            <p className="text-sm text-muted-foreground">Track user behavior</p>
+            <p className="font-medium">{tx('Event Timeline')}</p>
+            <p className="text-sm text-muted-foreground">{tx('Track user behavior')}</p>
           </div>
         </Link>
         <Link
@@ -378,8 +379,8 @@ export default function CDPDashboard() {
             <ShareIcon className="h-5 w-5 text-orange-500" />
           </div>
           <div>
-            <p className="font-medium">Identity Graph</p>
-            <p className="text-sm text-muted-foreground">Visualize connections</p>
+            <p className="font-medium">{tx('Identity Graph')}</p>
+            <p className="text-sm text-muted-foreground">{tx('Visualize connections')}</p>
           </div>
         </Link>
         <Link
@@ -390,8 +391,8 @@ export default function CDPDashboard() {
             <ArrowUpOnSquareIcon className="h-5 w-5 text-pink-500" />
           </div>
           <div>
-            <p className="font-medium">Audience Sync</p>
-            <p className="text-sm text-muted-foreground">Push to ad platforms</p>
+            <p className="font-medium">{tx('Audience Sync')}</p>
+            <p className="text-sm text-muted-foreground">{tx('Push to ad platforms')}</p>
           </div>
         </Link>
       </div>
@@ -402,10 +403,9 @@ export default function CDPDashboard() {
           <div className="flex items-start gap-3">
             <ExclamationTriangleIcon className="h-5 w-5 text-yellow-600 dark:text-yellow-400 mt-0.5" />
             <div>
-              <p className="font-medium text-yellow-800 dark:text-yellow-200">Data Quality Alert</p>
+              <p className="font-medium text-yellow-800 dark:text-yellow-200">{tx('Data Quality Alert')}</p>
               <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
-                Event volume has changed by {anomalySummary.wow_change_pct?.toFixed(1)}% compared to
-                last week. Current trend: {anomalySummary.volume_trend}.
+                {tx('Event volume has changed by {{wow_change_pct}}% compared to last week. Current trend: {{volume_trend}}.', { wow_change_pct: anomalySummary.wow_change_pct?.toFixed(1), volume_trend: tx(anomalySummary.volume_trend) })}
               </p>
             </div>
           </div>

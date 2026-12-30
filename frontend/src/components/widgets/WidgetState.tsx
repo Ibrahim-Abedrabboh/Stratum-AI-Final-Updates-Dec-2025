@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 interface WidgetStateProps {
   query: { isLoading: boolean; isError: boolean }
@@ -25,7 +26,7 @@ export function WidgetState({ query, emptyMessage, className }: WidgetStateProps
   return (
     <div className={cn('flex h-full items-center justify-center p-4 text-center', className)}>
       <p className="text-sm text-muted-foreground">
-        {query.isError ? t('dataState.error') : (emptyMessage ?? t('dataState.empty'))}
+        {query.isError ? t('dataState.error') : (tx(emptyMessage) ?? t('dataState.empty'))}
       </p>
     </div>
   )

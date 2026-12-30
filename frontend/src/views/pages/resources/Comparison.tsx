@@ -21,6 +21,7 @@ import {
   ShieldCheckIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const diffIconMap: Record<string, typeof ShieldCheckIcon> = {
   ShieldCheckIcon,
@@ -222,7 +223,7 @@ const renderValue = (value: ComparisonValue) => {
       </div>
     );
   }
-  return <span className="text-body text-muted-foreground">{value}</span>;
+  return <span className="text-body text-muted-foreground">{tx(value)}</span>;
 };
 
 const fallbackDifferentiators = [
@@ -288,24 +289,24 @@ export default function ComparisonPage() {
   return (
     <PageLayout>
       <MktHero
-        badge="Compare"
+        badge={tx('Compare')}
         badgeIcon={ChartBarIcon}
-        title="How Stratum AI"
-        highlight="compares"
-        subtitle="See how Stratum AI stacks up against other marketing platforms. Trust-gated automation is our unique differentiator."
+        title={tx('How Stratum AI')}
+        highlight={tx('compares')}
+        subtitle={tx('See how Stratum AI stacks up against other marketing platforms. Trust-gated automation is our unique differentiator.')}
       />
 
       {/* Key Differentiators */}
       <section className="pb-12">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <MktSectionHeader eyebrow="Why Stratum" title="What makes us" highlight="different" />
+          <MktSectionHeader eyebrow={tx('Why Stratum')} title={tx('What makes us')} highlight={tx('different')} />
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {differentiators.map((diff, i) => (
               <MktFeatureCard
                 key={diff.title}
                 icon={diff.icon}
-                title={diff.title}
-                description={diff.description}
+                title={tx(diff.title)}
+                description={tx(diff.description)}
                 delay={(i % 4) * 0.05}
               />
             ))}
@@ -317,14 +318,14 @@ export default function ComparisonPage() {
       <section className="py-24 lg:py-28">
         <div className="max-w-5xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="Feature Matrix"
-            title="Stratum AI vs."
-            highlight="the field"
+            eyebrow={tx('Feature Matrix')}
+            title={tx('Stratum AI vs.')}
+            highlight={tx('the field')}
           />
 
           {/* Competitor Selector */}
           <div className="flex items-center justify-center gap-3 mb-8 flex-wrap">
-            <span className="text-meta uppercase text-muted-foreground">Compare with:</span>
+            <span className="text-meta uppercase text-muted-foreground">{tx('Compare with:')}</span>
             {competitors.map((comp) => (
               <button
                 key={comp.id}
@@ -335,7 +336,7 @@ export default function ComparisonPage() {
                     : 'bg-card border-border text-muted-foreground hover:bg-foreground/5'
                 }`}
               >
-                {comp.name}
+                {tx(comp.name)}
               </button>
             ))}
           </div>
@@ -344,15 +345,15 @@ export default function ComparisonPage() {
           <MktCard className="overflow-hidden">
             {/* Header */}
             <div className="grid grid-cols-3 gap-4 p-4 border-b border-border">
-              <div className="text-meta uppercase text-muted-foreground">Feature</div>
+              <div className="text-meta uppercase text-muted-foreground">{tx('Feature')}</div>
               <div className="text-center">
                 <span className="text-meta uppercase text-secondary font-semibold">
-                  Stratum AI
+                  {tx('Stratum AI')}
                 </span>
               </div>
               <div className="text-center">
                 <span className="text-meta uppercase text-muted-foreground">
-                  {selectedCompetitorName}
+                  {tx(selectedCompetitorName)}
                 </span>
               </div>
             </div>
@@ -367,9 +368,9 @@ export default function ComparisonPage() {
                     setExpandedCategory(expandedCategory === category ? null : category)
                   }
                 >
-                  <span className="text-foreground font-medium">{category}</span>
+                  <span className="text-foreground font-medium">{tx(category)}</span>
                   <span className="text-micro uppercase text-muted-foreground">
-                    {features.filter((f) => f.category === category).length} features
+                    {tx('{{count}} features', { count: features.filter((f) => f.category === category).length })}
                   </span>
                 </button>
 
@@ -383,10 +384,10 @@ export default function ComparisonPage() {
                         className="grid grid-cols-3 gap-4 p-4 border-b border-border items-center"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="text-body text-muted-foreground">{feature.feature}</span>
+                          <span className="text-body text-muted-foreground">{tx(feature.feature)}</span>
                           {feature.tooltip && (
                             <span className="text-micro uppercase font-medium px-1.5 py-0.5 rounded-full bg-secondary/10 text-secondary">
-                              Unique
+                              {tx('Unique')}
                             </span>
                           )}
                         </div>

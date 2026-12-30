@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { apiClient } from '@/api/client'
 import { toast } from '@/components/ui/use-toast'
 import { useAuth } from '@/contexts/AuthContext'
+import { tx } from '@/i18n/tx'
 
 const FIELDS = [
   ['current', 'settings.currentPassword', 'current-password'],
@@ -39,7 +40,7 @@ export function ChangePassword() {
       const detail = response?.data?.detail
       if (response?.status === 422) setError(t('settings.passwordRules'))
       else if ([400, 429].includes(response?.status ?? 0) && typeof detail === 'string') {
-        setError(detail)
+        setError(tx(detail))
       } else setError(t('settings.passwordNotChanged'))
     } finally {
       setSaving(false)
@@ -64,7 +65,7 @@ export function ChangePassword() {
       <p className="text-sm text-muted-foreground">{t('settings.passwordRules')}</p>
       {error && (
         <p role="alert" className="text-sm text-danger">
-          {error}
+          {tx(error)}
         </p>
       )}
       <button

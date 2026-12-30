@@ -21,7 +21,8 @@
     "next": "التالي",
     "previous": "السابق",
     "back": "رجوع",
-    "moreFilters": "المزيد من الفلاتر"
+    "moreFilters": "المزيد من الفلاتر",
+    "viewAll": "عرض الكل"
   },
   "nav": {
     "overview": "نظرة عامة",
@@ -214,7 +215,15 @@
     "performance": "مقاييس الأداء",
     "insights": "رؤى الذكاء الاصطناعي",
     "predictions": "التنبؤات",
-    "optimization": "توصيات التحسين"
+    "optimization": "توصيات التحسين",
+    "aiInsights": "رؤى الذكاء الاصطناعي",
+    "revenueForecast": "توقعات الإيرادات",
+    "forecastDescription": "الإيرادات المتوقعة بالذكاء الاصطناعي بناءً على أداء الحملات الحالي",
+    "forecastedRevenue": "الإيرادات المتوقعة",
+    "confidence": "الثقة",
+    "modelAccuracy": "دقة النموذج",
+    "attributionModel": "نموذج الإسناد",
+    "anomalyDetection": "اكتشاف الحالات الشاذة"
   },
   "benchmarks": {
     "competitorComparison": "مقارنة المنافسين",
@@ -705,9 +714,6 @@
     "incidentsEmpty": "لا توجد حوادث في هذه الفترة.",
     "incidentsError": "تعذّر تحميل الحوادث.",
     "actionsError": "تعذّر تحميل الإجراءات."
-  },
-  "trustGatePanel": {
-    "notMeasured": "غير مُقاس"
   },
   "trustGateIndicator": {
     "label": "بوابة الثقة: {{status}}. سلامة الإشارات: {{score}}",

@@ -198,10 +198,35 @@
     font-feature-settings: 'ss01', 'cv11';
     font-family:
       'Geist',
+      'Cairo',
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
       sans-serif;
+  }
+
+  /* Arabic letters join, so letter-spacing breaks words apart. */
+  [lang|='ar'] body * {
+    letter-spacing: 0 !important;
+  }
+
+  /* Directional icons (back/next arrows, chevrons). `scale` is separate from
+     Tailwind's `transform`, so a rotated chevron still points where it should. */
+  [dir='rtl'] .rtl-flip {
+    scale: -1 1;
+  }
+
+  /* Code stays left-to-right. */
+  [dir='rtl'] :is(pre, code, kbd) {
+    direction: ltr;
+  }
+
+  /* These hold either language, so each value sets its own reading order; the
+     box itself stays right-to-left, which keeps icons and padding in place. */
+  [dir='rtl'] :is(input[type='email'], input[type='url'], input[type='tel']),
+  [dir='rtl'] .truncate:not(.text-end):not(.text-center) {
+    unicode-bidi: plaintext;
+    text-align: right;
   }
 
   /* Selection — ember tint */

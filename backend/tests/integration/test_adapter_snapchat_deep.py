@@ -764,6 +764,7 @@ class TestGetEmqScores:
             "pixel_unknown": 5.0,
         }
         assert all(s.platform == Platform.SNAPCHAT.value for s in scores)
+        assert all(s.is_estimated for s in scores)
 
     async def test_parse_error_returns_empty_list(self):
         adapter = make_adapter([FakeResponse({"pixels": 5})])

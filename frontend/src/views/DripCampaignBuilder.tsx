@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { API_BASE_URL } from '@/api/client';
 import { toast } from '@/components/ui/use-toast';
+import { isArabic, tx } from '@/i18n/tx';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -281,11 +282,11 @@ export default function DripCampaignBuilder() {
 
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error('Sequence refused');
-      toast({ title: 'Sequence saved' });
+      toast({ title: tx('Sequence saved') });
     } catch {
       toast({
-        title: 'Sequence not saved',
-        description: 'Your changes are still on this page. Try again.',
+        title: tx('Sequence not saved'),
+        description: tx('Your changes are still on this page. Try again.'),
         variant: 'destructive',
       });
     }
@@ -296,13 +297,13 @@ export default function DripCampaignBuilder() {
   return (
     <div className="h-screen flex bg-background text-foreground">
       {/* Left Sidebar — Node Palette */}
-      <div className="w-64 border-r border-foreground/10 flex flex-col bg-card">
+      <div className="w-64 border-e border-foreground/10 flex flex-col bg-card">
         <div className="p-4 border-b border-foreground/10">
           <h2 className="font-semibold text-sm flex items-center gap-2">
             <Workflow className="w-4 h-4 text-primary" />
-            Flow Nodes
+            {tx('Flow Nodes')}
           </h2>
-          <p className="text-[10px] text-muted-foreground mt-1">Drag to canvas</p>
+          <p className="text-[10px] text-muted-foreground mt-1">{tx('Drag to canvas')}</p>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
@@ -324,10 +325,10 @@ export default function DripCampaignBuilder() {
                   <Icon className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <div className="text-xs font-medium">{template.label}</div>
-                  <div className="text-[10px] text-muted-foreground">{template.description}</div>
+                  <div className="text-xs font-medium">{tx(template.label)}</div>
+                  <div className="text-[10px] text-muted-foreground">{tx(template.description)}</div>
                 </div>
-                <GripVertical className="w-3 h-3 text-muted-foreground/30 ml-auto group-hover:text-muted-foreground/60" />
+                <GripVertical className="w-3 h-3 text-muted-foreground/30 ms-auto group-hover:text-muted-foreground/60" />
               </div>
             );
           })}
@@ -336,7 +337,7 @@ export default function DripCampaignBuilder() {
         {/* Trigger Selector */}
         <div className="p-4 border-t border-foreground/10">
           <label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2 block">
-            Trigger Type
+            {tx('Trigger Type')}
           </label>
           <select
             value={selectedTrigger}
@@ -345,7 +346,7 @@ export default function DripCampaignBuilder() {
           >
             {TRIGGER_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value} className="bg-card">
-                {opt.label}
+                {tx(opt.label)}
               </option>
             ))}
           </select>
@@ -370,14 +371,14 @@ export default function DripCampaignBuilder() {
                   : 'bg-yellow-500/15 text-yellow-400'
               )}
             >
-              {status}
+              {tx(status)}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             {connectingFrom && (
               <span className="text-[10px] text-primary animate-pulse">
-                Connecting from node... click target
+                {tx('Connecting from node... click target')}
               </span>
             )}
             <button
@@ -390,14 +391,14 @@ export default function DripCampaignBuilder() {
               )}
             >
               {status === 'draft' ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-              {status === 'draft' ? 'Activate' : 'Pause'}
+              {status === 'draft' ? tx('Activate') : tx('Pause')}
             </button>
             <button
               onClick={saveSequence}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
             >
               <Save className="w-3 h-3" />
-              Save
+              {tx('Save')}
             </button>
           </div>
         </div>
@@ -405,6 +406,8 @@ export default function DripCampaignBuilder() {
         {/* Canvas */}
         <div
           ref={canvasRef}
+          // Nodes are placed by x/y from the left in every language.
+          dir="ltr"
           className={cn(
             'flex-1 relative overflow-auto',
             dragOver ? 'bg-primary/5' : 'bg-background'
@@ -445,7 +448,7 @@ export default function DripCampaignBuilder() {
                       fontSize={10}
                       textAnchor="middle"
                     >
-                      {edge.label}
+                      {tx(edge.label)}
                     </text>
                   )}
                 </g>
@@ -476,6 +479,7 @@ export default function DripCampaignBuilder() {
             return (
               <div
                 key={node.id}
+                dir={isArabic() ? 'rtl' : 'ltr'}
                 className={cn(
                   'absolute cursor-pointer select-none transition-all',
                   isSelected && 'ring-2 ring-primary/50',
@@ -494,7 +498,7 @@ export default function DripCampaignBuilder() {
                     <Icon className="w-4 h-4 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-medium truncate">{template.label}</div>
+                    <div className="text-xs font-medium truncate">{tx(template.label)}</div>
                     {node.data.subject && (
                       <div className="text-[10px] text-muted-foreground truncate">
                         {node.data.subject}
@@ -502,7 +506,7 @@ export default function DripCampaignBuilder() {
                     )}
                     {node.data.delay_hours && (
                       <div className="text-[10px] text-muted-foreground">
-                        Wait {node.data.delay_hours}h
+                        {tx('Wait')} {node.data.delay_hours}h
                       </div>
                     )}
                   </div>
@@ -513,7 +517,7 @@ export default function DripCampaignBuilder() {
                       startConnection(node.id);
                     }}
                     className="w-5 h-5 rounded-full bg-foreground/10 hover:bg-primary/30 flex items-center justify-center transition-colors"
-                    title="Connect to another node"
+                    title={tx('Connect to another node')}
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -526,7 +530,7 @@ export default function DripCampaignBuilder() {
           {dragOver && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="bg-primary/10 border-2 border-dashed border-primary/30 rounded-2xl px-8 py-4">
-                <p className="text-sm text-primary">Drop node here</p>
+                <p className="text-sm text-primary">{tx('Drop node here')}</p>
               </div>
             </div>
           )}
@@ -534,10 +538,10 @@ export default function DripCampaignBuilder() {
       </div>
 
       {/* Right Sidebar — Node Config */}
-      <div className="w-72 border-l border-foreground/10 bg-card flex flex-col">
+      <div className="w-72 border-s border-foreground/10 bg-card flex flex-col">
         <div className="p-4 border-b border-foreground/10">
           <h2 className="font-semibold text-sm">
-            {selectedNodeData ? 'Node Configuration' : 'Sequence Settings'}
+            {selectedNodeData ? tx('Node Configuration') : tx('Sequence Settings')}
           </h2>
         </div>
 
@@ -547,7 +551,7 @@ export default function DripCampaignBuilder() {
             <>
               <div>
                 <label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 block">
-                  Sequence Name
+                  {tx('Sequence Name')}
                 </label>
                 <input
                   value={sequenceName}
@@ -557,26 +561,26 @@ export default function DripCampaignBuilder() {
               </div>
               <div>
                 <label className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1 block">
-                  Description
+                  {tx('Description')}
                 </label>
                 <textarea
                   value={sequenceDesc}
                   onChange={(e) => setSequenceDesc(e.target.value)}
                   rows={3}
                   className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 resize-none"
-                  placeholder="What does this sequence do?"
+                  placeholder={tx('What does this sequence do?')}
                 />
               </div>
               <div className="pt-2 border-t border-foreground/10">
-                <div className="text-[10px] text-muted-foreground mb-2">FLOW STATS</div>
+                <div className="text-[10px] text-muted-foreground mb-2">{tx('FLOW STATS')}</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-foreground/[0.02] rounded-lg p-2 text-center">
                     <div className="text-lg font-bold">{nodes.length}</div>
-                    <div className="text-[10px] text-muted-foreground">Nodes</div>
+                    <div className="text-[10px] text-muted-foreground">{tx('Nodes')}</div>
                   </div>
                   <div className="bg-foreground/[0.02] rounded-lg p-2 text-center">
                     <div className="text-lg font-bold">{edges.length}</div>
-                    <div className="text-[10px] text-muted-foreground">Connections</div>
+                    <div className="text-[10px] text-muted-foreground">{tx('Connections')}</div>
                   </div>
                 </div>
               </div>
@@ -595,7 +599,7 @@ export default function DripCampaignBuilder() {
                       >
                         <Icon className="w-3 h-3 text-white" />
                       </div>
-                      <span className="text-sm font-medium">{t?.label}</span>
+                      <span className="text-sm font-medium">{tx(t?.label)}</span>
                     </>
                   );
                 })()}
@@ -606,20 +610,20 @@ export default function DripCampaignBuilder() {
                 <>
                   <div>
                     <label className="text-[10px] text-muted-foreground uppercase mb-1 block">
-                      Subject Line
+                      {tx('Subject Line')}
                     </label>
                     <input
                       value={selectedNodeData.data.subject || ''}
                       onChange={(e) =>
                         updateNodeData(selectedNodeData.id, { subject: e.target.value })
                       }
-                      placeholder="Email subject..."
+                      placeholder={tx('Email subject...')}
                       className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
                     <label className="text-[10px] text-muted-foreground uppercase mb-1 block">
-                      Template
+                      {tx('Template')}
                     </label>
                     <select
                       value={selectedNodeData.data.template_id || ''}
@@ -628,11 +632,11 @@ export default function DripCampaignBuilder() {
                       }
                       className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
                     >
-                      <option value="">Select template...</option>
-                      <option value="welcome">Welcome Email</option>
-                      <option value="promotional">Promotional</option>
-                      <option value="alert">Alert</option>
-                      <option value="digest">Weekly Digest</option>
+                      <option value="">{tx('Select template...')}</option>
+                      <option value="welcome">{tx('Welcome Email')}</option>
+                      <option value="promotional">{tx('Promotional')}</option>
+                      <option value="alert">{tx('Alert')}</option>
+                      <option value="digest">{tx('Weekly Digest')}</option>
                     </select>
                   </div>
                 </>
@@ -643,7 +647,7 @@ export default function DripCampaignBuilder() {
                 <>
                   <div>
                     <label className="text-[10px] text-muted-foreground uppercase mb-1 block">
-                      Delay: {selectedNodeData.data.delay_hours || 24} hours
+                      {tx('Delay:')} {selectedNodeData.data.delay_hours || 24} {tx('hours')}
                     </label>
                     <input
                       type="range"
@@ -674,7 +678,7 @@ export default function DripCampaignBuilder() {
                             : 'bg-foreground/[0.03] text-muted-foreground hover:bg-foreground/[0.08]'
                         )}
                       >
-                        {h < 24 ? `${h}h` : `${h / 24}d`}
+                        {h < 24 ? tx('{{hours}}h', { hours: h }) : tx('{{days}}d', { days: h / 24 })}
                       </button>
                     ))}
                   </div>
@@ -686,7 +690,7 @@ export default function DripCampaignBuilder() {
                 <>
                   <div>
                     <label className="text-[10px] text-muted-foreground uppercase mb-1 block">
-                      Condition
+                      {tx('Condition')}
                     </label>
                     <select
                       value={selectedNodeData.data.condition || 'email_opened'}
@@ -697,15 +701,15 @@ export default function DripCampaignBuilder() {
                     >
                       {CONDITION_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
-                          {opt.label}
+                          {tx(opt.label)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div className="text-[10px] text-muted-foreground mt-2 p-2 bg-foreground/[0.02] rounded-lg">
-                    Connect two outgoing edges:
-                    <br />• <span className="text-emerald-400">Yes branch</span> — condition met
-                    <br />• <span className="text-red-400">No branch</span> — condition not met
+                    {tx('Connect two outgoing edges:')}
+                    <br />• <span className="text-emerald-400">{tx('Yes branch')}</span> {tx('— condition met')}
+                    <br />• <span className="text-red-400">{tx('No branch')}</span> {tx('— condition not met')}
                   </div>
                 </>
               )}
@@ -715,7 +719,7 @@ export default function DripCampaignBuilder() {
                 <>
                   <div>
                     <label className="text-[10px] text-muted-foreground uppercase mb-1 block">
-                      Trigger Type
+                      {tx('Trigger Type')}
                     </label>
                     <select
                       value={selectedNodeData.data.trigger_type || 'user_subscribed'}
@@ -727,7 +731,7 @@ export default function DripCampaignBuilder() {
                     >
                       {TRIGGER_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
-                          {opt.label}
+                          {tx(opt.label)}
                         </option>
                       ))}
                     </select>
@@ -740,20 +744,20 @@ export default function DripCampaignBuilder() {
                 <>
                   <div>
                     <label className="text-[10px] text-muted-foreground uppercase mb-1 block">
-                      Title
+                      {tx('Title')}
                     </label>
                     <input
                       value={selectedNodeData.data.title || ''}
                       onChange={(e) =>
                         updateNodeData(selectedNodeData.id, { title: e.target.value })
                       }
-                      placeholder="Notification title..."
+                      placeholder={tx('Notification title...')}
                       className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
                     <label className="text-[10px] text-muted-foreground uppercase mb-1 block">
-                      Body
+                      {tx('Body')}
                     </label>
                     <textarea
                       value={selectedNodeData.data.body || ''}
@@ -761,7 +765,7 @@ export default function DripCampaignBuilder() {
                         updateNodeData(selectedNodeData.id, { body: e.target.value })
                       }
                       rows={3}
-                      placeholder="Notification body..."
+                      placeholder={tx('Notification body...')}
                       className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm resize-none"
                     />
                   </div>
@@ -774,13 +778,13 @@ export default function DripCampaignBuilder() {
                   onClick={() => duplicateNode(selectedNodeData.id)}
                   className="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-lg bg-foreground/[0.03] hover:bg-foreground/[0.08] text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  <Copy className="w-3 h-3" /> Duplicate
+                  <Copy className="w-3 h-3" /> {tx('Duplicate')}
                 </button>
                 <button
                   onClick={() => deleteNode(selectedNodeData.id)}
                   className="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
                 >
-                  <Trash2 className="w-3 h-3" /> Delete
+                  <Trash2 className="w-3 h-3" /> {tx('Delete')}
                 </button>
               </div>
             </>

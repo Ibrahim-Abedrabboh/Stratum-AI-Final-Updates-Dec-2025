@@ -14,6 +14,7 @@ import {
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import { API_BASE_URL } from '@/api/client';
+import { tx } from '@/i18n/tx';
 
 const API_URL = API_BASE_URL;
 const getToken = () => sessionStorage.getItem('access_token') || '';
@@ -27,10 +28,10 @@ export default function IntegrationHub() {
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <BoltIcon className="w-8 h-8 text-primary" />
-            Integration Hub
+            {tx('Integration Hub')}
           </h1>
           <p className="text-gray-400 mt-2">
-            Connect Stratum AI to your external tools and data warehouses
+            {tx('Connect Stratum AI to your external tools and data warehouses')}
           </p>
         </header>
 
@@ -51,7 +52,7 @@ export default function IntegrationHub() {
               )}
             >
               <tab.icon className="w-5 h-5" />
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </div>
@@ -135,19 +136,19 @@ function ZapierPanel() {
   return (
     <div className="space-y-6">
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
-        <h3 className="text-lg font-semibold mb-4">Zapier / Make.com Webhooks</h3>
+        <h3 className="text-lg font-semibold mb-4">{tx('Zapier / Make.com Webhooks')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="text-xs text-gray-400">Name</label>
+            <label className="text-xs text-gray-400">{tx('Name')}</label>
             <input
               value={newWebhook.name}
               onChange={(e) => setNewWebhook({ ...newWebhook, name: e.target.value })}
               className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-white text-sm"
-              placeholder="My Zapier Hook"
+              placeholder={tx('My Zapier Hook')}
             />
           </div>
           <div>
-            <label className="text-xs text-gray-400">Webhook URL (https://)</label>
+            <label className="text-xs text-gray-400">{tx('Webhook URL (https://)')}</label>
             <input
               value={newWebhook.webhook_url}
               onChange={(e) => setNewWebhook({ ...newWebhook, webhook_url: e.target.value })}
@@ -157,7 +158,7 @@ function ZapierPanel() {
           </div>
         </div>
         <div className="mb-4">
-          <label className="text-xs text-gray-400 block mb-2">Event Types</label>
+          <label className="text-xs text-gray-400 block mb-2">{tx('Event Types')}</label>
           <div className="flex flex-wrap gap-2">
             {eventOptions.map((e) => (
               <button
@@ -175,7 +176,7 @@ function ZapierPanel() {
                     : 'bg-foreground/[0.03] border-foreground/10 text-gray-400 hover:bg-foreground/[0.06]'
                 )}
               >
-                {e}
+                {tx(e)}
               </button>
             ))}
           </div>
@@ -184,7 +185,7 @@ function ZapierPanel() {
           onClick={addWebhook}
           className="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
         >
-          <PlusIcon className="w-4 h-4" /> Add Webhook
+          <PlusIcon className="w-4 h-4" /> {tx('Add Webhook')}
         </button>
       </div>
 
@@ -205,13 +206,13 @@ function ZapierPanel() {
                   wh.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
                 )}
               >
-                {wh.is_active ? 'Active' : 'Inactive'}
+                {wh.is_active ? tx('Active') : tx('Inactive')}
               </span>
               <button
                 onClick={() => testWebhook(wh.id)}
                 className="text-xs bg-foreground/[0.03] hover:bg-foreground/[0.06] text-primary px-3 py-1.5 rounded-lg transition-colors"
               >
-                Test
+                {tx('Test')}
               </button>
               <button
                 onClick={() => setWebhooks(webhooks.filter((w) => w.id !== wh.id))}
@@ -227,7 +228,7 @@ function ZapierPanel() {
                 key={e}
                 className="text-xs bg-foreground/[0.03] text-gray-400 px-2 py-0.5 rounded-full"
               >
-                {e}
+                {tx(e)}
               </span>
             ))}
           </div>
@@ -236,16 +237,16 @@ function ZapierPanel() {
 
       {testResult && (
         <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4">
-          <h4 className="text-sm font-medium mb-2">Test Result</h4>
+          <h4 className="text-sm font-medium mb-2">{tx('Test Result')}</h4>
           <div className="text-xs text-gray-400 space-y-1">
             <div>
-              Status:{' '}
+              {tx('Status:')}{' '}
               <span className={testResult.status === 'success' ? 'text-green-400' : 'text-red-400'}>
                 {testResult.status}
               </span>
             </div>
-            <div>HTTP: {testResult.response_status || 'N/A'}</div>
-            <div>Latency: {testResult.latency_ms}ms</div>
+            <div>{tx('HTTP:')} {testResult.response_status || 'N/A'}</div>
+            <div>{tx('Latency:')} {testResult.latency_ms}{tx('ms')}</div>
           </div>
         </div>
       )}
@@ -302,8 +303,8 @@ function WarehousePanel() {
             key={p.id}
             className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center"
           >
-            <div className={`text-lg font-bold ${p.color}`}>{p.name}</div>
-            <div className="text-xs text-gray-500 mt-1">Available</div>
+            <div className={`text-lg font-bold ${p.color}`}>{tx(p.name)}</div>
+            <div className="text-xs text-gray-500 mt-1">{tx('Available')}</div>
           </div>
         ))}
       </div>
@@ -315,7 +316,7 @@ function WarehousePanel() {
         >
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h4 className="font-medium">{ex.name}</h4>
+              <h4 className="font-medium">{tx(ex.name)}</h4>
               <p className="text-xs text-gray-500">
                 {ex.provider} · {ex.dataset}
               </p>
@@ -327,19 +328,19 @@ function WarehousePanel() {
                   ex.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
                 )}
               >
-                {ex.is_active ? 'Active' : 'Inactive'}
+                {ex.is_active ? tx('Active') : tx('Inactive')}
               </span>
               <button
                 onClick={() => syncNow(ex.id)}
                 disabled={syncing}
                 className="text-xs bg-primary hover:bg-primary/90 text-white px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
               >
-                {syncing ? <ArrowPathIcon className="w-3 h-3 animate-spin" /> : 'Sync Now'}
+                {syncing ? <ArrowPathIcon className="w-3 h-3 animate-spin" /> : tx('Sync Now')}
               </button>
             </div>
           </div>
           <div className="text-xs text-gray-400">
-            Tables: {ex.tables.join(', ')} · Frequency: {ex.sync_frequency}
+            {tx('Tables:')} {ex.tables.join(', ')} {tx('· Frequency:')} {ex.sync_frequency}
           </div>
         </div>
       ))}
@@ -348,12 +349,12 @@ function WarehousePanel() {
         <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <CheckCircleIcon className="w-5 h-5 text-green-400" />
-            <span className="text-sm font-medium text-green-400">Sync Complete</span>
+            <span className="text-sm font-medium text-green-400">{tx('Sync Complete')}</span>
           </div>
           <div className="text-xs text-gray-400 space-y-1">
-            <div>Rows exported: {syncResult.rows_exported.toLocaleString()}</div>
-            <div>Duration: {syncResult.duration_seconds}s</div>
-            <div>Status: {syncResult.status}</div>
+            <div>{tx('Rows exported:')} {syncResult.rows_exported.toLocaleString()}</div>
+            <div>{tx('Duration:')} {syncResult.duration_seconds}s</div>
+            <div>{tx('Status:')} {syncResult.status}</div>
           </div>
         </div>
       )}
@@ -412,7 +413,7 @@ function TeamsPanel() {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h4 className="font-medium">{wh.name}</h4>
-              <p className="text-xs text-gray-500">Channel: {wh.channel_name}</p>
+              <p className="text-xs text-gray-500">{tx('Channel:')} {wh.channel_name}</p>
             </div>
             <div className="flex items-center gap-2">
               <span
@@ -421,13 +422,13 @@ function TeamsPanel() {
                   wh.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
                 )}
               >
-                {wh.is_active ? 'Active' : 'Inactive'}
+                {wh.is_active ? tx('Active') : tx('Inactive')}
               </span>
               <button
                 onClick={() => sendTest(wh.id)}
                 className="text-xs bg-foreground/[0.03] hover:bg-foreground/[0.06] text-primary px-3 py-1.5 rounded-lg transition-colors"
               >
-                Send Test
+                {tx('Send Test')}
               </button>
               <button
                 onClick={() => setWebhooks(webhooks.filter((w) => w.id !== wh.id))}
@@ -443,7 +444,7 @@ function TeamsPanel() {
                 key={e}
                 className="text-xs bg-foreground/[0.03] text-gray-400 px-2 py-0.5 rounded-full"
               >
-                {e}
+                {tx(e)}
               </span>
             ))}
           </div>
@@ -460,7 +461,7 @@ function TeamsPanel() {
           )}
         >
           <div className="text-sm font-medium mb-1">
-            {testMessage.success ? 'Message Sent' : 'Failed'}
+            {testMessage.success ? tx('Message Sent') : tx('Failed')}
           </div>
           <div className="text-xs text-gray-400">{JSON.stringify(testMessage.data)}</div>
         </div>
