@@ -37,25 +37,51 @@ api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 class APIKeyPrincipal:
     """The authenticated identity behind a valid API key."""
 
-    def __init__(self, api_key: APIKey):
+    def __init__(self, api_key: APIKey, owner_role: Optional[str] = None):
         self.api_key = api_key
         self.id = api_key.id
         self.tenant_id = api_key.tenant_id
         self.user_id = api_key.user_id
-        self.scopes = list(api_key.scopes or [])
+        self.granted_scopes = list(api_key.scopes or [])
+        # Effective scopes: what the owner's current role still allows.
+        self.scopes = (
+            scopes_allowed_for_role(self.granted_scopes, owner_role)
+            if owner_role is not None
+            else list(self.granted_scopes)
+        )
 
 
-async def owner_can_use_key(db: AsyncSession, user_id: int, key_tenant_id: int) -> bool:
-    """Whether the user who created a key may still act in the key's tenant.
+# Scopes each role may exercise through a key. A key keeps the scopes it was
+# made with, but only those its owner's *current* role allows count, so
+# demoting the owner narrows the key without anyone editing it. Unknown scopes
+# need an admin-level owner.
+_ADMIN_LEVEL = frozenset({"superadmin", "admin"})
+_SCOPE_ROLES: dict[str, frozenset[str]] = {
+    "read": frozenset({"superadmin", "admin", "manager", "analyst", "viewer"}),
+    "write": frozenset({"superadmin", "admin", "manager"}),
+    "admin": _ADMIN_LEVEL,
+}
+
+
+def scopes_allowed_for_role(granted: list[str], role: str) -> list[str]:
+    """The granted scopes that ``role`` may exercise, in their stored order."""
+    return [s for s in granted if role in _SCOPE_ROLES.get(s, _ADMIN_LEVEL)]
+
+
+async def owner_role_for_key(
+    db: AsyncSession, user_id: int, key_tenant_id: int
+) -> Optional[str]:
+    """The role a key's owner holds in the key's tenant now, or None.
 
     A key acts for its owner, so it ends when the owner's access ends: the
     account must exist, not be deleted or deactivated, and still reach the
-    key's tenant (home tenant, an active membership there, or superadmin).
-    Checked on every use rather than by deactivating keys when a user changes,
-    so every way of removing access (user management, GDPR anonymisation,
-    tenant deletion, demotion) is covered without each having to remember.
+    key's tenant. The role returned is the one that tenant sees: superadmin,
+    the home-tenant role, or the membership role there. Checked on every use
+    rather than by changing keys when a user changes, so every way of removing
+    or narrowing access (user management, GDPR anonymisation, tenant deletion,
+    demotion) is covered without each having to remember.
 
-    Reads through the SECURITY DEFINER lookups and a temporary tenant visit,
+    Reads through the SECURITY DEFINER lookups and temporary tenant visits,
     so it works under RLS even when the owner lives in another tenant; the
     caller's tenant scope is restored afterwards.
     """
@@ -65,11 +91,11 @@ async def owner_can_use_key(db: AsyncSession, user_id: int, key_tenant_id: int) 
         tenant_visit,
         user_tenant,
     )
-    from app.models import User, UserRole
+    from app.models import User, UserRole, UserTenantMembership
 
     owner_tenant = await user_tenant(db, user_id)
     if owner_tenant is None:
-        return False
+        return None
 
     async with tenant_visit(db, owner_tenant):
         owner = (
@@ -83,10 +109,25 @@ async def owner_can_use_key(db: AsyncSession, user_id: int, key_tenant_id: int) 
             )
         ).one_or_none()
         if owner is None:
-            return False
-        if owner.role == UserRole.SUPERADMIN or owner.tenant_id == key_tenant_id:
-            return True
-        return key_tenant_id in await membership_tenant_ids(db, user_id)
+            return None
+        if owner.role == UserRole.SUPERADMIN:
+            return UserRole.SUPERADMIN.value
+        if owner.tenant_id == key_tenant_id:
+            return UserRole(owner.role).value
+        if key_tenant_id not in await membership_tenant_ids(db, user_id):
+            return None
+
+    async with tenant_visit(db, key_tenant_id):
+        membership_role = (
+            await db.execute(
+                select(UserTenantMembership.role).where(
+                    UserTenantMembership.user_id == user_id,
+                    UserTenantMembership.tenant_id == key_tenant_id,
+                    UserTenantMembership.is_active == True,  # noqa: E712
+                )
+            )
+        ).scalar_one_or_none()
+    return UserRole(membership_role).value if membership_role is not None else None
 
 
 async def get_api_key_principal(
@@ -99,7 +140,7 @@ async def get_api_key_principal(
 
     Raises 401 when the key is missing, unknown, inactive or expired, its
     tenant is deleted, or its owner no longer has access (see
-    :func:`owner_can_use_key`).
+    :func:`owner_role_for_key`).
     """
     invalid = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -124,7 +165,8 @@ async def get_api_key_principal(
     if record is None or not record.is_active:
         raise invalid
 
-    if not await owner_can_use_key(db, record.user_id, record.tenant_id):
+    owner_role = await owner_role_for_key(db, record.user_id, record.tenant_id)
+    if owner_role is None:
         raise invalid
 
     if record.expires_at is not None:
@@ -172,7 +214,7 @@ async def get_api_key_principal(
         role="api_key",
     )
 
-    return APIKeyPrincipal(record)
+    return APIKeyPrincipal(record, owner_role)
 
 
 def require_api_key_scope(
