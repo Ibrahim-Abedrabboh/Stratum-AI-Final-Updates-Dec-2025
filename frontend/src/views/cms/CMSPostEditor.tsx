@@ -35,15 +35,19 @@ export default function CMSPostEditor() {
   const authors = authorsData?.authors || [];
   const tags = tagsData?.tags || [];
 
-  const handleSave = (data: PostCreate | PostUpdate) => {
+  const handleSave = (data: PostCreate | PostUpdate, onSaved: () => void) => {
+    const done = () => {
+      onSaved();
+      navigate('/cms/posts');
+    };
     if (isEditing && id) {
       updateMutation.mutate(
         { id, data: data as PostUpdate },
-        { onSuccess: () => navigate('/cms/posts') }
+        { onSuccess: done }
       );
     } else {
       createMutation.mutate(data as PostCreate, {
-        onSuccess: () => navigate('/cms/posts'),
+        onSuccess: done,
       });
     }
   };

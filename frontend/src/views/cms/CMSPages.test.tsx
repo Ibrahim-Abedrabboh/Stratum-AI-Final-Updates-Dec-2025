@@ -47,6 +47,7 @@ async function editAndSave() {
 
 describe('CMSPages save', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     mocks.patch.mockReset();
   });
 

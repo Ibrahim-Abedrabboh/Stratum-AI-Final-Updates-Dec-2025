@@ -18,6 +18,8 @@ import {
   PostStatus,
   PostUpdate,
 } from '@/api/cms';
+import { UnsavedTextNotice } from './UnsavedTextNotice';
+import { useUnsavedText } from '@/hooks/useUnsavedText';
 import { dateLocale, tx } from '@/i18n/tx';
 
 interface PostEditorProps {
@@ -25,7 +27,8 @@ interface PostEditorProps {
   categories: CMSCategory[];
   authors: CMSAuthor[];
   tags: CMSTag[];
-  onSave: (data: PostCreate | PostUpdate) => void;
+  /** Call `onSaved` once the server has accepted the post. */
+  onSave: (data: PostCreate | PostUpdate, onSaved: () => void) => void;
   onCancel: () => void;
   isLoading?: boolean;
   inline?: boolean;
@@ -77,6 +80,20 @@ export function PostEditor({
     allow_comments: true,
   });
 
+  // The form is filled from `post` after the first render; only then is it
+  // clear what counts as unsaved.
+  const [filled, setFilled] = useState(!post);
+  // A new number rebuilds the rich text editor around replaced content.
+  const [editorVersion, setEditorVersion] = useState(0);
+  const unsaved = useUnsavedText(
+    filled ? `post:${post?.id ?? 'new'}` : null,
+    formData,
+    (text) => {
+      setFormData(text);
+      setEditorVersion((version) => version + 1);
+    }
+  );
+
   const [activeTab, setActiveTab] = useState<'content' | 'seo' | 'settings'>('content');
 
   // Initialize form with existing post data
@@ -102,6 +119,7 @@ export function PostEditor({
         is_featured: post.is_featured,
         allow_comments: post.allow_comments,
       });
+      setFilled(true);
     }
   }, [post]);
 
@@ -139,9 +157,14 @@ export function PostEditor({
     }));
   };
 
+  const handleCancel = () => {
+    unsaved.clear();
+    onCancel();
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
+    onSave(formData, unsaved.clear);
   };
 
   const wrapperClass = inline
@@ -162,7 +185,7 @@ export function PostEditor({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onCancel}
+              onClick={handleCancel}
               aria-label={tx('Cancel')}
               className="p-2 text-neutral-400 hover:text-white transition-colors"
             >
@@ -170,6 +193,8 @@ export function PostEditor({
             </button>
           </div>
         </div>
+
+        <UnsavedTextNotice unsaved={unsaved} />
 
         {/* Tab Navigation */}
         <div className="flex border-b border-neutral-800 px-4">
@@ -238,6 +263,7 @@ export function PostEditor({
               <div>
                 <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Content')}</label>
                 <RichTextEditor
+                  key={editorVersion}
                   content={tx(formData.content)}
                   contentJson={formData.content_json}
                   onChange={handleContentChange}
@@ -530,7 +556,7 @@ export function PostEditor({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={onCancel}
+              onClick={handleCancel}
               className="px-4 py-2 text-neutral-400 hover:text-white transition-colors"
             >
               {tx('Cancel')}
