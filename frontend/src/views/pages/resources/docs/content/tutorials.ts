@@ -25,7 +25,7 @@ export const tutorialsArticles: DocArticle[] = [
       {
         type: 'list',
         items: [
-          'Read Signal Health — what the 0–100 score means and how EMQ, API health, event loss, platform stability, and data quality roll up. (3:55)',
+          'Read Signal Health — what the 0–100 score means and how EMQ, freshness, variance, and anomalies roll up. (3:55)',
           'Build your first Trust Gate — set a healthy threshold, choose an enforcement mode, and arm an automation in Advisory. (6:20)',
           'Graduate from Advisory to autopilot — review the audit trail and switch a proven automation to Soft-Block. (4:05)',
         ],
@@ -68,7 +68,7 @@ export const tutorialsArticles: DocArticle[] = [
         items: [
           'Run your budget and bid automations in Soft-Block or Hard-Block enforcement.',
           'Leave the trust gate at the default healthy threshold of 70.',
-          'When event loss spikes or API health drops, signal health falls into the degraded band (40–69) and the gate returns HOLD instead of executing.',
+          'When match quality drops or data stops arriving, signal health can fall into the degraded band (40–69) and the gate returns HOLD instead of executing.',
         ],
       },
       {
@@ -174,7 +174,7 @@ export const tutorialsArticles: DocArticle[] = [
         type: 'list',
         items: [
           'Send conversions through the Conversions API (CAPI) as well as the browser tag — server events are immune to ad blockers and cookie limits.',
-          'Include as many matchable identifiers as you can (email, phone, order id), since Event Match Quality is 35% of signal health.',
+          'Include as many matchable identifiers as you can (email, phone, order id), since Event Match Quality is 40% of signal health.',
           'Lower-case, trim, and SHA-256 hash PII before it leaves your servers.',
         ],
       },
@@ -188,8 +188,8 @@ export const tutorialsArticles: DocArticle[] = [
         type: 'list',
         items: [
           'Treat the Overview as a triage queue — it surfaces what needs attention first.',
-          'Investigate a sustained drop into the degraded band before it blocks; check API health and event loss as leading indicators.',
-          'Remember the weights: EMQ 35%, API Health 25%, Event Loss 20%, Platform Stability 10%, Data Quality 10%.',
+          'Investigate a sustained drop into the degraded band before it blocks; check match quality and data freshness first.',
+          'Remember the weights: EMQ 40%, Freshness 25%, Variance 20%, Anomalies 15%.',
         ],
       },
       { type: 'heading', text: 'Use audit logs as your source of truth' },
@@ -230,7 +230,7 @@ export const tutorialsArticles: DocArticle[] = [
       { type: 'subheading', text: 'Signal health is stuck Degraded or Blocked' },
       {
         type: 'paragraph',
-        text: 'Cause: one or more components are dragging the composite score down — most often falling API health or rising event loss. Fix: open Signal Health and inspect the breakdown. A degraded platform API or a CAPI gateway returning errors will surface here; resolve the upstream issue and the score recovers on its own once data flows cleanly again.',
+        text: 'Cause: one or more components are dragging the composite score down — usually falling match quality or data that has stopped arriving. Fix: open Signal Health and inspect the breakdown. A degraded platform API or a CAPI gateway returning errors will surface here; resolve the upstream issue and the score recovers on its own once data flows cleanly again.',
       },
       { type: 'subheading', text: 'An automation is not executing' },
       {

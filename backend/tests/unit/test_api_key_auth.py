@@ -70,15 +70,16 @@ def _request():
 def _owner_has_access(monkeypatch):
     """The fake session cannot answer the owner lookup, so stub its result.
 
-    ``owner_can_use_key`` runs real SQL; it is covered against the database in
-    tests/integration/test_api_key_owner_access.py. Here it is allowed, except
-    in the test that sets it to refuse.
+    ``owner_role_for_key`` runs real SQL; it is covered against the database in
+    tests/integration/test_api_key_owner_access.py and
+    test_api_key_scope_caps.py. Here the owner is an admin, except in the test
+    that sets it to refuse.
     """
 
     async def allowed(_db, _user_id, _tenant_id):
-        return True
+        return "admin"
 
-    monkeypatch.setattr("app.auth.api_key.owner_can_use_key", allowed)
+    monkeypatch.setattr("app.auth.api_key.owner_role_for_key", allowed)
 
 
 async def test_valid_key_resolves_principal_and_sets_context():
@@ -120,9 +121,9 @@ async def test_inactive_key_rejected():
 
 async def test_key_rejected_when_owner_lost_access(monkeypatch):
     async def refused(_db, _user_id, _tenant_id):
-        return False
+        return None
 
-    monkeypatch.setattr("app.auth.api_key.owner_can_use_key", refused)
+    monkeypatch.setattr("app.auth.api_key.owner_role_for_key", refused)
     record = _key()
     db = _FakeDB(record)
     req = _request()

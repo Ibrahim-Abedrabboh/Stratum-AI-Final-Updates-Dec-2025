@@ -22,7 +22,7 @@ import {
 
 export default function CMSLogin() {
   const navigate = useNavigate();
-  const { login, user } = useAuth();
+  const { login, logout, user } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,9 +51,9 @@ export default function CMSLogin() {
           navigate('/cms');
         } else {
           setError('No CMS role assigned. Contact your CMS administrator.');
-          localStorage.removeItem('access_token');
-          localStorage.removeItem('refresh_token');
-          localStorage.removeItem('stratum_auth');
+          // The login above started a real session (tokens in sessionStorage);
+          // end it properly so it is cleared here and revoked on the server.
+          logout();
         }
       } else {
         setError(result.error || 'Invalid credentials');
@@ -93,9 +93,7 @@ export default function CMSLogin() {
           <h1 className="text-4xl font-bold text-foreground leading-tight">
             Content Management
             <br />
-            <span className=" text-foreground">
-              Made Simple
-            </span>
+            <span className=" text-foreground">Made Simple</span>
           </h1>
           <p className="text-lg text-foreground/60 max-w-md">
             Manage your website content, blog posts, FAQs, and pricing pages from one centralized
@@ -110,7 +108,9 @@ export default function CMSLogin() {
               </div>
               <div>
                 <div className="text-foreground font-medium">Blog & Content</div>
-                <div className="text-sm text-foreground/50">Create, edit, and publish blog posts</div>
+                <div className="text-sm text-foreground/50">
+                  Create, edit, and publish blog posts
+                </div>
               </div>
             </div>
             <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
