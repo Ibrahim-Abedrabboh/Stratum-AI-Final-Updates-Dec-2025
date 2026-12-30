@@ -19,6 +19,8 @@ import {
   useUpdatePost,
   useDeletePost,
 } from '@/api/cms';
+import { UnsavedTextNotice } from '@/components/cms/UnsavedTextNotice';
+import { useUnsavedText } from '@/hooks/useUnsavedText';
 import { tx } from '@/i18n/tx';
 
 const FAQ_CATEGORIES = [
@@ -47,6 +49,12 @@ export default function CMSLandingFAQ() {
     category: 'general',
     displayOrder: 0,
   });
+
+  const unsaved = useUnsavedText(
+    showEditor ? `faq:${editingFAQ?.id ?? 'new'}` : null,
+    formData,
+    setFormData
+  );
 
   const items = faqItems || [];
 
@@ -239,6 +247,7 @@ export default function CMSLandingFAQ() {
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
+            <UnsavedTextNotice unsaved={unsaved} />
 
             <div className="p-6 space-y-4">
               <div>
