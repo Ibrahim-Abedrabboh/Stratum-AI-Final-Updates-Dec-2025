@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 /** Recharts payload item used in tooltip and legend callbacks */
 interface ChartPayloadItem {
@@ -156,7 +157,7 @@ const ChartTooltipContent = React.forwardRef<
 
       if (labelFormatter) {
         return (
-          <div className={cn('font-medium', labelClassName)}>{labelFormatter(value, payload as unknown as Parameters<NonNullable<typeof labelFormatter>>[1])}</div>
+          <div className={cn('font-medium', labelClassName)}>{tx(labelFormatter(value, payload as unknown as Parameters<NonNullable<typeof labelFormatter>>[1]))}</div>
         );
       }
 
@@ -235,7 +236,7 @@ const ChartTooltipContent = React.forwardRef<
                         <div className="grid gap-1.5">
                           {nestLabel ? tooltipLabel : null}
                           <span className="text-muted-foreground">
-                            {itemConfig?.label || item.name}
+                            {tx(itemConfig?.label) || item.name}
                           </span>
                         </div>
                         {item.value && (
@@ -305,7 +306,7 @@ const ChartLegendContent = React.forwardRef<
                   }}
                 />
               )}
-              {itemConfig?.label}
+              {tx(itemConfig?.label)}
             </div>
           );
         })}

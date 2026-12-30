@@ -12,6 +12,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTrustGateStatus, type TrustGateStatusData } from '@/api/trustLayer';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface TrustGateIndicatorProps {
   tenantId: number;
@@ -132,7 +133,7 @@ export const TrustGateIndicator = memo(function TrustGateIndicator({
         <span className="flex flex-col items-start">
           <span className="flex items-center gap-2">
             <span className="text-sm font-semibold font-mono text-foreground">{score}</span>
-            <span className={cn('text-xs font-bold', tone.text)}>{status}</span>
+            <span className={cn('text-xs font-bold', tone.text)}>{tx(status)}</span>
           </span>
           <span className="text-xs text-muted-foreground">
             {data.data_available

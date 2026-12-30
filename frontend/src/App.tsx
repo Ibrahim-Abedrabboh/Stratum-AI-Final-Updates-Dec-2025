@@ -15,10 +15,13 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import CMSProtectedRoute from './components/auth/CMSProtectedRoute';
 import OnboardingGuard from './components/auth/OnboardingGuard';
 import { SkipToContent } from './components/ui/skip-to-content';
+import { DirectionProvider } from '@radix-ui/react-direction';
 import { useDocumentDirection } from './hooks/useDocumentDirection';
+import { useInterfaceLanguage } from './hooks/useInterfaceLanguage';
 import { OfflineIndicator } from './components/common/OfflineIndicator';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { LazyRoute } from './components/ui/LazyRoute';
+import { isArabic, tx } from '@/i18n/tx';
 
 // Component to handle document direction - must be inside i18n provider
 function DocumentDirectionHandler() {
@@ -284,7 +287,11 @@ const DripCampaignBuilder = lazyWithRetry(() => import('./views/DripCampaignBuil
 const PushNotifications = lazyWithRetry(() => import('./views/PushNotifications'));
 
 function App() {
+  // Used as a key below: changing language redraws the page in the new one.
+  const interfaceLanguage = useInterfaceLanguage();
+
   return (
+    <DirectionProvider dir={isArabic(interfaceLanguage) ? 'rtl' : 'ltr'}>
     <HelmetProvider>
       <ThemeProvider>
         <AuthProvider>
@@ -296,13 +303,18 @@ function App() {
                   <DocumentDirectionHandler />
                   {/* Skip to content link for keyboard accessibility */}
                   <SkipToContent />
-                  <div className="min-h-screen bg-background" id="main-content" role="main">
+                  <div
+                    key={interfaceLanguage}
+                    className="min-h-screen bg-background"
+                    id="main-content"
+                    role="main"
+                  >
                     <Routes>
                       {/* Public routes — Landing (BUG-015: wrapped with ErrorBoundary) */}
                       <Route
                         path="/"
                         element={
-                          <ErrorBoundary message="Failed to load the landing page">
+                          <ErrorBoundary message={tx('Failed to load the landing page')}>
                             <LazyRoute>
                               <Landing />
                             </LazyRoute>
@@ -312,7 +324,7 @@ function App() {
                       <Route
                         path="/ar"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <LandingAr />
                             </LazyRoute>
@@ -322,7 +334,7 @@ function App() {
                       <Route
                         path="/login"
                         element={
-                          <ErrorBoundary message="Failed to load the login page">
+                          <ErrorBoundary message={tx('Failed to load the login page')}>
                             <LazyRoute fallback={<AuthLoader />}>
                               <Login />
                             </LazyRoute>
@@ -332,7 +344,7 @@ function App() {
                       <Route
                         path="/signup"
                         element={
-                          <ErrorBoundary message="Failed to load the signup page">
+                          <ErrorBoundary message={tx('Failed to load the signup page')}>
                             <LazyRoute fallback={<AuthLoader />}>
                               <Signup />
                             </LazyRoute>
@@ -342,7 +354,7 @@ function App() {
                       <Route
                         path="/forgot-password"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute fallback={<AuthLoader />}>
                               <ForgotPassword />
                             </LazyRoute>
@@ -352,7 +364,7 @@ function App() {
                       <Route
                         path="/reset-password"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute fallback={<AuthLoader />}>
                               <ResetPassword />
                             </LazyRoute>
@@ -362,7 +374,7 @@ function App() {
                       <Route
                         path="/verify-email"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute fallback={<AuthLoader />}>
                               <VerifyEmail />
                             </LazyRoute>
@@ -374,7 +386,7 @@ function App() {
                       <Route
                         path="/accept-invite"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <AcceptInvite />
                             </LazyRoute>
@@ -669,7 +681,7 @@ function App() {
                       <Route
                         path="/privacy"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <PrivacyPage />
                             </LazyRoute>
@@ -679,7 +691,7 @@ function App() {
                       <Route
                         path="/terms"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <TermsPage />
                             </LazyRoute>
@@ -689,7 +701,7 @@ function App() {
                       <Route
                         path="/refund-policy"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <RefundPage />
                             </LazyRoute>
@@ -699,7 +711,7 @@ function App() {
                       <Route
                         path="/security"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <SecurityPage />
                             </LazyRoute>
@@ -709,7 +721,7 @@ function App() {
                       <Route
                         path="/dpa"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <DPAPage />
                             </LazyRoute>
@@ -721,7 +733,7 @@ function App() {
                       <Route
                         path="/docs"
                         element={
-                          <ErrorBoundary message="Failed to load the documentation page">
+                          <ErrorBoundary message={tx('Failed to load the documentation page')}>
                             <LazyRoute>
                               <DocsPage />
                             </LazyRoute>
@@ -731,7 +743,7 @@ function App() {
                       <Route
                         path="/docs/*"
                         element={
-                          <ErrorBoundary message="Failed to load the documentation page">
+                          <ErrorBoundary message={tx('Failed to load the documentation page')}>
                             <LazyRoute>
                               <DocArticlePage />
                             </LazyRoute>
@@ -741,7 +753,7 @@ function App() {
                       <Route
                         path="/changelog"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <ChangelogPage />
                             </LazyRoute>
@@ -751,7 +763,7 @@ function App() {
                       <Route
                         path="/case-studies"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <CaseStudiesPage />
                             </LazyRoute>
@@ -761,7 +773,7 @@ function App() {
                       <Route
                         path="/resources"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <ResourcesPage />
                             </LazyRoute>
@@ -771,7 +783,7 @@ function App() {
                       <Route
                         path="/status"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <StatusPage />
                             </LazyRoute>
@@ -781,7 +793,7 @@ function App() {
                       <Route
                         path="/compare"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <ComparisonPage />
                             </LazyRoute>
@@ -791,7 +803,7 @@ function App() {
                       <Route
                         path="/glossary"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <GlossaryPage />
                             </LazyRoute>
@@ -803,7 +815,7 @@ function App() {
                       <Route
                         path="/announcements/audience-sync"
                         element={
-                          <ErrorBoundary message="Failed to load the page">
+                          <ErrorBoundary message={tx('Failed to load the page')}>
                             <LazyRoute>
                               <AudienceSyncLaunch />
                             </LazyRoute>
@@ -906,7 +918,7 @@ function App() {
                         element={
                           <ProtectedRoute>
                             <OnboardingGuard>
-                              <ErrorBoundary message="Something went wrong in the dashboard. Please try refreshing.">
+                              <ErrorBoundary message={tx('Something went wrong in the dashboard. Please try refreshing.')}>
                                 <DashboardLayout />
                               </ErrorBoundary>
                             </OnboardingGuard>
@@ -1574,7 +1586,7 @@ function App() {
                         element={
                           <ProtectedRoute>
                             <OnboardingGuard>
-                              <ErrorBoundary message="Something went wrong. Please try refreshing.">
+                              <ErrorBoundary message={tx('Something went wrong. Please try refreshing.')}>
                                 <TenantLayout />
                               </ErrorBoundary>
                             </OnboardingGuard>
@@ -1906,7 +1918,7 @@ function App() {
                         path="/console"
                         element={
                           <ProtectedRoute requiredRole="superadmin">
-                            <ErrorBoundary message="Something went wrong in the platform console. Please try refreshing.">
+                            <ErrorBoundary message={tx('Something went wrong in the platform console. Please try refreshing.')}>
                               <LazyRoute>
                                 <ConsoleLayout />
                               </LazyRoute>
@@ -2165,6 +2177,7 @@ function App() {
         </AuthProvider>
       </ThemeProvider>
     </HelmetProvider>
+    </DirectionProvider>
   );
 }
 

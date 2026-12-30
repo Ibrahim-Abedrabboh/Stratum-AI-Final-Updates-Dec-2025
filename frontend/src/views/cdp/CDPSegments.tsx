@@ -30,6 +30,7 @@ import {
   useSegments,
   useUpdateSegment,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Status Badge
 function StatusBadge({ status }: { status: SegmentStatus }) {
@@ -43,7 +44,7 @@ function StatusBadge({ status }: { status: SegmentStatus }) {
 
   return (
     <span className={cn('px-2 py-1 rounded-full text-xs font-medium capitalize', config[status])}>
-      {status}
+      {tx(status)}
     </span>
   );
 }
@@ -120,7 +121,7 @@ function ConditionRow({
       >
         {fieldOptions.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {tx(opt.label)}
           </option>
         ))}
       </select>
@@ -132,7 +133,7 @@ function ConditionRow({
       >
         {operators.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {tx(opt.label)}
           </option>
         ))}
       </select>
@@ -143,11 +144,11 @@ function ConditionRow({
           onChange={(e) => onChange({ ...condition, value: e.target.value })}
           className="flex-1 px-3 py-2 border rounded-lg bg-background text-sm"
         >
-          <option value="">Select stage...</option>
-          <option value="anonymous">Anonymous</option>
-          <option value="known">Known</option>
-          <option value="customer">Customer</option>
-          <option value="churned">Churned</option>
+          <option value="">{tx('Select stage...')}</option>
+          <option value="anonymous">{tx('Anonymous')}</option>
+          <option value="known">{tx('Known')}</option>
+          <option value="customer">{tx('Customer')}</option>
+          <option value="churned">{tx('Churned')}</option>
         </select>
       ) : condition.field === 'has_email' || condition.field === 'has_phone' ? (
         <select
@@ -155,8 +156,8 @@ function ConditionRow({
           onChange={(e) => onChange({ ...condition, value: e.target.value === 'true' })}
           className="flex-1 px-3 py-2 border rounded-lg bg-background text-sm"
         >
-          <option value="true">Yes</option>
-          <option value="false">No</option>
+          <option value="true">{tx('Yes')}</option>
+          <option value="false">{tx('No')}</option>
         </select>
       ) : (
         <input
@@ -167,7 +168,7 @@ function ConditionRow({
           }
           value={String(condition.value || '')}
           onChange={(e) => onChange({ ...condition, value: e.target.value })}
-          placeholder="Enter value..."
+          placeholder={tx('Enter value...')}
           className="flex-1 px-3 py-2 border rounded-lg bg-background text-sm"
         />
       )}
@@ -175,7 +176,7 @@ function ConditionRow({
       <button
         onClick={onRemove}
         disabled={isLast}
-        aria-label="Remove step"
+        aria-label={tx('Remove step')}
         className="p-2 hover:bg-muted rounded-lg transition-colors disabled:opacity-50"
       >
         <TrashIcon className="h-4 w-4" />
@@ -256,8 +257,8 @@ function SegmentBuilderModal({
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="text-lg font-semibold">{segment ? 'Edit Segment' : 'Create Segment'}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-muted rounded-lg" aria-label="Close">
+          <h3 className="text-lg font-semibold">{segment ? tx('Edit Segment') : tx('Create Segment')}</h3>
+          <button onClick={onClose} className="p-2 hover:bg-muted rounded-lg" aria-label={tx('Close')}>
             <XMarkIcon className="h-5 w-5" />
           </button>
         </div>
@@ -267,21 +268,21 @@ function SegmentBuilderModal({
           {/* Name & Description */}
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Segment Name *</label>
+              <label className="block text-sm font-medium mb-1">{tx('Segment Name *')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., High-Value Customers"
+                placeholder={tx('e.g., High-Value Customers')}
                 className="w-full px-3 py-2 border rounded-lg bg-background"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Description</label>
+              <label className="block text-sm font-medium mb-1">{tx('Description')}</label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe what this segment includes..."
+                placeholder={tx('Describe what this segment includes...')}
                 rows={2}
                 className="w-full px-3 py-2 border rounded-lg bg-background resize-none"
               />
@@ -290,7 +291,7 @@ function SegmentBuilderModal({
 
           {/* Logic Toggle */}
           <div>
-            <label className="block text-sm font-medium mb-2">Match profiles where:</label>
+            <label className="block text-sm font-medium mb-2">{tx('Match profiles where:')}</label>
             <div className="flex gap-2">
               <button
                 onClick={() => setLogic('and')}
@@ -301,7 +302,7 @@ function SegmentBuilderModal({
                     : 'bg-muted hover:bg-muted/80'
                 )}
               >
-                ALL conditions match (AND)
+                {tx('ALL conditions match (AND)')}
               </button>
               <button
                 onClick={() => setLogic('or')}
@@ -312,14 +313,14 @@ function SegmentBuilderModal({
                     : 'bg-muted hover:bg-muted/80'
                 )}
               >
-                ANY condition matches (OR)
+                {tx('ANY condition matches (OR)')}
               </button>
             </div>
           </div>
 
           {/* Conditions */}
           <div className="space-y-3">
-            <label className="block text-sm font-medium">Conditions</label>
+            <label className="block text-sm font-medium">{tx('Conditions')}</label>
             {conditions.map((condition, index) => (
               <ConditionRow
                 key={index}
@@ -334,7 +335,7 @@ function SegmentBuilderModal({
               className="flex items-center gap-2 px-4 py-2 border border-dashed rounded-lg text-sm text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
             >
               <PlusIcon className="h-4 w-4" />
-              Add Condition
+              {tx('Add Condition')}
             </button>
           </div>
 
@@ -347,21 +348,21 @@ function SegmentBuilderModal({
                 onChange={(e) => setAutoRefresh(e.target.checked)}
                 className="rounded border-gray-300"
               />
-              <span className="text-sm font-medium">Auto-refresh segment</span>
+              <span className="text-sm font-medium">{tx('Auto-refresh segment')}</span>
             </label>
             {autoRefresh && (
-              <div className="ml-6">
-                <label className="block text-sm text-muted-foreground mb-1">Refresh every</label>
+              <div className="ms-6">
+                <label className="block text-sm text-muted-foreground mb-1">{tx('Refresh every')}</label>
                 <select
                   value={refreshInterval}
                   onChange={(e) => setRefreshInterval(Number(e.target.value))}
                   className="px-3 py-2 border rounded-lg bg-background text-sm"
                 >
-                  <option value={1}>1 hour</option>
-                  <option value={6}>6 hours</option>
-                  <option value={12}>12 hours</option>
-                  <option value={24}>24 hours</option>
-                  <option value={168}>Weekly</option>
+                  <option value={1}>{tx('1 hour')}</option>
+                  <option value={6}>{tx('6 hours')}</option>
+                  <option value={12}>{tx('12 hours')}</option>
+                  <option value={24}>{tx('24 hours')}</option>
+                  <option value={168}>{tx('Weekly')}</option>
                 </select>
               </div>
             )}
@@ -375,18 +376,16 @@ function SegmentBuilderModal({
               className="flex items-center gap-2 px-4 py-2 border rounded-lg text-sm hover:bg-muted transition-colors disabled:opacity-50"
             >
               <UserGroupIcon className="h-4 w-4" />
-              {previewMutation.isPending ? 'Loading...' : 'Preview Segment'}
+              {previewMutation.isPending ? tx('Loading...') : tx('Preview Segment')}
             </button>
             {previewMutation.data && (
               <div className="mt-3 p-3 bg-muted/50 rounded-lg">
                 <p className="text-sm font-medium">
-                  Estimated: {previewMutation.data.estimated_count.toLocaleString()} profiles
+                  {tx('Estimated: {{estimated_count}} profiles', { estimated_count: previewMutation.data.estimated_count.toLocaleString() })}
                 </p>
                 {previewMutation.data.sample_profiles.length > 0 && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    Sample:{' '}
-                    {previewMutation.data.sample_profiles.map((p) => p.id.slice(0, 8)).join(', ')}
-                    ...
+                    {tx('Sample: {{map}}...', { map: previewMutation.data.sample_profiles.map((p) => p.id.slice(0, 8)).join(', ') })}
                   </p>
                 )}
               </div>
@@ -400,15 +399,15 @@ function SegmentBuilderModal({
             onClick={onClose}
             className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-lg transition-colors"
           >
-            Cancel
+            {tx('Cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={!name.trim()}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            <CheckIcon className="h-4 w-4 inline-block mr-1" />
-            {segment ? 'Update' : 'Create'} Segment
+            <CheckIcon className="h-4 w-4 inline-block me-1" />
+            {tx('{{segment}} Segment', { segment: segment ? tx('Update') : tx('Create') })}
           </button>
         </div>
       </div>
@@ -449,15 +448,15 @@ function SegmentCard({
 
       <div className="grid grid-cols-2 gap-4 mb-4">
         <div>
-          <p className="text-xs text-muted-foreground">Profiles</p>
+          <p className="text-xs text-muted-foreground">{tx('Profiles')}</p>
           <p className="font-semibold">{segment.profile_count.toLocaleString()}</p>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground">Last Computed</p>
+          <p className="text-xs text-muted-foreground">{tx('Last Computed')}</p>
           <p className="text-sm">
             {segment.last_computed_at
-              ? new Date(segment.last_computed_at).toLocaleDateString()
-              : 'Never'}
+              ? new Date(segment.last_computed_at).toLocaleDateString(dateLocale())
+              : tx('Never')}
           </p>
         </div>
       </div>
@@ -466,7 +465,7 @@ function SegmentCard({
         <div className="flex flex-wrap gap-1 mb-4">
           {segment.tags.map((tag) => (
             <span key={tag} className="px-2 py-0.5 bg-muted rounded text-xs">
-              {tag}
+              {tx(tag)}
             </span>
           ))}
         </div>
@@ -477,32 +476,32 @@ function SegmentCard({
           {segment.auto_refresh && (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <ArrowPathIcon className="h-3 w-3" />
-              Every {segment.refresh_interval_hours}h
+              {tx('Every {{refresh_interval_hours}}h', { refresh_interval_hours: segment.refresh_interval_hours })}
             </span>
           )}
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={onCompute}
-            aria-label="Recompute"
+            aria-label={tx('Recompute')}
             className="p-2 hover:bg-muted rounded-lg transition-colors"
-            title="Recompute"
+            title={tx('Recompute')}
           >
             <PlayIcon className="h-4 w-4" />
           </button>
           <button
             onClick={onEdit}
-            aria-label="Edit"
+            aria-label={tx('Edit')}
             className="p-2 hover:bg-muted rounded-lg transition-colors"
-            title="Edit"
+            title={tx('Edit')}
           >
             <PencilIcon className="h-4 w-4" />
           </button>
           <button
             onClick={onDelete}
-            aria-label="Delete"
+            aria-label={tx('Delete')}
             className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-500"
-            title="Delete"
+            title={tx('Delete')}
           >
             <TrashIcon className="h-4 w-4" />
           </button>
@@ -579,27 +578,27 @@ export default function CDPSegments() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Segments</h1>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Create dynamic audience segments based on customer behavior, lifecycle stage, and profile attributes. Segments automatically update as new data flows in, ensuring your targeting stays fresh and your campaigns reach the right people at the right time.</p>
+          <h1 className="text-2xl font-bold">{tx('Segments')}</h1>
+          <p className="text-muted-foreground mt-1 max-w-3xl">{tx('Create dynamic audience segments based on customer behavior, lifecycle stage, and profile attributes. Segments automatically update as new data flows in, ensuring your targeting stays fresh and your campaigns reach the right people at the right time.')}</p>
         </div>
         <button
           onClick={() => setShowBuilder(true)}
           className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
         >
           <PlusIcon className="h-4 w-4" />
-          Create Segment
+          {tx('Create Segment')}
         </button>
       </div>
 
       {/* Search */}
       <div className="relative max-w-md">
-        <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search segments..."
-          className="w-full pl-10 pr-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
+          placeholder={tx('Search segments...')}
+          className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
         />
       </div>
 
@@ -617,16 +616,16 @@ export default function CDPSegments() {
       ) : filteredSegments.length === 0 ? (
         <div className="text-center py-12 bg-card rounded-xl border">
           <TagIcon className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="font-semibold mb-2">No segments found</h3>
+          <h3 className="font-semibold mb-2">{tx('No segments found')}</h3>
           <p className="text-muted-foreground text-sm mb-4">
-            {search ? 'Try a different search term' : 'Create your first segment to get started'}
+            {search ? tx('Try a different search term') : tx('Create your first segment to get started')}
           </p>
           {!search && (
             <button
               onClick={() => setShowBuilder(true)}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90"
             >
-              Create Segment
+              {tx('Create Segment')}
             </button>
           )}
         </div>
@@ -665,8 +664,8 @@ export default function CDPSegments() {
                 <ExclamationTriangleIcon className="h-5 w-5 text-red-500" />
               </div>
               <div>
-                <h3 className="font-semibold">Delete Segment</h3>
-                <p className="text-sm text-muted-foreground">This action cannot be undone</p>
+                <h3 className="font-semibold">{tx('Delete Segment')}</h3>
+                <p className="text-sm text-muted-foreground">{tx('This action cannot be undone')}</p>
               </div>
             </div>
             <div className="flex items-center justify-end gap-3">
@@ -674,14 +673,14 @@ export default function CDPSegments() {
                 onClick={() => setDeleteConfirm(null)}
                 className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-lg"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
                 className="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 disabled:opacity-50"
               >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>
             </div>
           </div>

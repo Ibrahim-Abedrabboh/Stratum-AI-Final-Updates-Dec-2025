@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { SmartTooltip } from '@/components/guide/SmartTooltip';
 import type { TierContent } from '@/config/tierLandingContent';
+import { tx } from '@/i18n/tx';
 
 // Tooltip content for tier metrics
 const metricTooltips: Record<string, string> = {
@@ -36,13 +37,13 @@ export function TierHero({ content }: TierHeroProps) {
       {/* Background gradient effects */}
       <div className="absolute inset-0 overflow-hidden">
         <div
-          className={`absolute -top-1/2 -left-1/4 w-[800px] h-[800px] rounded-full bg-gradient-to-br ${gradientClass} opacity-20 blur-3xl`}
+          className={`absolute -top-1/2 -start-1/4 w-[800px] h-[800px] rounded-full bg-gradient-to-br ${gradientClass} opacity-20 blur-3xl`}
         />
         <div
-          className={`absolute -bottom-1/2 -right-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-tl ${gradientClass} opacity-15 blur-3xl`}
+          className={`absolute -bottom-1/2 -end-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-tl ${gradientClass} opacity-15 blur-3xl`}
         />
         <div
-          className={`absolute top-1/4 right-1/3 w-[400px] h-[400px] rounded-full bg-gradient-to-r ${gradientClass} opacity-5 blur-2xl`}
+          className={`absolute top-1/4 end-1/3 w-[400px] h-[400px] rounded-full bg-gradient-to-r ${gradientClass} opacity-5 blur-2xl`}
         />
       </div>
 
@@ -64,30 +65,30 @@ export function TierHero({ content }: TierHeroProps) {
             className={`px-4 py-2 text-sm bg-gradient-to-r ${gradientClass} bg-opacity-10 border-foreground/20 ${visuals.accentColor}`}
           >
             <span
-              className={`w-2 h-2 rounded-full bg-gradient-to-r ${gradientClass} animate-pulse mr-2 inline-block`}
+              className={`w-2 h-2 rounded-full bg-gradient-to-r ${gradientClass} animate-pulse me-2 inline-block`}
             />
-            {hero.tagline}
+            {tx(hero.tagline)}
           </Badge>
           {visuals.badgeText && (
-            <Badge className={`ml-3 px-3 py-1 ${visuals.badgeColor} text-white border-0`}>
-              {visuals.badgeText}
+            <Badge className={`ms-3 px-3 py-1 ${visuals.badgeColor} text-white border-0`}>
+              {tx(visuals.badgeText)}
             </Badge>
           )}
         </div>
 
         {/* Main headline */}
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
-          {hero.headline}{' '}
+          {tx(hero.headline)}{' '}
           <span className={`bg-gradient-to-r ${gradientClass} text-foreground`}>
-            {hero.highlightedText}
+            {tx(hero.highlightedText)}
           </span>
         </h1>
 
         {/* Subheadline */}
-        <p className="text-xl md:text-2xl text-gray-400 mb-4">{hero.subheadline}</p>
+        <p className="text-xl md:text-2xl text-gray-400 mb-4">{tx(hero.subheadline)}</p>
 
         {/* Description */}
-        <p className="max-w-3xl mx-auto text-base text-gray-500 mb-8">{hero.description}</p>
+        <p className="max-w-3xl mx-auto text-base text-gray-500 mb-8">{tx(hero.description)}</p>
 
         {/* Metrics Preview */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
@@ -97,19 +98,19 @@ export function TierHero({ content }: TierHeroProps) {
                 <div
                   className={`text-3xl font-bold bg-gradient-to-r ${gradientClass} text-foreground`}
                 >
-                  {metric.value}
+                  {tx(metric.value)}
                 </div>
                 <SmartTooltip
-                  content={metricTooltips[metric.label] || metric.description}
+                  content={metricTooltips[metric.label] || tx(metric.description)}
                   position="bottom"
                   showIcon
                   iconType="info"
                 >
                   <span className="text-sm text-gray-400 mt-1 cursor-help border-b border-dashed border-gray-600">
-                    {metric.label}
+                    {tx(metric.label)}
                   </span>
                 </SmartTooltip>
-                <div className="text-xs text-gray-600 mt-0.5">{metric.description}</div>
+                <div className="text-xs text-gray-600 mt-0.5">{tx(metric.description)}</div>
               </CardContent>
             </Card>
           ))}
@@ -122,8 +123,8 @@ export function TierHero({ content }: TierHeroProps) {
             size="lg"
             className={`group bg-gradient-to-r ${gradientClass} hover:opacity-90 text-white font-semibold px-8 py-6 text-lg shadow-lg transition-opacity`}
           >
-            {hero.primaryCta}
-            <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+            {tx(hero.primaryCta)}
+            <ArrowRightIcon className="rtl-flip w-5 h-5 ms-2 group-hover:translate-x-1 transition-transform" />
           </Button>
 
           <Button
@@ -132,8 +133,8 @@ export function TierHero({ content }: TierHeroProps) {
             className="group border-foreground/20 text-white hover:bg-foreground/10 px-8 py-6 text-lg"
             onClick={() => navigate('/contact')}
           >
-            <PlayIcon className="w-5 h-5 mr-2" />
-            {hero.secondaryCta}
+            <PlayIcon className="w-5 h-5 me-2" />
+            {tx(hero.secondaryCta)}
           </Button>
         </div>
 
@@ -142,14 +143,14 @@ export function TierHero({ content }: TierHeroProps) {
           {hero.trustBadges.map((badge, i) => (
             <div key={i} className="flex items-center gap-2 text-gray-400">
               <CheckIcon className="w-4 h-4 text-green-500" />
-              <span className="text-sm">{badge}</span>
+              <span className="text-sm">{tx(badge)}</span>
             </div>
           ))}
         </div>
 
         {/* Plan Navigation */}
         <div className="mt-12 pt-8 border-t border-foreground/10">
-          <p className="text-sm text-gray-500 mb-4">Compare plans:</p>
+          <p className="text-sm text-gray-500 mb-4">{tx('Compare plans:')}</p>
           <div className="flex items-center justify-center gap-4">
             {['starter', 'professional', 'enterprise'].map((tier) => (
               <Button
@@ -163,7 +164,7 @@ export function TierHero({ content }: TierHeroProps) {
                     : 'text-gray-400 hover:text-white'
                 }
               >
-                {tier.charAt(0).toUpperCase() + tier.slice(1)}
+                {tx(tier.charAt(0).toUpperCase() + tier.slice(1))}
               </Button>
             ))}
           </div>

@@ -11,6 +11,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { MessageSquarePlus, X, Bug, Sparkles, MessageCircle, Send, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/components/ui/use-toast';
+import { tx } from '@/i18n/tx';
 
 /* ------------------------------------------------------------------ */
 /*  Types & constants                                                  */
@@ -88,8 +89,8 @@ export function FeedbackWidget() {
     }
 
     toast({
-      title: 'Thank you for your feedback!',
-      description: 'Your input helps us improve Stratum AI.',
+      title: tx('Thank you for your feedback!'),
+      description: tx('Your input helps us improve Stratum AI.'),
     });
 
     // Reset & close
@@ -113,13 +114,13 @@ export function FeedbackWidget() {
             whileHover={{ scale: 1.12 }}
             whileTap={{ scale: 0.92 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-36 right-4 w-12 h-12 rounded-full text-primary-foreground shadow-lg hover:shadow-xl transition-shadow z-40 flex items-center justify-center"
+            className="fixed bottom-36 end-4 w-12 h-12 rounded-full text-primary-foreground shadow-lg hover:shadow-xl transition-shadow z-40 flex items-center justify-center"
             style={{
               background: 'hsl(var(--accent))',
               boxShadow: '0 0 25px hsl(var(--accent) / 0.35)',
             }}
-            title="Send Feedback"
-            aria-label="Open feedback form"
+            title={tx('Send Feedback')}
+            aria-label={tx('Open feedback form')}
           >
             <MessageSquarePlus className="w-5 h-5" />
           </motion.button>
@@ -135,7 +136,7 @@ export function FeedbackWidget() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            className="fixed bottom-36 right-4 w-[380px] max-w-[calc(100vw-2rem)] max-h-[520px] rounded-2xl border border-primary/20 shadow-2xl flex flex-col overflow-hidden z-50"
+            className="fixed bottom-36 end-4 w-[380px] max-w-[calc(100vw-2rem)] max-h-[520px] rounded-2xl border border-primary/20 shadow-2xl flex flex-col overflow-hidden z-50"
             style={{
               background: 'hsl(var(--card))',
               boxShadow: '0 0 40px hsl(var(--accent) / 0.15), 0 8px 32px rgba(0,0,0,0.4)',
@@ -149,14 +150,14 @@ export function FeedbackWidget() {
                   <Heart className="w-4 h-4 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Send Feedback</h3>
-                  <p className="text-[11px] text-foreground/40">Help us improve Stratum AI</p>
+                  <h3 className="text-sm font-semibold text-white">{tx('Send Feedback')}</h3>
+                  <p className="text-[11px] text-foreground/40">{tx('Help us improve Stratum AI')}</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 rounded-lg text-foreground/40 hover:text-white hover:bg-foreground/5 transition-colors"
-                aria-label="Close feedback"
+                aria-label={tx('Close feedback')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -167,7 +168,7 @@ export function FeedbackWidget() {
               {/* Rating */}
               <div>
                 <label className="block text-xs font-medium text-foreground/50 mb-3">
-                  How's your experience? <span className="text-primary">*</span>
+                  {tx('How\'s your experience?')} <span className="text-primary">*</span>
                 </label>
                 <div className="flex justify-center gap-3">
                   {ratings.map((r) => (
@@ -180,7 +181,7 @@ export function FeedbackWidget() {
                           ? 'bg-primary/15 ring-2 ring-primary/40 scale-110'
                           : 'opacity-50 hover:opacity-100 hover:bg-foreground/5'
                       )}
-                      aria-label={r.label}
+                      aria-label={tx(r.label)}
                     >
                       <span className="text-2xl leading-none">{r.emoji}</span>
                       <span
@@ -192,7 +193,7 @@ export function FeedbackWidget() {
                               : 'hsl(var(--foreground) / 0.35)',
                         }}
                       >
-                        {r.label}
+                        {tx(r.label)}
                       </span>
                     </button>
                   ))}
@@ -202,7 +203,7 @@ export function FeedbackWidget() {
               {/* Category */}
               <div>
                 <label className="block text-xs font-medium text-foreground/50 mb-3">
-                  Category <span className="text-foreground/25">(optional)</span>
+                  {tx('Category')} <span className="text-foreground/25">{tx('(optional)')}</span>
                 </label>
                 <div className="flex gap-2">
                   {categories.map((cat) => {
@@ -219,7 +220,7 @@ export function FeedbackWidget() {
                         )}
                       >
                         <Icon className="w-3.5 h-3.5" />
-                        {cat.label}
+                        {tx(cat.label)}
                       </button>
                     );
                   })}
@@ -229,12 +230,12 @@ export function FeedbackWidget() {
               {/* Comment */}
               <div>
                 <label className="block text-xs font-medium text-foreground/50 mb-3">
-                  Tell us more <span className="text-foreground/25">(optional)</span>
+                  {tx('Tell us more')} <span className="text-foreground/25">{tx('(optional)')}</span>
                 </label>
                 <textarea
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="What can we do better?"
+                  placeholder={tx('What can we do better?')}
                   rows={3}
                   className="w-full bg-muted border border-primary/10 rounded-xl px-4 py-3 text-foreground text-sm placeholder-foreground/25 focus:outline-none focus:border-primary/40 transition-colors resize-none"
                 />
@@ -254,7 +255,7 @@ export function FeedbackWidget() {
                 )}
               >
                 <Send className="w-4 h-4" />
-                Submit Feedback
+                {tx('Submit Feedback')}
               </button>
             </div>
           </motion.div>

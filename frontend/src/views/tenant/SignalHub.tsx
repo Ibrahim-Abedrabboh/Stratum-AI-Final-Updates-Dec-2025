@@ -23,6 +23,7 @@ import {
 import { useEmqIncidents, useEmqScore, useEmqVolatility, useSignalHealth } from '@/api/hooks'
 import type { PlatformHealthRow, SignalHealthStatus } from '@/api/trustLayer'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 const STATUS_VARIANT: Record<SignalHealthStatus, StatusPillVariant> = {
   ok: 'healthy',
@@ -54,7 +55,7 @@ function PlatformCard({ row }: { row: PlatformHealthRow }) {
       <dl className="space-y-1 text-sm">
         {metrics.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-2">
-            <dt className="text-muted-foreground">{label}</dt>
+            <dt className="text-muted-foreground">{tx(label)}</dt>
             <dd className="font-mono tabular-nums text-foreground">{value}</dd>
           </div>
         ))}
@@ -67,10 +68,10 @@ function TextList({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null
   return (
     <div>
-      <h4 className="mb-1 text-sm font-medium text-foreground">{title}</h4>
+      <h4 className="mb-1 text-sm font-medium text-foreground">{tx(title)}</h4>
       <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>{tx(item)}</li>
         ))}
       </ul>
     </div>
@@ -116,14 +117,14 @@ export default function SignalHub() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Signal Hub</h1>
-            <p className="text-muted-foreground">Diagnose signal issues, recover fast</p>
+            <h1 className="text-2xl font-bold text-foreground">{tx('Signal Hub')}</h1>
+            <p className="text-muted-foreground">{tx('Diagnose signal issues, recover fast')}</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2">
               <SignalIcon className="h-5 w-5 text-primary" aria-hidden="true" />
               <span className="font-semibold text-foreground">{emqScore ?? '—'}</span>
-              <span className="text-muted-foreground">EMQ</span>
+              <span className="text-muted-foreground">{tx('EMQ')}</span>
             </div>
             <div data-tour="volatility-badge">
               {svi === null ? (
@@ -141,7 +142,7 @@ export default function SignalHub() {
               className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ArrowPathIcon className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
-              {isRefreshing ? 'Refreshing...' : 'Refresh All'}
+              {isRefreshing ? tx('Refreshing...') : tx('Refresh All')}
             </button>
           </div>
         </div>
@@ -156,7 +157,7 @@ export default function SignalHub() {
             ))
           ) : (
             <Card className="col-span-full p-6 text-center text-muted-foreground">
-              {stateText(healthQuery)}
+              {tx(stateText(healthQuery))}
             </Card>
           )}
         </div>
@@ -166,7 +167,7 @@ export default function SignalHub() {
             <div data-tour="emq-drivers">
               {emqScore === null ? (
                 <Card className="p-6 text-center text-muted-foreground">
-                  {stateText(emqQuery)}
+                  {tx(stateText(emqQuery))}
                 </Card>
               ) : (
                 <EmqScoreCard score={emqScore} showDrivers={false} />

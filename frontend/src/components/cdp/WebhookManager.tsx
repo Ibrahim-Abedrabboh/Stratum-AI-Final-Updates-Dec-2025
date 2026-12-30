@@ -34,6 +34,7 @@ import {
   useUpdateWebhook,
   WebhookEventType,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Available event types
 const EVENT_TYPES: { value: WebhookEventType; label: string; description: string }[] = [
@@ -133,17 +134,17 @@ function WebhookForm({ webhook, onSave, onCancel }: WebhookFormProps) {
       {/* Basic info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5">Webhook Name</label>
+          <label className="block text-sm font-medium mb-1.5">{tx('Webhook Name')}</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., CRM Sync Webhook"
+            placeholder={tx('e.g., CRM Sync Webhook')}
             className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5">Endpoint URL</label>
+          <label className="block text-sm font-medium mb-1.5">{tx('Endpoint URL')}</label>
           <input
             type="url"
             value={url}
@@ -156,7 +157,7 @@ function WebhookForm({ webhook, onSave, onCancel }: WebhookFormProps) {
 
       {/* Event types */}
       <div>
-        <label className="block text-sm font-medium mb-3">Event Types</label>
+        <label className="block text-sm font-medium mb-3">{tx('Event Types')}</label>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {EVENT_TYPES.map((type) => (
             <div
@@ -182,9 +183,9 @@ function WebhookForm({ webhook, onSave, onCancel }: WebhookFormProps) {
                     <CheckCircle2 className="w-3 h-3 text-primary-foreground" />
                   )}
                 </div>
-                <span className="font-medium text-sm">{type.label}</span>
+                <span className="font-medium text-sm">{tx(type.label)}</span>
               </div>
-              <p className="text-xs text-muted-foreground">{type.description}</p>
+              <p className="text-xs text-muted-foreground">{tx(type.description)}</p>
             </div>
           ))}
         </div>
@@ -194,33 +195,33 @@ function WebhookForm({ webhook, onSave, onCancel }: WebhookFormProps) {
       <div className="p-4 rounded-lg border bg-muted/30">
         <h4 className="font-medium mb-3 flex items-center gap-2">
           <Settings className="w-4 h-4" />
-          Advanced Settings
+          {tx('Advanced Settings')}
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1.5">Max Retries</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('Max Retries')}</label>
             <select
               value={maxRetries}
               onChange={(e) => setMaxRetries(Number(e.target.value))}
               className="w-full px-3 py-2 rounded-lg border bg-background"
             >
-              <option value={0}>No retries</option>
-              <option value={1}>1 retry</option>
-              <option value={3}>3 retries</option>
-              <option value={5}>5 retries</option>
+              <option value={0}>{tx('No retries')}</option>
+              <option value={1}>{tx('1 retry')}</option>
+              <option value={3}>{tx('3 retries')}</option>
+              <option value={5}>{tx('5 retries')}</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1.5">Timeout (seconds)</label>
+            <label className="block text-sm font-medium mb-1.5">{tx('Timeout (seconds)')}</label>
             <select
               value={timeoutSeconds}
               onChange={(e) => setTimeoutSeconds(Number(e.target.value))}
               className="w-full px-3 py-2 rounded-lg border bg-background"
             >
-              <option value={10}>10 seconds</option>
-              <option value={30}>30 seconds</option>
-              <option value={60}>60 seconds</option>
-              <option value={120}>120 seconds</option>
+              <option value={10}>{tx('10 seconds')}</option>
+              <option value={30}>{tx('30 seconds')}</option>
+              <option value={60}>{tx('60 seconds')}</option>
+              <option value={120}>{tx('120 seconds')}</option>
             </select>
           </div>
         </div>
@@ -232,7 +233,7 @@ function WebhookForm({ webhook, onSave, onCancel }: WebhookFormProps) {
           onClick={onCancel}
           className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
         >
-          Cancel
+          {tx('Cancel')}
         </button>
         <button
           onClick={handleSubmit}
@@ -240,7 +241,7 @@ function WebhookForm({ webhook, onSave, onCancel }: WebhookFormProps) {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {webhook ? 'Update Webhook' : 'Create Webhook'}
+          {webhook ? tx('Update Webhook') : tx('Create Webhook')}
         </button>
       </div>
     </div>
@@ -268,7 +269,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
   const handleRotateSecret = async () => {
     if (
       confirm(
-        'Are you sure you want to rotate the secret key? This will invalidate the current key.'
+        tx('Are you sure you want to rotate the secret key? This will invalidate the current key.')
       )
     ) {
       await rotateMutation.mutateAsync(webhook.id);
@@ -308,8 +309,8 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button onClick={onBack} aria-label="Go back" className="p-2 rounded-lg hover:bg-muted transition-colors">
-            <ChevronRight className="w-5 h-5 rotate-180" />
+          <button onClick={onBack} aria-label={tx('Go back')} className="p-2 rounded-lg hover:bg-muted transition-colors">
+            <ChevronRight className="rtl-flip w-5 h-5 rotate-180" />
           </button>
           <div>
             <h2 className="text-xl font-semibold">{webhook.name}</h2>
@@ -330,7 +331,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
                 : 'bg-gray-500/10 text-gray-500 hover:bg-gray-500/20'
             )}
           >
-            {webhook.is_active ? 'Active' : 'Inactive'}
+            {webhook.is_active ? tx('Active') : tx('Inactive')}
           </button>
         </div>
       </div>
@@ -340,7 +341,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-medium flex items-center gap-2">
             <Play className="w-4 h-4" />
-            Test Webhook
+            {tx('Test Webhook')}
           </h3>
           <button
             onClick={handleTest}
@@ -352,7 +353,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
             ) : (
               <Play className="w-4 h-4" />
             )}
-            Send Test
+            {tx('Send Test')}
           </button>
         </div>
         {testResult && (
@@ -369,12 +370,12 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
             )}
             <div>
               <div className="font-medium">
-                {testResult.success ? 'Test Successful' : 'Test Failed'}
+                {testResult.success ? tx('Test Successful') : tx('Test Failed')}
               </div>
               <div className="text-sm text-muted-foreground">
                 {testResult.success
-                  ? `Status ${testResult.status_code} · ${testResult.response_time_ms}ms`
-                  : testResult.error}
+                  ? tx('Status {{status_code}} · {{response_time_ms}}ms', { status_code: testResult.status_code, response_time_ms: testResult.response_time_ms })
+                  : tx(testResult.error)}
               </div>
             </div>
           </div>
@@ -386,7 +387,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-medium flex items-center gap-2">
             <Shield className="w-4 h-4" />
-            Secret Key
+            {tx('Secret Key')}
           </h3>
           <button
             onClick={handleRotateSecret}
@@ -398,12 +399,12 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
-            Rotate Secret
+            {tx('Rotate Secret')}
           </button>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex-1 px-3 py-2 rounded-md bg-muted font-mono text-sm">
-            {showSecret ? webhook.secret_key || 'Secret not available' : '••••••••••••••••••••••••'}
+            {showSecret ? webhook.secret_key || tx('Secret not available') : '••••••••••••••••••••••••'}
           </div>
           <button
             onClick={() => setShowSecret(!showSecret)}
@@ -424,20 +425,20 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
           </button>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          Use this secret to verify webhook signatures using HMAC-SHA256
+          {tx('Use this secret to verify webhook signatures using HMAC-SHA256')}
         </p>
       </div>
 
       {/* Event types */}
       <div className="p-4 rounded-xl border bg-card">
-        <h3 className="font-medium mb-3">Subscribed Events</h3>
+        <h3 className="font-medium mb-3">{tx('Subscribed Events')}</h3>
         <div className="flex flex-wrap gap-2">
           {webhook.event_types.map((type) => (
             <span
               key={type}
               className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium"
             >
-              {type}
+              {tx(type)}
             </span>
           ))}
         </div>
@@ -446,31 +447,31 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Last Triggered</div>
+          <div className="text-sm text-muted-foreground">{tx('Last Triggered')}</div>
           <div className="font-semibold">
             {webhook.last_triggered_at
-              ? new Date(webhook.last_triggered_at).toLocaleDateString()
-              : 'Never'}
+              ? new Date(webhook.last_triggered_at).toLocaleDateString(dateLocale())
+              : tx('Never')}
           </div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Last Success</div>
+          <div className="text-sm text-muted-foreground">{tx('Last Success')}</div>
           <div className="font-semibold text-green-500">
             {webhook.last_success_at
-              ? new Date(webhook.last_success_at).toLocaleDateString()
-              : 'Never'}
+              ? new Date(webhook.last_success_at).toLocaleDateString(dateLocale())
+              : tx('Never')}
           </div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Last Failure</div>
+          <div className="text-sm text-muted-foreground">{tx('Last Failure')}</div>
           <div className="font-semibold text-red-500">
             {webhook.last_failure_at
-              ? new Date(webhook.last_failure_at).toLocaleDateString()
-              : 'Never'}
+              ? new Date(webhook.last_failure_at).toLocaleDateString(dateLocale())
+              : tx('Never')}
           </div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Failure Count</div>
+          <div className="text-sm text-muted-foreground">{tx('Failure Count')}</div>
           <div className={cn('font-semibold', webhook.failure_count > 0 ? 'text-amber-500' : '')}>
             {webhook.failure_count}
           </div>
@@ -479,26 +480,26 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
 
       {/* Configuration */}
       <div className="p-4 rounded-xl border bg-muted/30">
-        <h3 className="font-medium mb-3">Configuration</h3>
+        <h3 className="font-medium mb-3">{tx('Configuration')}</h3>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <span className="text-muted-foreground">Max Retries:</span>
-            <span className="font-medium ml-2">{webhook.max_retries}</span>
+            <span className="text-muted-foreground">{tx('Max Retries:')}</span>
+            <span className="font-medium ms-2">{webhook.max_retries}</span>
           </div>
           <div>
-            <span className="text-muted-foreground">Timeout:</span>
-            <span className="font-medium ml-2">{webhook.timeout_seconds}s</span>
+            <span className="text-muted-foreground">{tx('Timeout:')}</span>
+            <span className="font-medium ms-2">{webhook.timeout_seconds}s</span>
           </div>
           <div>
-            <span className="text-muted-foreground">Created:</span>
-            <span className="font-medium ml-2">
-              {new Date(webhook.created_at).toLocaleDateString()}
+            <span className="text-muted-foreground">{tx('Created:')}</span>
+            <span className="font-medium ms-2">
+              {new Date(webhook.created_at).toLocaleDateString(dateLocale())}
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground">Updated:</span>
-            <span className="font-medium ml-2">
-              {new Date(webhook.updated_at).toLocaleDateString()}
+            <span className="text-muted-foreground">{tx('Updated:')}</span>
+            <span className="font-medium ms-2">
+              {new Date(webhook.updated_at).toLocaleDateString(dateLocale())}
             </span>
           </div>
         </div>
@@ -529,7 +530,7 @@ export function WebhookManager() {
   };
 
   const handleDelete = async (webhookId: string) => {
-    if (confirm('Are you sure you want to delete this webhook?')) {
+    if (confirm(tx('Are you sure you want to delete this webhook?'))) {
       await deleteMutation.mutateAsync(webhookId);
       refetch();
     }
@@ -580,10 +581,10 @@ export function WebhookManager() {
             }}
             className="p-2 rounded-lg hover:bg-muted transition-colors"
           >
-            <ChevronRight className="w-5 h-5 rotate-180" />
+            <ChevronRight className="rtl-flip w-5 h-5 rotate-180" />
           </button>
           <h2 className="text-xl font-semibold">
-            {selectedWebhook ? 'Edit Webhook' : 'Create Webhook'}
+            {selectedWebhook ? tx('Edit Webhook') : tx('Create Webhook')}
           </h2>
         </div>
         <WebhookForm
@@ -605,10 +606,10 @@ export function WebhookManager() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Webhook className="w-6 h-6 text-primary" />
-            Webhook Manager
+            {tx('Webhook Manager')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Configure webhook destinations for CDP events
+            {tx('Configure webhook destinations for CDP events')}
           </p>
         </div>
         <button
@@ -616,19 +617,19 @@ export function WebhookManager() {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          New Webhook
+          {tx('New Webhook')}
         </button>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search webhooks..."
-          className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          placeholder={tx('Search webhooks...')}
+          className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
         />
       </div>
 
@@ -640,16 +641,16 @@ export function WebhookManager() {
       ) : filteredWebhooks.length === 0 ? (
         <div className="text-center py-12 bg-card border rounded-xl">
           <Webhook className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="font-semibold mb-2">No webhooks configured</h3>
+          <h3 className="font-semibold mb-2">{tx('No webhooks configured')}</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Create a webhook to receive CDP events in real-time
+            {tx('Create a webhook to receive CDP events in real-time')}
           </p>
           <button
             onClick={() => setShowForm(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Create Webhook
+            {tx('Create Webhook')}
           </button>
         </div>
       ) : (
@@ -657,23 +658,23 @@ export function WebhookManager() {
           <table className="w-full">
             <thead>
               <tr className="border-b">
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                  Status
+                <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                  {tx('Status')}
                 </th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                  Name
+                <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                  {tx('Name')}
                 </th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                  URL
+                <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                  {tx('URL')}
                 </th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                  Events
+                <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                  {tx('Events')}
                 </th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                  Last Triggered
+                <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                  {tx('Last Triggered')}
                 </th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
-                  Actions
+                <th className="text-end py-3 px-4 text-sm font-medium text-muted-foreground">
+                  {tx('Actions')}
                 </th>
               </tr>
             </thead>
@@ -693,7 +694,7 @@ export function WebhookManager() {
                           webhook.is_active ? 'text-green-500' : 'text-gray-500'
                         )}
                       >
-                        {webhook.is_active ? 'Active' : 'Inactive'}
+                        {webhook.is_active ? tx('Active') : tx('Inactive')}
                       </span>
                     </div>
                   </td>
@@ -707,7 +708,7 @@ export function WebhookManager() {
                     <div className="flex flex-wrap gap-1">
                       {webhook.event_types.slice(0, 2).map((type) => (
                         <span key={type} className="px-2 py-0.5 rounded-full bg-muted text-xs">
-                          {type}
+                          {tx(type)}
                         </span>
                       ))}
                       {webhook.event_types.length > 2 && (
@@ -719,10 +720,10 @@ export function WebhookManager() {
                   </td>
                   <td className="py-3 px-4 text-sm text-muted-foreground">
                     {webhook.last_triggered_at
-                      ? new Date(webhook.last_triggered_at).toLocaleDateString()
-                      : 'Never'}
+                      ? new Date(webhook.last_triggered_at).toLocaleDateString(dateLocale())
+                      : tx('Never')}
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-end">
                     <div
                       className="flex items-center justify-end gap-1"
                       onClick={(e) => e.stopPropagation()}
@@ -730,14 +731,14 @@ export function WebhookManager() {
                       <button
                         onClick={() => handleEdit(webhook)}
                         className="p-1.5 rounded-md hover:bg-muted transition-colors"
-                        title="Edit"
+                        title={tx('Edit')}
                       >
                         <Settings className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(webhook.id)}
                         className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
-                        title="Delete"
+                        title={tx('Delete')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

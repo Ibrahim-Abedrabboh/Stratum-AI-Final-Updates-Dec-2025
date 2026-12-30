@@ -46,6 +46,7 @@ import {
   useSubmitTrustGateConfig,
 } from '@/api/onboarding';
 import { useToast } from '@/components/ui/use-toast';
+import { tx } from '@/i18n/tx';
 
 // Step configuration
 const STEPS: {
@@ -247,8 +248,8 @@ export default function Onboarding() {
         case 'business_profile':
           if (!formData.industry || !formData.monthlyAdSpend || !formData.teamSize) {
             toast({
-              title: 'Missing Information',
-              description: 'Please fill in all required fields.',
+              title: tx('Missing Information'),
+              description: tx('Please fill in all required fields.'),
               variant: 'destructive',
             });
             return;
@@ -266,8 +267,8 @@ export default function Onboarding() {
         case 'platform_selection':
           if (formData.platforms.length === 0) {
             toast({
-              title: 'Select Platforms',
-              description: 'Please select at least one ad platform.',
+              title: tx('Select Platforms'),
+              description: tx('Please select at least one ad platform.'),
               variant: 'destructive',
             });
             return;
@@ -280,8 +281,8 @@ export default function Onboarding() {
         case 'goals_setup':
           if (!formData.primaryKpi) {
             toast({
-              title: 'Select KPI',
-              description: 'Please select your primary KPI.',
+              title: tx('Select KPI'),
+              description: tx('Please select your primary KPI.'),
               variant: 'destructive',
             });
             return;
@@ -318,8 +319,8 @@ export default function Onboarding() {
           });
           // Final step - redirect to dashboard
           toast({
-            title: 'Setup Complete!',
-            description: 'Your account is ready. Redirecting to dashboard...',
+            title: tx('Setup Complete!'),
+            description: tx('Your account is ready. Redirecting to dashboard...'),
           });
           const id = setTimeout(() => {
             navigate('/dashboard/overview');
@@ -333,8 +334,8 @@ export default function Onboarding() {
       setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to save. Please try again.',
+        title: tx('Error'),
+        description: tx('Failed to save. Please try again.'),
         variant: 'destructive',
       });
     }
@@ -353,8 +354,8 @@ export default function Onboarding() {
     // Persist skip client-side so OnboardingGuard won't redirect back
     localStorage.setItem('stratum_onboarding_skipped', 'true');
     toast({
-      title: 'Onboarding Skipped',
-      description: 'You can complete setup later from Settings.',
+      title: tx('Onboarding Skipped'),
+      description: tx('You can complete setup later from Settings.'),
     });
     navigate('/dashboard/overview');
   };
@@ -388,11 +389,11 @@ export default function Onboarding() {
             <div className="h-10 w-10 rounded-xl  flex items-center justify-center shadow-glow">
               <span className="text-white font-bold text-xl">S</span>
             </div>
-            <span className="text-2xl font-bold">Stratum AI</span>
+            <span className="text-2xl font-bold">{tx('Stratum AI')}</span>
           </div>
-          <h1 className="text-3xl font-bold mb-2">Let's set up your account</h1>
+          <h1 className="text-3xl font-bold mb-2">{tx('Let\'s set up your account')}</h1>
           <p className="text-muted-foreground">
-            Complete these steps to get the most out of Stratum AI
+            {tx('Complete these steps to get the most out of Stratum AI')}
           </p>
         </div>
 
@@ -404,10 +405,9 @@ export default function Onboarding() {
                 <Zap className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className="font-semibold text-sm">Welcome to Stratum AI!</p>
+                <p className="font-semibold text-sm">{tx('Welcome to Stratum AI!')}</p>
                 <p className="text-sm text-muted-foreground">
-                  Customize your workspace in a few steps, or jump straight into the dashboard.
-                  You can always configure these settings later.
+                  {tx('Customize your workspace in a few steps, or jump straight into the dashboard. You can always configure these settings later.')}
                 </p>
               </div>
             </div>
@@ -423,7 +423,7 @@ export default function Onboarding() {
               )}
             >
               <SkipForward className="w-4 h-4" />
-              Skip & Go to Dashboard
+              {tx('Skip & Go to Dashboard')}
             </button>
           </div>
         )}
@@ -436,7 +436,7 @@ export default function Onboarding() {
               <Zap />
             </div>
             <div>
-              <div className="onboarding-title">Getting Started</div>
+              <div className="onboarding-title">{tx('Getting Started')}</div>
               <span className="onboarding-progress">{currentStep}/{STEPS.length}</span>
             </div>
           </div>
@@ -463,7 +463,7 @@ export default function Onboarding() {
                   disabled={isLocked}
                 >
                   {isCompleted ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
-                  <span className="hidden sm:inline">{s.title}</span>
+                  <span className="hidden sm:inline">{tx(s.title)}</span>
                 </button>
               );
             })}
@@ -477,8 +477,8 @@ export default function Onboarding() {
               <StepIcon className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold">{step.title}</h2>
-              <p className="text-sm text-muted-foreground">{step.description}</p>
+              <h2 className="text-xl font-semibold">{tx(step.title)}</h2>
+              <p className="text-sm text-muted-foreground">{tx(step.description)}</p>
             </div>
           </div>
 
@@ -489,7 +489,7 @@ export default function Onboarding() {
               <>
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Industry <span className="text-destructive">*</span>
+                    {tx('Industry')} <span className="text-destructive">*</span>
                   </label>
                   <select
                     value={formData.industry}
@@ -498,10 +498,10 @@ export default function Onboarding() {
                     }
                     className="w-full px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   >
-                    <option value="">Select your industry</option>
+                    <option value="">{tx('Select your industry')}</option>
                     {INDUSTRIES.map((i) => (
                       <option key={i.value} value={i.value}>
-                        {i.label}
+                        {tx(i.label)}
                       </option>
                     ))}
                   </select>
@@ -509,7 +509,7 @@ export default function Onboarding() {
 
                 {formData.industry === 'other' && (
                   <div>
-                    <label className="block text-sm font-medium mb-2">Specify Industry</label>
+                    <label className="block text-sm font-medium mb-2">{tx('Specify Industry')}</label>
                     <input
                       type="text"
                       value={formData.industryOther}
@@ -517,14 +517,14 @@ export default function Onboarding() {
                         setFormData((prev) => ({ ...prev, industryOther: e.target.value }))
                       }
                       className="w-full px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      placeholder="Enter your industry"
+                      placeholder={tx('Enter your industry')}
                     />
                   </div>
                 )}
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Monthly Ad Spend <span className="text-destructive">*</span>
+                    {tx('Monthly Ad Spend')} <span className="text-destructive">*</span>
                   </label>
                   <select
                     value={formData.monthlyAdSpend}
@@ -536,10 +536,10 @@ export default function Onboarding() {
                     }
                     className="w-full px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   >
-                    <option value="">Select your monthly spend</option>
+                    <option value="">{tx('Select your monthly spend')}</option>
                     {AD_SPEND_RANGES.map((r) => (
                       <option key={r.value} value={r.value}>
-                        {r.label}
+                        {tx(r.label)}
                       </option>
                     ))}
                   </select>
@@ -547,7 +547,7 @@ export default function Onboarding() {
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Marketing Team Size <span className="text-destructive">*</span>
+                    {tx('Marketing Team Size')} <span className="text-destructive">*</span>
                   </label>
                   <select
                     value={formData.teamSize}
@@ -556,26 +556,26 @@ export default function Onboarding() {
                     }
                     className="w-full px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   >
-                    <option value="">Select team size</option>
+                    <option value="">{tx('Select team size')}</option>
                     {TEAM_SIZES.map((t) => (
                       <option key={t.value} value={t.value}>
-                        {t.label}
+                        {tx(t.label)}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">Company Website</label>
+                  <label className="block text-sm font-medium mb-2">{tx('Company Website')}</label>
                   <div className="relative">
-                    <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Globe className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <input
                       type="url"
                       value={formData.companyWebsite}
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, companyWebsite: e.target.value }))
                       }
-                      className="w-full pl-10 pr-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder="https://yourcompany.com"
                     />
                   </div>
@@ -592,7 +592,7 @@ export default function Onboarding() {
                     type="button"
                     onClick={() => togglePlatform(p.value)}
                     className={cn(
-                      'p-4 rounded-xl border-2 text-left transition-colors',
+                      'p-4 rounded-xl border-2 text-start transition-colors',
                       formData.platforms.includes(p.value)
                         ? 'border-primary bg-primary/5'
                         : 'border-muted hover:border-muted-foreground/50'
@@ -608,13 +608,13 @@ export default function Onboarding() {
                         {p.value[0].toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-medium">{p.label}</p>
+                        <p className="font-medium">{tx(p.label)}</p>
                         <p className="text-sm text-muted-foreground">
-                          {formData.platforms.includes(p.value) ? 'Selected' : 'Click to select'}
+                          {formData.platforms.includes(p.value) ? tx('Selected') : tx('Click to select')}
                         </p>
                       </div>
                       {formData.platforms.includes(p.value) && (
-                        <Check className="w-5 h-5 text-primary ml-auto" />
+                        <Check className="w-5 h-5 text-primary ms-auto" />
                       )}
                     </div>
                   </button>
@@ -627,7 +627,7 @@ export default function Onboarding() {
               <>
                 <div>
                   <label className="block text-sm font-medium mb-3">
-                    Primary KPI <span className="text-destructive">*</span>
+                    {tx('Primary KPI')} <span className="text-destructive">*</span>
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {KPIS.map((kpi) => (
@@ -642,8 +642,8 @@ export default function Onboarding() {
                             : 'border-muted hover:border-muted-foreground/50'
                         )}
                       >
-                        <p className="font-medium">{kpi.label}</p>
-                        <p className="text-xs text-muted-foreground">{kpi.description}</p>
+                        <p className="font-medium">{tx(kpi.label)}</p>
+                        <p className="text-xs text-muted-foreground">{tx(kpi.description)}</p>
                       </button>
                     ))}
                   </div>
@@ -651,7 +651,7 @@ export default function Onboarding() {
 
                 {(formData.primaryKpi === 'roas' || formData.primaryKpi === 'revenue') && (
                   <div>
-                    <label className="block text-sm font-medium mb-2">Target ROAS</label>
+                    <label className="block text-sm font-medium mb-2">{tx('Target ROAS')}</label>
                     <div className="relative">
                       <input
                         type="number"
@@ -664,7 +664,7 @@ export default function Onboarding() {
                         className="w-full px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                         placeholder="e.g., 3.5"
                       />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+                      <span className="absolute end-4 top-1/2 -translate-y-1/2 text-muted-foreground">
                         x
                       </span>
                     </div>
@@ -674,10 +674,10 @@ export default function Onboarding() {
                 {(formData.primaryKpi === 'cpa' || formData.primaryKpi === 'cpl') && (
                   <div>
                     <label className="block text-sm font-medium mb-2">
-                      Target {formData.primaryKpi.toUpperCase()}
+                      {tx('Target {{primaryKpi}}', { primaryKpi: formData.primaryKpi.toUpperCase() })}
                     </label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <DollarSign className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                       <input
                         type="number"
                         step="0.01"
@@ -686,7 +686,7 @@ export default function Onboarding() {
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, targetCpa: e.target.value }))
                         }
-                        className="w-full pl-10 pr-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                         placeholder="e.g., 25.00"
                       />
                     </div>
@@ -694,9 +694,9 @@ export default function Onboarding() {
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">Monthly Budget</label>
+                  <label className="block text-sm font-medium mb-2">{tx('Monthly Budget')}</label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <DollarSign className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <input
                       type="number"
                       step="100"
@@ -705,7 +705,7 @@ export default function Onboarding() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, monthlyBudget: e.target.value }))
                       }
-                      className="w-full pl-10 pr-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder="e.g., 50000"
                     />
                   </div>
@@ -713,7 +713,7 @@ export default function Onboarding() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Currency</label>
+                    <label className="block text-sm font-medium mb-2">{tx('Currency')}</label>
                     <select
                       value={formData.currency}
                       onChange={(e) =>
@@ -721,14 +721,14 @@ export default function Onboarding() {
                       }
                       className="w-full px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     >
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
-                      <option value="GBP">GBP</option>
-                      <option value="AED">AED</option>
+                      <option value="USD">{tx('USD')}</option>
+                      <option value="EUR">{tx('EUR')}</option>
+                      <option value="GBP">{tx('GBP')}</option>
+                      <option value="AED">{tx('AED')}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Timezone</label>
+                    <label className="block text-sm font-medium mb-2">{tx('Timezone')}</label>
                     <input
                       type="text"
                       value={formData.timezone}
@@ -756,7 +756,7 @@ export default function Onboarding() {
                           setFormData((prev) => ({ ...prev, automationMode: mode.value }))
                         }
                         className={cn(
-                          'w-full p-4 rounded-xl border-2 text-left transition-[width]',
+                          'w-full p-4 rounded-xl border-2 text-start transition-[width]',
                           formData.automationMode === mode.value
                             ? 'border-primary bg-primary/5'
                             : 'border-muted hover:border-muted-foreground/50'
@@ -767,8 +767,8 @@ export default function Onboarding() {
                             <ModeIcon className="w-5 h-5 text-primary" />
                           </div>
                           <div className="flex-1">
-                            <p className="font-medium">{mode.label}</p>
-                            <p className="text-sm text-muted-foreground">{mode.description}</p>
+                            <p className="font-medium">{tx(mode.label)}</p>
+                            <p className="text-sm text-muted-foreground">{tx(mode.description)}</p>
                           </div>
                           {formData.automationMode === mode.value && (
                             <Check className="w-5 h-5 text-primary" />
@@ -781,7 +781,7 @@ export default function Onboarding() {
 
                 <div className="pt-6 border-t space-y-4">
                   <h3 className="font-medium flex items-center gap-2">
-                    <Bell className="w-4 h-4" /> Notifications
+                    <Bell className="w-4 h-4" /> {tx('Notifications')}
                   </h3>
                   <div className="space-y-3">
                     <label className="flex items-center gap-3 cursor-pointer">
@@ -796,7 +796,7 @@ export default function Onboarding() {
                         }
                         className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
                       />
-                      <span className="text-sm">Email notifications</span>
+                      <span className="text-sm">{tx('Email notifications')}</span>
                     </label>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
@@ -810,7 +810,7 @@ export default function Onboarding() {
                         }
                         className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
                       />
-                      <span className="text-sm">Slack notifications</span>
+                      <span className="text-sm">{tx('Slack notifications')}</span>
                     </label>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
@@ -824,7 +824,7 @@ export default function Onboarding() {
                         }
                         className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
                       />
-                      <span className="text-sm">WhatsApp notifications</span>
+                      <span className="text-sm">{tx('WhatsApp notifications')}</span>
                     </label>
                   </div>
                 </div>
@@ -838,11 +838,9 @@ export default function Onboarding() {
                   <div className="flex items-start gap-3">
                     <Shield className="w-5 h-5 text-primary mt-0.5" />
                     <div>
-                      <p className="font-medium text-sm">Trust Gate Protection</p>
+                      <p className="font-medium text-sm">{tx('Trust Gate Protection')}</p>
                       <p className="text-sm text-muted-foreground">
-                        The Trust Gate ensures automation only executes when your data quality is
-                        high enough. This protects you from making decisions based on unreliable
-                        data.
+                        {tx('The Trust Gate ensures automation only executes when your data quality is high enough. This protects you from making decisions based on unreliable data.')}
                       </p>
                     </div>
                   </div>
@@ -850,9 +848,9 @@ export default function Onboarding() {
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Autopilot Threshold
-                    <span className="text-muted-foreground ml-2">
-                      (Score required for auto-execution)
+                    {tx('Autopilot Threshold')}
+                    <span className="text-muted-foreground ms-2">
+                      {tx('(Score required for auto-execution)')}
                     </span>
                   </label>
                   <div className="flex items-center gap-4">
@@ -874,14 +872,14 @@ export default function Onboarding() {
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Higher = safer but less automation. Recommended: 70
+                    {tx('Higher = safer but less automation. Recommended: 70')}
                   </p>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Alert Threshold
-                    <span className="text-muted-foreground ml-2">(Score to trigger warnings)</span>
+                    {tx('Alert Threshold')}
+                    <span className="text-muted-foreground ms-2">{tx('(Score to trigger warnings)')}</span>
                   </label>
                   <div className="flex items-center gap-4">
                     <input
@@ -905,10 +903,10 @@ export default function Onboarding() {
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Require Approval Above (Budget)
+                    {tx('Require Approval Above (Budget)')}
                   </label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <DollarSign className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <input
                       type="number"
                       step="100"
@@ -920,17 +918,17 @@ export default function Onboarding() {
                           requireApprovalAbove: e.target.value,
                         }))
                       }
-                      className="w-full pl-10 pr-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      placeholder="Leave empty for no limit"
+                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      placeholder={tx('Leave empty for no limit')}
                     />
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Budget changes above this amount will always require approval
+                    {tx('Budget changes above this amount will always require approval')}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">Max Daily Auto-Actions</label>
+                  <label className="block text-sm font-medium mb-2">{tx('Max Daily Auto-Actions')}</label>
                   <input
                     type="number"
                     min="1"
@@ -945,7 +943,7 @@ export default function Onboarding() {
                     className="w-full px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                   <p className="text-xs text-muted-foreground mt-1">
-                    Maximum automatic actions allowed per day
+                    {tx('Maximum automatic actions allowed per day')}
                   </p>
                 </div>
               </>
@@ -961,7 +959,7 @@ export default function Onboarding() {
               className="px-4 py-2 rounded-lg border border-muted-foreground/20 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 hover:bg-muted/50 transition-colors flex items-center gap-2 disabled:opacity-50"
             >
               <SkipForward className="w-4 h-4" />
-              Skip setup
+              {tx('Skip setup')}
             </button>
 
             <div className="flex items-center gap-3">
@@ -972,8 +970,8 @@ export default function Onboarding() {
                   disabled={isSubmitting}
                   className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors flex items-center gap-2"
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                  Back
+                  <ChevronLeft className="rtl-flip w-4 h-4" />
+                  {tx('Back')}
                 </button>
               )}
               <button
@@ -990,17 +988,17 @@ export default function Onboarding() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Saving...
+                    {tx('Saving...')}
                   </>
                 ) : currentStep === STEPS.length - 1 ? (
                   <>
-                    Complete Setup
+                    {tx('Complete Setup')}
                     <Check className="w-4 h-4" />
                   </>
                 ) : (
                   <>
-                    Continue
-                    <ChevronRight className="w-4 h-4" />
+                    {tx('Continue')}
+                    <ChevronRight className="rtl-flip w-4 h-4" />
                   </>
                 )}
               </button>
@@ -1010,7 +1008,7 @@ export default function Onboarding() {
 
         {/* Footer */}
         <p className="text-center text-xs text-muted-foreground mt-8">
-          You can always change these settings later from your account settings.
+          {tx('You can always change these settings later from your account settings.')}
         </p>
       </div>
     </div>

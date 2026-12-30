@@ -7,6 +7,7 @@ import React, { useState, useMemo } from 'react'
 import { ArrowUp, ArrowDown, Filter, Search, RefreshCw } from 'lucide-react'
 import { cn, formatCurrency } from '@/lib/utils'
 import { Campaign, TableSortConfig } from '@/types/dashboard'
+import { tx } from '@/i18n/tx'
 
 interface CampaignTableProps {
   campaigns: Campaign[]
@@ -95,7 +96,7 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
   }> = ({ label, sortKey, align = 'left' }) => {
     const isSorted = sortConfig.key === sortKey
     const alignClass =
-      align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left'
+      align === 'center' ? 'text-center' : align === 'right' ? 'text-end' : 'text-start'
 
     return (
       <th
@@ -112,10 +113,10 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
             'focus:outline-none focus-visible:text-foreground focus-visible:underline',
             align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start'
           )}
-          aria-label={`Sort by ${label} ${isSorted ? (sortConfig.direction === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
+          aria-label={tx('Sort by {{label}} {{isSorted}}', { label: tx(label), isSorted: isSorted ? (sortConfig.direction === 'asc' ? tx('descending') : tx('ascending')) : tx('ascending') })}
           aria-sort={isSorted ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : undefined}
         >
-          {label}
+          {tx(label)}
           {isSorted &&
             (sortConfig.direction === 'asc' ? (
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -133,25 +134,25 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
       <div className="px-6 py-4 border-b">
         <div className="flex items-center gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search campaigns..."
+              placeholder={tx('Search campaigns...')}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full pl-10 pr-4 py-2 border rounded-lg bg-background text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
-              aria-label="Search campaigns by name or platform"
+              className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+              aria-label={tx('Search campaigns by name or platform')}
             />
           </div>
           <button
             className="inline-flex items-center px-4 py-2 border rounded-lg text-sm font-medium text-foreground bg-background hover:bg-muted transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            aria-label="Filter campaigns"
+            aria-label={tx('Filter campaigns')}
           >
-            <Filter className="h-5 w-5 mr-2" aria-hidden="true" />
-            Filter
+            <Filter className="h-5 w-5 me-2" aria-hidden="true" />
+            {tx('Filter')}
           </button>
         </div>
       </div>
@@ -161,17 +162,17 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
         <table className="min-w-full divide-y divide-border">
           <thead className="bg-muted/50">
             <tr>
-              <ColumnHeader label="Campaign Name" sortKey="campaign_name" />
-              <ColumnHeader label="Platform" sortKey="platform" />
-              {showPriceMetrics && <ColumnHeader label="Spend" sortKey="spend" align="right" />}
-              {showPriceMetrics && <ColumnHeader label="Revenue" sortKey="revenue" align="right" />}
-              {showPriceMetrics && <ColumnHeader label="ROAS" sortKey="roas" align="center" />}
-              {showPriceMetrics && <ColumnHeader label="CPA" sortKey="cpa" align="right" />}
-              <ColumnHeader label="Conversions" sortKey="conversions" align="center" />
-              <ColumnHeader label="CTR" sortKey="ctr" align="center" />
+              <ColumnHeader label={tx('Campaign Name')} sortKey="campaign_name" />
+              <ColumnHeader label={tx('Platform')} sortKey="platform" />
+              {showPriceMetrics && <ColumnHeader label={tx('Spend')} sortKey="spend" align="right" />}
+              {showPriceMetrics && <ColumnHeader label={tx('Revenue')} sortKey="revenue" align="right" />}
+              {showPriceMetrics && <ColumnHeader label={tx('ROAS')} sortKey="roas" align="center" />}
+              {showPriceMetrics && <ColumnHeader label={tx('CPA')} sortKey="cpa" align="right" />}
+              <ColumnHeader label={tx('Conversions')} sortKey="conversions" align="center" />
+              <ColumnHeader label={tx('CTR')} sortKey="ctr" align="center" />
               {onSyncCampaign && (
                 <th className="px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider text-center">
-                  Sync
+                  {tx('Sync')}
                 </th>
               )}
             </tr>
@@ -186,21 +187,21 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
                 <td className="px-6 py-4 md:whitespace-nowrap">
                   <div className="text-sm font-medium text-foreground">{campaign.campaign_name}</div>
                   <div className="text-xs text-muted-foreground">
-                    {campaign.campaign_type} &bull; {campaign.region}
+                    {tx(campaign.campaign_type)} &bull; {campaign.region}
                   </div>
                 </td>
                 <td className="px-6 py-4 md:whitespace-nowrap">
                   <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-primary/10 text-primary">
-                    {campaign.platform}
+                    {tx(campaign.platform)}
                   </span>
                 </td>
                 {showPriceMetrics && (
-                  <td className="px-6 py-4 md:whitespace-nowrap text-sm text-foreground text-right">
+                  <td className="px-6 py-4 md:whitespace-nowrap text-sm text-foreground text-end">
                     {formatCurrency(campaign.spend)}
                   </td>
                 )}
                 {showPriceMetrics && (
-                  <td className="px-6 py-4 md:whitespace-nowrap text-sm text-foreground text-right">
+                  <td className="px-6 py-4 md:whitespace-nowrap text-sm text-foreground text-end">
                     {formatCurrency(campaign.revenue)}
                   </td>
                 )}
@@ -212,7 +213,7 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
                   </td>
                 )}
                 {showPriceMetrics && (
-                  <td className="px-6 py-4 md:whitespace-nowrap text-sm text-foreground text-right">
+                  <td className="px-6 py-4 md:whitespace-nowrap text-sm text-foreground text-end">
                     {formatCurrency(campaign.cpa)}
                   </td>
                 )}
@@ -231,8 +232,8 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
                       }}
                       disabled={syncingCampaignId === campaign.campaign_id}
                       className="inline-flex items-center justify-center w-8 h-8 rounded-md hover:bg-muted transition-colors disabled:opacity-50"
-                      aria-label={`Sync ${campaign.campaign_name}`}
-                      title={`Sync ${campaign.campaign_name} from ${campaign.platform}`}
+                      aria-label={tx('Sync {{campaign_name}}', { campaign_name: campaign.campaign_name })}
+                      title={tx('Sync {{campaign_name}} from {{platform}}', { campaign_name: campaign.campaign_name, platform: tx(campaign.platform) })}
                     >
                       <RefreshCw
                         className={cn(
@@ -253,9 +254,7 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
       {totalPages > 1 && (
         <div className="px-6 py-4 border-t flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Showing {(currentPage - 1) * pageSize + 1} to{' '}
-            {Math.min(currentPage * pageSize, sortedCampaigns.length)} of {sortedCampaigns.length}{' '}
-            campaigns
+            {tx('Showing {{currentPage}} to {{currentPage2}} of {{count}} campaigns', { currentPage: (currentPage - 1) * pageSize + 1, currentPage2: Math.min(currentPage * pageSize, sortedCampaigns.length), count: sortedCampaigns.length })}
           </div>
           <div className="flex gap-2">
             <button
@@ -263,17 +262,17 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
               disabled={currentPage === 1}
               className="px-4 py-2 border rounded-lg text-sm font-medium text-foreground bg-background hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              Previous
+              {tx('Previous')}
             </button>
             <span className="px-4 py-2 text-sm text-foreground">
-              Page {currentPage} of {totalPages}
+              {tx('Page {{currentPage}} of {{totalPages}}', { currentPage, totalPages })}
             </span>
             <button
               onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
               disabled={currentPage === totalPages}
               className="px-4 py-2 border rounded-lg text-sm font-medium text-foreground bg-background hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              Next
+              {tx('Next')}
             </button>
           </div>
         </div>

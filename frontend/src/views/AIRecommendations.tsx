@@ -16,6 +16,7 @@ import { Card } from '@/components/primitives/Card';
 import { KPI } from '@/components/primitives/KPI';
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface RecommendationItem {
   type?: string;
@@ -100,7 +101,7 @@ function ItemList({
     return (
       <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
         <EmptyIcon className="mx-auto mb-2 h-5 w-5" />
-        {emptyText}
+        {tx(emptyText)}
       </div>
     );
   }
@@ -117,10 +118,10 @@ function ItemList({
                 {it.priority}
               </StatusPill>
             )}
-            {it.type && <span className="font-mono text-xs text-muted-foreground">{it.type}</span>}
+            {it.type && <span className="font-mono text-xs text-muted-foreground">{tx(it.type)}</span>}
           </div>
-          {it.title && <p className="text-sm font-medium">{it.title}</p>}
-          {it.description && <p className="text-sm text-muted-foreground">{it.description}</p>}
+          {it.title && <p className="text-sm font-medium">{tx(it.title)}</p>}
+          {it.description && <p className="text-sm text-muted-foreground">{tx(it.description)}</p>}
         </li>
       ))}
     </ul>
@@ -137,48 +138,48 @@ export default function AIRecommendations() {
   return (
     <div className="space-y-6 p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">AI Recommendations</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{tx('AI Recommendations')}</h1>
         <p className="text-sm text-muted-foreground">
-          Prioritized actions, anomalies, and insights generated from today's campaign metrics.
+          {tx('Prioritized actions, anomalies, and insights generated from today\'s campaign metrics.')}
         </p>
       </header>
 
       <section className="grid gap-4 md:grid-cols-4">
         <KPI
-          label="Portfolio ROAS"
+          label={tx('Portfolio ROAS')}
           value={k ? `${k.portfolio_roas.toFixed(2)}x` : undefined}
           loading={kpisQuery.isLoading}
         />
         <KPI
-          label="Total revenue"
+          label={tx('Total revenue')}
           value={k ? `$${k.total_revenue.toLocaleString()}` : undefined}
           loading={kpisQuery.isLoading}
         />
         <KPI
-          label="Total spend"
+          label={tx('Total spend')}
           value={k ? `$${k.total_spend.toLocaleString()}` : undefined}
           loading={kpisQuery.isLoading}
         />
         <KPI
-          label="Campaigns"
+          label={tx('Campaigns')}
           value={k ? k.campaign_count.toString() : undefined}
           loading={kpisQuery.isLoading}
         />
       </section>
 
-      {data?.message && <Card className="p-4 text-sm text-muted-foreground">{data.message}</Card>}
+      {data?.message && <Card className="p-4 text-sm text-muted-foreground">{tx(data.message)}</Card>}
 
       <section className="grid gap-4 lg:grid-cols-2">
         <Card className={cn('p-6 space-y-4')}>
           <header className="flex items-center gap-2">
             <Target className="h-4 w-4 text-primary" />
             <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-              Recommendations
+              {tx('Recommendations')}
             </h2>
           </header>
           <ItemList
             items={data?.recommendations ?? []}
-            emptyText={recsQuery.isLoading ? 'Loading…' : 'No actions recommended.'}
+            emptyText={recsQuery.isLoading ? tx('Loading…') : tx('No actions recommended.')}
             emptyIcon={Target}
           />
         </Card>
@@ -187,13 +188,13 @@ export default function AIRecommendations() {
           <header className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-warning" />
             <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-              Alerts
+              {tx('Alerts')}
             </h2>
           </header>
           {(data?.alerts ?? []).length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
               <AlertTriangle className="mx-auto mb-2 h-5 w-5" />
-              {recsQuery.isLoading ? 'Loading…' : 'No alerts firing.'}
+              {recsQuery.isLoading ? tx('Loading…') : tx('No alerts firing.')}
             </div>
           ) : (
             <ul className="space-y-3">
@@ -209,7 +210,7 @@ export default function AIRecommendations() {
                       </StatusPill>
                     )}
                     {a.metric && (
-                      <span className="font-mono text-xs text-muted-foreground">{a.metric}</span>
+                      <span className="font-mono text-xs text-muted-foreground">{tx(a.metric)}</span>
                     )}
                     {typeof a.zscore === 'number' && (
                       <span className="font-mono text-xs text-muted-foreground">
@@ -217,7 +218,7 @@ export default function AIRecommendations() {
                       </span>
                     )}
                   </div>
-                  {a.message && <p className="text-sm">{a.message}</p>}
+                  {a.message && <p className="text-sm">{tx(a.message)}</p>}
                 </li>
               ))}
             </ul>
@@ -230,12 +231,12 @@ export default function AIRecommendations() {
           <header className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
             <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-              Budget actions
+              {tx('Budget actions')}
             </h2>
           </header>
           <ItemList
             items={data?.actions ?? []}
-            emptyText={recsQuery.isLoading ? 'Loading…' : 'No budget moves suggested.'}
+            emptyText={recsQuery.isLoading ? tx('Loading…') : tx('No budget moves suggested.')}
             emptyIcon={Sparkles}
           />
         </Card>
@@ -244,12 +245,12 @@ export default function AIRecommendations() {
           <header className="flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-info" />
             <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-              Insights
+              {tx('Insights')}
             </h2>
           </header>
           <ItemList
             items={data?.insights ?? []}
-            emptyText={recsQuery.isLoading ? 'Loading…' : 'No insights yet.'}
+            emptyText={recsQuery.isLoading ? tx('Loading…') : tx('No insights yet.')}
             emptyIcon={Lightbulb}
           />
         </Card>

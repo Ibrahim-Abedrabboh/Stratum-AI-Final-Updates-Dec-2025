@@ -33,6 +33,7 @@ import {
   type ConditionOperator,
   type RuleAction as ApiRuleAction,
 } from '@/api/rules';
+import { dateLocale, tx } from '@/i18n/tx';
 
 /** Shape received from the CustomAutopilotRulesBuilder onSave callback */
 interface BuilderRulePayload {
@@ -266,7 +267,7 @@ export default function CustomAutopilotRules() {
       setEditingRule(null);
     } catch (err: unknown) {
       const message = getErrorMessage(err, 'Failed to save rule');
-      setError(message);
+      setError(tx(message));
 
     }
   };
@@ -278,20 +279,20 @@ export default function CustomAutopilotRules() {
       await refetch();
     } catch (err: unknown) {
       const message = getErrorMessage(err, 'Failed to toggle rule');
-      setError(message);
+      setError(tx(message));
 
     }
   };
 
   const handleDeleteRule = async (ruleId: string) => {
-    if (confirm('Are you sure you want to delete this rule?')) {
+    if (confirm(tx('Are you sure you want to delete this rule?'))) {
       setError(null);
       try {
         await deleteRule.mutateAsync(ruleId);
         await refetch();
       } catch (err: unknown) {
         const message = getErrorMessage(err, 'Failed to delete rule');
-        setError(message);
+        setError(tx(message));
 
       }
     }
@@ -321,7 +322,7 @@ export default function CustomAutopilotRules() {
       await refetch();
     } catch (err: unknown) {
       const message = getErrorMessage(err, 'Failed to duplicate rule');
-      setError(message);
+      setError(tx(message));
 
     }
   };
@@ -341,21 +342,21 @@ export default function CustomAutopilotRules() {
         )}
       >
         <Icon className="w-3 h-3" />
-        {label}
+        {tx(label)}
       </span>
     );
   };
 
   const formatLastTriggered = (date: string | null) => {
-    if (!date) return 'Never';
+    if (!date) return tx('Never');
     const d = new Date(date);
     const now = new Date();
     const diffHours = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60));
 
-    if (diffHours < 1) return 'Just now';
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffHours < 48) return 'Yesterday';
-    return d.toLocaleDateString();
+    if (diffHours < 1) return tx('Just now');
+    if (diffHours < 24) return tx('{{hours}}h ago', { hours: diffHours });
+    if (diffHours < 48) return tx('Yesterday');
+    return d.toLocaleDateString(dateLocale());
   };
 
   if (showBuilder || editingRule) {
@@ -379,7 +380,7 @@ export default function CustomAutopilotRules() {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <span className="ml-3 text-muted-foreground">Loading rules…</span>
+          <span className="ms-3 text-muted-foreground">{tx('Loading rules…')}</span>
         </div>
       </div>
     );
@@ -393,14 +394,14 @@ export default function CustomAutopilotRules() {
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Zap className="w-7 h-7 text-primary" />
-              Custom Autopilot Rules
+              {tx('Custom Autopilot Rules')}
             </h1>
             <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-500/20 to-primary/20 text-primary text-xs font-medium">
-              Enterprise
+              {tx('Enterprise')}
             </span>
           </div>
           <p className="text-muted-foreground">
-            Create advanced automation rules with multi-condition logic and trust-gated execution
+            {tx('Create advanced automation rules with multi-condition logic and trust-gated execution')}
           </p>
         </div>
 
@@ -409,19 +410,19 @@ export default function CustomAutopilotRules() {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Create Rule</span>
+          <span>{tx('Create Rule')}</span>
         </button>
       </div>
 
       {/* Error Banner */}
       {error && (
         <div className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
-          <span>{error}</span>
+          <span>{tx(error)}</span>
           <button
             onClick={() => setError(null)}
             className="text-red-400 hover:text-red-300 font-medium"
           >
-            Dismiss
+            {tx('Dismiss')}
           </button>
         </div>
       )}
@@ -429,29 +430,29 @@ export default function CustomAutopilotRules() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div className="p-4 rounded-xl border bg-card">
-          <p className="text-sm text-muted-foreground mb-1">Total Rules</p>
+          <p className="text-sm text-muted-foreground mb-1">{tx('Total Rules')}</p>
           <p className="text-2xl font-bold">{rules.length}</p>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <p className="text-sm text-muted-foreground mb-1">Active</p>
+          <p className="text-sm text-muted-foreground mb-1">{tx('Active')}</p>
           <p className="text-2xl font-bold text-green-500">
             {rules.filter((r) => r.status === 'active').length}
           </p>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <p className="text-sm text-muted-foreground mb-1">Paused</p>
+          <p className="text-sm text-muted-foreground mb-1">{tx('Paused')}</p>
           <p className="text-2xl font-bold text-amber-500">
             {rules.filter((r) => r.status === 'paused').length}
           </p>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <p className="text-sm text-muted-foreground mb-1">Executions (7d)</p>
+          <p className="text-sm text-muted-foreground mb-1">{tx('Executions (7d)')}</p>
           <p className="text-2xl font-bold text-primary">
             {rules.reduce((acc, r) => acc + r.triggerCount, 0)}
           </p>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <p className="text-sm text-muted-foreground mb-1">Trust-Gated</p>
+          <p className="text-sm text-muted-foreground mb-1">{tx('Trust-Gated')}</p>
           <p className="text-2xl font-bold">{rules.filter((r) => r.trustGate.enabled).length}</p>
         </div>
       </div>
@@ -461,11 +462,9 @@ export default function CustomAutopilotRules() {
         <div className="flex items-start gap-3">
           <Shield className="w-5 h-5 text-primary mt-0.5" />
           <div>
-            <h4 className="font-medium">Trust-Gated Automation</h4>
+            <h4 className="font-medium">{tx('Trust-Gated Automation')}</h4>
             <p className="text-sm text-muted-foreground mt-1">
-              Custom rules respect Stratum's Trust Gate. Actions are only executed when signal
-              health meets your configured threshold, protecting against automation during data
-              quality issues.
+              {tx('Custom rules respect Stratum\'s Trust Gate. Actions are only executed when signal health meets your configured threshold, protecting against automation during data quality issues.')}
             </p>
           </div>
         </div>
@@ -474,13 +473,13 @@ export default function CustomAutopilotRules() {
       {/* Filters */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search rules..."
+            placeholder={tx('Search rules...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -489,10 +488,10 @@ export default function CustomAutopilotRules() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
-          <option value="all">All Statuses</option>
-          <option value="active">Active</option>
-          <option value="paused">Paused</option>
-          <option value="draft">Draft</option>
+          <option value="all">{tx('All Statuses')}</option>
+          <option value="active">{tx('Active')}</option>
+          <option value="paused">{tx('Paused')}</option>
+          <option value="draft">{tx('Draft')}</option>
         </select>
       </div>
 
@@ -515,7 +514,7 @@ export default function CustomAutopilotRules() {
                     {rule.trustGate.enabled && (
                       <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-xs font-medium inline-flex items-center gap-1">
                         <Shield className="w-3 h-3" />
-                        Trust-Gated
+                        {tx('Trust-Gated')}
                       </span>
                     )}
                   </div>
@@ -528,7 +527,7 @@ export default function CustomAutopilotRules() {
                   <button
                     onClick={() => handleToggleRule(rule.id)}
                     className="p-2 rounded-lg hover:bg-muted transition-colors"
-                    title="Pause"
+                    title={tx('Pause')}
                   >
                     <Pause className="w-4 h-4" />
                   </button>
@@ -536,7 +535,7 @@ export default function CustomAutopilotRules() {
                   <button
                     onClick={() => handleToggleRule(rule.id)}
                     className="p-2 rounded-lg hover:bg-muted transition-colors"
-                    title="Activate"
+                    title={tx('Activate')}
                   >
                     <Play className="w-4 h-4" />
                   </button>
@@ -544,21 +543,21 @@ export default function CustomAutopilotRules() {
                 <button
                   onClick={() => setEditingRule(rule)}
                   className="p-2 rounded-lg hover:bg-muted transition-colors"
-                  title="Edit"
+                  title={tx('Edit')}
                 >
                   <Edit className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDuplicateRule(rule)}
                   className="p-2 rounded-lg hover:bg-muted transition-colors"
-                  title="Duplicate"
+                  title={tx('Duplicate')}
                 >
                   <Copy className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDeleteRule(rule.id)}
                   className="p-2 rounded-lg hover:bg-destructive/10 hover:text-destructive transition-colors"
-                  title="Delete"
+                  title={tx('Delete')}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -568,16 +567,16 @@ export default function CustomAutopilotRules() {
             {/* Conditions Summary */}
             <div className="mb-4 p-3 rounded-lg bg-muted/50">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="font-medium text-primary">IF</span>
+                <span className="font-medium text-primary">{tx('IF')}</span>
                 {rule.conditionGroups.map((group, gIdx) => (
                   <span key={group.id} className="flex items-center gap-2">
                     {gIdx > 0 && (
-                      <span className="text-primary font-medium">{rule.conditionLogic}</span>
+                      <span className="text-primary font-medium">{tx(rule.conditionLogic)}</span>
                     )}
                     <span className="text-muted-foreground">(</span>
                     {group.conditions.map((cond, cIdx) => (
                       <span key={cond.id} className="flex items-center gap-1">
-                        {cIdx > 0 && <span className="text-xs text-primary">{group.logic}</span>}
+                        {cIdx > 0 && <span className="text-xs text-primary">{tx(group.logic)}</span>}
                         <code className="px-1.5 py-0.5 rounded bg-background text-xs">
                           {cond.field}
                         </code>
@@ -600,7 +599,7 @@ export default function CustomAutopilotRules() {
                     <span className="text-muted-foreground">)</span>
                   </span>
                 ))}
-                <span className="font-medium text-primary">THEN</span>
+                <span className="font-medium text-primary">{tx('THEN')}</span>
                 {rule.actions.map((action) => (
                   <code
                     key={action.id}
@@ -618,28 +617,28 @@ export default function CustomAutopilotRules() {
             <div className="flex flex-wrap items-center gap-6 text-sm">
               {rule.targeting.platforms.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">Platforms:</span>
+                  <span className="text-muted-foreground">{tx('Platforms:')}</span>
                   <span className="font-medium">{rule.targeting.platforms.join(', ')}</span>
                 </div>
               )}
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-muted-foreground" />
-                <span className="text-muted-foreground">Cooldown:</span>
+                <span className="text-muted-foreground">{tx('Cooldown:')}</span>
                 <span className="font-medium">{rule.cooldownHours}h</span>
               </div>
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-muted-foreground" />
-                <span className="text-muted-foreground">Triggered:</span>
-                <span className="font-medium">{rule.triggerCount} times</span>
+                <span className="text-muted-foreground">{tx('Triggered:')}</span>
+                <span className="font-medium">{tx('{{triggerCount}} times', { triggerCount: rule.triggerCount })}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">Last:</span>
+                <span className="text-muted-foreground">{tx('Last:')}</span>
                 <span className="font-medium">{formatLastTriggered(rule.lastTriggered)}</span>
               </div>
               {rule.trustGate.enabled && (
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4 text-blue-500" />
-                  <span className="text-muted-foreground">Min Health:</span>
+                  <span className="text-muted-foreground">{tx('Min Health:')}</span>
                   <span className="font-medium">{rule.trustGate.minSignalHealth}</span>
                 </div>
               )}
@@ -651,12 +650,12 @@ export default function CustomAutopilotRules() {
       {filteredRules.length === 0 && (
         <div className="text-center py-12">
           <Zap className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">No rules found</p>
+          <p className="text-muted-foreground">{tx('No rules found')}</p>
           <button
             onClick={() => setShowBuilder(true)}
             className="mt-4 text-primary hover:underline"
           >
-            Create your first custom rule
+            {tx('Create your first custom rule')}
           </button>
         </div>
       )}

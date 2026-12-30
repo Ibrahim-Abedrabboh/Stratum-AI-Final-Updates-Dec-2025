@@ -7,6 +7,7 @@ import {
   ToastViewport,
 } from "./toast"
 import { useToast } from "./use-toast"
+import { tx } from '@/i18n/tx'
 
 export function Toaster() {
   const { toasts } = useToast()
@@ -17,9 +18,9 @@ export function Toaster() {
         return (
           <Toast key={id} {...props}>
             <div className="grid gap-1">
-              {title && <ToastTitle>{title}</ToastTitle>}
+              {title && <ToastTitle>{tx(title)}</ToastTitle>}
               {description && (
-                <ToastDescription>{description}</ToastDescription>
+                <ToastDescription>{tx(description)}</ToastDescription>
               )}
             </div>
             {action}
@@ -27,7 +28,7 @@ export function Toaster() {
           </Toast>
         )
       })}
-      <ToastViewport />
+      <ToastViewport label={tx('Notifications ({hotkey})')} />
     </ToastProvider>
   )
 }

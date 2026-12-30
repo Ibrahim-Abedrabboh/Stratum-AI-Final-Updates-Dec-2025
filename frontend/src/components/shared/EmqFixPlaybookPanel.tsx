@@ -11,6 +11,7 @@ import {
   CheckCircleIcon,
   ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 export interface PlaybookItem {
   id: string
@@ -89,9 +90,9 @@ export function EmqFixPlaybookPanel({
             <WrenchScrewdriverIcon className="w-5 h-5 text-stratum-400" />
           </div>
           <div>
-            <h3 className="font-semibold text-foreground">Fix Playbook</h3>
+            <h3 className="font-semibold text-foreground">{tx('Fix Playbook')}</h3>
             <p className="text-sm text-muted-foreground">
-              {items.filter(i => i.status === 'pending').length} fixes pending
+              {tx('{{count}} fixes pending', { count: items.filter(i => i.status === 'pending').length })}
             </p>
           </div>
         </div>
@@ -100,7 +101,7 @@ export function EmqFixPlaybookPanel({
       {/* Items */}
       <div className="divide-y divide-foreground/5">
         {items.length === 0 && (
-          <p className="p-6 text-center text-sm text-muted-foreground">{emptyMessage}</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{tx(emptyMessage)}</p>
         )}
         {displayItems.map((item, index) => {
           const priority = priorityConfig[item.priority]
@@ -138,10 +139,10 @@ export function EmqFixPlaybookPanel({
                         'font-medium',
                         isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'
                       )}>
-                        {item.title}
+                        {tx(item.title)}
                       </h4>
                       <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">
-                        {item.description}
+                        {tx(item.description)}
                       </p>
                     </div>
 
@@ -151,7 +152,7 @@ export function EmqFixPlaybookPanel({
                       priority.bgColor,
                       priority.color
                     )}>
-                      {priority.label}
+                      {tx(priority.label)}
                     </span>
                   </div>
 
@@ -171,7 +172,7 @@ export function EmqFixPlaybookPanel({
                         className="flex items-center gap-1.5 text-xs text-stratum-400 hover:text-stratum-300"
                       >
                         <UserCircleIcon className="w-4 h-4" />
-                        <span>Assign</span>
+                        <span>{tx('Assign')}</span>
                       </button>
                     )}
 
@@ -184,7 +185,7 @@ export function EmqFixPlaybookPanel({
 
                     {showEstimates && (
                       <div className="flex items-center gap-1 text-xs text-success">
-                        <span>+{item.estimatedImpact} EMQ</span>
+                        <span>{tx('+{{estimatedImpact}} EMQ', { estimatedImpact: item.estimatedImpact })}</span>
                       </div>
                     )}
 
@@ -213,9 +214,9 @@ export function EmqFixPlaybookPanel({
                           e.stopPropagation()
                           onApply(item)
                         }}
-                        className="ml-auto px-3 py-1 text-xs font-medium rounded-lg bg-stratum-500 text-white hover:bg-stratum-600 transition-colors"
+                        className="ms-auto px-3 py-1 text-xs font-medium rounded-lg bg-stratum-500 text-white hover:bg-stratum-600 transition-colors"
                       >
-                        Apply Fix
+                        {tx('Apply Fix')}
                       </button>
                     )}
                   </div>
@@ -230,7 +231,7 @@ export function EmqFixPlaybookPanel({
       {remainingCount > 0 && (
         <div className="p-4 border-t border-foreground/10">
           <button className="text-sm text-stratum-400 hover:text-stratum-300 transition-colors">
-            View {remainingCount} more fixes
+            {tx('View {{remainingCount}} more fixes', { remainingCount })}
           </button>
         </div>
       )}

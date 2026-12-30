@@ -27,6 +27,7 @@ import { useAssets, useBulkDeleteAssets, useBulkTagAssets, useUploadAsset } from
 import { isStoredFile } from '@/api/assetFiles'
 import { AssetMedia, AssetPreviewDialog } from '@/components/assets/AssetMedia'
 import { downloadAsset } from '@/components/assets/downloadAsset'
+import { tx } from '@/i18n/tx'
 
 type AssetType = 'image' | 'video' | 'copy'
 type AssetStatus = 'active' | 'paused' | 'fatigued' | 'draft'
@@ -72,7 +73,7 @@ const StatusBadge = memo(function StatusBadge({ status }: { status: AssetStatus 
   return (
     <span className={cn('px-2 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1', color)}>
       <Icon className="w-3 h-3" />
-      {label}
+      {tx(label)}
     </span>
   )
 })
@@ -110,7 +111,7 @@ const AssetGridCard = memo(function AssetGridCard({
       {/* Thumbnail */}
       <div className="relative aspect-video bg-muted">
         <AssetMedia asset={asset} className="w-full h-full object-cover" />
-        <div className="absolute top-2 left-2">
+        <div className="absolute top-2 start-2">
           <input
             type="checkbox"
             checked={isSelected}
@@ -118,12 +119,12 @@ const AssetGridCard = memo(function AssetGridCard({
             className="rounded border-foreground/50 bg-black/30"
           />
         </div>
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 end-2">
           <StatusBadge status={asset.status} />
         </div>
-        <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-1 rounded bg-black/50 text-white text-xs">
+        <div className="absolute bottom-2 start-2 flex items-center gap-1 px-2 py-1 rounded bg-black/50 text-white text-xs">
           <TypeIcon type={asset.type} />
-          <span>{asset.dimensions || asset.duration || 'Copy'}</span>
+          <span>{asset.dimensions || asset.duration || tx('Copy')}</span>
         </div>
       </div>
 
@@ -137,7 +138,7 @@ const AssetGridCard = memo(function AssetGridCard({
             <span>{formatCompactNumber(asset.impressions)}</span>
           </div>
           <div className="text-muted-foreground">
-            CTR: <span className="font-medium">{formatPercent(asset.ctr)}</span>
+            {tx('CTR:')} <span className="font-medium">{formatPercent(asset.ctr)}</span>
           </div>
         </div>
 
@@ -145,7 +146,7 @@ const AssetGridCard = memo(function AssetGridCard({
         {asset.status !== 'draft' && (
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-muted-foreground">{fatigueLabel}</span>
+              <span className="text-muted-foreground">{tx(fatigueLabel)}</span>
               <span className={cn('font-medium', getFatigueColor(asset.fatigueScore).split(' ')[0])}>
                 {asset.fatigueScore}%
               </span>
@@ -165,8 +166,8 @@ const AssetGridCard = memo(function AssetGridCard({
             <button
               onClick={() => onPreview(asset)}
               className="p-2.5 rounded hover:bg-muted transition-colors"
-              title="Preview"
-              aria-label="Preview asset"
+              title={tx('Preview')}
+              aria-label={tx('Preview asset')}
             >
               <Eye className="w-4 h-4" />
             </button>
@@ -175,8 +176,8 @@ const AssetGridCard = memo(function AssetGridCard({
               <button
                 onClick={() => handleCopyLink(asset)}
                 className="p-2.5 rounded hover:bg-muted transition-colors"
-                title="Copy link"
-                aria-label="Copy link"
+                title={tx('Copy link')}
+                aria-label={tx('Copy link')}
               >
                 <Copy className="w-4 h-4" />
               </button>
@@ -184,13 +185,13 @@ const AssetGridCard = memo(function AssetGridCard({
             <button
               onClick={() => downloadAsset(asset)}
               className="p-2.5 rounded hover:bg-muted transition-colors"
-              title="Download"
-              aria-label="Download asset"
+              title={tx('Download')}
+              aria-label={tx('Download asset')}
             >
               <Download className="w-4 h-4" />
             </button>
           </div>
-          <button aria-label="More options" className="p-2.5 rounded hover:bg-muted transition-colors">
+          <button aria-label={tx('More options')} className="p-2.5 rounded hover:bg-muted transition-colors">
             <MoreHorizontal className="w-4 h-4" />
           </button>
         </div>
@@ -225,8 +226,8 @@ const AssetListRow = memo(function AssetListRow({
             <p className="font-medium text-sm">{asset.name}</p>
             <p className="text-xs text-muted-foreground">
               {asset.campaigns.length > 0
-                ? `${asset.campaigns.length} campaigns`
-                : 'Not assigned'}
+                ? tx('{{count}} campaigns', { count: asset.campaigns.length })
+                : tx('Not assigned')}
             </p>
           </div>
         </div>
@@ -234,14 +235,14 @@ const AssetListRow = memo(function AssetListRow({
       <td className="p-4">
         <div className="flex items-center gap-2 text-sm">
           <TypeIcon type={asset.type} />
-          <span className="capitalize">{asset.type}</span>
+          <span className="capitalize">{tx(asset.type)}</span>
         </div>
       </td>
       <td className="p-4"><StatusBadge status={asset.status} /></td>
-      <td className="p-4 text-right font-medium">
+      <td className="p-4 text-end font-medium">
         {formatCompactNumber(asset.impressions)}
       </td>
-      <td className="p-4 text-right font-medium">{formatPercent(asset.ctr)}</td>
+      <td className="p-4 text-end font-medium">{formatPercent(asset.ctr)}</td>
       <td className="p-4">
         <div className="flex items-center justify-center gap-2">
           <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
@@ -255,8 +256,8 @@ const AssetListRow = memo(function AssetListRow({
           </span>
         </div>
       </td>
-      <td className="p-4 text-right">
-        <button aria-label="More options" className="p-2 rounded hover:bg-muted transition-colors">
+      <td className="p-4 text-end">
+        <button aria-label={tx('More options')} className="p-2 rounded hover:bg-muted transition-colors">
           <MoreHorizontal className="w-4 h-4" />
         </button>
       </td>
@@ -286,7 +287,7 @@ export function Assets() {
     try {
       await uploadAsset.mutateAsync({ file })
     } catch {
-      toast({ title: 'File not uploaded', description: 'Try again.', variant: 'destructive' })
+      toast({ title: tx('File not uploaded'), description: tx('Try again.'), variant: 'destructive' })
     }
   }
 
@@ -320,23 +321,23 @@ export function Assets() {
 
   // Handle bulk delete
   const handleBulkDelete = async () => {
-    if (!confirm(`Delete ${selectedAssets.length} selected assets?`)) return
+    if (!confirm(tx('Delete {{count}} selected assets?', { count: selectedAssets.length }))) return
     try {
       await bulkDelete.mutateAsync(selectedAssets.map(String))
       setSelectedAssets([])
     } catch {
-      toast({ title: 'Some assets were not deleted', description: 'Try again.', variant: 'destructive' })
+      toast({ title: tx('Some assets were not deleted'), description: tx('Try again.'), variant: 'destructive' })
     }
   }
 
   const handleBulkTag = async () => {
-    const tag = prompt(`Enter tag for ${selectedAssets.length} selected assets:`)?.trim()
+    const tag = prompt(tx('Enter tag for {{count}} selected assets:', { count: selectedAssets.length }))?.trim()
     if (!tag) return
     try {
       await bulkTag.mutateAsync({ ids: selectedAssets.map(String), tag })
       setSelectedAssets([])
     } catch {
-      toast({ title: 'Some assets were not tagged', description: 'Try again.', variant: 'destructive' })
+      toast({ title: tx('Some assets were not tagged'), description: tx('Try again.'), variant: 'destructive' })
     }
   }
 
@@ -392,13 +393,13 @@ export function Assets() {
       {/* Filters & Controls */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={t('assets.searchAssets')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -429,7 +430,7 @@ export function Assets() {
           <div className="flex rounded-lg border overflow-hidden">
             <button
               onClick={() => setViewMode('grid')}
-              aria-label="Grid view"
+              aria-label={tx('Grid view')}
               className={cn(
                 'p-2 transition-colors',
                 viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
@@ -439,7 +440,7 @@ export function Assets() {
             </button>
             <button
               onClick={() => setViewMode('list')}
-              aria-label="List view"
+              aria-label={tx('List view')}
               className={cn(
                 'p-2 transition-colors',
                 viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
@@ -455,19 +456,19 @@ export function Assets() {
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-16">
           <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
-          <p className="text-muted-foreground">Loading assets...</p>
+          <p className="text-muted-foreground">{tx('Loading assets...')}</p>
         </div>
       )}
 
-      {isError && <LoadError what="Assets" />}
+      {isError && <LoadError what={tx('Assets')} />}
 
       {/* Empty State (no assets from API) */}
       {!isLoading && !isError && assets.length === 0 && (
         <div className="text-center py-16 rounded-xl border bg-card">
           <ImageIcon className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-          <h2 className="text-lg font-semibold mb-2">No assets yet</h2>
+          <h2 className="text-lg font-semibold mb-2">{tx('No assets yet')}</h2>
           <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-            Upload your first creative asset to start tracking performance and fatigue scores across campaigns.
+            {tx('Upload your first creative asset to start tracking performance and fatigue scores across campaigns.')}
           </p>
           <button
             onClick={() => fileInputRef.current?.click()}
@@ -536,7 +537,7 @@ export function Assets() {
           <table className="w-full">
             <thead className="bg-muted/50 border-b">
               <tr>
-                <th scope="col" className="p-4 text-left">
+                <th scope="col" className="p-4 text-start">
                   <input
                     type="checkbox"
                     onChange={() => {
@@ -550,13 +551,13 @@ export function Assets() {
                     className="rounded"
                   />
                 </th>
-                <th scope="col" className="p-4 text-left text-sm font-medium">{t('assets.name')}</th>
-                <th scope="col" className="p-4 text-left text-sm font-medium">{t('assets.type')}</th>
-                <th scope="col" className="p-4 text-left text-sm font-medium">{t('assets.statusLabel')}</th>
-                <th scope="col" className="p-4 text-right text-sm font-medium">{t('assets.impressions')}</th>
-                <th scope="col" className="p-4 text-right text-sm font-medium">CTR</th>
+                <th scope="col" className="p-4 text-start text-sm font-medium">{t('assets.name')}</th>
+                <th scope="col" className="p-4 text-start text-sm font-medium">{t('assets.type')}</th>
+                <th scope="col" className="p-4 text-start text-sm font-medium">{t('assets.statusLabel')}</th>
+                <th scope="col" className="p-4 text-end text-sm font-medium">{t('assets.impressions')}</th>
+                <th scope="col" className="p-4 text-end text-sm font-medium">{tx('CTR')}</th>
                 <th scope="col" className="p-4 text-center text-sm font-medium">{t('assets.fatigueScore')}</th>
-                <th scope="col" className="p-4 text-right text-sm font-medium">{t('assets.actionsLabel')}</th>
+                <th scope="col" className="p-4 text-end text-sm font-medium">{t('assets.actionsLabel')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">

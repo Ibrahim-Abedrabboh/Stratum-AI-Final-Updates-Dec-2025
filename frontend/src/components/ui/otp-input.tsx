@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface OTPInputProps {
   length?: number;
@@ -128,7 +129,7 @@ export function OTPInput({
           onPaste={handlePaste}
           disabled={disabled}
           autoFocus={autoFocus && index === 0}
-          aria-label={`Digit ${index + 1}`}
+          aria-label={tx('Digit {{index}}', { index: index + 1 })}
           className={cn(
             'w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-semibold',
             'rounded-xl border-2',

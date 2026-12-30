@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMorningBriefing } from '@/api/dashboard';
+import { ltrSign, tx } from '@/i18n/tx';
 
 function formatCurrency(value: number): string {
   if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
@@ -91,12 +92,12 @@ export function MorningBriefingCard() {
           {/* Portfolio health badge */}
           <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border', health.bg, health.color, health.border)}>
             <HealthIcon className="w-3.5 h-3.5" />
-            {health.label}
+            {tx(health.label)}
           </div>
           <button
             onClick={() => setDismissed(true)}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-            aria-label="Dismiss briefing"
+            aria-label={tx('Dismiss briefing')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -114,11 +115,11 @@ export function MorningBriefingCard() {
           ].map((kpi) => (
             <div key={kpi.label} className="rounded-lg border bg-background p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{kpi.label}</span>
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{tx(kpi.label)}</span>
                 <kpi.icon className="w-3.5 h-3.5 text-muted-foreground/50" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-foreground font-display">{kpi.value}</span>
+                <span className="text-lg font-bold text-foreground font-display">{tx(kpi.value)}</span>
                 {kpi.change !== null && (
                   <span className={cn('flex items-center text-xs font-semibold', kpi.change >= 0 ? 'text-emerald-600' : 'text-red-500')}>
                     {kpi.change >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
@@ -136,25 +137,25 @@ export function MorningBriefingCard() {
         <div className="flex items-center gap-6 text-xs">
           <div className="flex items-center gap-2">
             <Shield className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-muted-foreground">Signal:</span>
+            <span className="text-muted-foreground">{tx('Signal:')}</span>
             <span className={cn('font-semibold px-2 py-0.5 rounded', signal.bg, signal.color)}>
-              {signal.label} ({briefing.signal_score})
+              {tx(signal.label)} ({briefing.signal_score})
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Activity className="w-3.5 h-3.5" />
-            {briefing.active_campaigns} active campaigns
+            {tx('{{active_campaigns}} active campaigns', { active_campaigns: briefing.active_campaigns })}
           </div>
           {briefing.scale_candidates > 0 && (
             <div className="flex items-center gap-1.5 text-emerald-600 font-medium">
               <TrendingUp className="w-3.5 h-3.5" />
-              {briefing.scale_candidates} ready to scale
+              {tx('{{scale_candidates}} ready to scale', { scale_candidates: briefing.scale_candidates })}
             </div>
           )}
           {briefing.autopilot_enabled && (
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              Autopilot active
+              {tx('Autopilot active')}
             </div>
           )}
         </div>
@@ -168,7 +169,7 @@ export function MorningBriefingCard() {
             className="w-full px-6 py-3 flex items-center justify-between hover:bg-muted/30 transition-colors"
           >
             <span className="text-sm font-semibold text-foreground">
-              Overnight Changes ({briefing.top_changes.length})
+              {tx('Overnight Changes ({{count}})', { count: briefing.top_changes.length })}
             </span>
             {showChanges ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
           </button>
@@ -183,12 +184,12 @@ export function MorningBriefingCard() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-sm font-semibold text-foreground capitalize">{change.metric}</span>
+                        <span className="text-sm font-semibold text-foreground capitalize">{tx(change.metric)}</span>
                         <span className={cn('text-xs font-bold', isUp ? 'text-emerald-600' : 'text-red-500')}>
-                          {isUp ? '+' : '-'}{change.change_percent.toFixed(1)}%
+                          {isUp ? ltrSign('+') : ltrSign('-')}{change.change_percent.toFixed(1)}%
                         </span>
                         {change.severity === 'critical' && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-1.5 py-0.5 rounded">Critical</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-1.5 py-0.5 rounded">{tx('Critical')}</span>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">{change.narrative}</p>
@@ -209,7 +210,7 @@ export function MorningBriefingCard() {
             className="w-full px-6 py-3 flex items-center justify-between hover:bg-muted/30 transition-colors"
           >
             <span className="text-sm font-semibold text-foreground">
-              Actions Today ({briefing.actions_today.length})
+              {tx('Actions Today ({{count}})', { count: briefing.actions_today.length })}
             </span>
             {showActions ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
           </button>
@@ -226,9 +227,9 @@ export function MorningBriefingCard() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-0.5">
                         <div className={cn('w-1.5 h-1.5 rounded-full', pConfig.dot)} />
-                        <span className={cn('text-sm font-semibold', pConfig.color)}>{action.title}</span>
+                        <span className={cn('text-sm font-semibold', pConfig.color)}>{tx(action.title)}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground leading-relaxed">{action.description}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{tx(action.description)}</p>
                       {action.impact_estimate && (
                         <span className="inline-block mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground bg-foreground/60 px-2 py-0.5 rounded border">
                           {action.impact_estimate}

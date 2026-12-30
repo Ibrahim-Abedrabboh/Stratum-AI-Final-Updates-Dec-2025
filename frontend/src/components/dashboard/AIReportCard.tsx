@@ -26,6 +26,7 @@ import type {
   CampaignHighlight,
   ReportInsight,
 } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const gradeConfig = {
   A: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', ring: 'ring-emerald-200' },
@@ -54,7 +55,7 @@ function GradeBadge({ grade, label }: { grade: string; label: string }) {
   return (
     <div className={cn('flex items-center gap-2 px-3 py-1.5 rounded-lg border', config.bg, config.border)}>
       <span className={cn('text-xl font-display font-black', config.color)}>{grade}</span>
-      <span className={cn('text-[10px] font-semibold uppercase tracking-wider', config.color)}>{label}</span>
+      <span className={cn('text-[10px] font-semibold uppercase tracking-wider', config.color)}>{tx(label)}</span>
     </div>
   );
 }
@@ -64,7 +65,7 @@ function KPIGrid({ kpis }: { kpis: ReportKPI[] }) {
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
       {kpis.map((kpi) => (
         <div key={kpi.label} className="rounded-lg border bg-background p-3 text-center">
-          <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{kpi.label}</div>
+          <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{tx(kpi.label)}</div>
           <div className="text-lg font-bold text-foreground mt-0.5">{kpi.formatted}</div>
           {kpi.change_pct !== 0 && (
             <div className={cn('text-[10px] font-semibold flex items-center justify-center gap-0.5 mt-0.5',
@@ -90,16 +91,16 @@ function PlatformRow({ platform }: { platform: PlatformBreakdown }) {
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-foreground">{platform.platform}</span>
           <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">
-            {platform.campaigns} campaigns
+            {tx('{{campaigns}} campaigns', { campaigns: platform.campaigns })}
           </span>
         </div>
         <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
-          <span>Spend: ${platform.spend.toLocaleString()}</span>
-          <span>Revenue: ${platform.revenue.toLocaleString()}</span>
+          <span>{tx('Spend: ${{spend}}', { spend: platform.spend.toLocaleString() })}</span>
+          <span>{tx('Revenue: ${{revenue}}', { revenue: platform.revenue.toLocaleString() })}</span>
           <span className={cn('font-bold', platform.roas >= 3 ? 'text-emerald-600' : platform.roas >= 1 ? 'text-amber-600' : 'text-red-500')}>
-            {platform.roas.toFixed(2)}x ROAS
+            {tx('{{roas}}x ROAS', { roas: platform.roas.toFixed(2) })}
           </span>
-          <span>{platform.spend_share_pct.toFixed(0)}% of spend</span>
+          <span>{tx('{{spend_share_pct}}% of spend', { spend_share_pct: platform.spend_share_pct.toFixed(0) })}</span>
         </div>
       </div>
     </div>
@@ -124,7 +125,7 @@ function HighlightRow({ campaign, isTop }: { campaign: CampaignHighlight; isTop:
             {campaign.metric_value}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{campaign.insight}</p>
+        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tx(campaign.insight)}</p>
       </div>
     </div>
   );
@@ -139,7 +140,7 @@ function InsightCard({ insight }: { insight: ReportInsight }) {
         <Icon className={cn('w-3.5 h-3.5', config.color)} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className={cn('text-xs font-bold', severityColors[insight.severity])}>{insight.title}</div>
+        <div className={cn('text-xs font-bold', severityColors[insight.severity])}>{tx(insight.title)}</div>
         <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{insight.narrative}</p>
       </div>
     </div>
@@ -179,7 +180,7 @@ export function AIReportCard() {
                 {data.report_title}
               </h2>
               <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />AI-GENERATED
+                <Sparkles className="w-3 h-3" />{tx('AI-GENERATED')}
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
@@ -192,7 +193,7 @@ export function AIReportCard() {
           <button
             onClick={() => setDismissed(true)}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-            aria-label="Dismiss"
+            aria-label={tx('Dismiss')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -204,15 +205,15 @@ export function AIReportCard() {
         <div className="flex items-center gap-6 text-xs">
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <BarChart3 className="w-3.5 h-3.5" />
-            {data.total_campaigns} campaigns
+            {tx('{{total_campaigns}} campaigns', { total_campaigns: data.total_campaigns })}
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Globe className="w-3.5 h-3.5" />
-            {data.platforms_count} platforms
+            {tx('{{platforms_count}} platforms', { platforms_count: data.platforms_count })}
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Target className="w-3.5 h-3.5" />
-            {data.overall_roas.toFixed(2)}x ROAS
+            {tx('{{overall_roas}}x ROAS', { overall_roas: data.overall_roas.toFixed(2) })}
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <FileText className="w-3.5 h-3.5" />
@@ -240,7 +241,7 @@ export function AIReportCard() {
               onClick={() => toggleSection(key)}
               className="w-full px-6 py-3 flex items-center justify-between hover:bg-muted/30 transition-colors"
             >
-              <span className="text-sm font-semibold text-foreground">{section.title}</span>
+              <span className="text-sm font-semibold text-foreground">{tx(section.title)}</span>
               {isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
             </button>
             {isExpanded && (
@@ -265,7 +266,7 @@ export function AIReportCard() {
                     {section.content.split('\n').filter(Boolean).map((line, i) => (
                       <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-emerald-50/40 border border-emerald-200">
                         <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                        <span className="text-xs text-foreground leading-relaxed">{line.replace(/^[•\s]+/, '')}</span>
+                        <span className="text-xs text-foreground leading-relaxed">{tx(line.replace(/^[•\s]+/, ''))}</span>
                       </div>
                     ))}
                   </div>

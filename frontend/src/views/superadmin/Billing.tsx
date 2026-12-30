@@ -23,6 +23,7 @@ import {
 } from '@/api/hooks'
 import { downloadCsv } from '@/lib/csv'
 import { cn, formatCurrency } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type Tab = 'overview' | 'subscriptions' | 'invoices' | 'plans'
 const TABS: Tab[] = ['overview', 'subscriptions', 'invoices', 'plans']
@@ -37,15 +38,15 @@ const STATUS_VARIANT: Record<string, StatusPillVariant> = {
   failed: 'unhealthy',
 }
 
-const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '—')
+const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(dateLocale()) : '—')
 const status = (value: string) => (
   <StatusPill variant={STATUS_VARIANT[value] ?? 'neutral'} size="sm">
-    {value.replace('_', ' ')}
+    {tx(value.replace('_', ' '))}
   </StatusPill>
 )
 const amount = (i: BillingInvoice) => formatCurrency(i.total, i.currency ?? 'USD')
 const failed = (query: { isError: boolean }, what: string) =>
-  query.isError ? `${what} could not be loaded.` : undefined
+  query.isError ? tx('{{what}} could not be loaded.', { what: tx(what) }) : undefined
 
 const subscriptionColumns: DataTableColumn<BillingSubscription>[] = [
   { id: 'tenant', header: 'Tenant', cell: (s) => s.tenant_name ?? '—' },
@@ -118,15 +119,15 @@ export default function Billing() {
       rowKey={(s) => s.id}
       loading={subscriptionsQuery.isLoading}
       error={failed(subscriptionsQuery, 'Subscriptions')}
-      emptyMessage={emptyMessage}
-      ariaLabel="Subscriptions"
+      emptyMessage={tx(emptyMessage)}
+      ariaLabel={tx('Subscriptions')}
     />
   )
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Billing"
+        title={tx('Billing')}
         context="Revenue and subscription management"
         actions={
           <button
@@ -136,7 +137,7 @@ export default function Billing() {
             className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-muted-foreground hover:text-foreground disabled:opacity-50"
           >
             <DocumentTextIcon className="h-4 w-4" />
-            Export invoices
+            {tx('Export invoices')}
           </button>
         }
       />
@@ -156,7 +157,7 @@ export default function Billing() {
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             )}
           >
-            {tab}
+            {tx(tab)}
           </button>
         ))}
       </div>
@@ -166,13 +167,13 @@ export default function Billing() {
           <dl className="grid grid-cols-1 gap-4 md:grid-cols-4">
             {figures.map(([label, value]) => (
               <Card key={label} className="p-4">
-                <dt className="mb-2 text-sm text-muted-foreground">{label}</dt>
+                <dt className="mb-2 text-sm text-muted-foreground">{tx(label)}</dt>
                 <dd className="text-3xl font-bold text-foreground">{value ?? '—'}</dd>
               </Card>
             ))}
           </dl>
           <section>
-            <h2 className="mb-3 font-semibold text-foreground">Past due subscriptions</h2>
+            <h2 className="mb-3 font-semibold text-foreground">{tx('Past due subscriptions')}</h2>
             {subscriptionsTable(pastDue, 'No past due subscriptions.')}
           </section>
         </>
@@ -188,8 +189,8 @@ export default function Billing() {
           rowKey={(i) => i.id}
           loading={invoicesQuery.isLoading}
           error={failed(invoicesQuery, 'Invoices')}
-          emptyMessage="No invoices yet."
-          ariaLabel="Invoices"
+          emptyMessage={tx('No invoices yet.')}
+          ariaLabel={tx('Invoices')}
         />
       )}
 
@@ -200,8 +201,8 @@ export default function Billing() {
           rowKey={(p) => p.id}
           loading={plansQuery.isLoading}
           error={failed(plansQuery, 'Plans')}
-          emptyMessage="No plans yet."
-          ariaLabel="Plans"
+          emptyMessage={tx('No plans yet.')}
+          ariaLabel={tx('Plans')}
         />
       )}
     </div>

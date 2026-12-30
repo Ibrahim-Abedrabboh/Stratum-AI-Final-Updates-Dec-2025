@@ -30,6 +30,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // Types
 interface RuleCondition {
@@ -389,37 +390,37 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
             </div>
             <div>
               <h2 className="text-xl font-bold">
-                {rule ? 'Edit Custom Rule' : 'Create Custom Autopilot Rule'}
+                {rule ? tx('Edit Custom Rule') : tx('Create Custom Autopilot Rule')}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Enterprise feature for advanced automation
+                {tx('Enterprise feature for advanced automation')}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-              Enterprise
+              {tx('Enterprise')}
             </span>
           </div>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium mb-1 block">Rule Name *</label>
+            <label className="text-sm font-medium mb-1 block">{tx('Rule Name *')}</label>
             <input
               type="text"
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              placeholder="e.g., Scale High Performers"
+              placeholder={tx('e.g., Scale High Performers')}
               className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
           <div>
-            <label className="text-sm font-medium mb-1 block">Description</label>
+            <label className="text-sm font-medium mb-1 block">{tx('Description')}</label>
             <textarea
               value={formData.description}
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-              placeholder="Describe what this rule does and when it should trigger..."
+              placeholder={tx('Describe what this rule does and when it should trigger...')}
               rows={2}
               className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
@@ -447,7 +448,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
             )}
           >
             <tab.icon className="w-4 h-4" />
-            {tab.label}
+            {tx(tab.label)}
           </button>
         ))}
       </div>
@@ -459,9 +460,9 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold">Trigger Conditions</h3>
+                <h3 className="font-semibold">{tx('Trigger Conditions')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Define when this rule should trigger
+                  {tx('Define when this rule should trigger')}
                 </p>
               </div>
               <button
@@ -469,7 +470,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                 className="flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border hover:bg-muted transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add Group
+                {tx('Add Group')}
               </button>
             </div>
 
@@ -488,8 +489,8 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                       }
                       className="px-3 py-1 text-sm rounded-full bg-primary/10 text-primary font-medium border-0"
                     >
-                      <option value="AND">AND</option>
-                      <option value="OR">OR</option>
+                      <option value="AND">{tx('AND')}</option>
+                      <option value="OR">{tx('OR')}</option>
                     </select>
                   </div>
                 )}
@@ -503,12 +504,11 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                     {expandedGroups.has(group.id) ? (
                       <ChevronDown className="w-4 h-4" />
                     ) : (
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight className="rtl-flip w-4 h-4" />
                     )}
-                    <span className="font-medium">Condition Group {groupIndex + 1}</span>
+                    <span className="font-medium">{tx('Condition Group {{groupIndex}}', { groupIndex: groupIndex + 1 })}</span>
                     <span className="text-sm text-muted-foreground">
-                      ({group.conditions.length} condition{group.conditions.length !== 1 ? 's' : ''}
-                      )
+                      {tx('({{count}} condition{{s}})', { count: group.conditions.length, s: group.conditions.length !== 1 ? 's' : '' })}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -526,8 +526,8 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                       onClick={(e) => e.stopPropagation()}
                       className="px-2 py-1 text-xs rounded border bg-background"
                     >
-                      <option value="AND">Match ALL</option>
-                      <option value="OR">Match ANY</option>
+                      <option value="AND">{tx('Match ALL')}</option>
+                      <option value="OR">{tx('Match ANY')}</option>
                     </select>
                     {formData.conditionGroups.length > 1 && (
                       <button
@@ -550,7 +550,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                       <div key={condition.id} className="flex items-center gap-2">
                         {condIndex > 0 && (
                           <span className="text-xs font-medium text-primary px-2">
-                            {group.logic}
+                            {tx(group.logic)}
                           </span>
                         )}
                         <select
@@ -577,7 +577,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                             <optgroup key={category} label={category}>
                               {fields.map((f) => (
                                 <option key={f.value} value={f.value}>
-                                  {f.label}
+                                  {tx(f.label)}
                                 </option>
                               ))}
                             </optgroup>
@@ -592,13 +592,13 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                         >
                           {OPERATORS.map((op) => (
                             <option key={op.value} value={op.value}>
-                              {op.label}
+                              {tx(op.label)}
                             </option>
                           ))}
                         </select>
                         <div className="relative">
                           {condition.valueType === 'currency' && (
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                            <span className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                               $
                             </span>
                           )}
@@ -608,14 +608,14 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                             onChange={(e) =>
                               updateCondition(group.id, condition.id, { value: e.target.value })
                             }
-                            placeholder="Value"
+                            placeholder={tx('Value')}
                             className={cn(
                               'w-28 px-3 py-2 rounded-lg border bg-background text-sm',
-                              condition.valueType === 'currency' && 'pl-7'
+                              condition.valueType === 'currency' && 'ps-7'
                             )}
                           />
                           {condition.valueType === 'percentage' && (
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                            <span className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                               %
                             </span>
                           )}
@@ -635,7 +635,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                       className="flex items-center gap-1 text-sm text-primary hover:underline"
                     >
                       <Plus className="w-4 h-4" />
-                      Add Condition
+                      {tx('Add Condition')}
                     </button>
                   </div>
                 )}
@@ -649,9 +649,9 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold">Actions</h3>
+                <h3 className="font-semibold">{tx('Actions')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  What should happen when conditions are met
+                  {tx('What should happen when conditions are met')}
                 </p>
               </div>
               <button
@@ -659,7 +659,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                 className="flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border hover:bg-muted transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add Action
+                {tx('Add Action')}
               </button>
             </div>
 
@@ -691,7 +691,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                           <optgroup key={category} label={category}>
                             {actions.map((a) => (
                               <option key={a.value} value={a.value}>
-                                {a.label}
+                                {tx(a.label)}
                               </option>
                             ))}
                           </optgroup>
@@ -701,7 +701,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                       {/* Action Config */}
                       {(action.type === 'adjust_budget' || action.type === 'scale_budget') && (
                         <div className="flex items-center gap-2">
-                          <label className="text-sm text-muted-foreground">Adjustment:</label>
+                          <label className="text-sm text-muted-foreground">{tx('Adjustment:')}</label>
                           <select
                             value={action.config.direction || 'increase'}
                             onChange={(e) =>
@@ -711,8 +711,8 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                             }
                             className="px-2 py-1 rounded border bg-background text-sm"
                           >
-                            <option value="increase">Increase by</option>
-                            <option value="decrease">Decrease by</option>
+                            <option value="increase">{tx('Increase by')}</option>
+                            <option value="decrease">{tx('Decrease by')}</option>
                           </select>
                           <input
                             type="number"
@@ -731,7 +731,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
 
                       {action.type === 'set_budget' && (
                         <div className="flex items-center gap-2">
-                          <label className="text-sm text-muted-foreground">Set to:</label>
+                          <label className="text-sm text-muted-foreground">{tx('Set to:')}</label>
                           <span className="text-muted-foreground">$</span>
                           <input
                             type="number"
@@ -749,7 +749,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
 
                       {action.type === 'apply_label' && (
                         <div className="flex items-center gap-2">
-                          <label className="text-sm text-muted-foreground">Label:</label>
+                          <label className="text-sm text-muted-foreground">{tx('Label:')}</label>
                           <input
                             type="text"
                             value={action.config.label || ''}
@@ -758,7 +758,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                                 config: { ...action.config, label: e.target.value },
                               })
                             }
-                            placeholder="e.g., high-performer"
+                            placeholder={tx('e.g., high-performer')}
                             className="flex-1 px-2 py-1 rounded border bg-background text-sm"
                           />
                         </div>
@@ -766,7 +766,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
 
                       {action.type === 'notify_slack' && (
                         <div className="flex items-center gap-2">
-                          <label className="text-sm text-muted-foreground">Channel:</label>
+                          <label className="text-sm text-muted-foreground">{tx('Channel:')}</label>
                           <input
                             type="text"
                             value={action.config.channel || ''}
@@ -801,9 +801,9 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
         {activeTab === 'targeting' && (
           <div className="space-y-6">
             <div>
-              <h3 className="font-semibold mb-2">Platforms</h3>
+              <h3 className="font-semibold mb-2">{tx('Platforms')}</h3>
               <p className="text-sm text-muted-foreground mb-3">
-                Select which ad platforms this rule applies to
+                {tx('Select which ad platforms this rule applies to')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {PLATFORMS.map((platform) => (
@@ -827,21 +827,21 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                         : 'hover:bg-muted'
                     )}
                   >
-                    {platform.label}
+                    {tx(platform.label)}
                   </button>
                 ))}
                 {formData.targeting.platforms.length === 0 && (
                   <span className="text-sm text-muted-foreground italic">
-                    All platforms (no filter)
+                    {tx('All platforms (no filter)')}
                   </span>
                 )}
               </div>
             </div>
 
             <div>
-              <h3 className="font-semibold mb-2">Campaign Types</h3>
+              <h3 className="font-semibold mb-2">{tx('Campaign Types')}</h3>
               <p className="text-sm text-muted-foreground mb-3">
-                Filter by campaign objective/type
+                {tx('Filter by campaign objective/type')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {CAMPAIGN_TYPES.map((type) => (
@@ -865,12 +865,12 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                         : 'hover:bg-muted'
                     )}
                   >
-                    {type.label}
+                    {tx(type.label)}
                   </button>
                 ))}
                 {formData.targeting.campaignTypes.length === 0 && (
                   <span className="text-sm text-muted-foreground italic">
-                    All types (no filter)
+                    {tx('All types (no filter)')}
                   </span>
                 )}
               </div>
@@ -883,9 +883,9 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold">Enable Schedule</h3>
+                <h3 className="font-semibold">{tx('Enable Schedule')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Run this rule on a schedule instead of continuously
+                  {tx('Run this rule on a schedule instead of continuously')}
                 </p>
               </div>
               <button
@@ -903,7 +903,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                 <div
                   className={cn(
                     'absolute w-5 h-5 rounded-full bg-white top-0.5 transition-colors',
-                    formData.schedule.enabled ? 'left-6' : 'left-0.5'
+                    formData.schedule.enabled ? 'start-6' : 'start-0.5'
                   )}
                 />
               </button>
@@ -912,7 +912,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
             {formData.schedule.enabled && (
               <div className="space-y-4 p-4 rounded-lg bg-muted/50">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Frequency</label>
+                  <label className="text-sm font-medium mb-1 block">{tx('Frequency')}</label>
                   <select
                     value={formData.schedule.frequency}
                     onChange={(e) =>
@@ -923,15 +923,15 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                     }
                     className="w-full px-3 py-2 rounded-lg border bg-background text-sm"
                   >
-                    <option value="hourly">Every Hour</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="custom">Custom</option>
+                    <option value="hourly">{tx('Every Hour')}</option>
+                    <option value="daily">{tx('Daily')}</option>
+                    <option value="weekly">{tx('Weekly')}</option>
+                    <option value="custom">{tx('Custom')}</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Timezone</label>
+                  <label className="text-sm font-medium mb-1 block">{tx('Timezone')}</label>
                   <select
                     value={formData.schedule.timezone}
                     onChange={(e) =>
@@ -942,11 +942,11 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                     }
                     className="w-full px-3 py-2 rounded-lg border bg-background text-sm"
                   >
-                    <option value="UTC">UTC</option>
-                    <option value="America/New_York">Eastern Time</option>
-                    <option value="America/Los_Angeles">Pacific Time</option>
-                    <option value="Europe/London">London</option>
-                    <option value="Asia/Dubai">Dubai</option>
+                    <option value="UTC">{tx('UTC')}</option>
+                    <option value="America/New_York">{tx('Eastern Time')}</option>
+                    <option value="America/Los_Angeles">{tx('Pacific Time')}</option>
+                    <option value="Europe/London">{tx('London')}</option>
+                    <option value="Asia/Dubai">{tx('Dubai')}</option>
                   </select>
                 </div>
               </div>
@@ -954,7 +954,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium mb-1 block">Cooldown Period</label>
+                <label className="text-sm font-medium mb-1 block">{tx('Cooldown Period')}</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
@@ -967,14 +967,14 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                     }
                     className="w-20 px-3 py-2 rounded-lg border bg-background text-sm"
                   />
-                  <span className="text-sm text-muted-foreground">hours</span>
+                  <span className="text-sm text-muted-foreground">{tx('hours')}</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Minimum time between rule executions
+                  {tx('Minimum time between rule executions')}
                 </p>
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Max Executions/Day</label>
+                <label className="text-sm font-medium mb-1 block">{tx('Max Executions/Day')}</label>
                 <input
                   type="number"
                   value={formData.maxExecutionsPerDay}
@@ -986,7 +986,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                   }
                   className="w-20 px-3 py-2 rounded-lg border bg-background text-sm"
                 />
-                <p className="text-xs text-muted-foreground mt-1">Limit executions per 24 hours</p>
+                <p className="text-xs text-muted-foreground mt-1">{tx('Limit executions per 24 hours')}</p>
               </div>
             </div>
           </div>
@@ -1000,11 +1000,10 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                 <Shield className="w-5 h-5 text-amber-500 mt-0.5" />
                 <div>
                   <h4 className="font-medium text-amber-700 dark:text-amber-400">
-                    Trust-Gated Execution
+                    {tx('Trust-Gated Execution')}
                   </h4>
                   <p className="text-sm text-amber-600 dark:text-amber-300 mt-1">
-                    Actions are only executed when signal health meets the threshold. This protects
-                    against automation during data quality issues.
+                    {tx('Actions are only executed when signal health meets the threshold. This protects against automation during data quality issues.')}
                   </p>
                 </div>
               </div>
@@ -1012,9 +1011,9 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
 
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold">Enable Trust Gate</h3>
+                <h3 className="font-semibold">{tx('Enable Trust Gate')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Check signal health before executing actions
+                  {tx('Check signal health before executing actions')}
                 </p>
               </div>
               <button
@@ -1032,7 +1031,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                 <div
                   className={cn(
                     'absolute w-5 h-5 rounded-full bg-white top-0.5 transition-colors',
-                    formData.trustGate.enabled ? 'left-6' : 'left-0.5'
+                    formData.trustGate.enabled ? 'start-6' : 'start-0.5'
                   )}
                 />
               </button>
@@ -1042,7 +1041,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
               <div className="space-y-4 p-4 rounded-lg bg-muted/50">
                 <div>
                   <label className="text-sm font-medium mb-2 block">
-                    Minimum Signal Health Score: {formData.trustGate.minSignalHealth}
+                    {tx('Minimum Signal Health Score: {{minSignalHealth}}', { minSignalHealth: formData.trustGate.minSignalHealth })}
                   </label>
                   <input
                     type="range"
@@ -1061,18 +1060,18 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                     className="w-full"
                   />
                   <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                    <span>0 (No check)</span>
-                    <span className="text-amber-500">40 (Hold)</span>
-                    <span className="text-green-500">70 (Pass)</span>
+                    <span>{tx('0 (No check)')}</span>
+                    <span className="text-amber-500">{tx('40 (Hold)')}</span>
+                    <span className="text-green-500">{tx('70 (Pass)')}</span>
                     <span>100</span>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-medium">Require Manual Approval</h4>
+                    <h4 className="text-sm font-medium">{tx('Require Manual Approval')}</h4>
                     <p className="text-xs text-muted-foreground">
-                      Queue actions for review before execution
+                      {tx('Queue actions for review before execution')}
                     </p>
                   </div>
                   <button
@@ -1093,7 +1092,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                     <div
                       className={cn(
                         'absolute w-4 h-4 rounded-full bg-white top-0.5 transition-colors',
-                        formData.trustGate.requireApproval ? 'left-5' : 'left-0.5'
+                        formData.trustGate.requireApproval ? 'start-5' : 'start-0.5'
                       )}
                     />
                   </button>
@@ -1101,9 +1100,9 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-medium">Dry Run First</h4>
+                    <h4 className="text-sm font-medium">{tx('Dry Run First')}</h4>
                     <p className="text-xs text-muted-foreground">
-                      Simulate action before first real execution
+                      {tx('Simulate action before first real execution')}
                     </p>
                   </div>
                   <button
@@ -1124,7 +1123,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                     <div
                       className={cn(
                         'absolute w-4 h-4 rounded-full bg-white top-0.5 transition-colors',
-                        formData.trustGate.dryRunFirst ? 'left-5' : 'left-0.5'
+                        formData.trustGate.dryRunFirst ? 'start-5' : 'start-0.5'
                       )}
                     />
                   </button>
@@ -1139,20 +1138,20 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
       <div className="flex items-center justify-between p-6 border-t bg-muted/30">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Info className="w-4 h-4" />
-          <span>Rules are evaluated continuously unless scheduled</span>
+          <span>{tx('Rules are evaluated continuously unless scheduled')}</span>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={onCancel}
             className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
-            Cancel
+            {tx('Cancel')}
           </button>
           <button
             onClick={() => setFormData((prev) => ({ ...prev, status: 'draft' }))}
             className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
-            Save as Draft
+            {tx('Save as Draft')}
           </button>
           <button
             onClick={handleSubmit}
@@ -1164,7 +1163,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
             ) : (
               <Save className="w-4 h-4" />
             )}
-            {rule ? 'Update Rule' : 'Create Rule'}
+            {rule ? tx('Update Rule') : tx('Create Rule')}
           </button>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ArrowPathIcon, PlayIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
 import { API_BASE_URL } from '@/api/client';
+import { tx } from '@/i18n/tx';
 
 interface CohortCell {
   period: number;
@@ -58,10 +59,10 @@ export default function CohortAnalysis() {
       if (data.success) {
         setResult(data.data);
       } else {
-        setError(data.message || 'Cohort analysis failed.');
+        setError(data.message || tx('Cohort analysis failed.'));
       }
     } catch (e) {
-      setError('Network error — could not reach the analytics service.');
+      setError(tx('Network error — could not reach the analytics service.'));
     }
     setLoading(false);
   };
@@ -79,51 +80,51 @@ export default function CohortAnalysis() {
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <UserGroupIcon className="w-8 h-8 text-primary" />
-            Cohort Analysis
+            {tx('Cohort Analysis')}
           </h1>
-          <p className="text-muted-foreground mt-2">Retention and behavior cohorts over time</p>
+          <p className="text-muted-foreground mt-2">{tx('Retention and behavior cohorts over time')}</p>
         </header>
 
         <div className={cn(PANEL_SURFACE, 'mb-6 flex flex-wrap gap-4 items-end')}>
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Metric</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Metric')}</label>
             <select
               value={metric}
               onChange={(e) => setMetric(e.target.value)}
               className={FIELD_SURFACE}
             >
               <option value="retention" className="bg-card">
-                Retention
+                {tx('Retention')}
               </option>
               <option value="revenue" className="bg-card">
-                Revenue
+                {tx('Revenue')}
               </option>
               <option value="conversions" className="bg-card">
-                Conversions
+                {tx('Conversions')}
               </option>
             </select>
           </div>
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Period</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Period')}</label>
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
               className={FIELD_SURFACE}
             >
               <option value="daily" className="bg-card">
-                Daily
+                {tx('Daily')}
               </option>
               <option value="weekly" className="bg-card">
-                Weekly
+                {tx('Weekly')}
               </option>
               <option value="monthly" className="bg-card">
-                Monthly
+                {tx('Monthly')}
               </option>
             </select>
           </div>
           <div className="flex gap-3">
             <div>
-              <label className="block text-sm text-muted-foreground mb-1">From</label>
+              <label className="block text-sm text-muted-foreground mb-1">{tx('From')}</label>
               <input
                 type="date"
                 value={dateFrom}
@@ -132,7 +133,7 @@ export default function CohortAnalysis() {
               />
             </div>
             <div>
-              <label className="block text-sm text-muted-foreground mb-1">To</label>
+              <label className="block text-sm text-muted-foreground mb-1">{tx('To')}</label>
               <input
                 type="date"
                 value={dateTo}
@@ -151,27 +152,27 @@ export default function CohortAnalysis() {
             ) : (
               <PlayIcon className="w-5 h-5" />
             )}
-            Analyze
+            {tx('Analyze')}
           </button>
         </div>
 
         {error && (
           <div className="bg-danger/10 border border-danger/30 text-danger rounded-lg p-4 mb-6">
-            {error}
+            {tx(error)}
           </div>
         )}
 
         {!result && !loading && !error && (
           <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground">
             <UserGroupIcon className="w-10 h-10 mx-auto mb-3 opacity-40" />
-            <p className="text-sm">Pick a metric and date range, then click Analyze.</p>
+            <p className="text-sm">{tx('Pick a metric and date range, then click Analyze.')}</p>
           </div>
         )}
 
         {result && result.rows.length === 0 && (
           <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground">
             <p className="text-sm">
-              No cohort data in this window. Widen the date range or try another metric.
+              {tx('No cohort data in this window. Widen the date range or try another metric.')}
             </p>
           </div>
         )}
@@ -180,21 +181,21 @@ export default function CohortAnalysis() {
           <div className="space-y-6">
             <div className={cn(PANEL_SURFACE, 'overflow-x-auto')}>
               <h3 className="text-lg font-semibold mb-4">
-                {metric.charAt(0).toUpperCase() + metric.slice(1)} Cohorts
+                {tx('{{metric}} Cohorts', { metric: metric.charAt(0).toUpperCase() + metric.slice(1) })}
               </h3>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-2 px-3 text-muted-foreground font-medium">
-                      Cohort
+                    <th className="text-start py-2 px-3 text-muted-foreground font-medium">
+                      {tx('Cohort')}
                     </th>
-                    <th className="text-left py-2 px-3 text-muted-foreground font-medium">Size</th>
-                    <th className="text-left py-2 px-3 text-muted-foreground font-medium">
-                      Period 0
+                    <th className="text-start py-2 px-3 text-muted-foreground font-medium">{tx('Size')}</th>
+                    <th className="text-start py-2 px-3 text-muted-foreground font-medium">
+                      {tx('Period 0')}
                     </th>
                     {result.rows[0]?.cells.slice(1).map((_, i) => (
-                      <th key={i} className="text-left py-2 px-3 text-muted-foreground font-medium">
-                        Period {i + 1}
+                      <th key={i} className="text-start py-2 px-3 text-muted-foreground font-medium">
+                        {tx('Period {{i}}', { i: i + 1 })}
                       </th>
                     ))}
                   </tr>
@@ -224,7 +225,7 @@ export default function CohortAnalysis() {
             {result.average_retention.length > 0 && (
               <div className={PANEL_SURFACE}>
                 <h4 className="text-sm font-medium text-foreground mb-3">
-                  Average Retention by Period
+                  {tx('Average Retention by Period')}
                 </h4>
                 <div className="flex items-end gap-2 h-32">
                   {result.average_retention.map((v, i) => (
@@ -234,7 +235,7 @@ export default function CohortAnalysis() {
                         style={{ height: `${Math.min(v * 1.5, 100)}%` }}
                       >
                         <div
-                          className="absolute bottom-0 left-0 right-0 bg-primary/40 rounded-t"
+                          className="absolute bottom-0 start-0 end-0 bg-primary/40 rounded-t"
                           style={{ height: '100%' }}
                         />
                       </div>
@@ -248,10 +249,10 @@ export default function CohortAnalysis() {
 
             {result.insights.length > 0 && (
               <div className={PANEL_SURFACE}>
-                <h4 className="text-sm font-medium text-foreground mb-2">Insights</h4>
+                <h4 className="text-sm font-medium text-foreground mb-2">{tx('Insights')}</h4>
                 {result.insights.map((insight, i) => (
                   <div key={i} className="text-sm text-muted-foreground mb-1">
-                    {insight}
+                    {tx(insight)}
                   </div>
                 ))}
               </div>

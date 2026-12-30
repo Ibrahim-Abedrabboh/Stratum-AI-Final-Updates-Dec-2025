@@ -9,6 +9,7 @@ import { PageLayout } from '@/components/landing/PageLayout';
 import { CTA } from '@/components/landing/CTA';
 import { MktHero, MktSectionHeader, MktCard } from '@/components/landing/marketing';
 import { pageSEO, SEO } from '@/components/common/SEO';
+import { tx } from '@/i18n/tx';
 
 const fallbackTiers = [
   {
@@ -85,7 +86,7 @@ const fallbackFaqs = [
   },
   {
     q: 'What payment methods do you accept?',
-    a: 'We accept all major credit cards, ACH transfers, and wire transfers for annual Enterprise plans.',
+    a: 'We accept all major credit cards, ACH transfers, and wire transfers for Enterprise plans.',
   },
 ];
 
@@ -120,16 +121,16 @@ export default function Pricing() {
     <PageLayout>
       <SEO
         {...pageSEO.pricing}
-        title={seoTitle}
-        description={seoDescription}
+        title={tx(seoTitle)}
+        description={tx(seoDescription)}
         url="https://stratumai.app/pricing"
       />
 
       <MktHero
-        badge="Pricing"
-        title="Simple, transparent"
-        highlight="pricing"
-        subtitle="Start with a 14-day free trial — no credit card required. Scale up as your revenue operations grow."
+        badge={tx('Pricing')}
+        title={tx('Simple, transparent')}
+        highlight={tx('pricing')}
+        subtitle={tx('Start with a 14-day free trial — no credit card required. Scale up as your revenue operations grow.')}
       />
 
       {/* Tiers */}
@@ -148,19 +149,19 @@ export default function Pricing() {
               >
                 {tier.highlighted ? (
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center px-3 py-1 rounded-full bg-stratum-500 text-primary-foreground text-meta uppercase font-semibold">
-                    Most popular
+                    {tx('Most popular')}
                   </span>
                 ) : null}
-                <h3 className="text-h2 text-foreground font-semibold">{tier.name}</h3>
+                <h3 className="text-h2 text-foreground font-semibold">{tx(tier.name)}</h3>
                 <p className="mt-2 text-body text-muted-foreground min-h-[2.75rem]">
-                  {tier.description}
+                  {tx(tier.description)}
                 </p>
                 <div className="mt-6 flex items-baseline gap-1">
                   <span className="text-display-sm text-foreground font-medium">
-                    {tier.price}
+                    {tx(tier.price)}
                   </span>
                   {tier.period ? (
-                    <span className="text-body text-muted-foreground">{tier.period}</span>
+                    <span className="text-body text-muted-foreground">{tx(tier.period)}</span>
                   ) : null}
                 </div>
                 <Link
@@ -171,13 +172,13 @@ export default function Pricing() {
                       : 'bg-card border border-border text-foreground hover:bg-foreground/5'
                   }`}
                 >
-                  {tier.cta}
+                  {tx(tier.cta)}
                 </Link>
                 <ul className="mt-8 space-y-3">
                   {tier.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-3">
                       <Check className="w-4 h-4 mt-0.5 flex-shrink-0 text-secondary" />
-                      <span className="text-body text-muted-foreground">{feature}</span>
+                      <span className="text-body text-muted-foreground">{tx(feature)}</span>
                     </li>
                   ))}
                 </ul>
@@ -190,12 +191,12 @@ export default function Pricing() {
       {/* FAQ */}
       <section className="py-24 lg:py-28">
         <div className="max-w-3xl mx-auto px-6 lg:px-8">
-          <MktSectionHeader eyebrow="FAQ" title="Questions," highlight="answered" />
+          <MktSectionHeader eyebrow={tx('FAQ')} title={tx('Questions,')} highlight={tx('answered')} />
           <div className="space-y-4">
             {faqs.map((faq, i) => (
               <MktCard key={faq.q} delay={i * 0.05} className="p-6">
-                <h3 className="text-h3 text-foreground font-semibold mb-2">{faq.q}</h3>
-                <p className="text-body text-muted-foreground leading-relaxed">{faq.a}</p>
+                <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(faq.q)}</h3>
+                <p className="text-body text-muted-foreground leading-relaxed">{tx(faq.a)}</p>
               </MktCard>
             ))}
           </div>

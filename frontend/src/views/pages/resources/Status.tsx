@@ -19,6 +19,7 @@ import {
   SignalIcon,
   XCircleIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance';
 
@@ -220,7 +221,7 @@ export default function StatusPage() {
                 allOperational ? 'text-success' : 'text-warning'
               }`}
             >
-              {allOperational ? 'All Systems Operational' : 'Some Systems Degraded'}
+              {allOperational ? tx('All Systems Operational') : tx('Some Systems Degraded')}
             </span>
           </div>
 
@@ -228,14 +229,14 @@ export default function StatusPage() {
             className="text-display-sm md:text-display text-foreground animate-enter"
             style={{ animationDelay: '0.05s' }}
           >
-            Stratum AI <span className="text-gradient-primary">System Status</span>
+            {tx('Stratum AI')} <span className="text-gradient-primary">{tx('System Status')}</span>
           </h1>
 
           <p
             className="mt-6 text-body text-muted-foreground animate-enter"
             style={{ animationDelay: '0.15s' }}
           >
-            Real-time status and uptime monitoring for all Stratum AI services.
+            {tx('Real-time status and uptime monitoring for all Stratum AI services.')}
           </p>
         </div>
       </section>
@@ -245,8 +246,8 @@ export default function StatusPage() {
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
           <MktCard className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-h3 text-foreground font-semibold">Uptime - Last 14 Days</h3>
-              <span className="text-success font-mono text-meta">99.98% average</span>
+              <h3 className="text-h3 text-foreground font-semibold">{tx('Uptime - Last 14 Days')}</h3>
+              <span className="text-success font-mono text-meta">{tx('99.98% average')}</span>
             </div>
             <div className="flex gap-1">
               {uptimeHistory.map((day, i) => (
@@ -258,15 +259,15 @@ export default function StatusPage() {
                   />
                   <div className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                     <div className="px-2 py-1 rounded text-micro text-foreground whitespace-nowrap bg-card border border-border">
-                      {day.date}: {day.uptime}%
+                      {tx(day.date)}: {day.uptime}%
                     </div>
                   </div>
                 </div>
               ))}
             </div>
             <div className="flex justify-between mt-2 text-micro text-muted-foreground">
-              <span>14 days ago</span>
-              <span>Today</span>
+              <span>{tx('14 days ago')}</span>
+              <span>{tx('Today')}</span>
             </div>
           </MktCard>
         </div>
@@ -275,7 +276,7 @@ export default function StatusPage() {
       {/* Services List */}
       <section className="py-8">
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
-          <h2 className="text-h1 text-foreground font-semibold mb-6">Services</h2>
+          <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Services')}</h2>
           <div className="space-y-3">
             {services.map((service) => (
               <MktCard
@@ -284,15 +285,15 @@ export default function StatusPage() {
               >
                 <div className="flex items-center gap-4">
                   <service.icon className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-body text-foreground font-medium">{service.name}</span>
+                  <span className="text-body text-foreground font-medium">{tx(service.name)}</span>
                 </div>
                 <div className="flex items-center gap-6">
-                  <div className="text-right">
-                    <span className="text-micro text-muted-foreground">Uptime</span>
+                  <div className="text-end">
+                    <span className="text-micro text-muted-foreground">{tx('Uptime')}</span>
                     <p className="text-meta text-foreground font-mono">{service.uptime}</p>
                   </div>
-                  <div className="text-right">
-                    <span className="text-micro text-muted-foreground">Latency</span>
+                  <div className="text-end">
+                    <span className="text-micro text-muted-foreground">{tx('Latency')}</span>
                     <p className="text-meta text-foreground font-mono">{service.latency}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -302,7 +303,7 @@ export default function StatusPage() {
                         service.status
                       )}`}
                     >
-                      {service.status}
+                      {tx(service.status)}
                     </span>
                   </div>
                 </div>
@@ -315,14 +316,14 @@ export default function StatusPage() {
       {/* Recent Incidents */}
       <section className="py-8">
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
-          <h2 className="text-h1 text-foreground font-semibold mb-6">Recent Incidents</h2>
+          <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Recent Incidents')}</h2>
 
           {recentIncidents.length === 0 ? (
             <MktCard className="p-8 text-center">
               <CheckCircleIcon className="w-12 h-12 mx-auto mb-4 text-success" />
-              <p className="text-body text-foreground font-medium">No incidents reported</p>
+              <p className="text-body text-foreground font-medium">{tx('No incidents reported')}</p>
               <p className="text-meta text-muted-foreground mt-1">
-                All systems have been operating normally.
+                {tx('All systems have been operating normally.')}
               </p>
             </MktCard>
           ) : (
@@ -342,7 +343,7 @@ export default function StatusPage() {
                         )}`}
                       />
                       <span className="text-body text-foreground font-medium">
-                        {incident.title}
+                        {tx(incident.title)}
                       </span>
                       <span
                         className={`text-micro font-medium px-2 py-0.5 rounded-full capitalize border ${
@@ -351,7 +352,7 @@ export default function StatusPage() {
                             : 'bg-warning/10 text-warning border-warning/20'
                         }`}
                       >
-                        {incident.status}
+                        {tx(incident.status)}
                       </span>
                     </div>
                     <span className="text-meta text-muted-foreground">{incident.createdAt}</span>
@@ -363,10 +364,10 @@ export default function StatusPage() {
                         {incident.updates.map((update, i) => (
                           <div key={i} className="flex gap-3">
                             <span className="text-micro w-12 flex-shrink-0 text-muted-foreground">
-                              {update.time}
+                              {tx(update.time)}
                             </span>
                             <span className="text-meta text-muted-foreground">
-                              {update.message}
+                              {tx(update.message)}
                             </span>
                           </div>
                         ))}

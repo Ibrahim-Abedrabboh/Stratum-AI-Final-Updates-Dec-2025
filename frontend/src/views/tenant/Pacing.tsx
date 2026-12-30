@@ -29,6 +29,7 @@ import {
   CalendarIcon,
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 type TabType = 'overview' | 'targets' | 'alerts' | 'forecasts'
 
@@ -163,7 +164,7 @@ export default function Pacing() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
               {tab.badge != null && tab.badge > 0 && (
                 <span className="px-2 py-0.5 text-xs rounded-full bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300">
                   {tab.badge}
@@ -211,7 +212,7 @@ export default function Pacing() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-medium truncate">{status.targetName}</h3>
                   <span className={cn('px-2 py-1 rounded-full text-xs', statusColors[status.status])}>
-                    {statusLabel(status.status)}
+                    {tx(statusLabel(status.status))}
                   </span>
                 </div>
 
@@ -290,7 +291,7 @@ export default function Pacing() {
                     <p className="font-medium">{target.name}</p>
                     {target.description && (
                       <p className="text-sm text-muted-foreground truncate max-w-xs">
-                        {target.description}
+                        {tx(target.description)}
                       </p>
                     )}
                   </td>
@@ -307,7 +308,7 @@ export default function Pacing() {
                     {target.metricType === 'spend' || target.metricType === 'revenue'
                       ? `$${fmt(target.targetValue)}`
                       : target.metricType === 'roas'
-                      ? `${fmt(target.targetValue)}x`
+                      ? tx('{{targetValue}}x', { targetValue: fmt(target.targetValue) })
                       : fmt(target.targetValue)}
                   </td>
                   <td className="px-4 py-3 text-center">
@@ -358,10 +359,10 @@ export default function Pacing() {
                   )}
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide">
-                      {severityLabel(alert.severity)}
+                      {tx(severityLabel(alert.severity))}
                     </p>
-                    <p className="font-medium">{alert.title}</p>
-                    <p className="text-sm mt-1">{alert.message}</p>
+                    <p className="font-medium">{tx(alert.title)}</p>
+                    <p className="text-sm mt-1">{tx(alert.message)}</p>
                     <p className="text-sm text-muted-foreground mt-1">
                       {alert.deviationPct != null && (
                         <>

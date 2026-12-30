@@ -18,6 +18,7 @@ import {
   PostStatus,
   PostUpdate,
 } from '@/api/cms';
+import { dateLocale, tx } from '@/i18n/tx';
 
 interface PostEditorProps {
   post?: CMSPost;
@@ -156,13 +157,13 @@ export function PostEditor({
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-neutral-800">
           <h2 className="text-lg font-semibold text-white">
-            {post ? 'Edit Post' : 'Create New Post'}
+            {post ? tx('Edit Post') : tx('Create New Post')}
           </h2>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onCancel}
-              aria-label="Cancel"
+              aria-label={tx('Cancel')}
               className="p-2 text-neutral-400 hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
@@ -183,7 +184,7 @@ export function PostEditor({
                   : 'text-neutral-400 hover:text-white'
               }`}
             >
-              {tab}
+              {tx(tab)}
             </button>
           ))}
         </div>
@@ -195,12 +196,12 @@ export function PostEditor({
             <div className="space-y-6">
               {/* Title */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-2">Title *</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Title *')}</label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder="Enter post title..."
+                  placeholder={tx('Enter post title...')}
                   className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500"
                   required
                 />
@@ -208,14 +209,14 @@ export function PostEditor({
 
               {/* Slug */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-2">Slug</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Slug')}</label>
                 <div className="flex items-center gap-2">
                   <span className="text-neutral-500 text-sm">/blog/</span>
                   <input
                     type="text"
                     value={formData.slug}
                     onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
-                    placeholder="post-url-slug"
+                    placeholder={tx('post-url-slug')}
                     className="flex-1 px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500"
                   />
                 </div>
@@ -223,11 +224,11 @@ export function PostEditor({
 
               {/* Excerpt */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-2">Excerpt</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Excerpt')}</label>
                 <textarea
                   value={formData.excerpt}
                   onChange={(e) => setFormData((prev) => ({ ...prev, excerpt: e.target.value }))}
-                  placeholder="Short description for listings and previews..."
+                  placeholder={tx('Short description for listings and previews...')}
                   rows={3}
                   className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500 resize-none"
                 />
@@ -235,12 +236,12 @@ export function PostEditor({
 
               {/* Content Editor */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-2">Content</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Content')}</label>
                 <RichTextEditor
-                  content={formData.content}
+                  content={tx(formData.content)}
                   contentJson={formData.content_json}
                   onChange={handleContentChange}
-                  placeholder="Write your post content..."
+                  placeholder={tx('Write your post content...')}
                 />
               </div>
 
@@ -248,7 +249,7 @@ export function PostEditor({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-neutral-300 mb-2">
-                    Category
+                    {tx('Category')}
                   </label>
                   <select
                     value={formData.category_id || ''}
@@ -257,7 +258,7 @@ export function PostEditor({
                     }
                     className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
                   >
-                    <option value="">Select category...</option>
+                    <option value="">{tx('Select category...')}</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name}
@@ -267,7 +268,7 @@ export function PostEditor({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-neutral-300 mb-2">Author</label>
+                  <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Author')}</label>
                   <select
                     value={formData.author_id || ''}
                     onChange={(e) =>
@@ -275,7 +276,7 @@ export function PostEditor({
                     }
                     className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
                   >
-                    <option value="">Select author...</option>
+                    <option value="">{tx('Select author...')}</option>
                     {authors.map((author) => (
                       <option key={author.id} value={author.id}>
                         {author.name}
@@ -287,7 +288,7 @@ export function PostEditor({
 
               {/* Tags */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-2">Tags</label>
+                <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Tags')}</label>
                 <div className="flex flex-wrap gap-2">
                   {tags.map((tag) => (
                     <button
@@ -309,8 +310,8 @@ export function PostEditor({
               {/* Featured Image */}
               <div>
                 <label className="block text-sm font-medium text-neutral-300 mb-2">
-                  <ImageIcon className="w-4 h-4 inline mr-1" />
-                  Featured Image URL
+                  <ImageIcon className="w-4 h-4 inline me-1" />
+                  {tx('Featured Image URL')}
                 </label>
                 <input
                   type="url"
@@ -324,7 +325,7 @@ export function PostEditor({
                 {formData.featured_image_url && (
                   <div className="mt-2">
                     <img                       src={formData.featured_image_url}
-                      alt="Featured preview"
+                      alt={tx('Featured preview')}
                       className="max-h-40 rounded-lg object-cover"
                       loading="lazy"
                       onError={(e) => { e.currentTarget.style.display = 'none' }}
@@ -335,7 +336,7 @@ export function PostEditor({
 
               <div>
                 <label className="block text-sm font-medium text-neutral-300 mb-2">
-                  Featured Image Alt Text
+                  {tx('Featured Image Alt Text')}
                 </label>
                 <input
                   type="text"
@@ -343,7 +344,7 @@ export function PostEditor({
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, featured_image_alt: e.target.value }))
                   }
-                  placeholder="Describe the image..."
+                  placeholder={tx('Describe the image...')}
                   className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500"
                 />
               </div>
@@ -355,8 +356,8 @@ export function PostEditor({
             <div className="space-y-6">
               <div>
                 <label className="block text-sm font-medium text-neutral-300 mb-2">
-                  Meta Title
-                  <span className="text-neutral-500 ml-2 text-xs">
+                  {tx('Meta Title')}
+                  <span className="text-neutral-500 ms-2 text-xs">
                     ({formData.meta_title?.length || 0}/70)
                   </span>
                 </label>
@@ -365,15 +366,15 @@ export function PostEditor({
                   value={formData.meta_title}
                   onChange={(e) => setFormData((prev) => ({ ...prev, meta_title: e.target.value }))}
                   maxLength={70}
-                  placeholder="SEO title (defaults to post title)"
+                  placeholder={tx('SEO title (defaults to post title)')}
                   className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-neutral-300 mb-2">
-                  Meta Description
-                  <span className="text-neutral-500 ml-2 text-xs">
+                  {tx('Meta Description')}
+                  <span className="text-neutral-500 ms-2 text-xs">
                     ({formData.meta_description?.length || 0}/160)
                   </span>
                 </label>
@@ -383,7 +384,7 @@ export function PostEditor({
                     setFormData((prev) => ({ ...prev, meta_description: e.target.value }))
                   }
                   maxLength={160}
-                  placeholder="Brief description for search engines..."
+                  placeholder={tx('Brief description for search engines...')}
                   rows={3}
                   className="w-full px-4 py-3 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500 resize-none"
                 />
@@ -391,8 +392,8 @@ export function PostEditor({
 
               <div>
                 <label className="block text-sm font-medium text-neutral-300 mb-2">
-                  <Link2 className="w-4 h-4 inline mr-1" />
-                  Canonical URL
+                  <Link2 className="w-4 h-4 inline me-1" />
+                  {tx('Canonical URL')}
                 </label>
                 <input
                   type="url"
@@ -403,12 +404,12 @@ export function PostEditor({
                   placeholder="https://example.com/original-post"
                   className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500"
                 />
-                <p className="text-xs text-neutral-500 mt-1">Leave empty to use the default URL</p>
+                <p className="text-xs text-neutral-500 mt-1">{tx('Leave empty to use the default URL')}</p>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-neutral-300 mb-2">
-                  Open Graph Image URL
+                  {tx('Open Graph Image URL')}
                 </label>
                 <input
                   type="url"
@@ -420,22 +421,22 @@ export function PostEditor({
                   className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500"
                 />
                 <p className="text-xs text-neutral-500 mt-1">
-                  Image shown when shared on social media (defaults to featured image)
+                  {tx('Image shown when shared on social media (defaults to featured image)')}
                 </p>
               </div>
 
               {/* SEO Preview */}
               <div className="p-4 bg-neutral-800 rounded-lg">
-                <h4 className="text-sm font-medium text-neutral-300 mb-3">Search Preview</h4>
+                <h4 className="text-sm font-medium text-neutral-300 mb-3">{tx('Search Preview')}</h4>
                 <div className="space-y-1">
                   <div className="text-blue-400 text-lg hover:underline cursor-pointer">
-                    {formData.meta_title || formData.title || 'Post Title'}
+                    {formData.meta_title || tx(formData.title) || tx('Post Title')}
                   </div>
                   <div className="text-green-500 text-sm">
-                    stratum.ai/blog/{formData.slug || 'post-slug'}
+                    {tx('stratum.ai/blog/{{slug}}', { slug: formData.slug || tx('post-slug') })}
                   </div>
                   <div className="text-neutral-400 text-sm">
-                    {formData.meta_description || formData.excerpt || 'Post description...'}
+                    {formData.meta_description || formData.excerpt || tx('Post description...')}
                   </div>
                 </div>
               </div>
@@ -448,7 +449,7 @@ export function PostEditor({
               {/* Status & Content Type */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-300 mb-2">Status</label>
+                  <label className="block text-sm font-medium text-neutral-300 mb-2">{tx('Status')}</label>
                   <select
                     value={formData.status}
                     onChange={(e) =>
@@ -458,7 +459,7 @@ export function PostEditor({
                   >
                     {statusOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {tx(opt.label)}
                       </option>
                     ))}
                   </select>
@@ -466,7 +467,7 @@ export function PostEditor({
 
                 <div>
                   <label className="block text-sm font-medium text-neutral-300 mb-2">
-                    Content Type
+                    {tx('Content Type')}
                   </label>
                   <select
                     value={formData.content_type}
@@ -480,7 +481,7 @@ export function PostEditor({
                   >
                     {contentTypeOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {tx(opt.label)}
                       </option>
                     ))}
                   </select>
@@ -498,7 +499,7 @@ export function PostEditor({
                     }
                     className="w-5 h-5 rounded bg-neutral-800 border-neutral-700 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="text-neutral-300">Featured Post</span>
+                  <span className="text-neutral-300">{tx('Featured Post')}</span>
                 </label>
 
                 <label className="flex items-center gap-3 cursor-pointer">
@@ -510,7 +511,7 @@ export function PostEditor({
                     }
                     className="w-5 h-5 rounded bg-neutral-800 border-neutral-700 text-blue-600 focus:ring-blue-500"
                   />
-                  <span className="text-neutral-300">Allow Comments</span>
+                  <span className="text-neutral-300">{tx('Allow Comments')}</span>
                 </label>
               </div>
             </div>
@@ -522,8 +523,7 @@ export function PostEditor({
           <div className="text-sm text-neutral-500">
             {post && (
               <>
-                Last updated: {new Date(post.updated_at).toLocaleDateString()}
-                {post.view_count > 0 && ` • ${post.view_count} views`}
+                {tx('Last updated: {{value}}{{view_count}}', { value: new Date(post.updated_at).toLocaleDateString(dateLocale()), view_count: post.view_count > 0 && tx(' • {{view_count}} views', { view_count: post.view_count }) })}
               </>
             )}
           </div>
@@ -533,7 +533,7 @@ export function PostEditor({
               onClick={onCancel}
               className="px-4 py-2 text-neutral-400 hover:text-white transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
@@ -542,7 +542,7 @@ export function PostEditor({
               className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4" />
-              {isLoading ? 'Saving...' : 'Save Post'}
+              {isLoading ? tx('Saving...') : tx('Save Post')}
             </button>
           </div>
         </div>

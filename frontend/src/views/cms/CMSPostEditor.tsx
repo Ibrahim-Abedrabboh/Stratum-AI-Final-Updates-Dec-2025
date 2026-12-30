@@ -16,6 +16,7 @@ import {
   PostCreate,
   PostUpdate,
 } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 export default function CMSPostEditor() {
   const { id } = useParams<{ id: string }>();
@@ -62,8 +63,8 @@ export default function CMSPostEditor() {
         onClick={() => navigate('/cms/posts')}
         className="flex items-center gap-2 text-foreground/60 hover:text-white transition-colors"
       >
-        <ArrowLeftIcon className="w-4 h-4" />
-        Back to Posts
+        <ArrowLeftIcon className="rtl-flip w-4 h-4" />
+        {tx('Back to Posts')}
       </button>
 
       <PostEditor

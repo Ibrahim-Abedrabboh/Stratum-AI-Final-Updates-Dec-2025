@@ -17,6 +17,7 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 interface SettingsSection {
   id: string
@@ -57,8 +58,8 @@ export default function TenantSettings() {
   const handleSave = async () => {
     if (!tenantIdNum) {
       toast({
-        title: 'Error',
-        description: 'Invalid tenant ID',
+        title: tx('Error'),
+        description: tx('Invalid tenant ID'),
         variant: 'destructive',
       })
       return
@@ -71,13 +72,13 @@ export default function TenantSettings() {
         email_notifications: settings.emailNotifications,
       })
       toast({
-        title: 'Success',
-        description: 'Settings saved successfully',
+        title: tx('Success'),
+        description: tx('Settings saved successfully'),
       })
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to save settings',
+        title: tx('Error'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to save settings'),
         variant: 'destructive',
       })
     }
@@ -89,7 +90,7 @@ export default function TenantSettings() {
         return (
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium mb-2">Tenant Name</label>
+              <label className="block text-sm font-medium mb-2">{tx('Tenant Name')}</label>
               <input
                 type="text"
                 value={settings.name}
@@ -98,29 +99,29 @@ export default function TenantSettings() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2">Timezone</label>
+              <label className="block text-sm font-medium mb-2">{tx('Timezone')}</label>
               <select
                 value={settings.timezone}
                 onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
                 className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
-                <option value="Asia/Riyadh">Asia/Riyadh (GMT+3)</option>
-                <option value="Asia/Dubai">Asia/Dubai (GMT+4)</option>
-                <option value="Africa/Cairo">Africa/Cairo (GMT+2)</option>
-                <option value="UTC">UTC</option>
+                <option value="Asia/Riyadh">{tx('Asia/Riyadh (GMT+3)')}</option>
+                <option value="Asia/Dubai">{tx('Asia/Dubai (GMT+4)')}</option>
+                <option value="Africa/Cairo">{tx('Africa/Cairo (GMT+2)')}</option>
+                <option value="UTC">{tx('UTC')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2">Default Currency</label>
+              <label className="block text-sm font-medium mb-2">{tx('Default Currency')}</label>
               <select
                 value={settings.currency}
                 onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
                 className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
-                <option value="SAR">SAR - Saudi Riyal</option>
-                <option value="AED">AED - UAE Dirham</option>
-                <option value="EGP">EGP - Egyptian Pound</option>
-                <option value="USD">USD - US Dollar</option>
+                <option value="SAR">{tx('SAR - Saudi Riyal')}</option>
+                <option value="AED">{tx('AED - UAE Dirham')}</option>
+                <option value="EGP">{tx('EGP - Egyptian Pound')}</option>
+                <option value="USD">{tx('USD - US Dollar')}</option>
               </select>
             </div>
           </div>
@@ -131,7 +132,7 @@ export default function TenantSettings() {
           <div className="space-y-6">
             <div>
               <label className="block text-sm font-medium mb-2">
-                Maximum Daily Budget ({settings.currency})
+                {tx('Maximum Daily Budget ({{currency}})', { currency: settings.currency })}
               </label>
               <input
                 type="number"
@@ -140,12 +141,12 @@ export default function TenantSettings() {
                 className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Campaigns cannot exceed this daily budget limit
+                {tx('Campaigns cannot exceed this daily budget limit')}
               </p>
             </div>
             <div>
               <label className="block text-sm font-medium mb-2">
-                Require Approval Over ({settings.currency})
+                {tx('Require Approval Over ({{currency}})', { currency: settings.currency })}
               </label>
               <input
                 type="number"
@@ -154,14 +155,14 @@ export default function TenantSettings() {
                 className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Campaigns with daily budgets above this amount require approval
+                {tx('Campaigns with daily budgets above this amount require approval')}
               </p>
             </div>
             <div className="flex items-center justify-between p-4 rounded-lg border">
               <div>
-                <p className="font-medium">Auto-Publish Approved Campaigns</p>
+                <p className="font-medium">{tx('Auto-Publish Approved Campaigns')}</p>
                 <p className="text-sm text-muted-foreground">
-                  Automatically publish campaigns once approved
+                  {tx('Automatically publish campaigns once approved')}
                 </p>
               </div>
               <button
@@ -174,7 +175,7 @@ export default function TenantSettings() {
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.autoPublish ? 'translate-x-6' : 'translate-x-1'
+                    settings.autoPublish ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
@@ -187,9 +188,9 @@ export default function TenantSettings() {
           <div className="space-y-6">
             <div className="flex items-center justify-between p-4 rounded-lg border">
               <div>
-                <p className="font-medium">Email Notifications</p>
+                <p className="font-medium">{tx('Email Notifications')}</p>
                 <p className="text-sm text-muted-foreground">
-                  Receive email alerts for important events
+                  {tx('Receive email alerts for important events')}
                 </p>
               </div>
               <button
@@ -202,16 +203,16 @@ export default function TenantSettings() {
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.emailNotifications ? 'translate-x-6' : 'translate-x-1'
+                    settings.emailNotifications ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
             </div>
             <div className="flex items-center justify-between p-4 rounded-lg border">
               <div>
-                <p className="font-medium">Slack Notifications</p>
+                <p className="font-medium">{tx('Slack Notifications')}</p>
                 <p className="text-sm text-muted-foreground">
-                  Send alerts to a Slack channel
+                  {tx('Send alerts to a Slack channel')}
                 </p>
               </div>
               <button
@@ -224,14 +225,14 @@ export default function TenantSettings() {
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.slackNotifications ? 'translate-x-6' : 'translate-x-1'
+                    settings.slackNotifications ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
             </div>
             {settings.slackNotifications && (
               <div>
-                <label className="block text-sm font-medium mb-2">Slack Webhook URL</label>
+                <label className="block text-sm font-medium mb-2">{tx('Slack Webhook URL')}</label>
                 <input
                   type="text"
                   value={settings.slackWebhook}
@@ -249,9 +250,9 @@ export default function TenantSettings() {
           <div className="space-y-6">
             <div className="flex items-center justify-between p-4 rounded-lg border">
               <div>
-                <p className="font-medium">Require Approval for Publishing</p>
+                <p className="font-medium">{tx('Require Approval for Publishing')}</p>
                 <p className="text-sm text-muted-foreground">
-                  All campaigns must be approved before publishing
+                  {tx('All campaigns must be approved before publishing')}
                 </p>
               </div>
               <button
@@ -264,14 +265,14 @@ export default function TenantSettings() {
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.approvalRequired ? 'translate-x-6' : 'translate-x-1'
+                    settings.approvalRequired ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
             </div>
             <div className="p-4 rounded-lg bg-muted/50">
               <p className="text-sm text-muted-foreground">
-                Additional permission settings can be configured in the main dashboard under Settings &rarr; Permissions.
+                {tx('Additional permission settings can be configured in the main dashboard under Settings → Permissions.')}
               </p>
             </div>
           </div>
@@ -282,15 +283,15 @@ export default function TenantSettings() {
           <div className="space-y-6">
             <div className="p-6 rounded-lg border text-center">
               <UserGroupIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-              <h3 className="mt-4 font-semibold">Team Management</h3>
+              <h3 className="mt-4 font-semibold">{tx('Team Management')}</h3>
               <p className="text-sm text-muted-foreground mt-2">
-                Invite team members and manage their access to this tenant.
+                {tx('Invite team members and manage their access to this tenant.')}
               </p>
               <button
                 onClick={() => navigate(`/app/${tenantId}/team`)}
                 className="mt-4 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
               >
-                Manage Team
+                {tx('Manage Team')}
               </button>
             </div>
           </div>
@@ -305,9 +306,9 @@ export default function TenantSettings() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Tenant Settings</h1>
+        <h1 className="text-2xl font-bold">{tx('Tenant Settings')}</h1>
         <p className="text-muted-foreground">
-          Configure settings for {tenant?.name || `Tenant ${tenantId}`}
+          {tx('Configure settings for {{name}}', { name: tenant?.name || tx('Tenant {{tenantId}}', { tenantId }) })}
         </p>
       </div>
 
@@ -329,7 +330,7 @@ export default function TenantSettings() {
                 )}
               >
                 <Icon className="h-5 w-5" />
-                {section.name}
+                {tx(section.name)}
               </button>
             )
           })}
@@ -339,7 +340,7 @@ export default function TenantSettings() {
         <div className="flex-1">
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <h2 className="text-lg font-semibold mb-6">
-              {sections.find(s => s.id === activeSection)?.name}
+              {tx(sections.find(s => s.id === activeSection)?.name)}
             </h2>
             {renderContent()}
           </div>
@@ -356,7 +357,7 @@ export default function TenantSettings() {
                   : 'hover:opacity-90'
               )}
             >
-              {updateSettingsMutation.isPending ? 'Saving...' : 'Save Changes'}
+              {updateSettingsMutation.isPending ? tx('Saving...') : tx('Save Changes')}
             </button>
           </div>
         </div>

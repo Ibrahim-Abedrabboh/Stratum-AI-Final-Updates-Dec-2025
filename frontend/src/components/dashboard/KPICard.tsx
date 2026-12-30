@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import CountUp from 'react-countup'
 import { TrendingUp, TrendingDown, Eye, Bell, Download } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ltrSign, tx } from '@/i18n/tx'
 
 interface KPICardProps {
   title: string
@@ -114,19 +115,19 @@ export const KPICard: React.FC<KPICardProps> = ({
       onMouseEnter={() => hasActions && setShowActions(true)}
       onMouseLeave={() => setShowActions(false)}
       role="article"
-      aria-label={`${title}: ${value}${delta !== undefined ? `, ${delta > 0 ? 'up' : 'down'} ${Math.abs(delta).toFixed(1)}% ${deltaText}` : ''}`}
+      aria-label={`${tx(title)}: ${value}${delta !== undefined ? `, ${delta > 0 ? tx('up') : tx('down')} ${Math.abs(delta).toFixed(1)}% ${tx(deltaText)}` : ''}`}
     >
       {/* Accent border (top edge gradient) */}
       <div
         className={cn(
-          'absolute left-0 top-0 w-full h-[2px] transition-opacity duration-200',
+          'absolute start-0 top-0 w-full h-[2px] transition-opacity duration-200',
           highlight ? 'bg-primary-foreground/30 opacity-100' : 'bg-gradient-to-r from-primary/60 to-cyan-500/60 opacity-0 group-hover:opacity-100'
         )}
       />
 
       {/* Quick Actions Menu */}
       {hasActions && showActions && (
-        <div className="absolute top-2 right-2 flex items-center gap-1 animate-in fade-in duration-200 z-10">
+        <div className="absolute top-2 end-2 flex items-center gap-1 animate-in fade-in duration-200 z-10">
           {onViewDetails && (
             <button
               onClick={onViewDetails}
@@ -136,8 +137,8 @@ export const KPICard: React.FC<KPICardProps> = ({
                   ? 'hover:bg-primary-foreground/20 text-primary-foreground'
                   : 'hover:bg-muted text-muted-foreground hover:text-foreground'
               )}
-              title="View details"
-              aria-label="View details"
+              title={tx('View details')}
+              aria-label={tx('View details')}
             >
               <Eye className="w-3.5 h-3.5" />
             </button>
@@ -151,8 +152,8 @@ export const KPICard: React.FC<KPICardProps> = ({
                   ? 'hover:bg-primary-foreground/20 text-primary-foreground'
                   : 'hover:bg-muted text-muted-foreground hover:text-foreground'
               )}
-              title="Set alert"
-              aria-label="Set alert"
+              title={tx('Set alert')}
+              aria-label={tx('Set alert')}
             >
               <Bell className="w-3.5 h-3.5" />
             </button>
@@ -166,8 +167,8 @@ export const KPICard: React.FC<KPICardProps> = ({
                   ? 'hover:bg-primary-foreground/20 text-primary-foreground'
                   : 'hover:bg-muted text-muted-foreground hover:text-foreground'
               )}
-              title="Export data"
-              aria-label="Export data"
+              title={tx('Export data')}
+              aria-label={tx('Export data')}
             >
               <Download className="w-3.5 h-3.5" />
             </button>
@@ -185,7 +186,7 @@ export const KPICard: React.FC<KPICardProps> = ({
               highlight ? 'text-primary-foreground/80' : 'text-muted-foreground'
             )}
           >
-            {title}
+            {tx(title)}
           </p>
           {icon && (
             <div className={cn(
@@ -224,19 +225,19 @@ export const KPICard: React.FC<KPICardProps> = ({
         {/* Delta (change indicator) - with motion-delta animation */}
         {delta !== undefined && (
           <div className={cn('mt-2 flex items-center text-sm motion-delta', deltaColorClass)}>
-            {trend === 'up' && <TrendingUp className="h-4 w-4 mr-1" aria-hidden="true" />}
-            {trend === 'down' && <TrendingDown className="h-4 w-4 mr-1" aria-hidden="true" />}
+            {trend === 'up' && <TrendingUp className="h-4 w-4 me-1" aria-hidden="true" />}
+            {trend === 'down' && <TrendingDown className="h-4 w-4 me-1" aria-hidden="true" />}
             <span className="font-semibold">
-              {delta > 0 ? '+' : ''}
+              {delta > 0 ? ltrSign('+') : ltrSign('')}
               {delta.toFixed(1)}%
             </span>
             <span
               className={cn(
-                'ml-1 text-meta',
+                'ms-1 text-meta',
                 highlight ? 'text-primary-foreground/70' : 'text-muted-foreground'
               )}
             >
-              {deltaText}
+              {tx(deltaText)}
             </span>
           </div>
         )}
@@ -244,7 +245,7 @@ export const KPICard: React.FC<KPICardProps> = ({
 
       {/* Decorative background pattern for highlighted cards */}
       {highlight && (
-        <div className="absolute -right-4 -bottom-4 opacity-10" aria-hidden="true">
+        <div className="absolute -end-4 -bottom-4 opacity-10" aria-hidden="true">
           <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
             <circle cx="60" cy="60" r="50" stroke="currentColor" strokeWidth="2" />
             <circle cx="60" cy="60" r="35" stroke="currentColor" strokeWidth="2" />

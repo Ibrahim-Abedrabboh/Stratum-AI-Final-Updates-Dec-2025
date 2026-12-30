@@ -16,13 +16,14 @@ import {
   UserIcon,
 } from '@heroicons/react/24/outline';
 import { usePost } from '@/api/cms';
+import { dateLocale, tx } from '@/i18n/tx';
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
   const { data: post, isLoading, error } = usePost(slug || '');
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(dateLocale('en-US'), {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -54,16 +55,16 @@ export default function BlogPost() {
       <PageLayout>
         <section className="py-20">
           <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
-            <h1 className="text-display-sm text-foreground mb-4">Post Not Found</h1>
+            <h1 className="text-display-sm text-foreground mb-4">{tx('Post Not Found')}</h1>
             <p className="text-body text-muted-foreground mb-8">
-              The blog post you&apos;re looking for doesn&apos;t exist or has been removed.
+              {tx('The blog post you\'re looking for doesn\'t exist or has been removed.')}
             </p>
             <Link
               to="/blog"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-stratum-500 text-primary-foreground font-semibold text-body hover:brightness-110 hover:shadow-glow transition-all duration-200"
             >
-              <ArrowLeftIcon className="w-5 h-5" />
-              Back to Blog
+              <ArrowLeftIcon className="rtl-flip w-5 h-5" />
+              {tx('Back to Blog')}
             </Link>
           </div>
         </section>
@@ -80,8 +81,8 @@ export default function BlogPost() {
             to="/blog"
             className="inline-flex items-center gap-2 text-meta uppercase text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeftIcon className="w-4 h-4" />
-            Back to Blog
+            <ArrowLeftIcon className="rtl-flip w-4 h-4" />
+            {tx('Back to Blog')}
           </Link>
         </div>
       </div>
@@ -99,7 +100,7 @@ export default function BlogPost() {
             {post.reading_time_minutes && (
               <span className="text-meta uppercase text-muted-foreground flex items-center gap-1">
                 <ClockIcon className="w-4 h-4" />
-                {post.reading_time_minutes} min read
+                {tx('{{reading_time_minutes}} min read', { reading_time_minutes: post.reading_time_minutes })}
               </span>
             )}
           </div>
@@ -159,7 +160,7 @@ export default function BlogPost() {
 
           {/* Content */}
           <div
-            className="mt-8 max-w-none text-body text-muted-foreground leading-relaxed space-y-4 [&_h2]:text-h2 [&_h2]:text-foreground [&_h2]:font-semibold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-h3 [&_h3]:text-foreground [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-body [&_p]:text-muted-foreground [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_a]:text-secondary [&_a:hover]:underline [&_strong]:text-foreground [&_strong]:font-semibold [&_blockquote]:bg-secondary/5 [&_blockquote]:rounded-lg [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:text-muted-foreground [&_blockquote]:italic [&_code]:font-mono [&_code]:text-foreground [&_img]:rounded-xl"
+            className="mt-8 max-w-none text-body text-muted-foreground leading-relaxed space-y-4 [&_h2]:text-h2 [&_h2]:text-foreground [&_h2]:font-semibold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-h3 [&_h3]:text-foreground [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-body [&_p]:text-muted-foreground [&_ul]:list-disc [&_ul]:ps-6 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:ps-6 [&_ol]:space-y-2 [&_a]:text-secondary [&_a:hover]:underline [&_strong]:text-foreground [&_strong]:font-semibold [&_blockquote]:bg-secondary/5 [&_blockquote]:rounded-lg [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:text-muted-foreground [&_blockquote]:italic [&_code]:font-mono [&_code]:text-foreground [&_img]:rounded-xl"
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content || '') }}
           />
 
@@ -199,7 +200,7 @@ export default function BlogPost() {
                 )}
                 <div>
                   <h3 className="text-h3 text-foreground font-semibold mb-1">
-                    About {post.author.name}
+                    {tx('About {{name}}', { name: post.author.name })}
                   </h3>
                   {post.author.job_title && (
                     <p className="text-meta uppercase text-muted-foreground mb-2">

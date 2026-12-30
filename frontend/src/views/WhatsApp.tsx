@@ -35,6 +35,7 @@ import {
 import { cn } from '@/lib/utils'
 import { apiClient } from '@/api/client'
 import axios from 'axios'
+import { dateLocale, tx } from '@/i18n/tx'
 
 /** Extract a user-facing error message from an unknown caught value. */
 function getErrorMessage(err: unknown, fallback: string): string {
@@ -425,7 +426,7 @@ export function WhatsApp() {
       setConversations(convos)
     } catch (err: unknown) {
 
-      setError(getErrorMessage(err, 'Failed to load data'))
+      setError(tx(getErrorMessage(err, 'Failed to load data')))
     } finally {
       setIsLoading(false)
     }
@@ -481,7 +482,7 @@ export function WhatsApp() {
       })
 
       const result = response.data?.data
-      alert(`Broadcast sent! ${result?.messages_queued || 0} messages queued.`)
+      alert(tx('Broadcast sent! {{messages_queued}} messages queued.', { messages_queued: result?.messages_queued || 0 }))
 
       // Refresh data
       await fetchData()
@@ -492,7 +493,7 @@ export function WhatsApp() {
       setBroadcastTemplate('')
     } catch (err: unknown) {
 
-      alert(getErrorMessage(err, 'Failed to send broadcast'))
+      alert(tx(getErrorMessage(err, 'Failed to send broadcast')))
     } finally {
       setIsSending(false)
     }
@@ -509,7 +510,7 @@ export function WhatsApp() {
   const parseCSV = useCallback((content: string): CSVContact[] => {
     const lines = content.trim().split('\n')
     if (lines.length < 2) {
-      setCsvError('CSV file must have a header row and at least one data row')
+      setCsvError(tx('CSV file must have a header row and at least one data row'))
       return []
     }
 
@@ -520,7 +521,7 @@ export function WhatsApp() {
     const nameIndex = header.findIndex(h => h.includes('name') || h.includes('display'))
 
     if (phoneIndex === -1) {
-      setCsvError('CSV must have a column with "phone" or "number" in the header')
+      setCsvError(tx('CSV must have a column with "phone" or "number" in the header'))
       return []
     }
 
@@ -556,12 +557,12 @@ export function WhatsApp() {
     setCsvError('')
 
     if (!file.name.endsWith('.csv')) {
-      setCsvError('Please upload a CSV file')
+      setCsvError(tx('Please upload a CSV file'))
       return
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setCsvError('File size must be less than 5MB')
+      setCsvError(tx('File size must be less than 5MB'))
       return
     }
 
@@ -574,7 +575,7 @@ export function WhatsApp() {
       setCsvContacts(parsed)
     }
     reader.onerror = () => {
-      setCsvError('Failed to read file')
+      setCsvError(tx('Failed to read file'))
     }
     reader.readAsText(file)
   }, [parseCSV])
@@ -626,7 +627,7 @@ export function WhatsApp() {
       resetContactModal()
     } catch (err: unknown) {
 
-      alert(getErrorMessage(err, 'Failed to add contact'))
+      alert(tx(getErrorMessage(err, 'Failed to add contact')))
     } finally {
       setIsImporting(false)
     }
@@ -651,14 +652,14 @@ export function WhatsApp() {
       })
 
       const result = response.data.data
-      alert(`Imported ${result.success} contacts. ${result.failed > 0 ? `${result.failed} failed.` : ''}`)
+      alert(tx('Imported {{success}} contacts. {{failed}}', { success: result.success, failed: result.failed > 0 ? tx('{{failed}} failed.', { failed: result.failed }) : '' }))
 
       // Refresh contacts
       await fetchData()
       resetContactModal()
     } catch (err: unknown) {
 
-      alert('Failed to import contacts: ' + getErrorMessage(err, 'Unknown error'))
+      alert(tx('Failed to import contacts: ') + tx(getErrorMessage(err, 'Unknown error')))
     } finally {
       setIsImporting(false)
     }
@@ -722,7 +723,7 @@ export function WhatsApp() {
       setEditName('')
     } catch (err: unknown) {
 
-      alert(getErrorMessage(err, 'Failed to update contact'))
+      alert(tx(getErrorMessage(err, 'Failed to update contact')))
     } finally {
       setIsUpdating(false)
     }
@@ -730,14 +731,14 @@ export function WhatsApp() {
 
   // Handle delete contact
   const handleDeleteContact = async (contact: WhatsAppContact) => {
-    if (!confirm(`Are you sure you want to delete ${contact.display_name || contact.phone_number}?`)) return
+    if (!confirm(tx('Are you sure you want to delete {{display_name}}?', { display_name: contact.display_name || contact.phone_number }))) return
     setActiveDropdown(null)
     try {
       await apiClient.delete(`/whatsapp/contacts/${contact.id}`)
       await fetchData()
     } catch (err: unknown) {
 
-      alert(getErrorMessage(err, 'Failed to delete contact'))
+      alert(tx(getErrorMessage(err, 'Failed to delete contact')))
     }
   }
 
@@ -753,14 +754,14 @@ export function WhatsApp() {
       await fetchData()
     } catch (err: unknown) {
 
-      alert(getErrorMessage(err, 'Failed to update opt-in status'))
+      alert(tx(getErrorMessage(err, 'Failed to update opt-in status')))
     }
   }
 
   // Template handlers
   const handleCreateTemplate = async () => {
     if (!newTemplate.name || !newTemplate.body_text) {
-      alert('Template name and body text are required')
+      alert(tx('Template name and body text are required'))
       return
     }
 
@@ -785,21 +786,21 @@ export function WhatsApp() {
       })
     } catch (err: unknown) {
 
-      alert(getErrorMessage(err, 'Failed to create template'))
+      alert(tx(getErrorMessage(err, 'Failed to create template')))
     } finally {
       setIsCreatingTemplate(false)
     }
   }
 
   const handleDeleteTemplate = async (template: WhatsAppTemplate) => {
-    if (!confirm(`Are you sure you want to delete the template "${template.name}"?`)) return
+    if (!confirm(tx('Are you sure you want to delete the template "{{name}}"?', { name: tx(template.name) }))) return
     setTemplateDropdown(null)
     try {
       await apiClient.delete(`/whatsapp/templates/${template.id}`)
       await fetchData()
     } catch (err: unknown) {
 
-      alert(getErrorMessage(err, 'Failed to delete template'))
+      alert(tx(getErrorMessage(err, 'Failed to delete template')))
     }
   }
 
@@ -827,7 +828,7 @@ export function WhatsApp() {
     }
     return (
       <span className={cn('px-2 py-1 rounded-full text-xs font-medium', styles[status])}>
-        {labels[status]}
+        {tx(labels[status])}
       </span>
     )
   }
@@ -844,7 +845,7 @@ export function WhatsApp() {
     return (
       <span className={cn('flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium', bg, color)}>
         <Icon className="w-3 h-3" />
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {tx(status.charAt(0).toUpperCase() + status.slice(1))}
       </span>
     )
   }
@@ -858,7 +859,7 @@ export function WhatsApp() {
     }
     return (
       <span className={cn('px-2 py-1 rounded-full text-xs font-medium', styles[status])}>
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {tx(status.charAt(0).toUpperCase() + status.slice(1))}
       </span>
     )
   }
@@ -878,7 +879,7 @@ export function WhatsApp() {
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '-'
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(dateLocale('en-US'), {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -941,7 +942,7 @@ export function WhatsApp() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-green-600 mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading WhatsApp data...</p>
+          <p className="text-muted-foreground">{tx('Loading WhatsApp data...')}</p>
         </div>
       </div>
     )
@@ -953,10 +954,10 @@ export function WhatsApp() {
       {error && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500" />
-          <span className="text-red-700 dark:text-red-400">{error}</span>
+          <span className="text-red-700 dark:text-red-400">{tx(error)}</span>
           <button
             onClick={() => setError(null)}
-            className="ml-auto text-red-500 hover:text-red-700"
+            className="ms-auto text-red-500 hover:text-red-700"
           >
             <X className="w-5 h-5" />
           </button>
@@ -968,9 +969,9 @@ export function WhatsApp() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <MessageCircle className="w-7 h-7 text-green-600" />
-            WhatsApp Broadcast
+            {tx('WhatsApp Broadcast')}
           </h1>
-          <p className="text-muted-foreground">Manage your contacts and send broadcast messages</p>
+          <p className="text-muted-foreground">{tx('Manage your contacts and send broadcast messages')}</p>
         </div>
 
         <div className="flex gap-2">
@@ -978,7 +979,7 @@ export function WhatsApp() {
             onClick={() => fetchData()}
             disabled={isLoading}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border hover:bg-muted transition-colors"
-            title="Refresh data"
+            title={tx('Refresh data')}
           >
             <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
           </button>
@@ -988,7 +989,7 @@ export function WhatsApp() {
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors"
             >
               <Radio className="w-4 h-4" />
-              <span>Broadcast ({selectedContactIds.length})</span>
+              <span>{tx('Broadcast ({{count}})', { count: selectedContactIds.length })}</span>
             </button>
           )}
           <button
@@ -996,14 +997,14 @@ export function WhatsApp() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Contact</span>
+            <span>{tx('Add Contact')}</span>
           </button>
           <button
             onClick={() => setShowTemplateModal(true)}
             className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
             <FileText className="w-4 h-4" />
-            <span>Create Template</span>
+            <span>{tx('Create Template')}</span>
           </button>
         </div>
       </div>
@@ -1017,7 +1018,7 @@ export function WhatsApp() {
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.totalContacts}</p>
-              <p className="text-xs text-muted-foreground">My Contacts</p>
+              <p className="text-xs text-muted-foreground">{tx('My Contacts')}</p>
             </div>
           </div>
         </div>
@@ -1028,7 +1029,7 @@ export function WhatsApp() {
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.optedIn}</p>
-              <p className="text-xs text-muted-foreground">Can Receive</p>
+              <p className="text-xs text-muted-foreground">{tx('Can Receive')}</p>
             </div>
           </div>
         </div>
@@ -1039,7 +1040,7 @@ export function WhatsApp() {
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.totalMessages}</p>
-              <p className="text-xs text-muted-foreground">Messages Sent</p>
+              <p className="text-xs text-muted-foreground">{tx('Messages Sent')}</p>
             </div>
           </div>
         </div>
@@ -1052,7 +1053,7 @@ export function WhatsApp() {
               <p className="text-2xl font-bold">
                 {stats.totalMessages > 0 ? Math.round((stats.delivered / stats.totalMessages) * 100) : 0}%
               </p>
-              <p className="text-xs text-muted-foreground">Delivery Rate</p>
+              <p className="text-xs text-muted-foreground">{tx('Delivery Rate')}</p>
             </div>
           </div>
         </div>
@@ -1064,7 +1065,7 @@ export function WhatsApp() {
           <div className="flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-green-600" />
             <span className="font-medium text-green-700">
-              {selectedContactIds.length} contact{selectedContactIds.length > 1 ? 's' : ''} selected
+              {tx('{{count}} contact{{s}} selected', { count: selectedContactIds.length, s: selectedContactIds.length > 1 ? 's' : '' })}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -1072,14 +1073,14 @@ export function WhatsApp() {
               onClick={() => setSelectedContactIds([])}
               className="px-3 py-1 text-sm rounded-md hover:bg-green-500/20 transition-colors"
             >
-              Clear Selection
+              {tx('Clear Selection')}
             </button>
             <button
               onClick={() => setShowBroadcastModal(true)}
               className="flex items-center gap-1 px-3 py-1 text-sm rounded-md bg-green-600 text-white hover:bg-green-700 transition-colors"
             >
               <Send className="w-4 h-4" />
-              Send Broadcast
+              {tx('Send Broadcast')}
             </button>
           </div>
         </div>
@@ -1110,9 +1111,9 @@ export function WhatsApp() {
               )}
             >
               <tab.icon className="w-4 h-4" />
-              {tab.label}
+              {tx(tab.label)}
               {tab.badge && tab.badge > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center">
+                <span className="absolute -top-1 -end-1 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center">
                   {tab.badge}
                 </span>
               )}
@@ -1125,21 +1126,21 @@ export function WhatsApp() {
       {!(activeTab === 'inbox' && selectedConversation) && (
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={
               activeTab === 'inbox'
-                ? 'Search conversations...'
+                ? tx('Search conversations...')
                 : activeTab === 'contacts'
-                ? 'Search your contacts...'
+                ? tx('Search your contacts...')
                 : activeTab === 'templates'
-                ? 'Search templates...'
-                : 'Search messages...'
+                ? tx('Search templates...')
+                : tx('Search messages...')
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
           />
         </div>
 
@@ -1148,33 +1149,33 @@ export function WhatsApp() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
         >
-          <option value="all">All Statuses</option>
+          <option value="all">{tx('All Statuses')}</option>
           {activeTab === 'inbox' && (
             <>
-              <option value="unread">Unread</option>
-              <option value="active">Active</option>
+              <option value="unread">{tx('Unread')}</option>
+              <option value="active">{tx('Active')}</option>
             </>
           )}
           {activeTab === 'contacts' && (
             <>
-              <option value="opted_in">Opted In</option>
-              <option value="pending">Pending</option>
-              <option value="opted_out">Opted Out</option>
+              <option value="opted_in">{tx('Opted In')}</option>
+              <option value="pending">{tx('Pending')}</option>
+              <option value="opted_out">{tx('Opted Out')}</option>
             </>
           )}
           {activeTab === 'templates' && (
             <>
-              <option value="approved">Approved</option>
-              <option value="pending">Pending</option>
-              <option value="rejected">Rejected</option>
+              <option value="approved">{tx('Approved')}</option>
+              <option value="pending">{tx('Pending')}</option>
+              <option value="rejected">{tx('Rejected')}</option>
             </>
           )}
           {activeTab === 'messages' && (
             <>
-              <option value="sent">Sent</option>
-              <option value="delivered">Delivered</option>
-              <option value="read">Read</option>
-              <option value="failed">Failed</option>
+              <option value="sent">{tx('Sent')}</option>
+              <option value="delivered">{tx('Delivered')}</option>
+              <option value="read">{tx('Read')}</option>
+              <option value="failed">{tx('Failed')}</option>
             </>
           )}
         </select>
@@ -1222,7 +1223,7 @@ export function WhatsApp() {
                       </span>
                     </div>
                     {conv.isActive && (
-                      <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-500 border-2 border-white" />
+                      <div className="absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full bg-green-500 border-2 border-white" />
                     )}
                   </div>
 
@@ -1242,12 +1243,12 @@ export function WhatsApp() {
                         conv.unreadCount > 0 ? 'text-foreground font-medium' : 'text-muted-foreground'
                       )}>
                         {conv.lastMessage?.direction === 'outbound' && (
-                          <span className="text-muted-foreground">You: </span>
+                          <span className="text-muted-foreground">{tx('You:')} </span>
                         )}
-                        {conv.lastMessage?.content || (conv.lastMessage?.template_name ? `Template: ${conv.lastMessage.template_name}` : '')}
+                        {tx(conv.lastMessage?.content) || (conv.lastMessage?.template_name ? tx('Template: {{template_name}}', { template_name: conv.lastMessage.template_name }) : '')}
                       </p>
                       {conv.unreadCount > 0 && (
-                        <span className="ml-2 w-5 h-5 rounded-full bg-green-500 text-white text-xs flex items-center justify-center">
+                        <span className="ms-2 w-5 h-5 rounded-full bg-green-500 text-white text-xs flex items-center justify-center">
                           {conv.unreadCount}
                         </span>
                       )}
@@ -1258,8 +1259,8 @@ export function WhatsApp() {
             {conversations.length === 0 && (
               <div className="p-12 text-center">
                 <Inbox className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
-                <p className="text-muted-foreground">No conversations yet</p>
-                <p className="text-sm text-muted-foreground mt-1">Start by sending a message to a contact</p>
+                <p className="text-muted-foreground">{tx('No conversations yet')}</p>
+                <p className="text-sm text-muted-foreground mt-1">{tx('Start by sending a message to a contact')}</p>
               </div>
             )}
           </div>
@@ -1274,7 +1275,7 @@ export function WhatsApp() {
                 onClick={() => setSelectedConversation(null)}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="rtl-flip w-5 h-5" />
               </button>
               <div className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center">
                 <span className="text-green-500 font-medium">
@@ -1282,19 +1283,19 @@ export function WhatsApp() {
                 </span>
               </div>
               <div className="flex-1">
-                <p className="font-medium">{selectedConversation.contact.display_name || 'Unknown'}</p>
+                <p className="font-medium">{selectedConversation.contact.display_name || tx('Unknown')}</p>
                 <p className="text-sm text-muted-foreground">{selectedConversation.contact.phone_number}</p>
               </div>
               <div className="flex items-center gap-2">
                 {selectedConversation.isActive && (
                   <span className="px-2 py-1 rounded-full bg-green-500/10 text-green-600 text-xs font-medium">
-                    Active - 24h window
+                    {tx('Active - 24h window')}
                   </span>
                 )}
-                <button aria-label="Call" className="p-2 rounded-lg hover:bg-muted transition-colors">
+                <button aria-label={tx('Call')} className="p-2 rounded-lg hover:bg-muted transition-colors">
                   <Phone className="w-5 h-5" />
                 </button>
-                <button aria-label="More options" className="p-2 rounded-lg hover:bg-muted transition-colors">
+                <button aria-label={tx('More options')} className="p-2 rounded-lg hover:bg-muted transition-colors">
                   <MoreHorizontal className="w-5 h-5" />
                 </button>
               </div>
@@ -1314,8 +1315,8 @@ export function WhatsApp() {
                     className={cn(
                       'max-w-[70%] rounded-2xl px-4 py-2',
                       msg.direction === 'outbound'
-                        ? 'bg-green-500 text-white rounded-br-md'
-                        : 'bg-muted rounded-bl-md'
+                        ? 'bg-green-500 text-white rounded-ee-md'
+                        : 'bg-muted rounded-es-md'
                     )}
                   >
                     {msg.template_name && (
@@ -1323,10 +1324,10 @@ export function WhatsApp() {
                         'text-xs mb-1',
                         msg.direction === 'outbound' ? 'text-green-100' : 'text-muted-foreground'
                       )}>
-                        Template: {msg.template_name}
+                        {tx('Template: {{template_name}}', { template_name: msg.template_name })}
                       </p>
                     )}
-                    <p className="text-sm">{msg.content || `[${msg.template_name} template]`}</p>
+                    <p className="text-sm">{tx(msg.content) || tx('[{{template_name}} template]', { template_name: msg.template_name })}</p>
                     <div className={cn(
                       'flex items-center gap-1 mt-1',
                       msg.direction === 'outbound' ? 'justify-end' : 'justify-start'
@@ -1335,7 +1336,7 @@ export function WhatsApp() {
                         'text-xs',
                         msg.direction === 'outbound' ? 'text-green-100' : 'text-muted-foreground'
                       )}>
-                        {new Date(msg.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(msg.created_at).toLocaleTimeString(dateLocale('en-US'), { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {msg.direction === 'outbound' && (
                         <>
@@ -1384,28 +1385,28 @@ export function WhatsApp() {
                       setReplyText('')
                     } catch (err: unknown) {
 
-                      alert(getErrorMessage(err, 'Failed to send message'))
+                      alert(tx(getErrorMessage(err, 'Failed to send message')))
                     } finally {
                       setIsSending(false)
                     }
                   }}
                   className="flex items-center gap-2"
                 >
-                  <button type="button" aria-label="Attach file" className="p-2 rounded-lg hover:bg-muted transition-colors">
+                  <button type="button" aria-label={tx('Attach file')} className="p-2 rounded-lg hover:bg-muted transition-colors">
                     <Paperclip className="w-5 h-5 text-muted-foreground" />
                   </button>
-                  <button type="button" aria-label="Add image" className="p-2 rounded-lg hover:bg-muted transition-colors">
+                  <button type="button" aria-label={tx('Add image')} className="p-2 rounded-lg hover:bg-muted transition-colors">
                     <Image className="w-5 h-5 text-muted-foreground" />
                   </button>
                   <input
                     type="text"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Type a message..."
+                    placeholder={tx('Type a message...')}
                     className="flex-1 px-4 py-2 rounded-full border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                     disabled={isSending}
                   />
-                  <button type="button" aria-label="Add emoji" className="p-2 rounded-lg hover:bg-muted transition-colors">
+                  <button type="button" aria-label={tx('Add emoji')} className="p-2 rounded-lg hover:bg-muted transition-colors">
                     <Smile className="w-5 h-5 text-muted-foreground" />
                   </button>
                   <button
@@ -1419,7 +1420,7 @@ export function WhatsApp() {
               ) : (
                 <div className="text-center py-4">
                   <p className="text-sm text-muted-foreground mb-2">
-                    24-hour conversation window has expired
+                    {tx('24-hour conversation window has expired')}
                   </p>
                   <button
                     onClick={() => {
@@ -1428,7 +1429,7 @@ export function WhatsApp() {
                     }}
                     className="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors text-sm"
                   >
-                    Send Template Message
+                    {tx('Send Template Message')}
                   </button>
                 </div>
               )}
@@ -1442,22 +1443,22 @@ export function WhatsApp() {
             <table className="w-full">
               <thead className="bg-muted/50 border-b">
                 <tr>
-                  <th className="p-4 text-left">
+                  <th className="p-4 text-start">
                     <input
                       type="checkbox"
                       checked={allOptedInSelected && optedInFilteredContacts.length > 0}
                       onChange={toggleSelectAll}
                       className="w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
-                      title="Select all opted-in contacts"
+                      title={tx('Select all opted-in contacts')}
                     />
                   </th>
-                  <th className="p-4 text-left text-sm font-medium">Contact</th>
-                  <th className="p-4 text-left text-sm font-medium">Phone</th>
-                  <th className="p-4 text-left text-sm font-medium">Status</th>
-                  <th className="p-4 text-center text-sm font-medium">Verified</th>
-                  <th className="p-4 text-right text-sm font-medium">Messages</th>
-                  <th className="p-4 text-left text-sm font-medium">Last Message</th>
-                  <th className="p-4 text-right text-sm font-medium">Actions</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Contact')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Phone')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Status')}</th>
+                  <th className="p-4 text-center text-sm font-medium">{tx('Verified')}</th>
+                  <th className="p-4 text-end text-sm font-medium">{tx('Messages')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Last Message')}</th>
+                  <th className="p-4 text-end text-sm font-medium">{tx('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -1483,7 +1484,7 @@ export function WhatsApp() {
                             'w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500',
                             !canSelect && 'opacity-30 cursor-not-allowed'
                           )}
-                          title={!canSelect ? 'Contact must be opted-in to receive messages' : ''}
+                          title={!canSelect ? tx('Contact must be opted-in to receive messages') : ''}
                         />
                       </td>
                       <td className="p-4">
@@ -1497,9 +1498,9 @@ export function WhatsApp() {
                             </span>
                           </div>
                           <div>
-                            <p className="font-medium">{contact.display_name || 'Unknown'}</p>
+                            <p className="font-medium">{contact.display_name || tx('Unknown')}</p>
                             <p className="text-xs text-muted-foreground">
-                              {getCountryByCode(contact.country_code)?.name || contact.country_code}
+                              {tx(getCountryByCode(contact.country_code)?.name) || contact.country_code}
                             </p>
                           </div>
                         </div>
@@ -1513,11 +1514,11 @@ export function WhatsApp() {
                           <XCircle className="w-5 h-5 text-gray-400 mx-auto" />
                         )}
                       </td>
-                      <td className="p-4 text-right font-medium">{contact.message_count}</td>
+                      <td className="p-4 text-end font-medium">{contact.message_count}</td>
                       <td className="p-4 text-sm text-muted-foreground">
                         {formatDate(contact.last_message_at)}
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="p-4 text-end">
                         <div className="flex items-center justify-end gap-1">
                           {canSelect && (
                             <button
@@ -1526,7 +1527,7 @@ export function WhatsApp() {
                                 setShowBroadcastModal(true)
                               }}
                               className="p-2 rounded-lg hover:bg-muted transition-colors"
-                              title="Send Message"
+                              title={tx('Send Message')}
                             >
                               <Send className="w-4 h-4" />
                             </button>
@@ -1543,7 +1544,7 @@ export function WhatsApp() {
                             </button>
                             {activeDropdown === contact.id && (
                               <div
-                                className="absolute right-0 top-full mt-1 w-48 rounded-lg border bg-card shadow-lg z-50"
+                                className="absolute end-0 top-full mt-1 w-48 rounded-lg border bg-card shadow-lg z-50"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <div className="py-1">
@@ -1552,7 +1553,7 @@ export function WhatsApp() {
                                     className="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted transition-colors"
                                   >
                                     <Edit2 className="w-4 h-4" />
-                                    Edit Contact
+                                    {tx('Edit Contact')}
                                   </button>
                                   <button
                                     onClick={() => handleToggleOptIn(contact)}
@@ -1561,12 +1562,12 @@ export function WhatsApp() {
                                     {contact.opt_in_status === 'opted_in' ? (
                                       <>
                                         <UserMinus className="w-4 h-4" />
-                                        Opt Out
+                                        {tx('Opt Out')}
                                       </>
                                     ) : (
                                       <>
                                         <UserPlus className="w-4 h-4" />
-                                        Opt In
+                                        {tx('Opt In')}
                                       </>
                                     )}
                                   </button>
@@ -1576,7 +1577,7 @@ export function WhatsApp() {
                                     className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
                                   >
                                     <Trash2 className="w-4 h-4" />
-                                    Delete Contact
+                                    {tx('Delete Contact')}
                                   </button>
                                 </div>
                               </div>
@@ -1592,12 +1593,12 @@ export function WhatsApp() {
             {filteredContacts.length === 0 && (
               <div className="p-12 text-center">
                 <Users className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
-                <p className="text-muted-foreground">No contacts found</p>
+                <p className="text-muted-foreground">{tx('No contacts found')}</p>
                 <button
                   onClick={() => setShowNewContactModal(true)}
                   className="mt-3 text-green-600 hover:underline"
                 >
-                  Add your first contact
+                  {tx('Add your first contact')}
                 </button>
               </div>
             )}
@@ -1610,13 +1611,13 @@ export function WhatsApp() {
             <table className="w-full">
               <thead className="bg-muted/50 border-b">
                 <tr>
-                  <th className="p-4 text-left text-sm font-medium">Template Name</th>
-                  <th className="p-4 text-left text-sm font-medium">Category</th>
-                  <th className="p-4 text-left text-sm font-medium">Status</th>
-                  <th className="p-4 text-left text-sm font-medium">Body</th>
-                  <th className="p-4 text-right text-sm font-medium">Usage</th>
-                  <th className="p-4 text-left text-sm font-medium">Created</th>
-                  <th className="p-4 text-right text-sm font-medium">Actions</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Template Name')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Category')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Status')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Body')}</th>
+                  <th className="p-4 text-end text-sm font-medium">{tx('Usage')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Created')}</th>
+                  <th className="p-4 text-end text-sm font-medium">{tx('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -1624,7 +1625,7 @@ export function WhatsApp() {
                   <tr key={template.id} className="hover:bg-muted/30 transition-colors">
                     <td className="p-4">
                       <div>
-                        <p className="font-medium font-mono">{template.name}</p>
+                        <p className="font-medium font-mono">{tx(template.name)}</p>
                         <p className="text-xs text-muted-foreground">{template.language.toUpperCase()}</p>
                       </div>
                     </td>
@@ -1635,9 +1636,9 @@ export function WhatsApp() {
                         {template.body_text}
                       </p>
                     </td>
-                    <td className="p-4 text-right font-medium">{template.usage_count.toLocaleString()}</td>
+                    <td className="p-4 text-end font-medium">{template.usage_count.toLocaleString()}</td>
                     <td className="p-4 text-sm text-muted-foreground">{formatDate(template.created_at)}</td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-end">
                       <div className="relative">
                         <button
                           onClick={(e) => {
@@ -1650,7 +1651,7 @@ export function WhatsApp() {
                         </button>
                         {templateDropdown === template.id && (
                           <div
-                            className="absolute right-0 top-full mt-1 w-40 rounded-lg border bg-card shadow-lg z-50"
+                            className="absolute end-0 top-full mt-1 w-40 rounded-lg border bg-card shadow-lg z-50"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="py-1">
@@ -1659,7 +1660,7 @@ export function WhatsApp() {
                                 className="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted transition-colors"
                               >
                                 <Eye className="w-4 h-4" />
-                                View Details
+                                {tx('View Details')}
                               </button>
                               <hr className="my-1 border-muted" />
                               <button
@@ -1667,7 +1668,7 @@ export function WhatsApp() {
                                 className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
-                                Delete
+                                {tx('Delete')}
                               </button>
                             </div>
                           </div>
@@ -1681,7 +1682,7 @@ export function WhatsApp() {
             {filteredTemplates.length === 0 && (
               <div className="p-12 text-center">
                 <FileText className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
-                <p className="text-muted-foreground">No templates found</p>
+                <p className="text-muted-foreground">{tx('No templates found')}</p>
               </div>
             )}
           </div>
@@ -1693,13 +1694,13 @@ export function WhatsApp() {
             <table className="w-full">
               <thead className="bg-muted/50 border-b">
                 <tr>
-                  <th className="p-4 text-left text-sm font-medium">Contact</th>
-                  <th className="p-4 text-left text-sm font-medium">Direction</th>
-                  <th className="p-4 text-left text-sm font-medium">Type</th>
-                  <th className="p-4 text-left text-sm font-medium">Content</th>
-                  <th className="p-4 text-left text-sm font-medium">Status</th>
-                  <th className="p-4 text-left text-sm font-medium">Sent At</th>
-                  <th className="p-4 text-right text-sm font-medium">Actions</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Contact')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Direction')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Type')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Content')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Status')}</th>
+                  <th className="p-4 text-start text-sm font-medium">{tx('Sent At')}</th>
+                  <th className="p-4 text-end text-sm font-medium">{tx('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -1715,22 +1716,22 @@ export function WhatsApp() {
                             : 'bg-green-500/10 text-green-500'
                         )}
                       >
-                        {message.direction === 'outbound' ? 'Sent' : 'Received'}
+                        {message.direction === 'outbound' ? tx('Sent') : tx('Received')}
                       </span>
                     </td>
                     <td className="p-4 text-sm capitalize">{message.message_type}</td>
                     <td className="p-4 max-w-xs">
                       <p className="text-sm truncate">
-                        {message.content || (message.template_name ? `Template: ${message.template_name}` : '-')}
+                        {tx(message.content) || (message.template_name ? tx('Template: {{template_name}}', { template_name: message.template_name }) : '-')}
                       </p>
                     </td>
                     <td className="p-4">{getMessageStatusBadge(message.status)}</td>
                     <td className="p-4 text-sm text-muted-foreground">{formatDate(message.sent_at || message.created_at)}</td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-end">
                       <button
                         onClick={() => handleViewMessage(message)}
                         className="p-2 rounded-lg hover:bg-muted transition-colors"
-                        title="View Details"
+                        title={tx('View Details')}
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -1742,7 +1743,7 @@ export function WhatsApp() {
             {filteredMessages.length === 0 && (
               <div className="p-12 text-center">
                 <MessageCircle className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
-                <p className="text-muted-foreground">No messages found</p>
+                <p className="text-muted-foreground">{tx('No messages found')}</p>
               </div>
             )}
           </div>
@@ -1754,7 +1755,7 @@ export function WhatsApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-card rounded-xl border shadow-lg w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">Add Contacts</h2>
+              <h2 className="text-xl font-bold">{tx('Add Contacts')}</h2>
               <button
                 onClick={resetContactModal}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -1775,7 +1776,7 @@ export function WhatsApp() {
                 )}
               >
                 <UserCheck className="w-4 h-4" />
-                Single Contact
+                {tx('Single Contact')}
               </button>
               <button
                 onClick={() => setAddContactTab('csv')}
@@ -1787,7 +1788,7 @@ export function WhatsApp() {
                 )}
               >
                 <FileSpreadsheet className="w-4 h-4" />
-                Import CSV
+                {tx('Import CSV')}
               </button>
             </div>
 
@@ -1801,7 +1802,7 @@ export function WhatsApp() {
                 className="space-y-4"
               >
                 <div>
-                  <label className="block text-sm font-medium mb-1">Phone Number *</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Phone Number *')}</label>
                   <input
                     type="tel"
                     placeholder="+1234567890"
@@ -1810,29 +1811,29 @@ export function WhatsApp() {
                     className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                     required
                   />
-                  <p className="text-xs text-muted-foreground mt-1">Include country code (e.g., +1 for US)</p>
+                  <p className="text-xs text-muted-foreground mt-1">{tx('Include country code (e.g., +1 for US)')}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Country *</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Country *')}</label>
                   <select
                     value={newContactCountry}
                     onChange={(e) => setNewContactCountry(e.target.value)}
                     className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                     required
                   >
-                    <option value="">Select a country</option>
+                    <option value="">{tx('Select a country')}</option>
                     {COUNTRY_CODES.map((country) => (
                       <option key={country.code} value={country.code}>
-                        {country.name} ({country.dial})
+                        {tx(country.name)} ({country.dial})
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Display Name</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Display Name')}</label>
                   <input
                     type="text"
-                    placeholder="John Smith"
+                    placeholder={tx('John Smith')}
                     value={newContactName}
                     onChange={(e) => setNewContactName(e.target.value)}
                     className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
@@ -1844,14 +1845,14 @@ export function WhatsApp() {
                     onClick={resetContactModal}
                     className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
                   >
-                    Cancel
+                    {tx('Cancel')}
                   </button>
                   <button
                     type="submit"
                     disabled={!newContactPhone || !newContactCountry}
                     className="flex-1 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Add Contact
+                    {tx('Add Contact')}
                   </button>
                 </div>
               </form>
@@ -1865,8 +1866,8 @@ export function WhatsApp() {
                   <div className="flex items-center gap-3">
                     <FileSpreadsheet className="w-5 h-5 text-muted-foreground" />
                     <div>
-                      <p className="text-sm font-medium">CSV Template</p>
-                      <p className="text-xs text-muted-foreground">Download a sample template to get started</p>
+                      <p className="text-sm font-medium">{tx('CSV Template')}</p>
+                      <p className="text-xs text-muted-foreground">{tx('Download a sample template to get started')}</p>
                     </div>
                   </div>
                   <button
@@ -1874,7 +1875,7 @@ export function WhatsApp() {
                     className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md bg-background border hover:bg-muted transition-colors"
                   >
                     <Download className="w-4 h-4" />
-                    Download
+                    {tx('Download')}
                   </button>
                 </div>
 
@@ -1908,10 +1909,10 @@ export function WhatsApp() {
                       isDragging ? 'text-green-500' : 'text-muted-foreground'
                     )} />
                     <p className="text-sm font-medium mb-1">
-                      {isDragging ? 'Drop your file here' : 'Drag & drop your CSV file here'}
+                      {isDragging ? tx('Drop your file here') : tx('Drag & drop your CSV file here')}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      or click to browse (max 5MB)
+                      {tx('or click to browse (max 5MB)')}
                     </p>
                   </div>
                 )}
@@ -1920,7 +1921,7 @@ export function WhatsApp() {
                 {csvError && (
                   <div className="flex items-center gap-2 p-3 rounded-lg bg-red-500/10 text-red-600">
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                    <p className="text-sm">{csvError}</p>
+                    <p className="text-sm">{tx(csvError)}</p>
                   </div>
                 )}
 
@@ -1940,7 +1941,7 @@ export function WhatsApp() {
                         }}
                         className="text-xs text-muted-foreground hover:text-foreground transition-colors"
                       >
-                        Clear
+                        {tx('Clear')}
                       </button>
                     </div>
 
@@ -1949,14 +1950,14 @@ export function WhatsApp() {
                       <div className="flex items-center gap-2">
                         <CheckCircle className="w-4 h-4 text-green-500" />
                         <span className="text-sm">
-                          <strong>{csvContacts.filter(c => c.isValid).length}</strong> valid
+                          <strong>{csvContacts.filter(c => c.isValid).length}</strong> {tx('valid')}
                         </span>
                       </div>
                       {csvContacts.filter(c => !c.isValid).length > 0 && (
                         <div className="flex items-center gap-2">
                           <AlertCircle className="w-4 h-4 text-amber-500" />
                           <span className="text-sm">
-                            <strong>{csvContacts.filter(c => !c.isValid).length}</strong> invalid
+                            <strong>{csvContacts.filter(c => !c.isValid).length}</strong> {tx('invalid')}
                           </span>
                         </div>
                       )}
@@ -1985,13 +1986,13 @@ export function WhatsApp() {
                             </div>
                             <div>
                               <p className="text-sm font-medium">
-                                {contact.display_name || 'No name'}
+                                {contact.display_name || tx('No name')}
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                {contact.phone_number} • {getCountryByCode(contact.country_code)?.name || contact.country_code}
+                                {contact.phone_number} • {tx(getCountryByCode(contact.country_code)?.name) || contact.country_code}
                               </p>
                               {contact.error && (
-                                <p className="text-xs text-red-500">{contact.error}</p>
+                                <p className="text-xs text-red-500">{tx(contact.error)}</p>
                               )}
                             </div>
                           </div>
@@ -2014,7 +2015,7 @@ export function WhatsApp() {
                     onClick={resetContactModal}
                     className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
                   >
-                    Cancel
+                    {tx('Cancel')}
                   </button>
                   <button
                     onClick={handleImportCSV}
@@ -2024,12 +2025,12 @@ export function WhatsApp() {
                     {isImporting ? (
                       <>
                         <div className="w-4 h-4 border-2 border-foreground/30 border-t-white rounded-full animate-spin" />
-                        Importing...
+                        {tx('Importing...')}
                       </>
                     ) : (
                       <>
                         <Upload className="w-4 h-4" />
-                        Import {csvContacts.filter(c => c.isValid).length} Contacts
+                        {tx('Import {{count}} Contacts', { count: csvContacts.filter(c => c.isValid).length })}
                       </>
                     )}
                   </button>
@@ -2045,7 +2046,7 @@ export function WhatsApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" role="presentation" onClick={() => setShowEditModal(false)}>
           <div className="bg-card rounded-xl border shadow-lg w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">Edit Contact</h2>
+              <h2 className="text-xl font-bold">{tx('Edit Contact')}</h2>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -2056,7 +2057,7 @@ export function WhatsApp() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Phone Number</label>
+                <label className="block text-sm font-medium mb-1">{tx('Phone Number')}</label>
                 <input
                   type="text"
                   value={editingContact.phone_number}
@@ -2065,22 +2066,22 @@ export function WhatsApp() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Display Name</label>
+                <label className="block text-sm font-medium mb-1">{tx('Display Name')}</label>
                 <input
                   type="text"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  placeholder="Enter display name"
+                  placeholder={tx('Enter display name')}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Status</label>
+                <label className="block text-sm font-medium mb-1">{tx('Status')}</label>
                 <div className="flex items-center gap-2">
                   {getOptInBadge(editingContact.opt_in_status)}
                   {editingContact.is_verified && (
                     <span className="px-2 py-1 rounded-full bg-blue-500/10 text-blue-500 text-xs font-medium">
-                      Verified
+                      {tx('Verified')}
                     </span>
                   )}
                 </div>
@@ -2092,7 +2093,7 @@ export function WhatsApp() {
                 onClick={() => setShowEditModal(false)}
                 className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSaveEdit}
@@ -2102,10 +2103,10 @@ export function WhatsApp() {
                 {isUpdating ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Saving...
+                    {tx('Saving...')}
                   </>
                 ) : (
-                  'Save Changes'
+                  tx('Save Changes')
                 )}
               </button>
             </div>
@@ -2119,11 +2120,11 @@ export function WhatsApp() {
           <div className="bg-card rounded-xl border shadow-lg w-full max-w-lg p-6">
             <div className="flex items-center gap-2 mb-4">
               <Radio className="w-6 h-6 text-green-600" />
-              <h2 className="text-xl font-bold">Send Broadcast</h2>
+              <h2 className="text-xl font-bold">{tx('Send Broadcast')}</h2>
             </div>
 
             <div className="mb-4 p-3 rounded-lg bg-muted/50">
-              <p className="text-sm text-muted-foreground mb-2">Sending to {selectedContactIds.length} contact{selectedContactIds.length > 1 ? 's' : ''}:</p>
+              <p className="text-sm text-muted-foreground mb-2">{tx('Sending to {{count}} contact{{s}}:', { count: selectedContactIds.length, s: selectedContactIds.length > 1 ? 's' : '' })}</p>
               <div className="flex flex-wrap gap-2">
                 {selectedContacts.slice(0, 5).map((contact) => (
                   <span key={contact.id} className="px-2 py-1 rounded-full bg-green-500/10 text-green-600 text-xs font-medium">
@@ -2132,7 +2133,7 @@ export function WhatsApp() {
                 ))}
                 {selectedContactIds.length > 5 && (
                   <span className="px-2 py-1 rounded-full bg-gray-500/10 text-gray-500 text-xs font-medium">
-                    +{selectedContactIds.length - 5} more
+                    {tx('+{{count}} more', { count: selectedContactIds.length - 5 })}
                   </span>
                 )}
               </div>
@@ -2146,19 +2147,19 @@ export function WhatsApp() {
               className="space-y-4"
             >
               <div>
-                <label className="block text-sm font-medium mb-1">Select Template *</label>
+                <label className="block text-sm font-medium mb-1">{tx('Select Template *')}</label>
                 <select
                   value={broadcastTemplate}
                   onChange={(e) => setBroadcastTemplate(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                   required
                 >
-                  <option value="">Choose a template...</option>
+                  <option value="">{tx('Choose a template...')}</option>
                   {templates
                     .filter((t) => t.status === 'approved')
                     .map((t) => (
                       <option key={t.id} value={t.name}>
-                        {t.name} ({t.category})
+                        {tx(t.name)} ({tx(t.category)})
                       </option>
                     ))}
                 </select>
@@ -2166,7 +2167,7 @@ export function WhatsApp() {
 
               {broadcastTemplate && (
                 <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="text-xs text-muted-foreground mb-1">Preview:</p>
+                  <p className="text-xs text-muted-foreground mb-1">{tx('Preview:')}</p>
                   <p className="text-sm">
                     {templates.find((t) => t.name === broadcastTemplate)?.body_text}
                   </p>
@@ -2182,7 +2183,7 @@ export function WhatsApp() {
                   }}
                   className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
                 >
-                  Cancel
+                  {tx('Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -2192,12 +2193,12 @@ export function WhatsApp() {
                   {isSending ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Sending...
+                      {tx('Sending...')}
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      Send to {selectedContactIds.length} Contact{selectedContactIds.length > 1 ? 's' : ''}
+                      {tx('Send to {{count}} Contact{{s}}', { count: selectedContactIds.length, s: selectedContactIds.length > 1 ? 's' : '' })}
                     </>
                   )}
                 </button>
@@ -2212,7 +2213,7 @@ export function WhatsApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" role="presentation" onClick={() => setShowTemplateModal(false)}>
           <div className="bg-card rounded-xl border shadow-lg w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">Create Template</h2>
+              <h2 className="text-xl font-bold">{tx('Create Template')}</h2>
               <button
                 onClick={() => setShowTemplateModal(false)}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -2223,68 +2224,68 @@ export function WhatsApp() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Template Name *</label>
+                <label className="block text-sm font-medium mb-1">{tx('Template Name *')}</label>
                 <input
                   type="text"
                   value={newTemplate.name}
                   onChange={(e) => setNewTemplate({ ...newTemplate, name: e.target.value })}
-                  placeholder="e.g., welcome_message"
+                  placeholder={tx('e.g., welcome_message')}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                 />
-                <p className="text-xs text-muted-foreground mt-1">Lowercase letters, numbers, and underscores only</p>
+                <p className="text-xs text-muted-foreground mt-1">{tx('Lowercase letters, numbers, and underscores only')}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Language</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Language')}</label>
                   <select
                     value={newTemplate.language}
                     onChange={(e) => setNewTemplate({ ...newTemplate, language: e.target.value })}
                     className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                   >
-                    <option value="en">English</option>
-                    <option value="es">Spanish</option>
-                    <option value="fr">French</option>
-                    <option value="de">German</option>
-                    <option value="pt">Portuguese</option>
-                    <option value="ar">Arabic</option>
-                    <option value="zh">Chinese</option>
-                    <option value="ja">Japanese</option>
+                    <option value="en">{tx('English')}</option>
+                    <option value="es">{tx('Spanish')}</option>
+                    <option value="fr">{tx('French')}</option>
+                    <option value="de">{tx('German')}</option>
+                    <option value="pt">{tx('Portuguese')}</option>
+                    <option value="ar">{tx('Arabic')}</option>
+                    <option value="zh">{tx('Chinese')}</option>
+                    <option value="ja">{tx('Japanese')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Category</label>
+                  <label className="block text-sm font-medium mb-1">{tx('Category')}</label>
                   <select
                     value={newTemplate.category}
                     onChange={(e) => setNewTemplate({ ...newTemplate, category: e.target.value })}
                     className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                   >
-                    <option value="marketing">Marketing</option>
-                    <option value="utility">Utility</option>
-                    <option value="authentication">Authentication</option>
+                    <option value="marketing">{tx('Marketing')}</option>
+                    <option value="utility">{tx('Utility')}</option>
+                    <option value="authentication">{tx('Authentication')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Body Text *</label>
+                <label className="block text-sm font-medium mb-1">{tx('Body Text *')}</label>
                 <textarea
                   value={newTemplate.body_text}
                   onChange={(e) => setNewTemplate({ ...newTemplate, body_text: e.target.value })}
-                  placeholder="Enter your message template..."
+                  placeholder={tx('Enter your message template...')}
                   rows={4}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20 resize-none"
                 />
-                <p className="text-xs text-muted-foreground mt-1">Use {'{{1}}'}, {'{{2}}'} etc. for variables</p>
+                <p className="text-xs text-muted-foreground mt-1">{tx('Use {{1}}, {{2}} etc. for variables')}</p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Footer Text (Optional)</label>
+                <label className="block text-sm font-medium mb-1">{tx('Footer Text (Optional)')}</label>
                 <input
                   type="text"
                   value={newTemplate.footer_text}
                   onChange={(e) => setNewTemplate({ ...newTemplate, footer_text: e.target.value })}
-                  placeholder="e.g., Reply STOP to unsubscribe"
+                  placeholder={tx('e.g., Reply STOP to unsubscribe')}
                   maxLength={60}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-green-500/20"
                 />
@@ -2296,7 +2297,7 @@ export function WhatsApp() {
                 onClick={() => setShowTemplateModal(false)}
                 className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleCreateTemplate}
@@ -2306,10 +2307,10 @@ export function WhatsApp() {
                 {isCreatingTemplate ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Creating...
+                    {tx('Creating...')}
                   </>
                 ) : (
-                  'Create Template'
+                  tx('Create Template')
                 )}
               </button>
             </div>
@@ -2322,7 +2323,7 @@ export function WhatsApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" role="presentation" onClick={() => setViewingTemplate(null)}>
           <div className="bg-card rounded-xl border shadow-lg w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">Template Details</h2>
+              <h2 className="text-xl font-bold">{tx('Template Details')}</h2>
               <button
                 onClick={() => setViewingTemplate(null)}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -2333,27 +2334,27 @@ export function WhatsApp() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Name</label>
-                <p className="font-mono text-lg">{viewingTemplate.name}</p>
+                <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Name')}</label>
+                <p className="font-mono text-lg">{tx(viewingTemplate.name)}</p>
               </div>
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Language</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Language')}</label>
                   <p className="uppercase">{viewingTemplate.language}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Category</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Category')}</label>
                   {getCategoryBadge(viewingTemplate.category)}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Status</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Status')}</label>
                   {getTemplateStatusBadge(viewingTemplate.status)}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Body Text</label>
+                <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Body Text')}</label>
                 <div className="p-3 rounded-lg bg-muted/50 border">
                   <p className="text-sm whitespace-pre-wrap">{viewingTemplate.body_text}</p>
                 </div>
@@ -2361,11 +2362,11 @@ export function WhatsApp() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Usage Count</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Usage Count')}</label>
                   <p className="text-lg font-bold">{viewingTemplate.usage_count.toLocaleString()}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Created</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Created')}</label>
                   <p className="text-sm">{formatDate(viewingTemplate.created_at)}</p>
                 </div>
               </div>
@@ -2376,7 +2377,7 @@ export function WhatsApp() {
                 onClick={() => setViewingTemplate(null)}
                 className="flex-1 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
-                Close
+                {tx('Close')}
               </button>
               <button
                 onClick={() => {
@@ -2389,7 +2390,7 @@ export function WhatsApp() {
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
-                Use Template
+                {tx('Use Template')}
               </button>
             </div>
           </div>
@@ -2401,7 +2402,7 @@ export function WhatsApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" role="presentation" onClick={() => setViewingMessage(null)}>
           <div className="bg-card rounded-xl border shadow-lg w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">Message Details</h2>
+              <h2 className="text-xl font-bold">{tx('Message Details')}</h2>
               <button
                 onClick={() => setViewingMessage(null)}
                 className="p-2 rounded-lg hover:bg-muted transition-colors"
@@ -2413,11 +2414,11 @@ export function WhatsApp() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Contact</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Contact')}</label>
                   <p className="font-medium">{getContactName(viewingMessage.contact_id)}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Direction</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Direction')}</label>
                   <span
                     className={cn(
                       'px-2 py-1 rounded-full text-xs font-medium',
@@ -2426,45 +2427,45 @@ export function WhatsApp() {
                         : 'bg-green-500/10 text-green-500'
                     )}
                   >
-                    {viewingMessage.direction === 'outbound' ? 'Sent' : 'Received'}
+                    {viewingMessage.direction === 'outbound' ? tx('Sent') : tx('Received')}
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Type</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Type')}</label>
                   <p className="capitalize">{viewingMessage.message_type}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Status</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Status')}</label>
                   {getMessageStatusBadge(viewingMessage.status)}
                 </div>
               </div>
 
               {viewingMessage.template_name && (
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Template</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Template')}</label>
                   <p className="font-mono">{viewingMessage.template_name}</p>
                 </div>
               )}
 
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Content</label>
+                <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Content')}</label>
                 <div className="p-3 rounded-lg bg-muted/50 border">
                   <p className="text-sm whitespace-pre-wrap">
-                    {viewingMessage.content || (viewingMessage.template_name ? `[Template: ${viewingMessage.template_name}]` : 'No content')}
+                    {tx(viewingMessage.content) || (viewingMessage.template_name ? tx('[Template: {{template_name}}]', { template_name: viewingMessage.template_name }) : tx('No content'))}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Sent At</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Sent At')}</label>
                   <p className="text-sm">{viewingMessage.sent_at ? formatDate(viewingMessage.sent_at) : '-'}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-1">Created</label>
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Created')}</label>
                   <p className="text-sm">{formatDate(viewingMessage.created_at)}</p>
                 </div>
               </div>
@@ -2472,11 +2473,11 @@ export function WhatsApp() {
               {viewingMessage.direction === 'outbound' && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-1">Delivered At</label>
+                    <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Delivered At')}</label>
                     <p className="text-sm">{viewingMessage.delivered_at ? formatDate(viewingMessage.delivered_at) : '-'}</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-1">Read At</label>
+                    <label className="block text-sm font-medium text-muted-foreground mb-1">{tx('Read At')}</label>
                     <p className="text-sm">{viewingMessage.read_at ? formatDate(viewingMessage.read_at) : '-'}</p>
                   </div>
                 </div>
@@ -2488,7 +2489,7 @@ export function WhatsApp() {
                 onClick={() => setViewingMessage(null)}
                 className="w-full px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
               >
-                Close
+                {tx('Close')}
               </button>
             </div>
           </div>

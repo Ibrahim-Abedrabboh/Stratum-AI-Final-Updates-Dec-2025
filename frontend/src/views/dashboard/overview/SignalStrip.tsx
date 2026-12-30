@@ -18,6 +18,7 @@ import { Card } from '@/components/primitives/Card';
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { cn } from '@/lib/utils';
 import type { AlertSummary, FocusKey } from './types';
+import { tx } from '@/i18n/tx';
 
 interface SignalStripProps {
   summaries: AlertSummary[];
@@ -96,9 +97,9 @@ export function SignalStrip({
       <Card className="px-5 py-3 flex items-center gap-3">
         <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0">
-          <p className="text-body font-medium text-foreground">All clear.</p>
+          <p className="text-body font-medium text-foreground">{tx('All clear.')}</p>
           <p className="text-meta text-muted-foreground">
-            No alerts require attention. Trust gate operational; autopilot running.
+            {tx('No alerts require attention. Trust gate operational; autopilot running.')}
           </p>
         </div>
       </Card>
@@ -136,7 +137,7 @@ export function SignalStrip({
                   pulse={s.severity === 'critical'}
                 >
                   <span className="tabular-nums">{s.count}</span>
-                  <span className="ml-1.5 normal-case tracking-normal">{s.label}</span>
+                  <span className="ms-1.5 normal-case tracking-normal">{tx(s.label)}</span>
                 </StatusPill>
               </ChipButton>
             ))}
@@ -153,7 +154,7 @@ export function SignalStrip({
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
           )}
         >
-          Acknowledge all
+          {tx('Acknowledge all')}
         </button>
       )}
     </Card>

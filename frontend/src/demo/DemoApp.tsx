@@ -15,7 +15,10 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { DemoProvider } from '@/contexts/DemoContext';
+import { DirectionProvider } from '@radix-ui/react-direction';
 import { useDocumentDirection } from '@/hooks/useDocumentDirection';
+import { useInterfaceLanguage } from '@/hooks/useInterfaceLanguage';
+import { isArabic } from '@/i18n/tx';
 import DemoLayout from './DemoLayout';
 
 const PAGES = [
@@ -63,7 +66,10 @@ function NotInDemo() {
 
 export default function DemoApp() {
   useDocumentDirection();
+  // As in App: a new key redraws the page when the language changes.
+  const interfaceLanguage = useInterfaceLanguage();
   return (
+    <DirectionProvider dir={isArabic(interfaceLanguage) ? 'rtl' : 'ltr'}>
     <HelmetProvider>
       <ThemeProvider>
         <AuthProvider>
@@ -71,7 +77,7 @@ export default function DemoApp() {
             <TooltipProvider delayDuration={300}>
               {/* Overview reads this context; the demo never triggers a prompt. */}
               <UpgradePromptProvider>
-                <Routes>
+                <Routes key={interfaceLanguage}>
                   <Route path="/" element={<Navigate to={HOME} replace />} />
                   {/* AuthContext sends idle visitors here. */}
                   <Route path="/login" element={<Navigate to={HOME} replace />} />
@@ -107,5 +113,6 @@ export default function DemoApp() {
         </AuthProvider>
       </ThemeProvider>
     </HelmetProvider>
+    </DirectionProvider>
   );
 }

@@ -33,6 +33,7 @@ import { SmartTooltip } from '@/components/guide/SmartTooltip'
 import { useCompetitors } from '@/api/hooks'
 import type { Competitor } from '@/api/competitors'
 import apiClient from '@/api/client'
+import { tx } from '@/i18n/tx'
 
 // ── Interfaces for benchmark data ──────────────────────────────────
 
@@ -137,7 +138,7 @@ function mapBenchmarkMetrics(rows: ApiBenchmarkMetric[]): BenchmarkMetric[] {
       trend: row.your_percentile >= 50 ? ('up' as const) : ('down' as const),
       format: meta.format,
       invertTrend: !row.is_higher_better,
-      tooltip: `Your ${meta.label} ranks at percentile ${Math.round(row.your_percentile)} of the industry reference table. Higher is better${row.is_higher_better ? '' : ', so a lower cost ranks higher'}.`,
+      tooltip: tx('Your {{label}} ranks at percentile {{your_percentile}} of the industry reference table. Higher is better{{is_higher_better}}.', { label: tx(meta.label), your_percentile: Math.round(row.your_percentile), is_higher_better: row.is_higher_better ? '' : tx(', so a lower cost ranks higher') }),
     }
   })
 }
@@ -260,10 +261,10 @@ export function Benchmarks() {
             onChange={(e) => setSelectedIndustry(e.target.value)}
             className="px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="ecommerce">E-commerce</option>
-            <option value="saas">SaaS</option>
-            <option value="finance">Finance</option>
-            <option value="retail">Retail</option>
+            <option value="ecommerce">{tx('E-commerce')}</option>
+            <option value="saas">{tx('SaaS')}</option>
+            <option value="finance">{tx('Finance')}</option>
+            <option value="retail">{tx('Retail')}</option>
           </select>
 
           <select
@@ -271,18 +272,18 @@ export function Benchmarks() {
             onChange={(e) => setSelectedPlatform(e.target.value)}
             className="px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="all">All Platforms</option>
-            <option value="google">Google Ads</option>
-            <option value="meta">Meta Ads</option>
-            <option value="tiktok">TikTok Ads</option>
+            <option value="all">{tx('All Platforms')}</option>
+            <option value="google">{tx('Google Ads')}</option>
+            <option value="meta">{tx('Meta Ads')}</option>
+            <option value="tiktok">{tx('TikTok Ads')}</option>
           </select>
 
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            aria-label="Refresh benchmark data"
+            aria-label={tx('Refresh benchmark data')}
             className="p-2 rounded-lg border hover:bg-muted transition-colors disabled:opacity-50"
-            title="Refresh benchmark data"
+            title={tx('Refresh benchmark data')}
           >
             <RefreshCw className={cn('w-4 h-4', isRefreshing && 'animate-spin')} />
           </button>
@@ -298,7 +299,7 @@ export function Benchmarks() {
       {benchmarkMetrics.length === 0 && (
         <WidgetState
           query={metricsState}
-          emptyMessage={metricsMessage}
+          emptyMessage={tx(metricsMessage)}
           className="h-28 rounded-xl border bg-card"
         />
       )}
@@ -312,14 +313,14 @@ export function Benchmarks() {
           return (
             <div key={metric.label} className="p-4 rounded-xl border bg-card">
               <div className="flex items-center justify-between mb-2">
-                <SmartTooltip content={metric.tooltip} position="top">
+                <SmartTooltip content={tx(metric.tooltip)} position="top">
                   <span className="text-sm text-muted-foreground flex items-center gap-1 cursor-help">
-                    {metric.label}
+                    {tx(metric.label)}
                     <Info className="w-3 h-3" />
                   </span>
                 </SmartTooltip>
                 <span className="text-xs text-muted-foreground">
-                  Percentile {Math.round(metric.percentile)}
+                  {tx('Percentile {{percentile}}', { percentile: Math.round(metric.percentile) })}
                 </span>
               </div>
               <div className="flex items-end justify-between">
@@ -328,7 +329,7 @@ export function Benchmarks() {
                     {formatValue(metric.yours, metric.format)}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Industry: {formatValue(metric.industry, metric.format)}
+                    {tx('Industry: {{industry}}', { industry: formatValue(metric.industry, metric.format) })}
                   </p>
                 </div>
                 <div
@@ -365,10 +366,10 @@ export function Benchmarks() {
           <div>
             <h2 className="font-semibold flex items-center gap-2">
               <Target className="w-5 h-5 text-primary" />
-              Your Tracked Competitors
+              {tx('Your Tracked Competitors')}
             </h2>
             <p className="text-xs text-muted-foreground">
-              Click to view their ads in Meta Ads Library or Google Transparency
+              {tx('Click to view their ads in Meta Ads Library or Google Transparency')}
             </p>
           </div>
           <Link
@@ -376,24 +377,24 @@ export function Benchmarks() {
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Add Competitor
+            {tx('Add Competitor')}
           </Link>
         </div>
 
         {isLoadingCompetitors ? (
           <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" />
-            Loading competitors...
+            {tx('Loading competitors...')}
           </div>
         ) : !hasCompetitors ? (
           <div className="text-center py-8">
-            <p className="text-muted-foreground mb-3">No competitors tracked yet</p>
+            <p className="text-muted-foreground mb-3">{tx('No competitors tracked yet')}</p>
             <Link
               to="/dashboard/competitors"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Add Your First Competitor
+              {tx('Add Your First Competitor')}
             </Link>
           </div>
         ) : (
@@ -414,7 +415,7 @@ export function Benchmarks() {
                     className="flex items-center gap-1 px-2 py-1 rounded text-xs bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
                   >
                     <span className="font-bold">M</span>
-                    Meta
+                    {tx('Meta')}
                     <ExternalLink className="w-3 h-3" />
                   </a>
                   <a
@@ -424,7 +425,7 @@ export function Benchmarks() {
                     className="flex items-center gap-1 px-2 py-1 rounded text-xs bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
                   >
                     <span className="font-bold">G</span>
-                    Google
+                    {tx('Google')}
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -452,18 +453,16 @@ export function Benchmarks() {
           <div className="h-[300px] flex flex-col items-center justify-center text-center gap-2 px-6">
             <Info className="w-6 h-6 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
-              Competitor ROAS, CTR and CPC are not available.
+              {tx('Competitor ROAS, CTR and CPC are not available.')}
             </p>
             <p className="text-xs text-muted-foreground/70 max-w-sm">
-              These need an ad-intelligence provider. What we can observe about a
-              competitor — their Meta Ad Library activity and site metadata — is
-              on the Competitors page.
+              {tx('These need an ad-intelligence provider. What we can observe about a competitor — their Meta Ad Library activity and site metadata — is on the Competitors page.')}
             </p>
             <Link
               to="/competitors"
               className="mt-1 text-xs font-medium text-primary hover:underline"
             >
-              Go to Competitors
+              {tx('Go to Competitors')}
             </Link>
           </div>
         </div>
@@ -474,7 +473,7 @@ export function Benchmarks() {
           {radarData.length < 3 ? (
             <WidgetState
               query={metricsState}
-              emptyMessage={metricsMessage}
+              emptyMessage={tx(metricsMessage)}
               className="h-[300px]"
             />
           ) : (
@@ -486,14 +485,14 @@ export function Benchmarks() {
                     <PolarAngleAxis dataKey="metric" tick={{ fontSize: 12 }} />
                     <PolarRadiusAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
                     <Radar
-                      name="You"
+                      name={tx('You')}
                       dataKey="you"
                       stroke="#0ea5e9"
                       fill="#0ea5e9"
                       fillOpacity={0.3}
                     />
                     <Radar
-                      name="Industry median"
+                      name={tx('Industry median')}
                       dataKey="industry"
                       stroke="#6b7280"
                       fill="#6b7280"
@@ -512,11 +511,11 @@ export function Benchmarks() {
               <div className="flex justify-center gap-6 mt-2">
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-primary" />
-                  <span className="text-sm text-muted-foreground">Your percentile</span>
+                  <span className="text-sm text-muted-foreground">{tx('Your percentile')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-gray-400" />
-                  <span className="text-sm text-muted-foreground">Industry median (50th percentile)</span>
+                  <span className="text-sm text-muted-foreground">{tx('Industry median (50th percentile)')}</span>
                 </div>
               </div>
             </>
@@ -532,9 +531,9 @@ export function Benchmarks() {
             <div>
               <h2 className="font-semibold flex items-center gap-2">
                 <Globe className="w-5 h-5 text-primary" />
-                Language Breakdown
+                {tx('Language Breakdown')}
               </h2>
-              <p className="text-xs text-muted-foreground">Performance by audience language</p>
+              <p className="text-xs text-muted-foreground">{tx('Performance by audience language')}</p>
             </div>
           </div>
 
@@ -546,12 +545,12 @@ export function Benchmarks() {
                     <span className="text-lg">{lang.flag || '🌐'}</span>
                     <div>
                       <p className="font-medium text-sm">{lang.name || lang.language}</p>
-                      <p className="text-xs text-muted-foreground">{formatCompactNumber(lang.impressions || 0)} impressions</p>
+                      <p className="text-xs text-muted-foreground">{tx('{{impressions}} impressions', { impressions: formatCompactNumber(lang.impressions || 0) })}</p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-sm">{formatPercent(lang.ctr || 0)} CTR</p>
-                    <p className="text-xs text-muted-foreground">{lang.share ? `${lang.share}% of traffic` : ''}</p>
+                  <div className="text-end">
+                    <p className="font-semibold text-sm">{tx('{{ctr}} CTR', { ctr: formatPercent(lang.ctr || 0) })}</p>
+                    <p className="text-xs text-muted-foreground">{lang.share ? tx('{{share}}% of traffic', { share: lang.share }) : ''}</p>
                   </div>
                 </div>
               ))}
@@ -559,8 +558,8 @@ export function Benchmarks() {
           ) : (
             <div className="text-center py-8">
               <Globe className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground mb-1">Language breakdown not available</p>
-              <p className="text-xs text-muted-foreground">This needs per-language impression and CTR data, which we don't collect yet.</p>
+              <p className="text-sm text-muted-foreground mb-1">{tx('Language breakdown not available')}</p>
+              <p className="text-xs text-muted-foreground">{tx('This needs per-language impression and CTR data, which we don\'t collect yet.')}</p>
             </div>
           )}
         </div>
@@ -571,9 +570,9 @@ export function Benchmarks() {
             <div>
               <h2 className="font-semibold flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-primary" />
-                Device Breakdown
+                {tx('Device Breakdown')}
               </h2>
-              <p className="text-xs text-muted-foreground">Performance by device type</p>
+              <p className="text-xs text-muted-foreground">{tx('Performance by device type')}</p>
             </div>
           </div>
 
@@ -597,8 +596,8 @@ export function Benchmarks() {
                       />
                     </div>
                     <div className="flex justify-between mt-1 text-xs text-muted-foreground">
-                      <span>CTR: {formatPercent(device.ctr || 0)}</span>
-                      <span>ROAS: {device.roas ? `${device.roas.toFixed(1)}x` : '—'}</span>
+                      <span>{tx('CTR: {{ctr}}', { ctr: formatPercent(device.ctr || 0) })}</span>
+                      <span>{tx('ROAS: {{roas}}', { roas: device.roas ? tx('{{roas}}x', { roas: device.roas.toFixed(1) }) : '—' })}</span>
                     </div>
                   </div>
                 )
@@ -607,8 +606,8 @@ export function Benchmarks() {
           ) : (
             <div className="text-center py-8">
               <Smartphone className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground mb-1">Device breakdown not available</p>
-              <p className="text-xs text-muted-foreground">Touchpoints record a device type, but not the impressions and CTR this panel reports.</p>
+              <p className="text-sm text-muted-foreground mb-1">{tx('Device breakdown not available')}</p>
+              <p className="text-xs text-muted-foreground">{tx('Touchpoints record a device type, but not the impressions and CTR this panel reports.')}</p>
             </div>
           )}
         </div>
@@ -620,9 +619,9 @@ export function Benchmarks() {
           <div>
             <h2 className="font-semibold flex items-center gap-2">
               <Monitor className="w-5 h-5 text-primary" />
-              Operating System
+              {tx('Operating System')}
             </h2>
-            <p className="text-xs text-muted-foreground">Performance breakdown by OS</p>
+            <p className="text-xs text-muted-foreground">{tx('Performance breakdown by OS')}</p>
           </div>
         </div>
 
@@ -638,8 +637,8 @@ export function Benchmarks() {
                 <p className="font-medium text-sm mb-1">{os.name || os.os}</p>
                 <p className="text-2xl font-bold">{os.share || 0}%</p>
                 <div className="flex justify-center gap-3 mt-2 text-xs text-muted-foreground">
-                  <span>CTR {formatPercent(os.ctr || 0)}</span>
-                  <span>ROAS {os.roas ? `${os.roas.toFixed(1)}x` : '—'}</span>
+                  <span>{tx('CTR {{ctr}}', { ctr: formatPercent(os.ctr || 0) })}</span>
+                  <span>{tx('ROAS {{roas}}', { roas: os.roas ? tx('{{roas}}x', { roas: os.roas.toFixed(1) }) : '—' })}</span>
                 </div>
               </div>
             ))}
@@ -647,8 +646,8 @@ export function Benchmarks() {
         ) : (
           <div className="text-center py-8">
             <Monitor className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-            <p className="text-sm text-muted-foreground mb-1">OS breakdown not available</p>
-            <p className="text-xs text-muted-foreground">This needs per-OS delivery data, which we don't collect yet.</p>
+            <p className="text-sm text-muted-foreground mb-1">{tx('OS breakdown not available')}</p>
+            <p className="text-xs text-muted-foreground">{tx('This needs per-OS delivery data, which we don\'t collect yet.')}</p>
           </div>
         )}
       </div>
@@ -672,16 +671,16 @@ export function Benchmarks() {
                 <p className="font-medium text-sm mb-2">{region.region || region.name}</p>
                 <div className="space-y-1 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Impressions</span>
+                    <span className="text-muted-foreground">{tx('Impressions')}</span>
                     <span className="font-medium">{formatCompactNumber(region.impressions || 0)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">CTR</span>
+                    <span className="text-muted-foreground">{tx('CTR')}</span>
                     <span className="font-medium">{formatPercent(region.ctr || 0)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">ROAS</span>
-                    <span className="font-semibold text-green-500">{region.roas ? `${region.roas.toFixed(1)}x` : '—'}</span>
+                    <span className="text-muted-foreground">{tx('ROAS')}</span>
+                    <span className="font-semibold text-green-500">{region.roas ? tx('{{roas}}x', { roas: region.roas.toFixed(1) }) : '—'}</span>
                   </div>
                 </div>
               </div>
@@ -690,8 +689,8 @@ export function Benchmarks() {
         ) : (
           <div className="text-center py-8">
             <Globe className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-            <p className="text-sm text-muted-foreground mb-1">Regional performance not available</p>
-            <p className="text-xs text-muted-foreground">Touchpoints record a country, but not the impressions and ROAS this panel reports.</p>
+            <p className="text-sm text-muted-foreground mb-1">{tx('Regional performance not available')}</p>
+            <p className="text-xs text-muted-foreground">{tx('Touchpoints record a country, but not the impressions and ROAS this panel reports.')}</p>
           </div>
         )}
       </div>

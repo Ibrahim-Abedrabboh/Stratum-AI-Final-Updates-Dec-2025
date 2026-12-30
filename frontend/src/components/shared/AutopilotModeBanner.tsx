@@ -10,6 +10,7 @@ import {
   ExclamationTriangleIcon,
   XCircleIcon,
 } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 export type AutopilotMode = 'normal' | 'limited' | 'cuts_only' | 'frozen'
 
@@ -88,7 +89,7 @@ export function AutopilotModeBanner({
       >
         <Icon className={cn('w-4 h-4', config.color)} />
         <span className={cn('text-sm font-medium', config.color)}>
-          {config.label}
+          {tx(config.label)}
         </span>
       </div>
     )
@@ -110,13 +111,13 @@ export function AutopilotModeBanner({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <h4 className={cn('font-semibold', config.color)}>
-              Autopilot: {config.label}
+              {tx('Autopilot: {{label}}', { label: tx(config.label) })}
             </h4>
           </div>
           {showDescription && (
             <>
               <p className="text-sm text-muted-foreground mt-1">
-                {config.description}
+                {tx(config.description)}
               </p>
               <div className="mt-3 space-y-1">
                 {config.allowedActions.map((action, index) => (
@@ -125,7 +126,7 @@ export function AutopilotModeBanner({
                       mode === 'normal' ? 'bg-success' :
                       mode === 'frozen' ? 'bg-danger' : 'bg-warning'
                     )} />
-                    {action}
+                    {tx(action)}
                   </div>
                 ))}
               </div>

@@ -5,6 +5,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { ChevronRight, Home, MoreHorizontal } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // Breadcrumb root
 const Breadcrumb = React.forwardRef<
@@ -12,7 +13,7 @@ const Breadcrumb = React.forwardRef<
   React.ComponentPropsWithoutRef<'nav'> & {
     separator?: React.ReactNode;
   }
->(({ ...props }, ref) => <nav ref={ref} aria-label="breadcrumb" {...props} />);
+>(({ ...props }, ref) => <nav ref={ref} aria-label={tx('breadcrumb')} {...props} />);
 Breadcrumb.displayName = 'Breadcrumb';
 
 // Breadcrumb list
@@ -83,7 +84,7 @@ const BreadcrumbSeparator = ({ children, className, ...props }: React.ComponentP
     className={cn('[&>svg]:size-3.5', className)}
     {...props}
   >
-    {children ?? <ChevronRight />}
+    {children ?? <ChevronRight className="rtl-flip" />}
   </li>
 );
 BreadcrumbSeparator.displayName = 'BreadcrumbSeparator';
@@ -97,7 +98,7 @@ const BreadcrumbEllipsis = ({ className, ...props }: React.ComponentProps<'span'
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More</span>
+    <span className="sr-only">{tx('More')}</span>
   </span>
 );
 BreadcrumbEllipsis.displayName = 'BreadcrumbEllipsis';
@@ -118,7 +119,7 @@ const BreadcrumbHome = React.forwardRef<
         'flex items-center transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm',
         className
       )}
-      aria-label="Home"
+      aria-label={tx('Home')}
       {...props}
     >
       <Home className="h-4 w-4" />
@@ -181,11 +182,11 @@ const SimpleBreadcrumb = React.forwardRef<HTMLElement, SimpleBreadcrumbProps>(
             return (
               <React.Fragment key={item.label}>
                 <BreadcrumbItem>
-                  {item.icon && <span className="mr-1.5">{item.icon}</span>}
+                  {item.icon && <span className="me-1.5">{item.icon}</span>}
                   {isLast || !item.href ? (
-                    <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                    <BreadcrumbPage>{tx(item.label)}</BreadcrumbPage>
                   ) : (
-                    <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
+                    <BreadcrumbLink href={item.href}>{tx(item.label)}</BreadcrumbLink>
                   )}
                 </BreadcrumbItem>
 

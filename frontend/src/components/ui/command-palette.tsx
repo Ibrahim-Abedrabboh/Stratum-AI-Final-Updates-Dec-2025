@@ -28,6 +28,7 @@ import {
   Workflow,
   Zap,
 } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 interface CommandItem {
   id: string;
@@ -352,8 +353,8 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
         className="hidden md:flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground bg-muted/50 hover:bg-muted rounded-lg border border-border/50 transition-colors"
       >
         <Search className="h-4 w-4" />
-        <span>Search...</span>
-        <kbd className="ml-2 px-1.5 py-0.5 text-[10px] font-medium bg-background border rounded">
+        <span>{tx('Search...')}</span>
+        <kbd className="ms-2 px-1.5 py-0.5 text-[10px] font-medium bg-background border rounded">
           <Command className="h-3 w-3 inline" />K
         </kbd>
       </button>
@@ -363,7 +364,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
           <div className="flex flex-col">
             {/* Search input */}
             <div className="flex items-center border-b px-4 py-3">
-              <Search className="h-5 w-5 text-muted-foreground mr-3" />
+              <Search className="h-5 w-5 text-muted-foreground me-3" />
               <input
                 ref={inputRef}
                 value={search}
@@ -372,8 +373,8 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                   setSelectedIndex(0);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Type a command or search..."
-                aria-label="Search commands"
+                placeholder={tx('Type a command or search...')}
+                aria-label={tx('Search commands')}
                 className="flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
               />
               <kbd className="px-2 py-1 text-xs text-muted-foreground bg-muted rounded">ESC</kbd>
@@ -382,7 +383,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
             {/* Command list */}
             <div ref={listRef} className="max-h-[25rem] overflow-y-auto p-2">
               {Object.entries(groupedCommands).length === 0 ? (
-                <div className="py-8 text-center text-muted-foreground">No results found.</div>
+                <div className="py-8 text-center text-muted-foreground">{tx('No results found.')}</div>
               ) : (
                 Object.entries(groupedCommands).map(([category, items]) => (
                   <div key={category} className="mb-2">
@@ -403,7 +404,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                           }}
                           onMouseEnter={() => setSelectedIndex(itemIndex)}
                           className={cn(
-                            'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors',
+                            'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-start transition-colors',
                             isSelected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
                           )}
                         >
@@ -416,7 +417,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                             {cmd.icon}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-medium truncate">{cmd.title}</div>
+                            <div className="font-medium truncate">{tx(cmd.title)}</div>
                             {cmd.description && (
                               <div
                                 className={cn(
@@ -426,7 +427,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                                     : 'text-muted-foreground'
                                 )}
                               >
-                                {cmd.description}
+                                {tx(cmd.description)}
                               </div>
                             )}
                           </div>
@@ -444,7 +445,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                           )}
                           <ArrowRight
                             className={cn(
-                              'h-4 w-4 opacity-0 transition-opacity',
+                              'rtl-flip', 'h-4 w-4 opacity-0 transition-opacity',
                               isSelected && 'opacity-100'
                             )}
                           />
@@ -462,14 +463,14 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                 <span className="flex items-center gap-1">
                   <kbd className="px-1.5 py-0.5 bg-muted rounded">↑</kbd>
                   <kbd className="px-1.5 py-0.5 bg-muted rounded">↓</kbd>
-                  Navigate
+                  {tx('Navigate')}
                 </span>
                 <span className="flex items-center gap-1">
                   <kbd className="px-1.5 py-0.5 bg-muted rounded">↵</kbd>
-                  Select
+                  {tx('Select')}
                 </span>
               </div>
-              <span className="text-muted-foreground/70">Stratum AI Command Palette</span>
+              <span className="text-muted-foreground/70">{tx('Stratum AI Command Palette')}</span>
             </div>
           </div>
         </DialogContent>

@@ -20,6 +20,7 @@ import {
   SparklesIcon,
   UserMinusIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const fallbackHero = {
   badge: 'ML Predictions',
@@ -150,29 +151,29 @@ export default function PredictionsSolution() {
   return (
     <PageLayout>
       <SEO
-        title="Predictive Analytics"
-        description="ML-powered predictions for ROAS, churn risk, and budget optimization. Make data-driven decisions with confidence."
+        title={tx('Predictive Analytics')}
+        description={tx('ML-powered predictions for ROAS, churn risk, and budget optimization. Make data-driven decisions with confidence.')}
         url="https://stratum-ai.com/solutions/predictions"
       />
 
       <MktHero
-        badge={hero.badge}
+        badge={tx(hero.badge)}
         badgeIcon={SparklesIcon}
-        title={hero.title}
-        highlight={hero.titleHighlight}
-        subtitle={hero.description}
+        title={tx(hero.title)}
+        highlight={tx(hero.titleHighlight)}
+        subtitle={tx(hero.description)}
         primary={{ label: hero.ctaText, href: hero.ctaLink }}
         secondary={{ label: 'Explore the CDP', href: '/solutions/cdp' }}
       >
-        <MktCard className="mt-16 max-w-xl mx-auto p-6 text-left">
+        <MktCard className="mt-16 max-w-xl mx-auto p-6 text-start">
           <div className="space-y-4">
             {heroPredictions.map((p) => {
               const tone = toneClasses[p.tone];
               return (
                 <div key={p.label} className={`p-4 rounded-xl ${tone.wrap}`}>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-meta uppercase text-muted-foreground">{p.label}</span>
-                    <span className={`text-body font-semibold ${tone.value}`}>{p.value}</span>
+                    <span className="text-meta uppercase text-muted-foreground">{tx(p.label)}</span>
+                    <span className={`text-body font-semibold ${tone.value}`}>{tx(p.value)}</span>
                   </div>
                   <div className="h-2 rounded-full bg-foreground/10">
                     <div className={`h-full rounded-full ${tone.bar}`} style={{ width: p.width }} />
@@ -188,10 +189,10 @@ export default function PredictionsSolution() {
       <section className="pb-12">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="Prediction models"
-            title="Enterprise-grade"
-            highlight="ML models"
-            subtitle="Enterprise-grade ML models continuously trained on your data."
+            eyebrow={tx('Prediction models')}
+            title={tx('Enterprise-grade')}
+            highlight={tx('ML models')}
+            subtitle={tx('Enterprise-grade ML models continuously trained on your data.')}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {predictions.map((pred, i) => (
@@ -202,15 +203,15 @@ export default function PredictionsSolution() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between gap-3 mb-2">
-                      <h3 className="text-h3 text-foreground font-semibold">{pred.title}</h3>
+                      <h3 className="text-h3 text-foreground font-semibold">{tx(pred.title)}</h3>
                       {pred.accuracy ? (
                         <span className="text-meta font-semibold px-2 py-1 rounded bg-success/10 text-success">
-                          {pred.accuracy} accuracy
+                          {tx('{{accuracy}} accuracy', { accuracy: pred.accuracy })}
                         </span>
                       ) : null}
                     </div>
                     <p className="text-body text-muted-foreground leading-relaxed">
-                      {pred.description}
+                      {tx(pred.description)}
                     </p>
                   </div>
                 </div>
@@ -223,16 +224,16 @@ export default function PredictionsSolution() {
       {/* How It Works */}
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <MktSectionHeader eyebrow="How it works" title="From data to" highlight="decisions" />
+          <MktSectionHeader eyebrow={tx('How it works')} title={tx('From data to')} highlight={tx('decisions')} />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {steps.map((item, i) => (
               <MktCard key={item.step} delay={i * 0.05} className="p-8">
                 <div className="w-11 h-11 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-5">
                   <span className="text-h3 font-semibold text-secondary">{item.step}</span>
                 </div>
-                <h3 className="text-h3 text-foreground font-semibold mb-2">{item.title}</h3>
+                <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(item.title)}</h3>
                 <p className="text-body text-muted-foreground leading-relaxed">
-                  {item.description}
+                  {tx(item.description)}
                 </p>
               </MktCard>
             ))}

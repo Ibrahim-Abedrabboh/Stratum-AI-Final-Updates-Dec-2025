@@ -10,13 +10,15 @@ import { DataTable, type DataTableColumn } from '@/components/primitives/DataTab
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { useEmqBenchmarks } from '@/api/hooks'
 import type { EmqBenchmark } from '@/api/emqV2'
+import { tx } from '@/i18n/tx'
 
 /** The middle half of tenants, with the median marked. */
 export function QuartileBar({ p25, p50, p75 }: Pick<EmqBenchmark, 'p25' | 'p50' | 'p75'>) {
   return (
     <div
       role="img"
-      aria-label={`Middle half ${p25} to ${p75}, median ${p50}, out of 100`}
+      aria-label={tx('Middle half {{p25}} to {{p75}}, median {{p50}}, out of 100', { p25, p75, p50 })}
+      dir="ltr"
       className="relative h-3 w-full min-w-32 overflow-hidden rounded-full bg-muted"
     >
       <div
@@ -53,16 +55,16 @@ export default function Benchmarks() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="EMQ Benchmarks" context="Today's measured EMQ across all tenants" />
+      <PageHeader title={tx('EMQ Benchmarks')} context="Today's measured EMQ across all tenants" />
       <Card className="p-6">
         <DataTable
           data={data ?? []}
           columns={columns}
           rowKey={(b) => b.platform}
           loading={isLoading}
-          error={isError ? 'Benchmarks could not be loaded.' : undefined}
-          emptyMessage="No EMQ scores measured today."
-          ariaLabel="EMQ benchmarks by platform"
+          error={isError ? tx('Benchmarks could not be loaded.') : undefined}
+          emptyMessage={tx('No EMQ scores measured today.')}
+          ariaLabel={tx('EMQ benchmarks by platform')}
         />
       </Card>
     </div>

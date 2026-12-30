@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AnomalySeverity, EventAnomaly, useAnomalySummary, useEventAnomalies } from '@/api/cdp';
+import { dateLocale, ltrSign, tx } from '@/i18n/tx';
 
 // Severity configuration
 const SEVERITY_CONFIG: Record<
@@ -139,25 +140,25 @@ function AnomalyCard({ anomaly }: AnomalyCardProps) {
                   severityConfig.color
                 )}
               >
-                {severityConfig.label}
+                {tx(severityConfig.label)}
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-1">
-              {anomaly.metric}: {anomaly.direction === 'high' ? 'Higher' : 'Lower'} than expected
+              {tx('{{metric}}: {{direction}} than expected', { metric: tx(anomaly.metric), direction: anomaly.direction === 'high' ? tx('Higher') : tx('Lower') })}
             </p>
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <div
             className={cn(
               'text-2xl font-bold',
               anomaly.pct_change >= 0 ? 'text-red-500' : 'text-green-500'
             )}
           >
-            {anomaly.pct_change >= 0 ? '+' : ''}
+            {anomaly.pct_change >= 0 ? ltrSign('+') : ltrSign('')}
             {anomaly.pct_change.toFixed(1)}%
           </div>
-          <div className="text-xs text-muted-foreground">from baseline</div>
+          <div className="text-xs text-muted-foreground">{tx('from baseline')}</div>
         </div>
       </div>
 
@@ -166,25 +167,25 @@ function AnomalyCard({ anomaly }: AnomalyCardProps) {
         className="flex items-center gap-1 mt-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ChevronDown className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-180')} />
-        Technical Details
+        {tx('Technical Details')}
       </button>
 
       {isExpanded && (
         <div className="mt-3 p-3 rounded-lg bg-muted/50 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
-            <span className="text-muted-foreground block">Z-Score</span>
+            <span className="text-muted-foreground block">{tx('Z-Score')}</span>
             <span className="font-medium">{anomaly.zscore.toFixed(2)}</span>
           </div>
           <div>
-            <span className="text-muted-foreground block">Current Value</span>
+            <span className="text-muted-foreground block">{tx('Current Value')}</span>
             <span className="font-medium">{anomaly.current_value.toLocaleString()}</span>
           </div>
           <div>
-            <span className="text-muted-foreground block">Baseline Mean</span>
+            <span className="text-muted-foreground block">{tx('Baseline Mean')}</span>
             <span className="font-medium">{anomaly.baseline_mean.toFixed(1)}</span>
           </div>
           <div>
-            <span className="text-muted-foreground block">Baseline Std</span>
+            <span className="text-muted-foreground block">{tx('Baseline Std')}</span>
             <span className="font-medium">{anomaly.baseline_std.toFixed(2)}</span>
           </div>
         </div>
@@ -221,10 +222,10 @@ export function AnomalyDashboard() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Activity className="w-6 h-6 text-primary" />
-            Anomaly Detection
+            {tx('Anomaly Detection')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Monitor event volume anomalies and data quality
+            {tx('Monitor event volume anomalies and data quality')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -236,7 +237,7 @@ export function AnomalyDashboard() {
             )}
           >
             <Settings className="w-4 h-4" />
-            Settings
+            {tx('Settings')}
           </button>
           <button
             onClick={handleRefresh}
@@ -248,7 +249,7 @@ export function AnomalyDashboard() {
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
-            Refresh
+            {tx('Refresh')}
           </button>
         </div>
       </div>
@@ -256,38 +257,38 @@ export function AnomalyDashboard() {
       {/* Settings panel */}
       {showSettings && (
         <div className="p-4 rounded-xl border bg-card">
-          <h3 className="font-medium mb-4">Detection Settings</h3>
+          <h3 className="font-medium mb-4">{tx('Detection Settings')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1.5">Analysis Window</label>
+              <label className="block text-sm font-medium mb-1.5">{tx('Analysis Window')}</label>
               <select
                 value={windowDays}
                 onChange={(e) => setWindowDays(Number(e.target.value))}
                 className="w-full px-3 py-2 rounded-lg border bg-background"
               >
-                <option value={3}>3 days</option>
-                <option value={7}>7 days</option>
-                <option value={14}>14 days</option>
-                <option value={30}>30 days</option>
+                <option value={3}>{tx('3 days')}</option>
+                <option value={7}>{tx('7 days')}</option>
+                <option value={14}>{tx('14 days')}</option>
+                <option value={30}>{tx('30 days')}</option>
               </select>
               <p className="text-xs text-muted-foreground mt-1">
-                Historical data used for baseline calculation
+                {tx('Historical data used for baseline calculation')}
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1.5">Z-Score Threshold</label>
+              <label className="block text-sm font-medium mb-1.5">{tx('Z-Score Threshold')}</label>
               <select
                 value={zscoreThreshold}
                 onChange={(e) => setZscoreThreshold(Number(e.target.value))}
                 className="w-full px-3 py-2 rounded-lg border bg-background"
               >
-                <option value={1.5}>1.5 (More sensitive)</option>
-                <option value={2.0}>2.0 (Standard)</option>
-                <option value={2.5}>2.5 (Less sensitive)</option>
-                <option value={3.0}>3.0 (Critical only)</option>
+                <option value={1.5}>{tx('1.5 (More sensitive)')}</option>
+                <option value={2.0}>{tx('2.0 (Standard)')}</option>
+                <option value={2.5}>{tx('2.5 (Less sensitive)')}</option>
+                <option value={3.0}>{tx('3.0 (Critical only)')}</option>
               </select>
               <p className="text-xs text-muted-foreground mt-1">
-                Lower values detect more anomalies
+                {tx('Lower values detect more anomalies')}
               </p>
             </div>
           </div>
@@ -313,15 +314,15 @@ export function AnomalyDashboard() {
                   {healthConfig.icon}
                 </div>
                 <div>
-                  <div className="text-sm text-muted-foreground">System Health</div>
+                  <div className="text-sm text-muted-foreground">{tx('System Health')}</div>
                   <div className={cn('text-2xl font-bold', healthConfig.color)}>
-                    {healthConfig.label}
+                    {tx(healthConfig.label)}
                   </div>
                 </div>
               </div>
-              <div className="text-right text-sm text-muted-foreground">
-                <Clock className="w-4 h-4 inline mr-1" />
-                As of {new Date(summary.as_of).toLocaleString()}
+              <div className="text-end text-sm text-muted-foreground">
+                <Clock className="w-4 h-4 inline me-1" />
+                {tx('As of {{value}}', { value: new Date(summary.as_of).toLocaleString(dateLocale()) })}
               </div>
             </div>
           )}
@@ -332,21 +333,21 @@ export function AnomalyDashboard() {
               <div className="p-4 rounded-xl border bg-card">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                   <Zap className="w-4 h-4" />
-                  Events Today
+                  {tx('Events Today')}
                 </div>
                 <div className="text-2xl font-bold">{summary.events_today.toLocaleString()}</div>
               </div>
               <div className="p-4 rounded-xl border bg-card">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                   <BarChart3 className="w-4 h-4" />
-                  Events (7d)
+                  {tx('Events (7d)')}
                 </div>
                 <div className="text-2xl font-bold">{summary.events_7d.toLocaleString()}</div>
               </div>
               <div className="p-4 rounded-xl border bg-card">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                   <TrendIcon trend={summary.volume_trend} />
-                  WoW Change
+                  {tx('WoW Change')}
                 </div>
                 <div
                   className={cn(
@@ -354,24 +355,24 @@ export function AnomalyDashboard() {
                     summary.wow_change_pct >= 0 ? 'text-green-500' : 'text-red-500'
                   )}
                 >
-                  {summary.wow_change_pct >= 0 ? '+' : ''}
+                  {summary.wow_change_pct >= 0 ? ltrSign('+') : ltrSign('')}
                   {summary.wow_change_pct.toFixed(1)}%
                 </div>
               </div>
               <div className="p-4 rounded-xl border bg-card">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                   <Activity className="w-4 h-4" />
-                  Volume Trend
+                  {tx('Volume Trend')}
                 </div>
                 <div className="text-2xl font-bold capitalize flex items-center gap-2">
                   <TrendIcon trend={summary.volume_trend} />
-                  {summary.volume_trend}
+                  {tx(summary.volume_trend)}
                 </div>
               </div>
               <div className="p-4 rounded-xl border bg-card">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                   <Shield className="w-4 h-4" />
-                  Avg EMQ Score
+                  {tx('Avg EMQ Score')}
                 </div>
                 <div className="text-2xl font-bold">
                   {summary.avg_emq_score ? summary.avg_emq_score.toFixed(1) : '-'}
@@ -386,7 +387,7 @@ export function AnomalyDashboard() {
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5 text-primary" />
-                  Detected Anomalies
+                  {tx('Detected Anomalies')}
                   {anomalies.anomaly_count > 0 && (
                     <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-sm font-medium">
                       {anomalies.anomaly_count}
@@ -394,7 +395,7 @@ export function AnomalyDashboard() {
                   )}
                 </h3>
                 <div className="text-sm text-muted-foreground">
-                  {anomalies.total_sources_analyzed} sources analyzed
+                  {tx('{{total_sources_analyzed}} sources analyzed', { total_sources_analyzed: anomalies.total_sources_analyzed })}
                 </div>
               </div>
 
@@ -415,11 +416,11 @@ export function AnomalyDashboard() {
                   <div>
                     <div className="font-medium">
                       {anomalies.has_critical
-                        ? 'Critical Anomalies Detected'
-                        : 'High Severity Anomalies Detected'}
+                        ? tx('Critical Anomalies Detected')
+                        : tx('High Severity Anomalies Detected')}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Immediate attention may be required to investigate unusual data patterns
+                      {tx('Immediate attention may be required to investigate unusual data patterns')}
                     </p>
                   </div>
                 </div>
@@ -428,10 +429,9 @@ export function AnomalyDashboard() {
               {anomalies.anomaly_count === 0 ? (
                 <div className="text-center py-12 bg-card border rounded-xl">
                   <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                  <h3 className="font-semibold mb-2">No Anomalies Detected</h3>
+                  <h3 className="font-semibold mb-2">{tx('No Anomalies Detected')}</h3>
                   <p className="text-sm text-muted-foreground">
-                    All event volumes are within expected ranges for the past{' '}
-                    {anomalies.analysis_period_days} days
+                    {tx('All event volumes are within expected ranges for the past {{analysis_period_days}} days', { analysis_period_days: anomalies.analysis_period_days })}
                   </p>
                 </div>
               ) : (
@@ -451,7 +451,7 @@ export function AnomalyDashboard() {
                             SEVERITY_CONFIG[severity as AnomalySeverity].color
                           )}
                         >
-                          {severity} Severity ({severityAnomalies.length})
+                          {tx('{{severity}} Severity ({{count}})', { severity: tx(severity), count: severityAnomalies.length })}
                         </h4>
                         <div className="space-y-3">
                           {severityAnomalies.map((anomaly, index) => (
@@ -468,33 +468,28 @@ export function AnomalyDashboard() {
 
           {/* Info section */}
           <div className="p-4 rounded-xl border bg-muted/30">
-            <h3 className="font-semibold mb-3">Understanding Anomaly Detection</h3>
+            <h3 className="font-semibold mb-3">{tx('Understanding Anomaly Detection')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <div className="font-medium mb-1">How it works</div>
+                <div className="font-medium mb-1">{tx('How it works')}</div>
                 <p className="text-muted-foreground">
-                  We use Z-score statistical analysis to compare current event volumes against
-                  historical baselines. Significant deviations are flagged as anomalies.
+                  {tx('We use Z-score statistical analysis to compare current event volumes against historical baselines. Significant deviations are flagged as anomalies.')}
                 </p>
               </div>
               <div>
-                <div className="font-medium mb-1">Severity Levels</div>
+                <div className="font-medium mb-1">{tx('Severity Levels')}</div>
                 <ul className="text-muted-foreground space-y-1">
                   <li>
-                    <span className="text-red-500 font-medium">Critical:</span> Z-score {'>'} 4
-                    (extremely unusual)
+                    <span className="text-red-500 font-medium">{tx('Critical:')}</span> {tx('Z-score > 4 (extremely unusual)')}
                   </li>
                   <li>
-                    <span className="text-orange-500 font-medium">High:</span> Z-score {'>'} 3 (very
-                    unusual)
+                    <span className="text-orange-500 font-medium">{tx('High:')}</span> {tx('Z-score > 3 (very unusual)')}
                   </li>
                   <li>
-                    <span className="text-amber-500 font-medium">Medium:</span> Z-score {'>'} 2.5
-                    (unusual)
+                    <span className="text-amber-500 font-medium">{tx('Medium:')}</span> {tx('Z-score > 2.5 (unusual)')}
                   </li>
                   <li>
-                    <span className="text-blue-500 font-medium">Low:</span> Z-score {'>'} threshold
-                    (slightly unusual)
+                    <span className="text-blue-500 font-medium">{tx('Low:')}</span> {tx('Z-score > threshold (slightly unusual)')}
                   </li>
                 </ul>
               </div>

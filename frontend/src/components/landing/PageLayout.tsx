@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, Globe, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { isArabic, tx } from '@/i18n/tx';
 
 interface PageLayoutProps {
   children: React.ReactNode;
@@ -27,7 +28,7 @@ export function PageLayout({ children }: PageLayoutProps) {
   const location = useLocation();
   const { i18n } = useTranslation();
 
-  const currentLanguage = i18n.language || 'en';
+  const currentLanguage = isArabic(i18n.language) ? 'ar' : i18n.language || 'en';
 
   const toggleLanguage = (lang: string) => {
     i18n.changeLanguage(lang);
@@ -88,7 +89,7 @@ export function PageLayout({ children }: PageLayoutProps) {
 
       {/* Header */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+        className={`fixed top-0 start-0 end-0 z-50 transition-colors duration-200 ${
           isScrolled
             ? 'py-3 bg-background/95 backdrop-blur-md border-b border-border'
             : 'py-4 bg-transparent'
@@ -100,7 +101,7 @@ export function PageLayout({ children }: PageLayoutProps) {
             <Link to="/" className="flex items-center gap-3 group">
               <img
                 src="/images/stratum-logo.png"
-                alt="Stratum AI"
+                alt={tx('Stratum AI')}
                 className="h-8"
               />
             </Link>
@@ -118,9 +119,9 @@ export function PageLayout({ children }: PageLayoutProps) {
                   }`}
                   style={{ letterSpacing: '0.01em' }}
                 >
-                  {link.name}
+                  {tx(link.name)}
                   <span
-                    className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-stratum-500 transition-[width] duration-200 ${
+                    className={`absolute bottom-0 start-0 h-0.5 rounded-full bg-stratum-500 transition-[width] duration-200 ${
                       isActiveLink(link.href) ? 'w-full' : 'w-0 group-hover:w-full'
                     }`}
                   />
@@ -135,29 +136,29 @@ export function PageLayout({ children }: PageLayoutProps) {
                 <button
                   onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors duration-200"
-                  aria-label="Change language"
+                  aria-label={tx('Change language')}
                 >
                   <Globe className="w-4 h-4" />
                   <span className="uppercase">{currentLanguage}</span>
                 </button>
                 {isLangMenuOpen && (
-                  <div className="absolute top-full mt-2 right-0 py-2 rounded-xl min-w-28 z-50 bg-card border border-border shadow-elevated animate-scale-in">
+                  <div className="absolute top-full mt-2 end-0 py-2 rounded-xl min-w-28 z-50 bg-card border border-border shadow-elevated animate-scale-in">
                     <button
                       onClick={() => toggleLanguage('en')}
-                      className={`w-full px-4 py-2 text-sm text-left hover:bg-foreground/5 transition-colors flex items-center justify-between ${
+                      className={`w-full px-4 py-2 text-sm text-start hover:bg-foreground/5 transition-colors flex items-center justify-between ${
                         currentLanguage === 'en'
                           ? 'text-foreground'
                           : 'text-muted-foreground'
                       }`}
                     >
-                      <span>English</span>
+                      <span>{tx('English')}</span>
                       {currentLanguage === 'en' && (
                         <span className="w-2 h-2 rounded-full bg-success" />
                       )}
                     </button>
                     <button
                       onClick={() => toggleLanguage('ar')}
-                      className={`w-full px-4 py-2 text-sm text-left hover:bg-foreground/5 transition-colors flex items-center justify-between ${
+                      className={`w-full px-4 py-2 text-sm text-start hover:bg-foreground/5 transition-colors flex items-center justify-between ${
                         currentLanguage === 'ar'
                           ? 'text-foreground'
                           : 'text-muted-foreground'
@@ -176,13 +177,13 @@ export function PageLayout({ children }: PageLayoutProps) {
                 to="/login"
                 className="text-sm font-medium py-2 px-4 text-muted-foreground hover:text-foreground transition-colors duration-200"
               >
-                Sign In
+                {tx('Sign In')}
               </Link>
               <Link
                 to="/signup"
                 className="px-5 py-2.5 rounded-full text-sm font-semibold text-primary-foreground bg-stratum-500 hover:brightness-110 hover:shadow-glow transition-shadow duration-200"
               >
-                Start Partnering
+                {tx('Start Partnering')}
               </Link>
             </div>
 
@@ -190,7 +191,7 @@ export function PageLayout({ children }: PageLayoutProps) {
             <button
               className="lg:hidden p-2 rounded-lg bg-card border border-border text-foreground"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle mobile menu"
+              aria-label={tx('Toggle mobile menu')}
             >
               {isMobileMenuOpen ? (
                 <X className="w-6 h-6" />
@@ -215,14 +216,14 @@ export function PageLayout({ children }: PageLayoutProps) {
                     }`}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    {link.name}
+                    {tx(link.name)}
                   </Link>
                 ))}
                 <hr className="my-2 border-border" />
 
                 {/* Mobile Language Toggle */}
                 <div className="px-4 py-2">
-                  <p className="text-xs text-muted-foreground mb-2">Language</p>
+                  <p className="text-xs text-muted-foreground mb-2">{tx('Language')}</p>
                   <div className="flex gap-2">
                     <button
                       onClick={() => toggleLanguage('en')}
@@ -242,7 +243,7 @@ export function PageLayout({ children }: PageLayoutProps) {
                             : '1px solid hsl(var(--border))',
                       }}
                     >
-                      English
+                      {tx('English')}
                     </button>
                     <button
                       onClick={() => toggleLanguage('ar')}
@@ -273,14 +274,14 @@ export function PageLayout({ children }: PageLayoutProps) {
                   className="py-3 px-4 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Sign In
+                  {tx('Sign In')}
                 </Link>
                 <Link
                   to="/signup"
                   className="py-3 px-4 rounded-full text-sm font-semibold text-primary-foreground text-center bg-stratum-500 hover:brightness-110 transition-opacity"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Start Partnering
+                  {tx('Start Partnering')}
                 </Link>
               </div>
             </div>
@@ -303,13 +304,12 @@ export function PageLayout({ children }: PageLayoutProps) {
               <Link to="/" className="inline-flex items-center gap-3 mb-4">
                 <img
                   src="/images/stratum-logo.png"
-                  alt="Stratum AI"
+                  alt={tx('Stratum AI')}
                   className="h-7"
                 />
               </Link>
               <p className="text-sm text-muted-foreground mb-6 max-w-xs">
-                Your AI Partner for Ad Growth. Unify, optimize, and scale with
-                intelligence you can trust.
+                {tx('Your AI Partner for Ad Growth. Unify, optimize, and scale with intelligence you can trust.')}
               </p>
 
               {/* Social links */}
@@ -319,7 +319,7 @@ export function PageLayout({ children }: PageLayoutProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-stratum-400 transition-colors duration-200"
-                  aria-label="Follow us on LinkedIn"
+                  aria-label={tx('Follow us on LinkedIn')}
                 >
                   <svg
                     className="w-5 h-5"
@@ -334,7 +334,7 @@ export function PageLayout({ children }: PageLayoutProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-stratum-400 transition-colors duration-200"
-                  aria-label="Follow us on Instagram"
+                  aria-label={tx('Follow us on Instagram')}
                 >
                   <svg
                     className="w-5 h-5"
@@ -386,7 +386,7 @@ export function PageLayout({ children }: PageLayoutProps) {
             ].map((section) => (
               <div key={section.title}>
                 <h4 className="text-sm text-foreground font-semibold mb-4">
-                  {section.title}
+                  {tx(section.title)}
                 </h4>
                 <ul className="space-y-3">
                   {section.links.map((link) => (
@@ -395,7 +395,7 @@ export function PageLayout({ children }: PageLayoutProps) {
                         to={link.href}
                         className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
                       >
-                        {link.name}
+                        {tx(link.name)}
                       </Link>
                     </li>
                   ))}
@@ -407,14 +407,13 @@ export function PageLayout({ children }: PageLayoutProps) {
           {/* Bottom bar */}
           <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
-              &copy; {new Date().getFullYear()} Stratum AI. All rights
-              reserved.
+              {tx('© {{getFullYear}} Stratum AI. All rights reserved.', { getFullYear: new Date().getFullYear() })}
             </p>
 
             <div className="flex items-center gap-6">
               <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                All systems operational
+                {tx('All systems operational')}
               </span>
             </div>
           </div>

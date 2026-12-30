@@ -20,6 +20,7 @@ import {
   useUpdateCategory,
   useDeleteCategory,
 } from '@/api/cms';
+import { tx } from '@/i18n/tx';
 
 const COLOR_PRESETS = [
   '#8B5CF6', '#6366F1', '#3B82F6', '#06B6D4',
@@ -105,9 +106,9 @@ export default function CMSCategories() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Categories</h1>
+          <h1 className="text-2xl font-bold text-white">{tx('Categories')}</h1>
           <p className="text-foreground/60 mt-1">
-            {categories.length} categor{categories.length !== 1 ? 'ies' : 'y'}
+            {tx('{{count}} categor{{s}}', { count: categories.length, s: categories.length !== 1 ? 'ies' : 'y' })}
           </p>
         </div>
         <button
@@ -115,7 +116,7 @@ export default function CMSCategories() {
           className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
-          New Category
+          {tx('New Category')}
         </button>
       </div>
 
@@ -127,13 +128,13 @@ export default function CMSCategories() {
       ) : categories.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
           <TagIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
-          <p className="text-foreground/60 mb-4">No categories yet</p>
+          <p className="text-foreground/60 mb-4">{tx('No categories yet')}</p>
           <button
             onClick={() => openEditor()}
             className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
-            Create your first category
+            {tx('Create your first category')}
           </button>
         </div>
       ) : (
@@ -145,7 +146,7 @@ export default function CMSCategories() {
             >
               {/* Color accent */}
               <div
-                className="absolute top-0 left-0 right-0 h-1"
+                className="absolute top-0 start-0 end-0 h-1"
                 style={{ backgroundColor: cat.color || '#8B5CF6' }}
               />
 
@@ -174,7 +175,7 @@ export default function CMSCategories() {
 
               <h3 className="text-white font-semibold mb-1">{cat.name}</h3>
               <p className="text-foreground/50 text-sm mb-3 line-clamp-2">
-                {cat.description || 'No description'}
+                {tx(cat.description) || tx('No description')}
               </p>
 
               <div className="flex items-center justify-between text-xs text-foreground/40">
@@ -182,7 +183,7 @@ export default function CMSCategories() {
                 <span
                   className={`px-2 py-0.5 rounded-full ${cat.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}`}
                 >
-                  {cat.is_active ? 'Active' : 'Inactive'}
+                  {cat.is_active ? tx('Active') : tx('Inactive')}
                 </span>
               </div>
             </div>
@@ -196,7 +197,7 @@ export default function CMSCategories() {
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-lg">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10">
               <h2 className="text-lg font-semibold text-white">
-                {editingCategory ? 'Edit Category' : 'New Category'}
+                {editingCategory ? tx('Edit Category') : tx('New Category')}
               </h2>
               <button
                 onClick={() => setShowEditor(false)}
@@ -208,7 +209,7 @@ export default function CMSCategories() {
 
             <div className="p-6 space-y-5">
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Name *</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Name *')}</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -221,36 +222,36 @@ export default function CMSCategories() {
                     }));
                   }}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="Category name"
+                  placeholder={tx('Category name')}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Slug</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Slug')}</label>
                 <input
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData((f) => ({ ...f, slug: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
-                  placeholder="category-slug"
+                  placeholder={tx('category-slug')}
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                  Description
+                  {tx('Description')}
                 </label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData((f) => ({ ...f, description: e.target.value }))}
                   rows={3}
                   className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
-                  placeholder="Category description..."
+                  placeholder={tx('Category description...')}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground/70 mb-1.5">Color</label>
+                <label className="block text-sm font-medium text-foreground/70 mb-1.5">{tx('Color')}</label>
                 <div className="flex flex-wrap gap-2">
                   {COLOR_PRESETS.map((color) => (
                     <button
@@ -267,7 +268,7 @@ export default function CMSCategories() {
               <div className="flex items-center gap-4">
                 <div className="flex-1">
                   <label className="block text-sm font-medium text-foreground/70 mb-1.5">
-                    Display Order
+                    {tx('Display Order')}
                   </label>
                   <input
                     type="number"
@@ -285,7 +286,7 @@ export default function CMSCategories() {
                     onChange={(e) => setFormData((f) => ({ ...f, is_active: e.target.checked }))}
                     className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-purple-600 focus:ring-purple-500"
                   />
-                  <span className="text-sm text-foreground/70">Active</span>
+                  <span className="text-sm text-foreground/70">{tx('Active')}</span>
                 </label>
               </div>
             </div>
@@ -295,7 +296,7 @@ export default function CMSCategories() {
                 onClick={() => setShowEditor(false)}
                 className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleSave}
@@ -305,10 +306,10 @@ export default function CMSCategories() {
                 className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {createMutation.isPending || updateMutation.isPending
-                  ? 'Saving...'
+                  ? tx('Saving...')
                   : editingCategory
-                    ? 'Update'
-                    : 'Create'}
+                    ? tx('Update')
+                    : tx('Create')}
               </button>
             </div>
           </div>
@@ -319,23 +320,23 @@ export default function CMSCategories() {
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-white mb-2">Delete Category</h3>
+            <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete Category')}</h3>
             <p className="text-foreground/60 mb-6">
-              Posts using this category will become uncategorized.
+              {tx('Posts using this category will become uncategorized.')}
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 className="px-4 py-2 text-foreground/60 hover:text-white"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
               >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>
             </div>
           </div>

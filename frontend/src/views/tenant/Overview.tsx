@@ -45,6 +45,7 @@ import { cn } from '@/lib/utils'
 import { useToast } from '@/components/ui/use-toast'
 import { exportDashboardPDF } from '@/utils/pdfExport'
 import { DocumentArrowDownIcon, CalendarIcon } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 const NO_VALUE = '—'
 
@@ -53,7 +54,7 @@ function SectionSkeleton({ className }: { className: string }) {
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={tx('Loading')}
       className={cn('rounded-2xl bg-muted/40 animate-pulse', className)}
     />
   )
@@ -178,13 +179,13 @@ export default function TenantOverview() {
         updates: { status: 'in_progress', owner: item.owner || 'Team' },
       })
       toast({
-        title: 'Assigned',
-        description: `"${item.title}" has been assigned to ${item.owner || 'Team'} and marked as in progress.`,
+        title: tx('Assigned'),
+        description: tx('"{{title}}" has been assigned to {{owner}} and marked as in progress.', { title: tx(item.title), owner: item.owner || tx('Team') }),
       })
     } catch (error) {
       toast({
-        title: 'Assignment Failed',
-        description: error instanceof Error ? error.message : 'Failed to assign playbook item.',
+        title: tx('Assignment Failed'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to assign playbook item.'),
         variant: 'destructive',
       })
     }
@@ -198,13 +199,13 @@ export default function TenantOverview() {
         updates: { status: 'completed' },
       })
       toast({
-        title: 'Fix Applied',
-        description: `Successfully applied: ${item.title}. Expected EMQ improvement: +${item.estimatedImpact}`,
+        title: tx('Fix Applied'),
+        description: tx('Successfully applied: {{title}}. Expected EMQ improvement: +{{estimatedImpact}}', { title: tx(item.title), estimatedImpact: item.estimatedImpact }),
       })
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to apply fix',
+        title: tx('Error'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to apply fix'),
         variant: 'destructive',
       })
     }
@@ -235,13 +236,13 @@ export default function TenantOverview() {
   // Handler: Export report
   const handleExportReport = async () => {
     try {
-      toast({ title: 'Export Started', description: 'Generating PDF report...' })
+      toast({ title: tx('Export Started'), description: tx('Generating PDF report...') })
       await exportDashboardPDF(`Tenant_${tid}`)
-      toast({ title: 'Export Complete', description: 'Report PDF has been downloaded.' })
+      toast({ title: tx('Export Complete'), description: tx('Report PDF has been downloaded.') })
     } catch (error) {
       toast({
-        title: 'Export Failed',
-        description: error instanceof Error ? error.message : 'Failed to generate report PDF.',
+        title: tx('Export Failed'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to generate report PDF.'),
         variant: 'destructive',
       })
     }
@@ -252,8 +253,8 @@ export default function TenantOverview() {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Overview</h1>
-          <p className="text-muted-foreground">Trust & Performance Dashboard</p>
+          <h1 className="text-2xl font-bold text-foreground">{tx('Overview')}</h1>
+          <p className="text-muted-foreground">{tx('Trust & Performance Dashboard')}</p>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -261,14 +262,14 @@ export default function TenantOverview() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
           >
             <CalendarIcon className="w-4 h-4" />
-            {dateRangeLabel}
+            {tx(dateRangeLabel)}
           </button>
           <button
             onClick={handleExportReport}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
-            Export Report
+            {tx('Export Report')}
           </button>
         </div>
       </div>

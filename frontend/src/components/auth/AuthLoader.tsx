@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 /**
  * AuthLoader — figma-themed full-screen Suspense fallback for auth routes.
  * Used while /login, /signup, /forgot-password, /verify-email chunks load.
@@ -8,7 +9,7 @@ export default function AuthLoader() {
   return (
     <div
       className="min-h-screen flex items-center justify-center bg-[#0B0B0B] text-white"
-      style={{ fontFamily: 'Geist, system-ui, sans-serif' }}
+      style={{ fontFamily: 'Geist, Cairo, system-ui, sans-serif' }}
     >
       <div
         className="absolute inset-x-0 top-0 h-72 pointer-events-none"
@@ -22,13 +23,13 @@ export default function AuthLoader() {
         <div
           className="w-10 h-10 rounded-full border-2 border-[#1F1F1F] border-t-[#FF5A1F] animate-spin"
           role="status"
-          aria-label="Loading"
+          aria-label={tx('Loading')}
         />
         <span
           className="text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B]"
-          style={{ fontFamily: 'Geist Mono, monospace' }}
+          style={{ fontFamily: 'Geist Mono, Cairo, monospace' }}
         >
-          Loading
+          {tx('Loading')}
         </span>
       </div>
     </div>

@@ -14,6 +14,7 @@ import {
   ArrowTrendingUpIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 interface ActionsPanelProps {
   actions: Action[]
@@ -41,11 +42,11 @@ const filterTabs: { type: ActionType | 'all'; label: string; icon: typeof Sparkl
 function getAutopilotRestrictionMessage(mode: AutopilotMode): string | null {
   switch (mode) {
     case 'limited':
-      return 'Scaling capped at +10%. Some actions may be restricted.'
+      return tx('Scaling capped at +10%. Some actions may be restricted.')
     case 'cuts_only':
-      return 'Only pause and reduction actions are allowed.'
+      return tx('Only pause and reduction actions are allowed.')
     case 'frozen':
-      return 'All automation is paused. Fix data issues first.'
+      return tx('All automation is paused. Fix data issues first.')
     default:
       return null
   }
@@ -92,9 +93,9 @@ export function ActionsPanel({
       <div className="p-4 border-b border-foreground/10">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-foreground">Actions</h3>
+            <h3 className="font-semibold text-foreground">{tx('Actions')}</h3>
             <p className="text-sm text-muted-foreground">
-              {pendingActions.length} actions pending
+              {tx('{{count}} actions pending', { count: pendingActions.length })}
             </p>
           </div>
           {onApplyAll && pendingActions.length > 0 && !isActionsDisabled && (
@@ -102,7 +103,7 @@ export function ActionsPanel({
               onClick={() => onApplyAll(pendingActions)}
               className="text-sm text-stratum-400 hover:text-stratum-300 transition-colors"
             >
-              Apply all ({pendingActions.length})
+              {tx('Apply all ({{count}})', { count: pendingActions.length })}
             </button>
           )}
         </div>
@@ -114,7 +115,7 @@ export function ActionsPanel({
             autopilotMode === 'frozen' ? 'bg-danger/10 text-danger' : 'bg-warning/10 text-warning'
           )}>
             <ExclamationTriangleIcon className="w-4 h-4 flex-shrink-0" />
-            {restrictionMessage}
+            {tx(restrictionMessage)}
           </div>
         )}
       </div>
@@ -139,7 +140,7 @@ export function ActionsPanel({
               )}
             >
               <Icon className="w-4 h-4" />
-              {tab.label}
+              {tx(tab.label)}
               {count > 0 && (
                 <span className={cn(
                   'text-xs px-1.5 py-0.5 rounded-full',
@@ -175,7 +176,7 @@ export function ActionsPanel({
             <div className="w-12 h-12 rounded-full bg-surface-tertiary flex items-center justify-center mx-auto mb-3">
               <SparklesIcon className="w-6 h-6 text-muted-foreground" />
             </div>
-            <p className="text-muted-foreground">{emptyMessage}</p>
+            <p className="text-muted-foreground">{tx(emptyMessage)}</p>
           </div>
         )}
       </div>
@@ -184,7 +185,7 @@ export function ActionsPanel({
       {pendingActions.length > maxActions && (
         <div className="p-4 border-t border-foreground/10">
           <button className="text-sm text-stratum-400 hover:text-stratum-300 transition-colors">
-            View all {pendingActions.length} actions
+            {tx('View all {{count}} actions', { count: pendingActions.length })}
           </button>
         </div>
       )}

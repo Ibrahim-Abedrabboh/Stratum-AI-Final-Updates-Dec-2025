@@ -1,3 +1,4 @@
+import { tx } from '@/i18n/tx';
 export function Platforms() {
   const platforms = [
     { name: 'Meta', color: '#0866FF', icon: MetaIcon },
@@ -12,10 +13,10 @@ export function Platforms() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-12">
           <p className="text-meta text-muted-foreground uppercase tracking-wider mb-4">
-            Unified Across Your Entire Ad Stack
+            {tx('Unified Across Your Entire Ad Stack')}
           </p>
           <h2 className="text-h2 text-white">
-            One source of truth. Every platform.
+            {tx('One source of truth. Every platform.')}
           </h2>
         </div>
 
@@ -32,24 +33,24 @@ export function Platforms() {
                 <platform.icon className="w-8 h-8" style={{ color: platform.color }} />
               </div>
               <span className="text-meta text-muted-foreground group-hover:text-white transition-colors">
-                {platform.name}
+                {tx(platform.name)}
               </span>
             </div>
           ))}
         </div>
 
         <div className="mt-16 flex items-center justify-center gap-8 text-center">
-          <div className="px-8 py-4 border-r border-foreground/10">
+          <div className="px-8 py-4 border-e border-foreground/10">
             <div className="text-h2 text-white font-bold">4B+</div>
-            <div className="text-meta text-muted-foreground">Events Processed</div>
+            <div className="text-meta text-muted-foreground">{tx('Events Processed')}</div>
           </div>
-          <div className="px-8 py-4 border-r border-foreground/10">
+          <div className="px-8 py-4 border-e border-foreground/10">
             <div className="text-h2 text-white font-bold">$2.1B</div>
-            <div className="text-meta text-muted-foreground">Ad Spend Managed</div>
+            <div className="text-meta text-muted-foreground">{tx('Ad Spend Managed')}</div>
           </div>
           <div className="px-8 py-4">
             <div className="text-h2 text-white font-bold">99.9%</div>
-            <div className="text-meta text-muted-foreground">Uptime SLA</div>
+            <div className="text-meta text-muted-foreground">{tx('Uptime SLA')}</div>
           </div>
         </div>
       </div>

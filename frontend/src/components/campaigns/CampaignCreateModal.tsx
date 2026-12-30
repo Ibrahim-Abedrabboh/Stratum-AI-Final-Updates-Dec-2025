@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import apiClient, { getTenantId } from '@/api/client'
+import { tx } from '@/i18n/tx'
 
 interface CampaignCreateModalProps {
   open: boolean
@@ -362,7 +363,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
           </div>
           <button
             onClick={handleClose}
-            aria-label="Close"
+            aria-label={tx('Close')}
             className="p-2 rounded-lg hover:bg-muted transition-colors"
           >
             <X className="w-5 h-5" />
@@ -388,7 +389,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                 </div>
                 <span
                   className={cn(
-                    'ml-2 text-sm font-medium hidden sm:block',
+                    'ms-2 text-sm font-medium hidden sm:block',
                     index === currentStepIndex ? 'text-foreground' : 'text-muted-foreground'
                   )}
                 >
@@ -419,7 +420,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     key={platform.id}
                     onClick={() => updateFormData('platform', platform.id)}
                     className={cn(
-                      'flex items-center gap-4 p-4 rounded-xl border-2 transition-colors text-left',
+                      'flex items-center gap-4 p-4 rounded-xl border-2 transition-colors text-start',
                       formData.platform === platform.id
                         ? 'border-primary bg-primary/5'
                         : 'border-transparent bg-muted/50 hover:bg-muted'
@@ -434,11 +435,11 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                       {platform.name.charAt(0)}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">{platform.name}</h3>
-                      <p className="text-sm text-muted-foreground">{platform.description}</p>
+                      <h3 className="font-semibold text-foreground">{tx(platform.name)}</h3>
+                      <p className="text-sm text-muted-foreground">{tx(platform.description)}</p>
                     </div>
                     {formData.platform === platform.id && (
-                      <Check className="w-5 h-5 text-primary ml-auto" />
+                      <Check className="w-5 h-5 text-primary ms-auto" />
                     )}
                   </button>
                 ))}
@@ -471,7 +472,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   )}
                 />
                 {errors.name && (
-                  <p className="mt-1 text-sm text-red-500">{errors.name}</p>
+                  <p className="mt-1 text-sm text-red-500">{tx(errors.name)}</p>
                 )}
               </div>
 
@@ -509,7 +510,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                 {isLoadingAccounts ? (
                   <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg border bg-muted">
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span className="text-sm text-muted-foreground">Loading accounts...</span>
+                    <span className="text-sm text-muted-foreground">{tx('Loading accounts...')}</span>
                   </div>
                 ) : (
                   <select
@@ -520,7 +521,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                       errors.account_id && 'border-red-500'
                     )}
                   >
-                    <option value="">Select an ad account</option>
+                    <option value="">{tx('Select an ad account')}</option>
                     {adAccounts.map(account => (
                       <option key={account.id} value={account.id}>
                         {account.name} ({account.id}) - {account.currency}
@@ -578,11 +579,11 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   onChange={e => updateFormData('currency', e.target.value)}
                   className="w-full px-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
-                  <option value="USD">USD - US Dollar</option>
-                  <option value="EUR">EUR - Euro</option>
-                  <option value="GBP">GBP - British Pound</option>
-                  <option value="SAR">SAR - Saudi Riyal</option>
-                  <option value="AED">AED - UAE Dirham</option>
+                  <option value="USD">{tx('USD - US Dollar')}</option>
+                  <option value="EUR">{tx('EUR - Euro')}</option>
+                  <option value="GBP">{tx('GBP - British Pound')}</option>
+                  <option value="SAR">{tx('SAR - Saudi Riyal')}</option>
+                  <option value="AED">{tx('AED - UAE Dirham')}</option>
                 </select>
               </div>
 
@@ -592,7 +593,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   {t('campaigns.create.dailyBudget')}
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <span className="absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground">
                     {formData.currency === 'USD' ? '$' : formData.currency === 'EUR' ? '€' : formData.currency}
                   </span>
                   <input
@@ -603,7 +604,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     min="0"
                     step="0.01"
                     className={cn(
-                      'w-full pl-12 pr-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary',
+                      'w-full ps-12 pe-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary',
                       errors.daily_budget && 'border-red-500'
                     )}
                   />
@@ -619,7 +620,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   {t('campaigns.create.lifetimeBudget')}
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <span className="absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground">
                     {formData.currency === 'USD' ? '$' : formData.currency === 'EUR' ? '€' : formData.currency}
                   </span>
                   <input
@@ -629,7 +630,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     placeholder="0.00"
                     min="0"
                     step="0.01"
-                    className="w-full pl-12 pr-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full ps-12 pe-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -683,7 +684,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
               {isLoadingAudiences && (
                 <div className="flex items-center gap-2 px-4 py-4 rounded-lg border bg-muted">
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span className="text-sm text-muted-foreground">Loading audiences...</span>
+                  <span className="text-sm text-muted-foreground">{tx('Loading audiences...')}</span>
                 </div>
               )}
               {!isLoadingAudiences && platformAudiences && (platformAudiences.custom.length > 0 || platformAudiences.lookalike.length > 0 || platformAudiences.saved.length > 0) && (
@@ -704,7 +705,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                       )}
                     >
                       <UserPlus className="w-4 h-4" />
-                      Custom ({platformAudiences.custom.length})
+                      {tx('Custom ({{count}})', { count: platformAudiences.custom.length })}
                     </button>
                     <button
                       onClick={() => setAudienceTab('lookalike')}
@@ -716,7 +717,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                       )}
                     >
                       <UsersRound className="w-4 h-4" />
-                      Lookalike ({platformAudiences.lookalike.length})
+                      {tx('Lookalike ({{count}})', { count: platformAudiences.lookalike.length })}
                     </button>
                     <button
                       onClick={() => setAudienceTab('saved')}
@@ -728,7 +729,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                       )}
                     >
                       <Bookmark className="w-4 h-4" />
-                      Saved ({platformAudiences.saved.length})
+                      {tx('Saved ({{count}})', { count: platformAudiences.saved.length })}
                     </button>
                   </div>
 
@@ -754,7 +755,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                             />
                             <span className="font-medium text-sm">{audience.name}</span>
                           </div>
-                          <span className="text-xs text-muted-foreground">{formatAudienceSize(audience.size)} users</span>
+                          <span className="text-xs text-muted-foreground">{tx('{{size}} users', { size: formatAudienceSize(audience.size) })}</span>
                         </label>
                       ))}
                     </div>
@@ -782,7 +783,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                             />
                             <div>
                               <span className="font-medium text-sm block">{audience.name}</span>
-                              <span className="text-xs text-muted-foreground">Source: {audience.source}</span>
+                              <span className="text-xs text-muted-foreground">{tx('Source: {{source}}', { source: audience.source })}</span>
                             </div>
                           </div>
                           <span className="text-xs text-muted-foreground">{formatAudienceSize(audience.size)}</span>
@@ -824,7 +825,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   {/* Selected audiences count */}
                   {(formData.custom_audiences.length > 0 || formData.lookalike_audiences.length > 0 || formData.saved_audiences.length > 0) && (
                     <p className="text-xs text-primary mt-2">
-                      {formData.custom_audiences.length + formData.lookalike_audiences.length + formData.saved_audiences.length} audience(s) selected
+                      {tx('{{count}} audience(s) selected', { count: formData.custom_audiences.length + formData.lookalike_audiences.length + formData.saved_audiences.length })}
                     </p>
                   )}
                 </div>
@@ -847,7 +848,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                       errors.targeting_age_min && 'border-red-500'
                     )}
                   />
-                  <span className="text-muted-foreground">to</span>
+                  <span className="text-muted-foreground">{tx('to')}</span>
                   <input
                     type="number"
                     value={formData.targeting_age_max}
@@ -943,7 +944,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
           {submitError && (
             <div className="mt-4 flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-600">
               <AlertCircle className="w-5 h-5" />
-              <span>{submitError}</span>
+              <span>{tx(submitError)}</span>
             </div>
           )}
         </div>
@@ -954,7 +955,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
             onClick={currentStepIndex === 0 ? handleClose : handleBack}
             className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="rtl-flip w-4 h-4" />
             {currentStepIndex === 0 ? t('common.cancel') : t('common.back')}
           </button>
 
@@ -964,7 +965,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
               className="flex items-center gap-2 px-6 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {t('common.next')}
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="rtl-flip w-4 h-4" />
             </button>
           ) : (
             <button

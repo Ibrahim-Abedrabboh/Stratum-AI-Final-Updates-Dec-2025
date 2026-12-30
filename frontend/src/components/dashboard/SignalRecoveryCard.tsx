@@ -19,6 +19,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useSignalRecovery, useSyncPlatform } from '@/api/dashboard';
 import type { SignalIssue, RecoveryAction, RecoveryTimeline } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const statusConfig = {
   healthy: {
@@ -86,19 +87,19 @@ function IssueCard({ issue }: { issue: SignalIssue }) {
         <div className={cn('w-2 h-2 rounded-full mt-1.5 flex-shrink-0', sev.dot)} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className={cn('text-sm font-semibold', sev.text)}>{issue.title}</span>
+            <span className={cn('text-sm font-semibold', sev.text)}>{tx(issue.title)}</span>
             <span className={cn('text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded', sev.bg, sev.text)}>
-              {issue.severity}
+              {tx(issue.severity)}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">{issue.description}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{tx(issue.description)}</p>
           {issue.metric_value !== null && issue.threshold !== null && (
             <div className="flex items-center gap-3 mt-1.5">
               <span className={cn('text-xs font-bold', sev.text)}>
-                Current: {issue.metric_value.toFixed(1)}
+                {tx('Current: {{metric_value}}', { metric_value: issue.metric_value.toFixed(1) })}
               </span>
               <span className="text-[10px] text-muted-foreground">
-                Threshold: {issue.threshold.toFixed(1)}
+                {tx('Threshold: {{threshold}}', { threshold: issue.threshold.toFixed(1) })}
               </span>
             </div>
           )}
@@ -106,7 +107,7 @@ function IssueCard({ issue }: { issue: SignalIssue }) {
             <div className="flex items-center gap-1.5 mt-1.5">
               {issue.affected_platforms.map((p) => (
                 <span key={p} className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground bg-foreground/60 px-2 py-0.5 rounded border">
-                  {p}
+                  {tx(p)}
                 </span>
               ))}
             </div>
@@ -143,24 +144,24 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-sm font-semibold text-foreground">{action.title}</span>
+            <span className="text-sm font-semibold text-foreground">{tx(action.title)}</span>
             <span className={cn('text-[9px] font-bold uppercase tracking-wider px-1 py-0.5 rounded', priority.color)}>
-              {priority.label}
+              {tx(priority.label)}
             </span>
             <span className={cn('text-[9px] font-bold uppercase tracking-wider px-1 py-0.5 rounded border', statusBadge.color)}>
-              {statusBadge.label}
+              {tx(statusBadge.label)}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">{action.description}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{tx(action.description)}</p>
           <div className="flex items-center gap-3 mt-1.5">
             {action.auto_triggered && (
               <span className="text-[10px] font-semibold text-blue-600">
-                <Zap className="w-3 h-3 inline mr-0.5" />Auto-triggered
+                <Zap className="w-3 h-3 inline me-0.5" />{tx('Auto-triggered')}
               </span>
             )}
             {action.estimated_minutes && (
               <span className="text-[10px] text-muted-foreground">
-                <Clock className="w-3 h-3 inline mr-0.5" />~{action.estimated_minutes}min
+                <Clock className="w-3 h-3 inline me-0.5" />{tx('~{{estimated_minutes}}min', { estimated_minutes: action.estimated_minutes })}
               </span>
             )}
             {action.status === 'pending' && action.type === 'resync' && onTrigger && (
@@ -168,7 +169,7 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
                 onClick={onTrigger}
                 className="text-[10px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-0.5"
               >
-                <ArrowRight className="w-3 h-3" />Execute now
+                <ArrowRight className="rtl-flip w-3 h-3" />{tx('Execute now')}
               </button>
             )}
           </div>
@@ -194,7 +195,7 @@ function TimelineEntry({ entry }: { entry: RecoveryTimeline }) {
       <div className="min-w-0">
         <span className="text-xs text-foreground font-medium">{entry.event}</span>
         {entry.details && (
-          <span className="text-[10px] text-muted-foreground ml-2">{entry.details}</span>
+          <span className="text-[10px] text-muted-foreground ms-2">{tx(entry.details)}</span>
         )}
       </div>
     </div>
@@ -258,7 +259,7 @@ export function SignalRecoveryCard() {
           <div className="flex-1">
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
-                Signal Recovery
+                {tx('Signal Recovery')}
               </h2>
               <div className={cn(
                 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border',
@@ -268,11 +269,11 @@ export function SignalRecoveryCard() {
                   <span className={cn('animate-ping absolute inline-flex h-full w-full rounded-full opacity-75', config.color.replace('text-', 'bg-'))} />
                   <span className={cn('relative inline-flex rounded-full h-2 w-2', config.color.replace('text-', 'bg-'))} />
                 </span>}
-                {config.label}
+                {tx(config.label)}
               </div>
             </div>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-              {data.summary}
+              {tx(data.summary)}
             </p>
           </div>
         </div>
@@ -281,7 +282,7 @@ export function SignalRecoveryCard() {
           <button
             onClick={() => setDismissed(true)}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-            aria-label="Dismiss"
+            aria-label={tx('Dismiss')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -293,22 +294,22 @@ export function SignalRecoveryCard() {
         <div className="flex items-center gap-6 text-xs">
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <AlertTriangle className="w-3.5 h-3.5" />
-            {data.issues.length} issue{data.issues.length !== 1 ? 's' : ''} detected
+            {tx('{{count}} issue{{s}} detected', { count: data.issues.length, s: data.issues.length !== 1 ? 's' : '' })}
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Activity className="w-3.5 h-3.5" />
-            {data.recovery_actions.length} recovery action{data.recovery_actions.length !== 1 ? 's' : ''}
+            {tx('{{count}} recovery action{{s}}', { count: data.recovery_actions.length, s: data.recovery_actions.length !== 1 ? 's' : '' })}
           </div>
           {data.recovery_actions.filter(a => a.auto_triggered).length > 0 && (
             <div className="flex items-center gap-1.5 text-blue-600 font-semibold">
               <Zap className="w-3.5 h-3.5" />
-              {data.recovery_actions.filter(a => a.auto_triggered).length} auto-triggered
+              {tx('{{count}} auto-triggered', { count: data.recovery_actions.filter(a => a.auto_triggered).length })}
             </div>
           )}
           {data.estimated_recovery_minutes && (
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Clock className="w-3.5 h-3.5" />
-              ~{data.estimated_recovery_minutes}min estimated
+              {tx('~{{estimated_recovery_minutes}}min estimated', { estimated_recovery_minutes: data.estimated_recovery_minutes })}
             </div>
           )}
           {data.platforms_affected.length > 0 && (
@@ -324,7 +325,7 @@ export function SignalRecoveryCard() {
           <div className="mt-3">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Recovery Progress
+                {tx('Recovery Progress')}
               </span>
               <span className={cn('text-xs font-bold', config.color)}>
                 {data.recovery_progress_pct}%
@@ -348,7 +349,7 @@ export function SignalRecoveryCard() {
             className="w-full px-6 py-3 flex items-center justify-between hover:bg-muted/30 transition-colors"
           >
             <span className="text-sm font-semibold text-foreground">
-              Issues & Recovery Actions ({data.issues.length + data.recovery_actions.length})
+              {tx('Issues & Recovery Actions ({{count}})', { count: data.issues.length + data.recovery_actions.length })}
             </span>
             {showDetails ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
           </button>
@@ -358,7 +359,7 @@ export function SignalRecoveryCard() {
               {data.issues.length > 0 && (
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Detected Issues
+                    {tx('Detected Issues')}
                   </span>
                   {data.issues.map((issue) => (
                     <IssueCard key={issue.id} issue={issue} />
@@ -370,7 +371,7 @@ export function SignalRecoveryCard() {
               {data.recovery_actions.length > 0 && (
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Recovery Actions
+                    {tx('Recovery Actions')}
                   </span>
                   {data.recovery_actions.map((action) => (
                     <ActionCard
@@ -394,13 +395,13 @@ export function SignalRecoveryCard() {
             className="w-full px-6 py-3 flex items-center justify-between hover:bg-muted/30 transition-colors"
           >
             <span className="text-sm font-semibold text-foreground">
-              Recovery Timeline ({data.timeline.length})
+              {tx('Recovery Timeline ({{count}})', { count: data.timeline.length })}
             </span>
             {showTimeline ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
           </button>
           {showTimeline && (
             <div className="px-6 pb-4">
-              <div className="pl-3 ml-1 space-y-0.5">
+              <div className="ps-3 ms-1 space-y-0.5">
                 {data.timeline.map((entry, i) => (
                   <TimelineEntry key={i} entry={entry} />
                 ))}

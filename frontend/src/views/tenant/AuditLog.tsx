@@ -28,6 +28,7 @@ import {
   type AuditAction,
 } from '@/api/audit';
 import { ActivityVolumeChart } from '@/components/shared/ActivityVolumeChart';
+import { tx } from '@/i18n/tx';
 
 const fadeIn = {
   initial: { opacity: 0, y: 12 },
@@ -107,8 +108,8 @@ export default function TenantAuditLog() {
   if (isError) {
     return (
       <div className="mx-auto max-w-7xl space-y-6">
-        <h1 className="text-2xl font-bold">Audit Log</h1>
-        <LoadError what="The audit log" />
+        <h1 className="text-2xl font-bold">{tx('Audit Log')}</h1>
+        <LoadError what={tx('The audit log')} />
       </div>
     );
   }
@@ -116,15 +117,15 @@ export default function TenantAuditLog() {
   return (
     <>
       <Helmet>
-        <title>Audit Log | Stratum AI</title>
+        <title>{tx('Audit Log | Stratum AI')}</title>
       </Helmet>
 
       <div className="space-y-6 max-w-7xl mx-auto">
         {/* Header */}
         <motion.div className="flex items-center justify-between" {...fadeIn}>
           <div>
-            <h1 className="text-2xl font-bold">Audit Log</h1>
-            <p className="text-muted-foreground">Track all user activity and system events</p>
+            <h1 className="text-2xl font-bold">{tx('Audit Log')}</h1>
+            <p className="text-muted-foreground">{tx('Track all user activity and system events')}</p>
           </div>
           <button
             onClick={() => exportMutation.mutate({})}
@@ -132,7 +133,7 @@ export default function TenantAuditLog() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg border border-foreground/10 hover:bg-foreground/5 transition-colors text-sm"
           >
             <ArrowDownTrayIcon className="h-4 w-4" />
-            {exportMutation.isPending ? 'Exporting...' : 'Export CSV'}
+            {exportMutation.isPending ? tx('Exporting...') : tx('Export CSV')}
           </button>
         </motion.div>
 
@@ -152,8 +153,8 @@ export default function TenantAuditLog() {
                   <card.icon className={cn('h-5 w-5', card.color)} />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">{card.label}</p>
-                  <p className="text-xl font-bold">{card.value}</p>
+                  <p className="text-xs text-muted-foreground">{tx(card.label)}</p>
+                  <p className="text-xl font-bold">{tx(card.value)}</p>
                 </div>
               </div>
             </div>
@@ -167,7 +168,7 @@ export default function TenantAuditLog() {
             {...fadeIn}
             transition={{ delay: 0.15 }}
           >
-            <h3 className="font-semibold mb-4">Activity by Day</h3>
+            <h3 className="font-semibold mb-4">{tx('Activity by Day')}</h3>
             <ActivityVolumeChart data={stats.dailyVolume} height={180} />
           </motion.div>
         )}
@@ -179,13 +180,13 @@ export default function TenantAuditLog() {
           transition={{ delay: 0.2 }}
         >
           <div className="relative flex-1">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search by user, resource, or details..."
+              placeholder={tx('Search by user, resource, or details...')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full pl-9 pr-4 py-2 rounded-lg border border-foreground/10 bg-foreground/5 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+              className="w-full ps-9 pe-4 py-2 rounded-lg border border-foreground/10 bg-foreground/5 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
             />
           </div>
           <select
@@ -193,10 +194,10 @@ export default function TenantAuditLog() {
             onChange={(e) => { setActionFilter(e.target.value as AuditAction | ''); setPage(1); }}
             className="px-3 py-2 rounded-lg border border-foreground/10 bg-foreground/5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="">All Actions</option>
+            <option value="">{tx('All Actions')}</option>
             {Object.keys(actionConfig).map((action) => (
               <option key={action} value={action} className="capitalize">
-                {action}
+                {tx(action)}
               </option>
             ))}
           </select>
@@ -221,9 +222,9 @@ export default function TenantAuditLog() {
                       (h) => (
                         <th scope="col"
                           key={h}
-                          className="text-left py-3 px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider"
+                          className="text-start py-3 px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider"
                         >
-                          {h}
+                          {tx(h)}
                         </th>
                       )
                     )}
@@ -233,7 +234,7 @@ export default function TenantAuditLog() {
                   {(logs?.entries || []).length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-12 text-center text-muted-foreground text-sm">
-                        No audit log entries found
+                        {tx('No audit log entries found')}
                       </td>
                     </tr>
                   ) : (
@@ -269,14 +270,14 @@ export default function TenantAuditLog() {
                                 ac.color
                               )}
                             >
-                              {entry.action}
+                              {tx(entry.action)}
                             </span>
                           </td>
                           <td className="py-3 px-4 text-sm max-w-[200px] truncate">
                             {entry.resource}
                           </td>
                           <td className="py-3 px-4 text-sm text-muted-foreground max-w-[250px] truncate">
-                            {entry.details}
+                            {tx(entry.details)}
                           </td>
                           <td className="py-3 px-4">
                             {entry.status === 'success' ? (
@@ -301,8 +302,7 @@ export default function TenantAuditLog() {
           {logs && logs.total > limit && (
             <div className="flex items-center justify-between px-4 py-3 border-t border-foreground/10">
               <span className="text-xs text-muted-foreground">
-                Showing {(page - 1) * limit + 1}-{Math.min(page * limit, logs.total)} of{' '}
-                {logs.total}
+                {tx('Showing {{page}}-{{page2}} of {{total}}', { page: (page - 1) * limit + 1, page2: Math.min(page * limit, logs.total), total: logs.total })}
               </span>
               <div className="flex items-center gap-1">
                 <button
@@ -310,7 +310,7 @@ export default function TenantAuditLog() {
                   disabled={page === 1}
                   className="p-1.5 rounded-lg hover:bg-foreground/5 disabled:opacity-30 transition-colors"
                 >
-                  <ChevronLeftIcon className="h-4 w-4" />
+                  <ChevronLeftIcon className="rtl-flip h-4 w-4" />
                 </button>
                 <span className="text-sm px-3">
                   {page} / {totalPages}
@@ -320,7 +320,7 @@ export default function TenantAuditLog() {
                   disabled={page === totalPages}
                   className="p-1.5 rounded-lg hover:bg-foreground/5 disabled:opacity-30 transition-colors"
                 >
-                  <ChevronRightIcon className="h-4 w-4" />
+                  <ChevronRightIcon className="rtl-flip h-4 w-4" />
                 </button>
               </div>
             </div>

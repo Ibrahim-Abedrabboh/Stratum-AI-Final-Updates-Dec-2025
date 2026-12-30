@@ -19,6 +19,7 @@ import {
   Minus,
 } from 'lucide-react'
 import { useCommandCenter, type CommandCenterItem } from '@/api/hooks/useTenantDashboard'
+import { ltrSign, tx } from '@/i18n/tx'
 
 interface CommandCenterProps {
   tenantId: number
@@ -56,7 +57,7 @@ const ActionBadge: React.FC<{ action: string }> = ({ action }) => {
       }`}
     >
       <Icon className="h-3 w-3" />
-      {action.charAt(0).toUpperCase() + action.slice(1)}
+      {tx(action.charAt(0).toUpperCase() + action.slice(1))}
     </span>
   )
 }
@@ -81,7 +82,7 @@ const ScoreBar: React.FC<{ score: number }> = ({ score }) => {
           isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
         }`}
       >
-        {score >= 0 ? '+' : ''}
+        {score >= 0 ? ltrSign('+') : ltrSign('')}
         {score.toFixed(2)}
       </span>
     </div>
@@ -100,7 +101,7 @@ const SignalIndicator: React.FC<{ value: number; label: string }> = ({ value, la
   return (
     <div className="flex items-center gap-1 text-xs">
       <Icon className={`h-3 w-3 ${color}`} />
-      <span className="text-muted-foreground">{label}</span>
+      <span className="text-muted-foreground">{tx(label)}</span>
     </div>
   )
 }
@@ -144,11 +145,11 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
   const SortHeader: React.FC<{ field: SortField; label: string }> = ({ field, label }) => (
     <th scope="col"
-      className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50"
+      className="px-4 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50"
       onClick={() => handleSort(field)}
     >
       <div className="flex items-center gap-1">
-        {label}
+        {tx(label)}
         {sortField === field && (
           sortDirection === 'desc' ? (
             <ChevronDown className="h-4 w-4" />
@@ -178,7 +179,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   if (error) {
     return (
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
-        <p className="text-red-500">Failed to load command center data</p>
+        <p className="text-red-500">{tx('Failed to load command center data')}</p>
       </div>
     )
   }
@@ -190,17 +191,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-lg font-semibold text-foreground">
-              Command Center
+              {tx('Command Center')}
             </h3>
             <p className="text-sm text-muted-foreground">
               {data?.scored_as_of
-                ? `Scores from ${data.scored_as_of}, compared with the previous 7 days`
-                : 'No scores yet. Campaigns are scored nightly once they have a week of data.'}
+                ? tx('Scores from {{scored_as_of}}, compared with the previous 7 days', { scored_as_of: data.scored_as_of })
+                : tx('No scores yet. Campaigns are scored nightly once they have a week of data.')}
             </p>
             {(data?.summary?.unscored ?? 0) > 0 && (
               <p className="text-xs text-muted-foreground">
-                {data?.summary?.unscored} campaign
-                {data?.summary?.unscored === 1 ? '' : 's'} not scored yet
+                {tx('{{unscored}} campaign{{s}} not scored yet', { unscored: data?.summary?.unscored, s: data?.summary?.unscored === 1 ? '' : 's' })}
               </p>
             )}
           </div>
@@ -210,19 +210,19 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
               <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                {data?.summary?.scale || 0} Scale
+                {tx('{{scale}} Scale', { scale: data?.summary?.scale || 0 })}
               </span>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/20">
               <Eye className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
-                {data?.summary?.watch || 0} Watch
+                {tx('{{watch}} Watch', { watch: data?.summary?.watch || 0 })}
               </span>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/20">
               <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
               <span className="text-sm font-medium text-red-700 dark:text-red-300">
-                {data?.summary?.fix || 0} Fix
+                {tx('{{fix}} Fix', { fix: data?.summary?.fix || 0 })}
               </span>
             </div>
           </div>
@@ -242,7 +242,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                     : 'text-muted-foreground hover:bg-muted'
                 }`}
               >
-                {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                {tx(filter.charAt(0).toUpperCase() + filter.slice(1))}
               </button>
             ))}
           </div>
@@ -254,18 +254,18 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
         <table className="w-full">
           <thead className="bg-muted/50">
             <tr>
-              <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Campaign
+              <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                {tx('Campaign')}
               </th>
-              <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Action
+              <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                {tx('Action')}
               </th>
-              <SortHeader field="scaling_score" label="Score" />
-              <SortHeader field="roas" label="ROAS" />
-              <SortHeader field="spend" label="Spend" />
-              <SortHeader field="conversions" label="Conv." />
-              <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Signals
+              <SortHeader field="scaling_score" label={tx('Score')} />
+              <SortHeader field="roas" label={tx('ROAS')} />
+              <SortHeader field="spend" label={tx('Spend')} />
+              <SortHeader field="conversions" label={tx('Conv.')} />
+              <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                {tx('Signals')}
               </th>
             </tr>
           </thead>
@@ -299,7 +299,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                     </button>
                   </td>
                   <td className="px-4 py-3">
-                    <ActionBadge action={item.action} />
+                    <ActionBadge action={tx(item.action)} />
                   </td>
                   <td className="px-4 py-3">
                     <ScoreBar score={item.scaling_score} />
@@ -325,9 +325,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-3">
-                      <SignalIndicator value={item.signals.roas_momentum} label="ROAS" />
-                      <SignalIndicator value={-item.signals.cpa_delta} label="CPA" />
-                      <SignalIndicator value={item.signals.cvr_delta} label="Conv." />
+                      <SignalIndicator value={item.signals.roas_momentum} label={tx('ROAS')} />
+                      <SignalIndicator value={-item.signals.cpa_delta} label={tx('CPA')} />
+                      <SignalIndicator value={item.signals.cvr_delta} label={tx('Conv.')} />
                     </div>
                   </td>
                 </tr>
@@ -339,17 +339,17 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                       <div className="flex items-start gap-4">
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground">
-                            Recommendations
+                            {tx('Recommendations')}
                           </p>
                           {item.recommendations.length > 0 ? (
                             <ul className="mt-1 list-disc ps-5 text-sm text-muted-foreground">
                               {item.recommendations.map((rec) => (
-                                <li key={rec}>{rec}</li>
+                                <li key={rec}>{tx(rec)}</li>
                               ))}
                             </ul>
                           ) : (
                             <p className="mt-1 text-sm text-muted-foreground">
-                              No recommendations for this campaign.
+                              {tx('No recommendations for this campaign.')}
                             </p>
                           )}
                         </div>
@@ -369,13 +369,13 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                             disabled={!onApply || item.action === 'watch'}
                             title={
                               item.action === 'watch'
-                                ? 'Nothing to apply for a watch campaign'
+                                ? tx('Nothing to apply for a watch campaign')
                                 : onApply
-                                  ? 'Apply this action'
-                                  : (actionsDisabledReason ?? 'Action handler not configured')
+                                  ? tx('Apply this action')
+                                  : (actionsDisabledReason ?? tx('Action handler not configured'))
                             }
                           >
-                            Apply Action
+                            {tx('Apply Action')}
                           </button>
                           <button
                             className={`px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg transition-colors ${
@@ -390,11 +390,11 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                             disabled={!onDismiss}
                             title={
                               onDismiss
-                                ? 'Dismiss this recommendation'
-                                : (actionsDisabledReason ?? 'Dismiss handler not configured')
+                                ? tx('Dismiss this recommendation')
+                                : (actionsDisabledReason ?? tx('Dismiss handler not configured'))
                             }
                           >
-                            Dismiss
+                            {tx('Dismiss')}
                           </button>
                         </div>
                       </div>
@@ -408,7 +408,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
         {sortedItems.length === 0 && (
           <div className="px-6 py-12 text-center">
-            <p className="text-muted-foreground">No campaigns found</p>
+            <p className="text-muted-foreground">{tx('No campaigns found')}</p>
           </div>
         )}
       </div>

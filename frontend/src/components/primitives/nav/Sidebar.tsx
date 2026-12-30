@@ -29,6 +29,7 @@ import {
 import { Link } from 'react-router-dom';
 import { ChevronDown, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export interface SidebarItem {
   label: string;
@@ -192,7 +193,7 @@ export function Sidebar({
         <span
           aria-hidden="true"
           className={cn(
-            'h-4 w-0.5 rounded-full -ml-3 mr-1',
+            'h-4 w-0.5 rounded-full -ms-3 me-1',
             visualActive ? 'bg-primary' : 'bg-transparent'
           )}
         />
@@ -216,7 +217,7 @@ export function Sidebar({
             visualActive ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
           )}
         >
-          {item.badge}
+          {tx(item.badge)}
         </span>
       ) : null;
 
@@ -232,14 +233,14 @@ export function Sidebar({
               >
                 {accentBar}
                 {iconEl}
-                <span className="flex-1 truncate">{item.label}</span>
+                <span className="flex-1 truncate">{tx(item.label)}</span>
                 {badgeEl}
               </Link>
               <button
                 type="button"
                 aria-expanded={itemExpanded}
                 aria-controls={`sidebar-children-${item.href}`}
-                aria-label={itemExpanded ? `Collapse ${item.label}` : `Expand ${item.label}`}
+                aria-label={itemExpanded ? tx('Collapse {{label}}', { label: tx(item.label) }) : tx('Expand {{label}}', { label: tx(item.label) })}
                 onClick={() => toggleItem(item.href)}
                 className={cn(
                   'p-2 rounded-lg text-muted-foreground hover:text-foreground transition-colors',
@@ -259,7 +260,7 @@ export function Sidebar({
               id={`sidebar-children-${item.href}`}
               hidden={!itemExpanded}
               className={cn(
-                'mt-0.5 ml-4 space-y-0.5 border-l border-border pl-2',
+                'mt-0.5 ms-4 space-y-0.5 border-s border-border ps-2',
                 itemExpanded && 'animate-fade-in'
               )}
             >
@@ -280,7 +281,7 @@ export function Sidebar({
           >
             {accentBar}
             {iconEl}
-            <span className="flex-1 truncate">{item.label}</span>
+            <span className="flex-1 truncate">{tx(item.label)}</span>
             {badgeEl}
           </Link>
         </li>
@@ -309,7 +310,7 @@ export function Sidebar({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              <span>{group.label}</span>
+              <span>{tx(group.label)}</span>
               <ChevronDown
                 className={cn(
                   'w-3.5 h-3.5 transition-transform duration-200',
@@ -337,16 +338,16 @@ export function Sidebar({
     <aside
       data-tour="sidebar"
       className={cn(
-        'flex flex-col h-full w-60 bg-card border-r border-border',
+        'flex flex-col h-full w-60 bg-card border-e border-border',
         isMobileMode &&
           cn(
-            'fixed inset-y-0 left-0 z-50 transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            'lg:static lg:translate-x-0 lg:visible',
-            mobileOpen ? 'translate-x-0' : '-translate-x-full invisible'
+            'fixed inset-y-0 start-0 z-50 transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            'lg:static lg:translate-x-0 lg:rtl:translate-x-0 lg:visible',
+            mobileOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full invisible'
           ),
         className
       )}
-      aria-label="Primary navigation"
+      aria-label={tx('Primary navigation')}
     >
       {brand && (
         <div className="px-4 py-5 border-b border-border flex items-center justify-between">
@@ -355,7 +356,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={dismissMobile}
-              aria-label="Close navigation"
+              aria-label={tx('Close navigation')}
               className={cn(
                 'lg:hidden p-1.5 rounded-md text-muted-foreground hover:text-foreground transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'

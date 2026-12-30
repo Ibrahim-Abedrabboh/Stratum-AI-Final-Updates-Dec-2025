@@ -20,6 +20,7 @@ import { KPI } from '@/components/primitives/KPI';
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill';
 import { DataTable, type DataTableColumn } from '@/components/primitives/DataTable';
 import { cn } from '@/lib/utils';
+import { dateLocale, tx } from '@/i18n/tx';
 
 const PLATFORMS: { value: EMQPlatform; label: string }[] = [
   { value: 'meta', label: 'Meta (Facebook/Instagram)' },
@@ -57,7 +58,7 @@ const historyColumns: DataTableColumn<HistoryRow>[] = [
     header: 'Measured',
     cell: (r) => (
       <span className="font-mono text-xs text-muted-foreground">
-        {r.measured_at ? new Date(r.measured_at).toLocaleString() : '—'}
+        {r.measured_at ? new Date(r.measured_at).toLocaleString(dateLocale()) : '—'}
       </span>
     ),
     sortable: true,
@@ -80,8 +81,8 @@ const historyColumns: DataTableColumn<HistoryRow>[] = [
     cell: (r) => (
       <span className="font-mono tabular-nums text-xs">{formatScore(r.parameter_quality)}</span>
     ),
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'event_coverage',
@@ -89,8 +90,8 @@ const historyColumns: DataTableColumn<HistoryRow>[] = [
     cell: (r) => (
       <span className="font-mono tabular-nums text-xs">{formatScore(r.event_coverage)}</span>
     ),
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
   {
     id: 'match_rate',
@@ -98,8 +99,8 @@ const historyColumns: DataTableColumn<HistoryRow>[] = [
     cell: (r) => (
       <span className="font-mono tabular-nums text-xs">{formatScore(r.match_rate)}</span>
     ),
-    cellClassName: 'text-right',
-    headerClassName: 'text-right',
+    cellClassName: 'text-end',
+    headerClassName: 'text-end',
   },
 ];
 
@@ -131,17 +132,16 @@ export default function EMQMeasureWorkflow() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-foreground tracking-tight">EMQ Measurement</h1>
+        <h1 className="text-2xl font-semibold text-foreground tracking-tight">{tx('EMQ Measurement')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Trigger a manual Event Match Quality measurement for a pixel/dataset and inspect the
-          rolling history. Server-side computation; results publish to the pixel's quality timeline.
+          {tx('Trigger a manual Event Match Quality measurement for a pixel/dataset and inspect the rolling history. Server-side computation; results publish to the pixel\'s quality timeline.')}
         </p>
       </header>
 
       <Card className="p-6">
         <div className="grid gap-4 md:grid-cols-3">
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Platform</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Platform')}</label>
             <select
               value={platform}
               onChange={(e) => setPlatform(e.target.value as EMQPlatform)}
@@ -149,13 +149,13 @@ export default function EMQMeasureWorkflow() {
             >
               {PLATFORMS.map((p) => (
                 <option key={p.value} value={p.value} className="bg-card">
-                  {p.label}
+                  {tx(p.label)}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">Pixel / dataset ID</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('Pixel / dataset ID')}</label>
             <input
               value={pixelId}
               onChange={(e) => setPixelId(e.target.value)}
@@ -164,7 +164,7 @@ export default function EMQMeasureWorkflow() {
             />
           </div>
           <div>
-            <label className="block text-sm text-muted-foreground mb-1">History window</label>
+            <label className="block text-sm text-muted-foreground mb-1">{tx('History window')}</label>
             <select
               value={days}
               onChange={(e) => setDays(parseInt(e.target.value))}
@@ -172,7 +172,7 @@ export default function EMQMeasureWorkflow() {
             >
               {[7, 14, 30, 60, 90].map((d) => (
                 <option key={d} value={d} className="bg-card">
-                  Last {d} days
+                  {tx('Last {{d}} days', { d })}
                 </option>
               ))}
             </select>
@@ -188,19 +188,19 @@ export default function EMQMeasureWorkflow() {
           ) : (
             <PlayIcon className="w-5 h-5" />
           )}
-          Run measurement
+          {tx('Run measurement')}
         </button>
       </Card>
 
       {measure.isError && (
         <Card className="p-4 bg-danger/10 border border-danger/30 text-danger text-sm">
-          Could not reach the EMQ measurement service.
+          {tx('Could not reach the EMQ measurement service.')}
         </Card>
       )}
 
       {latest && !latest.success && latest.error && (
         <Card className="p-4 bg-danger/10 border border-danger/30 text-danger text-sm">
-          {latest.error}
+          {tx(latest.error)}
         </Card>
       )}
 
@@ -208,7 +208,7 @@ export default function EMQMeasureWorkflow() {
         <>
           <section className="grid gap-4 md:grid-cols-4">
             <KPI
-              label="Overall EMQ"
+              label={tx('Overall EMQ')}
               value={formatScore(latest.overall_score)}
               status={{
                 label:
@@ -221,15 +221,15 @@ export default function EMQMeasureWorkflow() {
                 pulse: scoreVariant(latest.overall_score) === 'healthy',
               }}
             />
-            <KPI label="Parameter quality" value={formatScore(latest.parameter_quality)} />
-            <KPI label="Event coverage" value={formatScore(latest.event_coverage)} />
-            <KPI label="Match rate" value={formatScore(latest.match_rate)} />
+            <KPI label={tx('Parameter quality')} value={formatScore(latest.parameter_quality)} />
+            <KPI label={tx('Event coverage')} value={formatScore(latest.event_coverage)} />
+            <KPI label={tx('Match rate')} value={formatScore(latest.match_rate)} />
           </section>
 
           {latest.recommendations && latest.recommendations.length > 0 && (
             <Card className="p-6">
               <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
-                Recommendations
+                {tx('Recommendations')}
               </h2>
               <ul className="space-y-2">
                 {latest.recommendations.map((rec, idx) => (
@@ -240,7 +240,7 @@ export default function EMQMeasureWorkflow() {
                     <span className="font-mono text-xs text-muted-foreground tabular-nums shrink-0">
                       {idx + 1}.
                     </span>
-                    <span>{rec}</span>
+                    <span>{tx(rec)}</span>
                   </li>
                 ))}
               </ul>
@@ -252,9 +252,9 @@ export default function EMQMeasureWorkflow() {
       <Card className="p-6">
         <header className="mb-4 flex items-center justify-between">
           <h2 className="font-mono text-sm uppercase tracking-wider text-muted-foreground">
-            Measurement history
+            {tx('Measurement history')}
           </h2>
-          <span className="text-xs text-muted-foreground">last {days}d</span>
+          <span className="text-xs text-muted-foreground">{tx('last {{days}}d', { days })}</span>
         </header>
         {!pixelId.trim() ? (
           <div
@@ -263,13 +263,13 @@ export default function EMQMeasureWorkflow() {
             )}
           >
             <BeakerIcon className="w-10 h-10 opacity-40" />
-            <p>Enter a pixel ID to load the history.</p>
+            <p>{tx('Enter a pixel ID to load the history.')}</p>
           </div>
         ) : historyQuery.isError ? (
-          <p className="text-sm text-danger">Could not load measurement history.</p>
+          <p className="text-sm text-danger">{tx('Could not load measurement history.')}</p>
         ) : !historyQuery.isLoading && (historyQuery.data ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No prior measurements for this pixel in the window.
+            {tx('No prior measurements for this pixel in the window.')}
           </p>
         ) : (
           <DataTable<HistoryRow>
@@ -277,7 +277,7 @@ export default function EMQMeasureWorkflow() {
             columns={historyColumns}
             loading={historyQuery.isLoading}
             rowKey={(r) => r.measured_at}
-            ariaLabel="EMQ measurement history"
+            ariaLabel={tx('EMQ measurement history')}
           />
         )}
       </Card>

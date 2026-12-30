@@ -6,6 +6,7 @@ import { Features } from '../components/landing/Features';
 import { CTA } from '../components/landing/CTA';
 import { Footer } from '../components/landing/Footer';
 import { useLandingPages } from '@/api/landingCms';
+import { tx } from '@/i18n/tx';
 
 export default function Landing() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -42,7 +43,7 @@ export default function Landing() {
     <div className="dark min-h-screen bg-background font-sans">
       {/* Navigation */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+        className={`fixed top-0 start-0 end-0 z-50 transition-colors duration-200 ${
           isScrolled
             ? 'bg-background/95 backdrop-blur-md border-b border-border'
             : 'bg-transparent'
@@ -54,7 +55,7 @@ export default function Landing() {
             <Link to="/" className="flex items-center gap-3">
               <img
                 src="/images/stratum-logo.png"
-                alt="Stratum AI"
+                alt={tx('Stratum AI')}
                 className="h-7"
               />
             </Link>
@@ -67,7 +68,7 @@ export default function Landing() {
                   href={link.href}
                   className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200"
                 >
-                  {link.name}
+                  {tx(link.name)}
                 </a>
               ))}
             </div>
@@ -78,13 +79,13 @@ export default function Landing() {
                 to="/login"
                 className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200"
               >
-                Sign In
+                {tx('Sign In')}
               </Link>
               <Link
                 to="/signup"
                 className="inline-flex items-center px-5 py-2.5 rounded-lg bg-stratum-500 text-primary-foreground text-sm font-semibold hover:brightness-110 transition-opacity duration-200"
               >
-                Start Partnering
+                {tx('Start Partnering')}
               </Link>
             </div>
 
@@ -92,7 +93,7 @@ export default function Landing() {
             <button
               className="lg:hidden p-2 rounded-lg bg-card border border-border text-foreground"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={tx('Toggle menu')}
             >
               {isMobileMenuOpen ? (
                 <X className="w-5 h-5" />
@@ -113,7 +114,7 @@ export default function Landing() {
                     className="py-3 px-4 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors duration-200"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    {link.name}
+                    {tx(link.name)}
                   </a>
                 ))}
                 <hr className="my-2 border-border" />
@@ -122,14 +123,14 @@ export default function Landing() {
                   className="py-3 px-4 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Sign In
+                  {tx('Sign In')}
                 </Link>
                 <Link
                   to="/signup"
                   className="py-3 px-4 rounded-lg text-sm font-semibold text-primary-foreground bg-stratum-500 text-center hover:brightness-110 transition-opacity duration-200"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Start Partnering
+                  {tx('Start Partnering')}
                 </Link>
               </div>
             </div>
@@ -144,7 +145,7 @@ export default function Landing() {
         <section className="py-12 border-y border-border bg-card/30">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <p className="text-center text-sm text-muted-foreground mb-8 tracking-wide uppercase">
-              Trusted by growth teams at
+              {tx('Trusted by growth teams at')}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-4">
               {[
@@ -158,7 +159,7 @@ export default function Landing() {
                   key={name}
                   className="text-lg font-semibold text-muted-foreground/60 tracking-tight"
                 >
-                  {name}
+                  {tx(name)}
                 </span>
               ))}
             </div>
@@ -172,12 +173,11 @@ export default function Landing() {
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="text-display-sm text-foreground mb-4">
-                Trusted by teams who{' '}
-                <span className="text-gradient-primary">demand more</span>
+                {tx('Trusted by teams who')}{' '}
+                <span className="text-gradient-primary">{tx('demand more')}</span>
               </h2>
               <p className="text-body text-muted-foreground max-w-2xl mx-auto">
-                Partnering with growth teams to unlock unprecedented
-                performance.
+                {tx('Partnering with growth teams to unlock unprecedented performance.')}
               </p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
@@ -219,14 +219,14 @@ export default function Landing() {
                     ))}
                   </div>
                   <p className="text-body text-foreground mb-6 leading-relaxed">
-                    &ldquo;{testimonial.quote}&rdquo;
+                    &ldquo;{tx(testimonial.quote)}&rdquo;
                   </p>
                   <div>
                     <p className="text-sm font-semibold text-foreground">
-                      {testimonial.name}
+                      {tx(testimonial.name)}
                     </p>
                     <p className="text-meta text-muted-foreground">
-                      {testimonial.title}
+                      {tx(testimonial.title)}
                     </p>
                   </div>
                 </div>

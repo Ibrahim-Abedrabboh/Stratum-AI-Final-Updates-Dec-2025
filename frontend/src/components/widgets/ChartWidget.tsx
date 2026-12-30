@@ -3,6 +3,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { cn } from '@/lib/utils'
 import { useDashboardData } from '@/contexts/DashboardDataContext'
 import { WidgetState } from './WidgetState'
+import { tx } from '@/i18n/tx';
 
 interface ChartWidgetProps {
   type: 'revenue' | 'spend' | 'performance'
@@ -79,7 +80,7 @@ export function ChartWidget({ type, className }: ChartWidgetProps) {
           <YAxis tick={chartStyle.axis} tickLine={false} axisLine={false} />
           <Tooltip
             contentStyle={chartStyle.tooltip}
-            formatter={((value: number) => { return [`$${value.toLocaleString()}`, type === 'revenue' ? 'Revenue' : 'Spend'] }) as any}
+            formatter={((value: number) => { return [`$${value.toLocaleString()}`, type === 'revenue' ? tx('Revenue') : tx('Spend')] }) as any}
           />
           <Area
             type="monotone"

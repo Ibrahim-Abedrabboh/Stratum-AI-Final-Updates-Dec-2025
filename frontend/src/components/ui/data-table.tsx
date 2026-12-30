@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 // Table variants using CVA
 const tableVariants = cva('w-full caption-bottom text-sm', {
@@ -233,12 +234,12 @@ function DataTableInner<T>(
   // Sort icon
   const SortIcon = ({ columnId }: { columnId: string }) => {
     if (sort.column !== columnId) {
-      return <ChevronsUpDown className="ml-1 h-4 w-4 text-muted-foreground/50" />;
+      return <ChevronsUpDown className="ms-1 h-4 w-4 text-muted-foreground/50" />;
     }
     if (sort.direction === 'asc') {
-      return <ChevronUp className="ml-1 h-4 w-4" />;
+      return <ChevronUp className="ms-1 h-4 w-4" />;
     }
-    return <ChevronDown className="ml-1 h-4 w-4" />;
+    return <ChevronDown className="ms-1 h-4 w-4" />;
   };
 
   // Calculate pagination
@@ -253,19 +254,19 @@ function DataTableInner<T>(
       {/* Filter input */}
       {filterable && (
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             placeholder={filterPlaceholder}
             value={filter}
             onChange={(e) => handleFilterChange(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background pl-10 pr-10 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 w-full rounded-md border border-input bg-background ps-10 pe-10 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {filter && (
             <button
               onClick={() => handleFilterChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label="Clear filter"
+              className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              aria-label={tx('Clear filter')}
             >
               <X className="h-4 w-4" />
             </button>
@@ -297,7 +298,7 @@ function DataTableInner<T>(
                     checked={selected.size === data.length && data.length > 0}
                     onChange={handleSelectAll}
                     className="h-4 w-4 rounded border-input"
-                    aria-label="Select all rows"
+                    aria-label={tx('Select all rows')}
                   />
                 </th>
               )}
@@ -305,10 +306,10 @@ function DataTableInner<T>(
                 <th scope="col"
                   key={column.id}
                   className={cn(
-                    'h-12 px-4 text-left align-middle font-medium text-muted-foreground',
+                    'h-12 px-4 text-start align-middle font-medium text-muted-foreground',
                     column.sortable !== false && sortable && 'cursor-pointer select-none',
                     column.align === 'center' && 'text-center',
-                    column.align === 'right' && 'text-right',
+                    column.align === 'right' && 'text-end',
                     column.className
                   )}
                   style={{ width: column.width }}
@@ -328,7 +329,7 @@ function DataTableInner<T>(
                       column.align === 'right' && 'justify-end'
                     )}
                   >
-                    {column.header}
+                    {tx(column.header)}
                     {column.sortable !== false && sortable && <SortIcon columnId={column.id} />}
                   </div>
                 </th>
@@ -363,7 +364,7 @@ function DataTableInner<T>(
                   colSpan={columns.length + (selectable ? 1 : 0)}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  {emptyMessage}
+                  {tx(emptyMessage)}
                 </td>
               </tr>
             )}
@@ -396,7 +397,7 @@ function DataTableInner<T>(
                           }}
                           onClick={(e) => e.stopPropagation()}
                           className="h-4 w-4 rounded border-input"
-                          aria-label={`Select row ${index + 1}`}
+                          aria-label={tx('Select row {{index}}', { index: index + 1 })}
                         />
                       </td>
                     )}
@@ -406,7 +407,7 @@ function DataTableInner<T>(
                         className={cn(
                           'p-4 align-middle',
                           column.align === 'center' && 'text-center',
-                          column.align === 'right' && 'text-right',
+                          column.align === 'right' && 'text-end',
                           column.className
                         )}
                       >
@@ -426,22 +427,22 @@ function DataTableInner<T>(
           <div className="text-sm text-muted-foreground">
             {pagination.totalItems > 0 ? (
               <>
-                Showing {startItem} to {endItem} of {pagination.totalItems} entries
+                {tx('Showing {{startItem}} to {{endItem}} of {{totalItems}} entries', { startItem, endItem, totalItems: pagination.totalItems })}
               </>
             ) : (
-              'No entries'
+              tx('No entries')
             )}
           </div>
 
           <div className="flex items-center gap-4">
             {/* Page size selector */}
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Rows per page:</span>
+              <span className="text-sm text-muted-foreground">{tx('Rows per page:')}</span>
               <select
                 value={pagination.pageSize}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}
                 className="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Rows per page"
+                aria-label={tx('Rows per page')}
               >
                 {pageSizeOptions.map((size) => (
                   <option key={size} value={size}>
@@ -457,20 +458,20 @@ function DataTableInner<T>(
                 onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={pagination.page === 1}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
-                aria-label="Previous page"
+                aria-label={tx('Previous page')}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="rtl-flip h-4 w-4" />
               </button>
               <span className="px-2 text-sm">
-                Page {pagination.page} of {totalPages || 1}
+                {tx('Page {{page}} of {{totalPages}}', { page: pagination.page, totalPages: totalPages || 1 })}
               </span>
               <button
                 onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={pagination.page >= totalPages}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
-                aria-label="Next page"
+                aria-label={tx('Next page')}
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="rtl-flip h-4 w-4" />
               </button>
             </div>
           </div>

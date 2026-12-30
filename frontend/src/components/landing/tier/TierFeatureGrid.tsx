@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SmartTooltip } from '@/components/guide/SmartTooltip';
 import type { TierContent, TierFeatureCategory } from '@/config/tierLandingContent';
+import { tx } from '@/i18n/tx';
 
 // Tooltip content for key Stratum features (kept under 150 chars)
 const featureTooltips: Record<string, string> = {
@@ -75,7 +76,7 @@ function CategoryCard({
     <div className="group relative rounded-2xl bg-gray-900/50 border border-foreground/5 p-6 hover:border-foreground/10 transition-colors">
       {/* Gradient accent */}
       <div
-        className={`absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r ${gradientClass}`}
+        className={`absolute top-0 start-0 end-0 h-1 rounded-t-2xl bg-gradient-to-r ${gradientClass}`}
       />
 
       {/* Icon and Title */}
@@ -85,7 +86,7 @@ function CategoryCard({
         >
           <IconComponent className="w-5 h-5 text-white" />
         </div>
-        <h3 className="text-lg font-semibold text-white">{category.name}</h3>
+        <h3 className="text-lg font-semibold text-white">{tx(category.name)}</h3>
       </div>
 
       {/* Features List */}
@@ -116,25 +117,25 @@ function CategoryCard({
                       <span
                         className={`text-sm ${feature.included ? 'text-white' : 'text-gray-500'} cursor-help`}
                       >
-                        {feature.name}
+                        {tx(feature.name)}
                       </span>
                     </SmartTooltip>
                   ) : (
                     <span
                       className={`text-sm ${feature.included ? 'text-white' : 'text-gray-500'}`}
                     >
-                      {feature.name}
+                      {tx(feature.name)}
                     </span>
                   )}
                   {feature.highlight && feature.included && (
                     <Badge
                       className={`text-[10px] px-1.5 py-0 bg-gradient-to-r ${gradientClass} text-white border-0`}
                     >
-                      Key
+                      {tx('Key')}
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">{feature.description}</p>
+                <p className="text-xs text-gray-500 mt-0.5">{tx(feature.description)}</p>
               </div>
             </li>
           );
@@ -153,7 +154,7 @@ function CategoryCard({
               navigate(`/plans/${nextTier}`);
             }}
           >
-            Unlock more in {tierId === 'starter' ? 'Professional' : 'Enterprise'}
+            {tx('Unlock more in {{tierId}}', { tierId: tierId === 'starter' ? tx('Professional') : tx('Enterprise') })}
           </Button>
         </div>
       )}
@@ -184,17 +185,16 @@ export function TierFeatureGrid({ content }: TierFeatureGridProps) {
             variant="outline"
             className={`mb-4 px-4 py-1 ${visuals.accentColor} border-foreground/20 bg-foreground/5`}
           >
-            What's Included
+            {tx('What\'s Included')}
           </Badge>
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Everything in{' '}
+            {tx('Everything in')}{' '}
             <span className={`bg-gradient-to-r ${gradientClass} text-foreground`}>
               {name}
             </span>
           </h2>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            {includedCount} features included with {highlightCount} key differentiators
-            {content.id !== 'starter' && ' — plus everything from the previous tier'}
+            {tx('{{includedCount}} features included with {{highlightCount}} key differentiators{{id}}', { includedCount, highlightCount, id: content.id !== 'starter' && tx(' — plus everything from the previous tier') })}
           </p>
         </div>
 
@@ -218,9 +218,9 @@ export function TierFeatureGrid({ content }: TierFeatureGridProps) {
                 <div key={i} className={`w-8 h-8 rounded-full ${bg} border-2 border-gray-900`} />
               ))}
             </div>
-            <div className="text-left">
-              <div className="text-sm text-white font-medium">Works with all major platforms</div>
-              <div className="text-xs text-gray-500">Meta, Google, TikTok, Snapchat + GA4</div>
+            <div className="text-start">
+              <div className="text-sm text-white font-medium">{tx('Works with all major platforms')}</div>
+              <div className="text-xs text-gray-500">{tx('Meta, Google, TikTok, Snapchat + GA4')}</div>
             </div>
           </div>
         </div>

@@ -12,6 +12,7 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const stats = [
   { value: '6', label: 'AI Models', sublabel: 'Built-in' },
@@ -94,7 +95,7 @@ export default function AIHero() {
             >
               <SparklesIcon className="w-4 h-4" style={{ color: 'hsl(var(--accent))' }} />
               <span className="text-sm font-medium" style={{ color: 'hsl(var(--accent))' }}>
-                6 AI Models Built-In
+                {tx('6 AI Models Built-In')}
               </span>
               <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: 'hsl(var(--success))' }} />
             </div>
@@ -108,15 +109,15 @@ export default function AIHero() {
             variants={fadeUpVariants}
             className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight leading-[1.1] mb-6"
           >
-            <span className="text-white">The Only AI That</span>
+            <span className="text-white">{tx('The Only AI That')}</span>
             <br />
             <span className="relative inline-block">
               <span style={{ color: 'hsl(var(--accent))' }}>
-                Thinks Before It Acts
+                {tx('Thinks Before It Acts')}
               </span>
               {/* Animated underline */}
               <motion.div
-                className="absolute -bottom-2 left-0 right-0 h-1 rounded-full"
+                className="absolute -bottom-2 start-0 end-0 h-1 rounded-full"
                 style={{ background: 'hsl(var(--accent))' }}
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -133,11 +134,11 @@ export default function AIHero() {
             variants={fadeUpVariants}
             className="text-lg sm:text-xl text-gray-400 max-w-3xl mx-auto mb-10 leading-relaxed"
           >
-            Trust-Gated Autopilot executes revenue operations{' '}
+            {tx('Trust-Gated Autopilot executes revenue operations')}{' '}
             <span className="text-white font-medium">
-              only when AI confirms data quality meets safety thresholds
+              {tx('only when AI confirms data quality meets safety thresholds')}
             </span>
-            . Predict ROAS, prevent churn, and sync audiences across 4 platforms—automatically.
+            {tx('. Predict ROAS, prevent churn, and sync audiences across 4 platforms—automatically.')}
           </motion.p>
 
           {/* CTA Buttons - Centered */}
@@ -156,8 +157,8 @@ export default function AIHero() {
                 boxShadow: '0 0 40px rgba(0, 199, 190, 0.3)',
               }}
             >
-              <span>Start Free Trial</span>
-              <ArrowRightIcon className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <span>{tx('Start Free Trial')}</span>
+              <ArrowRightIcon className="rtl-flip w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </a>
 
             <a
@@ -173,9 +174,9 @@ export default function AIHero() {
                 className="w-8 h-8 rounded-full flex items-center justify-center"
                 style={{ background: 'rgba(0, 199, 190, 0.15)' }}
               >
-                <div className="w-0 h-0 border-l-[8px] border-l-white border-y-[5px] border-y-transparent ml-1" />
+                <div className="w-0 h-0 border-s-[8px] border-s-white border-y-[5px] border-y-transparent ms-1" />
               </div>
-              <span>Watch Demo</span>
+              <span>{tx('Watch Demo')}</span>
             </a>
           </motion.div>
 
@@ -193,10 +194,10 @@ export default function AIHero() {
                 className="group relative p-6 rounded-2xl bg-card border hover:border-foreground/10 transition-colors"
               >
                 <div className="text-3xl sm:text-4xl font-bold text-foreground mb-1">
-                  {stat.value}
+                  {tx(stat.value)}
                 </div>
-                <div className="text-sm text-gray-400">{stat.label}</div>
-                <div className="text-xs text-gray-500">{stat.sublabel}</div>
+                <div className="text-sm text-gray-400">{tx(stat.label)}</div>
+                <div className="text-xs text-gray-500">{tx(stat.sublabel)}</div>
               </div>
             ))}
           </motion.div>
@@ -218,7 +219,7 @@ export default function AIHero() {
                   className={`w-4 h-4 bg-gradient-to-r ${badge.color} text-foreground`}
                   style={{ stroke: 'url(#badge-gradient)' }}
                 />
-                <span className="text-sm text-gray-400">{badge.text}</span>
+                <span className="text-sm text-gray-400">{tx(badge.text)}</span>
               </div>
             ))}
           </motion.div>
@@ -241,7 +242,7 @@ export default function AIHero() {
               <div className="w-3 h-3 rounded-full bg-red-500/80" />
               <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
               <div className="w-3 h-3 rounded-full bg-green-500/80" />
-              <div className="flex-1 text-center text-sm text-gray-500">Stratum AI Dashboard</div>
+              <div className="flex-1 text-center text-sm text-gray-500">{tx('Stratum AI Dashboard')}</div>
             </div>
 
             {/* Dashboard Content Mock */}
@@ -249,10 +250,10 @@ export default function AIHero() {
               {/* Signal Health Section */}
               <div className="col-span-1 p-6 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm text-gray-400">Signal Health</span>
+                  <span className="text-sm text-gray-400">{tx('Signal Health')}</span>
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-xs text-green-400">HEALTHY</span>
+                    <span className="text-xs text-green-400">{tx('HEALTHY')}</span>
                   </div>
                 </div>
                 <div className="text-4xl font-bold text-white mb-2">87</div>
@@ -267,26 +268,26 @@ export default function AIHero() {
               </div>
 
               {/* ROAS Prediction Section */}
-              <div className="col-span-1 p-6 rounded-2xl border-l border-foreground/10">
+              <div className="col-span-1 p-6 rounded-2xl border-s border-foreground/10">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm text-gray-400">Predicted ROAS</span>
+                  <span className="text-sm text-gray-400">{tx('Predicted ROAS')}</span>
                   <ChartBarIcon className="w-4 h-4 text-purple-400" />
                 </div>
                 <div className="text-4xl font-bold text-white mb-2">3.2x</div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-green-400">+12%</span>
-                  <span className="text-xs text-gray-500">vs last week</span>
+                  <span className="text-xs text-gray-500">{tx('vs last week')}</span>
                 </div>
               </div>
 
               {/* Trust Gate Section */}
-              <div className="col-span-1 p-6 rounded-2xl border-l border-foreground/10">
+              <div className="col-span-1 p-6 rounded-2xl border-s border-foreground/10">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm text-gray-400">Trust Gate</span>
+                  <span className="text-sm text-gray-400">{tx('Trust Gate')}</span>
                   <ShieldCheckIcon className="w-4 h-4 text-cyan-400" />
                 </div>
-                <div className="text-2xl font-bold text-white mb-2">AUTOPILOT</div>
-                <div className="text-sm text-cyan-400">✓ All checks passed</div>
+                <div className="text-2xl font-bold text-white mb-2">{tx('AUTOPILOT')}</div>
+                <div className="text-sm text-cyan-400">{tx('✓ All checks passed')}</div>
               </div>
             </div>
           </div>
@@ -301,7 +302,7 @@ export default function AIHero() {
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
       >
         <div className="flex flex-col items-center gap-2 text-gray-500">
-          <span className="text-xs uppercase tracking-widest">Scroll to explore</span>
+          <span className="text-xs uppercase tracking-widest">{tx('Scroll to explore')}</span>
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 1.5, repeat: Infinity }}

@@ -6,6 +6,7 @@ import { useKGRevenueByChannel } from '@/api/knowledgeGraph';
 import { LoadError } from '@/components/ui/LoadError';
 import { usePriceMetrics } from '@/hooks/usePriceMetrics';
 import { cn, formatCurrency } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 const PERIODS = [7, 30, 90];
 
@@ -21,16 +22,16 @@ export default function KGRevenueAttribution() {
   return (
     <>
       <Helmet>
-        <title>Revenue Attribution - Knowledge Graph | Stratum AI</title>
+        <title>{tx('Revenue Attribution - Knowledge Graph | Stratum AI')}</title>
       </Helmet>
 
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">Revenue Attribution</h1>
-            <p className="text-muted-foreground">Revenue by acquisition channel</p>
+            <h1 className="text-2xl font-bold">{tx('Revenue Attribution')}</h1>
+            <p className="text-muted-foreground">{tx('Revenue by acquisition channel')}</p>
           </div>
-          <div className="flex gap-1 rounded-lg border bg-card p-1" role="group" aria-label="Period">
+          <div className="flex gap-1 rounded-lg border bg-card p-1" role="group" aria-label={tx('Period')}>
             {PERIODS.map((period) => (
               <button
                 key={period}
@@ -44,20 +45,20 @@ export default function KGRevenueAttribution() {
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                {period} Days
+                {tx('{{period}} Days', { period })}
               </button>
             ))}
           </div>
         </div>
 
         {isLoading && (
-          <div role="status" aria-label="Loading" className="h-64 animate-pulse rounded-xl bg-muted" />
+          <div role="status" aria-label={tx('Loading')} className="h-64 animate-pulse rounded-xl bg-muted" />
         )}
-        {isError && <LoadError what="Revenue by channel" />}
+        {isError && <LoadError what={tx('Revenue by channel')} />}
 
         {data && rows.length === 0 && (
           <p className="py-12 text-center text-muted-foreground">
-            No revenue recorded in the last {days} days.
+            {tx('No revenue recorded in the last {{days}} days.', { days })}
           </p>
         )}
 
@@ -65,7 +66,7 @@ export default function KGRevenueAttribution() {
           <>
             {showPriceMetrics && (
               <div className="rounded-xl border bg-card p-5">
-                <p className="text-xs text-muted-foreground">Total revenue</p>
+                <p className="text-xs text-muted-foreground">{tx('Total revenue')}</p>
                 <p className="text-2xl font-bold tabular-nums">{formatCurrency(total)}</p>
               </div>
             )}
@@ -73,15 +74,15 @@ export default function KGRevenueAttribution() {
               <table className="w-full text-sm">
                 <thead className="border-b text-muted-foreground">
                   <tr>
-                    <th scope="col" className="px-4 py-3 text-start font-medium">Channel</th>
-                    <th scope="col" className="px-4 py-3 text-end font-medium">Transactions</th>
+                    <th scope="col" className="px-4 py-3 text-start font-medium">{tx('Channel')}</th>
+                    <th scope="col" className="px-4 py-3 text-end font-medium">{tx('Transactions')}</th>
                     {showPriceMetrics && (
                       <>
-                        <th scope="col" className="px-4 py-3 text-end font-medium">Revenue</th>
-                        <th scope="col" className="px-4 py-3 text-end font-medium">Avg order</th>
+                        <th scope="col" className="px-4 py-3 text-end font-medium">{tx('Revenue')}</th>
+                        <th scope="col" className="px-4 py-3 text-end font-medium">{tx('Avg order')}</th>
                       </>
                     )}
-                    <th scope="col" className="px-4 py-3 text-end font-medium">Share</th>
+                    <th scope="col" className="px-4 py-3 text-end font-medium">{tx('Share')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y tabular-nums">

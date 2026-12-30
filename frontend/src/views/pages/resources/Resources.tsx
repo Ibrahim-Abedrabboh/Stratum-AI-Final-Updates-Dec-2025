@@ -22,6 +22,7 @@ import {
   PlayIcon,
   PresentationChartBarIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const resourceCategories = [
   {
@@ -143,7 +144,7 @@ export default function ResourcesPage() {
     ? content.webinars.map((w) => ({
         title: w.title,
         date: w.date,
-        time: w.status === 'upcoming' ? 'TBD' : 'On-Demand',
+        time: w.status === 'upcoming' ? 'TBD' : tx('On-Demand'),
         speakers: [] as string[],
         isUpcoming: w.status === 'upcoming',
       }))
@@ -161,11 +162,11 @@ export default function ResourcesPage() {
   return (
     <PageLayout>
       <MktHero
-        badge="Resources"
+        badge={tx('Resources')}
         badgeIcon={AcademicCapIcon}
-        title="Learn, grow, and"
-        highlight="succeed"
-        subtitle="Everything you need to master trust-gated automation and transform your marketing performance."
+        title={tx('Learn, grow, and')}
+        highlight={tx('succeed')}
+        subtitle={tx('Everything you need to master trust-gated automation and transform your marketing performance.')}
       />
 
       {/* Category Cards */}
@@ -182,11 +183,11 @@ export default function ResourcesPage() {
                   <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-4">
                     <cat.icon className="w-6 h-6 text-secondary" />
                   </div>
-                  <h3 className="text-h3 text-foreground font-semibold mb-1">{cat.title}</h3>
-                  <p className="text-body text-muted-foreground mb-4">{cat.description}</p>
+                  <h3 className="text-h3 text-foreground font-semibold mb-1">{tx(cat.title)}</h3>
+                  <p className="text-body text-muted-foreground mb-4">{tx(cat.description)}</p>
                   <div className="flex items-center gap-2 text-body font-medium text-secondary group-hover:gap-3 transition-all">
-                    <span>{cat.cta}</span>
-                    <ArrowRightIcon className="w-4 h-4" />
+                    <span>{tx(cat.cta)}</span>
+                    <ArrowRightIcon className="rtl-flip w-4 h-4" />
                   </div>
                 </Link>
               </MktCard>
@@ -199,9 +200,9 @@ export default function ResourcesPage() {
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="Learn"
-            title="Guides &"
-            highlight="tutorials"
+            eyebrow={tx('Learn')}
+            title={tx('Guides &')}
+            highlight={tx('tutorials')}
           />
           <div className="grid md:grid-cols-2 gap-6">
             {guides.map((guide, i) => (
@@ -213,18 +214,18 @@ export default function ResourcesPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-micro uppercase font-medium px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
-                        {guide.type}
+                        {tx(guide.type)}
                       </span>
                       {guide.readTime ? (
                         <span className="text-micro uppercase text-muted-foreground">
-                          {guide.readTime} read
+                          {tx('{{readTime}} read', { readTime: tx(guide.readTime) })}
                         </span>
                       ) : null}
                     </div>
                     <h3 className="text-h3 text-foreground font-semibold group-hover:text-secondary transition-colors">
-                      {guide.title}
+                      {tx(guide.title)}
                     </h3>
-                    <p className="mt-1 text-body text-muted-foreground">{guide.description}</p>
+                    <p className="mt-1 text-body text-muted-foreground">{tx(guide.description)}</p>
                   </div>
                 </Link>
               </MktCard>
@@ -235,8 +236,8 @@ export default function ResourcesPage() {
               to="/docs"
               className="inline-flex items-center gap-2 text-body font-medium text-secondary hover:gap-3 transition-all"
             >
-              <span>View All</span>
-              <ArrowRightIcon className="w-4 h-4" />
+              <span>{tx('View All')}</span>
+              <ArrowRightIcon className="rtl-flip w-4 h-4" />
             </Link>
           </div>
         </div>
@@ -245,7 +246,7 @@ export default function ResourcesPage() {
       {/* Webinars */}
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <MktSectionHeader eyebrow="Watch" title="Webinars" />
+          <MktSectionHeader eyebrow={tx('Watch')} title={tx('Webinars')} />
           <div className="grid md:grid-cols-3 gap-6">
             {webinars.map((webinar, i) => (
               <MktCard
@@ -258,15 +259,15 @@ export default function ResourcesPage() {
                 {webinar.isUpcoming && (
                   <span className="inline-flex items-center gap-1 self-start text-micro uppercase font-medium px-2 py-1 rounded-full bg-success/15 text-success mb-3">
                     <CalendarIcon className="w-3 h-3" />
-                    Upcoming
+                    {tx('Upcoming')}
                   </span>
                 )}
-                <h3 className="text-h3 text-foreground font-semibold mb-2">{webinar.title}</h3>
+                <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(webinar.title)}</h3>
                 <p className="text-body text-muted-foreground mb-3">
-                  {webinar.date} • {webinar.time}
+                  {tx(webinar.date)} • {tx(webinar.time)}
                 </p>
                 <p className="text-meta uppercase text-muted-foreground mb-4">
-                  Speakers: {webinar.speakers.join(', ')}
+                  {tx('Speakers: {{speakers}}', { speakers: webinar.speakers.join(', ') })}
                 </p>
                 <button
                   className="mt-auto inline-flex items-center gap-2 self-start text-body font-medium text-secondary hover:gap-3 transition-all"
@@ -275,12 +276,12 @@ export default function ResourcesPage() {
                   {webinar.isUpcoming ? (
                     <>
                       <CalendarIcon className="w-4 h-4" />
-                      Register Now
+                      {tx('Register Now')}
                     </>
                   ) : (
                     <>
                       <PlayIcon className="w-4 h-4" />
-                      Watch Recording
+                      {tx('Watch Recording')}
                     </>
                   )}
                 </button>
@@ -294,9 +295,9 @@ export default function ResourcesPage() {
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="Download"
-            title="Whitepapers &"
-            highlight="reports"
+            eyebrow={tx('Download')}
+            title={tx('Whitepapers &')}
+            highlight={tx('reports')}
           />
           <div className="grid md:grid-cols-3 gap-6">
             {whitepapers.map((paper, i) => (
@@ -304,19 +305,18 @@ export default function ResourcesPage() {
                 <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-4">
                   <DocumentTextIcon className="w-6 h-6 text-secondary" />
                 </div>
-                <h3 className="text-h3 text-foreground font-semibold mb-2">{paper.title}</h3>
-                <p className="text-body text-muted-foreground mb-4">{paper.description}</p>
+                <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(paper.title)}</h3>
+                <p className="text-body text-muted-foreground mb-4">{tx(paper.description)}</p>
                 <div className="mt-auto flex items-center justify-between">
                   <span className="text-micro uppercase text-muted-foreground">
-                    {paper.pages} pages
-                    {paper.downloads ? ` • ${paper.downloads} downloads` : ''}
+                    {tx('{{pages}} pages{{downloads}}', { pages: paper.pages, downloads: paper.downloads ? tx(' • {{downloads}} downloads', { downloads: paper.downloads }) : '' })}
                   </span>
                   <button
                     className="inline-flex items-center gap-1 text-body font-medium text-secondary hover:gap-2 transition-all"
                     type="button"
                   >
                     <ArrowDownTrayIcon className="w-4 h-4" />
-                    Download
+                    {tx('Download')}
                   </button>
                 </div>
               </MktCard>

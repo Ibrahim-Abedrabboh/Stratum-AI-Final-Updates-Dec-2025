@@ -26,6 +26,7 @@ import {
   type LaunchReadinessItem,
   type LaunchReadinessPhase,
 } from '@/api/launchReadiness'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type PhaseStatus = 'complete' | 'active' | 'locked'
 
@@ -41,13 +42,13 @@ function formatRelative(isoDate: string | null | undefined): string {
   const now = Date.now()
   const diff = Math.max(0, now - then)
   const mins = Math.floor(diff / 60_000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 1) return tx('just now')
+  if (mins < 60) return tx('{{mins}}m ago', { mins })
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return tx('{{hours}}h ago', { hours })
   const days = Math.floor(hours / 24)
-  if (days < 30) return `${days}d ago`
-  return new Date(isoDate).toLocaleDateString()
+  if (days < 30) return tx('{{days}}d ago', { days })
+  return new Date(isoDate).toLocaleDateString(dateLocale())
 }
 
 export default function LaunchReadiness() {
@@ -92,7 +93,7 @@ export default function LaunchReadiness() {
       <div className="rounded-2xl bg-danger/10 border border-danger/20 p-6">
         <div className="flex items-center gap-3 text-danger">
           <ExclamationTriangleIcon className="w-5 h-5" />
-          <span className="font-medium">Failed to load Launch Readiness state.</span>
+          <span className="font-medium">{tx('Failed to load Launch Readiness state.')}</span>
         </div>
       </div>
     )
@@ -109,11 +110,10 @@ export default function LaunchReadiness() {
       <header className="space-y-2">
         <div className="flex items-center gap-3">
           <RocketLaunchIcon className="w-6 h-6 text-stratum-400" />
-          <h1 className="text-2xl font-bold text-white tracking-tight">Launch Readiness</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">{tx('Launch Readiness')}</h1>
         </div>
         <p className="text-muted-foreground max-w-2xl">
-          Sequential go-live gate. Each phase must be 100% complete before the next
-          unlocks. No skipping. Every check is recorded in the audit trail.
+          {tx('Sequential go-live gate. Each phase must be 100% complete before the next unlocks. No skipping. Every check is recorded in the audit trail.')}
         </p>
       </header>
 
@@ -122,7 +122,7 @@ export default function LaunchReadiness() {
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div className="space-y-1">
             <p className="text-xs uppercase tracking-widest text-muted-foreground">
-              Overall progress
+              {tx('Overall progress')}
             </p>
             <p className="text-3xl font-bold text-white">
               {state.overall_completed}
@@ -130,7 +130,7 @@ export default function LaunchReadiness() {
                 {' / '}
                 {state.overall_total}
               </span>
-              <span className="ml-3 text-base text-muted-foreground font-normal">
+              <span className="ms-3 text-base text-muted-foreground font-normal">
                 ({overallPct}%)
               </span>
             </p>
@@ -138,13 +138,13 @@ export default function LaunchReadiness() {
               {state.is_launched ? (
                 <span className="inline-flex items-center gap-2 text-success font-medium">
                   <CheckCircleSolid className="w-4 h-4" />
-                  All phases complete — cleared to launch.
+                  {tx('All phases complete — cleared to launch.')}
                 </span>
               ) : (
                 <>
-                  Currently in{' '}
+                  {tx('Currently in')}{' '}
                   <span className="text-white font-medium">
-                    Phase {state.current_phase_number} of {state.phases.length}
+                    {tx('Phase {{current_phase_number}} of {{count}}', { current_phase_number: state.current_phase_number, count: state.phases.length })}
                   </span>
                 </>
               )}
@@ -178,7 +178,7 @@ export default function LaunchReadiness() {
                       st === 'locked' &&
                         'bg-foreground/5 text-muted-foreground border border-foreground/10'
                     )}
-                    title={`Phase ${phase.number} — ${phase.title} (${st})`}
+                    title={tx('Phase {{number}} — {{title}} ({{st}})', { number: phase.number, title: tx(phase.title), st: tx(st) })}
                   >
                     {phase.number}
                   </button>
@@ -236,7 +236,7 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
       <button
         type="button"
         onClick={onToggleExpand}
-        className="w-full p-5 flex items-center gap-4 text-left"
+        className="w-full p-5 flex items-center gap-4 text-start"
         aria-expanded={expanded}
       >
         {/* Status badge */}
@@ -266,13 +266,13 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
                 status === 'locked' ? 'text-muted-foreground' : 'text-white'
               )}
             >
-              Phase {phase.number} — {phase.title}
+              {tx('Phase {{number}} — {{title}}', { number: phase.number, title: tx(phase.title) })}
             </h2>
             <StatusPill status={status} />
           </div>
           {phase.description && (
             <p className="text-sm text-muted-foreground mt-1 line-clamp-1">
-              {phase.description}
+              {tx(phase.description)}
             </p>
           )}
         </div>
@@ -303,7 +303,7 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
           {expanded ? (
             <ChevronDownIcon className="w-5 h-5" />
           ) : (
-            <ChevronRightIcon className="w-5 h-5" />
+            <ChevronRightIcon className="rtl-flip w-5 h-5" />
           )}
         </div>
       </button>
@@ -314,7 +314,7 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
             <div className="flex items-start gap-2 p-3 rounded-lg bg-foreground/5 border border-foreground/10 mb-2">
               <LockClosedIcon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
               <p className="text-sm text-muted-foreground">
-                This phase is locked. Complete the preceding phase first — no skipping.
+                {tx('This phase is locked. Complete the preceding phase first — no skipping.')}
               </p>
             </div>
           )}
@@ -337,7 +337,7 @@ function StatusPill({ status }: { status: PhaseStatus }) {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-success/15 text-success border border-success/30">
         <CheckCircleIcon className="w-3 h-3" />
-        Complete
+        {tx('Complete')}
       </span>
     )
   }
@@ -345,14 +345,14 @@ function StatusPill({ status }: { status: PhaseStatus }) {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-stratum-500/20 text-stratum-300 border border-stratum-400/40">
         <BoltIcon className="w-3 h-3" />
-        In progress
+        {tx('In progress')}
       </span>
     )
   }
   return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-foreground/5 text-muted-foreground border border-foreground/10">
       <LockClosedIcon className="w-3 h-3" />
-      Locked
+      {tx('Locked')}
     </span>
   )
 }
@@ -375,7 +375,7 @@ function ItemRow({ item, disabled, phaseIsComplete }: ItemRowProps) {
     // the backend will reopen the phase and relock all downstream phases.
     if (phaseIsComplete && item.is_checked) {
       const ok = window.confirm(
-        'Unchecking this item will reopen this phase and relock every phase after it. Continue?'
+        tx('Unchecking this item will reopen this phase and relock every phase after it. Continue?')
       )
       if (!ok) return
     }
@@ -427,17 +427,17 @@ function ItemRow({ item, disabled, phaseIsComplete }: ItemRowProps) {
             disabled && 'text-muted-foreground'
           )}
         >
-          {item.title}
+          {tx(item.title)}
         </p>
         {item.description && (
-          <p className="text-xs text-muted-foreground mt-0.5">{item.description}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{tx(item.description)}</p>
         )}
         {item.is_checked && (item.checked_by_user_name || item.checked_at) && (
           <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5">
             <CheckCircleIcon className="w-3 h-3 text-success" />
             {item.checked_by_user_name && <span>{item.checked_by_user_name}</span>}
             {item.checked_by_user_name && item.checked_at && <span>·</span>}
-            {item.checked_at && <span>{formatRelative(item.checked_at)}</span>}
+            {item.checked_at && <span>{tx(formatRelative(item.checked_at))}</span>}
           </p>
         )}
       </div>
@@ -455,7 +455,7 @@ function AuditTrail() {
     <section className="rounded-2xl bg-surface-secondary border border-foreground/10 p-6">
       <div className="flex items-center gap-2 mb-4">
         <ClockIcon className="w-5 h-5 text-muted-foreground" />
-        <h2 className="text-lg font-semibold text-white">Activity</h2>
+        <h2 className="text-lg font-semibold text-white">{tx('Activity')}</h2>
       </div>
       {isLoading ? (
         <div className="space-y-2">
@@ -464,7 +464,7 @@ function AuditTrail() {
           ))}
         </div>
       ) : !events || events.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No activity yet.</p>
+        <p className="text-sm text-muted-foreground">{tx('No activity yet.')}</p>
       ) : (
         <ol className="space-y-2">
           {events.map((event) => (
@@ -472,10 +472,10 @@ function AuditTrail() {
               key={event.id}
               className="flex items-start gap-3 text-sm py-1"
             >
-              <ActionBadge action={event.action} />
+              <ActionBadge action={tx(event.action)} />
               <div className="flex-1 min-w-0">
                 <p className="text-foreground/90">
-                  <span className="text-muted-foreground">Phase {event.phase_number}</span>
+                  <span className="text-muted-foreground">{tx('Phase {{phase_number}}', { phase_number: event.phase_number })}</span>
                   {event.item_key && (
                     <>
                       <span className="text-muted-foreground">{' · '}</span>
@@ -484,7 +484,7 @@ function AuditTrail() {
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {event.user_name ?? 'system'} · {formatRelative(event.created_at)}
+                  {event.user_name ?? tx('system')} · {tx(formatRelative(event.created_at))}
                 </p>
               </div>
             </li>
@@ -514,7 +514,7 @@ function ActionBadge({ action }: { action: string }) {
         styles
       )}
     >
-      {label}
+      {tx(label)}
     </span>
   )
 }

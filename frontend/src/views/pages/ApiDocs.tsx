@@ -18,6 +18,7 @@ import {
   CommandLineIcon,
   CubeIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const iconMap: Record<string, typeof BookOpenIcon> = {
   BookOpenIcon,
@@ -100,17 +101,17 @@ export default function ApiDocs() {
   return (
     <PageLayout>
       <SEO
-        title="API Documentation"
-        description="Build on the Stratum API — REST endpoints for signals, automations, the CDP, and audience sync, with SDKs and real-time webhooks."
+        title={tx('API Documentation')}
+        description={tx('Build on the Stratum API — REST endpoints for signals, automations, the CDP, and audience sync, with SDKs and real-time webhooks.')}
         url="https://stratumai.app/api-docs"
       />
 
       <MktHero
-        badge="API Documentation"
+        badge={tx('API Documentation')}
         badgeIcon={CodeBracketIcon}
-        title="Build on the"
-        highlight="Stratum API"
-        subtitle="A clean, predictable REST API for signals, automations, the CDP, and audience sync — with SDKs and real-time webhooks."
+        title={tx('Build on the')}
+        highlight={tx('Stratum API')}
+        subtitle={tx('A clean, predictable REST API for signals, automations, the CDP, and audience sync — with SDKs and real-time webhooks.')}
         primary={{ label: 'Start Free Trial', href: '/signup' }}
         secondary={{ label: 'View integrations', href: '/integrations' }}
       />
@@ -123,8 +124,8 @@ export default function ApiDocs() {
               <MktFeatureCard
                 key={link.title}
                 icon={link.icon}
-                title={link.title}
-                description={link.description}
+                title={tx(link.title)}
+                description={tx(link.description)}
                 delay={(i % 4) * 0.05}
               />
             ))}
@@ -136,10 +137,10 @@ export default function ApiDocs() {
       <section className="py-24 lg:py-28">
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
-            eyebrow="API Reference"
-            title="Popular"
-            highlight="endpoints"
-            subtitle="A taste of what you can do. See the full reference for every route, parameter, and response."
+            eyebrow={tx('API Reference')}
+            title={tx('Popular')}
+            highlight={tx('endpoints')}
+            subtitle={tx('A taste of what you can do. See the full reference for every route, parameter, and response.')}
           />
           <MktCard className="divide-y divide-border overflow-hidden">
             {endpoints.map((endpoint) => (
@@ -157,8 +158,8 @@ export default function ApiDocs() {
                 <code className="font-mono text-body text-foreground sm:flex-1 break-all">
                   {endpoint.path}
                 </code>
-                <span className="text-body text-muted-foreground sm:text-right">
-                  {endpoint.description}
+                <span className="text-body text-muted-foreground sm:text-end">
+                  {tx(endpoint.description)}
                 </span>
               </div>
             ))}

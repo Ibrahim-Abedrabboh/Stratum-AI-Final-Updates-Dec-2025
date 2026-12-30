@@ -15,6 +15,7 @@ import { DataTable, type DataTableColumn } from '@/components/primitives/DataTab
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { cn } from '@/lib/utils';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 type Severity = 'critical' | 'high' | 'medium' | 'low';
 
@@ -72,7 +73,7 @@ export default function CrossTenantAnomalies() {
       header: 'Metric',
       cell: (a) => (
         <span className="font-mono text-xs text-foreground">
-          {a.metric} <span className="text-muted-foreground">· {a.entity_type}</span>
+          {tx(a.metric)} <span className="text-muted-foreground">· {a.entity_type}</span>
         </span>
       ),
       sortable: true,
@@ -95,7 +96,7 @@ export default function CrossTenantAnomalies() {
           )}
           {a.current_value.toLocaleString()}{' '}
           {a.expected_value != null && (
-            <span className="text-muted-foreground">vs {a.expected_value.toLocaleString()}</span>
+            <span className="text-muted-foreground">{tx('vs {{expected_value}}', { expected_value: a.expected_value.toLocaleString() })}</span>
           )}
         </span>
       ),
@@ -103,7 +104,7 @@ export default function CrossTenantAnomalies() {
     {
       id: 'severity',
       header: 'Severity',
-      cell: (a) => <StatusPill variant={SEVERITY_VARIANT[a.severity]}>{a.severity}</StatusPill>,
+      cell: (a) => <StatusPill variant={SEVERITY_VARIANT[a.severity]}>{tx(a.severity)}</StatusPill>,
       sortable: true,
       sortAccessor: (a) => severityWeight(a.severity),
     },
@@ -113,12 +114,10 @@ export default function CrossTenantAnomalies() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-          Cross-Tenant Anomalies
+          {tx('Cross-Tenant Anomalies')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Aggregated across {rollup?.tenants_scanned ?? '—'} tenant
-          {rollup?.tenants_scanned === 1 ? '' : 's'}. Click a row for diagnosis + recommended
-          actions.
+          {tx('Aggregated across {{tenants_scanned}} tenant{{s}}. Click a row for diagnosis + recommended actions.', { tenants_scanned: rollup?.tenants_scanned ?? '—', s: rollup?.tenants_scanned === 1 ? '' : 's' })}
         </p>
       </div>
 
@@ -140,7 +139,7 @@ export default function CrossTenantAnomalies() {
                   : 'bg-card text-muted-foreground border-border hover:text-foreground'
               )}
             >
-              {s.label}
+              {tx(s.label)}
               <span
                 className={cn(
                   'inline-flex items-center justify-center min-w-5 px-1.5 h-5 rounded-full text-[10px] font-bold',
@@ -164,9 +163,9 @@ export default function CrossTenantAnomalies() {
           onRowClick={(r) => setSelected(r)}
           loading={rollupQuery.isLoading}
           emptyMessage={
-            filter === 'all' ? 'No anomalies detected in any tenant.' : `No ${filter} anomalies.`
+            filter === 'all' ? tx('No anomalies detected in any tenant.') : tx('No {{filter}} anomalies.', { filter: tx(filter) })
           }
-          ariaLabel="Cross-tenant anomalies"
+          ariaLabel={tx('Cross-tenant anomalies')}
         />
       </Card>
 
@@ -193,9 +192,9 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
         aria-modal="true"
         aria-labelledby="anomaly-detail-title"
         className={cn(
-          'fixed top-0 right-0 bottom-0 z-50',
+          'fixed top-0 end-0 bottom-0 z-50',
           'w-full sm:max-w-lg',
-          'bg-card border-l border-border',
+          'bg-card border-s border-border',
           'overflow-y-auto'
         )}
       >
@@ -203,7 +202,7 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <StatusPill variant={SEVERITY_VARIANT[anomaly.severity]}>
-                {anomaly.severity}
+                {tx(anomaly.severity)}
               </StatusPill>
               {anomaly.zscore != null && (
                 <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
@@ -212,7 +211,7 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
               )}
             </div>
             <h2 id="anomaly-detail-title" className="text-lg font-semibold text-foreground">
-              {anomaly.metric} · {anomaly.tenant_name}
+              {tx(anomaly.metric)} · {anomaly.tenant_name}
             </h2>
             <p className="text-xs text-muted-foreground font-mono mt-0.5">
               {formatTime(anomaly.detected_at)} · {anomaly.entity_type} ·{' '}
@@ -222,7 +221,7 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close detail"
+            aria-label={tx('Close detail')}
             className="flex-shrink-0 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-5 h-5" />
@@ -232,19 +231,19 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
         <div className="px-6 py-5 space-y-6">
           <section>
             <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-              Description
+              {tx('Description')}
             </div>
-            <p className="text-sm text-foreground leading-relaxed">{anomaly.description}</p>
+            <p className="text-sm text-foreground leading-relaxed">{tx(anomaly.description)}</p>
           </section>
 
           <section>
             <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-              Values
+              {tx('Values')}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-border p-3">
                 <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  Current
+                  {tx('Current')}
                 </div>
                 <div className="mt-1 text-xl font-semibold tabular-nums text-foreground">
                   {anomaly.current_value.toLocaleString()}
@@ -252,7 +251,7 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
               </div>
               <div className="rounded-lg border border-border p-3">
                 <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  Expected
+                  {tx('Expected')}
                 </div>
                 <div className="mt-1 text-xl font-semibold tabular-nums text-foreground">
                   {anomaly.expected_value != null ? anomaly.expected_value.toLocaleString() : '—'}
@@ -264,11 +263,11 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
           {anomaly.possible_causes.length > 0 && (
             <section>
               <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-                Possible causes
+                {tx('Possible causes')}
               </div>
               <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                 {anomaly.possible_causes.map((c, i) => (
-                  <li key={i}>{c}</li>
+                  <li key={i}>{tx(c)}</li>
                 ))}
               </ul>
             </section>
@@ -277,11 +276,11 @@ function AnomalyDetail({ anomaly, onClose }: AnomalyDetailProps) {
           {anomaly.recommended_actions.length > 0 && (
             <section>
               <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-                Recommended actions
+                {tx('Recommended actions')}
               </div>
               <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                 {anomaly.recommended_actions.map((a, i) => (
-                  <li key={i}>{a}</li>
+                  <li key={i}>{tx(a)}</li>
                 ))}
               </ul>
             </section>

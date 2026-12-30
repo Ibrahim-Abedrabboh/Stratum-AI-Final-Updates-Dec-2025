@@ -26,6 +26,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Sidebar } from '@/components/primitives/nav/Sidebar';
 import { ThemeToggle } from '@/components/primitives/theme/ThemeToggle';
 import { consoleNavGroups } from '@/components/primitives/nav/consoleNav';
+import { tx } from '@/i18n/tx';
 
 export default function ConsoleLayout() {
   const { t } = useTranslation();
@@ -56,7 +57,7 @@ export default function ConsoleLayout() {
     <div className="flex items-center gap-3">
       <img
         src="/images/stratum-logo.png"
-        alt="Stratum AI"
+        alt={tx('Stratum AI')}
         className="h-7"
         loading="lazy"
         decoding="async"
@@ -68,7 +69,7 @@ export default function ConsoleLayout() {
           'bg-primary/10 text-primary border border-primary/30'
         )}
       >
-        Console
+        {tx('Console')}
       </span>
     </div>
   );
@@ -84,16 +85,16 @@ export default function ConsoleLayout() {
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
         )}
       >
-        <ArrowLeft className="h-4 w-4 flex-shrink-0" />
-        <span>Back to dashboard</span>
+        <ArrowLeft className="rtl-flip h-4 w-4 flex-shrink-0" />
+        <span>{tx('Back to dashboard')}</span>
       </NavLink>
       <div className="flex items-center gap-3 pt-1">
         <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-xs font-semibold text-primary font-mono">{getUserInitials()}</span>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-foreground truncate">{user?.name || 'Owner'}</p>
-          <p className="text-xs text-muted-foreground truncate">Platform owner</p>
+          <p className="text-sm font-medium text-foreground truncate">{user?.name || tx('Owner')}</p>
+          <p className="text-xs text-muted-foreground truncate">{tx('Platform owner')}</p>
         </div>
         <button
           onClick={handleLogout}
@@ -102,8 +103,8 @@ export default function ConsoleLayout() {
             'transition-colors duration-200',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
           )}
-          aria-label="Log out"
-          title="Log out"
+          aria-label={tx('Log out')}
+          title={tx('Log out')}
         >
           <LogOut className="h-4 w-4" />
         </button>
@@ -133,17 +134,17 @@ export default function ConsoleLayout() {
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 )}
                 onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation"
+                aria-label={tx('Open navigation')}
               >
                 <Menu className="h-5 w-5" />
               </button>
               <h1 className="text-sm font-medium text-foreground hidden sm:flex items-center gap-2">
-                <span className="text-muted-foreground">Console</span>
+                <span className="text-muted-foreground">{tx('Console')}</span>
                 {location.pathname !== '/console' && (
                   <>
                     <span className="text-border">/</span>
                     <span className="capitalize">
-                      {location.pathname.split('/').pop()?.replace(/-/g, ' ')}
+                      {tx(location.pathname.split('/').pop()?.replace(/-/g, ' '))}
                     </span>
                   </>
                 )}
@@ -152,7 +153,7 @@ export default function ConsoleLayout() {
 
             <div className="flex-1 max-w-md mx-4 hidden md:block">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <CommandPalette />
               </div>
             </div>
@@ -166,8 +167,8 @@ export default function ConsoleLayout() {
                   'relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40',
                   'transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 )}
-                aria-label="Notifications"
-                title="Notifications"
+                aria-label={tx('Notifications')}
+                title={tx('Notifications')}
               >
                 <Bell className="h-5 w-5" />
               </button>
@@ -196,13 +197,13 @@ export default function ConsoleLayout() {
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="absolute right-0 mt-2 w-56 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
+                        className="absolute end-0 mt-2 w-56 py-1 rounded-xl z-50 bg-card border border-border shadow-xl"
                       >
                         <div className="px-3 py-2 border-b border-border">
                           <p className="text-sm font-medium text-foreground">{user?.name}</p>
                           <p className="text-xs text-muted-foreground">{user?.email}</p>
                           <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-primary">
-                            Platform owner
+                            {tx('Platform owner')}
                           </p>
                         </div>
                         <NavLink
@@ -210,8 +211,8 @@ export default function ConsoleLayout() {
                           className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg mx-1 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors duration-200"
                           onClick={() => setUserMenuOpen(false)}
                         >
-                          <ArrowLeft className="w-4 h-4" />
-                          Back to dashboard
+                          <ArrowLeft className="rtl-flip w-4 h-4" />
+                          {tx('Back to dashboard')}
                         </NavLink>
                         <NavLink
                           to="/dashboard/settings"

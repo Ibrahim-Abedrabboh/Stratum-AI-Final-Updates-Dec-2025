@@ -22,6 +22,7 @@ import WhatsAppContacts from './WhatsAppContacts';
 import WhatsAppTemplates from './WhatsAppTemplates';
 import WhatsAppBroadcast from './WhatsAppBroadcast';
 import WhatsAppMessages from './WhatsAppMessages';
+import { tx } from '@/i18n/tx';
 
 type TabId = 'overview' | 'contacts' | 'templates' | 'broadcast' | 'messages';
 
@@ -170,9 +171,9 @@ export default function WhatsAppManager() {
           <div className="p-2 rounded-xl bg-gradient-to-br from-[#25D366] to-[#128C7E]">
             <ChatBubbleLeftRightIcon className="w-6 h-6 text-foreground" />
           </div>
-          <h1 className="text-2xl font-bold">WhatsApp Business Manager</h1>
+          <h1 className="text-2xl font-bold">{tx('WhatsApp Business Manager')}</h1>
         </div>
-        <p className="text-gray-400">Manage contacts, templates, and broadcast campaigns</p>
+        <p className="text-gray-400">{tx('Manage contacts, templates, and broadcast campaigns')}</p>
       </div>
 
       {/* Tab Navigation */}
@@ -192,7 +193,7 @@ export default function WhatsAppManager() {
               )}
             >
               <Icon className="w-5 h-5" />
-              <span className="font-medium">{tab.label}</span>
+              <span className="font-medium">{tx(tab.label)}</span>
             </button>
           );
         })}
@@ -228,33 +229,33 @@ function OverviewDashboard({
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Total Contacts"
+          title={tx('Total Contacts')}
           value={stats.totalContacts.toLocaleString()}
-          subtitle={`${optInRate}% opted in`}
+          subtitle={tx('{{rate}}% opted in', { rate: optInRate })}
           icon={UserGroupIcon}
           color="cyan"
           onClick={() => onNavigate('contacts')}
         />
         <StatCard
-          title="Templates"
+          title={tx('Templates')}
           value={stats.templates.toString()}
-          subtitle={`${stats.approvedTemplates} approved, ${stats.pendingTemplates} pending`}
+          subtitle={tx('{{approvedTemplates}} approved, {{pendingTemplates}} pending', { approvedTemplates: stats.approvedTemplates, pendingTemplates: stats.pendingTemplates })}
           icon={DocumentTextIcon}
           color="purple"
           onClick={() => onNavigate('templates')}
         />
         <StatCard
-          title="Messages Sent"
+          title={tx('Messages Sent')}
           value={stats.messagesSent.toLocaleString()}
-          subtitle={`${deliveryRate}% delivered`}
+          subtitle={tx('{{rate}}% delivered', { rate: deliveryRate })}
           icon={PaperAirplaneIcon}
           color="green"
           onClick={() => onNavigate('messages')}
         />
         <StatCard
-          title="Broadcasts"
+          title={tx('Broadcasts')}
           value={stats.broadcastsThisMonth.toString()}
-          subtitle="This month"
+          subtitle={tx('This month')}
           icon={MegaphoneIcon}
           color="orange"
           onClick={() => onNavigate('broadcast')}
@@ -264,22 +265,22 @@ function OverviewDashboard({
       {/* Quick Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <QuickActionCard
-          title="Create Template"
-          description="Design a new message template for Meta approval"
+          title={tx('Create Template')}
+          description={tx('Design a new message template for Meta approval')}
           icon={DocumentTextIcon}
           onClick={() => onNavigate('templates')}
           color="purple"
         />
         <QuickActionCard
-          title="Send Broadcast"
-          description="Send approved template to multiple contacts"
+          title={tx('Send Broadcast')}
+          description={tx('Send approved template to multiple contacts')}
           icon={MegaphoneIcon}
           onClick={() => onNavigate('broadcast')}
           color="green"
         />
         <QuickActionCard
-          title="Import Contacts"
-          description="Bulk import contacts from CSV or manually"
+          title={tx('Import Contacts')}
+          description={tx('Bulk import contacts from CSV or manually')}
           icon={UserGroupIcon}
           onClick={() => onNavigate('contacts')}
           color="cyan"
@@ -288,11 +289,11 @@ function OverviewDashboard({
 
       {/* Message Stats */}
       <div className="bg-muted/50 rounded-2xl border border-foreground/5 p-6">
-        <h3 className="text-lg font-semibold mb-4">Message Delivery Performance</h3>
+        <h3 className="text-lg font-semibold mb-4">{tx('Message Delivery Performance')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-400">Delivery Rate</span>
+              <span className="text-gray-400">{tx('Delivery Rate')}</span>
               <span className="text-success font-medium">{deliveryRate}%</span>
             </div>
             <div className="h-2 bg-card rounded-full overflow-hidden">
@@ -304,7 +305,7 @@ function OverviewDashboard({
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-400">Read Rate</span>
+              <span className="text-gray-400">{tx('Read Rate')}</span>
               <span className="text-cyan-400 font-medium">{readRate}%</span>
             </div>
             <div className="h-2 bg-card rounded-full overflow-hidden">
@@ -316,7 +317,7 @@ function OverviewDashboard({
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-400">Opt-in Rate</span>
+              <span className="text-gray-400">{tx('Opt-in Rate')}</span>
               <span className="text-purple-400 font-medium">{optInRate}%</span>
             </div>
             <div className="h-2 bg-card rounded-full overflow-hidden">
@@ -331,23 +332,23 @@ function OverviewDashboard({
 
       {/* Template Status */}
       <div className="bg-muted/50 rounded-2xl border border-foreground/5 p-6">
-        <h3 className="text-lg font-semibold mb-4">Template Status</h3>
+        <h3 className="text-lg font-semibold mb-4">{tx('Template Status')}</h3>
         <div className="space-y-3">
           <StatusRow
             icon={CheckCircleIcon}
-            label="Approved Templates"
+            label={tx('Approved Templates')}
             value={stats.approvedTemplates}
             color="green"
           />
           <StatusRow
             icon={ClockIcon}
-            label="Pending Approval"
+            label={tx('Pending Approval')}
             value={stats.pendingTemplates}
             color="yellow"
           />
           <StatusRow
             icon={ExclamationCircleIcon}
-            label="Rejected Templates"
+            label={tx('Rejected Templates')}
             value={0}
             color="red"
           />
@@ -391,16 +392,16 @@ function StatCard({
     <button
       onClick={onClick}
       className={cn(
-        'bg-gradient-to-br rounded-2xl border p-6 text-left transition-transform transition-colors hover:scale-[1.02] hover:shadow-lg',
+        'bg-gradient-to-br rounded-2xl border p-6 text-start transition-transform transition-colors hover:scale-[1.02] hover:shadow-lg',
         colorClasses[color]
       )}
     >
       <div className="flex items-start justify-between mb-4">
         <Icon className={cn('w-6 h-6', iconColors[color])} />
       </div>
-      <div className="text-3xl font-bold mb-1">{value}</div>
-      <div className="text-sm text-gray-400">{title}</div>
-      <div className="text-xs text-gray-500 mt-1">{subtitle}</div>
+      <div className="text-3xl font-bold mb-1">{tx(value)}</div>
+      <div className="text-sm text-gray-400">{tx(title)}</div>
+      <div className="text-xs text-gray-500 mt-1">{tx(subtitle)}</div>
     </button>
   );
 }
@@ -429,13 +430,13 @@ function QuickActionCard({
     <button
       onClick={onClick}
       className={cn(
-        'group bg-muted/50 rounded-2xl border border-foreground/5 p-6 text-left transition-colors hover:bg-card',
+        'group bg-muted/50 rounded-2xl border border-foreground/5 p-6 text-start transition-colors hover:bg-card',
         colorClasses[color]
       )}
     >
       <Icon className="w-8 h-8 text-gray-400 group-hover:text-current transition-colors mb-4" />
-      <h4 className="font-semibold mb-1">{title}</h4>
-      <p className="text-sm text-gray-500">{description}</p>
+      <h4 className="font-semibold mb-1">{tx(title)}</h4>
+      <p className="text-sm text-gray-500">{tx(description)}</p>
     </button>
   );
 }
@@ -462,9 +463,9 @@ function StatusRow({
     <div className="flex items-center justify-between py-2 border-b border-foreground/5 last:border-0">
       <div className="flex items-center gap-3">
         <Icon className={cn('w-5 h-5', colorClasses[color])} />
-        <span className="text-gray-300">{label}</span>
+        <span className="text-gray-300">{tx(label)}</span>
       </div>
-      <span className="font-medium">{value}</span>
+      <span className="font-medium">{tx(value)}</span>
     </div>
   );
 }

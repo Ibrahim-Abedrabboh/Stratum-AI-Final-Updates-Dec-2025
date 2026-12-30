@@ -34,6 +34,7 @@ import {
   useProfileRFM,
   useRFMSummary,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // RFM Segment configuration
 const RFM_SEGMENTS: Record<
@@ -156,7 +157,7 @@ function RFMScoreBar({ label, score, rawValue }: RFMScoreBarProps) {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-sm">
-        <span className="font-medium">{label}</span>
+        <span className="font-medium">{tx(label)}</span>
         <span className="text-muted-foreground">{rawValue}</span>
       </div>
       <div className="flex items-center gap-1">
@@ -170,7 +171,7 @@ function RFMScoreBar({ label, score, rawValue }: RFMScoreBarProps) {
           />
         ))}
       </div>
-      <div className="text-xs text-muted-foreground text-right">Score: {score}/5</div>
+      <div className="text-xs text-muted-foreground text-end">{tx('Score: {{score}}/5', { score })}</div>
     </div>
   );
 }
@@ -200,15 +201,15 @@ function SegmentCard({ segment, count, totalProfiles, isSelected, onClick }: Seg
         <div className={cn('p-2 rounded-lg', config.bgColor, config.color)}>{config.icon}</div>
         <span className="text-2xl font-bold">{count.toLocaleString()}</span>
       </div>
-      <h4 className="font-semibold mb-1">{config.label}</h4>
-      <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{config.description}</p>
+      <h4 className="font-semibold mb-1">{tx(config.label)}</h4>
+      <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{tx(config.description)}</p>
       <div className="h-1.5 bg-muted rounded-full overflow-hidden">
         <div
           className={cn('h-full transition-[width]', config.bgColor.replace('/10', ''))}
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <div className="text-xs text-muted-foreground mt-1">{percentage.toFixed(1)}% of profiles</div>
+      <div className="text-xs text-muted-foreground mt-1">{tx('{{percentage}}% of profiles', { percentage: percentage.toFixed(1) })}</div>
     </div>
   );
 }
@@ -237,12 +238,12 @@ function ProfileRFMView({ profileId, onBack }: ProfileRFMViewProps) {
     return (
       <div className="text-center py-12">
         <AlertTriangle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-        <h3 className="font-semibold mb-2">RFM Data Not Available</h3>
+        <h3 className="font-semibold mb-2">{tx('RFM Data Not Available')}</h3>
         <p className="text-sm text-muted-foreground mb-4">
-          This profile doesn't have RFM scores yet
+          {tx('This profile doesn\'t have RFM scores yet')}
         </p>
         <button onClick={onBack} className="text-primary hover:underline">
-          Back to Dashboard
+          {tx('Back to Dashboard')}
         </button>
       </div>
     );
@@ -253,11 +254,11 @@ function ProfileRFMView({ profileId, onBack }: ProfileRFMViewProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <button onClick={onBack} aria-label="Go back" className="p-2 rounded-lg hover:bg-muted transition-colors">
-          <ChevronRight className="w-5 h-5 rotate-180" />
+        <button onClick={onBack} aria-label={tx('Go back')} className="p-2 rounded-lg hover:bg-muted transition-colors">
+          <ChevronRight className="rtl-flip w-5 h-5 rotate-180" />
         </button>
         <div>
-          <h2 className="text-xl font-semibold">Profile RFM Analysis</h2>
+          <h2 className="text-xl font-semibold">{tx('Profile RFM Analysis')}</h2>
           <p className="text-sm text-muted-foreground">
             {profile.external_id || profile.id.slice(0, 12) + '...'}
           </p>
@@ -271,14 +272,14 @@ function ProfileRFMView({ profileId, onBack }: ProfileRFMViewProps) {
             {segmentConfig.icon}
           </div>
           <div>
-            <div className="text-sm text-muted-foreground">RFM Segment</div>
-            <div className="text-2xl font-bold">{segmentConfig.label}</div>
-            <p className="text-sm text-muted-foreground mt-1">{segmentConfig.description}</p>
+            <div className="text-sm text-muted-foreground">{tx('RFM Segment')}</div>
+            <div className="text-2xl font-bold">{tx(segmentConfig.label)}</div>
+            <p className="text-sm text-muted-foreground mt-1">{tx(segmentConfig.description)}</p>
           </div>
         </div>
         <div className="mt-4 p-3 rounded-lg bg-background/80">
-          <div className="text-xs font-medium text-muted-foreground mb-1">Recommended Action</div>
-          <p className="text-sm">{segmentConfig.actionTip}</p>
+          <div className="text-xs font-medium text-muted-foreground mb-1">{tx('Recommended Action')}</div>
+          <p className="text-sm">{tx(segmentConfig.actionTip)}</p>
         </div>
       </div>
 
@@ -286,21 +287,21 @@ function ProfileRFMView({ profileId, onBack }: ProfileRFMViewProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 rounded-xl border bg-card">
           <RFMScoreBar
-            label="Recency"
+            label={tx('Recency')}
             score={rfm.recency_score}
             rawValue={`${rfm.recency_days} days ago`}
           />
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <RFMScoreBar
-            label="Frequency"
+            label={tx('Frequency')}
             score={rfm.frequency_score}
             rawValue={`${rfm.frequency} purchases`}
           />
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <RFMScoreBar
-            label="Monetary"
+            label={tx('Monetary')}
             score={rfm.monetary_score}
             rawValue={`$${rfm.monetary.toLocaleString()}`}
           />
@@ -310,7 +311,7 @@ function ProfileRFMView({ profileId, onBack }: ProfileRFMViewProps) {
       {/* Combined RFM Score */}
       <div className="p-6 rounded-xl border bg-card">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold">Combined RFM Score</h3>
+          <h3 className="font-semibold">{tx('Combined RFM Score')}</h3>
           <span className="text-3xl font-bold text-primary">{rfm.rfm_score}</span>
         </div>
         <div className="h-3 bg-muted rounded-full overflow-hidden">
@@ -320,36 +321,35 @@ function ProfileRFMView({ profileId, onBack }: ProfileRFMViewProps) {
           />
         </div>
         <div className="flex items-center justify-between text-xs text-muted-foreground mt-2">
-          <span>3 (Low)</span>
-          <span>9 (Average)</span>
-          <span>15 (High)</span>
+          <span>{tx('3 (Low)')}</span>
+          <span>{tx('9 (Average)')}</span>
+          <span>{tx('15 (High)')}</span>
         </div>
       </div>
 
       {/* Profile stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Lifecycle</div>
-          <div className="text-lg font-semibold capitalize">{profile.lifecycle_stage}</div>
+          <div className="text-sm text-muted-foreground">{tx('Lifecycle')}</div>
+          <div className="text-lg font-semibold capitalize">{tx(profile.lifecycle_stage)}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Total Events</div>
+          <div className="text-sm text-muted-foreground">{tx('Total Events')}</div>
           <div className="text-lg font-semibold">{profile.total_events.toLocaleString()}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Purchases</div>
+          <div className="text-sm text-muted-foreground">{tx('Purchases')}</div>
           <div className="text-lg font-semibold">{profile.total_purchases.toLocaleString()}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
-          <div className="text-sm text-muted-foreground">Total Revenue</div>
+          <div className="text-sm text-muted-foreground">{tx('Total Revenue')}</div>
           <div className="text-lg font-semibold">${profile.total_revenue.toLocaleString()}</div>
         </div>
       </div>
 
       <div className="text-xs text-muted-foreground flex items-center gap-2">
         <Clock className="w-3 h-3" />
-        Analysis window: {rfm.analysis_window_days} days · Calculated:{' '}
-        {new Date(rfm.calculated_at).toLocaleString()}
+        {tx('Analysis window: {{analysis_window_days}} days · Calculated: {{value}}', { analysis_window_days: rfm.analysis_window_days, value: new Date(rfm.calculated_at).toLocaleString(dateLocale()) })}
       </div>
     </div>
   );
@@ -379,9 +379,9 @@ export function RFMDashboard() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Target className="w-6 h-6 text-primary" />
-            RFM Analysis
+            {tx('RFM Analysis')}
           </h2>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Classify your customers by Recency, Frequency, and Monetary value to identify champions, loyalists, and at-risk segments. RFM analysis helps you prioritize retention efforts and allocate marketing budgets to the highest-value audiences.</p>
+          <p className="text-muted-foreground mt-1 max-w-3xl">{tx('Classify your customers by Recency, Frequency, and Monetary value to identify champions, loyalists, and at-risk segments. RFM analysis helps you prioritize retention efforts and allocate marketing budgets to the highest-value audiences.')}</p>
         </div>
         <button
           onClick={handleCompute}
@@ -393,19 +393,19 @@ export function RFMDashboard() {
           ) : (
             <RefreshCw className="w-4 h-4" />
           )}
-          Recalculate RFM
+          {tx('Recalculate RFM')}
         </button>
       </div>
 
       {/* Profile lookup */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="text"
           value={searchProfileId}
           onChange={(e) => setSearchProfileId(e.target.value)}
-          placeholder="Enter Profile ID to view individual RFM analysis..."
-          className="w-full pl-10 pr-24 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          placeholder={tx('Enter Profile ID to view individual RFM analysis...')}
+          className="w-full ps-10 pe-24 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && searchProfileId) {
               setViewingProfileId(searchProfileId);
@@ -415,9 +415,9 @@ export function RFMDashboard() {
         {searchProfileId && (
           <button
             onClick={() => setViewingProfileId(searchProfileId)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
+            className="absolute end-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
           >
-            View RFM
+            {tx('View RFM')}
           </button>
         )}
       </div>
@@ -433,21 +433,21 @@ export function RFMDashboard() {
             <div className="p-4 rounded-xl border bg-card">
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                 <Users className="w-4 h-4" />
-                Total Profiles
+                {tx('Total Profiles')}
               </div>
               <div className="text-2xl font-bold">{summary.total_profiles.toLocaleString()}</div>
             </div>
             <div className="p-4 rounded-xl border bg-card">
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                 <Activity className="w-4 h-4" />
-                With RFM Data
+                {tx('With RFM Data')}
               </div>
               <div className="text-2xl font-bold">{summary.profiles_with_rfm.toLocaleString()}</div>
             </div>
             <div className="p-4 rounded-xl border bg-card">
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                 <PieChart className="w-4 h-4" />
-                Coverage
+                {tx('Coverage')}
               </div>
               <div className="text-2xl font-bold text-green-500">
                 {summary.coverage_pct.toFixed(1)}%
@@ -456,7 +456,7 @@ export function RFMDashboard() {
             <div className="p-4 rounded-xl border bg-card">
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                 <BarChart3 className="w-4 h-4" />
-                Segments
+                {tx('Segments')}
               </div>
               <div className="text-2xl font-bold">
                 {Object.values(summary.segment_distribution).filter((v) => v > 0).length}
@@ -467,13 +467,13 @@ export function RFMDashboard() {
           {/* Segment distribution */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold">Customer Segments</h3>
+              <h3 className="font-semibold">{tx('Customer Segments')}</h3>
               {selectedSegment && (
                 <button
                   onClick={() => setSelectedSegment(null)}
                   className="text-sm text-primary hover:underline"
                 >
-                  Clear selection
+                  {tx('Clear selection')}
                 </button>
               )}
             </div>
@@ -507,20 +507,20 @@ export function RFMDashboard() {
                   {RFM_SEGMENTS[selectedSegment].icon}
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold">{RFM_SEGMENTS[selectedSegment].label}</h3>
+                  <h3 className="text-lg font-semibold">{tx(RFM_SEGMENTS[selectedSegment].label)}</h3>
                   <p className="text-muted-foreground mt-1">
-                    {RFM_SEGMENTS[selectedSegment].description}
+                    {tx(RFM_SEGMENTS[selectedSegment].description)}
                   </p>
                   <div className="mt-4 p-3 rounded-lg bg-primary/5 border border-primary/20">
-                    <div className="text-sm font-medium text-primary mb-1">Recommended Action</div>
-                    <p className="text-sm">{RFM_SEGMENTS[selectedSegment].actionTip}</p>
+                    <div className="text-sm font-medium text-primary mb-1">{tx('Recommended Action')}</div>
+                    <p className="text-sm">{tx(RFM_SEGMENTS[selectedSegment].actionTip)}</p>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <div className="text-3xl font-bold">
                     {summary.segment_distribution[selectedSegment].toLocaleString()}
                   </div>
-                  <div className="text-sm text-muted-foreground">profiles</div>
+                  <div className="text-sm text-muted-foreground">{tx('profiles')}</div>
                 </div>
               </div>
             </div>
@@ -528,33 +528,33 @@ export function RFMDashboard() {
 
           {/* RFM Explanation */}
           <div className="p-4 rounded-xl border bg-muted/30">
-            <h3 className="font-semibold mb-3">Understanding RFM Scores</h3>
+            <h3 className="font-semibold mb-3">{tx('Understanding RFM Scores')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div>
                 <div className="font-medium flex items-center gap-2 mb-1">
                   <Calendar className="w-4 h-4 text-primary" />
-                  Recency (R)
+                  {tx('Recency (R)')}
                 </div>
                 <p className="text-muted-foreground">
-                  How recently did the customer make a purchase? Lower is better.
+                  {tx('How recently did the customer make a purchase? Lower is better.')}
                 </p>
               </div>
               <div>
                 <div className="font-medium flex items-center gap-2 mb-1">
                   <RefreshCw className="w-4 h-4 text-primary" />
-                  Frequency (F)
+                  {tx('Frequency (F)')}
                 </div>
                 <p className="text-muted-foreground">
-                  How often does the customer make purchases? Higher is better.
+                  {tx('How often does the customer make purchases? Higher is better.')}
                 </p>
               </div>
               <div>
                 <div className="font-medium flex items-center gap-2 mb-1">
                   <DollarSign className="w-4 h-4 text-primary" />
-                  Monetary (M)
+                  {tx('Monetary (M)')}
                 </div>
                 <p className="text-muted-foreground">
-                  How much does the customer spend? Higher is better.
+                  {tx('How much does the customer spend? Higher is better.')}
                 </p>
               </div>
             </div>
@@ -563,9 +563,9 @@ export function RFMDashboard() {
       ) : (
         <div className="text-center py-12 bg-card border rounded-xl">
           <Target className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="font-semibold mb-2">No RFM Data Available</h3>
+          <h3 className="font-semibold mb-2">{tx('No RFM Data Available')}</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Calculate RFM scores to segment your customers
+            {tx('Calculate RFM scores to segment your customers')}
           </p>
           <button
             onClick={handleCompute}
@@ -577,7 +577,7 @@ export function RFMDashboard() {
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
-            Calculate RFM
+            {tx('Calculate RFM')}
           </button>
         </div>
       )}

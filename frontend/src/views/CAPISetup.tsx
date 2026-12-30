@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { apiClient } from '@/api/client'
+import { tx } from '@/i18n/tx'
 
 // Platform configurations
 const PLATFORMS = [
@@ -165,11 +166,11 @@ export function CAPISetup() {
         setCredentials({})
         setSelectedPlatform(null)
       } else {
-        setError(data.data?.message || 'Connection failed')
+        setError(data.data?.message || tx('Connection failed'))
       }
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
-      setError(axiosErr.response?.data?.detail || 'Failed to connect. Please check your credentials.')
+      setError(tx(axiosErr.response?.data?.detail) || tx('Failed to connect. Please check your credentials.'))
     } finally {
       setConnecting(false)
     }
@@ -191,7 +192,7 @@ export function CAPISetup() {
     } catch (err: unknown) {
 
       const axiosErr = err as { response?: { data?: { detail?: string } } };
-      setError(axiosErr.response?.data?.detail || 'Failed to disconnect')
+      setError(tx(axiosErr.response?.data?.detail) || tx('Failed to disconnect'))
     }
   }
 
@@ -208,14 +209,14 @@ export function CAPISetup() {
           return {
             platform,
             status: (r.status === 'connected' ? 'success' : 'error') as TestResult['status'],
-            message: r.message || (r.status === 'connected' ? 'Connection OK' : 'Connection failed'),
+            message: r.message || (r.status === 'connected' ? tx('Connection OK') : tx('Connection failed')),
           };
         })
         setTestResults(results)
       }
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } };
-      setError(axiosErr.response?.data?.detail || 'Failed to test connections')
+      setError(tx(axiosErr.response?.data?.detail) || tx('Failed to test connections'))
     } finally {
       setIsTesting(false)
     }
@@ -229,7 +230,7 @@ export function CAPISetup() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading platform connections...</p>
+          <p className="text-muted-foreground">{tx('Loading platform connections...')}</p>
         </div>
       </div>
     )
@@ -240,9 +241,9 @@ export function CAPISetup() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Conversion API Setup</h1>
+          <h1 className="text-2xl font-bold text-foreground">{tx('Conversion API Setup')}</h1>
           <p className="text-muted-foreground mt-1">
-            Connect ad platforms to stream first-party data and boost ROAS by 30-50%
+            {tx('Connect ad platforms to stream first-party data and boost ROAS by 30-50%')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -257,7 +258,7 @@ export function CAPISetup() {
               ) : (
                 <Play className="w-4 h-4" />
               )}
-              Test Connections
+              {tx('Test Connections')}
             </button>
           )}
           <button
@@ -265,7 +266,7 @@ export function CAPISetup() {
             className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted/80 rounded-lg transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
-            Refresh
+            {tx('Refresh')}
           </button>
         </div>
       </div>
@@ -273,7 +274,7 @@ export function CAPISetup() {
       {/* Test Results */}
       {testResults.length > 0 && (
         <div className="rounded-xl border bg-card p-4">
-          <h3 className="font-semibold mb-3">Connection Test Results</h3>
+          <h3 className="font-semibold mb-3">{tx('Connection Test Results')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {testResults.map((result) => (
               <div
@@ -290,7 +291,7 @@ export function CAPISetup() {
                 )}
                 <div>
                   <span className="font-medium capitalize">{result.platform}</span>
-                  <p className="text-xs text-muted-foreground">{result.message}</p>
+                  <p className="text-xs text-muted-foreground">{tx(result.message)}</p>
                 </div>
               </div>
             ))}
@@ -306,8 +307,8 @@ export function CAPISetup() {
               <TrendingUp className="w-5 h-5 text-green-500" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">70-90% Match Rates</h3>
-              <p className="text-sm text-muted-foreground">Up from 42% with client-side tracking</p>
+              <h3 className="font-semibold text-foreground">{tx('70-90% Match Rates')}</h3>
+              <p className="text-sm text-muted-foreground">{tx('Up from 42% with client-side tracking')}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -315,8 +316,8 @@ export function CAPISetup() {
               <Shield className="w-5 h-5 text-blue-500" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Privacy-Compliant</h3>
-              <p className="text-sm text-muted-foreground">Auto SHA256 hashing of PII data</p>
+              <h3 className="font-semibold text-foreground">{tx('Privacy-Compliant')}</h3>
+              <p className="text-sm text-muted-foreground">{tx('Auto SHA256 hashing of PII data')}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -324,8 +325,8 @@ export function CAPISetup() {
               <Zap className="w-5 h-5 text-purple-500" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">No Code Required</h3>
-              <p className="text-sm text-muted-foreground">Just paste your API tokens</p>
+              <h3 className="font-semibold text-foreground">{tx('No Code Required')}</h3>
+              <p className="text-sm text-muted-foreground">{tx('Just paste your API tokens')}</p>
             </div>
           </div>
         </div>
@@ -336,7 +337,7 @@ export function CAPISetup() {
         <div className="flex items-center gap-3 p-4 bg-green-500/10 border border-green-500/20 rounded-lg text-green-600">
           <Check className="w-5 h-5" />
           <span>{success}</span>
-          <button onClick={() => setSuccess(null)} aria-label="Dismiss" className="ml-auto">
+          <button onClick={() => setSuccess(null)} aria-label={tx('Dismiss')} className="ms-auto">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -345,8 +346,8 @@ export function CAPISetup() {
       {error && (
         <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-600">
           <AlertCircle className="w-5 h-5" />
-          <span>{error}</span>
-          <button onClick={() => setError(null)} aria-label="Dismiss" className="ml-auto">
+          <span>{tx(error)}</span>
+          <button onClick={() => setError(null)} aria-label={tx('Dismiss')} className="ms-auto">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -373,9 +374,9 @@ export function CAPISetup() {
             >
               {/* Connection Status Badge */}
               {status?.connected && (
-                <div className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 bg-green-500/10 rounded-full">
+                <div className="absolute top-3 end-3 flex items-center gap-1 px-2 py-1 bg-green-500/10 rounded-full">
                   <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                  <span className="text-xs font-medium text-green-600">Connected</span>
+                  <span className="text-xs font-medium text-green-600">{tx('Connected')}</span>
                 </div>
               )}
 
@@ -384,8 +385,8 @@ export function CAPISetup() {
                   {platform.name.charAt(0)}
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-foreground">{platform.name}</h3>
-                  <p className="text-sm text-muted-foreground">{platform.description}</p>
+                  <h3 className="font-semibold text-foreground">{tx(platform.name)}</h3>
+                  <p className="text-sm text-muted-foreground">{tx(platform.description)}</p>
                 </div>
               </div>
 
@@ -395,7 +396,7 @@ export function CAPISetup() {
                   {platform.credentials.map(cred => (
                     <div key={cred.field}>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-sm font-medium text-foreground">{cred.label}</label>
+                        <label className="text-sm font-medium text-foreground">{tx(cred.label)}</label>
                         <button
                           onClick={() => setShowHelp(showHelp === cred.field ? null : cred.field)}
                           className="text-muted-foreground hover:text-foreground"
@@ -405,12 +406,12 @@ export function CAPISetup() {
                       </div>
                       {showHelp === cred.field && (
                         <p className="text-xs text-muted-foreground mb-2 bg-muted/50 p-2 rounded">
-                          {cred.help}
+                          {tx(cred.help)}
                         </p>
                       )}
                       <input
                         type={cred.sensitive ? 'password' : 'text'}
-                        placeholder={cred.placeholder}
+                        placeholder={tx(cred.placeholder)}
                         value={credentials[cred.field] || ''}
                         onChange={e => setCredentials(prev => ({ ...prev, [cred.field]: e.target.value }))}
                         className="w-full px-3 py-2 border rounded-lg bg-background text-foreground text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary"
@@ -426,12 +427,12 @@ export function CAPISetup() {
                     {connecting ? (
                       <>
                         <RefreshCw className="w-4 h-4 animate-spin" />
-                        Connecting...
+                        {tx('Connecting...')}
                       </>
                     ) : (
                       <>
                         <Plug className="w-4 h-4" />
-                        Connect Platform
+                        {tx('Connect Platform')}
                       </>
                     )}
                   </button>
@@ -442,14 +443,14 @@ export function CAPISetup() {
               {status?.connected && (
                 <div className="mt-4 pt-4 border-t flex items-center justify-between" onClick={e => e.stopPropagation()}>
                   <div className="text-sm">
-                    <span className="text-muted-foreground">Events today:</span>
-                    <span className="ml-2 font-semibold text-foreground">{status.eventsToday || 0}</span>
+                    <span className="text-muted-foreground">{tx('Events today:')}</span>
+                    <span className="ms-2 font-semibold text-foreground">{status.eventsToday || 0}</span>
                   </div>
                   <button
                     onClick={() => handleDisconnect(platform.id)}
                     className="text-sm text-red-500 hover:text-red-600 hover:underline"
                   >
-                    Disconnect
+                    {tx('Disconnect')}
                   </button>
                 </div>
               )}
@@ -460,7 +461,7 @@ export function CAPISetup() {
 
       {/* Setup Progress */}
       <div className="rounded-xl border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground mb-4">Setup Progress</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-4">{tx('Setup Progress')}</h2>
         <div className="flex items-center gap-4">
           <div className="flex-1">
             <div className="h-3 bg-muted rounded-full overflow-hidden">
@@ -472,26 +473,26 @@ export function CAPISetup() {
           </div>
           <div className="text-sm font-medium">
             <span className="text-primary">{connectedCount}</span>
-            <span className="text-muted-foreground"> / {PLATFORMS.length} platforms</span>
+            <span className="text-muted-foreground"> {tx('/ {{count}} platforms', { count: PLATFORMS.length })}</span>
           </div>
         </div>
 
         {connectedCount === 0 && (
           <p className="mt-4 text-sm text-muted-foreground">
-            Connect at least one platform to start streaming conversion data
+            {tx('Connect at least one platform to start streaming conversion data')}
           </p>
         )}
 
         {connectedCount > 0 && connectedCount < PLATFORMS.length && (
           <p className="mt-4 text-sm text-muted-foreground">
-            Connect more platforms to maximize your cross-channel attribution
+            {tx('Connect more platforms to maximize your cross-channel attribution')}
           </p>
         )}
 
         {connectedCount === PLATFORMS.length && (
           <div className="mt-4 flex items-center gap-2 text-green-600">
             <Check className="w-5 h-5" />
-            <span className="text-sm font-medium">All platforms connected!</span>
+            <span className="text-sm font-medium">{tx('All platforms connected!')}</span>
           </div>
         )}
       </div>
@@ -507,11 +508,11 @@ export function CAPISetup() {
               <Settings className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-medium text-foreground">Data Quality Dashboard</h3>
-              <p className="text-sm text-muted-foreground">View match quality scores and fix data gaps</p>
+              <h3 className="font-medium text-foreground">{tx('Data Quality Dashboard')}</h3>
+              <p className="text-sm text-muted-foreground">{tx('View match quality scores and fix data gaps')}</p>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          <ChevronRight className="rtl-flip w-5 h-5 text-muted-foreground" />
         </a>
 
         <a
@@ -525,11 +526,11 @@ export function CAPISetup() {
               <ExternalLink className="w-5 h-5 text-blue-500" />
             </div>
             <div>
-              <h3 className="font-medium text-foreground">Documentation</h3>
-              <p className="text-sm text-muted-foreground">Learn more about Conversion APIs</p>
+              <h3 className="font-medium text-foreground">{tx('Documentation')}</h3>
+              <p className="text-sm text-muted-foreground">{tx('Learn more about Conversion APIs')}</p>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          <ChevronRight className="rtl-flip w-5 h-5 text-muted-foreground" />
         </a>
       </div>
     </div>

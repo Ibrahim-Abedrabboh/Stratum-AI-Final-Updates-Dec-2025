@@ -5,6 +5,7 @@
 
 import { cn } from '@/lib/utils'
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
+import { tx } from '@/i18n/tx'
 
 interface BudgetAtRiskChipProps {
   amount: number
@@ -57,7 +58,7 @@ export function BudgetAtRiskChip({
         sizeClasses[size],
         className
       )}
-      title={`Budget at risk: ${formatCurrency(amount, currency)}`}
+      title={tx('Budget at risk: {{amount}}', { amount: formatCurrency(amount, currency) })}
     >
       {showIcon && (isHighRisk || isCritical) && (
         <ExclamationTriangleIcon className={cn(
@@ -66,7 +67,7 @@ export function BudgetAtRiskChip({
         )} />
       )}
       <span>{formatCurrency(amount, currency)}</span>
-      <span className="opacity-70">at risk</span>
+      <span className="opacity-70">{tx('at risk')}</span>
     </div>
   )
 }

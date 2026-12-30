@@ -11,6 +11,7 @@ import {
   ChartBarIcon,
   BugAntIcon,
 } from '@heroicons/react/24/outline'
+import { ltrSign, tx } from '@/i18n/tx'
 
 interface EmqDriver {
   name: string
@@ -76,7 +77,7 @@ function ScoreGauge({ score, size = 120 }: { score: number; size?: number }) {
       {/* Center text */}
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-bold text-foreground">{score}</span>
-        <span className="text-xs text-muted-foreground">EMQ</span>
+        <span className="text-xs text-muted-foreground">{tx('EMQ')}</span>
       </div>
     </div>
   )
@@ -101,7 +102,7 @@ export function EmqScoreCard({
         <ScoreGauge score={score} size={60} />
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-foreground">EMQ Score</span>
+            <span className="text-lg font-semibold text-foreground">{tx('EMQ Score')}</span>
             <ConfidenceBandBadge score={score} size="sm" />
           </div>
           {delta !== null && (
@@ -109,7 +110,7 @@ export function EmqScoreCard({
               'text-sm',
               delta > 0 ? 'text-success' : delta < 0 ? 'text-danger' : 'text-muted-foreground'
             )}>
-              {delta > 0 ? '+' : ''}{delta} from yesterday
+              {tx('{{delta}}{{delta2}} from yesterday', { delta: delta > 0 ? ltrSign('+') : ltrSign(''), delta2: delta })}
             </span>
           )}
         </div>
@@ -124,9 +125,9 @@ export function EmqScoreCard({
     )}>
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold text-foreground">Event Measurement Quality</h3>
+          <h3 className="text-lg font-semibold text-foreground">{tx('Event Measurement Quality')}</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            How reliable is your data today?
+            {tx('How reliable is your data today?')}
           </p>
         </div>
         <ConfidenceBandBadge score={score} />
@@ -148,7 +149,7 @@ export function EmqScoreCard({
                   )} />
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm text-muted-foreground">{driver.name}</span>
+                      <span className="text-sm text-muted-foreground">{tx(driver.name)}</span>
                       <span className={cn(
                         'text-sm font-medium',
                         driver.status === 'good' ? 'text-success' :
@@ -181,7 +182,7 @@ export function EmqScoreCard({
             'text-sm',
             delta > 0 ? 'text-success' : delta < 0 ? 'text-danger' : 'text-muted-foreground'
           )}>
-            {delta > 0 ? '+' : ''}{delta} points from yesterday
+            {tx('{{delta}}{{delta2}} points from yesterday', { delta: delta > 0 ? ltrSign('+') : ltrSign(''), delta2: delta })}
           </span>
         </div>
       )}

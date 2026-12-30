@@ -26,6 +26,7 @@ import {
   useIdentityGraph,
   useProfileMergeHistory,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Node type configuration
 const nodeConfig: Record<
@@ -89,7 +90,7 @@ function GraphNode({
 
       {/* Label */}
       <text y={40} textAnchor="middle" className="text-xs fill-current text-muted-foreground">
-        {config.label}
+        {tx(config.label)}
       </text>
     </g>
   );
@@ -130,7 +131,7 @@ function GraphEdge({
         textAnchor="middle"
         className="text-[10px] fill-current text-muted-foreground"
       >
-        {edge.type.replace('_', ' ')}
+        {tx(edge.type.replace('_', ' '))}
       </text>
     </g>
   );
@@ -168,7 +169,7 @@ function NodeDetailPanel({ node, onClose }: { node: IdentityGraphNode; onClose: 
   const config = nodeConfig[node.type] || nodeConfig.anonymous_id;
 
   return (
-    <div className="absolute top-4 right-4 w-72 bg-card rounded-xl border shadow-lg p-4">
+    <div className="absolute top-4 end-4 w-72 bg-card rounded-xl border shadow-lg p-4">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div
@@ -177,30 +178,30 @@ function NodeDetailPanel({ node, onClose }: { node: IdentityGraphNode; onClose: 
             <config.icon className="h-5 w-5 text-white" />
           </div>
           <div>
-            <p className="font-semibold">{config.label}</p>
+            <p className="font-semibold">{tx(config.label)}</p>
             <p className="text-xs text-muted-foreground">
-              {node.is_primary ? 'Primary' : 'Secondary'}
+              {node.is_primary ? tx('Primary') : tx('Secondary')}
             </p>
           </div>
         </div>
-        <button onClick={onClose} aria-label="Close" className="p-1 hover:bg-muted rounded">
+        <button onClick={onClose} aria-label={tx('Close')} className="p-1 hover:bg-muted rounded">
           <XMarkIcon className="h-4 w-4" />
         </button>
       </div>
 
       <div className="space-y-3 text-sm">
         <div>
-          <p className="text-muted-foreground">Identifier Hash</p>
+          <p className="text-muted-foreground">{tx('Identifier Hash')}</p>
           <p className="font-mono text-xs break-all">{node.hash}</p>
         </div>
         <div>
-          <p className="text-muted-foreground">Priority</p>
+          <p className="text-muted-foreground">{tx('Priority')}</p>
           <p className="font-medium">{node.priority}</p>
         </div>
         <div>
-          <p className="text-muted-foreground">Status</p>
+          <p className="text-muted-foreground">{tx('Status')}</p>
           <p className="font-medium">
-            {node.is_primary ? 'Primary Identifier' : 'Linked Identifier'}
+            {node.is_primary ? tx('Primary Identifier') : tx('Linked Identifier')}
           </p>
         </div>
       </div>
@@ -225,7 +226,7 @@ function MergeHistory({ profileId }: { profileId: string }) {
   if (!data?.merges || data.merges.length === 0) {
     return (
       <p className="text-sm text-muted-foreground py-4 text-center">
-        No merge history for this profile
+        {tx('No merge history for this profile')}
       </p>
     );
   }
@@ -236,18 +237,18 @@ function MergeHistory({ profileId }: { profileId: string }) {
         <div key={merge.id} className="p-3 bg-muted/50 rounded-lg">
           <div className="flex items-center justify-between mb-1">
             <span className="text-sm font-medium capitalize">
-              {merge.merge_reason.replace('_', ' ')}
+              {tx(merge.merge_reason.replace('_', ' '))}
             </span>
             <span className="text-xs text-muted-foreground">
-              {new Date(merge.created_at).toLocaleDateString()}
+              {new Date(merge.created_at).toLocaleDateString(dateLocale())}
             </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            Merged {merge.merged_event_count} events, {merge.merged_identifier_count} identifiers
+            {tx('Merged {{merged_event_count}} events, {{merged_identifier_count}} identifiers', { merged_event_count: merge.merged_event_count, merged_identifier_count: merge.merged_identifier_count })}
           </p>
           {merge.is_rolled_back && (
             <span className="mt-1 inline-block px-2 py-0.5 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded text-xs">
-              Rolled back
+              {tx('Rolled back')}
             </span>
           )}
         </div>
@@ -308,35 +309,35 @@ export default function CDPIdentityGraph() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Identity Graph</h1>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Unify customer identities across devices, channels, and sessions into a single golden profile. The Identity Graph resolves emails, phone numbers, device IDs, and anonymous visitors to give you a complete 360° view of each customer.</p>
+          <h1 className="text-2xl font-bold">{tx('Identity Graph')}</h1>
+          <p className="text-muted-foreground mt-1 max-w-3xl">{tx('Unify customer identities across devices, channels, and sessions into a single golden profile. The Identity Graph resolves emails, phone numbers, device IDs, and anonymous visitors to give you a complete 360° view of each customer.')}</p>
         </div>
       </div>
 
       {/* Search */}
       <div className="flex gap-3">
         <div className="relative flex-1 max-w-md">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            placeholder="Enter profile ID..."
-            className="w-full pl-10 pr-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none font-mono text-sm"
+            placeholder={tx('Enter profile ID...')}
+            className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none font-mono text-sm"
           />
         </div>
         <button
           onClick={handleSearch}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
         >
-          Load Graph
+          {tx('Load Graph')}
         </button>
         {profileId && (
           <button
             onClick={() => refetch()}
             className="p-2 border rounded-lg hover:bg-muted transition-colors"
-            title="Refresh"
+            title={tx('Refresh')}
           >
             <ArrowPathIcon className="h-5 w-5" />
           </button>
@@ -354,8 +355,7 @@ export default function CDPIdentityGraph() {
               <div>
                 <p className="font-semibold font-mono">{profile.id.slice(0, 16)}...</p>
                 <p className="text-sm text-muted-foreground capitalize">
-                  {profile.lifecycle_stage} | {profile.total_events} events | $
-                  {profile.total_revenue.toLocaleString()} revenue
+                  {tx('{{lifecycle_stage}} | {{total_events}} events | ${{total_revenue}} revenue', { lifecycle_stage: tx(profile.lifecycle_stage), total_events: profile.total_events, total_revenue: profile.total_revenue.toLocaleString() })}
                 </p>
               </div>
             </div>
@@ -367,7 +367,7 @@ export default function CDPIdentityGraph() {
                   showMergeHistory ? 'bg-primary/10 border-primary' : 'hover:bg-muted'
                 )}
               >
-                Merge History
+                {tx('Merge History')}
               </button>
             </div>
           </div>
@@ -384,8 +384,8 @@ export default function CDPIdentityGraph() {
           {!profileId ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground">
               <ShareIcon className="h-16 w-16 mb-4 opacity-50" />
-              <p className="text-lg font-medium">Enter a Profile ID</p>
-              <p className="text-sm">to visualize identity connections</p>
+              <p className="text-lg font-medium">{tx('Enter a Profile ID')}</p>
+              <p className="text-sm">{tx('to visualize identity connections')}</p>
             </div>
           ) : graphLoading ? (
             <div className="absolute inset-0 flex items-center justify-center">
@@ -436,8 +436,8 @@ export default function CDPIdentityGraph() {
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground">
               <InformationCircleIcon className="h-16 w-16 mb-4 opacity-50" />
-              <p className="text-lg font-medium">No Identity Graph Data</p>
-              <p className="text-sm">This profile has no linked identifiers</p>
+              <p className="text-lg font-medium">{tx('No Identity Graph Data')}</p>
+              <p className="text-sm">{tx('This profile has no linked identifiers')}</p>
             </div>
           )}
         </div>
@@ -447,14 +447,14 @@ export default function CDPIdentityGraph() {
           {/* Graph Stats */}
           {graphData && (
             <div className="bg-card rounded-xl border p-4">
-              <h3 className="font-semibold mb-3">Graph Statistics</h3>
+              <h3 className="font-semibold mb-3">{tx('Graph Statistics')}</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-muted-foreground">Identifiers</p>
+                  <p className="text-sm text-muted-foreground">{tx('Identifiers')}</p>
                   <p className="text-xl font-bold">{graphData.total_identifiers}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Connections</p>
+                  <p className="text-sm text-muted-foreground">{tx('Connections')}</p>
                   <p className="text-xl font-bold">{graphData.total_links}</p>
                 </div>
               </div>
@@ -463,7 +463,7 @@ export default function CDPIdentityGraph() {
 
           {/* Legend */}
           <div className="bg-card rounded-xl border p-4">
-            <h3 className="font-semibold mb-3">Legend</h3>
+            <h3 className="font-semibold mb-3">{tx('Legend')}</h3>
             <div className="space-y-2">
               {Object.entries(nodeConfig).map(([type, config]) => (
                 <div key={type} className="flex items-center gap-3">
@@ -475,18 +475,18 @@ export default function CDPIdentityGraph() {
                   >
                     <config.icon className="h-3 w-3 text-white" />
                   </div>
-                  <span className="text-sm">{config.label}</span>
+                  <span className="text-sm">{tx(config.label)}</span>
                 </div>
               ))}
             </div>
             <div className="mt-4 pt-4 border-t space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 <div className="h-4 w-8 border-2 border-muted-foreground/50" />
-                <span className="text-muted-foreground">High confidence</span>
+                <span className="text-muted-foreground">{tx('High confidence')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="h-4 w-8 border-2 border-muted-foreground/50 border-dashed" />
-                <span className="text-muted-foreground">Low confidence</span>
+                <span className="text-muted-foreground">{tx('Low confidence')}</span>
               </div>
             </div>
           </div>
@@ -494,7 +494,7 @@ export default function CDPIdentityGraph() {
           {/* Merge History */}
           {showMergeHistory && profileId && (
             <div className="bg-card rounded-xl border p-4">
-              <h3 className="font-semibold mb-3">Merge History</h3>
+              <h3 className="font-semibold mb-3">{tx('Merge History')}</h3>
               <MergeHistory profileId={profileId} />
             </div>
           )}

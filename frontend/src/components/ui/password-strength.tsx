@@ -6,6 +6,7 @@
 import { useMemo } from 'react';
 import { CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 interface PasswordStrengthProps {
   password: string;
@@ -57,8 +58,8 @@ export function PasswordStrength({ password, className }: PasswordStrengthProps)
       {/* Strength bar */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Password strength</span>
-          <span className={cn('font-medium', strength.color)}>{strength.label}</span>
+          <span className="text-muted-foreground">{tx('Password strength')}</span>
+          <span className={cn('font-medium', strength.color)}>{tx(strength.label)}</span>
         </div>
         <div
           className="h-1.5 bg-muted rounded-full overflow-hidden"
@@ -75,7 +76,7 @@ export function PasswordStrength({ password, className }: PasswordStrengthProps)
       </div>
 
       {/* Requirements checklist */}
-      <ul className="space-y-1.5" aria-label="Password requirements">
+      <ul className="space-y-1.5" aria-label={tx('Password requirements')}>
         {results.map((req) => (
           <li
             key={req.label}
@@ -89,8 +90,8 @@ export function PasswordStrength({ password, className }: PasswordStrengthProps)
             ) : (
               <XMarkIcon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             )}
-            <span>{req.label}</span>
-            <span className="sr-only">{req.passed ? '(met)' : '(not met)'}</span>
+            <span>{tx(req.label)}</span>
+            <span className="sr-only">{req.passed ? tx('(met)') : tx('(not met)')}</span>
           </li>
         ))}
       </ul>
@@ -119,14 +120,14 @@ export function PasswordStrengthBar({ password, className }: PasswordStrengthPro
         aria-valuenow={percentage}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`Password strength: ${strength.label}`}
+        aria-label={tx('Password strength: {{label}}', { label: tx(strength.label) })}
       >
         <div
           className={cn('h-full transition-[width] duration-300 rounded-full', strength.bgColor)}
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <span className={cn('text-xs', strength.color)}>{strength.label}</span>
+      <span className={cn('text-xs', strength.color)}>{tx(strength.label)}</span>
     </div>
   );
 }

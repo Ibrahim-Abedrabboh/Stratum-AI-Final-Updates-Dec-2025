@@ -34,7 +34,7 @@ export function BackgroundEffects({ className, showOrbs = true }: BackgroundEffe
           {/* Electric Violet Orb - Top Left */}
           <div
             className={cn(
-              'absolute top-1/4 left-1/4 w-96 h-96',
+              'absolute top-1/4 start-1/4 w-96 h-96',
               'bg-[#8B5CF6]/10 rounded-full blur-3xl', // 2026 Electric violet
               'animate-morph motion-reduce:animate-none'
             )}
@@ -43,7 +43,7 @@ export function BackgroundEffects({ className, showOrbs = true }: BackgroundEffe
           {/* Electric Cyan Orb - Bottom Right */}
           <div
             className={cn(
-              'absolute bottom-1/4 right-1/4 w-80 h-80',
+              'absolute bottom-1/4 end-1/4 w-80 h-80',
               'bg-[#00D4FF]/8 rounded-full blur-3xl', // 2026 Electric cyan
               'animate-morph motion-reduce:animate-none'
             )}
@@ -53,7 +53,7 @@ export function BackgroundEffects({ className, showOrbs = true }: BackgroundEffe
           {/* Coral Orb - Center Right */}
           <div
             className={cn(
-              'absolute top-1/2 right-1/3 w-64 h-64',
+              'absolute top-1/2 end-1/3 w-64 h-64',
               'bg-[#FF6B6B]/6 rounded-full blur-3xl', // 2026 Coral
               'animate-float motion-reduce:animate-none'
             )}
@@ -62,7 +62,7 @@ export function BackgroundEffects({ className, showOrbs = true }: BackgroundEffe
           {/* Neon Green Orb - Bottom Left (subtle) */}
           <div
             className={cn(
-              'absolute bottom-1/3 left-1/6 w-48 h-48',
+              'absolute bottom-1/3 start-1/6 w-48 h-48',
               'bg-[#00FF88]/4 rounded-full blur-3xl', // 2026 Neon green
               'animate-float motion-reduce:animate-none'
             )}

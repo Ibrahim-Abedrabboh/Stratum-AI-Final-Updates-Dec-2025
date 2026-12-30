@@ -25,6 +25,7 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type TabType = 'overview' | 'contacts' | 'deals' | 'writeback'
 
@@ -73,9 +74,9 @@ export default function Integrations() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">CRM Integrations</h1>
+          <h1 className="text-2xl font-bold">{tx('CRM Integrations')}</h1>
           <p className="text-muted-foreground">
-            Connect and manage your CRM platforms for enhanced attribution and data sync
+            {tx('Connect and manage your CRM platforms for enhanced attribution and data sync')}
           </p>
         </div>
         {hubspotConnection && (
@@ -85,7 +86,7 @@ export default function Integrations() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             <ArrowPathIcon className={cn('h-4 w-4', triggerSync.isPending && 'animate-spin')} />
-            Sync Now
+            {tx('Sync Now')}
           </button>
         )}
       </div>
@@ -104,7 +105,7 @@ export default function Integrations() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </nav>
@@ -115,7 +116,7 @@ export default function Integrations() {
         <div className="space-y-6">
           {/* Connection Status */}
           <div className="rounded-xl border bg-card p-6 shadow-card">
-            <h2 className="text-lg font-semibold mb-4">Connection Status</h2>
+            <h2 className="text-lg font-semibold mb-4">{tx('Connection Status')}</h2>
             {loadingConnections ? (
               <div className="animate-pulse h-20 bg-muted rounded-lg" />
             ) : hubspotConnection ? (
@@ -125,25 +126,25 @@ export default function Integrations() {
                     <LinkIcon className="h-6 w-6 text-orange-600" />
                   </div>
                   <div>
-                    <p className="font-medium">HubSpot</p>
+                    <p className="font-medium">{tx('HubSpot')}</p>
                     <p className="text-sm text-muted-foreground">
-                      Portal: {hubspotConnection.provider_account_name ||
+                      {tx('Portal: {{provider_account_name}}', { provider_account_name: hubspotConnection.provider_account_name ||
                         hubspotConnection.provider_account_id ||
-                        '-'}
+                        '-' })}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   {getStatusIcon(hubspotConnection.status)}
-                  <span className="text-sm capitalize">{hubspotConnection.status}</span>
+                  <span className="text-sm capitalize">{tx(hubspotConnection.status)}</span>
                 </div>
               </div>
             ) : (
               <div className="text-center py-8">
                 <LinkIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No CRM connected</p>
+                <p className="text-muted-foreground">{tx('No CRM connected')}</p>
                 <button className="mt-4 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
-                  Connect HubSpot
+                  {tx('Connect HubSpot')}
                 </button>
               </div>
             )}
@@ -158,7 +159,7 @@ export default function Integrations() {
                     <UserGroupIcon className="h-5 w-5 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Contacts (last sync)</p>
+                    <p className="text-sm text-muted-foreground">{tx('Contacts (last sync)')}</p>
                     <p className="text-2xl font-bold">
                       {(hubspotConnection.last_sync_contacts_count ?? 0).toLocaleString()}
                     </p>
@@ -171,7 +172,7 @@ export default function Integrations() {
                     <CurrencyDollarIcon className="h-5 w-5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Deals (last sync)</p>
+                    <p className="text-sm text-muted-foreground">{tx('Deals (last sync)')}</p>
                     <p className="text-2xl font-bold">
                       {(hubspotConnection.last_sync_deals_count ?? 0).toLocaleString()}
                     </p>
@@ -184,11 +185,11 @@ export default function Integrations() {
                     <ArrowPathIcon className="h-5 w-5 text-purple-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Last Sync</p>
+                    <p className="text-sm text-muted-foreground">{tx('Last Sync')}</p>
                     <p className="text-lg font-medium">
                       {hubspotConnection.last_sync_at
-                        ? new Date(hubspotConnection.last_sync_at).toLocaleString()
-                        : 'Never'}
+                        ? new Date(hubspotConnection.last_sync_at).toLocaleString(dateLocale())
+                        : tx('Never')}
                     </p>
                   </div>
                 </div>
@@ -199,26 +200,26 @@ export default function Integrations() {
           {/* Pipeline Summary */}
           {pipelineSummary && (
             <div className="rounded-xl border bg-card p-6 shadow-card">
-              <h2 className="text-lg font-semibold mb-4">Pipeline Overview</h2>
+              <h2 className="text-lg font-semibold mb-4">{tx('Pipeline Overview')}</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-sm text-muted-foreground">Open Pipeline</p>
+                  <p className="text-sm text-muted-foreground">{tx('Open Pipeline')}</p>
                   <p className="text-xl font-bold">
                     ${(pipelineSummary.total_pipeline_value ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Won Value</p>
+                  <p className="text-sm text-muted-foreground">{tx('Won Value')}</p>
                   <p className="text-xl font-bold">
                     ${(pipelineSummary.total_won_value ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Open Deals</p>
+                  <p className="text-sm text-muted-foreground">{tx('Open Deals')}</p>
                   <p className="text-xl font-bold">{openDealCount}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Won Deals</p>
+                  <p className="text-sm text-muted-foreground">{tx('Won Deals')}</p>
                   <p className="text-xl font-bold">{pipelineSummary.won_deal_count ?? 0}</p>
                 </div>
               </div>
@@ -233,11 +234,11 @@ export default function Integrations() {
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium">Contact</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Source</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Stage</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Touchpoints</th>
-                <th className="px-4 py-3 text-right text-sm font-medium">Last Touch</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Contact')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Source')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Stage')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Touchpoints')}</th>
+                <th className="px-4 py-3 text-end text-sm font-medium">{tx('Last Touch')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -251,13 +252,13 @@ export default function Integrations() {
                   <td className="px-4 py-3 text-sm">{contact.lead_source || '-'}</td>
                   <td className="px-4 py-3">
                     <span className="px-2 py-1 rounded-full text-xs bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
-                      {contact.lifecycle_stage || 'Lead'}
+                      {contact.lifecycle_stage || tx('Lead')}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm">{contact.touch_count ?? 0}</td>
-                  <td className="px-4 py-3 text-right text-sm">
+                  <td className="px-4 py-3 text-end text-sm">
                     {contact.last_touch_ts
-                      ? new Date(contact.last_touch_ts).toLocaleDateString()
+                      ? new Date(contact.last_touch_ts).toLocaleDateString(dateLocale())
                       : '-'}
                   </td>
                 </tr>
@@ -273,10 +274,10 @@ export default function Integrations() {
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium">Deal</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Stage</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Close Date</th>
-                <th className="px-4 py-3 text-right text-sm font-medium">Amount</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Deal')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Stage')}</th>
+                <th className="px-4 py-3 text-start text-sm font-medium">{tx('Close Date')}</th>
+                <th className="px-4 py-3 text-end text-sm font-medium">{tx('Amount')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -298,15 +299,15 @@ export default function Integrations() {
                           'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
                       )}
                     >
-                      {deal.stage_normalized || deal.stage || '-'}
+                      {tx(deal.stage_normalized) || deal.stage || '-'}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    {deal.close_date ? new Date(deal.close_date).toLocaleDateString() : '-'}
+                    {deal.close_date ? new Date(deal.close_date).toLocaleDateString(dateLocale()) : '-'}
                   </td>
                   {/* amount_cents is the canonical column; the float `amount`
                       is deprecated in the model and unfit for arithmetic. */}
-                  <td className="px-4 py-3 text-right font-medium">
+                  <td className="px-4 py-3 text-end font-medium">
                     {deal.currency} {((deal.amount_cents ?? 0) / 100).toLocaleString()}
                   </td>
                 </tr>
@@ -322,9 +323,9 @@ export default function Integrations() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-lg font-semibold">HubSpot Writeback</h2>
+                <h2 className="text-lg font-semibold">{tx('HubSpot Writeback')}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Automatically sync attribution data back to HubSpot properties
+                  {tx('Automatically sync attribution data back to HubSpot properties')}
                 </p>
               </div>
               <label className="flex items-center gap-2 cursor-pointer">
@@ -334,43 +335,43 @@ export default function Integrations() {
                   onChange={(e) => updateWriteback.mutate({ enabled: e.target.checked })}
                   className="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary"
                 />
-                <span className="text-sm font-medium">Enable Writeback</span>
+                <span className="text-sm font-medium">{tx('Enable Writeback')}</span>
               </label>
             </div>
 
             {writebackConfig?.enabled && (
               <div className="space-y-4">
                 <div className="p-4 rounded-lg bg-muted/50">
-                  <h3 className="font-medium mb-2">Property Mappings</h3>
+                  <h3 className="font-medium mb-2">{tx('Property Mappings')}</h3>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">First Touch Channel</span>
-                      <span>stratum_first_touch_channel</span>
+                      <span className="text-muted-foreground">{tx('First Touch Channel')}</span>
+                      <span>{tx('stratum_first_touch_channel')}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Last Touch Channel</span>
-                      <span>stratum_last_touch_channel</span>
+                      <span className="text-muted-foreground">{tx('Last Touch Channel')}</span>
+                      <span>{tx('stratum_last_touch_channel')}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Attributed Revenue</span>
-                      <span>stratum_attributed_revenue</span>
+                      <span className="text-muted-foreground">{tx('Attributed Revenue')}</span>
+                      <span>{tx('stratum_attributed_revenue')}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-lg bg-muted/50">
-                  <h3 className="font-medium mb-2">Sync Status</h3>
+                  <h3 className="font-medium mb-2">{tx('Sync Status')}</h3>
                   <div className="flex items-center gap-2">
                     <CheckCircleIcon className="h-5 w-5 text-emerald-500" />
                     <span className="text-sm">
-                      Last synced: {writebackConfig.last_sync_at
-                        ? new Date(writebackConfig.last_sync_at).toLocaleString()
-                        : 'Never'}
+                      {tx('Last synced: {{last_sync_at}}', { last_sync_at: writebackConfig.last_sync_at
+                        ? new Date(writebackConfig.last_sync_at).toLocaleString(dateLocale())
+                        : tx('Never') })}
                     </span>
                   </div>
                   {(writebackConfig.last_sync_errors ?? 0) > 0 && (
                     <p className="text-sm text-amber-600 mt-2">
-                      {writebackConfig.last_sync_errors} sync errors
+                      {tx('{{last_sync_errors}} sync errors', { last_sync_errors: writebackConfig.last_sync_errors })}
                     </p>
                   )}
                 </div>

@@ -6,6 +6,7 @@
  */
 
 import { ClockIcon } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 interface IdleTimeoutWarningProps {
   secondsLeft: number;
@@ -20,18 +21,18 @@ export default function IdleTimeoutWarning({ secondsLeft, onStay }: IdleTimeoutW
           <ClockIcon className="w-7 h-7 text-amber-500" />
         </div>
 
-        <h3 className="text-lg font-bold text-white mb-2">Session Expiring</h3>
+        <h3 className="text-lg font-bold text-white mb-2">{tx('Session Expiring')}</h3>
         <p className="text-sm text-foreground/50 mb-4">
-          You will be logged out in{' '}
+          {tx('You will be logged out in')}{' '}
           <span className="text-amber-400 font-bold tabular-nums">{secondsLeft}s</span>{' '}
-          due to inactivity.
+          {tx('due to inactivity.')}
         </p>
 
         <button
           onClick={onStay}
           className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition-colors"
         >
-          Stay Logged In
+          {tx('Stay Logged In')}
         </button>
       </div>
     </div>

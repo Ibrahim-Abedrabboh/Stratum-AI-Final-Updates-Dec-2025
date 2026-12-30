@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Info, HelpCircle, X, ExternalLink, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 type TooltipPosition = 'top' | 'bottom' | 'left' | 'right'
 
@@ -197,7 +198,7 @@ export function SmartTooltip({
             <div className="p-3">
               {title && (
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-semibold text-sm">{title}</h4>
+                  <h4 className="font-semibold text-sm">{tx(title)}</h4>
                   {trigger === 'click' && (
                     <button
                       onClick={() => setIsVisible(false)}
@@ -208,7 +209,7 @@ export function SmartTooltip({
                   )}
                 </div>
               )}
-              <div className="text-sm text-muted-foreground">{content}</div>
+              <div className="text-sm text-muted-foreground">{tx(content)}</div>
               {learnMoreUrl && (
                 <a
                   href={learnMoreUrl}
@@ -216,7 +217,7 @@ export function SmartTooltip({
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline"
                 >
-                  Learn more
+                  {tx('Learn more')}
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
@@ -245,14 +246,14 @@ export function ContextualHelp({
   return (
     <SmartTooltip
       trigger="click"
-      title={term}
+      title={tx(term)}
       learnMoreUrl={learnMoreUrl}
       content={
         <div className="space-y-2">
-          <p>{definition}</p>
+          <p>{tx(definition)}</p>
           {example && (
             <div className="mt-2 p-2 rounded bg-muted text-xs">
-              <span className="font-medium">Example:</span> {example}
+              <span className="font-medium">{tx('Example:')}</span> {tx(example)}
             </div>
           )}
         </div>
@@ -261,7 +262,7 @@ export function ContextualHelp({
       iconType="help"
     >
       <span className="border-b border-dashed border-muted-foreground cursor-help">
-        {term}
+        {tx(term)}
       </span>
     </SmartTooltip>
   )
@@ -286,13 +287,13 @@ export function MetricTooltip({
   return (
     <SmartTooltip
       position="bottom"
-      title={metric}
+      title={tx(metric)}
       content={
         <div className="space-y-2">
-          <p>{explanation}</p>
+          <p>{tx(explanation)}</p>
           {benchmark && (
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Industry benchmark:</span>
+              <span className="text-muted-foreground">{tx('Industry benchmark:')}</span>
               <span className="font-medium">{benchmark}</span>
             </div>
           )}
@@ -309,10 +310,10 @@ export function MetricTooltip({
               </span>
               <span className="text-muted-foreground">
                 {trend === 'up'
-                  ? 'Above average'
+                  ? tx('Above average')
                   : trend === 'down'
-                  ? 'Below average'
-                  : 'On par with average'}
+                  ? tx('Below average')
+                  : tx('On par with average')}
               </span>
             </div>
           )}
@@ -351,7 +352,7 @@ export function FeatureDiscovery({
           setDismissed(true)
           onDismiss?.()
         }}
-        className="absolute top-2 right-2 p-1 rounded hover:bg-primary/10"
+        className="absolute top-2 end-2 p-1 rounded hover:bg-primary/10"
       >
         <X className="w-4 h-4" />
       </button>
@@ -361,8 +362,8 @@ export function FeatureDiscovery({
           <Sparkles className="w-5 h-5 text-primary" />
         </div>
         <div className="flex-1">
-          <h4 className="font-semibold text-sm mb-1">{feature}</h4>
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <h4 className="font-semibold text-sm mb-1">{tx(feature)}</h4>
+          <p className="text-sm text-muted-foreground">{tx(description)}</p>
           {steps && steps.length > 0 && (
             <ul className="mt-2 space-y-1">
               {steps.map((step, i) => (
@@ -370,8 +371,8 @@ export function FeatureDiscovery({
                   key={i}
                   className="flex items-center gap-2 text-xs text-muted-foreground"
                 >
-                  <ChevronRight className="w-3 h-3 text-primary" />
-                  {step}
+                  <ChevronRight className="rtl-flip w-3 h-3 text-primary" />
+                  {tx(step)}
                 </li>
               ))}
             </ul>

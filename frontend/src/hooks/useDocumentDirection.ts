@@ -9,12 +9,16 @@ import { useTranslation } from 'react-i18next';
 // Languages that use RTL direction
 const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur'];
 
+// Browsers report regional codes such as ar-SA, so compare the base language.
+const isRTLLanguage = (language: string | undefined) =>
+  RTL_LANGUAGES.includes(language?.split('-')[0] ?? '');
+
 export function useDocumentDirection() {
   const { i18n } = useTranslation();
 
   useEffect(() => {
     const currentLang = i18n.language;
-    const isRTL = RTL_LANGUAGES.includes(currentLang);
+    const isRTL = isRTLLanguage(currentLang);
     const direction = isRTL ? 'rtl' : 'ltr';
 
     // Update HTML attributes
@@ -37,8 +41,8 @@ export function useDocumentDirection() {
 
   return {
     language: i18n.language,
-    direction: RTL_LANGUAGES.includes(i18n.language) ? 'rtl' : 'ltr',
-    isRTL: RTL_LANGUAGES.includes(i18n.language),
+    direction: isRTLLanguage(i18n.language) ? 'rtl' : 'ltr',
+    isRTL: isRTLLanguage(i18n.language),
   };
 }
 

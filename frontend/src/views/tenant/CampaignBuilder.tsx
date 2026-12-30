@@ -28,6 +28,7 @@ import {
   useUpdateCampaignDraft,
   useCampaignDraft,
 } from '@/api/campaignBuilder'
+import { tx } from '@/i18n/tx'
 
 type Platform = 'meta' | 'google' | 'tiktok' | 'snapchat'
 type BudgetType = 'daily' | 'lifetime'
@@ -312,7 +313,7 @@ export default function CampaignBuilder() {
     platform: draft.platform || 'meta',
     ad_account_id: draft.adAccountId,
     name: draft.name,
-    description: `${draft.objective} campaign`,
+    description: tx('{{objective}} campaign', { objective: tx(draft.objective) }),
     draft_json: {
       objective: draft.objective,
       budget: draft.budget,
@@ -333,12 +334,12 @@ export default function CampaignBuilder() {
     try {
       if (currentDraftId) await updateSavedDraft.mutateAsync(draftPayload())
       else await createDraft.mutateAsync(draftPayload())
-      toast({ title: 'Draft saved' })
+      toast({ title: tx('Draft saved') })
       navigate(`/app/${tenantId}/campaigns/drafts`)
     } catch {
       toast({
-        title: 'Draft not saved',
-        description: 'Your changes are still on this page. Try again.',
+        title: tx('Draft not saved'),
+        description: tx('Your changes are still on this page. Try again.'),
         variant: 'destructive',
       })
     }
@@ -355,14 +356,14 @@ export default function CampaignBuilder() {
         await updateSavedDraft.mutateAsync(draftPayload())
       }
       await submitDraft.mutateAsync(id)
-      toast({ title: 'Submitted for approval' })
+      toast({ title: tx('Submitted for approval') })
       navigate(`/app/${tenantId}/campaigns/drafts`)
     } catch {
       toast({
-        title: 'Not submitted for approval',
+        title: tx('Not submitted for approval'),
         description: id
-          ? 'The draft is saved, but it was not submitted. Try again.'
-          : 'The draft was not saved. Try again.',
+          ? tx('The draft is saved, but it was not submitted. Try again.')
+          : tx('The draft was not saved. Try again.'),
         variant: 'destructive',
       })
     }
@@ -374,10 +375,10 @@ export default function CampaignBuilder() {
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-4">Select Platform</h3>
+              <h3 className="text-lg font-semibold mb-4">{tx('Select Platform')}</h3>
               {isEditing && (
                 <p className="mb-4 text-sm text-muted-foreground">
-                  The platform and ad account of a saved draft cannot be changed.
+                  {tx('The platform and ad account of a saved draft cannot be changed.')}
                 </p>
               )}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -396,7 +397,7 @@ export default function CampaignBuilder() {
                     <div className="h-12 w-12 mx-auto rounded-lg bg-muted flex items-center justify-center mb-2">
                       <span className="text-xl font-bold">{p.charAt(0).toUpperCase()}</span>
                     </div>
-                    <span className="font-medium capitalize">{p}</span>
+                    <span className="font-medium capitalize">{tx(p)}</span>
                   </button>
                 ))}
               </div>
@@ -404,7 +405,7 @@ export default function CampaignBuilder() {
 
             {draft.platform && (
               <div>
-                <h3 className="text-lg font-semibold mb-4">Select Ad Account</h3>
+                <h3 className="text-lg font-semibold mb-4">{tx('Select Ad Account')}</h3>
                 {adAccounts.filter(acc => acc.platform === draft.platform).length > 0 ? (
                   <div className="space-y-2">
                     {adAccounts
@@ -415,25 +416,25 @@ export default function CampaignBuilder() {
                           onClick={() => updateDraft('adAccountId', acc.id)}
                           disabled={isEditing}
                           className={cn(
-                            'disabled:cursor-not-allowed disabled:opacity-60 w-full p-4 rounded-lg border-2 text-left transition-all',
+                            'disabled:cursor-not-allowed disabled:opacity-60 w-full p-4 rounded-lg border-2 text-start transition-all',
                             draft.adAccountId === acc.id
                               ? 'border-primary bg-primary/5'
                               : 'border-border hover:border-primary/50'
                           )}
                         >
-                          <p className="font-medium">{acc.name}</p>
+                          <p className="font-medium">{tx(acc.name)}</p>
                           <p className="text-sm text-muted-foreground">{acc.id}</p>
                         </button>
                       ))}
                   </div>
                 ) : (
                   <div className="rounded-lg border-2 border-dashed border-border p-6 text-center">
-                    <p className="text-muted-foreground">No ad accounts found for {draft.platform}.</p>
+                    <p className="text-muted-foreground">{tx('No ad accounts found for {{platform}}.', { platform: tx(draft.platform) })}</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Connect your {draft.platform.charAt(0).toUpperCase() + draft.platform.slice(1)} account first from the{' '}
+                      {tx('Connect your {{platform}} account first from the', { platform: draft.platform.charAt(0).toUpperCase() + draft.platform.slice(1) })}{' '}
                       <a href={`/app/${tenantId}/campaigns/connect`} className="text-primary hover:underline">
-                        Connect Platforms
-                      </a>{' '}page.
+                        {tx('Connect Platforms')}
+                      </a>{' '}{tx('page.')}
                     </p>
                   </div>
                 )}
@@ -446,32 +447,32 @@ export default function CampaignBuilder() {
         return (
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium mb-2">Campaign Name</label>
+              <label className="block text-sm font-medium mb-2">{tx('Campaign Name')}</label>
               <input
                 type="text"
                 value={draft.name}
                 onChange={(e) => updateDraft('name', e.target.value)}
-                placeholder="Enter campaign name..."
+                placeholder={tx('Enter campaign name...')}
                 className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-4">Campaign Objective</label>
+              <label className="block text-sm font-medium mb-4">{tx('Campaign Objective')}</label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {objectives.map((obj) => (
                   <button
                     key={obj.value}
                     onClick={() => updateDraft('objective', obj.value)}
                     className={cn(
-                      'p-4 rounded-lg border-2 text-left transition-colors',
+                      'p-4 rounded-lg border-2 text-start transition-colors',
                       draft.objective === obj.value
                         ? 'border-primary bg-primary/5'
                         : 'border-border hover:border-primary/50'
                     )}
                   >
-                    <p className="font-medium">{obj.label}</p>
-                    <p className="text-sm text-muted-foreground">{obj.description}</p>
+                    <p className="font-medium">{tx(obj.label)}</p>
+                    <p className="text-sm text-muted-foreground">{tx(obj.description)}</p>
                   </button>
                 ))}
               </div>
@@ -483,7 +484,7 @@ export default function CampaignBuilder() {
         return (
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium mb-4">Budget Type</label>
+              <label className="block text-sm font-medium mb-4">{tx('Budget Type')}</label>
               <div className="flex gap-4">
                 {(['daily', 'lifetime'] as BudgetType[]).map((type) => (
                   <button
@@ -496,7 +497,7 @@ export default function CampaignBuilder() {
                         : 'border-border hover:border-primary/50'
                     )}
                   >
-                    <p className="font-medium capitalize">{type} Budget</p>
+                    <p className="font-medium capitalize">{tx('{{type}} Budget', { type: tx(type) })}</p>
                   </button>
                 ))}
               </div>
@@ -504,7 +505,7 @@ export default function CampaignBuilder() {
 
             <div>
               <label className="block text-sm font-medium mb-2">
-                {draft.budget.type === 'daily' ? 'Daily Budget' : 'Total Budget'} ({draft.budget.currency})
+                {draft.budget.type === 'daily' ? tx('Daily Budget') : tx('Total Budget')} ({draft.budget.currency})
               </label>
               <input
                 type="number"
@@ -517,7 +518,7 @@ export default function CampaignBuilder() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Start Date</label>
+                <label className="block text-sm font-medium mb-2">{tx('Start Date')}</label>
                 <input
                   type="date"
                   value={draft.schedule.start}
@@ -526,7 +527,7 @@ export default function CampaignBuilder() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">End Date (Optional)</label>
+                <label className="block text-sm font-medium mb-2">{tx('End Date (Optional)')}</label>
                 <input
                   type="date"
                   value={draft.schedule.end || ''}
@@ -541,9 +542,9 @@ export default function CampaignBuilder() {
               <div className="flex items-start gap-3 p-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
                 <ExclamationTriangleIcon className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-amber-800 dark:text-amber-200">Budget Guardrail</p>
+                  <p className="font-medium text-amber-800 dark:text-amber-200">{tx('Budget Guardrail')}</p>
                   <p className="text-sm text-amber-700 dark:text-amber-300">
-                    This campaign requires approval for budgets over SAR 1,000/day
+                    {tx('This campaign requires approval for budgets over SAR 1,000/day')}
                   </p>
                 </div>
               </div>
@@ -555,20 +556,20 @@ export default function CampaignBuilder() {
         return (
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium mb-2">Target Locations</label>
+              <label className="block text-sm font-medium mb-2">{tx('Target Locations')}</label>
               <input
                 type="text"
-                placeholder="e.g., Saudi Arabia, UAE, Egypt..."
+                placeholder={tx('e.g., Saudi Arabia, UAE, Egypt...')}
                 className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Separate multiple locations with commas
+                {tx('Separate multiple locations with commas')}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Minimum Age</label>
+                <label className="block text-sm font-medium mb-2">{tx('Minimum Age')}</label>
                 <input
                   type="number"
                   value={draft.targeting.ageMin}
@@ -579,7 +580,7 @@ export default function CampaignBuilder() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Maximum Age</label>
+                <label className="block text-sm font-medium mb-2">{tx('Maximum Age')}</label>
                 <input
                   type="number"
                   value={draft.targeting.ageMax}
@@ -592,7 +593,7 @@ export default function CampaignBuilder() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-4">Gender Targeting</label>
+              <label className="block text-sm font-medium mb-4">{tx('Gender Targeting')}</label>
               <div className="flex gap-4">
                 {[
                   { value: 'all', label: 'All' },
@@ -609,7 +610,7 @@ export default function CampaignBuilder() {
                         : 'border-border hover:border-primary/50'
                     )}
                   >
-                    {gender.label}
+                    {tx(gender.label)}
                   </button>
                 ))}
               </div>
@@ -621,9 +622,9 @@ export default function CampaignBuilder() {
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold mb-2">Upload Ad Creatives</h3>
+              <h3 className="text-lg font-semibold mb-2">{tx('Upload Ad Creatives')}</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Upload images or videos for your ad. Supported formats: JPEG, PNG, GIF, WebP, MP4, WebM.
+                {tx('Upload images or videos for your ad. Supported formats: JPEG, PNG, GIF, WebP, MP4, WebM.')}
               </p>
 
               {/* Drag & Drop Zone */}
@@ -648,12 +649,12 @@ export default function CampaignBuilder() {
                   className="hidden"
                 />
                 <CloudArrowUpIcon className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <p className="font-medium">Drag and drop files here</p>
+                <p className="font-medium">{tx('Drag and drop files here')}</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  or click to browse
+                  {tx('or click to browse')}
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Max file size: 100MB
+                  {tx('Max file size: 100MB')}
                 </p>
               </div>
             </div>
@@ -661,7 +662,7 @@ export default function CampaignBuilder() {
             {/* Uploaded Assets */}
             {draft.creatives.length > 0 && (
               <div>
-                <h4 className="font-medium mb-3">Uploaded Assets ({draft.creatives.length})</h4>
+                <h4 className="font-medium mb-3">{tx('Uploaded Assets ({{count}})', { count: draft.creatives.length })}</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {draft.creatives.map((asset) => (
                     <div
@@ -687,18 +688,18 @@ export default function CampaignBuilder() {
                         )}
                         <button
                           onClick={() => removeAsset(asset.id)}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
+                          className="absolute top-2 end-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
                         >
                           <XMarkIcon className="h-4 w-4" />
                         </button>
-                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5">
+                        <div className="absolute bottom-2 start-2 flex items-center gap-1.5">
                           <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-xs flex items-center gap-1">
                             {asset.type === 'video' ? (
                               <VideoCameraIcon className="h-3 w-3" />
                             ) : (
                               <PhotoIcon className="h-3 w-3" />
                             )}
-                            {asset.type}
+                            {tx(asset.type)}
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-xs">
                             {formatFileSize(asset.size)}
@@ -715,35 +716,35 @@ export default function CampaignBuilder() {
                         {editingAsset === asset.id ? (
                           <div className="space-y-3">
                             <div>
-                              <label className="block text-xs font-medium mb-1">Headline</label>
+                              <label className="block text-xs font-medium mb-1">{tx('Headline')}</label>
                               <input
                                 type="text"
                                 value={asset.headline || ''}
                                 onChange={(e) => updateAsset(asset.id, { headline: e.target.value })}
-                                placeholder="Enter headline..."
+                                placeholder={tx('Enter headline...')}
                                 maxLength={40}
                                 className="w-full px-3 py-1.5 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                               />
                               <p className="text-xs text-muted-foreground mt-0.5">
-                                {(asset.headline || '').length}/40 characters
+                                {tx('{{count}}/40 characters', { count: (asset.headline || '').length })}
                               </p>
                             </div>
                             <div>
-                              <label className="block text-xs font-medium mb-1">Description</label>
+                              <label className="block text-xs font-medium mb-1">{tx('Description')}</label>
                               <textarea
                                 value={asset.description || ''}
                                 onChange={(e) => updateAsset(asset.id, { description: e.target.value })}
-                                placeholder="Enter description..."
+                                placeholder={tx('Enter description...')}
                                 maxLength={125}
                                 rows={2}
                                 className="w-full px-3 py-1.5 text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
                               />
                               <p className="text-xs text-muted-foreground mt-0.5">
-                                {(asset.description || '').length}/125 characters
+                                {tx('{{count}}/125 characters', { count: (asset.description || '').length })}
                               </p>
                             </div>
                             <div>
-                              <label className="block text-xs font-medium mb-1">Call to Action</label>
+                              <label className="block text-xs font-medium mb-1">{tx('Call to Action')}</label>
                               <select
                                 value={asset.callToAction || 'learn_more'}
                                 onChange={(e) => updateAsset(asset.id, { callToAction: e.target.value })}
@@ -751,7 +752,7 @@ export default function CampaignBuilder() {
                               >
                                 {callToActionOptions.map((cta) => (
                                   <option key={cta.value} value={cta.value}>
-                                    {cta.label}
+                                    {tx(cta.label)}
                                   </option>
                                 ))}
                               </select>
@@ -760,26 +761,26 @@ export default function CampaignBuilder() {
                               onClick={() => setEditingAsset(null)}
                               className="w-full py-1.5 text-sm font-medium rounded-lg bg-primary text-primary-foreground hover:opacity-90"
                             >
-                              Done
+                              {tx('Done')}
                             </button>
                           </div>
                         ) : (
                           <div className="space-y-2">
                             {asset.headline && (
                               <p className="text-sm text-muted-foreground">
-                                <span className="font-medium">Headline:</span> {asset.headline}
+                                <span className="font-medium">{tx('Headline:')}</span> {tx(asset.headline)}
                               </p>
                             )}
                             {asset.callToAction && (
                               <p className="text-xs text-muted-foreground">
-                                CTA: {callToActionOptions.find(c => c.value === asset.callToAction)?.label || asset.callToAction}
+                                {tx('CTA: {{label}}', { label: tx(callToActionOptions.find(c => c.value === asset.callToAction)?.label) || asset.callToAction })}
                               </p>
                             )}
                             <button
                               onClick={() => setEditingAsset(asset.id)}
                               className="text-xs text-primary hover:underline"
                             >
-                              Edit ad copy
+                              {tx('Edit ad copy')}
                             </button>
                           </div>
                         )}
@@ -794,39 +795,39 @@ export default function CampaignBuilder() {
             <div className="rounded-lg border bg-muted/30 p-4">
               <h4 className="font-medium mb-2 flex items-center gap-2">
                 <SparklesIcon className="h-4 w-4 text-primary" />
-                Platform Recommendations for {draft.platform ? draft.platform.charAt(0).toUpperCase() + draft.platform.slice(1) : 'Ads'}
+                {tx('Platform Recommendations for {{platform}}', { platform: draft.platform ? draft.platform.charAt(0).toUpperCase() + draft.platform.slice(1) : tx('Ads') })}
               </h4>
               <ul className="text-sm text-muted-foreground space-y-1">
                 {draft.platform === 'meta' && (
                   <>
-                    <li>- Image: 1080x1080px (1:1) or 1200x628px (1.91:1)</li>
-                    <li>- Video: 15-60 seconds, vertical (9:16) performs best</li>
-                    <li>- Keep text overlay under 20% of image area</li>
+                    <li>{tx('- Image: 1080x1080px (1:1) or 1200x628px (1.91:1)')}</li>
+                    <li>{tx('- Video: 15-60 seconds, vertical (9:16) performs best')}</li>
+                    <li>{tx('- Keep text overlay under 20% of image area')}</li>
                   </>
                 )}
                 {draft.platform === 'google' && (
                   <>
-                    <li>- Responsive display: 1200x628px, 300x250px, 728x90px</li>
-                    <li>- Video: 15-30 seconds, horizontal (16:9)</li>
-                    <li>- Include clear branding and call-to-action</li>
+                    <li>{tx('- Responsive display: 1200x628px, 300x250px, 728x90px')}</li>
+                    <li>{tx('- Video: 15-30 seconds, horizontal (16:9)')}</li>
+                    <li>{tx('- Include clear branding and call-to-action')}</li>
                   </>
                 )}
                 {draft.platform === 'tiktok' && (
                   <>
-                    <li>- Video: 9:16 aspect ratio, 9-15 seconds optimal</li>
-                    <li>- Use native-looking content for better engagement</li>
-                    <li>- Add captions as 80% of users watch without sound</li>
+                    <li>{tx('- Video: 9:16 aspect ratio, 9-15 seconds optimal')}</li>
+                    <li>{tx('- Use native-looking content for better engagement')}</li>
+                    <li>{tx('- Add captions as 80% of users watch without sound')}</li>
                   </>
                 )}
                 {draft.platform === 'snapchat' && (
                   <>
-                    <li>- Full screen vertical: 1080x1920px (9:16)</li>
-                    <li>- Video: 3-10 seconds for Story Ads</li>
-                    <li>- Keep branding subtle and authentic</li>
+                    <li>{tx('- Full screen vertical: 1080x1920px (9:16)')}</li>
+                    <li>{tx('- Video: 3-10 seconds for Story Ads')}</li>
+                    <li>{tx('- Keep branding subtle and authentic')}</li>
                   </>
                 )}
                 {!draft.platform && (
-                  <li>- Select a platform to see specific recommendations</li>
+                  <li>{tx('- Select a platform to see specific recommendations')}</li>
                 )}
               </ul>
             </div>
@@ -837,40 +838,40 @@ export default function CampaignBuilder() {
         return (
           <div className="space-y-6">
             <div className="rounded-xl border bg-card p-6">
-              <h3 className="text-lg font-semibold mb-4">Campaign Summary</h3>
+              <h3 className="text-lg font-semibold mb-4">{tx('Campaign Summary')}</h3>
               <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-sm text-muted-foreground">Platform</dt>
-                  <dd className="font-medium capitalize">{draft.platform || 'Not selected'}</dd>
+                  <dt className="text-sm text-muted-foreground">{tx('Platform')}</dt>
+                  <dd className="font-medium capitalize">{tx(draft.platform) || tx('Not selected')}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">Ad Account</dt>
-                  <dd className="font-medium">{draft.adAccountId || 'Not selected'}</dd>
+                  <dt className="text-sm text-muted-foreground">{tx('Ad Account')}</dt>
+                  <dd className="font-medium">{draft.adAccountId || tx('Not selected')}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">Campaign Name</dt>
-                  <dd className="font-medium">{draft.name || 'Not set'}</dd>
+                  <dt className="text-sm text-muted-foreground">{tx('Campaign Name')}</dt>
+                  <dd className="font-medium">{draft.name || tx('Not set')}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">Objective</dt>
-                  <dd className="font-medium capitalize">{draft.objective || 'Not selected'}</dd>
+                  <dt className="text-sm text-muted-foreground">{tx('Objective')}</dt>
+                  <dd className="font-medium capitalize">{tx(draft.objective) || tx('Not selected')}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">Budget</dt>
+                  <dt className="text-sm text-muted-foreground">{tx('Budget')}</dt>
                   <dd className="font-medium">
-                    {draft.budget.currency} {draft.budget.amount} / {draft.budget.type}
+                    {draft.budget.currency} {draft.budget.amount} / {tx(draft.budget.type)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">Schedule</dt>
+                  <dt className="text-sm text-muted-foreground">{tx('Schedule')}</dt>
                   <dd className="font-medium">
-                    {draft.schedule.start} - {draft.schedule.end || 'Ongoing'}
+                    {draft.schedule.start} - {draft.schedule.end || tx('Ongoing')}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">Ad Creatives</dt>
+                  <dt className="text-sm text-muted-foreground">{tx('Ad Creatives')}</dt>
                   <dd className="font-medium">
-                    {draft.creatives.length} asset{draft.creatives.length !== 1 ? 's' : ''} uploaded
+                    {tx('{{count}} asset{{s}} uploaded', { count: draft.creatives.length, s: draft.creatives.length !== 1 ? 's' : '' })}
                   </dd>
                 </div>
               </dl>
@@ -879,7 +880,7 @@ export default function CampaignBuilder() {
             {/* Creative Assets Preview */}
             {draft.creatives.length > 0 && (
               <div className="rounded-xl border bg-card p-6">
-                <h3 className="text-lg font-semibold mb-4">Ad Creatives Preview</h3>
+                <h3 className="text-lg font-semibold mb-4">{tx('Ad Creatives Preview')}</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {draft.creatives.map((asset) => (
                     <div key={asset.id} className="relative aspect-square rounded-lg overflow-hidden bg-muted">
@@ -898,8 +899,8 @@ export default function CampaignBuilder() {
                       )}
                       <div className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors" />
                       {asset.headline && (
-                        <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-                          <p className="text-xs text-white truncate">{asset.headline}</p>
+                        <div className="absolute bottom-0 start-0 end-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
+                          <p className="text-xs text-white truncate">{tx(asset.headline)}</p>
                         </div>
                       )}
                     </div>
@@ -912,12 +913,12 @@ export default function CampaignBuilder() {
             <div className="rounded-xl border bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/20 dark:to-indigo-950/20 p-6">
               <div className="flex items-center gap-2 mb-4">
                 <SparklesIcon className="h-5 w-5 text-purple-600" />
-                <h3 className="font-semibold text-purple-900 dark:text-purple-100">AI Insights</h3>
+                <h3 className="font-semibold text-purple-900 dark:text-purple-100">{tx('AI Insights')}</h3>
               </div>
               <ul className="space-y-2 text-sm text-purple-800 dark:text-purple-200">
-                <li>- Budget is within normal range for {draft.objective} campaigns</li>
-                <li>- Consider adding lookalike audiences for better reach</li>
-                <li>- Estimated ROAS based on similar campaigns: 3.5x - 4.2x</li>
+                <li>{tx('- Budget is within normal range for {{objective}} campaigns', { objective: tx(draft.objective) })}</li>
+                <li>{tx('- Consider adding lookalike audiences for better reach')}</li>
+                <li>{tx('- Estimated ROAS based on similar campaigns: 3.5x - 4.2x')}</li>
               </ul>
             </div>
           </div>
@@ -925,10 +926,10 @@ export default function CampaignBuilder() {
     }
   }
 
-  if (isEditing && existingDraft.isError) return <LoadError what="This draft" />
+  if (isEditing && existingDraft.isError) return <LoadError what={tx('This draft')} />
   if (isEditing && existingDraft.isLoading) {
     return (
-      <div role="status" aria-label="Loading" className="h-64 animate-pulse rounded-xl bg-muted" />
+      <div role="status" aria-label={tx('Loading')} className="h-64 animate-pulse rounded-xl bg-muted" />
     )
   }
 
@@ -937,10 +938,10 @@ export default function CampaignBuilder() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold">
-          {isEditing ? 'Edit Campaign Draft' : 'Create New Campaign'}
+          {isEditing ? tx('Edit Campaign Draft') : tx('Create New Campaign')}
         </h1>
         <p className="text-muted-foreground">
-          Step {currentStep + 1} of {steps.length}: {steps[currentStep].name}
+          {tx('Step {{currentStep}} of {{count}}: {{name}}', { currentStep: currentStep + 1, count: steps.length, name: tx(steps[currentStep].name) })}
         </p>
       </div>
 
@@ -992,8 +993,8 @@ export default function CampaignBuilder() {
           disabled={currentStep === 0}
           className="flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <ChevronLeftIcon className="h-5 w-5" />
-          Back
+          <ChevronLeftIcon className="rtl-flip h-5 w-5" />
+          {tx('Back')}
         </button>
 
         <div className="flex gap-3">
@@ -1001,7 +1002,7 @@ export default function CampaignBuilder() {
             onClick={handleSaveDraft}
             className="px-4 py-2 rounded-lg border hover:bg-accent transition-colors"
           >
-            Save Draft
+            {tx('Save Draft')}
           </button>
 
           {currentStep === steps.length - 1 ? (
@@ -1009,15 +1010,15 @@ export default function CampaignBuilder() {
               onClick={handleSubmitForApproval}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
-              Submit for Approval
+              {tx('Submit for Approval')}
             </button>
           ) : (
             <button
               onClick={handleNext}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
-              Next
-              <ChevronRightIcon className="h-5 w-5" />
+              {tx('Next')}
+              <ChevronRightIcon className="rtl-flip h-5 w-5" />
             </button>
           )}
         </div>

@@ -24,6 +24,7 @@ import {
   type MarketOpportunity,
   type CompetitorInsight,
 } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const compLevelConfig: Record<string, { color: string; bg: string }> = {
   low: { color: 'text-emerald-600', bg: 'bg-emerald-50' },
@@ -79,7 +80,7 @@ function PlatformRow({ pc }: { pc: PlatformCompetition }) {
 
   return (
     <div className={`border rounded-xl transition-colors ${open ? 'border-foreground/15' : ''}`}>
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 rounded-xl transition-colors">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
         <div className="w-10 h-10 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
           <BarChart3 className="w-5 h-5 text-muted-foreground/50" />
         </div>
@@ -87,37 +88,37 @@ function PlatformRow({ pc }: { pc: PlatformCompetition }) {
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm text-foreground">{pc.platform}</span>
             <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${clcfg.bg} ${clcfg.color}`}>
-              {pc.competition_level}
+              {tx(pc.competition_level)}
             </span>
           </div>
           <div className="flex gap-3 text-xs text-muted-foreground mt-0.5">
-            <span>{fmt(pc.your_spend)} spend</span>
-            <span>{pc.your_roas.toFixed(1)}x ROAS</span>
-            <span>CTR: {pc.your_ctr.toFixed(2)}%</span>
+            <span>{tx('{{your_spend}} spend', { your_spend: fmt(pc.your_spend) })}</span>
+            <span>{tx('{{your_roas}}x ROAS', { your_roas: pc.your_roas.toFixed(1) })}</span>
+            <span>{tx('CTR: {{your_ctr}}%', { your_ctr: pc.your_ctr.toFixed(2) })}</span>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <TrendIcon trend={pc.avg_cpc_trend} />
-          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="w-4 h-4 text-muted-foreground/50" />}
+          {open ? <ChevronDown className="w-4 h-4 text-muted-foreground/50" /> : <ChevronRight className="rtl-flip w-4 h-4 text-muted-foreground/50" />}
         </div>
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Competition</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Competition')}</div>
               <div className="text-sm font-bold text-foreground">{pc.competition_score.toFixed(0)}/100</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Opportunity</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Opportunity')}</div>
               <div className="text-sm font-bold text-emerald-600">{pc.opportunity_score.toFixed(0)}/100</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">CTR</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('CTR')}</div>
               <div className="text-sm font-bold text-foreground">{pc.your_ctr.toFixed(2)}%</div>
             </div>
             <div className="text-center p-2 bg-muted/30 rounded-lg">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Avg CPM</div>
+              <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Avg CPM')}</div>
               <div className="text-sm font-bold text-foreground">${pc.your_cpm.toFixed(2)}</div>
             </div>
           </div>
@@ -136,14 +137,14 @@ function OpportunityRow({ opp }: { opp: MarketOpportunity }) {
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">{opp.title}</span>
-          <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${icfg.bg} ${icfg.color}`}>{opp.potential_impact}</span>
+          <span className="text-sm font-semibold text-foreground">{tx(opp.title)}</span>
+          <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${icfg.bg} ${icfg.color}`}>{tx(opp.potential_impact)}</span>
         </div>
-        <div className="text-xs text-muted-foreground mt-0.5">{opp.description}</div>
-        <div className="text-xs text-emerald-600 font-semibold mt-1">{opp.action}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{tx(opp.description)}</div>
+        <div className="text-xs text-emerald-600 font-semibold mt-1">{tx(opp.action)}</div>
       </div>
-      <div className="text-right shrink-0">
-        <div className="text-xs text-muted-foreground/50">Confidence</div>
+      <div className="text-end shrink-0">
+        <div className="text-xs text-muted-foreground/50">{tx('Confidence')}</div>
         <div className="text-sm font-bold text-foreground">{opp.confidence.toFixed(0)}%</div>
       </div>
     </div>
@@ -159,8 +160,8 @@ function InsightRow({ insight }: { insight: CompetitorInsight }) {
         <Icon className={`w-4 h-4 ${cfg.color}`} />
       </div>
       <div className="flex-1">
-        <div className="text-sm font-semibold text-foreground">{insight.title}</div>
-        <div className="text-xs text-muted-foreground mt-0.5">{insight.description}</div>
+        <div className="text-sm font-semibold text-foreground">{tx(insight.title)}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">{tx(insight.description)}</div>
       </div>
       {insight.action_label && (
         <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-lg shrink-0 ${cfg.bg} ${cfg.color}`}>
@@ -207,9 +208,9 @@ export function CompetitorIntelCard() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-foreground">Competitive Pressure</h3>
+                <h3 className="font-semibold text-foreground">{tx('Competitive Pressure')}</h3>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">{data.summary}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{tx(data.summary)}</p>
             </div>
           </div>
         </div>
@@ -219,15 +220,15 @@ export function CompetitorIntelCard() {
             off 12.5% for a meta-only tenant, at any spend. */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Pressure</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Pressure')}</div>
             <PressureGauge pressure={data.competitive_pressure} />
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Your Spend</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Your Spend')}</div>
             <div className="text-lg font-bold text-foreground">{fmt(data.total_your_spend)}</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">Platforms</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Platforms')}</div>
             <div className="text-lg font-bold text-foreground">{data.platforms_tracked}</div>
           </div>
         </div>
@@ -242,8 +243,8 @@ export function CompetitorIntelCard() {
               tab === t.key ? 'border-rose-600 text-rose-600' : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
             }`}
           >
-            {t.label}
-            {t.count !== undefined && <span className="ml-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
+            {tx(t.label)}
+            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
           </button>
         ))}
       </div>

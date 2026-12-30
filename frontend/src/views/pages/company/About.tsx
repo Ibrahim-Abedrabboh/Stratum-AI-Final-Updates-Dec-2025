@@ -21,6 +21,7 @@ import {
   SparklesIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 const valueIcons = [ShieldCheckIcon, UserGroupIcon, ChartBarIcon, BoltIcon];
 
@@ -73,15 +74,15 @@ export default function About() {
       <SEO {...pageSEO.about} url="https://stratum-ai.com/about" />
 
       <MktHero
-        badge="About Us"
+        badge={tx('About Us')}
         badgeIcon={SparklesIcon}
-        title="Building the future of"
-        highlight="revenue operations"
-        subtitle="We're on a mission to help growth teams make smarter decisions with AI-powered intelligence and trust-gated automation."
+        title={tx('Building the future of')}
+        highlight={tx('revenue operations')}
+        subtitle={tx('We\'re on a mission to help growth teams make smarter decisions with AI-powered intelligence and trust-gated automation.')}
       >
         <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (
-            <MktStat key={stat.label} value={stat.value} label={stat.label} delay={i * 0.05} />
+            <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
           ))}
         </div>
       </MktHero>
@@ -90,23 +91,16 @@ export default function About() {
       <section className="pb-12">
         <div className="max-w-3xl mx-auto px-6 lg:px-8">
           <MktCard className="p-8 md:p-12">
-            <h2 className="text-h1 text-foreground font-semibold mb-6">Our Story</h2>
+            <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Our Story')}</h2>
             <div className="space-y-4 text-body text-muted-foreground leading-relaxed">
               <p>
-                Stratum AI was founded in 2024 by a team of marketing technologists who experienced
-                firsthand the chaos of managing campaigns across multiple platforms with unreliable
-                data.
+                {tx('Stratum AI was founded in 2024 by a team of marketing technologists who experienced firsthand the chaos of managing campaigns across multiple platforms with unreliable data.')}
               </p>
               <p>
-                We watched companies waste millions on automated optimizations that were based on
-                corrupted signals, delayed conversions, and incomplete attribution. The more
-                automated the system, the bigger the potential for disaster.
+                {tx('We watched companies waste millions on automated optimizations that were based on corrupted signals, delayed conversions, and incomplete attribution. The more automated the system, the bigger the potential for disaster.')}
               </p>
               <p>
-                That&apos;s why we built Stratum AI - a revenue operating system with trust at its
-                core. Our Trust-Gated Autopilot ensures that automations only execute when your data
-                is healthy, preventing costly mistakes while still enabling the speed and scale that
-                modern growth teams need.
+                {tx('That\'s why we built Stratum AI - a revenue operating system with trust at its core. Our Trust-Gated Autopilot ensures that automations only execute when your data is healthy, preventing costly mistakes while still enabling the speed and scale that modern growth teams need.')}
               </p>
             </div>
           </MktCard>
@@ -116,14 +110,14 @@ export default function About() {
       {/* Values */}
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <MktSectionHeader eyebrow="What drives us" title="Our" highlight="values" />
+          <MktSectionHeader eyebrow={tx('What drives us')} title={tx('Our')} highlight={tx('values')} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {values.map((value, i) => (
               <MktFeatureCard
                 key={value.title}
                 icon={valueIcons[i % valueIcons.length]}
-                title={value.title}
-                description={value.description}
+                title={tx(value.title)}
+                description={tx(value.description)}
                 delay={(i % 2) * 0.05}
               />
             ))}
@@ -134,7 +128,7 @@ export default function About() {
       {/* Team */}
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <MktSectionHeader eyebrow="The people" title="Leadership" highlight="team" />
+          <MktSectionHeader eyebrow={tx('The people')} title={tx('Leadership')} highlight={tx('team')} />
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
             {team.map((member, i) => (
               <MktCard key={member.name} className="p-6 text-center" delay={(i % 6) * 0.05}>
@@ -142,7 +136,7 @@ export default function About() {
                   {member.image}
                 </div>
                 <h3 className="text-h3 text-foreground font-semibold">{member.name}</h3>
-                <p className="mt-1 text-meta uppercase text-muted-foreground">{member.role}</p>
+                <p className="mt-1 text-meta uppercase text-muted-foreground">{tx(member.role)}</p>
               </MktCard>
             ))}
           </div>

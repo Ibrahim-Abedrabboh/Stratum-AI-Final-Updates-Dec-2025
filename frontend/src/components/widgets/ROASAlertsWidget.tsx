@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils'
 import { usePredictionAlerts } from '@/api/predictions'
 import { WidgetState } from './WidgetState'
+import { tx } from '@/i18n/tx'
 
 interface ROASAlertsWidgetProps {
   className?: string
@@ -90,22 +91,22 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
             <div className="relative">
               <Bell className="w-5 h-5 text-primary" />
               {criticalCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                <span className="absolute -top-1 -end-1 w-4 h-4 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                   {criticalCount}
                 </span>
               )}
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">ROAS Alerts</h3>
+              <h3 className="font-semibold text-foreground">{tx('ROAS Alerts')}</h3>
               <p className="text-xs text-muted-foreground">
-                {alerts.length} active alerts
+                {tx('{{count}} active alerts', { count: alerts.length })}
               </p>
             </div>
           </div>
           <button
             onClick={() => query.refetch()}
             disabled={query.isFetching}
-            aria-label="Refresh alerts"
+            aria-label={tx('Refresh alerts')}
             className="p-2 hover:bg-muted rounded-lg transition-colors disabled:opacity-50"
           >
             <RefreshCw className={cn('w-4 h-4', query.isFetching && 'animate-spin')} />
@@ -116,8 +117,8 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
         <div className="flex gap-2 mt-4">
           {[
             { value: 'all', label: 'All' },
-            { value: 'critical', label: `Critical (${criticalCount})` },
-            { value: 'opportunities', label: `Opportunities (${opportunityCount})` },
+            { value: 'critical', label: tx('Critical ({{criticalCount}})', { criticalCount }) },
+            { value: 'opportunities', label: tx('Opportunities ({{opportunityCount}})', { opportunityCount }) },
           ].map((tab) => (
             <button
               key={tab.value}
@@ -129,7 +130,7 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
                   : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </div>
@@ -138,7 +139,7 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
       {/* Alerts List */}
       <div className="p-4 space-y-3 max-h-80 overflow-y-auto">
         {filteredAlerts.length === 0 ? (
-          <WidgetState query={query} emptyMessage="No alerts" />
+          <WidgetState query={query} emptyMessage={tx('No alerts')} />
         ) : (
           filteredAlerts.map((alert, index) => {
             const config = severityConfig[alert.severity] || severityConfig.medium
@@ -160,22 +161,22 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className={cn('text-xs font-semibold uppercase', config.text)}>
-                        {config.label}
+                        {tx(config.label)}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {alert.type.replace(/_/g, ' ')}
+                        {tx(alert.type.replace(/_/g, ' '))}
                       </span>
                     </div>
                     <p className="font-medium text-sm text-foreground truncate">
                       {alert.campaign_name}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {alert.message}
+                      {tx(alert.message)}
                     </p>
                     {alert.recommendation && (
                       <div className="flex items-center gap-1 mt-2 text-xs text-primary">
-                        <ArrowRight className="w-3 h-3" />
-                        <span>{alert.recommendation}</span>
+                        <ArrowRight className="rtl-flip w-3 h-3" />
+                        <span>{tx(alert.recommendation)}</span>
                       </div>
                     )}
                   </div>
@@ -190,8 +191,8 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
       {alerts.length > limit && (
         <div className="px-6 py-3 border-t bg-muted/30">
           <button className="text-sm text-primary hover:underline flex items-center gap-1">
-            View all {alerts.length} alerts
-            <ArrowRight className="w-4 h-4" />
+            {tx('View all {{count}} alerts', { count: alerts.length })}
+            <ArrowRight className="rtl-flip w-4 h-4" />
           </button>
         </div>
       )}

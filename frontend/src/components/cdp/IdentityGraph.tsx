@@ -39,6 +39,7 @@ import {
   useMergeProfiles,
   useProfileMergeHistory,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Icon mapping for identifier types
 const IDENTIFIER_ICONS: Record<IdentifierType, React.ReactNode> = {
@@ -83,12 +84,12 @@ function GraphNode({ node, isSelected, isPrimary, onClick, position }: GraphNode
         {IDENTIFIER_ICONS[node.type]}
       </div>
       <div className="min-w-0">
-        <div className="text-xs text-muted-foreground uppercase tracking-wider">{node.type}</div>
+        <div className="text-xs text-muted-foreground uppercase tracking-wider">{tx(node.type)}</div>
         <div className="text-sm font-mono truncate max-w-28" title={node.hash}>
           {node.hash.slice(0, 12)}...
         </div>
       </div>
-      {isPrimary && <Shield className="w-4 h-4 text-primary ml-1" />}
+      {isPrimary && <Shield className="w-4 h-4 text-primary ms-1" />}
     </div>
   );
 }
@@ -163,30 +164,30 @@ function MergeHistoryItem({ merge }: MergeHistoryItemProps) {
       )}
     >
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-medium">{getReasonLabel(merge.merge_reason)}</span>
+        <span className="text-sm font-medium">{tx(getReasonLabel(merge.merge_reason))}</span>
         {merge.is_rolled_back ? (
           <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-xs font-medium">
-            Rolled Back
+            {tx('Rolled Back')}
           </span>
         ) : (
           <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-500 text-xs font-medium">
-            Active
+            {tx('Active')}
           </span>
         )}
       </div>
       <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
         <div>
-          <span className="block font-medium text-foreground">Events Merged</span>
+          <span className="block font-medium text-foreground">{tx('Events Merged')}</span>
           {merge.merged_event_count}
         </div>
         <div>
-          <span className="block font-medium text-foreground">Identifiers Merged</span>
+          <span className="block font-medium text-foreground">{tx('Identifiers Merged')}</span>
           {merge.merged_identifier_count}
         </div>
       </div>
       <div className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
         <Clock className="w-3 h-3" />
-        {new Date(merge.created_at).toLocaleString()}
+        {new Date(merge.created_at).toLocaleString(dateLocale())}
       </div>
     </div>
   );
@@ -258,9 +259,9 @@ export function IdentityGraphVisualization({
     return (
       <div className="flex flex-col items-center justify-center h-96 text-center">
         <AlertCircle className="w-12 h-12 text-muted-foreground mb-4" />
-        <h3 className="font-semibold mb-2">Profile Not Found</h3>
+        <h3 className="font-semibold mb-2">{tx('Profile Not Found')}</h3>
         <p className="text-sm text-muted-foreground">
-          Unable to load identity graph for this profile
+          {tx('Unable to load identity graph for this profile')}
         </p>
       </div>
     );
@@ -273,10 +274,10 @@ export function IdentityGraphVisualization({
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Network className="w-6 h-6 text-primary" />
-            Identity Graph
+            {tx('Identity Graph')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            {graph.total_identifiers} identifiers · {graph.total_links} links
+            {tx('{{total_identifiers}} identifiers · {{total_links}} links', { total_identifiers: graph.total_identifiers, total_links: graph.total_links })}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -288,7 +289,7 @@ export function IdentityGraphVisualization({
             )}
           >
             <History className="w-4 h-4" />
-            Merge History
+            {tx('Merge History')}
           </button>
           <button
             onClick={() => refetchGraph()}
@@ -303,7 +304,7 @@ export function IdentityGraphVisualization({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Graph visualization */}
         <div className="lg:col-span-2">
-          <div className="relative h-[400px] bg-card rounded-xl border overflow-hidden">
+          <div dir="ltr" className="relative h-[400px] bg-card rounded-xl border overflow-hidden">
             {/* Edges */}
             {graph.edges.map((edge, index) => {
               const fromPos = nodePositions[edge.source];
@@ -334,8 +335,8 @@ export function IdentityGraphVisualization({
             ))}
 
             {/* Legend */}
-            <div className="absolute bottom-3 left-3 p-3 bg-background/90 rounded-lg border text-xs space-y-2">
-              <div className="font-medium mb-2">Identifier Types</div>
+            <div className="absolute bottom-3 start-3 p-3 bg-background/90 rounded-lg border text-xs space-y-2">
+              <div className="font-medium mb-2">{tx('Identifier Types')}</div>
               {Object.entries(IDENTIFIER_ICONS).map(([type, icon]) => (
                 <div key={type} className="flex items-center gap-2">
                   <div
@@ -346,7 +347,7 @@ export function IdentityGraphVisualization({
                   >
                     {icon}
                   </div>
-                  <span className="capitalize">{type.replace('_', ' ')}</span>
+                  <span className="capitalize">{tx(type.replace('_', ' '))}</span>
                 </div>
               ))}
             </div>
@@ -360,25 +361,25 @@ export function IdentityGraphVisualization({
             <div className="p-4 rounded-xl border bg-card">
               <h3 className="font-medium flex items-center gap-2 mb-3">
                 <Shield className="w-4 h-4 text-primary" />
-                Canonical Identity
+                {tx('Canonical Identity')}
               </h3>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Type</span>
+                  <span className="text-muted-foreground">{tx('Type')}</span>
                   <span className="font-medium capitalize">
-                    {canonical.canonical_type || 'None'}
+                    {tx(canonical.canonical_type) || tx('None')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Priority Score</span>
+                  <span className="text-muted-foreground">{tx('Priority Score')}</span>
                   <span className="font-medium">{canonical.priority_score}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Verified</span>
+                  <span className="text-muted-foreground">{tx('Verified')}</span>
                   {canonical.is_verified ? (
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
                   ) : (
-                    <span className="text-muted-foreground">No</span>
+                    <span className="text-muted-foreground">{tx('No')}</span>
                   )}
                 </div>
               </div>
@@ -389,25 +390,25 @@ export function IdentityGraphVisualization({
           <div className="p-4 rounded-xl border bg-card">
             <h3 className="font-medium flex items-center gap-2 mb-3">
               <User className="w-4 h-4 text-primary" />
-              Profile Summary
+              {tx('Profile Summary')}
             </h3>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Lifecycle Stage</span>
-                <span className="font-medium capitalize">{profile.lifecycle_stage}</span>
+                <span className="text-muted-foreground">{tx('Lifecycle Stage')}</span>
+                <span className="font-medium capitalize">{tx(profile.lifecycle_stage)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Total Events</span>
+                <span className="text-muted-foreground">{tx('Total Events')}</span>
                 <span className="font-medium">{profile.total_events.toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Total Revenue</span>
+                <span className="text-muted-foreground">{tx('Total Revenue')}</span>
                 <span className="font-medium">${profile.total_revenue.toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Last Seen</span>
+                <span className="text-muted-foreground">{tx('Last Seen')}</span>
                 <span className="font-medium text-xs">
-                  {new Date(profile.last_seen_at).toLocaleDateString()}
+                  {new Date(profile.last_seen_at).toLocaleDateString(dateLocale())}
                 </span>
               </div>
             </div>
@@ -418,7 +419,7 @@ export function IdentityGraphVisualization({
             <div className="p-4 rounded-xl border bg-primary/5 border-primary/20">
               <h3 className="font-medium flex items-center gap-2 mb-3">
                 <Link2 className="w-4 h-4 text-primary" />
-                Selected Identifier
+                {tx('Selected Identifier')}
               </h3>
               {(() => {
                 const node = graph.nodes.find((n) => n.id === selectedNode);
@@ -427,23 +428,23 @@ export function IdentityGraphVisualization({
                 return (
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Type</span>
-                      <span className="font-medium capitalize">{node.type}</span>
+                      <span className="text-muted-foreground">{tx('Type')}</span>
+                      <span className="font-medium capitalize">{tx(node.type)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Priority</span>
+                      <span className="text-muted-foreground">{tx('Priority')}</span>
                       <span className="font-medium">{node.priority}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Primary</span>
+                      <span className="text-muted-foreground">{tx('Primary')}</span>
                       {node.is_primary ? (
                         <CheckCircle2 className="w-4 h-4 text-green-500" />
                       ) : (
-                        <span className="text-muted-foreground">No</span>
+                        <span className="text-muted-foreground">{tx('No')}</span>
                       )}
                     </div>
                     <div className="pt-2 border-t">
-                      <span className="text-muted-foreground block mb-1">Hash</span>
+                      <span className="text-muted-foreground block mb-1">{tx('Hash')}</span>
                       <code className="text-xs bg-muted px-2 py-1 rounded block break-all">
                         {node.hash}
                       </code>
@@ -461,7 +462,7 @@ export function IdentityGraphVisualization({
         <div className="p-4 rounded-xl border bg-card">
           <h3 className="font-medium flex items-center gap-2 mb-4">
             <GitMerge className="w-4 h-4 text-primary" />
-            Profile Merge History
+            {tx('Profile Merge History')}
           </h3>
           {historyLoading ? (
             <div className="flex items-center justify-center py-8">
@@ -476,7 +477,7 @@ export function IdentityGraphVisualization({
           ) : (
             <div className="text-center py-8 text-muted-foreground">
               <GitMerge className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p>No merge history for this profile</p>
+              <p>{tx('No merge history for this profile')}</p>
             </div>
           )}
         </div>
@@ -521,8 +522,8 @@ export function IdentityGraph() {
           onClick={() => setSelectedProfileId(null)}
           className="flex items-center gap-2 mb-4 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
-          <ChevronRight className="w-4 h-4 rotate-180" />
-          Back to Overview
+          <ChevronRight className="rtl-flip w-4 h-4 rotate-180" />
+          {tx('Back to Overview')}
         </button>
         <IdentityGraphVisualization
           profileId={selectedProfileId}
@@ -539,10 +540,10 @@ export function IdentityGraph() {
         <div>
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Network className="w-6 h-6 text-primary" />
-            Identity Graph
+            {tx('Identity Graph')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            View and manage profile identity resolution
+            {tx('View and manage profile identity resolution')}
           </p>
         </div>
         <button
@@ -553,35 +554,35 @@ export function IdentityGraph() {
           )}
         >
           <GitMerge className="w-4 h-4" />
-          Manual Merge
+          {tx('Manual Merge')}
         </button>
       </div>
 
       {/* Manual Merge Form */}
       {showMergeForm && (
         <div className="p-4 rounded-xl border bg-card">
-          <h3 className="font-medium mb-4">Merge Two Profiles</h3>
+          <h3 className="font-medium mb-4">{tx('Merge Two Profiles')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
-              <label className="block text-sm font-medium mb-1.5">Source Profile ID</label>
+              <label className="block text-sm font-medium mb-1.5">{tx('Source Profile ID')}</label>
               <input
                 type="text"
                 value={sourceProfileId}
                 onChange={(e) => setSourceProfileId(e.target.value)}
-                placeholder="Profile to merge from..."
+                placeholder={tx('Profile to merge from...')}
                 className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <div className="flex items-center justify-center">
-              <ArrowRight className="w-5 h-5 text-muted-foreground" />
+              <ArrowRight className="rtl-flip w-5 h-5 text-muted-foreground" />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1.5">Target Profile ID</label>
+              <label className="block text-sm font-medium mb-1.5">{tx('Target Profile ID')}</label>
               <input
                 type="text"
                 value={targetProfileId}
                 onChange={(e) => setTargetProfileId(e.target.value)}
-                placeholder="Profile to merge into..."
+                placeholder={tx('Profile to merge into...')}
                 className="w-full px-3 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
@@ -591,7 +592,7 @@ export function IdentityGraph() {
               onClick={() => setShowMergeForm(false)}
               className="px-4 py-2 rounded-lg border hover:bg-muted transition-colors"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               onClick={handleMerge}
@@ -603,7 +604,7 @@ export function IdentityGraph() {
               ) : (
                 <GitMerge className="w-4 h-4" />
               )}
-              Merge Profiles
+              {tx('Merge Profiles')}
             </button>
           </div>
         </div>
@@ -611,13 +612,13 @@ export function IdentityGraph() {
 
       {/* Profile Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Enter a Profile ID to view its identity graph..."
-          className="w-full pl-10 pr-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          placeholder={tx('Enter a Profile ID to view its identity graph...')}
+          className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && searchQuery) {
               setSelectedProfileId(searchQuery);
@@ -627,9 +628,9 @@ export function IdentityGraph() {
         {searchQuery && (
           <button
             onClick={() => setSelectedProfileId(searchQuery)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
+            className="absolute end-3 top-1/2 -translate-y-1/2 px-3 py-1 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
           >
-            View Graph
+            {tx('View Graph')}
           </button>
         )}
       </div>
@@ -638,7 +639,7 @@ export function IdentityGraph() {
       <div>
         <h3 className="font-medium flex items-center gap-2 mb-4">
           <History className="w-4 h-4 text-primary" />
-          Recent Profile Merges
+          {tx('Recent Profile Merges')}
         </h3>
         {globalHistoryLoading ? (
           <div className="flex items-center justify-center py-12">
@@ -649,29 +650,29 @@ export function IdentityGraph() {
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Merged Profile
+                  <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Merged Profile')}
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Surviving Profile
+                  <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Surviving Profile')}
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Reason
+                  <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Reason')}
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Events
+                  <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Events')}
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Identifiers
+                  <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Identifiers')}
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Status
+                  <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Status')}
                   </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Date
+                  <th className="text-start py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Date')}
                   </th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
-                    Actions
+                  <th className="text-end py-3 px-4 text-sm font-medium text-muted-foreground">
+                    {tx('Actions')}
                   </th>
                 </tr>
               </thead>
@@ -693,30 +694,30 @@ export function IdentityGraph() {
                       )}
                     </td>
                     <td className="py-3 px-4 capitalize text-sm">
-                      {merge.merge_reason.replace('_', ' ')}
+                      {tx(merge.merge_reason.replace('_', ' '))}
                     </td>
                     <td className="py-3 px-4 text-sm">{merge.merged_event_count}</td>
                     <td className="py-3 px-4 text-sm">{merge.merged_identifier_count}</td>
                     <td className="py-3 px-4">
                       {merge.is_rolled_back ? (
                         <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-xs font-medium">
-                          Rolled Back
+                          {tx('Rolled Back')}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-500 text-xs font-medium">
-                          Active
+                          {tx('Active')}
                         </span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-sm text-muted-foreground">
-                      {new Date(merge.created_at).toLocaleDateString()}
+                      {new Date(merge.created_at).toLocaleDateString(dateLocale())}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-end">
                       {merge.surviving_profile_id && (
                         <button
                           onClick={() => setSelectedProfileId(merge.surviving_profile_id!)}
                           className="p-1.5 rounded-md hover:bg-muted transition-colors"
-                          title="View Identity Graph"
+                          title={tx('View Identity Graph')}
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -730,9 +731,9 @@ export function IdentityGraph() {
         ) : (
           <div className="text-center py-12 bg-card border rounded-xl">
             <GitMerge className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-semibold mb-2">No Recent Merges</h3>
+            <h3 className="font-semibold mb-2">{tx('No Recent Merges')}</h3>
             <p className="text-sm text-muted-foreground">
-              Profile merges will appear here when identities are resolved
+              {tx('Profile merges will appear here when identities are resolved')}
             </p>
           </div>
         )}

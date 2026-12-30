@@ -11,6 +11,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 type IconType = React.ComponentType<{ className?: string }>;
 type CTALink = { label: string; href: string };
@@ -32,8 +33,8 @@ export function MktPrimaryButton({ label, href }: CTALink) {
       to={href}
       className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-stratum-500 text-primary-foreground font-semibold text-body hover:brightness-110 hover:shadow-glow transition-all duration-200"
     >
-      {label}
-      <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
+      {tx(label)}
+      <ArrowRight className="rtl-flip w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
     </Link>
   );
 }
@@ -45,7 +46,7 @@ export function MktSecondaryButton({ label, href }: CTALink) {
       to={href}
       className="inline-flex items-center px-7 py-3.5 rounded-full bg-card border border-border text-foreground font-semibold text-body hover:bg-foreground/5 transition-colors duration-200"
     >
-      {label}
+      {tx(label)}
     </Link>
   );
 }
@@ -76,16 +77,16 @@ export function MktHero({
         <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[820px] h-[420px] rounded-full bg-primary/5 blur-3xl" />
       </div>
       <div className="relative max-w-4xl mx-auto px-6 text-center">
-        {badge ? <MktBadge icon={badgeIcon}>{badge}</MktBadge> : null}
+        {badge ? <MktBadge icon={badgeIcon}>{tx(badge)}</MktBadge> : null}
         <h1
           className="mt-6 text-display-sm md:text-display text-foreground animate-enter"
           style={{ animationDelay: '0.05s' }}
         >
-          {title}
+          {tx(title)}
           {highlight ? (
             <>
               {' '}
-              <span className="text-gradient-primary">{highlight}</span>
+              <span className="text-gradient-primary">{tx(highlight)}</span>
             </>
           ) : null}
         </h1>
@@ -93,7 +94,7 @@ export function MktHero({
           className="mt-6 text-body text-muted-foreground max-w-2xl mx-auto animate-enter"
           style={{ animationDelay: '0.15s' }}
         >
-          {subtitle}
+          {tx(subtitle)}
         </p>
         {(primary || secondary) && (
           <div
@@ -125,19 +126,19 @@ export function MktSectionHeader({
   return (
     <div className="max-w-2xl mx-auto text-center mb-14">
       {eyebrow ? (
-        <p className="text-meta uppercase text-secondary mb-3">{eyebrow}</p>
+        <p className="text-meta uppercase text-secondary mb-3">{tx(eyebrow)}</p>
       ) : null}
       <h2 className="text-display-xs md:text-display-sm text-foreground">
-        {title}
+        {tx(title)}
         {highlight ? (
           <>
             {' '}
-            <span className="text-gradient-primary">{highlight}</span>
+            <span className="text-gradient-primary">{tx(highlight)}</span>
           </>
         ) : null}
       </h2>
       {subtitle ? (
-        <p className="mt-4 text-body text-muted-foreground">{subtitle}</p>
+        <p className="mt-4 text-body text-muted-foreground">{tx(subtitle)}</p>
       ) : null}
     </div>
   );
@@ -182,8 +183,8 @@ export function MktFeatureCard({
           <Icon className="w-6 h-6 text-secondary" />
         </div>
       ) : null}
-      <h3 className="text-h3 text-foreground font-semibold mb-2">{title}</h3>
-      <p className="text-body text-muted-foreground leading-relaxed">{description}</p>
+      <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(title)}</h3>
+      <p className="text-body text-muted-foreground leading-relaxed">{tx(description)}</p>
     </MktCard>
   );
 }
@@ -193,7 +194,7 @@ export function MktStat({ value, label, delay }: { value: string; label: string;
   return (
     <MktCard className="p-6 text-center" delay={delay}>
       <p className="text-display-xs text-gradient-primary font-medium">{value}</p>
-      <p className="mt-1 text-meta uppercase text-muted-foreground">{label}</p>
+      <p className="mt-1 text-meta uppercase text-muted-foreground">{tx(label)}</p>
     </MktCard>
   );
 }

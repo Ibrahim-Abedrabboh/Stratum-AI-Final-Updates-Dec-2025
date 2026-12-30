@@ -26,6 +26,7 @@ import {
   XCircleIcon,
 } from '@heroicons/react/24/outline'
 import { cn } from '@/lib/utils'
+import { dateLocale, tx } from '@/i18n/tx'
 
 const ROLES = [
   { value: 'admin', label: 'Admin', description: 'Full access to all features' },
@@ -48,8 +49,8 @@ const getRoleBadgeColor = (role: string) => {
 }
 
 const formatDate = (dateString: string | null) => {
-  if (!dateString) return 'Never'
-  return new Date(dateString).toLocaleDateString('en-US', {
+  if (!dateString) return tx('Never')
+  return new Date(dateString).toLocaleDateString(dateLocale('en-US'), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -74,11 +75,11 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
             </span>
           </div>
           <div>
-            <p className="font-medium">{user.full_name || 'No name'}</p>
+            <p className="font-medium">{user.full_name || tx('No name')}</p>
             <p className="text-sm text-muted-foreground">
               {user.email}
               {user.department && (
-                <span className="ml-2 px-2 py-0.5 rounded-full bg-muted text-xs font-medium">
+                <span className="ms-2 px-2 py-0.5 rounded-full bg-muted text-xs font-medium">
                   {user.department}
                 </span>
               )}
@@ -97,7 +98,7 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
         >
           {ROLES.map((role) => (
             <option key={role.value} value={role.value}>
-              {role.label}
+              {tx(role.label)}
             </option>
           ))}
         </select>
@@ -107,12 +108,12 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
           {user.is_active ? (
             <>
               <CheckCircleIcon className="h-5 w-5 text-green-500" />
-              <span className="text-sm text-green-600 dark:text-green-400">Active</span>
+              <span className="text-sm text-green-600 dark:text-green-400">{tx('Active')}</span>
             </>
           ) : (
             <>
               <XCircleIcon className="h-5 w-5 text-red-500" />
-              <span className="text-sm text-red-600 dark:text-red-400">Inactive</span>
+              <span className="text-sm text-red-600 dark:text-red-400">{tx('Inactive')}</span>
             </>
           )}
         </div>
@@ -125,16 +126,16 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
           <button
             onClick={() => onEdit(user)}
             className="p-2 rounded-lg hover:bg-accent transition-colors"
-            title="Edit member"
-            aria-label="Edit member"
+            title={tx('Edit member')}
+            aria-label={tx('Edit member')}
           >
             <PencilIcon className="h-4 w-4" />
           </button>
           <button
             onClick={() => onRemove(user.id, user.full_name || user.email)}
             className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 transition-colors"
-            title="Remove member"
-            aria-label="Remove member"
+            title={tx('Remove member')}
+            aria-label={tx('Remove member')}
           >
             <TrashIcon className="h-4 w-4" />
           </button>
@@ -176,8 +177,8 @@ export default function TeamManagement() {
   const handleInvite = async () => {
     if (!newUser.email) {
       toast({
-        title: 'Error',
-        description: 'Email is required',
+        title: tx('Error'),
+        description: tx('Email is required'),
         variant: 'destructive',
       })
       return
@@ -191,16 +192,16 @@ export default function TeamManagement() {
         department: newUser.department || undefined,
       })
       toast({
-        title: 'Success',
-        description: 'Team member invited successfully',
+        title: tx('Success'),
+        description: tx('Team member invited successfully'),
       })
       setShowInviteModal(false)
       setNewUser({ email: '', full_name: '', role: 'viewer', department: '' })
       refetch()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to invite team member',
+        title: tx('Error'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to invite team member'),
         variant: 'destructive',
       })
     }
@@ -213,14 +214,14 @@ export default function TeamManagement() {
         data: { role: newRole },
       })
       toast({
-        title: 'Success',
-        description: 'Role updated successfully',
+        title: tx('Success'),
+        description: tx('Role updated successfully'),
       })
       refetch()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to update role',
+        title: tx('Error'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to update role'),
         variant: 'destructive',
       })
     }
@@ -237,35 +238,35 @@ export default function TeamManagement() {
         },
       })
       toast({
-        title: 'Success',
-        description: 'Team member updated successfully',
+        title: tx('Success'),
+        description: tx('Team member updated successfully'),
       })
       refetch()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to update team member',
+        title: tx('Error'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to update team member'),
         variant: 'destructive',
       })
     }
   }, [updateMutation, toast, refetch])
 
   const handleRemoveUser = useCallback(async (userId: number, userName: string) => {
-    if (!confirm(`Are you sure you want to remove ${userName} from the team?`)) {
+    if (!confirm(tx('Are you sure you want to remove {{userName}} from the team?', { userName }))) {
       return
     }
 
     try {
       await removeMutation.mutateAsync(userId)
       toast({
-        title: 'Success',
-        description: 'Team member removed successfully',
+        title: tx('Success'),
+        description: tx('Team member removed successfully'),
       })
       refetch()
     } catch (error) {
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to remove team member',
+        title: tx('Error'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to remove team member'),
         variant: 'destructive',
       })
     }
@@ -293,12 +294,12 @@ export default function TeamManagement() {
             onClick={() => navigate(`/app/${tenantId}/settings`)}
             className="p-2 rounded-lg hover:bg-accent transition-colors"
           >
-            <ArrowLeftIcon className="h-5 w-5" />
+            <ArrowLeftIcon className="rtl-flip h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold">Team Management</h1>
+            <h1 className="text-2xl font-bold">{tx('Team Management')}</h1>
             <p className="text-muted-foreground">
-              Manage team members and their access permissions
+              {tx('Manage team members and their access permissions')}
             </p>
           </div>
         </div>
@@ -307,19 +308,19 @@ export default function TeamManagement() {
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
         >
           <UserPlusIcon className="h-5 w-5" />
-          Invite Member
+          {tx('Invite Member')}
         </button>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Search team members..."
+          placeholder={tx('Search team members...')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+          className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
         />
       </div>
 
@@ -329,20 +330,20 @@ export default function TeamManagement() {
         <table className="w-full">
           <thead className="bg-muted/50">
             <tr>
-              <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">
-                Member
+              <th className="text-start px-6 py-3 text-sm font-medium text-muted-foreground">
+                {tx('Member')}
               </th>
-              <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">
-                Role
+              <th className="text-start px-6 py-3 text-sm font-medium text-muted-foreground">
+                {tx('Role')}
               </th>
-              <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">
-                Status
+              <th className="text-start px-6 py-3 text-sm font-medium text-muted-foreground">
+                {tx('Status')}
               </th>
-              <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">
-                Last Login
+              <th className="text-start px-6 py-3 text-sm font-medium text-muted-foreground">
+                {tx('Last Login')}
               </th>
-              <th className="text-right px-6 py-3 text-sm font-medium text-muted-foreground">
-                Actions
+              <th className="text-end px-6 py-3 text-sm font-medium text-muted-foreground">
+                {tx('Actions')}
               </th>
             </tr>
           </thead>
@@ -350,7 +351,7 @@ export default function TeamManagement() {
             {filteredUsers.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
-                  {searchQuery ? 'No team members found matching your search.' : 'No team members yet. Invite your first team member!'}
+                  {searchQuery ? tx('No team members found matching your search.') : tx('No team members yet. Invite your first team member!')}
                 </td>
               </tr>
             ) : (
@@ -373,15 +374,15 @@ export default function TeamManagement() {
       <div className="rounded-xl border bg-card p-6 shadow-card">
         <h3 className="font-semibold mb-4 flex items-center gap-2">
           <ShieldCheckIcon className="h-5 w-5" />
-          Role Permissions
+          {tx('Role Permissions')}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {ROLES.map((role) => (
             <div key={role.value} className="p-4 rounded-lg bg-muted/50">
               <span className={cn('px-2 py-1 rounded-full text-xs font-medium', getRoleBadgeColor(role.value))}>
-                {role.label}
+                {tx(role.label)}
               </span>
-              <p className="text-sm text-muted-foreground mt-2">{role.description}</p>
+              <p className="text-sm text-muted-foreground mt-2">{tx(role.description)}</p>
             </div>
           ))}
         </div>
@@ -395,33 +396,33 @@ export default function TeamManagement() {
             onClick={() => setShowInviteModal(false)}
           />
           <div className="relative z-10 w-full max-w-md rounded-xl bg-card p-6 shadow-xl">
-            <h2 className="text-lg font-semibold mb-4">Invite Team Member</h2>
+            <h2 className="text-lg font-semibold mb-4">{tx('Invite Team Member')}</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Email Address</label>
+                <label className="block text-sm font-medium mb-2">{tx('Email Address')}</label>
                 <div className="relative">
-                  <EnvelopeIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <EnvelopeIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   <input
                     type="email"
                     value={newUser.email}
                     onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
                     placeholder="email@example.com"
-                    className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Full Name</label>
+                <label className="block text-sm font-medium mb-2">{tx('Full Name')}</label>
                 <input
                   type="text"
                   value={newUser.full_name}
                   onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })}
-                  placeholder="John Doe"
+                  placeholder={tx('John Doe')}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Role</label>
+                <label className="block text-sm font-medium mb-2">{tx('Role')}</label>
                 <select
                   value={newUser.role}
                   onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
@@ -429,18 +430,18 @@ export default function TeamManagement() {
                 >
                   {ROLES.map((role) => (
                     <option key={role.value} value={role.value}>
-                      {role.label} - {role.description}
+                      {tx(role.label)} - {tx(role.description)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Department</label>
+                <label className="block text-sm font-medium mb-2">{tx('Department')}</label>
                 <input
                   type="text"
                   value={newUser.department}
                   onChange={(e) => setNewUser({ ...newUser, department: e.target.value })}
-                  placeholder="e.g. Media Buying"
+                  placeholder={tx('e.g. Media Buying')}
                   maxLength={100}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
@@ -451,14 +452,14 @@ export default function TeamManagement() {
                 onClick={() => setShowInviteModal(false)}
                 className="px-4 py-2 rounded-lg border hover:bg-accent transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={handleInvite}
                 disabled={inviteMutation.isPending}
                 className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {inviteMutation.isPending ? 'Inviting...' : 'Send Invite'}
+                {inviteMutation.isPending ? tx('Inviting...') : tx('Send Invite')}
               </button>
             </div>
           </div>
@@ -473,10 +474,10 @@ export default function TeamManagement() {
             onClick={() => setShowEditModal(false)}
           />
           <div className="relative z-10 w-full max-w-md rounded-xl bg-card p-6 shadow-xl">
-            <h2 className="text-lg font-semibold mb-4">Edit Team Member</h2>
+            <h2 className="text-lg font-semibold mb-4">{tx('Edit Team Member')}</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Email Address</label>
+                <label className="block text-sm font-medium mb-2">{tx('Email Address')}</label>
                 <input
                   type="email"
                   value={selectedUser.email}
@@ -485,7 +486,7 @@ export default function TeamManagement() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Full Name</label>
+                <label className="block text-sm font-medium mb-2">{tx('Full Name')}</label>
                 <input
                   type="text"
                   value={selectedUser.full_name || ''}
@@ -496,7 +497,7 @@ export default function TeamManagement() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Role</label>
+                <label className="block text-sm font-medium mb-2">{tx('Role')}</label>
                 <select
                   value={selectedUser.role}
                   onChange={(e) =>
@@ -506,20 +507,20 @@ export default function TeamManagement() {
                 >
                   {ROLES.map((role) => (
                     <option key={role.value} value={role.value}>
-                      {role.label} - {role.description}
+                      {tx(role.label)} - {tx(role.description)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Department</label>
+                <label className="block text-sm font-medium mb-2">{tx('Department')}</label>
                 <input
                   type="text"
                   value={selectedUser.department || ''}
                   onChange={(e) =>
                     setSelectedUser({ ...selectedUser, department: e.target.value || null })
                   }
-                  placeholder="e.g. Media Buying"
+                  placeholder={tx('e.g. Media Buying')}
                   maxLength={100}
                   className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
@@ -530,7 +531,7 @@ export default function TeamManagement() {
                 onClick={() => setShowEditModal(false)}
                 className="px-4 py-2 rounded-lg border hover:bg-accent transition-colors"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 onClick={async () => {
@@ -540,7 +541,7 @@ export default function TeamManagement() {
                 disabled={updateMutation.isPending}
                 className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+                {updateMutation.isPending ? tx('Saving...') : tx('Save Changes')}
               </button>
             </div>
           </div>

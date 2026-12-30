@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
  
 const API_BASE = window.__RUNTIME_CONFIG__?.VITE_API_URL || import.meta.env.VITE_API_URL || '/api/v1';
@@ -177,16 +178,16 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
           </svg>
         </div>
         <div>
-          <h3 className="text-lg font-semibold">Slack Integration</h3>
+          <h3 className="text-lg font-semibold">{tx('Slack Integration')}</h3>
           <p className="text-sm text-muted-foreground">
-            Receive Trust Gate alerts and reports in your Slack channels
+            {tx('Receive Trust Gate alerts and reports in your Slack channels')}
           </p>
         </div>
       </div>
 
       {/* Webhook URL */}
       <div className="space-y-3">
-        <label className="text-sm font-medium">Webhook URL</label>
+        <label className="text-sm font-medium">{tx('Webhook URL')}</label>
         <div className="flex gap-2">
           <input
             type="url"
@@ -204,7 +205,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
               'disabled:opacity-50 disabled:cursor-not-allowed'
             )}
           >
-            {isTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Test'}
+            {isTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : tx('Test')}
           </button>
         </div>
 
@@ -221,12 +222,12 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
             {testResult === 'success' ? (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                Connection successful! Check your Slack channel.
+                {tx('Connection successful! Check your Slack channel.')}
               </>
             ) : (
               <>
                 <XCircle className="h-4 w-4" />
-                Connection failed. Please check your webhook URL.
+                {tx('Connection failed. Please check your webhook URL.')}
               </>
             )}
           </div>
@@ -238,7 +239,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
-          How to create a Slack webhook
+          {tx('How to create a Slack webhook')}
           <ExternalLink className="h-3 w-3" />
         </a>
       </div>
@@ -246,8 +247,8 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       {/* Enable Toggle */}
       <div className="flex items-center justify-between py-3 border-y">
         <div>
-          <div className="font-medium">Enable Notifications</div>
-          <div className="text-sm text-muted-foreground">Send alerts to Slack</div>
+          <div className="font-medium">{tx('Enable Notifications')}</div>
+          <div className="text-sm text-muted-foreground">{tx('Send alerts to Slack')}</div>
         </div>
         <button
           onClick={() => updateConfig({ enabled: !config.enabled })}
@@ -258,8 +259,8 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
         >
           <span
             className={cn(
-              'absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform',
-              config.enabled && 'translate-x-6'
+              'absolute top-1 start-1 w-4 h-4 rounded-full bg-white transition-transform',
+              config.enabled && 'translate-x-6 rtl:-translate-x-6'
             )}
           />
         </button>
@@ -268,9 +269,9 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       {/* Notification Preferences */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Notification Types</label>
+          <label className="text-sm font-medium">{tx('Notification Types')}</label>
           <span className="text-xs text-muted-foreground">
-            {Object.values(config.notifications).filter(Boolean).length} enabled
+            {tx('{{count}} enabled', { count: Object.values(config.notifications).filter(Boolean).length })}
           </span>
         </div>
 
@@ -280,7 +281,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
               key={option.key}
               onClick={() => updateNotification(option.key, !config.notifications[option.key])}
               className={cn(
-                'flex items-start gap-3 p-3 rounded-lg border text-left transition-colors',
+                'flex items-start gap-3 p-3 rounded-lg border text-start transition-colors',
                 config.notifications[option.key]
                   ? 'border-primary/50 bg-primary/5'
                   : 'border-border hover:bg-accent'
@@ -296,14 +297,14 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-sm">{option.label}</span>
+                  <span className="font-medium text-sm">{tx(option.label)}</span>
                   {option.recommended && (
                     <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-primary/10 text-primary">
-                      Recommended
+                      {tx('Recommended')}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground mt-0.5">{option.description}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{tx(option.description)}</p>
               </div>
               <div
                 className={cn(
@@ -325,7 +326,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       {/* Save Button */}
       <div className="flex items-center justify-between pt-4 border-t">
         <p className="text-xs text-muted-foreground">
-          {hasChanges ? 'You have unsaved changes' : 'All changes saved'}
+          {hasChanges ? tx('You have unsaved changes') : tx('All changes saved')}
         </p>
         <button
           onClick={handleSave}
@@ -338,11 +339,11 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
         >
           {isSaving ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin inline mr-2" />
-              Saving...
+              <Loader2 className="h-4 w-4 animate-spin inline me-2" />
+              {tx('Saving...')}
             </>
           ) : (
-            'Save Changes'
+            tx('Save Changes')
           )}
         </button>
       </div>

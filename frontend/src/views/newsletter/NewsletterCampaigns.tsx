@@ -22,6 +22,7 @@ import {
   useDuplicateCampaign,
   useSendCampaign,
 } from '@/api/newsletter';
+import { tx } from '@/i18n/tx';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -60,7 +61,7 @@ function StatusBadge({ status }: { status: CampaignStatus }) {
         STATUS_BADGE_STYLES[status],
       )}
     >
-      {status}
+      {tx(status)}
     </span>
   );
 }
@@ -84,17 +85,17 @@ function EmptyState() {
         <EnvelopeIcon className="h-10 w-10 text-[rgba(245,245,247,0.35)]" />
       </div>
       <h3 className="text-lg font-semibold text-[rgba(245,245,247,0.92)] mb-1">
-        No campaigns yet
+        {tx('No campaigns yet')}
       </h3>
       <p className="text-sm text-[rgba(245,245,247,0.6)] mb-6 max-w-sm">
-        Create your first email campaign to start reaching your audience.
+        {tx('Create your first email campaign to start reaching your audience.')}
       </p>
       <Link
         to="/dashboard/newsletter/campaigns/new"
         className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-black font-semibold rounded-xl px-4 py-2 transition-colors"
       >
         <PlusIcon className="h-5 w-5" />
-        New Campaign
+        {tx('New Campaign')}
       </Link>
     </div>
   );
@@ -142,7 +143,7 @@ export default function NewsletterCampaigns() {
 
   // Handlers
   const handleDelete = (campaign: NewsletterCampaign) => {
-    if (!window.confirm(`Delete campaign "${campaign.name}"? This action cannot be undone.`)) {
+    if (!window.confirm(tx('Delete campaign "{{name}}"? This action cannot be undone.', { name: campaign.name }))) {
       return;
     }
     deleteCampaign.mutate(campaign.id);
@@ -155,7 +156,7 @@ export default function NewsletterCampaigns() {
   const handleSend = (campaign: NewsletterCampaign) => {
     if (
       !window.confirm(
-        `Send campaign "${campaign.name}" to ${formatNumber(campaign.total_recipients)} recipients? This cannot be undone.`,
+        tx('Send campaign "{{name}}" to {{total_recipients}} recipients? This cannot be undone.', { name: campaign.name, total_recipients: formatNumber(campaign.total_recipients) }),
       )
     ) {
       return;
@@ -172,13 +173,13 @@ export default function NewsletterCampaigns() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[rgba(245,245,247,0.92)]">Campaigns</h1>
+        <h1 className="text-2xl font-bold text-[rgba(245,245,247,0.92)]">{tx('Campaigns')}</h1>
         <Link
           to="/dashboard/newsletter/campaigns/new"
           className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-black font-semibold rounded-xl px-4 py-2 transition-colors"
         >
           <PlusIcon className="h-5 w-5" />
-          New Campaign
+          {tx('New Campaign')}
         </Link>
       </div>
 
@@ -196,7 +197,7 @@ export default function NewsletterCampaigns() {
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value} className="bg-card text-foreground">
-              {opt.label}
+              {tx(opt.label)}
             </option>
           ))}
         </select>
@@ -207,13 +208,13 @@ export default function NewsletterCampaigns() {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="text-left text-xs font-medium text-[rgba(245,245,247,0.35)] uppercase tracking-wider">
-                <th scope="col" className="px-6 py-4">Campaign</th>
-                <th scope="col" className="px-6 py-4">Status</th>
-                <th scope="col" className="px-6 py-4">Recipients</th>
-                <th scope="col" className="px-6 py-4">Open Rate</th>
-                <th scope="col" className="px-6 py-4">Click Rate</th>
-                <th scope="col" className="px-6 py-4 text-right">Actions</th>
+              <tr className="text-start text-xs font-medium text-[rgba(245,245,247,0.35)] uppercase tracking-wider">
+                <th scope="col" className="px-6 py-4">{tx('Campaign')}</th>
+                <th scope="col" className="px-6 py-4">{tx('Status')}</th>
+                <th scope="col" className="px-6 py-4">{tx('Recipients')}</th>
+                <th scope="col" className="px-6 py-4">{tx('Open Rate')}</th>
+                <th scope="col" className="px-6 py-4">{tx('Click Rate')}</th>
+                <th scope="col" className="px-6 py-4 text-end">{tx('Actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -275,7 +276,7 @@ export default function NewsletterCampaigns() {
                           <Link
                             to={`/dashboard/newsletter/campaigns/${campaign.id}/edit`}
                             className="p-2 rounded-lg text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] transition-colors"
-                            title="Edit"
+                            title={tx('Edit')}
                           >
                             <PencilIcon className="h-4 w-4" />
                           </Link>
@@ -286,7 +287,7 @@ export default function NewsletterCampaigns() {
                           onClick={() => handleDuplicate(campaign)}
                           disabled={duplicateCampaign.isPending}
                           className="p-2 rounded-lg text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] transition-colors disabled:opacity-40"
-                          title="Duplicate"
+                          title={tx('Duplicate')}
                         >
                           <DocumentDuplicateIcon className="h-4 w-4" />
                         </button>
@@ -296,7 +297,7 @@ export default function NewsletterCampaigns() {
                           <Link
                             to={`/dashboard/newsletter/campaigns/${campaign.id}/analytics`}
                             className="p-2 rounded-lg text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] transition-colors"
-                            title="Analytics"
+                            title={tx('Analytics')}
                           >
                             <ChartBarIcon className="h-4 w-4" />
                           </Link>
@@ -308,7 +309,7 @@ export default function NewsletterCampaigns() {
                             onClick={() => handleSend(campaign)}
                             disabled={sendCampaign.isPending}
                             className="p-2 rounded-lg text-primary hover:text-primary/90 hover:bg-primary/10 transition-colors disabled:opacity-40"
-                            title="Send"
+                            title={tx('Send')}
                           >
                             <PaperAirplaneIcon className="h-4 w-4" />
                           </button>
@@ -320,7 +321,7 @@ export default function NewsletterCampaigns() {
                             onClick={() => handleDelete(campaign)}
                             disabled={deleteCampaign.isPending}
                             className="p-2 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors disabled:opacity-40"
-                            title="Delete"
+                            title={tx('Delete')}
                           >
                             <TrashIcon className="h-4 w-4" />
                           </button>
@@ -337,8 +338,7 @@ export default function NewsletterCampaigns() {
         {!isLoading && total > PAGE_SIZE && (
           <div className="flex items-center justify-between border-t border-foreground/[0.06] px-6 py-3">
             <span className="text-sm text-[rgba(245,245,247,0.35)]">
-              Showing {offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of{' '}
-              {formatNumber(total)} campaigns
+              {tx('Showing {{offset}}–{{offset2}} of {{total}} campaigns', { offset: offset + 1, offset2: Math.min(offset + PAGE_SIZE, total), total: formatNumber(total) })}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -351,7 +351,7 @@ export default function NewsletterCampaigns() {
                     : 'border-foreground/[0.04] text-[rgba(245,245,247,0.2)] cursor-not-allowed',
                 )}
               >
-                Previous
+                {tx('Previous')}
               </button>
               <button
                 onClick={() => setOffset((prev) => prev + PAGE_SIZE)}
@@ -363,7 +363,7 @@ export default function NewsletterCampaigns() {
                     : 'border-foreground/[0.04] text-[rgba(245,245,247,0.2)] cursor-not-allowed',
                 )}
               >
-                Next
+                {tx('Next')}
               </button>
             </div>
           </div>

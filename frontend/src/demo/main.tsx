@@ -10,22 +10,15 @@ import { BrowserRouter } from 'react-router-dom';
 import { queryClient } from '@/lib/queryClient';
 import '@/index.css';
 import i18n from '@/i18n';
+import { isArabic, loadArabic } from '@/i18n/tx';
 import DemoApp from './DemoApp';
 import { installDemoApi } from './demoApi';
 import { startDemoSession } from './demoSession';
 
-// Labels the Rules page asks for that the English translation file lacks.
-i18n.addResourceBundle(
-  'en',
-  'translation',
-  { rules: { allStatuses: 'All statuses', searchPlaceholder: 'Search rules...' } },
-  true,
-  false
-);
 installDemoApi();
 startDemoSession();
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const renderDemo = () => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -34,3 +27,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </React.StrictMode>
 );
+
+if (isArabic(i18n.language)) {
+  loadArabic().then(renderDemo, renderDemo);
+} else {
+  renderDemo();
+}

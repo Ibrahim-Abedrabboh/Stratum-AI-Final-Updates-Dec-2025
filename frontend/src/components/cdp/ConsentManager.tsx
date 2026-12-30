@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useTenantStore } from '@/stores/tenantStore';
 import { useQuery } from '@tanstack/react-query';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Consent types
 const CONSENT_TYPES = [
@@ -93,7 +94,7 @@ export function ConsentManager() {
       (p) => !consentType || p.consent_type === consentType
     );
     if (exportData.length === 0) {
-      alert('No consent records to export.');
+      alert(tx('No consent records to export.'));
       return;
     }
     const headers = ['Profile ID', 'Email', 'Consent Type', 'Granted', 'Granted At', 'Revoked At', 'Source'];
@@ -101,7 +102,7 @@ export function ConsentManager() {
       p.profile_id,
       p.email || '',
       p.consent_type,
-      p.granted ? 'Yes' : 'No',
+      p.granted ? tx('Yes') : tx('No'),
       p.granted_at || '',
       p.revoked_at || '',
       p.source || '',
@@ -123,9 +124,9 @@ export function ConsentManager() {
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
             <Shield className="w-6 h-6 text-primary" />
-            Consent Management
+            {tx('Consent Management')}
           </h2>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Manage privacy consent across all channels in compliance with GDPR, CCPA, and regional regulations. Track opt-in and opt-out status for analytics, advertising, email, and SMS marketing. Export consent records for auditing and compliance reporting.</p>
+          <p className="text-muted-foreground mt-1 max-w-3xl">{tx('Manage privacy consent across all channels in compliance with GDPR, CCPA, and regional regulations. Track opt-in and opt-out status for analytics, advertising, email, and SMS marketing. Export consent records for auditing and compliance reporting.')}</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -139,7 +140,7 @@ export function ConsentManager() {
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
-            Export All
+            {tx('Export All')}
           </button>
         </div>
       </div>
@@ -170,7 +171,7 @@ export function ConsentManager() {
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-muted-foreground">
-                      {typeInfo?.label || stat.consent_type}
+                      {tx(typeInfo?.label) || stat.consent_type}
                     </span>
                     <span
                       className={cn(
@@ -187,7 +188,7 @@ export function ConsentManager() {
                   </div>
                   <div className="text-2xl font-bold">{stat.granted.toLocaleString()}</div>
                   <div className="text-xs text-muted-foreground">
-                    of {stat.total_profiles.toLocaleString()} profiles
+                    {tx('of {{total_profiles}} profiles', { total_profiles: stat.total_profiles.toLocaleString() })}
                   </div>
                   <div className="mt-2 flex items-center gap-2 text-xs">
                     <span className="flex items-center gap-1 text-green-600">
@@ -207,13 +208,13 @@ export function ConsentManager() {
       {/* Filters */}
       <div className="flex items-center gap-4 p-4 rounded-xl border bg-card">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by email or profile ID..."
-            className="w-full pl-10 pr-4 py-2 rounded-lg border bg-background"
+            placeholder={tx('Search by email or profile ID...')}
+            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background"
           />
         </div>
 
@@ -224,10 +225,10 @@ export function ConsentManager() {
             onChange={(e) => setSelectedType(e.target.value || undefined)}
             className="px-3 py-2 rounded-lg border bg-background"
           >
-            <option value="">All Types</option>
+            <option value="">{tx('All Types')}</option>
             {CONSENT_TYPES.map((type) => (
               <option key={type.value} value={type.value}>
-                {type.label}
+                {tx(type.label)}
               </option>
             ))}
           </select>
@@ -239,9 +240,9 @@ export function ConsentManager() {
             }
             className="px-3 py-2 rounded-lg border bg-background"
           >
-            <option value="">All Status</option>
-            <option value="true">Granted</option>
-            <option value="false">Revoked</option>
+            <option value="">{tx('All Status')}</option>
+            <option value="true">{tx('Granted')}</option>
+            <option value="false">{tx('Revoked')}</option>
           </select>
         </div>
       </div>
@@ -252,11 +253,11 @@ export function ConsentManager() {
           <table className="w-full">
             <thead className="bg-muted/50">
               <tr>
-                <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Profile</th>
-                <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Consent Type</th>
-                <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Status</th>
-                <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Date</th>
-                <th scope="col" className="px-4 py-3 text-left text-sm font-medium">Source</th>
+                <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Profile')}</th>
+                <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Consent Type')}</th>
+                <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Status')}</th>
+                <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Date')}</th>
+                <th scope="col" className="px-4 py-3 text-start text-sm font-medium">{tx('Source')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -284,7 +285,7 @@ export function ConsentManager() {
                 <tr>
                   <td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">
                     <Users className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                    No consent records found.
+                    {tx('No consent records found.')}
                   </td>
                 </tr>
               ) : (
@@ -297,7 +298,7 @@ export function ConsentManager() {
                     >
                       <td className="px-4 py-3">
                         <div>
-                          <div className="font-medium">{profile.email || 'Anonymous'}</div>
+                          <div className="font-medium">{profile.email || tx('Anonymous')}</div>
                           <div className="text-xs text-muted-foreground font-mono">
                             {profile.profile_id}
                           </div>
@@ -305,30 +306,30 @@ export function ConsentManager() {
                       </td>
                       <td className="px-4 py-3">
                         <span className="px-2 py-1 rounded-full text-xs bg-muted">
-                          {typeInfo?.label || profile.consent_type}
+                          {tx(typeInfo?.label) || profile.consent_type}
                         </span>
                       </td>
                       <td className="px-4 py-3">
                         {profile.granted ? (
                           <span className="flex items-center gap-1 text-green-600">
                             <CheckCircle className="w-4 h-4" />
-                            Granted
+                            {tx('Granted')}
                           </span>
                         ) : (
                           <span className="flex items-center gap-1 text-red-600">
                             <XCircle className="w-4 h-4" />
-                            Revoked
+                            {tx('Revoked')}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm text-muted-foreground">
                         {profile.granted_at
-                          ? new Date(profile.granted_at).toLocaleDateString()
+                          ? new Date(profile.granted_at).toLocaleDateString(dateLocale())
                           : '-'}
                       </td>
                       <td className="px-4 py-3">
                         <span className="text-xs text-muted-foreground capitalize">
-                          {profile.source?.replace('_', ' ') || '-'}
+                          {tx(profile.source?.replace('_', ' ')) || '-'}
                         </span>
                       </td>
                     </tr>
@@ -342,13 +343,13 @@ export function ConsentManager() {
         {/* Pagination */}
         <div className="px-4 py-3 border-t flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Showing {profiles.length} of {profilesData?.total || 0} records
+            {tx('Showing {{count}} of {{total}} records', { count: profiles.length, total: profilesData?.total || 0 })}
           </div>
           <div className="flex gap-2">
             <button className="px-3 py-1 rounded border hover:bg-muted text-sm" disabled>
-              Previous
+              {tx('Previous')}
             </button>
-            <button className="px-3 py-1 rounded border hover:bg-muted text-sm">Next</button>
+            <button className="px-3 py-1 rounded border hover:bg-muted text-sm">{tx('Next')}</button>
           </div>
         </div>
       </div>
@@ -357,20 +358,20 @@ export function ConsentManager() {
       <div className="p-4 rounded-xl border bg-muted/50">
         <h3 className="font-medium mb-2 flex items-center gap-2">
           <Shield className="w-4 h-4" />
-          Compliance Information
+          {tx('Compliance Information')}
         </h3>
         <div className="grid grid-cols-3 gap-4 text-sm">
           <div>
-            <span className="text-muted-foreground">Data Retention:</span>
-            <span className="ml-2 font-medium">365 days</span>
+            <span className="text-muted-foreground">{tx('Data Retention:')}</span>
+            <span className="ms-2 font-medium">{tx('365 days')}</span>
           </div>
           <div>
-            <span className="text-muted-foreground">Audit Trail:</span>
-            <span className="ml-2 text-green-600 font-medium">Enabled</span>
+            <span className="text-muted-foreground">{tx('Audit Trail:')}</span>
+            <span className="ms-2 text-green-600 font-medium">{tx('Enabled')}</span>
           </div>
           <div>
-            <span className="text-muted-foreground">Auto-Expiry:</span>
-            <span className="ml-2 text-green-600 font-medium">Enabled (24 months)</span>
+            <span className="text-muted-foreground">{tx('Auto-Expiry:')}</span>
+            <span className="ms-2 text-green-600 font-medium">{tx('Enabled (24 months)')}</span>
           </div>
         </div>
       </div>

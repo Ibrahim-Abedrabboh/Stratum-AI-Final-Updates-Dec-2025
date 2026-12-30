@@ -24,6 +24,7 @@ import {
   usePublishDraft,
   useDeleteCampaignDraft,
 } from '@/api/campaignBuilder'
+import { dateLocale, tx } from '@/i18n/tx'
 
 type DraftStatus = 'draft' | 'submitted' | 'approved' | 'rejected' | 'publishing' | 'published' | 'failed'
 
@@ -73,17 +74,17 @@ export default function CampaignDrafts() {
   const deleteDraft = useDeleteCampaignDraft(tenantIdNum)
 
   const handleDelete = async (draftId: string) => {
-    if (confirm('Are you sure you want to delete this draft?')) {
+    if (confirm(tx('Are you sure you want to delete this draft?'))) {
       try {
         await deleteDraft.mutateAsync(draftId)
         toast({
-          title: 'Draft deleted',
-          description: 'The campaign draft has been deleted successfully.',
+          title: tx('Draft deleted'),
+          description: tx('The campaign draft has been deleted successfully.'),
         })
       } catch (error) {
         toast({
-          title: 'Delete failed',
-          description: error instanceof Error ? error.message : 'Failed to delete draft. Please try again.',
+          title: tx('Delete failed'),
+          description: error instanceof Error ? tx(error.message) : tx('Failed to delete draft. Please try again.'),
           variant: 'destructive',
         })
       }
@@ -94,13 +95,13 @@ export default function CampaignDrafts() {
     try {
       await submitDraft.mutateAsync(draftId)
       toast({
-        title: 'Draft submitted',
-        description: 'The campaign draft has been submitted for approval.',
+        title: tx('Draft submitted'),
+        description: tx('The campaign draft has been submitted for approval.'),
       })
     } catch (error) {
       toast({
-        title: 'Submit failed',
-        description: error instanceof Error ? error.message : 'Failed to submit draft. Please try again.',
+        title: tx('Submit failed'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to submit draft. Please try again.'),
         variant: 'destructive',
       })
     }
@@ -110,13 +111,13 @@ export default function CampaignDrafts() {
     try {
       await publishDraft.mutateAsync(draftId)
       toast({
-        title: 'Campaign published',
-        description: 'The campaign has been published successfully.',
+        title: tx('Campaign published'),
+        description: tx('The campaign has been published successfully.'),
       })
     } catch (error) {
       toast({
-        title: 'Publish failed',
-        description: error instanceof Error ? error.message : 'Failed to publish campaign. Please try again.',
+        title: tx('Publish failed'),
+        description: error instanceof Error ? tx(error.message) : tx('Failed to publish campaign. Please try again.'),
         variant: 'destructive',
       })
     }
@@ -131,10 +132,10 @@ export default function CampaignDrafts() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Campaign Drafts</h1>
+          <h1 className="text-2xl font-bold">{tx('Campaign Drafts')}</h1>
           <p className="text-muted-foreground">
             {draftsQuery.data
-              ? `${drafts.length} draft${drafts.length !== 1 ? 's' : ''} total`
+              ? tx('{{count}} draft{{s}} total', { count: drafts.length, s: drafts.length !== 1 ? 's' : '' })
               : ' '}
           </p>
         </div>
@@ -142,7 +143,7 @@ export default function CampaignDrafts() {
           to={`/app/${tenantId}/campaigns/new`}
           className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
         >
-          Create New Draft
+          {tx('Create New Draft')}
         </Link>
       </div>
 
@@ -159,7 +160,7 @@ export default function CampaignDrafts() {
                 : 'bg-muted hover:bg-muted/80'
             )}
           >
-            {status.charAt(0).toUpperCase() + status.slice(1)}
+            {tx(status.charAt(0).toUpperCase() + status.slice(1))}
           </button>
         ))}
       </div>
@@ -196,7 +197,7 @@ export default function CampaignDrafts() {
                     <div className="flex items-center gap-2 mt-2">
                       <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full', status.color)}>
                         <StatusIcon className="h-3 w-3" />
-                        {status.label}
+                        {tx(status.label)}
                       </span>
                     </div>
                   </div>
@@ -209,21 +210,21 @@ export default function CampaignDrafts() {
                       <Link
                         to={`/app/${tenantId}/campaigns/drafts/${draft.id}`}
                         className="p-2 rounded-lg hover:bg-accent transition-colors"
-                        title="Edit"
+                        title={tx('Edit')}
                       >
                         <PencilSquareIcon className="h-5 w-5" />
                       </Link>
                       <button
                         onClick={() => handleSubmit(draft.id)}
                         className="p-2 rounded-lg hover:bg-accent transition-colors"
-                        title="Submit for Approval"
+                        title={tx('Submit for Approval')}
                       >
                         <PaperAirplaneIcon className="h-5 w-5" />
                       </button>
                       <button
                         onClick={() => handleDelete(draft.id)}
                         className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 transition-colors"
-                        title="Delete"
+                        title={tx('Delete')}
                       >
                         <TrashIcon className="h-5 w-5" />
                       </button>
@@ -237,7 +238,7 @@ export default function CampaignDrafts() {
                       className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50"
                     >
                       <PaperAirplaneIcon className="h-4 w-4" />
-                      Publish
+                      {tx('Publish')}
                     </button>
                   )}
 
@@ -247,7 +248,7 @@ export default function CampaignDrafts() {
                       className="flex items-center gap-2 px-3 py-1.5 rounded-lg border hover:bg-accent transition-colors"
                     >
                       <PencilSquareIcon className="h-4 w-4" />
-                      Edit & Resubmit
+                      {tx('Edit & Resubmit')}
                     </Link>
                   )}
                 </div>
@@ -255,7 +256,7 @@ export default function CampaignDrafts() {
 
               {/* Metadata */}
               <div className="mt-4 pt-4 border-t flex items-center justify-between text-sm text-muted-foreground">
-                <span>Updated {new Date(draft.updatedAt).toLocaleDateString()}</span>
+                <span>{tx('Updated {{value}}', { value: new Date(draft.updatedAt).toLocaleDateString(dateLocale()) })}</span>
               </div>
             </div>
           )
@@ -263,24 +264,24 @@ export default function CampaignDrafts() {
       </div>
 
       {draftsQuery.isLoading && (
-        <div role="status" aria-label="Loading" className="h-32 animate-pulse rounded-xl bg-muted" />
+        <div role="status" aria-label={tx('Loading')} className="h-32 animate-pulse rounded-xl bg-muted" />
       )}
-      {draftsQuery.isError && <LoadError what="Campaign drafts" />}
+      {draftsQuery.isError && <LoadError what={tx('Campaign drafts')} />}
 
       {draftsQuery.data && filteredDrafts.length === 0 && (
         <div className="rounded-xl border bg-muted/30 p-12 text-center">
           <DocumentTextIcon className="h-12 w-12 mx-auto text-muted-foreground" />
-          <h3 className="mt-4 font-semibold">No Drafts Found</h3>
+          <h3 className="mt-4 font-semibold">{tx('No Drafts Found')}</h3>
           <p className="text-muted-foreground mt-2">
             {statusFilter === 'all'
-              ? 'Create your first campaign draft to get started'
-              : `No drafts with status "${statusFilter}"`}
+              ? tx('Create your first campaign draft to get started')
+              : tx('No drafts with status "{{statusFilter}}"', { statusFilter })}
           </p>
           <Link
             to={`/app/${tenantId}/campaigns/new`}
             className="inline-block mt-4 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
           >
-            Create Draft
+            {tx('Create Draft')}
           </Link>
         </div>
       )}

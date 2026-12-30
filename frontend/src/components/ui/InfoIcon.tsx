@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { tx } from '@/i18n/tx'
 
 interface InfoIconProps {
   className?: string
@@ -18,9 +19,9 @@ export function InfoIcon({ className, size = 16, tooltip, onClick }: InfoIconPro
         onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded' : 'cursor-help',
         className
       )}
-      title={tooltip}
+      title={tx(tooltip)}
       onClick={onClick}
-      aria-label={tooltip || 'More information'}
+      aria-label={tx(tooltip) || tx('More information')}
       {...(onClick ? { type: 'button' as const } : {})}
     >
       <Info size={size} aria-hidden="true" />

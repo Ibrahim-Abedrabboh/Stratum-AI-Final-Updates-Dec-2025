@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { X, ChevronDown, ChevronUp, Search, Globe, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { DashboardFilters } from '@/types/dashboard'
+import { tx } from '@/i18n/tx'
 
 // Global regions organized by continent
 export const GLOBAL_REGIONS = {
@@ -246,15 +247,15 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           <div className="p-2 bg-primary/10 rounded-lg">
             <SlidersHorizontal className="h-5 w-5 text-primary" />
           </div>
-          <div className="text-left">
+          <div className="text-start">
             <h3 className="font-semibold text-foreground">{t('common.filters')}</h3>
             <p className="text-xs text-muted-foreground">
               {activeFiltersCount > 0 ? (
                 <>
-                  <span className="font-medium text-primary">{activeFiltersCount}</span> active filters
+                  <span className="font-medium text-primary">{activeFiltersCount}</span> {tx('active filters')}
                 </>
               ) : (
-                'No filters applied'
+                tx('No filters applied')
               )}
             </p>
           </div>
@@ -265,12 +266,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <div className="hidden sm:flex items-center gap-2">
               {filters.platforms.length > 0 && (
                 <span className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full">
-                  {filters.platforms.length} platforms
+                  {tx('{{count}} platforms', { count: filters.platforms.length })}
                 </span>
               )}
               {filters.regions.length > 0 && (
                 <span className="px-2 py-1 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">
-                  {filters.regions.length} regions
+                  {tx('{{count}} regions', { count: filters.regions.length })}
                 </span>
               )}
             </div>
@@ -301,10 +302,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {/* Date Range */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Date Range</label>
+              <label className="block text-sm font-medium text-foreground mb-2">{tx('Date Range')}</label>
 
               {/* Quick Presets */}
-              <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Date range presets">
+              <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label={tx('Date range presets')}>
                 {['7days', '30days', '90days'].map((preset) => (
                   <button
                     key={preset}
@@ -312,10 +313,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     className="px-3 py-1 text-xs font-medium rounded-full bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {preset === '7days'
-                      ? 'Last 7 Days'
+                      ? tx('Last 7 Days')
                       : preset === '30days'
-                        ? 'Last 30 Days'
-                        : 'Last 90 Days'}
+                        ? tx('Last 30 Days')
+                        : tx('Last 90 Days')}
                   </button>
                 ))}
               </div>
@@ -328,7 +329,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   onChange={(e) => handleDateChange('start', e.target.value)}
                   max={filters.dateRange.end.toISOString().split('T')[0]}
                   className="w-full px-3 py-2 border rounded-md bg-background text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
-                  aria-label="Start date"
+                  aria-label={tx('Start date')}
                 />
                 <input
                   type="date"
@@ -337,7 +338,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   min={filters.dateRange.start.toISOString().split('T')[0]}
                   max={new Date().toISOString().split('T')[0]}
                   className="w-full px-3 py-2 border rounded-md bg-background text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
-                  aria-label="End date"
+                  aria-label={tx('End date')}
                 />
               </div>
             </div>
@@ -345,21 +346,21 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             {/* Platform Filter */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-foreground">Platforms</label>
+                <label className="block text-sm font-medium text-foreground">{tx('Platforms')}</label>
                 <div className="flex gap-2">
                   <button
                     onClick={selectAllPlatforms}
                     className="text-xs text-primary hover:underline focus:outline-none focus-visible:underline"
-                    aria-label="Select all platforms"
+                    aria-label={tx('Select all platforms')}
                   >
-                    All
+                    {tx('All')}
                   </button>
                   <button
                     onClick={clearAllPlatforms}
                     className="text-xs text-muted-foreground hover:underline focus:outline-none focus-visible:underline"
-                    aria-label="Clear all platforms"
+                    aria-label={tx('Clear all platforms')}
                   >
-                    Clear
+                    {tx('Clear')}
                   </button>
                 </div>
               </div>
@@ -375,7 +376,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                       onChange={() => togglePlatform(platform)}
                       className="h-4 w-4 text-primary focus:ring-primary border-border rounded"
                     />
-                    <span className="ml-2 text-sm text-foreground">{platform}</span>
+                    <span className="ms-2 text-sm text-foreground">{tx(platform)}</span>
                   </label>
                 ))}
               </div>
@@ -385,41 +386,41 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-2">
                 <label className="flex items-center text-sm font-medium text-foreground">
-                  <Globe className="h-4 w-4 mr-1.5 text-primary" />
-                  Global Regions
+                  <Globe className="h-4 w-4 me-1.5 text-primary" />
+                  {tx('Global Regions')}
                 </label>
                 <div className="flex gap-2">
                   <button
                     onClick={() => onChange({ regions: ALL_REGIONS })}
                     className="text-xs text-primary hover:underline"
                   >
-                    All
+                    {tx('All')}
                   </button>
                   <button
                     onClick={clearAllRegions}
                     className="text-xs text-muted-foreground hover:underline"
                   >
-                    Clear
+                    {tx('Clear')}
                   </button>
                 </div>
               </div>
 
               {/* Region Search */}
               <div className="relative mb-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <input
                   type="text"
-                  placeholder="Search countries..."
+                  placeholder={tx('Search countries...')}
                   value={regionSearch}
                   onChange={(e) => setRegionSearch(e.target.value)}
-                  className="w-full pl-9 pr-9 py-2 border rounded-md bg-background text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
-                  aria-label="Search countries"
+                  className="w-full ps-9 pe-9 py-2 border rounded-md bg-background text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+                  aria-label={tx('Search countries')}
                 />
                 {regionSearch && (
                   <button
                     onClick={() => setRegionSearch('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:text-foreground"
-                    aria-label="Clear search"
+                    className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:text-foreground"
+                    aria-label={tx('Clear search')}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -428,7 +429,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
               {/* Selected Count */}
               <div className="text-xs text-muted-foreground mb-2">
-                <span className="font-semibold text-primary">{filters.regions.length}</span> of {ALL_REGIONS.length} countries selected
+                <span className="font-semibold text-primary">{filters.regions.length}</span> {tx('of {{count}} countries selected', { count: ALL_REGIONS.length })}
               </div>
 
               {/* Continent Groups */}
@@ -443,12 +444,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                       >
                         <ChevronDown
                           className={cn(
-                            'h-4 w-4 mr-2 text-muted-foreground transition-transform',
+                            'h-4 w-4 me-2 text-muted-foreground transition-transform',
                             !expandedContinents.includes(continent) && '-rotate-90'
                           )}
                         />
                         <span className="font-medium text-sm text-foreground">{continent}</span>
-                        <span className="ml-2 text-xs text-muted-foreground">
+                        <span className="ms-2 text-xs text-muted-foreground">
                           ({countries.filter(c => filters.regions.includes(c)).length}/{countries.length})
                         </span>
                       </div>
@@ -465,7 +466,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                               : 'bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary'
                           )}
                         >
-                          All
+                          {tx('All')}
                         </button>
                         <button
                           onClick={(e) => {
@@ -474,14 +475,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                           }}
                           className="px-2 py-0.5 text-xs bg-muted text-muted-foreground rounded hover:bg-destructive/10 hover:text-destructive transition-colors"
                         >
-                          Clear
+                          {tx('Clear')}
                         </button>
                       </div>
                     </div>
 
                     {/* Countries List */}
                     {expandedContinents.includes(continent) && (
-                      <div className="grid grid-cols-2 gap-1 ml-6 mt-1">
+                      <div className="grid grid-cols-2 gap-1 ms-6 mt-1">
                         {countries.map((country) => (
                           <label
                             key={country}
@@ -493,7 +494,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                               onChange={() => toggleRegion(country)}
                               className="h-3.5 w-3.5 text-primary focus:ring-primary border-border rounded"
                             />
-                            <span className="ml-2 text-foreground truncate">{country}</span>
+                            <span className="ms-2 text-foreground truncate">{tx(country)}</span>
                           </label>
                         ))}
                       </div>
@@ -503,7 +504,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
                 {Object.keys(filteredGlobalRegions).length === 0 && (
                   <div className="text-center py-4 text-muted-foreground text-sm">
-                    No countries match "{regionSearch}"
+                    {tx('No countries match "{{regionSearch}}"', { regionSearch })}
                   </div>
                 )}
               </div>
@@ -513,14 +514,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           {/* Footer with Clear All */}
           <div className="flex items-center justify-between mt-4 pt-4 border-t">
             <div className="text-sm text-muted-foreground">
-              <span className="font-semibold">{filters.platforms.length}</span> platforms,
-              <span className="font-semibold ml-1">{filters.regions.length}</span> regions,
-              <span className="font-semibold ml-1">
+              <span className="font-semibold">{filters.platforms.length}</span> {tx('platforms,')}
+              <span className="font-semibold ms-1">{filters.regions.length}</span> {tx('regions,')}
+              <span className="font-semibold ms-1">
                 {Math.ceil(
                   (filters.dateRange.end.getTime() - filters.dateRange.start.getTime()) /
                     (1000 * 60 * 60 * 24)
                 )}
-              </span> days
+              </span> {tx('days')}
             </div>
             <button
               onClick={() => {
@@ -528,10 +529,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 clearAllRegions()
               }}
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Clear all filters"
+              aria-label={tx('Clear all filters')}
             >
               <X className="h-4 w-4" aria-hidden="true" />
-              Clear All
+              {tx('Clear All')}
             </button>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, AlertCircle, AlertTriangle, Eye, EyeOff, Lock, User } from 'lucide-react';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
+import { tx } from '@/i18n/tx';
 
 const API_BASE =
   window.__RUNTIME_CONFIG__?.VITE_API_URL ||
@@ -41,10 +42,10 @@ export default function AcceptInvite() {
   }>({});
 
   const fullNameError =
-    touched.fullName && !fullName.trim() ? 'Full name is required' : '';
+    touched.fullName && !fullName.trim() ? tx('Full name is required') : '';
   const passwordError =
     touched.password && !password
-      ? 'Password is required'
+      ? tx('Password is required')
       : touched.password && password.length > 0 && password.length < 8
         ? 'Password must be at least 8 characters'
         : '';
@@ -66,16 +67,16 @@ export default function AcceptInvite() {
               <AlertTriangle className="w-8 h-8 text-red-400" />
             </div>
             <h1 className="text-2xl font-semibold text-foreground mb-3">
-              Invalid invitation link
+              {tx('Invalid invitation link')}
             </h1>
             <p className="text-sm text-muted-foreground mb-8">
-              This invitation link is invalid or has expired. Please ask your administrator to send a new invitation.
+              {tx('This invitation link is invalid or has expired. Please ask your administrator to send a new invitation.')}
             </p>
             <Link
               to="/login"
               className="block w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 text-center"
             >
-              Go to login
+              {tx('Go to login')}
             </Link>
           </div>
         </section>
@@ -94,16 +95,16 @@ export default function AcceptInvite() {
               <CheckCircle className="w-8 h-8 text-emerald-400" />
             </div>
             <h1 className="text-2xl font-semibold text-foreground mb-3">
-              Account activated
+              {tx('Account activated')}
             </h1>
             <p className="text-sm text-muted-foreground mb-8">
-              Your account has been set up successfully. You can now sign in with your new password.
+              {tx('Your account has been set up successfully. You can now sign in with your new password.')}
             </p>
             <button
               onClick={() => navigate('/login', { state: { inviteAccepted: true } })}
               className="w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200"
             >
-              Sign in
+              {tx('Sign in')}
             </button>
           </div>
         </section>
@@ -121,15 +122,15 @@ export default function AcceptInvite() {
 
     // Client-side validation
     if (!fullName.trim() || !password || !confirmPassword) {
-      setApiError('Please fill in all fields');
+      setApiError(tx('Please fill in all fields'));
       return;
     }
     if (password.length < 8) {
-      setApiError('Password must be at least 8 characters');
+      setApiError(tx('Password must be at least 8 characters'));
       return;
     }
     if (password !== confirmPassword) {
-      setApiError("Passwords don't match");
+      setApiError(tx('Passwords don\'t match'));
       return;
     }
 
@@ -159,13 +160,13 @@ export default function AcceptInvite() {
             errorMessage = data.detail.msg;
           }
         }
-        setApiError(errorMessage);
+        setApiError(tx(errorMessage));
         return;
       }
 
       setIsSuccess(true);
     } catch {
-      setApiError('Network error. Please check your connection and try again.');
+      setApiError(tx('Network error. Please check your connection and try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -181,7 +182,7 @@ export default function AcceptInvite() {
         <div className="lg:hidden mb-8">
           <img
             src="/images/stratum-logo.png"
-            alt="Stratum AI"
+            alt={tx('Stratum AI')}
             className="h-8"
             
             loading="lazy"
@@ -191,10 +192,10 @@ export default function AcceptInvite() {
 
         <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl">
           <h1 className="text-2xl font-semibold text-foreground mb-2">
-            Join your team
+            {tx('Join your team')}
           </h1>
           <p className="text-sm text-muted-foreground mb-6">
-            You've been invited to Stratum AI. Set up your account to get started.
+            {tx('You\'ve been invited to Stratum AI. Set up your account to get started.')}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -202,89 +203,89 @@ export default function AcceptInvite() {
             {apiError && (
               <div className="flex items-center gap-2 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-400">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{apiError}</span>
+                <span>{tx(apiError)}</span>
               </div>
             )}
 
             {/* Full Name */}
             <div className="space-y-2">
-              <label htmlFor="invite-name" className="text-xs font-medium text-muted-foreground ml-1">
-                Full Name
+              <label htmlFor="invite-name" className="text-xs font-medium text-muted-foreground ms-1">
+                {tx('Full Name')}
               </label>
               <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+                <User className="absolute start-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
                 <input
                   type="text"
                   id="invite-name"
-                  placeholder="John Doe"
+                  placeholder={tx('John Doe')}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   onBlur={() => setTouched((prev) => ({ ...prev, fullName: true }))}
-                  className="w-full bg-muted border border-border rounded-lg pl-11 pr-4 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
+                  className="w-full bg-muted border border-border rounded-lg ps-11 pe-4 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
                 />
               </div>
               {fullNameError && (
-                <p className="text-xs text-red-400 ml-1">{fullNameError}</p>
+                <p className="text-xs text-red-400 ms-1">{tx(fullNameError)}</p>
               )}
             </div>
 
             {/* Password */}
             <div className="space-y-2">
-              <label htmlFor="invite-password" className="text-xs font-medium text-muted-foreground ml-1">
-                Password
+              <label htmlFor="invite-password" className="text-xs font-medium text-muted-foreground ms-1">
+                {tx('Password')}
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="invite-password"
-                  placeholder="Min. 8 characters"
+                  placeholder={tx('Min. 8 characters')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
-                  className="w-full bg-muted border border-border rounded-lg pl-11 pr-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
+                  className="w-full bg-muted border border-border rounded-lg ps-11 pe-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
+                  aria-label={showPassword ? tx('Hide password') : tx('Show password')}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
               {passwordError && (
-                <p className="text-xs text-red-400 ml-1">{passwordError}</p>
+                <p className="text-xs text-red-400 ms-1">{tx(passwordError)}</p>
               )}
             </div>
 
             {/* Confirm Password */}
             <div className="space-y-2">
-              <label htmlFor="invite-confirm-password" className="text-xs font-medium text-muted-foreground ml-1">
-                Confirm Password
+              <label htmlFor="invite-confirm-password" className="text-xs font-medium text-muted-foreground ms-1">
+                {tx('Confirm Password')}
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   id="invite-confirm-password"
-                  placeholder="Confirm your password"
+                  placeholder={tx('Confirm your password')}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   onBlur={() => setTouched((prev) => ({ ...prev, confirmPassword: true }))}
-                  className="w-full bg-muted border border-border rounded-lg pl-11 pr-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
+                  className="w-full bg-muted border border-border rounded-lg ps-11 pe-11 py-3 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary/50 transition-colors duration-200"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
-                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors duration-200"
+                  aria-label={showConfirmPassword ? tx('Hide password') : tx('Show password')}
                 >
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
               {confirmPasswordError && (
-                <p className="text-xs text-red-400 ml-1">{confirmPasswordError}</p>
+                <p className="text-xs text-red-400 ms-1">{tx(confirmPasswordError)}</p>
               )}
             </div>
 
@@ -300,22 +301,22 @@ export default function AcceptInvite() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  Activating account...
+                  {tx('Activating account...')}
                 </span>
               ) : (
-                'Activate Account'
+                tx('Activate Account')
               )}
             </button>
           </form>
 
           {/* Footer link */}
           <p className="text-center text-sm mt-6 text-muted-foreground">
-            Already have an account?{' '}
+            {tx('Already have an account?')}{' '}
             <Link
               to="/login"
               className="text-secondary hover:text-secondary transition-colors duration-200 font-medium"
             >
-              Sign in
+              {tx('Sign in')}
             </Link>
           </p>
         </div>

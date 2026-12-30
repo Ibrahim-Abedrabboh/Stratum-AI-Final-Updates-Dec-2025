@@ -14,6 +14,7 @@ import {
   SignalIcon,
   XCircleIcon,
 } from '@heroicons/react/24/outline';
+import { tx } from '@/i18n/tx';
 
 type SignalStatus = 'healthy' | 'degraded' | 'unhealthy';
 
@@ -135,22 +136,21 @@ export default function TrustEngine() {
               }}
             >
               <ShieldCheckIcon className="w-4 h-4" style={{ color: 'hsl(var(--success))' }} />
-              <span className="text-sm font-medium" style={{ color: 'hsl(var(--success))' }}>Unique to Stratum AI</span>
+              <span className="text-sm font-medium" style={{ color: 'hsl(var(--success))' }}>{tx('Unique to Stratum AI')}</span>
             </div>
           </div>
 
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6 text-center">
-            <span className="text-foreground">Trust-Gated</span>
+            <span className="text-foreground">{tx('Trust-Gated')}</span>
             <br />
             <span style={{ color: 'hsl(var(--accent))' }}>
-              Autopilot
+              {tx('Autopilot')}
             </span>
           </h2>
 
           <p className="text-lg max-w-2xl mx-auto text-center text-foreground/50">
-            The only platform that{' '}
-            <span className="text-foreground font-medium">refuses to execute bad recommendations</span>.
-            Signal health is verified before every automated action.
+            {tx('The only platform that')}{' '}
+            <span className="text-foreground font-medium">{tx('refuses to execute bad recommendations')}</span>{tx('. Signal health is verified before every automated action.')}
           </p>
         </motion.div>
 
@@ -182,7 +182,7 @@ export default function TrustEngine() {
                     <div
                       className={`w-2 h-2 rounded-full ${isActive ? stateColors.bg : 'bg-gray-600'}`}
                     />
-                    <span className="capitalize">{state}</span>
+                    <span className="capitalize">{tx(state)}</span>
                     <span className="text-xs opacity-60">({stateData.score})</span>
                   </div>
                 </button>
@@ -203,31 +203,31 @@ export default function TrustEngine() {
                 <div className="p-2 rounded-xl bg-blue-500/10">
                   <SignalIcon className="w-5 h-5 text-blue-400" />
                 </div>
-                <span className="text-sm font-medium text-foreground">Signal Sources</span>
+                <span className="text-sm font-medium text-foreground">{tx('Signal Sources')}</span>
               </div>
               <div className="space-y-2 text-xs text-gray-500">
                 <div className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                  <span>Meta Ads API</span>
+                  <span>{tx('Meta Ads API')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                  <span>Google Ads API</span>
+                  <span>{tx('Google Ads API')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                  <span>TikTok Ads API</span>
+                  <span>{tx('TikTok Ads API')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-yellow-500" />
-                  <span>Snapchat Ads API</span>
+                  <span>{tx('Snapchat Ads API')}</span>
                 </div>
               </div>
             </motion.div>
 
             {/* Arrow */}
             <div className="hidden lg:flex items-center justify-center">
-              <ArrowRightIcon className="w-6 h-6 text-gray-600" />
+              <ArrowRightIcon className="rtl-flip w-6 h-6 text-gray-600" />
             </div>
 
             {/* Step 2: Health Calculator */}
@@ -242,13 +242,13 @@ export default function TrustEngine() {
                 <div className={`p-2 rounded-xl bg-gradient-to-br ${colors.gradient}`}>
                   <current.icon className="w-5 h-5 text-white" />
                 </div>
-                <span className="text-sm font-medium text-foreground">Signal Health</span>
+                <span className="text-sm font-medium text-foreground">{tx('Signal Health')}</span>
               </div>
 
               {/* Score Display */}
               <div className="text-center mb-4">
                 <div className={`text-5xl font-bold ${colors.text}`}>{current.score}</div>
-                <div className="text-xs text-gray-500 uppercase mt-1">{current.status}</div>
+                <div className="text-xs text-gray-500 uppercase mt-1">{tx(current.status)}</div>
               </div>
 
               {/* Health Bar */}
@@ -264,7 +264,7 @@ export default function TrustEngine() {
 
             {/* Arrow */}
             <div className="hidden lg:flex items-center justify-center">
-              <ArrowRightIcon className="w-6 h-6 text-gray-600" />
+              <ArrowRightIcon className="rtl-flip w-6 h-6 text-gray-600" />
             </div>
 
             {/* Step 3: Trust Gate Decision */}
@@ -279,7 +279,7 @@ export default function TrustEngine() {
                 <div className="p-2 rounded-xl bg-purple-500/10">
                   <ShieldCheckIcon className="w-5 h-5 text-purple-400" />
                 </div>
-                <span className="text-sm font-medium text-foreground">Trust Gate</span>
+                <span className="text-sm font-medium text-foreground">{tx('Trust Gate')}</span>
               </div>
 
               <div className="text-center">
@@ -287,9 +287,9 @@ export default function TrustEngine() {
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg ${colors.bgLight} ${colors.border} border mb-3`}
                 >
                   <current.icon className={`w-4 h-4 ${colors.text}`} />
-                  <span className={`font-bold ${colors.text}`}>{current.decision}</span>
+                  <span className={`font-bold ${colors.text}`}>{tx(current.decision)}</span>
                 </div>
-                <div className="text-sm text-gray-400">{current.action}</div>
+                <div className="text-sm text-gray-400">{tx(current.action)}</div>
               </div>
             </motion.div>
           </div>
@@ -307,10 +307,10 @@ export default function TrustEngine() {
                 className="group relative p-5 rounded-xl bg-foreground/[0.02] border border-foreground/[0.05] hover:border-foreground/10 transition-colors"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-foreground">{component.name}</span>
+                  <span className="text-sm font-medium text-foreground">{tx(component.name)}</span>
                   <span className="text-xs font-bold text-purple-400">{component.weight}</span>
                 </div>
-                <p className="text-xs text-gray-500">{component.description}</p>
+                <p className="text-xs text-gray-500">{tx(component.description)}</p>
               </div>
             ))}
           </motion.div>
@@ -333,10 +333,9 @@ export default function TrustEngine() {
               <div>
                 <p className="text-sm text-foreground/70">
                   <span className="font-medium text-foreground">
-                    Never auto-execute when signal_health &lt; 70.
+                    {tx('Never auto-execute when signal_health < 70.')}
                   </span>{' '}
-                  This is the safety guarantee that no other platform provides. Your automation only
-                  runs when data quality is verified.
+                  {tx('This is the safety guarantee that no other platform provides. Your automation only runs when data quality is verified.')}
                 </p>
               </div>
             </div>

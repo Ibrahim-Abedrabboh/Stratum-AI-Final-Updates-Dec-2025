@@ -10,6 +10,7 @@ import {
   ArrowDownIcon,
   MinusIcon,
 } from '@heroicons/react/24/solid'
+import { tx } from '@/i18n/tx'
 
 export interface Kpi {
   id: string
@@ -99,7 +100,7 @@ function KpiItem({
           'text-muted-foreground',
           compact ? 'text-xs' : 'text-sm'
         )}>
-          {kpi.label}
+          {tx(kpi.label)}
         </span>
         {showConfidence && kpi.confidence !== undefined && (
           <ConfidenceBandBadge score={kpi.confidence} size="sm" showLabel={false} />
@@ -128,7 +129,7 @@ function KpiItem({
         )}>
           <TrendIcon className="w-3 h-3" />
           <span>{Math.abs(change).toFixed(1)}%</span>
-          <span className="text-muted-foreground">vs prev</span>
+          <span className="text-muted-foreground">{tx('vs prev')}</span>
         </div>
       )}
     </div>
@@ -163,9 +164,9 @@ export function KpiStrip({
             band === 'directional' && 'text-warning',
             band === 'unsafe' && 'text-danger',
           )}>
-            {band === 'reliable' ? 'Reliable metrics' :
-             band === 'directional' ? 'Directional metrics' :
-             'Low confidence metrics'}
+            {band === 'reliable' ? tx('Reliable metrics') :
+             band === 'directional' ? tx('Directional metrics') :
+             tx('Low confidence metrics')}
           </span>
           <ConfidenceBandBadge score={emqScore!} size="sm" />
         </div>

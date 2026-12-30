@@ -8,6 +8,7 @@
  */
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export interface StatRowItem {
   label: string;
@@ -27,13 +28,13 @@ export function StatRow({ items, className }: StatRowProps) {
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex min-w-[9rem] flex-col gap-1 border-r border-border py-4 pr-8 last:border-r-0 [&:not(:first-child)]:pl-8"
+          className="flex min-w-[9rem] flex-col gap-1 border-e border-border py-4 pe-8 last:border-e-0 [&:not(:first-child)]:ps-8"
         >
           <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-            {item.label}
+            {tx(item.label)}
           </dt>
           <dd data-slot="stat-value" className="font-mono text-xl tabular-nums text-foreground">
-            {item.value}
+            {tx(item.value)}
           </dd>
         </div>
       ))}

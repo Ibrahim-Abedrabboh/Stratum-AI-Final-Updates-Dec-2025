@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { tx } from '@/i18n/tx';
 
 export interface SkipToContentProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   /**
@@ -43,7 +44,7 @@ const SkipToContent = React.forwardRef<HTMLAnchorElement, SkipToContentProps>(
           // Hidden by default
           'sr-only',
           // Visible on focus
-          'focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999]',
+          'focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[9999]',
           // Styling when visible
           'focus:px-4 focus:py-2 focus:rounded-md',
           'focus:bg-primary focus:text-primary-foreground',
@@ -54,7 +55,7 @@ const SkipToContent = React.forwardRef<HTMLAnchorElement, SkipToContentProps>(
         )}
         {...props}
       >
-        {label}
+        {tx(label)}
       </a>
     );
   }

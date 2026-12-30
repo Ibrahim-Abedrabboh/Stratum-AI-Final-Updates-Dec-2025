@@ -28,6 +28,7 @@ import {
   useExportAudience,
   useSearchProfiles,
 } from '@/api/cdp';
+import { dateLocale, tx } from '@/i18n/tx';
 
 // Lifecycle Stage Badge
 function LifecycleBadge({ stage }: { stage: LifecycleStage }) {
@@ -40,7 +41,7 @@ function LifecycleBadge({ stage }: { stage: LifecycleStage }) {
 
   return (
     <span className={cn('px-2 py-1 rounded-full text-xs font-medium capitalize', config[stage])}>
-      {stage}
+      {tx(stage)}
     </span>
   );
 }
@@ -92,11 +93,11 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
               <UserCircleIcon className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h3 className="font-semibold">Profile Details</h3>
+              <h3 className="font-semibold">{tx('Profile Details')}</h3>
               <p className="text-sm text-muted-foreground font-mono">{profile.id.slice(0, 8)}...</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-muted rounded-lg transition-colors">
+          <button onClick={onClose} aria-label={tx('Close')} className="p-2 hover:bg-muted rounded-lg transition-colors">
             <XMarkIcon className="h-5 w-5" />
           </button>
         </div>
@@ -106,28 +107,28 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
           {/* Quick Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-xs text-muted-foreground">Lifecycle</p>
+              <p className="text-xs text-muted-foreground">{tx('Lifecycle')}</p>
               <div className="mt-1">
                 <LifecycleBadge stage={profile.lifecycle_stage} />
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-xs text-muted-foreground">Total Events</p>
+              <p className="text-xs text-muted-foreground">{tx('Total Events')}</p>
               <p className="font-semibold">{profile.total_events.toLocaleString()}</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-xs text-muted-foreground">Total Revenue</p>
+              <p className="text-xs text-muted-foreground">{tx('Total Revenue')}</p>
               <p className="font-semibold">${profile.total_revenue.toLocaleString()}</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-xs text-muted-foreground">Purchases</p>
+              <p className="text-xs text-muted-foreground">{tx('Purchases')}</p>
               <p className="font-semibold">{profile.total_purchases}</p>
             </div>
           </div>
 
           {/* Identifiers */}
           <div>
-            <h4 className="font-medium mb-3">Identifiers ({profile.identifiers?.length || 0})</h4>
+            <h4 className="font-medium mb-3">{tx('Identifiers ({{count}})', { count: profile.identifiers?.length || 0 })}</h4>
             <div className="space-y-2">
               {profile.identifiers?.map((id) => (
                 <div
@@ -138,27 +139,27 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
                     <IdentifierIcon type={id.identifier_type} />
                     <div>
                       <p className="text-sm font-medium capitalize">
-                        {id.identifier_type.replace('_', ' ')}
+                        {tx(id.identifier_type.replace('_', ' '))}
                       </p>
                       <p className="text-xs text-muted-foreground font-mono">
                         {id.identifier_hash.slice(0, 16)}...
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     {id.is_primary && (
                       <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded">
-                        Primary
+                        {tx('Primary')}
                       </span>
                     )}
                     <p className="text-xs text-muted-foreground mt-1">
-                      Score: {(id.confidence_score * 100).toFixed(0)}%
+                      {tx('Score: {{confidence_score}}%', { confidence_score: (id.confidence_score * 100).toFixed(0) })}
                     </p>
                   </div>
                 </div>
               ))}
               {(!profile.identifiers || profile.identifiers.length === 0) && (
-                <p className="text-sm text-muted-foreground">No identifiers found</p>
+                <p className="text-sm text-muted-foreground">{tx('No identifiers found')}</p>
               )}
             </div>
           </div>
@@ -166,7 +167,7 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
           {/* Profile Data */}
           {profile.profile_data && Object.keys(profile.profile_data).length > 0 && (
             <div>
-              <h4 className="font-medium mb-3">Profile Data</h4>
+              <h4 className="font-medium mb-3">{tx('Profile Data')}</h4>
               <pre className="bg-muted/50 rounded-lg p-3 text-xs overflow-x-auto">
                 {JSON.stringify(profile.profile_data, null, 2)}
               </pre>
@@ -176,7 +177,7 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
           {/* Computed Traits */}
           {profile.computed_traits && Object.keys(profile.computed_traits).length > 0 && (
             <div>
-              <h4 className="font-medium mb-3">Computed Traits</h4>
+              <h4 className="font-medium mb-3">{tx('Computed Traits')}</h4>
               <div className="grid grid-cols-2 gap-2">
                 {Object.entries(profile.computed_traits).map(([key, value]) => (
                   <div key={key} className="bg-muted/50 rounded-lg p-2">
@@ -191,12 +192,12 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
           {/* Timestamps */}
           <div className="grid grid-cols-2 gap-4 pt-4 border-t">
             <div>
-              <p className="text-xs text-muted-foreground">First Seen</p>
-              <p className="text-sm">{new Date(profile.first_seen_at).toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground">{tx('First Seen')}</p>
+              <p className="text-sm">{new Date(profile.first_seen_at).toLocaleString(dateLocale())}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Last Seen</p>
-              <p className="text-sm">{new Date(profile.last_seen_at).toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground">{tx('Last Seen')}</p>
+              <p className="text-sm">{new Date(profile.last_seen_at).toLocaleString(dateLocale())}</p>
             </div>
           </div>
         </div>
@@ -207,13 +208,13 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
             to={`/dashboard/cdp/identity?profile=${profile.id}`}
             className="px-4 py-2 text-sm font-medium hover:bg-muted rounded-lg transition-colors"
           >
-            View Identity Graph
+            {tx('View Identity Graph')}
           </Link>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
           >
-            Close
+            {tx('Close')}
           </button>
         </div>
       </div>
@@ -243,15 +244,15 @@ function FilterPanel({
   return (
     <div className="bg-card rounded-xl border p-4 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-medium">Filters</h3>
-        <button onClick={onClose} aria-label="Close" className="p-1 hover:bg-muted rounded">
+        <h3 className="font-medium">{tx('Filters')}</h3>
+        <button onClick={onClose} aria-label={tx('Close')} className="p-1 hover:bg-muted rounded">
           <XMarkIcon className="h-4 w-4" />
         </button>
       </div>
 
       {/* Lifecycle Stage */}
       <div>
-        <label className="text-sm font-medium">Lifecycle Stage</label>
+        <label className="text-sm font-medium">{tx('Lifecycle Stage')}</label>
         <div className="mt-2 flex flex-wrap gap-2">
           {lifecycleOptions.map((stage) => (
             <button
@@ -273,7 +274,7 @@ function FilterPanel({
                   : 'bg-muted hover:bg-muted/80'
               )}
             >
-              {stage}
+              {tx(stage)}
             </button>
           ))}
         </div>
@@ -290,7 +291,7 @@ function FilterPanel({
             }
             className="rounded border-gray-300"
           />
-          <span className="text-sm">Has Email</span>
+          <span className="text-sm">{tx('Has Email')}</span>
         </label>
         <label className="flex items-center gap-2">
           <input
@@ -301,7 +302,7 @@ function FilterPanel({
             }
             className="rounded border-gray-300"
           />
-          <span className="text-sm">Has Phone</span>
+          <span className="text-sm">{tx('Has Phone')}</span>
         </label>
       </div>
 
@@ -315,7 +316,7 @@ function FilterPanel({
           }
           className="rounded border-gray-300"
         />
-        <span className="text-sm">Customers Only</span>
+        <span className="text-sm">{tx('Customers Only')}</span>
       </label>
 
       {/* Clear Filters */}
@@ -323,7 +324,7 @@ function FilterPanel({
         onClick={() => onFilterChange({})}
         className="w-full py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
-        Clear All Filters
+        {tx('Clear All Filters')}
       </button>
     </div>
   );
@@ -381,9 +382,9 @@ export default function CDPProfiles() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Profiles</h1>
+          <h1 className="text-2xl font-bold">{tx('Profiles')}</h1>
           <p className="text-muted-foreground mt-1">
-            {data?.total?.toLocaleString() || 0} total profiles
+            {tx('{{total}} total profiles', { total: data?.total?.toLocaleString() || 0 })}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -391,7 +392,7 @@ export default function CDPProfiles() {
             onClick={() => refetchProfiles()}
             disabled={isLoading}
             className="flex items-center gap-2 px-3 py-2 border rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
-            title="Refresh profiles"
+            title={tx('Refresh profiles')}
           >
             <ArrowPathIcon className={cn('h-4 w-4', isLoading && 'animate-spin')} />
           </button>
@@ -401,7 +402,7 @@ export default function CDPProfiles() {
             className="flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
           >
             <ArrowDownTrayIcon className="h-4 w-4" />
-            Export
+            {tx('Export')}
           </button>
         </div>
       </div>
@@ -409,7 +410,7 @@ export default function CDPProfiles() {
       {/* Search and Filters */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <input
             type="text"
             value={search}
@@ -417,8 +418,8 @@ export default function CDPProfiles() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Search by email, phone, or ID..."
-            className="w-full pl-10 pr-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
+            placeholder={tx('Search by email, phone, or ID...')}
+            className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
           />
         </div>
         <button
@@ -429,7 +430,7 @@ export default function CDPProfiles() {
           )}
         >
           <FunnelIcon className="h-4 w-4" />
-          Filters
+          {tx('Filters')}
           {activeFilterCount > 0 && (
             <span className="px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
               {activeFilterCount}
@@ -456,26 +457,26 @@ export default function CDPProfiles() {
           <table className="w-full">
             <thead>
               <tr className="border-b bg-muted/50">
-                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
-                  Profile
+                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
+                  {tx('Profile')}
                 </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
-                  Lifecycle
+                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
+                  {tx('Lifecycle')}
                 </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
-                  Identifiers
+                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
+                  {tx('Identifiers')}
                 </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
-                  Events
+                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
+                  {tx('Events')}
                 </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
-                  Revenue
+                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
+                  {tx('Revenue')}
                 </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">
-                  Last Seen
+                <th className="px-4 py-3 text-start text-sm font-medium text-muted-foreground">
+                  {tx('Last Seen')}
                 </th>
-                <th className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
-                  Actions
+                <th className="px-4 py-3 text-end text-sm font-medium text-muted-foreground">
+                  {tx('Actions')}
                 </th>
               </tr>
             </thead>
@@ -491,7 +492,7 @@ export default function CDPProfiles() {
               ) : data?.profiles.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
-                    No profiles found
+                    {tx('No profiles found')}
                   </td>
                 </tr>
               ) : (
@@ -537,14 +538,14 @@ export default function CDPProfiles() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">
                         <CalendarIcon className="h-4 w-4" />
-                        {new Date(profile.last_seen_at).toLocaleDateString()}
+                        {new Date(profile.last_seen_at).toLocaleDateString(dateLocale())}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-end">
                       <button
                         onClick={() => setSelectedProfileId(profile.id)}
                         className="p-2 hover:bg-muted rounded-lg transition-colors"
-                        title="View Details"
+                        title={tx('View Details')}
                       >
                         <EyeIcon className="h-4 w-4" />
                       </button>
@@ -560,8 +561,7 @@ export default function CDPProfiles() {
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t">
             <p className="text-sm text-muted-foreground">
-              Showing {(page - 1) * pageSize + 1} - {Math.min(page * pageSize, data?.total || 0)} of{' '}
-              {data?.total?.toLocaleString()} profiles
+              {tx('Showing {{page}} - {{page2}} of {{total}} profiles', { page: (page - 1) * pageSize + 1, page2: Math.min(page * pageSize, data?.total || 0), total: data?.total?.toLocaleString() })}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -569,17 +569,17 @@ export default function CDPProfiles() {
                 disabled={page === 1}
                 className="p-2 hover:bg-muted rounded-lg transition-colors disabled:opacity-50"
               >
-                <ChevronLeftIcon className="h-4 w-4" />
+                <ChevronLeftIcon className="rtl-flip h-4 w-4" />
               </button>
               <span className="text-sm">
-                Page {page} of {totalPages}
+                {tx('Page {{page}} of {{totalPages}}', { page, totalPages })}
               </span>
               <button
                 onClick={() => setPage(Math.min(totalPages, page + 1))}
                 disabled={page === totalPages}
                 className="p-2 hover:bg-muted rounded-lg transition-colors disabled:opacity-50"
               >
-                <ChevronRightIcon className="h-4 w-4" />
+                <ChevronRightIcon className="rtl-flip h-4 w-4" />
               </button>
             </div>
           </div>

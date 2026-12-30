@@ -20,6 +20,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useAudienceLifecycle } from '@/api/dashboard';
 import type { LifecycleStageMetric, LifecycleTransition, AudienceRule, LifecycleRecommendation } from '@/api/dashboard';
+import { tx } from '@/i18n/tx';
 
 const stageConfig: Record<string, { color: string; bg: string; border: string; icon: typeof Users }> = {
   anonymous: { color: 'text-muted-foreground', bg: 'bg-muted/30', border: 'border-border', icon: Users },
@@ -97,9 +98,9 @@ function TransitionRow({ transition }: { transition: LifecycleTransition }) {
   return (
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-background text-xs">
       <span className={cn('font-semibold capitalize', fromCfg.color)}>{transition.from_stage}</span>
-      <ArrowRight className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+      <ArrowRight className="rtl-flip w-3 h-3 text-muted-foreground flex-shrink-0" />
       <span className={cn('font-semibold capitalize', toCfg.color)}>{transition.to_stage}</span>
-      <span className="ml-auto text-muted-foreground">{transition.count_7d}/wk</span>
+      <span className="ms-auto text-muted-foreground">{tx('{{count_7d}}/wk', { count_7d: transition.count_7d })}</span>
       <TrendIcon className={cn('w-3 h-3', trendColor)} />
       {transition.is_positive ? (
         <CheckCircle className="w-3 h-3 text-emerald-500" />
@@ -119,7 +120,7 @@ function RuleRow({ rule }: { rule: AudienceRule }) {
     <div className={cn('rounded-lg border transition-colors', expanded ? 'bg-muted/10' : 'bg-background')}>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full p-3 flex items-start gap-3 text-left"
+        className="w-full p-3 flex items-start gap-3 text-start"
       >
         <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5', catCfg.bg)}>
           <Play className={cn('w-3.5 h-3.5', catCfg.color)} />
@@ -128,27 +129,27 @@ function RuleRow({ rule }: { rule: AudienceRule }) {
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-foreground truncate">{rule.name}</span>
             <span className={cn('text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded', priorityColors[rule.priority])}>
-              {rule.priority}
+              {tx(rule.priority)}
             </span>
             <span className={cn('text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded', catCfg.bg, catCfg.color)}>
-              {rule.category}
+              {tx(rule.category)}
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{rule.description}</p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0 mt-1">
-          <span className="text-[10px] text-muted-foreground">{rule.profiles_matched} profiles</span>
+          <span className="text-[10px] text-muted-foreground">{tx('{{profiles_matched}} profiles', { profiles_matched: rule.profiles_matched })}</span>
           {expanded ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
       {expanded && (
-        <div className="px-3 pb-3 space-y-2 border-t ml-10">
+        <div className="px-3 pb-3 space-y-2 border-t ms-10">
           <p className="text-xs text-muted-foreground leading-relaxed pt-2">{rule.description}</p>
           <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
-            <span>Trigger: {rule.trigger_condition.replace(/_/g, ' ')}</span>
-            <span>Stage: {rule.trigger_stage}</span>
-            <span>Action: {rule.action.replace(/_/g, ' ')}</span>
-            {rule.target_platform && <span>Platform: {rule.target_platform}</span>}
+            <span>{tx('Trigger: {{trigger_condition}}', { trigger_condition: tx(rule.trigger_condition.replace(/_/g, ' ')) })}</span>
+            <span>{tx('Stage: {{trigger_stage}}', { trigger_stage: rule.trigger_stage })}</span>
+            <span>{tx('Action: {{action}}', { action: tx(rule.action.replace(/_/g, ' ')) })}</span>
+            {rule.target_platform && <span>{tx('Platform: {{target_platform}}', { target_platform: rule.target_platform })}</span>}
           </div>
         </div>
       )}
@@ -161,13 +162,13 @@ function RecommendationRow({ rec }: { rec: LifecycleRecommendation }) {
 
   return (
     <div className={cn('flex items-start gap-3 p-3 rounded-lg border', impactColors[rec.impact])}>
-      <ArrowRight className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+      <ArrowRight className="rtl-flip w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
-        <span className="text-xs font-semibold">{rec.title}</span>
-        <p className="text-[10px] text-muted-foreground mt-0.5">{rec.description}</p>
+        <span className="text-xs font-semibold">{tx(rec.title)}</span>
+        <p className="text-[10px] text-muted-foreground mt-0.5">{tx(rec.description)}</p>
         <div className="flex items-center gap-3 mt-1 text-[10px]">
           <span className="font-semibold">{rec.action_label}</span>
-          <span className="text-muted-foreground">{rec.profiles_affected.toLocaleString()} profiles affected</span>
+          <span className="text-muted-foreground">{tx('{{profiles_affected}} profiles affected', { profiles_affected: rec.profiles_affected.toLocaleString() })}</span>
         </div>
       </div>
     </div>
@@ -194,17 +195,17 @@ export function AudienceLifecycleCard() {
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
-                Audience Lifecycle
+                {tx('Audience Lifecycle')}
               </h2>
               <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center gap-1">
-                <Zap className="w-3 h-3" />AUTOMATED
+                <Zap className="w-3 h-3" />{tx('AUTOMATED')}
               </span>
               <span className={cn('text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border flex items-center gap-1', hCfg.bg, hCfg.color, hCfg.border)}>
-                <Activity className="w-3 h-3" />{hCfg.label}
+                <Activity className="w-3 h-3" />{tx(hCfg.label)}
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-              {data.summary}
+              {tx(data.summary)}
             </p>
           </div>
         </div>
@@ -220,20 +221,20 @@ export function AudienceLifecycleCard() {
         <div className="flex items-center gap-5 text-xs">
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
             <Users className="w-3.5 h-3.5 text-indigo-500" />
-            {data.total_profiles.toLocaleString()} profiles
+            {tx('{{total_profiles}} profiles', { total_profiles: data.total_profiles.toLocaleString() })}
           </span>
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
             <Play className="w-3.5 h-3.5 text-emerald-500" />
-            {data.active_rules}/{data.total_rules} rules active
+            {tx('{{active_rules}}/{{total_rules}} rules active', { active_rules: data.active_rules, total_rules: data.total_rules })}
           </span>
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
             <Shield className="w-3.5 h-3.5 text-blue-500" />
-            {data.automation_coverage_pct}% coverage
+            {tx('{{automation_coverage_pct}}% coverage', { automation_coverage_pct: data.automation_coverage_pct })}
           </span>
           {data.profiles_in_automation > 0 && (
             <span className="flex items-center gap-1.5 text-muted-foreground">
               <Globe className="w-3.5 h-3.5" />
-              {data.profiles_in_automation.toLocaleString()} in automation
+              {tx('{{profiles_in_automation}} in automation', { profiles_in_automation: data.profiles_in_automation.toLocaleString() })}
             </span>
           )}
         </div>
@@ -257,7 +258,7 @@ export function AudienceLifecycleCard() {
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
-              {label}
+              {tx(label)}
               <span className="text-[10px] font-medium text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
                 {count}
               </span>

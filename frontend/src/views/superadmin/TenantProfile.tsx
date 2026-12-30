@@ -41,6 +41,7 @@ import {
   ShieldExclamationIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { dateLocale, tx } from '@/i18n/tx';
 
 type AdminAction = 'restrict' | 'support' | 'override';
 
@@ -80,20 +81,20 @@ function ConfirmDialog({
       <div className="relative bg-surface-primary border border-foreground/10 rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl">
         <button
           onClick={onCancel}
-          aria-label="Cancel"
-          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
+          aria-label={tx('Cancel')}
+          className="absolute top-4 end-4 text-muted-foreground hover:text-foreground transition-colors"
         >
           <XMarkIcon className="w-5 h-5" />
         </button>
-        <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
-        <p className="text-muted-foreground mb-6">{message}</p>
+        <h3 className="text-lg font-semibold text-foreground mb-2">{tx(title)}</h3>
+        <p className="text-muted-foreground mb-6">{tx(message)}</p>
         <div className="flex justify-end gap-3">
           <button
             onClick={onCancel}
             disabled={isLoading}
             className="px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
           >
-            Cancel
+            {tx('Cancel')}
           </button>
           <button
             onClick={onConfirm}
@@ -103,7 +104,7 @@ function ConfirmDialog({
               variantStyles[confirmVariant]
             )}
           >
-            {isLoading ? 'Processing...' : confirmLabel}
+            {isLoading ? tx('Processing...') : tx(confirmLabel)}
           </button>
         </div>
       </div>
@@ -162,7 +163,7 @@ export default function TenantProfile() {
 
   const emqScore = measuredEmq(emqData);
   const autopilotMode = autopilotData?.mode ?? null;
-  const tenantName = tenantData?.name ?? `Tenant ${tenantId}`;
+  const tenantName = tenantData?.name ?? tx('Tenant {{id}}', { id: tenantId });
   const enabledFeatures = Object.entries(tenantData?.feature_flags ?? {})
     .filter(([, enabled]) => enabled === true)
     .map(([feature]) => feature);
@@ -179,7 +180,7 @@ export default function TenantProfile() {
     setConfirmDialog({
       isOpen: true,
       title: 'Override Autopilot Mode?',
-      message: `Are you sure you want to change the autopilot mode from "${autopilotMode?.replace('_', ' ') ?? 'unknown'}" to "${newMode.replace('_', ' ')}"? This will override the automated mode selection.`,
+      message: tx('Are you sure you want to change the autopilot mode from "{{autopilotMode}}" to "{{newMode}}"? This will override the automated mode selection.', { autopilotMode: tx(autopilotMode?.replace('_', ' ')) ?? tx('unknown'), newMode: tx(newMode.replace('_', ' ')) }),
       confirmLabel: 'Override Mode',
       confirmVariant: 'warning',
       onConfirm: async () => {
@@ -189,14 +190,14 @@ export default function TenantProfile() {
             reason: 'Admin manual override',
           });
           toast({
-            title: 'Mode Updated',
-            description: `Autopilot mode has been changed to ${newMode.replace('_', ' ')}.`,
+            title: tx('Mode Updated'),
+            description: tx('Autopilot mode has been changed to {{newMode}}.', { newMode: tx(newMode.replace('_', ' ')) }),
           });
           refetchAutopilot();
         } catch (error) {
           toast({
-            title: 'Error',
-            description: error instanceof Error ? error.message : 'Failed to update autopilot mode',
+            title: tx('Error'),
+            description: error instanceof Error ? tx(error.message) : tx('Failed to update autopilot mode'),
             variant: 'destructive',
           });
         }
@@ -210,7 +211,7 @@ export default function TenantProfile() {
     setConfirmDialog({
       isOpen: true,
       title: 'Suspend Tenant?',
-      message: `Are you sure you want to suspend "${tenantName}"? This will temporarily disable all access and automation for this tenant.`,
+      message: tx('Are you sure you want to suspend "{{tenantName}}"? This will temporarily disable all access and automation for this tenant.', { tenantName }),
       confirmLabel: 'Suspend Tenant',
       confirmVariant: 'danger',
       onConfirm: async () => {
@@ -220,13 +221,13 @@ export default function TenantProfile() {
             reason: 'Admin manual suspension',
           });
           toast({
-            title: 'Tenant Suspended',
-            description: `${tenantName} has been suspended.`,
+            title: tx('Tenant Suspended'),
+            description: tx('{{tenantName}} has been suspended.', { tenantName }),
           });
         } catch (error) {
           toast({
-            title: 'Error',
-            description: error instanceof Error ? error.message : 'Failed to suspend tenant',
+            title: tx('Error'),
+            description: error instanceof Error ? tx(error.message) : tx('Failed to suspend tenant'),
             variant: 'destructive',
           });
         }
@@ -240,13 +241,13 @@ export default function TenantProfile() {
     try {
       await incidentsQuery.refetch();
       toast({
-        title: 'Refreshed',
-        description: 'Action log has been refreshed.',
+        title: tx('Refreshed'),
+        description: tx('Action log has been refreshed.'),
       });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to refresh action log.',
+        title: tx('Error'),
+        description: tx('Failed to refresh action log.'),
         variant: 'destructive',
       });
     }
@@ -263,29 +264,29 @@ export default function TenantProfile() {
   const playbook = toPlaybookItems(playbookQuery.data, emqScore);
   const timeline = toTimelineEvents(incidentsQuery.data);
   const timelineEmpty = incidentsQuery.isError
-    ? 'Incidents could not be loaded.'
+    ? tx('Incidents could not be loaded.')
     : 'No incidents in this period.';
 
   const handleAdminAction = (action: AdminAction) => {
     switch (action) {
       case 'support':
         toast({
-          title: 'Contact Support',
-          description: 'Opening support ticket system...',
+          title: tx('Contact Support'),
+          description: tx('Opening support ticket system...'),
         });
         // In production, this would open a support modal or redirect
         break;
       case 'override':
         setActiveTab('settings');
         toast({
-          title: 'Mode Override',
-          description: 'Navigate to Admin Controls to override autopilot mode.',
+          title: tx('Mode Override'),
+          description: tx('Navigate to Admin Controls to override autopilot mode.'),
         });
         break;
       case 'restrict':
         toast({
-          title: 'Apply Restriction',
-          description: 'Navigate to Admin Controls to manage restrictions.',
+          title: tx('Apply Restriction'),
+          description: tx('Navigate to Admin Controls to manage restrictions.'),
         });
         setActiveTab('settings');
         break;
@@ -308,7 +309,7 @@ export default function TenantProfile() {
             to="/dashboard/superadmin/tenants"
             className="p-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
           >
-            <ArrowLeftIcon className="w-5 h-5" />
+            <ArrowLeftIcon className="rtl-flip w-5 h-5" />
           </Link>
           <div>
             <div className="flex items-center gap-3">
@@ -327,14 +328,14 @@ export default function TenantProfile() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
           >
             <UserGroupIcon className="w-4 h-4" />
-            Contact Support
+            {tx('Contact Support')}
           </button>
           <button
             onClick={() => handleAdminAction('override')}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-warning/10 border border-warning/20 text-warning hover:bg-warning/20 transition-colors"
           >
             <ShieldExclamationIcon className="w-4 h-4" />
-            Override Mode
+            {tx('Override Mode')}
           </button>
         </div>
       </div>
@@ -351,11 +352,11 @@ export default function TenantProfile() {
         <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
           <div className="flex items-center gap-3 mb-2">
             <CalendarIcon className="w-5 h-5 text-muted-foreground" />
-            <span className="text-muted-foreground">Customer Since</span>
+            <span className="text-muted-foreground">{tx('Customer Since')}</span>
           </div>
           <span className="text-foreground font-medium">
             {tenantData
-              ? new Date(tenantData.created_at).toLocaleDateString('en-US', {
+              ? new Date(tenantData.created_at).toLocaleDateString(dateLocale('en-US'), {
                   month: 'short',
                   year: 'numeric',
                 })
@@ -366,12 +367,12 @@ export default function TenantProfile() {
         <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
           <div className="flex items-center gap-3 mb-2">
             <Cog6ToothIcon className="w-5 h-5 text-muted-foreground" />
-            <span className="text-muted-foreground">Features</span>
+            <span className="text-muted-foreground">{tx('Features')}</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {enabledFeatures.length === 0 && (
               <span className="text-sm text-muted-foreground">
-                {tenantData ? 'None enabled' : '—'}
+                {tenantData ? tx('None enabled') : '—'}
               </span>
             )}
             {enabledFeatures.map((feature) => (
@@ -379,7 +380,7 @@ export default function TenantProfile() {
                 key={feature}
                 className="px-2 py-1 rounded bg-stratum-500/10 text-stratum-400 text-xs"
               >
-                {feature}
+                {tx(feature)}
               </span>
             ))}
           </div>
@@ -402,7 +403,7 @@ export default function TenantProfile() {
                 : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
             )}
           >
-            {tab.label}
+            {tx(tab.label)}
           </button>
         ))}
       </div>
@@ -419,13 +420,13 @@ export default function TenantProfile() {
               maxItems={5}
               emptyMessage={
                 playbookQuery.isError
-                  ? 'Fixes could not be loaded.'
-                  : 'No fixes recommended right now.'
+                  ? tx('Fixes could not be loaded.')
+                  : tx('No fixes recommended right now.')
               }
             />
           </div>
           <div>
-            <EmqTimeline events={timeline} maxEvents={8} emptyMessage={timelineEmpty} />
+            <EmqTimeline events={timeline} maxEvents={8} emptyMessage={tx(timelineEmpty)} />
           </div>
         </div>
       )}
@@ -433,33 +434,33 @@ export default function TenantProfile() {
       {activeTab === 'incidents' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-foreground">Incident History</h2>
-            <span className="text-sm text-muted-foreground">Last 30 days</span>
+            <h2 className="text-lg font-semibold text-foreground">{tx('Incident History')}</h2>
+            <span className="text-sm text-muted-foreground">{tx('Last 30 days')}</span>
           </div>
 
           <div className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-foreground/10">
-                  <th className="text-left p-4 text-muted-foreground font-medium">Incident</th>
-                  <th className="text-left p-4 text-muted-foreground font-medium">Platform</th>
-                  <th className="text-left p-4 text-muted-foreground font-medium">Severity</th>
-                  <th className="text-left p-4 text-muted-foreground font-medium">Reported</th>
+                  <th className="text-start p-4 text-muted-foreground font-medium">{tx('Incident')}</th>
+                  <th className="text-start p-4 text-muted-foreground font-medium">{tx('Platform')}</th>
+                  <th className="text-start p-4 text-muted-foreground font-medium">{tx('Severity')}</th>
+                  <th className="text-start p-4 text-muted-foreground font-medium">{tx('Reported')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-foreground/5">
                 {timeline.length === 0 && (
                   <tr>
                     <td colSpan={4} className="p-8 text-center text-muted-foreground">
-                      {timelineEmpty}
+                      {tx(timelineEmpty)}
                     </td>
                   </tr>
                 )}
                 {timeline.map((event) => (
                   <tr key={event.id} className="hover:bg-foreground/5 transition-colors">
                     <td className="p-4">
-                      <div className="font-medium text-foreground">{event.title}</div>
-                      <div className="text-sm text-muted-foreground">{event.description}</div>
+                      <div className="font-medium text-foreground">{tx(event.title)}</div>
+                      <div className="text-sm text-muted-foreground">{tx(event.description)}</div>
                     </td>
                     <td className="p-4 text-muted-foreground">{event.platform || '-'}</td>
                     <td className="p-4">
@@ -472,11 +473,11 @@ export default function TenantProfile() {
                           event.severity === 'low' && 'bg-success/10 text-success'
                         )}
                       >
-                        {event.severity}
+                        {tx(event.severity)}
                       </span>
                     </td>
                     <td className="p-4 text-muted-foreground">
-                      {event.timestamp.toLocaleDateString()}
+                      {event.timestamp.toLocaleDateString(dateLocale())}
                     </td>
                   </tr>
                 ))}
@@ -489,21 +490,21 @@ export default function TenantProfile() {
       {activeTab === 'actions' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-foreground">Action Log</h2>
+            <h2 className="text-lg font-semibold text-foreground">{tx('Action Log')}</h2>
             <button
               onClick={handleRefreshActionLog}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
             >
               <ArrowPathIcon className="w-4 h-4" />
-              Refresh
+              {tx('Refresh')}
             </button>
           </div>
 
           <div className="rounded-2xl bg-surface-secondary border border-foreground/10 p-6">
             <div className="text-center text-muted-foreground py-8">
               <ClockIcon className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Action log will display automated and manual actions taken.</p>
-              <p className="text-sm mt-2">Coming soon</p>
+              <p>{tx('Action log will display automated and manual actions taken.')}</p>
+              <p className="text-sm mt-2">{tx('Coming soon')}</p>
             </div>
           </div>
         </div>
@@ -511,13 +512,13 @@ export default function TenantProfile() {
 
       {activeTab === 'settings' && (
         <div className="space-y-6">
-          <h2 className="text-lg font-semibold text-foreground">Admin Controls</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tx('Admin Controls')}</h2>
 
           {/* Mode Override */}
           <div className="rounded-2xl bg-surface-secondary border border-foreground/10 p-6">
-            <h3 className="font-medium text-foreground mb-4">Autopilot Mode Override</h3>
+            <h3 className="font-medium text-foreground mb-4">{tx('Autopilot Mode Override')}</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Override the automated mode selection for this tenant. Use with caution.
+              {tx('Override the automated mode selection for this tenant. Use with caution.')}
             </p>
             <div className="flex flex-wrap gap-3">
               {(['normal', 'limited', 'cuts_only', 'frozen'] as AutopilotMode[]).map((mode) => (
@@ -532,7 +533,7 @@ export default function TenantProfile() {
                       : 'bg-surface-tertiary border-foreground/10 text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  {mode.replace('_', ' ')}
+                  {tx(mode.replace('_', ' '))}
                 </button>
               ))}
             </div>
@@ -540,12 +541,12 @@ export default function TenantProfile() {
 
           {/* Danger Zone */}
           <div className="rounded-2xl bg-danger/5 border border-danger/20 p-6">
-            <h3 className="font-medium text-danger mb-4">Danger Zone</h3>
+            <h3 className="font-medium text-danger mb-4">{tx('Danger Zone')}</h3>
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-foreground">Suspend Tenant</span>
+                <span className="text-foreground">{tx('Suspend Tenant')}</span>
                 <p className="text-sm text-muted-foreground">
-                  Temporarily disable all access and automation
+                  {tx('Temporarily disable all access and automation')}
                 </p>
               </div>
               <button
@@ -553,7 +554,7 @@ export default function TenantProfile() {
                 disabled={suspendTenantMutation.isPending}
                 className="px-4 py-2 rounded-lg bg-danger/10 border border-danger/20 text-danger hover:bg-danger/20 transition-colors disabled:opacity-50"
               >
-                {suspendTenantMutation.isPending ? 'Suspending...' : 'Suspend'}
+                {suspendTenantMutation.isPending ? tx('Suspending...') : tx('Suspend')}
               </button>
             </div>
           </div>
@@ -563,9 +564,9 @@ export default function TenantProfile() {
       {/* Confirmation Dialog */}
       <ConfirmDialog
         isOpen={confirmDialog.isOpen}
-        title={confirmDialog.title}
-        message={confirmDialog.message}
-        confirmLabel={confirmDialog.confirmLabel}
+        title={tx(confirmDialog.title)}
+        message={tx(confirmDialog.message)}
+        confirmLabel={tx(confirmDialog.confirmLabel)}
         confirmVariant={confirmDialog.confirmVariant}
         onConfirm={confirmDialog.onConfirm}
         onCancel={closeConfirmDialog}
