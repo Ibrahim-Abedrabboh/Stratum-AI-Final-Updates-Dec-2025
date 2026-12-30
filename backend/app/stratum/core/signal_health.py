@@ -35,6 +35,29 @@ logger = logging.getLogger("stratum.signal_health")
 _ANOMALY_METRICS = ("spend", "conversions", "cpa", "roas")
 _MIN_ANOMALY_HISTORY = 7
 
+# How far from its average a metric must also be to hold automation. In steady
+# accounts a few percent is already statistically unusual. A starting point:
+# tune it on real account history.
+_MIN_HOLD_CHANGE = 0.30
+
+
+def _deviation(value: float, history: list[float]) -> tuple[float, float]:
+    """Signed distance of a value from its history: (z-score, relative change).
+
+    Any difference from a history that never varies, or averages zero, is
+    infinite.
+    """
+    mean = sum(history) / len(history)
+    std_dev = (sum((x - mean) ** 2 for x in history) / len(history)) ** 0.5
+    difference = value - mean
+    if difference == 0:
+        return 0.0, 0.0
+    infinite = math.copysign(math.inf, difference)
+    return (
+        difference / std_dev if std_dev > 0 else infinite,
+        difference / abs(mean) if mean else infinite,
+    )
+
 
 # Clocks on platform servers and ours drift a little; beyond this a future
 # timestamp is a data error, not fresh data (B-030).
@@ -310,15 +333,50 @@ class SignalHealthCalculator:
         self,
         current_metrics: Optional[dict[str, float]],
         historical_metrics: Optional[list[dict[str, float]]],
+        expected_metrics: Optional[list[dict[str, float]]] = None,
     ) -> list[str]:
         """
-        Describe each metric that is far outside its history.
+        Describe each metric unusual enough to hold automation.
+
+        A metric must be both statistically unusual and far from its average.
+
+        Args:
+            current_metrics: The day to judge
+            historical_metrics: The days before it
+            expected_metrics: The same days, rescaled for our own budget
+                changes. A metric between the two histories, or ordinary for
+                either, is explained by those changes.
 
         Returns an empty list when all are ordinary or none can be judged.
         """
+        expected = self._anomaly_history(current_metrics, expected_metrics)
         issues: list[str] = []
-        self._calculate_anomaly_component(current_metrics, historical_metrics, issues)
+        for name, values in self._anomaly_history(
+            current_metrics, historical_metrics
+        ).items():
+            value = (current_metrics or {})[name]
+            z_score, change = _deviation(value, values)
+            # Without any variation there is no scale to judge against.
+            if math.isinf(z_score) or not self._is_far(z_score, change):
+                continue
+            if name in expected:
+                expected_z, expected_change = _deviation(value, expected[name])
+                same_direction = (expected_z > 0) == (z_score > 0)
+                if not same_direction or not self._is_far(expected_z, expected_change):
+                    continue
+            side = "above" if change > 0 else "below"
+            issues.append(
+                f"Anomaly detected in {name}: {abs(change):.0%} {side} average, "
+                f"z-score={abs(z_score):.2f}"
+            )
         return issues
+
+    def _is_far(self, z_score: float, change: float) -> bool:
+        """Whether a deviation is both statistically unusual and large."""
+        return (
+            abs(z_score) > self.config.anomaly_zscore_threshold
+            and abs(change) >= _MIN_HOLD_CHANGE
+        )
 
     @staticmethod
     def _anomaly_history(

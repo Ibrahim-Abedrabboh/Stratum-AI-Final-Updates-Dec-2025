@@ -6,6 +6,7 @@ actions wait and resume by themselves once a later rollup is clean.
 """
 
 import datetime as dt
+import json
 
 import pytest
 from sqlalchemy import select, update
@@ -18,7 +19,11 @@ from app.models.campaign_builder import (
     TenantAdAccount,
     TenantPlatformConnection,
 )
-from app.models.trust_layer import FactSignalHealthDaily, SignalHealthStatus
+from app.models.trust_layer import (
+    FactActionsQueue,
+    FactSignalHealthDaily,
+    SignalHealthStatus,
+)
 from app.quality.metric_history import find_metric_anomalies
 from app.tasks.signal_health_rollup import _rollup_tenant
 
@@ -80,7 +85,7 @@ async def _platform(db, tenant_id, spend_by_days_ago, *, platform="meta", tz="UT
                 date=YESTERDAY - dt.timedelta(days=days_ago - 1),
                 spend_cents=spend * 100,
                 revenue_cents=spend * 400,
-                conversions=10 + days_ago % 2,
+                conversions=spend // 10,
             )
         )
     await db.flush()
@@ -214,3 +219,144 @@ async def test_another_tenants_spike_is_ignored(db_session, test_tenant):
     rows = await _rollup(db_session, test_tenant["id"])
 
     assert rows["meta"].status == SignalHealthStatus.OK
+
+
+async def _budget_change(db, tenant_id, *, days_ago=1, **overrides):
+    """Record a +50% Meta budget change applied to the campaign."""
+    values = {
+        "tenant_id": tenant_id,
+        "date": YESTERDAY,
+        "action_type": "budget_increase",
+        "entity_type": "campaign",
+        "entity_id": "c-meta",
+        "platform": "meta",
+        "action_json": json.dumps({"amount": 50}),
+        "after_value": json.dumps({"daily_budget": "15000"}),
+        "status": "applied",
+        "applied_at": dt.datetime.combine(
+            YESTERDAY - dt.timedelta(days=days_ago - 1), dt.time(1), dt.UTC
+        ),
+        **overrides,
+    }
+    db.add(FactActionsQueue(**values))
+    await db.flush()
+
+
+async def test_autopilots_own_budget_change_does_not_hold(db_session, test_tenant):
+    tid = test_tenant["id"]
+    await _platform(db_session, tid, {1: 152, **_ordinary()})
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY)
+
+    await _budget_change(db_session, tid)
+
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY) == []
+
+
+async def test_changes_on_different_days_add_up(db_session, test_tenant):
+    tid = test_tenant["id"]
+    # +50% three days ago, then +50% yesterday.
+    spend = {1: 228, 2: 152, 3: 152, **_ordinary(range(4, 18))}
+    await _platform(db_session, tid, spend)
+    await _budget_change(db_session, tid, days_ago=3)
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY)
+
+    await _budget_change(db_session, tid)
+
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY) == []
+
+
+async def test_a_runaway_after_a_budget_change_still_holds(db_session, test_tenant):
+    tid = test_tenant["id"]
+    await _platform(db_session, tid, {1: 5000, **_ordinary()})
+    await _budget_change(db_session, tid)
+
+    issues = await find_metric_anomalies(db_session, tid, "meta", YESTERDAY)
+
+    assert any("spend" in issue for issue in issues)
+
+
+async def test_autopilot_pausing_a_campaign_does_not_hold(db_session, test_tenant):
+    tid = test_tenant["id"]
+    await _platform(db_session, tid, {1: 0, **_ordinary()})
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY)
+    await _budget_change(
+        db_session,
+        tid,
+        action_type="pause_campaign",
+        action_json="{}",
+        after_value=json.dumps({"status": "PAUSED"}),
+    )
+
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY) == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"status": "approved", "applied_at": None},
+        {"status": "rolled_back"},
+        {"platform": "google"},
+        {"entity_id": "someone-elses-campaign"},
+        {"entity_type": "adset"},
+        {"days_ago": 0},  # after the day being judged
+        {"after_value": "not json"},
+        {"action_json": "[]"},
+    ],
+    ids=lambda change: next(iter(change)),
+)
+async def test_changes_that_explain_nothing(db_session, test_tenant, change):
+    tid = test_tenant["id"]
+    await _platform(db_session, tid, {1: 152, **_ordinary()})
+    await _budget_change(db_session, tid, **change)
+
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY)
+
+
+async def test_another_tenants_budget_change_explains_nothing(db_session, test_tenant):
+    from app.base_models import Tenant
+
+    other = Tenant(name="Other", slug="other-budget-change")
+    db_session.add(other)
+    await db_session.flush()
+    await _platform(db_session, test_tenant["id"], {1: 152, **_ordinary()})
+    await _budget_change(db_session, other.id)
+
+    assert await find_metric_anomalies(db_session, test_tenant["id"], "meta", YESTERDAY)
+
+
+async def _paused(db, tenant_id, days_ago):
+    await _budget_change(
+        db,
+        tenant_id,
+        days_ago=days_ago,
+        action_type="pause_campaign",
+        action_json="{}",
+        after_value=json.dumps({"status": "PAUSED"}),
+    )
+
+
+async def test_a_collapse_after_a_pause_was_undone_elsewhere_still_holds(
+    db_session, test_tenant
+):
+    """Someone resumed it on the platform: it spends, so it is not paused."""
+    tid = test_tenant["id"]
+    await _platform(db_session, tid, {1: 20, **_ordinary()})
+    await _paused(db_session, tid, days_ago=5)
+
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY)
+
+
+async def test_a_campaign_we_resumed_is_expected_to_spend(db_session, test_tenant):
+    tid = test_tenant["id"]
+    await _platform(db_session, tid, {1: 0, **_ordinary()})
+    await _paused(db_session, tid, days_ago=5)
+    await _budget_change(
+        db_session,
+        tid,
+        days_ago=4,
+        action_type="enable_campaign",
+        action_json="{}",
+        after_value=json.dumps({"status": "ACTIVE"}),
+    )
+
+    assert await find_metric_anomalies(db_session, tid, "meta", YESTERDAY)
