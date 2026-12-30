@@ -94,22 +94,31 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 Set these in `.env`:
 
 ```env
-SECRET_KEY=<9MKsX4yiMQeO8GEKlk8NcIZ62ZjlaqNFmubTpt_8YHtGxK3Uci9Xe6Jt3gv2sZU1>
-JWT_SECRET_KEY=<jt9eSFc6WbQGAEqO6juc0lGgMnScfqXYSLh8kAeaLD4=>
-PII_ENCRYPTION_KEY=<5eb4a5259d6721ea6601b3b93fd58dc67cb25a63f62310a10c9a5818d76298c0>
+SECRET_KEY=<first generated value>
+JWT_SECRET_KEY=<second generated value>
+PII_ENCRYPTION_KEY=<third generated value>
 ```
+
+Generate your own values for every server. Never copy keys from a document, and
+never commit them: this repository is public.
+
+Earlier versions of this guide showed example keys. Treat them as compromised. If
+a server uses them, replace `SECRET_KEY` and `JWT_SECRET_KEY`, which signs everyone
+out. Do not simply swap `PII_ENCRYPTION_KEY`: data encrypted with the old key would
+become unreadable, so
+[re-encrypt it first](backend/docs/04-features/05-authentication/edge-cases.md#4-pii-encryption-key-rotation).
 
 ### Step 3: Configure database credentials
 
 ```env
 POSTGRES_USER=stratum
-POSTGRES_PASSWORD=<strong-password>
+POSTGRES_PASSWORD=<database password>
 POSTGRES_DB=stratum_ai
 POSTGRES_HOST=db
 POSTGRES_PORT=5432
 
-DATABASE_URL=postgresql+asyncpg://stratum:<password>@db:5432/stratum_ai
-DATABASE_URL_SYNC=postgresql://stratum:<password>@db:5432/stratum_ai
+DATABASE_URL=postgresql+asyncpg://stratum:<database password>@db:5432/stratum_ai
+DATABASE_URL_SYNC=postgresql://stratum:<database password>@db:5432/stratum_ai
 ```
 
 ### Step 4: Configure Redis
