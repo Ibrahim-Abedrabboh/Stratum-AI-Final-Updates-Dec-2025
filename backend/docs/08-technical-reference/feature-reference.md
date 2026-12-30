@@ -10,7 +10,7 @@
 
 | # | Feature | Status | Module Path |
 |---|---------|--------|-------------|
-| 01 | [Trust Engine](#01-trust-engine) | Production | `backend/app/services/trust/` |
+| 01 | [Trust Engine](#01-trust-engine) | Production | `backend/app/stratum/core/` |
 | 02 | [CDP](#02-customer-data-platform) | Production | `backend/app/services/cdp/` |
 | 03 | [Audience Sync](#03-audience-sync) | Production | `backend/app/services/audience_sync/` |
 | 04 | [CMS](#04-content-management-system) | Production | `backend/app/api/v1/endpoints/cms.py` |
@@ -30,54 +30,50 @@
 ## 01. Trust Engine
 
 ### Purpose
-Calculates a 0-100 Trust Score by evaluating 5 data quality components. Prevents automation from executing on unreliable data.
+Calculates a 0-100 signal health score from four weighted components, plus CDP when a score is supplied. Prevents automation from executing on unreliable data.
 
 ### Core Algorithm
 
-```python
-COMPONENT_WEIGHTS = {
-    "capi_health": 0.25,
-    "pixel_firing": 0.20,
-    "event_match_quality": 0.20,
-    "attribution_variance": 0.20,
-    "autopilot_history": 0.15,
-}
+Weights come from `SignalHealthConfig` in `backend/app/stratum/core/signal_health.py`:
 
-def calculate_trust_score(components: dict) -> int:
-    score = sum(
-        components[name] * weight 
-        for name, weight in COMPONENT_WEIGHTS.items()
-    )
-    return min(100, max(0, int(score)))
-```
+| Component | Weight | With CDP score | What it measures |
+|-----------|--------|----------------|------------------|
+| **EMQ** | 40% | 36% | Event Match Quality reported by the ad platforms |
+| **Freshness** | 25% | 22.5% | How recently data arrived: full marks up to 24 hours, zero from 48 |
+| **Variance** | 20% | 18% | Gap between platform-reported and GA4 revenue |
+| **Anomaly** | 15% | 13.5% | Unusual movement in spend, conversions, CPA or ROAS |
+| **CDP** | - | 10% | CDP match quality, counted only when a score is supplied |
 
 ### Key Models
 
 ```python
-class TrustScore(Base):
-    tenant_id: int
-    date: date
-    overall_score: int
-    capi_health: int
-    pixel_firing: int
-    event_match_quality: int
-    attribution_variance: int
-    autopilot_history: int
+class SignalHealth(BaseModel):          # backend/app/stratum/models.py
+    overall_score: float
+    emq_score: float
+    freshness_score: float
+    variance_score: float
+    anomaly_score: float
+    cdp_emq_score: Optional[float]
+    status: str                         # "healthy", "degraded" or "critical"
+    issues: list[str]
 ```
 
-### Gate Verdicts
+`FactSignalHealthDaily` (`backend/app/models/trust_layer.py`) stores the daily per-platform signals the gate reads.
 
-| Score Range | Verdict | Autopilot Mode |
-|-------------|---------|----------------|
-| 90-100 | PASS | Automatic |
-| 70-89 | PASS | Supervised |
-| 50-69 | HOLD | Approval Required |
-| 0-49 | BLOCK | Manual Only |
+### Gate Decisions
+
+| Signal health | Decision | Behavior |
+|---------------|----------|----------|
+| 70-100 | PASS | Automation may run once all other checks pass |
+| 40-69 | HOLD | Alert and hold; nothing runs automatically |
+| 0-39 | BLOCK | Manual intervention required |
+
+These are the defaults. High-risk actions, such as `increase_budget`, need 80 or more. Tenant settings can raise the thresholds but never lower them. If EMQ scores or the data timestamp are missing, the score is 0 and automation is blocked.
 
 ### Frontend Components
 - `components/SignalHealthPanel.tsx` — Real-time signal cards
-- `views/Trust.tsx` — Full trust dashboard
-- `components/widgets/TrustGateStatus.tsx` — Mini status widget
+- `components/trust/TrustGatePanel.tsx` — Score, contributing signals and gate preview
+- `views/tenant/SignalHub.tsx` — Per-platform signal diagnosis
 
 ---
 
@@ -314,7 +310,7 @@ class Campaign(Base):
 ## 07. Autopilot
 
 ### Purpose
-Automated campaign management that executes only when Trust Score permits.
+Automated campaign management that executes only when signal health permits.
 
 ### Enforcement Modes
 
@@ -505,7 +501,7 @@ Guide new users from signup to first campaign with contextual help.
 | 1 | Create tenant | Tooltips on name/slug |
 | 2 | Connect first platform | Platform-specific guides |
 | 3 | Review dashboard | Interactive tour (`data-tour` attributes) |
-| 4 | Understand Trust Score | Animated explanation |
+| 4 | Understand signal health | Animated explanation |
 | 5 | Create first campaign | Wizard with inline help |
 | 6 | Configure Autopilot | Mode selector with risk explanation |
 | 7 | Invite team | Role descriptions |
