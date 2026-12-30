@@ -20,6 +20,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from jwt.exceptions import PyJWTError as JWTError
 from passlib.context import CryptContext
+from redis.exceptions import RedisError
 
 from app.core.config import settings
 
@@ -113,6 +114,7 @@ def create_access_token(
 def create_refresh_token(
     subject: Union[str, int],
     expires_delta: Optional[timedelta] = None,
+    tenant_id: Optional[int] = None,
 ) -> str:
     """
     Create a JWT refresh token.
@@ -120,6 +122,9 @@ def create_refresh_token(
     Args:
         subject: The subject (usually user_id) to encode
         expires_delta: Optional custom expiration time
+        tenant_id: The workspace the session is in (the tenant of the access
+            token issued with it). Lets /auth/revoke audit a logout in that
+            workspace and makes the token subject to that tenant's cutoff.
 
     Returns:
         Encoded JWT refresh token string
@@ -138,6 +143,8 @@ def create_refresh_token(
         "type": "refresh",
         "jti": secrets.token_urlsafe(32),  # Unique token ID for revocation
     }
+    if tenant_id is not None:
+        to_encode["tenant_id"] = int(tenant_id)
 
     return jwt.encode(
         to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
@@ -479,6 +486,29 @@ async def blacklist_token(token: str, payload: dict[str, Any]) -> None:
     await client.setex(key, ttl, "1")
 
 
+async def claim_token_once(token: str, payload: dict[str, Any]) -> bool:
+    """Blacklist a token atomically; True only for the first caller.
+
+    Refresh rotation used to check the blacklist and write it later, so two
+    refreshes racing with one token could both pass the check and fork two
+    live sessions. ``SET NX`` makes the claim and the check one step: whoever
+    sets the key first rotates the token, everyone else is refused. Uses the
+    same key as :func:`blacklist_token`, so a claimed token reads as revoked.
+    Redis errors propagate (callers fail closed).
+    """
+    exp = payload.get("exp")
+    if not exp:
+        return False
+    ttl = int(exp - datetime.now(timezone.utc).timestamp())
+    if ttl <= 0:
+        return False
+    jti = payload.get("jti", token[-32:])
+    client = await get_redis_pool()
+    return bool(
+        await client.set(f"{TOKEN_BLACKLIST_PREFIX}{jti}", "1", nx=True, ex=ttl)
+    )
+
+
 async def is_token_blacklisted(payload: dict[str, Any], token: str) -> bool:
     """
     Check whether a token has been blacklisted.
@@ -527,7 +557,10 @@ async def is_token_blacklisted(payload: dict[str, Any], token: str) -> bool:
                 # must not be the reason a revoked session keeps working.
                 return True
         return False
-    except (ConnectionError, TimeoutError, OSError) as exc:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        # redis-py's own errors are not builtin ConnectionErrors; convert them
+        # so every caller's "Redis unavailable -> 503" handling sees them
+        # instead of a 500.
         raise ConnectionError(
             f"Redis unavailable during token blacklist check: {type(exc).__name__}"
         ) from exc

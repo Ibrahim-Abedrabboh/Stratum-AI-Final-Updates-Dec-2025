@@ -252,7 +252,9 @@ async def test_switch_refuses_when_the_old_token_cannot_be_ended(
     async def unavailable(_token, _payload):
         raise redis.exceptions.ConnectionError("redis down")
 
-    monkeypatch.setattr("app.api.v1.endpoints.auth.blacklist_token", unavailable)
+    # The switch claims tokens atomically (claim_token_once) rather than
+    # plain-blacklisting them; Redis failing there must still refuse it.
+    monkeypatch.setattr("app.api.v1.endpoints.auth.claim_token_once", unavailable)
     user, home, other = await _second_workspace(db_session)
     resp = await client.post(
         _SWITCH,

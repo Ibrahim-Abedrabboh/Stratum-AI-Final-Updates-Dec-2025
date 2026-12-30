@@ -10,11 +10,15 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const { mockGet, mockPost } = vi.hoisted(() => ({ mockGet: vi.fn(), mockPost: vi.fn() }));
 
+const { mockBegin, mockEnd } = vi.hoisted(() => ({ mockBegin: vi.fn(), mockEnd: vi.fn() }));
+
 vi.mock('@/api/client', () => ({
   default: { get: mockGet, post: mockPost },
   setAccessToken: vi.fn(),
   setRefreshToken: vi.fn(),
   setTenantId: vi.fn(),
+  beginTenantSwitch: mockBegin,
+  endTenantSwitch: mockEnd,
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -77,5 +81,20 @@ describe('TenantSwitcher', () => {
 
     await waitFor(() => expect(mockPost).toHaveBeenCalled());
     expect(mockPost).toHaveBeenCalledWith('/auth/switch-tenant', { tenant_id: 2 });
+  });
+
+  it('pauses token refresh while the switch is in flight and resumes it on failure', async () => {
+    mockBegin.mockReset();
+    mockEnd.mockReset();
+    mockPost.mockReset().mockImplementation(async () => {
+      expect(mockBegin).toHaveBeenCalledTimes(1);
+      throw new Error('switch failed');
+    });
+    render(<TenantSwitcher />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /home co/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /other co/i }));
+
+    await waitFor(() => expect(mockEnd).toHaveBeenCalledTimes(1));
   });
 });

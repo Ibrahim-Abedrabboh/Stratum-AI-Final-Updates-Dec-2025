@@ -10,6 +10,8 @@ import { apiClient, ApiResponse } from './client'
 // Types
 export interface ApiKey {
   id: number
+  /** The user the key acts for (its creator); the list covers the whole workspace. */
+  user_id: number
   name: string
   key_prefix: string
   masked_key: string
