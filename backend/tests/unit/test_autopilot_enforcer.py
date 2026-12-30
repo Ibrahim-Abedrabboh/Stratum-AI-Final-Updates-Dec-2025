@@ -1270,6 +1270,37 @@ class TestUpdateSettingsDbPaths:
         db.commit.assert_awaited_once()
 
     @pytest.mark.asyncio
+    async def test_created_row_is_soft_block_when_no_mode_given(self):
+        """A row created by an unrelated update must not default to Advisory."""
+        db = _make_db([_scalars_first(None)])
+        enforcer = AutopilotEnforcer(db=db)
+        enforcer._settings_cache[1] = EnforcementSettings(tenant_id=1)
+
+        await enforcer.update_settings(
+            tenant_id=1,
+            updates={"max_daily_budget": 100.0},
+        )
+
+        created = _added_of_type(db, TenantEnforcementSettingsDB)
+        # Unset here would mean the column default, which is Advisory
+        assert created[0].default_mode == DBEnforcementMode.SOFT_BLOCK
+
+    @pytest.mark.asyncio
+    async def test_created_row_keeps_the_mode_that_was_chosen(self):
+        """The Soft Block fallback must not override an explicit mode."""
+        db = _make_db([_scalars_first(None)])
+        enforcer = AutopilotEnforcer(db=db)
+        enforcer._settings_cache[1] = EnforcementSettings(tenant_id=1)
+
+        await enforcer.update_settings(
+            tenant_id=1,
+            updates={"default_mode": "hard_block"},
+        )
+
+        created = _added_of_type(db, TenantEnforcementSettingsDB)
+        assert created[0].default_mode == DBEnforcementMode.HARD_BLOCK
+
+    @pytest.mark.asyncio
     async def test_rules_update_replaces_db_rules(self):
         """A rules update deletes existing DB rules and inserts the new set."""
         existing_rule = TenantEnforcementRuleDB(

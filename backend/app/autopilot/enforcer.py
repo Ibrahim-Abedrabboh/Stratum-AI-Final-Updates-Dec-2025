@@ -379,10 +379,12 @@ class AutopilotEnforcer:
                         setattr(db_settings, col, val)
                     await self.db.flush()
                 else:
-                    # Create a new row if missing (edge case)
+                    # Create a new row if missing (edge case). Fail safe
+                    # (TRUST-003): the column default is Advisory, which never
+                    # runs an action, so name Soft Block unless one was chosen.
                     new_row = TenantEnforcementSettingsDB(
                         tenant_id=tenant_id,
-                        **db_updates,
+                        **{"default_mode": DBEnforcementMode.SOFT_BLOCK, **db_updates},
                     )
                     self.db.add(new_row)
                     await self.db.flush()
