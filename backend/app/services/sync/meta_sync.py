@@ -47,6 +47,15 @@ _STATUS_MAP: dict[str, CampaignStatus] = {
     "PREAPPROVED": CampaignStatus.DRAFT,
 }
 
+# Meta reports one sale under several of these types: the omni type groups every
+# channel and the pixel type is its website part. Use the first type present and
+# never add them together.
+_PURCHASE_ACTION_TYPES = (
+    "omni_purchase",
+    "purchase",
+    "offsite_conversion.fb_pixel_purchase",
+)
+
 
 @dataclass
 class MetaCampaignData:
@@ -218,26 +227,14 @@ class MetaCampaignSyncService:
         spend_dollars = float(raw.get("spend", "0"))
         spend_cents = round(spend_dollars * 100)
 
-        conversions = 0
-        revenue_cents = 0
-
-        # Parse actions for purchase conversions
-        for action in raw.get("actions", []):
-            if action.get("action_type") in (
-                "offsite_conversion.fb_pixel_purchase",
-                "purchase",
-                "omni_purchase",
-            ):
-                conversions += int(float(action.get("value", "0")))
-
-        # Parse action_values for revenue
-        for av in raw.get("action_values", []):
-            if av.get("action_type") in (
-                "offsite_conversion.fb_pixel_purchase",
-                "purchase",
-                "omni_purchase",
-            ):
-                revenue_cents += round(float(av.get("value", "0")) * 100)
+        # One type for both, so ROAS and cost per purchase describe the same sales
+        counts = _purchases_by_type(raw.get("actions"))
+        values = _purchases_by_type(raw.get("action_values"))
+        purchase_type = next(
+            (t for t in _PURCHASE_ACTION_TYPES if t in counts or t in values), None
+        )
+        conversions = int(counts.get(purchase_type, 0))
+        revenue_cents = round(values.get(purchase_type, 0) * 100)
 
         row_date = date.fromisoformat(
             raw.get("date_start", raw.get("date_stop", "2024-01-01"))
@@ -272,6 +269,17 @@ class TokenExpiredError(Exception):
 # ------------------------------------------------------------------
 # Utility
 # ------------------------------------------------------------------
+
+
+def _purchases_by_type(
+    entries: Optional[list[dict[str, Any]]],
+) -> dict[Optional[str], float]:
+    """Return the purchase entries of an ``actions``-style list, keyed by type."""
+    return {
+        entry["action_type"]: float(entry.get("value", "0"))
+        for entry in entries or []
+        if entry.get("action_type") in _PURCHASE_ACTION_TYPES
+    }
 
 
 def _parse_iso(value: Optional[str]) -> Optional[datetime]:
