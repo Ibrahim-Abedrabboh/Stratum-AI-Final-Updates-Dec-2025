@@ -23,7 +23,7 @@ const TIER_DETAILS = {
   },
   professional: {
     name: 'Professional',
-    price: 999,
+    price: 1499,
     icon: Shield,
     description: 'For scaling teams',
     popular: true,
@@ -173,7 +173,7 @@ export default function CheckoutPage() {
                     : 'border-border hover:border-primary/30 bg-card',
                   isPopular && !isSelected && 'border-primary/20'
                 )}
-                aria-label={tx('Select {{name}} plan at ${{price}} per month', { name: tx(tier.name), price: tier.price })}
+                aria-label={tx('Select {{name}} plan at ${{price}} per month', { name: tx(tier.name), price: tier.price.toLocaleString() })}
                 aria-pressed={isSelected}
               >
                 {isPopular && (
@@ -196,7 +196,7 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="mb-5">
-                  <span className="text-3xl font-bold font-display text-foreground">${tier.price}</span>
+                  <span className="text-3xl font-bold font-display text-foreground">${tier.price.toLocaleString()}</span>
                   <span className="text-muted-foreground text-sm">/mo</span>
                 </div>
 
@@ -254,7 +254,7 @@ export default function CheckoutPage() {
           )}
 
           <p className="text-xs text-muted-foreground text-center max-w-md">
-            {tx('You won\'t be charged during your 14-day trial. Cancel anytime before it ends. After the trial, you\'ll be billed ${{price}}/month.', { price: TIER_DETAILS[selectedTier].price })}
+            {tx('You won\'t be charged during your 14-day trial. Cancel anytime before it ends. After the trial, you\'ll be billed ${{price}}/month.', { price: TIER_DETAILS[selectedTier].price.toLocaleString() })}
           </p>
         </div>
       </div>

@@ -53,7 +53,7 @@ interface UpgradePromptContextValue {
 const UpgradePromptContext = createContext<UpgradePromptContextValue | undefined>(undefined);
 
 const TIER_PRICE: Record<SuggestedTier, { name: string; price: number }> = {
-  professional: { name: 'Professional', price: 999 },
+  professional: { name: 'Professional', price: 1499 },
   enterprise: { name: 'Enterprise', price: 0 },
 };
 

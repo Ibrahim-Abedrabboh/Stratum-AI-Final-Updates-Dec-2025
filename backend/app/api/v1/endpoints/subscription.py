@@ -51,7 +51,7 @@ class SubscriptionStatusResponse(BaseModel):
                 "is_access_restricted": False,
                 "restriction_reason": None,
                 "warning_message": "Your subscription expires in 7 days. Renew now to avoid interruption.",
-                "pricing": {"name": "Professional", "price": 999, "currency": "USD"},
+                "pricing": {"name": "Professional", "price": 1499, "currency": "USD"},
             }
         }
     )

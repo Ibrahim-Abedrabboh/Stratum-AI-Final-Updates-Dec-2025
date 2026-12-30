@@ -405,7 +405,7 @@ const professionalContent: TierContent = {
     },
   ],
   pricing: {
-    price: '$999',
+    price: '$1,499',
     period: '/month',
     adSpendLimit: 'Up to $500K monthly ad spend',
     accountLimit: '15 ad accounts',

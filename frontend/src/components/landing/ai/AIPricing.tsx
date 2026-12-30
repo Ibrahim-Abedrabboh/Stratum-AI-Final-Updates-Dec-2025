@@ -30,7 +30,7 @@ const pricingTiers = [
     name: 'Starter',
     description: 'For growing teams getting started with AI-powered revenue ops',
     icon: RocketLaunchIcon,
-    monthlyPrice: 299,
+    monthlyPrice: 499,
     color: 'from-blue-500 to-cyan-500',
     bgColor: 'from-blue-500/5 to-cyan-500/5',
     borderColor: 'border-blue-500/20',
@@ -48,7 +48,7 @@ const pricingTiers = [
     name: 'Professional',
     description: 'For scaling teams that need full AI capabilities',
     icon: SparklesIcon,
-    monthlyPrice: 799,
+    monthlyPrice: 1499,
     color: 'from-purple-500 to-violet-500',
     bgColor: 'from-purple-500/10 to-violet-500/5',
     borderColor: 'border-purple-500/30',
@@ -307,7 +307,7 @@ export default function AIPricing() {
                   <div className="mb-6">
                     {price ? (
                       <div className="flex items-baseline gap-2">
-                        <span className="text-4xl font-bold text-white">${price}</span>
+                        <span className="text-4xl font-bold text-white">${price.toLocaleString()}</span>
                         <span className="text-gray-500">/month</span>
                       </div>
                     ) : (

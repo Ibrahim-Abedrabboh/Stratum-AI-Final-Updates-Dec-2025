@@ -11,8 +11,8 @@ Stratum AI offers three pricing tiers designed to meet the needs of businesses a
 
 | Plan | Best For | Starting At |
 |------|----------|-------------|
-| **Starter** | Small teams getting started with marketing intelligence | $299/month |
-| **Professional** | Growing teams needing advanced analytics & automation | $799/month |
+| **Starter** | Small teams getting started with marketing intelligence | $499/month |
+| **Professional** | Growing teams needing advanced analytics & automation | $1,499/month |
 | **Enterprise** | Large organizations requiring full customization & compliance | Custom pricing |
 
 ---
@@ -140,7 +140,7 @@ Stratum AI offers three pricing tiers designed to meet the needs of businesses a
 
 ## Plan Details
 
-### Starter Plan - $299/month
+### Starter Plan - $499/month
 
 **Ideal for:** Small marketing teams, startups, and solo marketers who need unified campaign tracking.
 
@@ -168,7 +168,7 @@ Stratum AI offers three pricing tiers designed to meet the needs of businesses a
 
 ---
 
-### Professional Plan - $799/month
+### Professional Plan - $1,499/month
 
 **Ideal for:** Growing marketing teams and agencies who need advanced automation and CRM integration.
 

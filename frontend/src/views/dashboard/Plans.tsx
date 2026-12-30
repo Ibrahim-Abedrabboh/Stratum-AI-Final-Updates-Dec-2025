@@ -71,7 +71,7 @@ const DEFAULT_TIERS: UITier[] = [
   {
     key: 'professional',
     name: 'Professional',
-    price: 999,
+    price: 1499,
     tagline: 'Most popular — for agencies scaling beyond 10 accounts.',
     badge: 'Recommended',
     features: [

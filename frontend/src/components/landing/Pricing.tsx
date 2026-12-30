@@ -9,7 +9,7 @@ export function Pricing() {
     {
       name: 'Starter',
       description: 'For small teams getting started',
-      price: '$299',
+      price: '$499',
       period: '/month',
       features: [
         '2 ad platforms',
@@ -25,7 +25,7 @@ export function Pricing() {
     {
       name: 'Pro',
       description: 'For growing marketing teams',
-      price: '$799',
+      price: '$1,499',
       period: '/month',
       features: [
         'All 4 ad platforms + GA4',
