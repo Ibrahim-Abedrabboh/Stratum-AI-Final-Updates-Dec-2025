@@ -13,11 +13,13 @@ This document covers error handling, edge cases, and known limitations for the A
 **Scenario**: MFA session token expires before user enters TOTP code.
 
 **Behavior**:
+
 - Session token expires after 5 minutes
 - Second step fails with `INVALID_SESSION`
 - User must restart login flow
 
 **Response**:
+
 ```json
 {
   "error": {
@@ -36,11 +38,13 @@ This document covers error handling, edge cases, and known limitations for the A
 **Scenario**: User enters wrong TOTP code 5 times.
 
 **Behavior**:
+
 - Account locked for 15 minutes
 - All login attempts blocked
 - Lockout applies even with correct code
 
 **Response**:
+
 ```json
 {
   "error": {
@@ -55,6 +59,7 @@ This document covers error handling, edge cases, and known limitations for the A
 ```
 
 **Handling**:
+
 ```python
 if user.totp_lockout_until and now < user.totp_lockout_until:
     remaining = (user.totp_lockout_until - now).seconds // 60
@@ -68,10 +73,12 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User tries to signup with existing email.
 
 **Behavior**:
+
 - Returns generic error (prevents enumeration)
 - Does not reveal if email exists
 
 **Response**:
+
 ```json
 {
   "error": {
@@ -88,11 +95,13 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: Attacker tries to discover valid emails.
 
 **Mitigation**:
+
 - `/forgot-password` always returns success
 - `/resend-verification` always returns success
 - Same response time for existing/non-existing emails
 
 **Response** (regardless of email existence):
+
 ```json
 {
   "success": true,
@@ -109,11 +118,13 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User clicks verification link after token expires.
 
 **Behavior**:
+
 - Token expires after 24 hours
 - Link shows error page
 - Option to resend verification
 
 **Response**:
+
 ```json
 {
   "error": {
@@ -133,10 +144,12 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User tries to use reset token twice.
 
 **Behavior**:
+
 - Token deleted after first use
 - Second attempt fails
 
 **Response**:
+
 ```json
 {
   "error": {
@@ -153,11 +166,13 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User uses all 10 backup codes.
 
 **Behavior**:
+
 - Backup codes cannot be used for login
 - TOTP still works
 - Warning shown in MFA status
 
 **MFA Status Response**:
+
 ```json
 {
   "enabled": true,
@@ -167,6 +182,7 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 ```
 
 **Recovery**:
+
 1. Login with TOTP code
 2. Navigate to MFA settings
 3. Regenerate backup codes (requires valid TOTP)
@@ -178,15 +194,18 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User's device clock is significantly off.
 
 **Behavior**:
+
 - TOTP allows ±1 step (30 seconds)
 - Larger skew causes failures
 - User sees "invalid code" repeatedly
 
 **Mitigation**:
+
 - Display time sync suggestion in error
 - Recommend using authenticator app's time sync
 
 **Response**:
+
 ```json
 {
   "error": {
@@ -206,11 +225,13 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User logs in from multiple devices.
 
 **Current Behavior**:
+
 - All sessions valid simultaneously
 - No session limit enforced
 - Each device gets own tokens
 
 **Security Note**: Production should consider:
+
 - Session limit per user
 - Notification of new logins
 - Ability to revoke all sessions
@@ -222,6 +243,7 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User changes or resets their password while holding refresh tokens.
 
 **Current Behavior**:
+
 - `POST /users/me/password` and `POST /auth/reset-password` both call
   `revoke_user_tokens(user_id)`, which stores a per-user cutoff in Redis.
 - `is_token_blacklisted` refuses every token issued before the cutoff, access
@@ -235,11 +257,13 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 **Scenario**: User initiates MFA setup but never verifies.
 
 **Behavior**:
+
 - TOTP secret stored but not enabled
 - `totp_enabled = False`
 - User can restart setup anytime
 
 **Cleanup**:
+
 ```python
 # Clear pending setup on new setup request
 if not user.totp_enabled and user.totp_secret:
@@ -254,10 +278,12 @@ if not user.totp_enabled and user.totp_secret:
 **Scenario**: User requests OTPs repeatedly.
 
 **Limits**:
+
 - 3 OTPs per phone per minute
 - 10 OTPs per phone per hour
 
 **Response**:
+
 ```json
 {
   "error": {
@@ -277,10 +303,12 @@ if not user.totp_enabled and user.totp_secret:
 **Scenario**: User provides malformed phone number.
 
 **Behavior**:
+
 - Normalize to E.164 format
 - Reject if cannot normalize
 
 **Normalization**:
+
 ```python
 # Add + if missing
 if not phone.startswith('+'):
@@ -297,11 +325,13 @@ phone = re.sub(r'[\s\-\(\)]', '', phone)
 **Scenario**: Valid JWT but user was deleted after issuance.
 
 **Behavior**:
+
 - Token decodes successfully
 - User lookup fails
 - Return 401 Unauthorized
 
 **Handling**:
+
 ```python
 user = await db.get(User, user_id)
 if not user or user.is_deleted:
@@ -315,11 +345,13 @@ if not user or user.is_deleted:
 **Scenario**: Admin demotes user while they have valid token.
 
 **Current Behavior**:
+
 - Token contains old role
 - Database has new role
 - API uses token role (stale)
 
 **Mitigation**:
+
 - Fetch user role from DB on sensitive operations
 - Or use short token expiry (30 min)
 
@@ -330,6 +362,7 @@ if not user or user.is_deleted:
 **Scenario**: User switches to another workspace, and the access token expires.
 
 **Behavior**:
+
 - The refresh token's `tenant_id` claim names the workspace the session is in.
   `POST /auth/refresh` issues the new tokens for that workspace, not the home one.
 - The role is read again on every refresh: `users.role` at home, the membership
@@ -338,6 +371,26 @@ if not user or user.is_deleted:
   session with 401. It does not fall back to the home workspace, because the UI
   would still show the other one.
 - Refresh tokens issued before the claim existed go to the home workspace.
+
+---
+
+### 17. Leaked API Key in Another Workspace
+
+**Scenario**: A superadmin needs to stop an API key that belongs to a workspace
+other than the one their token is in.
+
+**Behavior**:
+
+- `GET /api-keys`, `PATCH /api-keys/{id}/deactivate` and
+  `DELETE /api-keys/{id}` take `?tenant_id=` to act in that workspace. Without
+  it they act in the token's own workspace, as before.
+- An unknown or deleted workspace returns 404. Only superadmins reach these
+  routes, so other roles still get 403.
+- A deactivation or deletion made from another workspace is also written to
+  that workspace's audit log (`resource_type="api_key"`), so its admins can see
+  it. The audit middleware's own row still goes to the caller's workspace.
+- Creating and regenerating keys ignore `?tenant_id=`: a key acts for its
+  creator, so it is made in the creator's own workspace.
 
 ---
 
@@ -380,7 +433,6 @@ revoke endpoint to accept a CORS-safelisted content type.
 
 ### 3. Single Authenticator App
 
-
 **Limitation**: Only one TOTP secret per user.
 
 **Impact**: Cannot have backup authenticator device with separate secret.
@@ -402,6 +454,7 @@ revoke endpoint to accept a CORS-safelisted content type.
 **Limitation**: Key rotation requires re-encryption of all data.
 
 **Process**:
+
 1. Generate new key
 2. Decrypt all PII with old key
 3. Re-encrypt with new key
@@ -414,21 +467,21 @@ revoke endpoint to accept a CORS-safelisted content type.
 
 ### Authentication Failures
 
-| Error | Recovery |
-|-------|----------|
-| Invalid credentials | Verify email/password |
-| Account locked | Wait for lockout expiry |
-| Token expired | Refresh or re-login |
-| MFA session expired | Restart login flow |
-| Email not verified | Request new verification email |
+| Error               | Recovery                       |
+| ------------------- | ------------------------------ |
+| Invalid credentials | Verify email/password          |
+| Account locked      | Wait for lockout expiry        |
+| Token expired       | Refresh or re-login            |
+| MFA session expired | Restart login flow             |
+| Email not verified  | Request new verification email |
 
 ### MFA Failures
 
-| Error | Recovery |
-|-------|----------|
-| Invalid TOTP | Check device time, try again |
-| No backup codes | Use TOTP, regenerate codes |
-| Lockout | Wait 15 minutes |
+| Error              | Recovery                         |
+| ------------------ | -------------------------------- |
+| Invalid TOTP       | Check device time, try again     |
+| No backup codes    | Use TOTP, regenerate codes       |
+| Lockout            | Wait 15 minutes                  |
 | Lost authenticator | Use backup code, reconfigure MFA |
 
 ---
@@ -437,22 +490,22 @@ revoke endpoint to accept a CORS-safelisted content type.
 
 ### Key Metrics
 
-| Metric | Alert Threshold |
-|--------|-----------------|
-| Failed login rate | > 100/min |
-| MFA failure rate | > 20% |
-| Account lockouts | > 10/hour |
-| Token refresh failures | > 5% |
-| Password reset requests | > 50/hour |
+| Metric                  | Alert Threshold |
+| ----------------------- | --------------- |
+| Failed login rate       | > 100/min       |
+| MFA failure rate        | > 20%           |
+| Account lockouts        | > 10/hour       |
+| Token refresh failures  | > 5%            |
+| Password reset requests | > 50/hour       |
 
 ### Security Alerts
 
-| Event | Action |
-|-------|--------|
-| 50+ failed logins same email | Potential brute force |
-| 100+ failed logins same IP | Block IP temporarily |
-| Unusual login location | Send notification email |
-| Password reset after failed logins | Monitor for takeover |
+| Event                              | Action                  |
+| ---------------------------------- | ----------------------- |
+| 50+ failed logins same email       | Potential brute force   |
+| 100+ failed logins same IP         | Block IP temporarily    |
+| Unusual login location             | Send notification email |
+| Password reset after failed logins | Monitor for takeover    |
 
 ### Health Checks
 
