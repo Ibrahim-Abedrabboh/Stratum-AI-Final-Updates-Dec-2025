@@ -13,11 +13,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from app.api.v1.endpoints.trust_layer import (
-    GateInputs,
-    _daily_metrics,
-    _signal_health_from_rows,
-)
+from app.api.v1.endpoints.trust_layer import GateInputs, _signal_health_from_rows
+from app.models.trust_layer import SignalHealthStatus
+from app.quality.metric_history import split_daily_metrics
 from app.stratum.core.trust_gate import GateDecision, TrustGate, get_autopilot_mode
 from app.stratum.models import AutomationAction, Platform
 
@@ -30,6 +28,7 @@ class _Row:
     def __init__(self, emq_score=None, freshness_minutes=None):
         self.emq_score = emq_score
         self.freshness_minutes = freshness_minutes
+        self.status = SignalHealthStatus.OK
 
 
 def test_no_rows_is_critical_and_frozen():
@@ -117,7 +116,7 @@ def _days(count, spend_cents=10_000, conversions=10, revenue_cents=40_000):
 
 
 def _anomaly_inputs(today, history_days=14):
-    current, history = _daily_metrics([today, *_days(history_days)], _AS_OF)
+    current, history = split_daily_metrics([today, *_days(history_days)], _AS_OF)
     return GateInputs(current_metrics=current, historical_metrics=history)
 
 
@@ -163,7 +162,7 @@ def test_missing_inputs_are_reported_as_unmeasured():
     short = _anomaly_inputs((_AS_OF, 90_000, 10, 40_500), history_days=6)
     assert "anomaly" in _signal_health_from_rows(_ROWS, short).unmeasured_components
     # No metrics for the day itself.
-    current, history = _daily_metrics(_days(14), _AS_OF)
+    current, history = split_daily_metrics(_days(14), _AS_OF)
     assert current is None
     no_day = GateInputs(current_metrics=current, historical_metrics=history)
     assert "anomaly" in _signal_health_from_rows(_ROWS, no_day).unmeasured_components
@@ -178,5 +177,5 @@ def test_missing_inputs_are_reported_as_unmeasured():
 
 def test_ratios_are_left_out_when_they_cannot_be_computed():
     """No conversions means no CPA, and no spend means no ROAS; neither is 0."""
-    current, _ = _daily_metrics([(_AS_OF, 0, 0, 0)], _AS_OF)
+    current, _ = split_daily_metrics([(_AS_OF, 0, 0, 0)], _AS_OF)
     assert current == {"spend": 0.0, "conversions": 0.0}

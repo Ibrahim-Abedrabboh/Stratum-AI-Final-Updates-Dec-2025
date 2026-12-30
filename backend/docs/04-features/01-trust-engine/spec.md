@@ -80,6 +80,14 @@ Anomaly: 15%          Anomaly: 13.5%
 
 If there is no data to judge variance or anomalies, they are left out and the other weights scale up. Missing EMQ scores or data timestamp score 0 and block automation. `SignalHealth.unmeasured_components` lists what was missing.
 
+#### Anomalies Hold Automation
+
+The daily rollup also compares each platform's last complete day with its previous 28 days. If spend, conversions, CPA or ROAS is more than 3 standard deviations from its average, the platform is marked `degraded`. That holds automation for the whole tenant, including cuts. Approved actions wait and resume after a later rollup is clean.
+
+- A day counts as complete once it has ended in every enabled ad account's timezone, as of its last sync.
+- Fewer than seven earlier days is too little to judge, so it does not hold.
+- The trust gate panel lowers its score to match whenever a platform's status holds automation.
+
 ### 2. Trust Gate
 
 The binary decision checkpoint that evaluates whether an automation action should proceed.

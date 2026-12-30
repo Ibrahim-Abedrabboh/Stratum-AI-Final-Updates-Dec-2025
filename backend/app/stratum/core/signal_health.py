@@ -306,6 +306,20 @@ class SignalHealthCalculator:
             historical_metrics=periods[:-1],
         )
 
+    def find_anomalies(
+        self,
+        current_metrics: Optional[dict[str, float]],
+        historical_metrics: Optional[list[dict[str, float]]],
+    ) -> list[str]:
+        """
+        Describe each metric that is far outside its history.
+
+        Returns an empty list when all are ordinary or none can be judged.
+        """
+        issues: list[str] = []
+        self._calculate_anomaly_component(current_metrics, historical_metrics, issues)
+        return issues
+
     @staticmethod
     def _anomaly_history(
         current_metrics: Optional[dict[str, float]],
