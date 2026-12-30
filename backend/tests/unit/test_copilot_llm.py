@@ -327,29 +327,6 @@ class TestPromptRendering:
 
 
 # =============================================================================
-# System prompt facts
-# =============================================================================
-
-
-class TestSystemPromptSignalHealthWeights:
-    def test_prompt_states_the_configured_weights(self) -> None:
-        """Every percentage in the prompt is a real signal-health weight."""
-        config = SignalHealthConfig()
-        expected = {
-            **config.get_weights(include_cdp=False),
-            "cdp": config.cdp_weight,
-        }
-
-        stated = re.findall(r"(\w+)(?: takes)? (\d+)%", SYSTEM_PROMPT)
-
-        # A percentage the pattern missed would otherwise go unchecked.
-        assert len(stated) == SYSTEM_PROMPT.count("%")
-        assert sorted((name.lower(), int(pct)) for name, pct in stated) == sorted(
-            (name, round(weight * 100)) for name, weight in expected.items()
-        )
-
-
-# =============================================================================
 # Anthropic error paths preserve citations
 # =============================================================================
 
@@ -411,3 +388,35 @@ class TestLLMResult:
         r = LLMResult(text="x", citations=[Citation("a.md", "A", 0.1)])
         with pytest.raises(Exception):
             r.text = "no"  # type: ignore[misc]
+
+
+# =============================================================================
+# System prompt
+# =============================================================================
+
+
+def test_system_prompt_states_the_real_signal_health_weights():
+    """Copilot must describe the score the calculator computes.
+
+    The prompt used to name five components, with weights, that no code uses.
+    """
+    config = SignalHealthConfig()
+    expected = (
+        f"EMQ {config.emq_weight:.0%}, freshness {config.freshness_weight:.0%}, "
+        f"variance {config.variance_weight:.0%}, anomalies {config.anomaly_weight:.0%}"
+    )
+    assert expected in SYSTEM_PROMPT
+
+
+def test_system_prompt_states_the_cdp_adjustment():
+    """Copilot must also say how a supplied CDP score changes the weights."""
+    config = SignalHealthConfig()
+    assert (
+        f"CDP takes {config.cdp_weight:.0%} and the other four shrink proportionally"
+        in SYSTEM_PROMPT
+    )
+
+    # No other percentage may appear, so a stale weight cannot linger.
+    weights = [*config.get_weights(include_cdp=False).values(), config.cdp_weight]
+    expected = sorted(round(weight * 100) for weight in weights if weight)
+    assert sorted(int(pct) for pct in re.findall(r"(\d+)%", SYSTEM_PROMPT)) == expected

@@ -119,7 +119,11 @@ export default function Portfolio() {
           </dd>
         </Card>
         {(['reliable', 'directional', 'unsafe', 'no_data'] as const).map((band) => (
-          <Card key={band} className="p-4">
+          <Card
+            key={band}
+            className="p-4"
+            data-tour={band === 'unsafe' ? 'priority-alerts' : undefined}
+          >
             <dt className="text-sm text-muted-foreground">{BAND_LABEL[band]}</dt>
             <dd className="text-2xl font-bold text-foreground">{countOf(band)}</dd>
           </Card>

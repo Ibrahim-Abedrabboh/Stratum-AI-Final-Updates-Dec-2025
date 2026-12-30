@@ -63,10 +63,10 @@ components:
 | EMQ (Event Match Quality) | 40%    |
 | Freshness                 | 25%    |
 | Variance                  | 20%    |
-| Anomaly                   | 15%    |
+| Anomalies                 | 15%    |
 
-When a CDP score is supplied, CDP takes 10% and the other weights shrink
-proportionally.
+When a CDP match-quality score is supplied, it takes 10% and the other weights
+shrink proportionally.
 
 Thresholds are **per-tenant configurable** (`TrustGateConfig`); the defaults
 above are the safe baseline. Enforcement runs in one of three modes —

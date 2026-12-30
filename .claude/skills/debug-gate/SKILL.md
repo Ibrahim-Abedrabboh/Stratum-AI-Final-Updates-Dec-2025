@@ -19,6 +19,6 @@ Debug trust gate failure for: $ARGUMENTS
 ## Output
 
 - Root cause analysis with `file:line` citations
-- Which signal component (EMQ / Freshness / Variance / Anomaly, plus CDP when supplied) drove the score down
+- Which signal component (EMQ / Freshness / Variance / Anomaly) drove the score down
 - Recommended fix (config, code, or data)
 - Prevention measures (test, alert, monitoring)

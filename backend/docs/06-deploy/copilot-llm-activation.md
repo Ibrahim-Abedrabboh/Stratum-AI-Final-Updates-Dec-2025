@@ -134,7 +134,7 @@ without printing it.
 2. Send: **"What's my signal health?"**
 3. Expected: a conversational, paragraph-shaped answer that cites your
    live numbers (e.g. "Your composite score is 87. EMQ is at 0.95
-   which is healthy; freshness is the weakest input at…").
+   which is healthy; event loss is the weakest input at…").
    Pre-LLM template is short and templated; post-LLM is prose.
 4. Check `docker logs stratum_api` for `copilot_llm_response` events including
    `input_tokens` and `output_tokens` per call.
