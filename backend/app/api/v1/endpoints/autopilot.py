@@ -113,6 +113,15 @@ async def _require_not_frozen(db: AsyncSession, tenant_id: int) -> None:
         )
 
 
+async def _require_can_execute(db: AsyncSession, tenant_id: int) -> None:
+    """Raise 409 when approving could not run anything: frozen or Advisory."""
+    from app.autopilot.enforcer import ADVISORY_REASON, AutopilotEnforcer
+
+    await _require_not_frozen(db, tenant_id)
+    if await AutopilotEnforcer(db).is_advisory(tenant_id):
+        raise HTTPException(status_code=409, detail=ADVISORY_REASON)
+
+
 # =============================================================================
 # Request/Response Models
 # =============================================================================
@@ -439,6 +448,8 @@ async def queue_action_with_policy(
     response shape. Used by POST /autopilot/actions and by Command Center's
     Apply, so the two cannot drift apart. Callers check auth and roles.
     """
+    from app.autopilot.enforcer import ADVISORY_REASON, AutopilotEnforcer
+
     service = AutopilotService(db)
 
     features = await get_tenant_features(db, tenant_id)
@@ -447,6 +458,9 @@ async def queue_action_with_policy(
     can_auto, reason = service.can_auto_execute(
         autopilot_level, action_type, action_json
     )
+    if can_auto and await AutopilotEnforcer(db).is_advisory(tenant_id):
+        # Keep it as a recommendation instead of approving what cannot run.
+        can_auto, reason = False, ADVISORY_REASON
 
     try:
         action = await service.queue_action(
@@ -511,8 +525,8 @@ async def approve_action(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid action ID format")
 
-    # Emergency stop — refuse to approve-for-execution while frozen.
-    await _require_not_frozen(db, tenant_id)
+    # Refuse to approve-for-execution while frozen or in Advisory.
+    await _require_can_execute(db, tenant_id)
 
     service = AutopilotService(db)
     action = await service.approve_action(uuid_id, tenant_id, user_id)
@@ -625,8 +639,8 @@ async def confirm_soft_blocked_action(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid action ID format")
 
-    # Emergency stop — a frozen tenant cannot override soft-blocks either.
-    await _require_not_frozen(db, tenant_id)
+    # A frozen or Advisory tenant cannot override soft-blocks either.
+    await _require_can_execute(db, tenant_id)
 
     service = AutopilotService(db)
     action = await service.get_action_by_id(uuid_id, tenant_id)
@@ -720,8 +734,8 @@ async def approve_all_actions(
     if not user_id:
         raise HTTPException(status_code=401, detail="User authentication required")
 
-    # Emergency stop — refuse bulk approve-for-execution while frozen.
-    await _require_not_frozen(db, tenant_id)
+    # Refuse bulk approve-for-execution while frozen or in Advisory.
+    await _require_can_execute(db, tenant_id)
 
     service = AutopilotService(db)
 

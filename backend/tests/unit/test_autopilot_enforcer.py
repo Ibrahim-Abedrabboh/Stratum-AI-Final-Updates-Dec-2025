@@ -197,8 +197,8 @@ class TestBudgetEnforcement:
             proposed_value={"budget": 7500.0},
         )
 
-        # Advisory mode still allows, but with violation
-        assert result.allowed is True
+        # Advisory never runs an action, and still reports the violation
+        assert result.allowed is False
         assert len(result.violations) == 1
         assert result.violations[0]["type"] == ViolationType.BUDGET_EXCEEDED.value
 
@@ -229,18 +229,11 @@ class TestBudgetEnforcement:
     @pytest.mark.asyncio
     async def test_budget_increase_within_limit(self, enforcer):
         """Test budget increase within percentage limit."""
-        # ADVISORY isolates the percentage-limit check from the high-risk
-        # confirmation gate: budget_increase is a high-risk action that would
-        # otherwise require confirmation under the default SOFT_BLOCK (TRUST-004).
         await enforcer.update_settings(
-            tenant_id=1,
-            updates={
-                "budget_increase_limit_pct": 30.0,
-                "default_mode": EnforcementMode.ADVISORY,
-            },
+            tenant_id=1, updates={"budget_increase_limit_pct": 30.0}
         )
 
-        # 20% increase should be allowed
+        # 20% is within the limit, so only the high-risk confirmation applies
         result = await enforcer.check_action(
             tenant_id=1,
             action_type="budget_increase",
@@ -250,8 +243,8 @@ class TestBudgetEnforcement:
             current_value={"budget": 1000.0},
         )
 
-        assert result.allowed is True
-        assert len(result.violations) == 0
+        assert result.requires_confirmation is True
+        assert [v["type"] for v in result.violations] == ["high_risk_action"]
 
 
 # =============================================================================
@@ -325,8 +318,8 @@ class TestEnforcementModes:
     """Tests for different enforcement modes."""
 
     @pytest.mark.asyncio
-    async def test_advisory_mode_allows_with_warnings(self, enforcer):
-        """Test advisory mode allows action but returns warnings."""
+    async def test_advisory_mode_recommends_without_running(self, enforcer):
+        """Advisory reports the violation and never allows the action."""
         await enforcer.update_settings(
             tenant_id=1,
             updates={
@@ -343,9 +336,84 @@ class TestEnforcementModes:
             proposed_value={"budget": 5000.0},
         )
 
-        assert result.allowed is True
+        assert result.allowed is False
+        assert result.recommend_only is True
         assert result.mode == EnforcementMode.ADVISORY
-        assert len(result.warnings) > 0
+        assert len(result.violations) == 1
+        assert len(result.warnings) > 1  # the reason, then the violation
+
+    @pytest.mark.asyncio
+    async def test_advisory_never_runs_a_compliant_action(self, enforcer):
+        """Breaking no rule does not make an action runnable in Advisory."""
+        await enforcer.update_settings(
+            tenant_id=1, updates={"default_mode": EnforcementMode.ADVISORY}
+        )
+
+        result = await enforcer.check_action(
+            tenant_id=1,
+            action_type="budget_decrease",
+            entity_type="campaign",
+            entity_id="camp_123",
+            proposed_value={"budget": 900.0},
+            current_value={"budget": 1000.0},
+        )
+
+        assert result.allowed is False
+        assert result.recommend_only is True
+        assert result.violations == []
+
+    @pytest.mark.asyncio
+    async def test_advisory_holds_with_enforcement_switched_off(self, enforcer):
+        """Switching the rule checks off must not turn Advisory into autopilot."""
+        await enforcer.update_settings(
+            tenant_id=1,
+            updates={
+                "default_mode": EnforcementMode.ADVISORY,
+                "enforcement_enabled": False,
+            },
+        )
+
+        result = await enforcer.check_action(
+            tenant_id=1,
+            action_type="budget_decrease",
+            entity_type="campaign",
+            entity_id="camp_123",
+            proposed_value={"budget": 900.0},
+        )
+
+        assert result.allowed is False
+        assert result.recommend_only is True
+
+    @pytest.mark.asyncio
+    async def test_advisory_offers_no_confirmation_to_run(self, enforcer):
+        """A soft-block rule must not reopen Advisory through a confirmation."""
+        await enforcer.update_settings(
+            tenant_id=1,
+            updates={
+                "default_mode": EnforcementMode.ADVISORY,
+                "rules": [
+                    EnforcementRule(
+                        rule_id="soft_rule",
+                        rule_type=ViolationType.BUDGET_EXCEEDED,
+                        threshold_value=100.0,
+                        enforcement_mode=EnforcementMode.SOFT_BLOCK,
+                    )
+                ],
+            },
+        )
+
+        result = await enforcer.check_action(
+            tenant_id=1,
+            action_type="set_budget",
+            entity_type="campaign",
+            entity_id="camp_123",
+            proposed_value={"budget": 5000.0},
+        )
+
+        assert result.allowed is False
+        assert result.requires_confirmation is False
+        assert result.confirmation_token is None
+        assert result.mode == EnforcementMode.ADVISORY
 
     @pytest.mark.asyncio
     async def test_soft_block_requires_confirmation(self, enforcer):
@@ -676,7 +744,7 @@ class TestCustomRules:
             tenant_id=1,
             updates={
                 "rules": [custom_rule],
-                "default_mode": EnforcementMode.ADVISORY,
+                "default_mode": EnforcementMode.SOFT_BLOCK,
             },
         )
 
@@ -916,15 +984,8 @@ class TestEdgeCases:
     @pytest.mark.asyncio
     async def test_zero_budget_handling(self, enforcer):
         """Test handling of zero budget values."""
-        # ADVISORY so the high-risk confirmation gate (TRUST-004) doesn't mask
-        # what this test checks: that a zero current budget doesn't raise a
-        # division error.
         await enforcer.update_settings(
-            tenant_id=1,
-            updates={
-                "budget_increase_limit_pct": 30.0,
-                "default_mode": EnforcementMode.ADVISORY,
-            },
+            tenant_id=1, updates={"budget_increase_limit_pct": 30.0}
         )
 
         # Increasing from zero should not cause division error
@@ -937,7 +998,8 @@ class TestEdgeCases:
             current_value={"budget": 0},
         )
 
-        assert result.allowed is True
+        # Only the high-risk confirmation applies; no percentage violation
+        assert [v["type"] for v in result.violations] == ["high_risk_action"]
 
     @pytest.mark.asyncio
     async def test_missing_metrics(self, enforcer):
@@ -1820,7 +1882,7 @@ class TestNotificationDbPaths:
 
 class TestHighRiskActionGate:
     """TRUST-004: high-risk action types require confirmation even with no
-    threshold violation, unless the tenant opted into advisory mode."""
+    threshold violation. Advisory never runs them at all."""
 
     @pytest.mark.asyncio
     async def test_high_risk_requires_confirmation_when_not_advisory(self, enforcer):
@@ -1857,7 +1919,7 @@ class TestHighRiskActionGate:
         assert result.requires_confirmation is False
 
     @pytest.mark.asyncio
-    async def test_high_risk_allowed_when_advisory_opt_out(self, enforcer):
+    async def test_high_risk_never_runs_in_advisory(self, enforcer):
         await enforcer.update_settings(
             tenant_id=1, updates={"default_mode": EnforcementMode.ADVISORY}
         )
@@ -1869,4 +1931,5 @@ class TestHighRiskActionGate:
             proposed_value={"budget": 1100.0},
             current_value={"budget": 1000.0},
         )
-        assert result.allowed is True
+        assert result.allowed is False
+        assert result.requires_confirmation is False

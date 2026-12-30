@@ -6,7 +6,7 @@ Enforcement layer for autopilot restrictions.
 Implements budget/ROAS threshold enforcement with configurable modes.
 
 Enforcement Modes:
-- advisory: Warn only, no blocking
+- advisory: Recommend only, never run an action
 - soft_block: Warn + require confirmation to proceed
 - hard_block: Prevent action via API, log override attempts
 """
@@ -48,9 +48,15 @@ logger = get_logger(__name__)
 class EnforcementMode(str, Enum):
     """Autopilot enforcement modes."""
 
-    ADVISORY = "advisory"  # Warn only, no blocking
+    ADVISORY = "advisory"  # Recommend only; a rule set to this only warns
     SOFT_BLOCK = "soft_block"  # Warn + require confirmation to proceed
     HARD_BLOCK = "hard_block"  # Prevent action via API, log override attempts
+
+
+ADVISORY_REASON = (
+    "Advisory mode recommends actions but never runs them. "
+    "Switch to Soft Block or Hard Block to run them."
+)
 
 
 class ViolationType(str, Enum):
@@ -165,6 +171,8 @@ class EnforcementResult:
     warnings: List[str] = field(default_factory=list)
     requires_confirmation: bool = False
     confirmation_token: Optional[str] = None
+    # Advisory mode: held as a recommendation, not refused.
+    recommend_only: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -176,6 +184,7 @@ class EnforcementResult:
             "warnings": self.warnings,
             "requires_confirmation": self.requires_confirmation,
             "confirmation_token": self.confirmation_token,
+            "recommend_only": self.recommend_only,
         }
 
 
@@ -480,8 +489,14 @@ class AutopilotEnforcer:
                 warnings=["Autopilot in advisory mode — upgrade to resume execution."],
             )
 
+        # Advisory never runs an action. This holds with the rule checks
+        # switched off too, so turning them off cannot start execution.
+        advisory = settings.default_mode == EnforcementMode.ADVISORY
+
         # Check kill switch
         if not settings.enforcement_enabled:
+            if advisory:
+                return self._recommend_only_result([], [])
             return EnforcementResult(
                 allowed=True,
                 mode=EnforcementMode.ADVISORY,
@@ -521,14 +536,13 @@ class AutopilotEnforcer:
 
         # Determine result based on violations and mode
         if not violations:
+            if advisory:
+                return self._recommend_only_result([], [])
+
             # TRUST-004: a high-risk action type (spend/exposure-increasing)
-            # requires confirmation even with no threshold violation, unless the
-            # tenant explicitly opted into advisory mode. This complements the
-            # violation-based gating below.
-            if (
-                is_high_risk_action(action_type)
-                and settings.default_mode != EnforcementMode.ADVISORY
-            ):
+            # requires confirmation even with no threshold violation. This
+            # complements the violation-based gating below.
+            if is_high_risk_action(action_type):
                 return await self._soft_block_result(
                     tenant_id=tenant_id,
                     action_type=action_type,
@@ -555,7 +569,13 @@ class AutopilotEnforcer:
         for v in violations:
             warnings.append(v.get("message", str(v.get("type"))))
 
+        # A hard-block rule still refuses outright. Anything softer must not
+        # offer a confirmation, which would let an Advisory tenant run it.
+        if advisory and strictest_mode != EnforcementMode.HARD_BLOCK:
+            return self._recommend_only_result(violations, warnings)
+
         if strictest_mode == EnforcementMode.ADVISORY:
+            # The tenant enforces, but every broken rule is set to warn only.
             return EnforcementResult(
                 allowed=True,
                 mode=strictest_mode,
@@ -832,6 +852,24 @@ class AutopilotEnforcer:
         )
 
         return settings
+
+    @staticmethod
+    def _recommend_only_result(
+        violations: List[Dict[str, Any]], warnings: List[str]
+    ) -> EnforcementResult:
+        """Hold an action as a recommendation (Advisory mode)."""
+        return EnforcementResult(
+            allowed=False,
+            mode=EnforcementMode.ADVISORY,
+            violations=violations,
+            warnings=[ADVISORY_REASON, *warnings],
+            recommend_only=True,
+        )
+
+    async def is_advisory(self, tenant_id: int) -> bool:
+        """Return True when the tenant's mode never runs actions."""
+        settings = await self.get_settings(tenant_id)
+        return settings.default_mode == EnforcementMode.ADVISORY
 
     async def is_frozen(self, tenant_id: int) -> bool:
         """Return True when autopilot execution is frozen for the tenant.

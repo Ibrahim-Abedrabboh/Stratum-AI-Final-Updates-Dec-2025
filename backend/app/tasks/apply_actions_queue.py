@@ -1329,12 +1329,32 @@ def _enforcement_block_status(result: "EnforcementResult") -> str:
 
     Follows the existing signal-health convention in AutopilotService:
     soft-blocks (need confirmation) return to PENDING_APPROVAL so the
-    operator can review the violations and confirm; hard-blocks and
-    subscription-restricted advisories are terminal FAILED.
+    operator can review the violations and confirm; Advisory holds return to
+    QUEUED, so the recommendation can be approved if the mode changes;
+    hard-blocks and subscription restrictions are terminal FAILED.
     """
+    if result.recommend_only:
+        return ActionStatus.QUEUED.value
     if result.requires_confirmation:
         return ActionStatus.PENDING_APPROVAL.value
     return ActionStatus.FAILED.value
+
+
+def _record_enforcement_block(action, enforcement: "EnforcementResult") -> str:
+    """Write a disallowed result onto the action; return the mode name."""
+    mode = str(getattr(enforcement.mode, "value", enforcement.mode))
+    reason = "; ".join(enforcement.warnings) or "Blocked by enforcement policy"
+    action.status = _enforcement_block_status(enforcement)
+    action.error = f"Enforcement ({mode}): {reason}"
+    if enforcement.requires_confirmation:
+        # Surface the token on the action so the API can offer the
+        # confirm-and-execute flow.
+        action.confirmation_token = enforcement.confirmation_token
+    if enforcement.recommend_only:
+        # Running it later needs a fresh approval.
+        action.approved_by_user_id = None
+        action.approved_at = None
+    return mode
 
 
 def _confirmed_soft_block_override(action, enforcement) -> bool:
@@ -1513,23 +1533,7 @@ def apply_actions_queue(self, tenant_id: Optional[int] = None):
                             # confirmation rather than replaying this one.
                             action.enforcement_confirmed_at = None
                         elif not enforcement.allowed:
-                            mode = (
-                                enforcement.mode.value
-                                if hasattr(enforcement.mode, "value")
-                                else enforcement.mode
-                            )
-                            reason = (
-                                "; ".join(enforcement.warnings)
-                                or "Blocked by enforcement policy"
-                            )
-                            action.status = _enforcement_block_status(enforcement)
-                            action.error = f"Enforcement ({mode}): {reason}"
-                            if enforcement.requires_confirmation:
-                                # Surface the token on the action so the API
-                                # can offer the confirm-and-execute flow.
-                                action.confirmation_token = (
-                                    enforcement.confirmation_token
-                                )
+                            mode = _record_enforcement_block(action, enforcement)
                             failed += 1
                             logger.info(
                                 f"Action {action.id} blocked by enforcement "
@@ -1794,21 +1798,7 @@ def apply_single_action(
                     # rather than replaying this one.
                     action.enforcement_confirmed_at = None
                 elif not enforcement.allowed:
-                    mode = (
-                        enforcement.mode.value
-                        if hasattr(enforcement.mode, "value")
-                        else enforcement.mode
-                    )
-                    reason = (
-                        "; ".join(enforcement.warnings)
-                        or "Blocked by enforcement policy"
-                    )
-                    action.status = _enforcement_block_status(enforcement)
-                    action.error = f"Enforcement ({mode}): {reason}"
-                    if enforcement.requires_confirmation:
-                        # Surface the token on the action so the API can
-                        # offer the confirm-and-execute flow.
-                        action.confirmation_token = enforcement.confirmation_token
+                    mode = _record_enforcement_block(action, enforcement)
                     await db.commit()
                     await publish_action_status_update(
                         tenant_id=action.tenant_id,

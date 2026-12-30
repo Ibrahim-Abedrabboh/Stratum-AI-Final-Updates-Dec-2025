@@ -40,6 +40,7 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
+from app.models.autopilot import EnforcementMode
 from app.models.trust_layer import FactSignalHealthDaily, SignalHealthStatus
 
 logger = logging.getLogger(__name__)
@@ -129,24 +130,42 @@ async def evaluate_signal_health(db: AsyncSession, tenant_id: int) -> GateDecisi
     return _decide_from_records(records, tenant_id)
 
 
+def _halt_reason(settings_row) -> Optional[str]:
+    """Why the tenant's own settings forbid execution, or None.
+
+    ``settings_row`` is (autopilot_frozen, default_mode), or None for a tenant
+    with no settings row, which the enforcer treats as Soft Block.
+    """
+    if settings_row is None:
+        return None
+    frozen, mode = settings_row
+    if frozen:
+        return "Autopilot is frozen for this tenant"
+    if mode == EnforcementMode.ADVISORY:
+        return "Advisory mode recommends actions but never runs them"
+    return None
+
+
 async def evaluate_execution_gate(db: AsyncSession, tenant_id: int) -> GateDecision:
-    """Full gate: emergency freeze, then signal health. Fails closed on both.
+    """Full gate: freeze, Advisory mode, then signal health. Fails closed.
 
     For callers that own the whole decision. Paths that already check the
     freeze separately should call :func:`evaluate_signal_health`.
     """
     from app.models.autopilot import TenantEnforcementSettings
 
-    frozen = (
+    settings_row = (
         await db.execute(
-            select(TenantEnforcementSettings.autopilot_frozen).where(
-                TenantEnforcementSettings.tenant_id == tenant_id
-            )
+            select(
+                TenantEnforcementSettings.autopilot_frozen,
+                TenantEnforcementSettings.default_mode,
+            ).where(TenantEnforcementSettings.tenant_id == tenant_id)
         )
-    ).scalar_one_or_none()
+    ).first()
 
-    if bool(frozen):
-        return _blocked("Autopilot is frozen for this tenant", tenant_id)
+    halt_reason = _halt_reason(settings_row)
+    if halt_reason:
+        return _blocked(halt_reason, tenant_id)
 
     return await evaluate_signal_health(db, tenant_id)
 
@@ -162,18 +181,16 @@ def evaluate_execution_gate_sync(db: Session, tenant_id: int) -> GateDecision:
     """
     from app.models.autopilot import TenantEnforcementSettings
 
-    frozen = (
-        db.execute(
-            select(TenantEnforcementSettings.autopilot_frozen).where(
-                TenantEnforcementSettings.tenant_id == tenant_id
-            )
-        )
-        .scalars()
-        .first()
-    )
+    settings_row = db.execute(
+        select(
+            TenantEnforcementSettings.autopilot_frozen,
+            TenantEnforcementSettings.default_mode,
+        ).where(TenantEnforcementSettings.tenant_id == tenant_id)
+    ).first()
 
-    if bool(frozen):
-        return _blocked("Autopilot is frozen for this tenant", tenant_id)
+    halt_reason = _halt_reason(settings_row)
+    if halt_reason:
+        return _blocked(halt_reason, tenant_id)
 
     records = (
         db.execute(

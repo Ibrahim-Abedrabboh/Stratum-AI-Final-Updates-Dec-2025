@@ -316,13 +316,15 @@ Automated campaign management that executes only when signal health permits.
 
 ### Enforcement Modes
 
-The enforcement mode decides what happens when an action breaks a budget, ROAS, frequency or custom rule.
+The enforcement mode decides whether autopilot can run actions, and what happens when one breaks a budget, ROAS, frequency or custom rule.
 
 | Mode | When an action breaks a rule | High-risk action, no rule broken |
 |------|------------------------------|----------------------------------|
-| **Advisory** | Warns, but still allows it | Allowed |
+| **Advisory** | Never runs; reports the broken rule | Never runs |
 | **Soft Block** (default) | Holds it until a user confirms | Needs confirmation |
 | **Hard Block** | Stops it and logs the attempt | Needs confirmation |
+
+In Advisory, actions stay queued as recommendations and approving them is refused, whatever the autopilot level. Undoing an action that already ran is still allowed.
 
 ### Autopilot Levels
 
