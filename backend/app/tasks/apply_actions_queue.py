@@ -1632,8 +1632,10 @@ def apply_actions_queue(self, tenant_id: Optional[int] = None):
                         action.status = ActionStatus.FAILED.value
                         action.error = str(e)
                         failed += 1
-                    # Write this action's changes while its tenant is in scope.
-                    await db.flush()
+                    finally:
+                        # Write this action's changes while its tenant is in
+                        # scope, also when a check above skipped it.
+                        await db.flush()
 
                 await db.commit()
 

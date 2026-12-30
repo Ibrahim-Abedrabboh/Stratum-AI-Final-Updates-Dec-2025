@@ -623,6 +623,69 @@ class TestAdvisoryNeverRuns:
         execute.assert_not_called()
         assert reload_action(session, action_id).status == "pending_approval"
 
+    def test_sweep_writes_a_hold_in_its_own_tenant(self, seeded):
+        """Under RLS a held action must be written before the sweep moves on.
+        Written later, in the next tenant's scope, its UPDATE matches no row
+        and the whole sweep fails."""
+        from sqlalchemy import event, text
+
+        from app.base_models import Tenant
+
+        session = seeded["session"]
+        seeded["set_mode"]("advisory")
+        held_id = seeded["add_action"](action_type="budget_decrease")
+
+        other = Tenant(name="Next Tenant", slug=f"exec-next-{uuid.uuid4().hex[:10]}")
+        session.add(other)
+        session.commit()
+        health = FactSignalHealthDaily(
+            tenant_id=other.id,
+            date=datetime.now(timezone.utc).date(),
+            platform="meta",
+            status=SignalHealthStatus.OK,
+        )
+        session.add(health)
+        session.commit()
+        next_id = seeded["add_action"](
+            action_type="budget_decrease", tenant_id=other.id
+        )
+
+        def restricted_role(_session, _transaction, connection):
+            connection.execute(text("SET LOCAL ROLE stratum_app"))
+
+        execute = AsyncMock(
+            return_value={"success": True, "after_value": {}, "platform_response": {}}
+        )
+        event.listen(Session, "after_begin", restricted_role)
+        try:
+            with (
+                patch.object(mod, "publish_action_status_update", AsyncMock()),
+                patch.dict(mod.PLATFORM_EXECUTORS, {"meta": AsyncMock()}),
+            ):
+                mod.PLATFORM_EXECUTORS["meta"].execute_action = execute
+                result = mod.apply_actions_queue.apply().get()
+            swept = result["status"]
+        except Exception as exc:  # noqa: BLE001 - asserted below, after cleanup
+            swept = repr(exc)
+        finally:
+            event.remove(Session, "after_begin", restricted_role)
+
+        next_status = reload_action(session, next_id).status
+        session.delete(session.get(FactActionsQueue, next_id))
+        session.delete(session.get(FactSignalHealthDaily, health.id))
+        session.commit()
+        session.execute(
+            text("DELETE FROM tenant_enforcement_settings WHERE tenant_id = :t"),
+            {"t": other.id},
+        )
+        session.execute(text("DELETE FROM tenants WHERE id = :t"), {"t": other.id})
+        session.commit()
+
+        assert swept == "success"
+        assert next_status == "applied"
+        execute.assert_called_once()
+        self._assert_back_in_queue(seeded, held_id)
+
     def test_reading_the_mode_never_creates_the_settings_row(self, seeded):
         """Two first requests must not race to insert the tenant's only
         settings row: the loser would fail on the unique tenant_id."""
