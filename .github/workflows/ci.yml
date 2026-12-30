@@ -10,7 +10,12 @@ on:
     branches: [main, develop]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # On main each commit gets its own group, so a merge never cancels the run
+  # before it. With one shared group, a busy evening left 14 merges in a row
+  # with no finished run. cancel-in-progress: false would not be enough: GitHub
+  # still drops all but the newest waiting run in a group. Elsewhere, a new push
+  # replaces the run it makes stale.
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 env:
