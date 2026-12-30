@@ -10,6 +10,10 @@ Computes a composite signal health score from four components:
 3. Variance Score (20%): Consistency between reported and actual metrics
 4. Anomaly Score (15%): Detection of unusual patterns
 
+Variance or anomaly with no data is left out and the remaining weights scale
+up to 100%. EMQ and a data timestamp are required: without either, the score
+is 0.
+
 The composite score determines whether automation can proceed:
 - 70-100: HEALTHY - Full autopilot enabled
 - 40-69: DEGRADED - Limited actions, alert only
@@ -26,6 +30,10 @@ from typing import Optional
 from app.stratum.models import SignalHealth
 
 logger = logging.getLogger("stratum.signal_health")
+
+# Metrics checked for anomalies, and the past values each one needs.
+_ANOMALY_METRICS = ("spend", "conversions", "cpa", "roas")
+_MIN_ANOMALY_HISTORY = 7
 
 
 # Clocks on platform servers and ours drift a little; beyond this a future
@@ -181,17 +189,31 @@ class SignalHealthCalculator:
         # Get weights (with or without CDP)
         weights = self.config.get_weights(include_cdp=include_cdp)
 
-        # Calculate weighted composite score
-        overall_score = (
-            emq_score * weights["emq"]
-            + freshness_score * weights["freshness"]
-            + variance_score * weights["variance"]
-            + anomaly_score * weights["anomaly"]
+        # Calculate the weighted composite score. Variance and anomaly count
+        # only when measured; the remaining weights scale up to 1.0. Missing
+        # EMQ or freshness is handled below by failing closed.
+        unmeasured = self._unmeasured_components(
+            emq_scores,
+            last_data_received,
+            platform_revenue,
+            ga4_revenue,
+            historical_variance,
+            current_metrics,
+            historical_metrics,
         )
-
-        # Add CDP component if available
-        if include_cdp:
-            overall_score += cdp_score * weights["cdp"]
+        scores = {"emq": emq_score, "freshness": freshness_score}
+        if "variance" not in unmeasured:
+            scores["variance"] = variance_score
+        if "anomaly" not in unmeasured:
+            scores["anomaly"] = anomaly_score
+        if cdp_score is not None:
+            scores["cdp"] = cdp_score
+        total_weight = sum(weights[name] for name in scores)
+        # Rounding drops float noise, so an exact 70 does not become 69.9.
+        overall_score = round(
+            sum(score * weights[name] for name, score in scores.items()) / total_weight,
+            9,
+        )
 
         # Missing core inputs must block, never pass on defaults (B-024).
         # The component scores keep their placeholder values for display, but
@@ -220,6 +242,7 @@ class SignalHealthCalculator:
             cdp_emq_score=round(cdp_score, 1) if cdp_score is not None else None,
             status=status,
             issues=issues,
+            unmeasured_components=unmeasured,
             last_updated=datetime.now(UTC),
         )
 
@@ -233,6 +256,45 @@ class SignalHealthCalculator:
         )
 
         return health
+
+    @staticmethod
+    def _anomaly_history(
+        current_metrics: Optional[dict[str, float]],
+        historical_metrics: Optional[list[dict[str, float]]],
+    ) -> dict[str, list[float]]:
+        """Past values of each current metric that has enough history to check."""
+        history = {}
+        for name in _ANOMALY_METRICS:
+            if name not in (current_metrics or {}):
+                continue
+            values = [
+                day[name]
+                for day in historical_metrics or []
+                if day.get(name) is not None
+            ]
+            if len(values) >= _MIN_ANOMALY_HISTORY:
+                history[name] = values
+        return history
+
+    def _unmeasured_components(
+        self,
+        emq_scores: Optional[list[float]],
+        last_data_received: Optional[datetime],
+        platform_revenue: Optional[float],
+        ga4_revenue: Optional[float],
+        historical_variance: Optional[list[float]],
+        current_metrics: Optional[dict[str, float]],
+        historical_metrics: Optional[list[dict[str, float]]],
+    ) -> list[str]:
+        """Name the components whose score is a placeholder, not a measurement."""
+        has_revenue = platform_revenue is not None and ga4_revenue is not None
+        measured = {
+            "emq": bool(emq_scores),
+            "freshness": last_data_received is not None,
+            "variance": has_revenue or bool(historical_variance),
+            "anomaly": bool(self._anomaly_history(current_metrics, historical_metrics)),
+        }
+        return [name for name, is_measured in measured.items() if not is_measured]
 
     def _calculate_cdp_component(
         self,
@@ -341,7 +403,7 @@ class SignalHealthCalculator:
                 # Use historical average if current data unavailable
                 avg_variance = sum(historical_variance) / len(historical_variance)
                 return self._variance_to_score(avg_variance, issues)
-            return 80.0  # Default moderate-good score
+            return 80.0  # Placeholder; calculate() leaves it out of the score
 
         # Calculate current variance
         if ga4_revenue > 0:
@@ -392,27 +454,13 @@ class SignalHealthCalculator:
 
         Detects unusual patterns in key metrics using z-score analysis.
         """
-        if not current_metrics or not historical_metrics or len(historical_metrics) < 7:
-            return 90.0  # Default good score with insufficient data
+        history = self._anomaly_history(current_metrics, historical_metrics)
+        if not current_metrics or not history:
+            return 90.0  # Placeholder; calculate() leaves it out of the score
 
         anomaly_count = 0
-        metrics_checked = 0
 
-        for metric_name in ["spend", "conversions", "cpa", "roas"]:
-            if metric_name not in current_metrics:
-                continue
-
-            # Get historical values
-            historical_values = [
-                m.get(metric_name)
-                for m in historical_metrics
-                if m.get(metric_name) is not None
-            ]
-
-            if len(historical_values) < 7:
-                continue
-
-            metrics_checked += 1
+        for metric_name, historical_values in history.items():
             current_value = current_metrics[metric_name]
 
             # Calculate z-score
@@ -430,11 +478,8 @@ class SignalHealthCalculator:
                         f"Anomaly detected in {metric_name}: z-score={z_score:.2f}"
                     )
 
-        if metrics_checked == 0:
-            return 90.0
-
         # Score based on anomaly ratio
-        anomaly_ratio = anomaly_count / metrics_checked
+        anomaly_ratio = anomaly_count / len(history)
         if anomaly_ratio == 0:
             return 100.0
         elif anomaly_ratio <= 0.25:

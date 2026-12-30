@@ -400,8 +400,6 @@ async def _latest_health_rows(
 
 # Days of campaign metrics the anomaly score compares the rollup day against.
 ANOMALY_HISTORY_DAYS = 28
-# SignalHealthCalculator returns a default anomaly score below this many days.
-ANOMALY_MIN_HISTORY_DAYS = 7
 
 
 @dataclass
@@ -488,21 +486,6 @@ async def _load_gate_inputs(
     )
 
 
-def _unmeasured_components(
-    rows: List[FactSignalHealthDaily], inputs: GateInputs
-) -> List[str]:
-    """Components whose score is a calculator default, not a measurement."""
-    measured = {
-        "emq": any(row.emq_score is not None for row in rows),
-        "freshness": any(row.freshness_minutes is not None for row in rows),
-        "variance": inputs.platform_revenue is not None
-        and inputs.ga4_revenue is not None,
-        "anomaly": bool(inputs.current_metrics)
-        and len(inputs.historical_metrics) >= ANOMALY_MIN_HISTORY_DAYS,
-    }
-    return [name for name, is_measured in measured.items() if not is_measured]
-
-
 def _signal_health_from_rows(
     rows: List[FactSignalHealthDaily], inputs: Optional[GateInputs] = None
 ):
@@ -527,6 +510,7 @@ def _signal_health_from_rows(
             anomaly_score=0.0,
             status="critical",
             issues=["No signal health data for this tenant — run the rollup"],
+            unmeasured_components=["emq", "freshness", "variance", "anomaly"],
         )
 
     emq_scores = [
@@ -582,8 +566,8 @@ async def get_trust_gate_status(
     gate thresholds, the derived autopilot mode, and which automation
     action types are currently allowed vs restricted.
 
-    ``unmeasured_components`` names components with no data behind them,
-    whose score is only the calculator's default.
+    ``unmeasured_components`` names components with no data behind them.
+    Their value is a placeholder and does not count toward the score.
     """
     if getattr(request.state, "tenant_id", None) != tenant_id:
         raise HTTPException(status_code=403, detail="Access denied to this tenant")
@@ -612,7 +596,7 @@ async def get_trust_gate_status(
                     "variance": health.variance_score,
                     "anomaly": health.anomaly_score,
                 },
-                "unmeasured_components": _unmeasured_components(rows, inputs),
+                "unmeasured_components": health.unmeasured_components,
                 "issues": health.issues,
             },
             "autopilot_mode": mode,

@@ -76,6 +76,10 @@ Anomaly: 15%          Anomaly: 13.5%
                       CDP: 10%
 ```
 
+#### Components With No Data
+
+If there is no data to judge variance or anomalies, they are left out and the other weights scale up. Missing EMQ scores or data timestamp score 0 and block automation. `SignalHealth.unmeasured_components` lists what was missing.
+
 ### 2. Trust Gate
 
 The binary decision checkpoint that evaluates whether an automation action should proceed.

@@ -66,7 +66,8 @@ components:
 | Anomalies                 | 15%    |
 
 When a CDP match-quality score is supplied, it takes 10% and the other weights
-shrink proportionally.
+shrink proportionally. Variance or anomalies with no data are left out and the
+other weights scale up; missing EMQ or freshness data scores 0.
 
 Thresholds are **per-tenant configurable** (`TrustGateConfig`); the defaults
 above are the safe baseline. Enforcement runs in one of three modes —

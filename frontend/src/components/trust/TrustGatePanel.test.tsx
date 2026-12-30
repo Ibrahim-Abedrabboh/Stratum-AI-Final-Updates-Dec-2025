@@ -211,12 +211,12 @@ describe('TrustGatePanel', () => {
       const rows = Array.from(
         container.querySelectorAll('[data-slot="component-name"]'),
       ).map((el) => el.closest('li')?.textContent);
-      // Measured components first; the default is labelled as a default.
+      // Measured components first; the placeholder number is not shown.
       expect(rows).toEqual([
         'anomaly85Pass',
         'emq90Pass',
         'freshness95Pass',
-        'variancedefault 80Not measured',
+        'varianceNot measured',
       ]);
     });
 

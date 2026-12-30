@@ -709,7 +709,6 @@
     "actionsError": "Actions could not be loaded."
   },
   "trustGatePanel": {
-    "defaultScore": "default {{score}}",
     "notMeasured": "Not measured"
   },
   "trustGateIndicator": {

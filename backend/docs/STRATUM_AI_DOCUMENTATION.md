@@ -82,7 +82,7 @@ Stratum AI consolidates advertising data from Meta, Google, TikTok, Snapchat, an
 
 ### 3.1 Trust Engine & Signal Health
 
-The Trust Engine is the platform's decision-making core. It evaluates the reliability of incoming data signals before allowing any automation to execute. Signal health is a composite score (0-100) computed from four weighted components: EMQ (40%), freshness (25%), variance (20%), and anomalies (15%). When signal health drops below the configurable healthy threshold (default 70), the Trust Gate holds automation and alerts operators. The system supports four health states: Healthy, Risk, Degraded, and Critical.
+The Trust Engine is the platform's decision-making core. It evaluates the reliability of incoming data signals before allowing any automation to execute. Signal health is a composite score (0-100) computed from four weighted components: EMQ (40%), freshness (25%), variance (20%), and anomalies (15%). If there is no data to judge variance or anomalies, they are left out and the other weights scale up. When signal health drops below the configurable healthy threshold (default 70), the Trust Gate holds automation and alerts operators. The system supports four health states: Healthy, Risk, Degraded, and Critical.
 
 **Key files:** `analytics/logic/signal_health.py`, `stratum/core/trust_gate.py`
 

@@ -17,7 +17,6 @@ from app.api.v1.endpoints.trust_layer import (
     GateInputs,
     _daily_metrics,
     _signal_health_from_rows,
-    _unmeasured_components,
 )
 from app.stratum.core.trust_gate import GateDecision, TrustGate, get_autopilot_mode
 from app.stratum.models import AutomationAction, Platform
@@ -152,21 +151,24 @@ def test_measured_inputs_are_not_reported_as_unmeasured():
     inputs = _anomaly_inputs((_AS_OF, 10_100, 10, 40_500), history_days=7)
     inputs.platform_revenue, inputs.ga4_revenue = 1000.0, 1000.0
 
-    assert _unmeasured_components(_ROWS, inputs) == []
+    assert _signal_health_from_rows(_ROWS, inputs).unmeasured_components == []
 
 
 def test_missing_inputs_are_reported_as_unmeasured():
-    assert _unmeasured_components(_ROWS, GateInputs()) == ["variance", "anomaly"]
-    # Too little history: the calculator returns its default, not a measurement.
+    assert _signal_health_from_rows(_ROWS).unmeasured_components == [
+        "variance",
+        "anomaly",
+    ]
+    # Too little history to judge the day.
     short = _anomaly_inputs((_AS_OF, 90_000, 10, 40_500), history_days=6)
-    assert "anomaly" in _unmeasured_components(_ROWS, short)
+    assert "anomaly" in _signal_health_from_rows(_ROWS, short).unmeasured_components
     # No metrics for the day itself.
     current, history = _daily_metrics(_days(14), _AS_OF)
     assert current is None
-    assert "anomaly" in _unmeasured_components(
-        _ROWS, GateInputs(current_metrics=current, historical_metrics=history)
-    )
-    assert _unmeasured_components([], GateInputs()) == [
+    no_day = GateInputs(current_metrics=current, historical_metrics=history)
+    assert "anomaly" in _signal_health_from_rows(_ROWS, no_day).unmeasured_components
+    # No rollup at all.
+    assert _signal_health_from_rows([]).unmeasured_components == [
         "emq",
         "freshness",
         "variance",

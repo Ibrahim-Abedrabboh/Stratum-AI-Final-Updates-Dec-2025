@@ -336,7 +336,7 @@ Signal health is a weighted score from 0 to 100, computed by `SignalHealthCalcul
 | **Anomaly** | 15% | 13.5% | Unusual movement in spend, conversions, CPA or ROAS |
 | **CDP** | - | 10% | CDP match quality, counted only when a score is supplied |
 
-When a CDP score is supplied, it takes 10% and the other weights shrink proportionally, so the total stays 100%.
+When a CDP score is supplied, it takes 10% and the other weights shrink proportionally, so the total stays 100%. If there is no data to judge variance or anomalies, they are left out and the other weights scale up.
 
 ### Trust Gate Logic
 

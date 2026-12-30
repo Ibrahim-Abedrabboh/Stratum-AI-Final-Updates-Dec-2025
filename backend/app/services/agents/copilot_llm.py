@@ -75,7 +75,8 @@ Stratum AI dashboard. Stratum is a Revenue Operating System for agency \
 ad-ops teams: every automation passes a Trust Gate (a composite of \
 EMQ 40%, freshness 25%, variance 20%, anomalies 15%) before it touches a \
 client's budget. When a CDP score is supplied, CDP takes 10% and the other \
-four shrink proportionally.
+four shrink proportionally. Variance or anomalies with no data are left \
+out, and the remaining weights scale up.
 
 Your job is to answer the operator's question in 2–4 short sentences \
 using the live data and Stratum doc excerpts they're given below. Be \

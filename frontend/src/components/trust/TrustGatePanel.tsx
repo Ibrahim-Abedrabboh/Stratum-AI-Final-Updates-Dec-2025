@@ -100,7 +100,7 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
   // Signal-health components, worst-first. Numeric values only: the map is
   // typed Record<string, number> but comes straight off the wire, so a
   // non-numeric entry should be skipped rather than rendered as NaN.
-  // Unmeasured components go last: their score is a default, not a finding.
+  // Unmeasured components go last: they have no score and do not count.
   const componentRows = useMemo(() => {
     const raw = data?.signal_health?.components ?? {}
     const unmeasured = new Set(data?.signal_health?.unmeasured_components ?? [])
@@ -247,14 +247,9 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
                       </StatusPill>
                     </span>
                   ) : (
-                    <span className="flex items-baseline gap-2">
-                      <span className="text-muted-foreground">
-                        {t('trustGatePanel.defaultScore', { score: Math.round(score) })}
-                      </span>
-                      <StatusPill size="sm" variant="neutral">
-                        {t('trustGatePanel.notMeasured')}
-                      </StatusPill>
-                    </span>
+                    <StatusPill size="sm" variant="neutral">
+                      {t('trustGatePanel.notMeasured')}
+                    </StatusPill>
                   )}
                 </li>
               ))}

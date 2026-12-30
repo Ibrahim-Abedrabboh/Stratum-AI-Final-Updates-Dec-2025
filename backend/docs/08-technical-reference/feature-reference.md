@@ -44,6 +44,8 @@ Weights come from `SignalHealthConfig` in `backend/app/stratum/core/signal_healt
 | **Anomaly** | 15% | 13.5% | Unusual movement in spend, conversions, CPA or ROAS |
 | **CDP** | - | 10% | CDP match quality, counted only when a score is supplied |
 
+If there is no data to judge variance or anomalies, they are left out and the other weights scale up.
+
 ### Key Models
 
 ```python

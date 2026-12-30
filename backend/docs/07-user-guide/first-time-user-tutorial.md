@@ -168,7 +168,7 @@ Signal health is Stratum's safety mechanism. It is a score from **0 to 100** tha
 Navigate to **Trust Engine → Overview**. The Trust Gate panel shows:
 - **Signal health score** (the big number)
 - **Contributing signals**: the components behind the score, weakest first
-- **Not measured**: a component with no data yet, so its score is only a default. Anomaly needs at least 7 earlier days of campaign data. Variance needs GA4 revenue, which Stratum does not collect yet.
+- **Not measured**: a component with no data yet. It does not count toward the score. Anomaly needs at least 7 earlier days of campaign data. Variance needs GA4 revenue, which Stratum does not collect yet.
 - **Allowed now / Restricted**: which automated actions could run at this score
 
 ### What Goes Into the Score
@@ -180,7 +180,7 @@ Navigate to **Trust Engine → Overview**. The Trust Gate panel shows:
 | **Variance** | 20% | How closely platform revenue agrees with GA4 |
 | **Anomaly** | 15% | Whether spend, conversions, CPA or ROAS moved unusually |
 
-When a CDP score is supplied, CDP takes 10% and the other weights shrink proportionally.
+When a CDP score is supplied, CDP takes 10% and the other weights shrink proportionally. If there is no data to judge variance or anomalies, they are left out and the other weights scale up.
 
 ### Score Interpretation
 

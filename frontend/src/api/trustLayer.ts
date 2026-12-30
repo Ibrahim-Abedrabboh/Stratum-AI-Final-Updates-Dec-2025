@@ -93,7 +93,7 @@ export interface GateSignalHealth {
   status: string
   components: Record<string, number>
   issues: string[]
-  /** Components with no data behind them; their score is only a default. */
+  /** Components with no data behind them; their value is a placeholder that does not count. */
   unmeasured_components?: string[]
 }
 

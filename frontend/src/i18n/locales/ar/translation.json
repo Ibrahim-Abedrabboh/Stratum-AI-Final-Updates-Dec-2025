@@ -707,7 +707,6 @@
     "actionsError": "تعذّر تحميل الإجراءات."
   },
   "trustGatePanel": {
-    "defaultScore": "القيمة الافتراضية {{score}}",
     "notMeasured": "غير مُقاس"
   },
   "trustGateIndicator": {
