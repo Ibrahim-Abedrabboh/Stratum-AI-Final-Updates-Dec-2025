@@ -248,10 +248,12 @@ Autopilot is where Stratum AI earns its name. It monitors your campaigns and tak
 ### Go to Autopilot → Settings
 
 1. Click **Autopilot** in the sidebar.
-2. Select your **Enforcement Mode**:
-   - **Advisory**: Suggests actions, never executes. Best for learning.
-   - **Supervised**: Suggests actions, executes only after you approve. **Recommended for new users.**
-   - **Hard Block**: Blocks risky actions automatically. Executes safe ones without approval.
+2. Know your **Enforcement Mode**. It decides what happens when an action breaks one of your limits:
+   - **Advisory**: Warns you, but still lets the action run. This is the least strict mode.
+   - **Soft Block**: Holds the action until you confirm it. **New workspaces start here, and we recommend staying on it.**
+   - **Hard Block**: Stops the action.
+
+   In Soft Block and Hard Block, high-risk actions such as budget increases always need your confirmation. There is no screen for changing the mode yet; an admin can change it through the API.
 
 3. Set **Budget Guardrails**:
    - Max daily increase: 20%
