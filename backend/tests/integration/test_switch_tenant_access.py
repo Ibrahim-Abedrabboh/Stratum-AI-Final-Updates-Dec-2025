@@ -77,6 +77,13 @@ def _headers(user_id, tenant_id, role):
     return {"Authorization": f"Bearer {token}"}
 
 
+def _refresh(user_id):
+    """The session's refresh token, which a workspace switch requires."""
+    from app.core.security import create_refresh_token
+
+    return create_refresh_token(subject=user_id)
+
+
 def _role_in(token: str) -> str:
     return jwt.decode(token, options={"verify_signature": False})["role"]
 
@@ -111,7 +118,11 @@ async def test_demoted_user_gets_their_current_role_in_the_home_tenant(
     await _membership(db_session, user, home.id, "admin", default=True)
     headers = _headers(user.id, home.id, "viewer")
 
-    resp = await client.post(_SWITCH, json={"tenant_id": home.id}, headers=headers)
+    resp = await client.post(
+        _SWITCH,
+        json={"tenant_id": home.id, "refresh_token": _refresh(user.id)},
+        headers=headers,
+    )
 
     assert resp.status_code == 200, resp.text
     data = resp.json()["data"]
@@ -127,7 +138,11 @@ async def test_other_tenant_keeps_its_membership_role(client, db_session):
     await _membership(db_session, user, other.id, "manager")
     headers = _headers(user.id, home.id, "viewer")
 
-    resp = await client.post(_SWITCH, json={"tenant_id": other.id}, headers=headers)
+    resp = await client.post(
+        _SWITCH,
+        json={"tenant_id": other.id, "refresh_token": _refresh(user.id)},
+        headers=headers,
+    )
 
     assert resp.status_code == 200, resp.text
     assert _role_in(resp.json()["data"]["access_token"]) == "manager"
@@ -222,7 +237,10 @@ async def test_switch_ends_the_refresh_token_it_replaces(client, db_session):
     assert "revoked" in reuse.json()["detail"].lower()
 
 
-async def test_switch_leaves_another_users_refresh_token_alone(client, db_session):
+async def test_switch_refuses_another_users_refresh_token_and_leaves_it_alone(
+    client, db_session
+):
+    """A switch requires the switching user's own refresh token."""
     from app.core.security import (
         create_refresh_token,
         decode_token,
@@ -237,7 +255,7 @@ async def test_switch_leaves_another_users_refresh_token_alone(client, db_sessio
         json={"tenant_id": other.id, "refresh_token": theirs},
         headers=_headers(user.id, home.id, "admin"),
     )
-    assert resp.status_code == 200, resp.text
+    assert resp.status_code == 401, resp.text
     assert not await is_token_blacklisted(decode_token(theirs), theirs)
 
 
@@ -268,12 +286,12 @@ async def test_switch_refuses_when_the_old_token_cannot_be_ended(
     assert "access_token" not in resp.text
 
 
-async def test_switch_without_a_refresh_token_still_works(client, db_session):
-    """Older clients that send only tenant_id keep working."""
+async def test_switch_without_a_refresh_token_is_refused(client, db_session):
+    """The access token alone no longer buys a fresh 7-day refresh token."""
     user, home, other = await _second_workspace(db_session)
     resp = await client.post(
         _SWITCH,
         json={"tenant_id": other.id},
         headers=_headers(user.id, home.id, "admin"),
     )
-    assert resp.status_code == 200, resp.text
+    assert resp.status_code == 401, resp.text

@@ -70,14 +70,17 @@ def _claims(token):
 
 
 async def _switch(client, user, home, other):
-    from app.core.security import create_access_token
+    from app.core.security import create_access_token, create_refresh_token
 
     access = create_access_token(
         subject=user.id, additional_claims={"tenant_id": home.id, "role": "admin"}
     )
     resp = await client.post(
         _SWITCH,
-        json={"tenant_id": other.id},
+        json={
+            "tenant_id": other.id,
+            "refresh_token": create_refresh_token(subject=user.id, tenant_id=home.id),
+        },
         headers={"Authorization": f"Bearer {access}"},
     )
     assert resp.status_code == 200, resp.text
