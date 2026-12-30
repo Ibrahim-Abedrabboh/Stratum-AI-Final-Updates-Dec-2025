@@ -75,7 +75,8 @@ In the Anthropic console:
 
 ## Step 3 — Set the env vars on the backend
 
-Add all three to `/opt/stratum/.env` (mode 600) on the Hetzner origin:
+On Railway, add all three as variables on the `live-api` service. On a
+self-hosted server, add them to `/opt/stratum/.env` (mode 600):
 
 | Variable              | Value                                |
 | --------------------- | ------------------------------------ |
@@ -83,8 +84,8 @@ Add all three to `/opt/stratum/.env` (mode 600) on the Hetzner origin:
 | `COPILOT_LLM_ENABLED` | `true`                               |
 | `COPILOT_LLM_MODEL`   | `claude-haiku-4-5-20251001`          |
 
-Then restart so the containers actually load them. Use the **Deploy
-workflow** — `gh workflow run deploy.yml -f target=prod` — or
+Then restart so the containers actually load them. On Railway, deploy the
+staged variable change. On a self-hosted server, run
 `bash ./scripts/deploy-hetzner.sh update` on the host.
 
 > **Never run a bare `docker compose up -d` in `/opt/stratum`.** It
