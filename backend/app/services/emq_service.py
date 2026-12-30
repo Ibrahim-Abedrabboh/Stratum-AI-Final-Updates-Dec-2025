@@ -279,6 +279,9 @@ class EmqService:
             "lastUpdated": datetime.now(timezone.utc)
             .isoformat()
             .replace("+00:00", "Z"),
+            # An extrapolation from one component, with no signal health
+            # behind it: fine to show, never a reason to run automation.
+            "noData": True,
         }
 
     def _get_default_emq_response(self) -> Dict[str, Any]:

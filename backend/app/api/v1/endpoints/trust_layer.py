@@ -400,6 +400,8 @@ async def _latest_health_rows(
 
 # Days of campaign metrics the anomaly score compares the rollup day against.
 ANOMALY_HISTORY_DAYS = 28
+# How old the newest platform-versus-GA4 comparison may be to count as current.
+VARIANCE_MAX_AGE_DAYS = 3
 
 
 @dataclass
@@ -444,7 +446,18 @@ async def _load_gate_inputs(
         return GateInputs()
     as_of = rows[0].date
 
-    # The rollup only writes variance rows from measured GA4 data.
+    # The rollup only writes variance rows from measured GA4 data, and only for
+    # days GA4 has finished processing, so use the newest one near this day.
+    variance_date = (
+        select(func.max(FactAttributionVarianceDaily.date))
+        .where(
+            FactAttributionVarianceDaily.tenant_id == tenant_id,
+            FactAttributionVarianceDaily.date <= as_of,
+            FactAttributionVarianceDaily.date
+            >= as_of - timedelta(days=VARIANCE_MAX_AGE_DAYS),
+        )
+        .scalar_subquery()
+    )
     ga4_revenue, platform_revenue = (
         await db.execute(
             select(
@@ -452,7 +465,7 @@ async def _load_gate_inputs(
                 func.sum(FactAttributionVarianceDaily.platform_revenue),
             ).where(
                 FactAttributionVarianceDaily.tenant_id == tenant_id,
-                FactAttributionVarianceDaily.date == as_of,
+                FactAttributionVarianceDaily.date == variance_date,
             )
         )
     ).one()

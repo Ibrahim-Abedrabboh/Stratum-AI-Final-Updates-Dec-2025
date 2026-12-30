@@ -110,6 +110,9 @@ from app.models.drip import (
 # EMQ fix-playbook progress
 from app.models.emq_playbook import EmqPlaybookItemState
 
+# Trust Layer models
+from app.models.ga4 import GA4Connection
+
 # GDPR requests
 from app.models.gdpr import DataDeletionRequest, DeletionRequestStatus
 
@@ -163,8 +166,6 @@ from app.models.reporting import (
 
 # Stored daily campaign scores
 from app.models.scoring import CommandCenterDismissal, FactScalingScore
-
-# Trust Layer models
 from app.models.trust_layer import (
     AttributionVarianceStatus,
     FactActionsQueue,
@@ -262,6 +263,7 @@ __all__ = [
     "FactScalingScore",
     "FactSignalHealthDaily",
     "Forecast",
+    "GA4Connection",
     # Launch Readiness (Go-Live wizard)
     "LaunchReadinessEvent",
     "LaunchReadinessItemState",
