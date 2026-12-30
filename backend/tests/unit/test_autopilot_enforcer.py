@@ -1934,6 +1934,46 @@ class TestHighRiskActionGate:
         assert result.confirmation_token
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "default_mode", [EnforcementMode.SOFT_BLOCK, EnforcementMode.HARD_BLOCK]
+    )
+    @pytest.mark.parametrize(
+        ("action_type", "confirm"), [("budget_increase", True), ("set_budget", False)]
+    )
+    async def test_warn_only_rule_does_not_skip_the_confirmation(
+        self, enforcer, default_mode, action_type, confirm
+    ):
+        """Breaking only a warn-only custom rule must not make a high-risk
+        action easier to run than breaking no rule at all."""
+        await enforcer.update_settings(
+            tenant_id=1,
+            updates={
+                "default_mode": default_mode,
+                "rules": [
+                    EnforcementRule(
+                        rule_id="warn_only",
+                        rule_type=ViolationType.BUDGET_EXCEEDED,
+                        threshold_value=100.0,
+                        enforcement_mode=EnforcementMode.ADVISORY,
+                    )
+                ],
+            },
+        )
+
+        result = await enforcer.check_action(
+            tenant_id=1,
+            action_type=action_type,
+            entity_type="campaign",
+            entity_id="c1",
+            proposed_value={"budget": 1100.0},
+            current_value={"budget": 1000.0},
+        )
+
+        assert [v["rule_id"] for v in result.violations] == ["warn_only"]
+        assert result.requires_confirmation is confirm
+        assert result.allowed is not confirm
+
+    @pytest.mark.asyncio
     async def test_safe_action_allowed_under_soft_block_default(self, enforcer):
         await enforcer.update_settings(
             tenant_id=1, updates={"default_mode": EnforcementMode.SOFT_BLOCK}

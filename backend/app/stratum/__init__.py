@@ -15,13 +15,13 @@ Key Components:
 - Autopilot engine with built-in rules
 - Server-side events tracking (CAPI)
 - Webhook server for real-time updates
-- Celery workers for data sync and automation
+- Celery workers for data sync
 
 Module Structure:
 - models: Unified data models
 - core: Signal health, trust gate, autopilot
 - adapters: Platform adapters (Meta, Google, TikTok, Snapchat, WhatsApp)
-- workers: Celery tasks (data_sync, automation_runner)
+- workers: Celery tasks (data_sync)
 - conversions: Conversions API clients
 - events: Full-funnel server-side events
 - webhooks: FastAPI webhook server

@@ -5,6 +5,8 @@ import {
   TourRole,
   TourConfig,
   TourStep,
+  generalTour,
+  getPageMarker,
   getTourByRole,
   getAllTours,
   hasTourCompleted,
@@ -14,6 +16,7 @@ import {
 } from './tours'
 
 interface JoyrideContextType {
+  /** Start a role's tour, or without a role the tour of the page on screen. */
   startTour: (role?: TourRole) => void
   startTourById: (tourId: string) => void
   skipTour: () => void
@@ -31,6 +34,14 @@ function hasVisibleTarget({ target }: TourStep): boolean {
   return (
     !!element && !element.closest('[hidden]') && getComputedStyle(element).visibility !== 'hidden'
   )
+}
+
+/** The tour about the page on screen, if it has one. The general tour's targets are on every page. */
+function getTourOnPage(): TourConfig | undefined {
+  return getAllTours().find((tour) => {
+    const marker = getPageMarker(tour)
+    return tour !== generalTour && !!marker && hasVisibleTarget(marker)
+  })
 }
 
 /** Steps are placed for a left-to-right layout; the dashboard mirrors in RTL. */
@@ -101,8 +112,8 @@ export function JoyrideProvider({ children, userRole = 'general', autoStart = fa
     }
   }, [currentTour])
 
-  const startTour = useCallback((role: TourRole = userRole) => {
-    const tour = getTourByRole(role)
+  const startTour = useCallback((role?: TourRole) => {
+    const tour = role ? getTourByRole(role) : getTourOnPage() ?? getTourByRole(userRole)
     setCurrentTour({ ...tour, steps: tour.steps.filter(hasVisibleTarget) })
     setStepIndex(0)
     setRun(true)

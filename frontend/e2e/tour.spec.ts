@@ -69,3 +69,22 @@ for (const lang of ['en', 'ar'] as const) {
     })
   }
 }
+
+for (const lang of ['en', 'ar'] as const) {
+  test(`Learning Hub starts the tour of the page on screen (${lang})`, async ({ page }) => {
+    const { tour, learningHub } = COPY[lang]
+    await authenticate(page, DEFAULT_USER)
+    await page.addInitScript((l) => localStorage.setItem('i18nextLng', l), lang)
+    await page.goto('/dashboard/signal-hub')
+    await expect(page.locator('[data-tour="platform-signals"]')).toBeVisible()
+
+    await page.getByRole('button', { name: /^(Learning Hub|مركز التعلّم)$/ }).click()
+    await page.getByRole('button', { name: learningHub.restartTour }).click()
+
+    const tooltip = page.getByRole('alertdialog')
+    await expect(tooltip).toContainText(tour.dataTeam.welcome)
+    await tooltip.locator('[data-action="primary"]').click()
+    await expect(tooltip).toContainText(tour.dataTeam.platformSignals)
+    await expectSpotlightOn(page, 'platform-signals')
+  })
+}
