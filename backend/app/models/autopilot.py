@@ -38,7 +38,7 @@ from app.db.base_class import Base, StrEnumType, TimestampMixin
 class EnforcementMode(str, enum.Enum):
     """Autopilot enforcement modes."""
 
-    ADVISORY = "advisory"  # Warn only, no blocking
+    ADVISORY = "advisory"  # Recommend only; a rule set to this only warns
     SOFT_BLOCK = "soft_block"  # Warn + require confirmation to proceed
     HARD_BLOCK = "hard_block"  # Prevent action via API, log override attempts
 

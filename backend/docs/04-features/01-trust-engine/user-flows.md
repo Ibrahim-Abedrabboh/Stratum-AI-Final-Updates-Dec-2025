@@ -149,9 +149,9 @@ System transitions between autopilot modes based on signal health changes.
                     │                                         │
                     │   ┌──────────────────────────────────┐  │
                     │   │                                  │  │
-    score >= 80 ───▶│   │           NORMAL                 │  │
-                    │   │   Full autopilot enabled         │  │
-                    │   │   All actions available          │  │
+    score >= 70 ───▶│   │           NORMAL                 │  │
+                    │   │   Autopilot enabled              │  │
+                    │   │   High-risk actions need 80+     │  │
                     │   │                                  │  │
                     │   └───────────────┬──────────────────┘  │
                     │                   │                     │
@@ -160,9 +160,9 @@ System transitions between autopilot modes based on signal health changes.
                     │                   ▼                     │
                     │   ┌──────────────────────────────────┐  │
                     │   │                                  │  │
-    score >= 70 ───▶│   │           LIMITED                │  │
-                    │   │   Conservative actions only      │  │
-                    │   │   High-risk actions blocked      │  │
+    score >= 60 ───▶│   │           LIMITED                │  │
+                    │   │   Nothing runs automatically     │  │
+                    │   │   Actions held for review        │  │
                     │   │                                  │  │
                     │   └───────────────┬──────────────────┘  │
                     │                   │                     │
@@ -171,9 +171,9 @@ System transitions between autopilot modes based on signal health changes.
                     │                   ▼                     │
                     │   ┌──────────────────────────────────┐  │
                     │   │                                  │  │
-    score >= 60 ───▶│   │         CUTS_ONLY               │  │
-                    │   │   Only pause/reduce allowed     │  │
-                    │   │   No increases permitted         │  │
+    score >= 40 ───▶│   │         CUTS_ONLY                │  │
+                    │   │   Nothing runs automatically     │  │
+                    │   │   Actions held for review        │  │
                     │   │                                  │  │
                     │   └───────────────┬──────────────────┘  │
                     │                   │                     │

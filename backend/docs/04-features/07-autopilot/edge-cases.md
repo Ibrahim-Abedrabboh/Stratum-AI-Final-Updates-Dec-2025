@@ -42,7 +42,7 @@ This document covers error handling, edge cases, and known limitations for the A
 **Scenario**: Proposed budget increase exceeds enforcement cap.
 
 **Behavior**:
-- Mode: `advisory` → Warning logged, action proceeds
+- Mode: `advisory` → Action stays queued as a recommendation; it never runs
 - Mode: `soft_block` → Confirmation required
 - Mode: `hard_block` → Action blocked
 

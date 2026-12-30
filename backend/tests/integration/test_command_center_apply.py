@@ -351,3 +351,47 @@ async def test_degraded_health_with_guarded_auto_returns_pending_not_500(
     assert data["auto_approved"] is False
     assert data["requires_approval"] is True
     assert (await _queued(db_session, tid))[0].status == "pending_approval"
+
+
+async def test_advisory_queues_without_auto_approving(
+    authenticated_client: AsyncClient, db_session, test_tenant, monkeypatch
+):
+    """Level 1 would auto-approve and run a budget decrease. In Advisory it
+    stays a recommendation, and approving it is refused with the reason."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    from app.api.v1.endpoints import autopilot as autopilot_mod
+
+    monkeypatch.setattr(
+        autopilot_mod,
+        "get_tenant_features",
+        AsyncMock(return_value={"autopilot_level": 1}),
+    )
+    dispatch = MagicMock()
+    monkeypatch.setattr(autopilot_mod, "_dispatch_single_action", dispatch)
+    monkeypatch.setattr(autopilot_mod, "_dispatch_tenant_queue", dispatch)
+    tid = test_tenant["id"]
+    settings = await authenticated_client.put(
+        f"/api/v1/tenant/{tid}/autopilot/enforcement/settings",
+        json={"default_mode": "advisory"},
+    )
+    assert settings.status_code == 200, settings.text
+    campaign = await _campaign(db_session, tid)
+    await _score(db_session, tid, campaign, "fix")
+    await _healthy_signal(db_session, tid)
+
+    resp = await authenticated_client.post(_url(tid, campaign.id))
+
+    assert resp.status_code == 200, resp.text
+    data = resp.json()["data"]
+    assert data["auto_approved"] is False
+    assert "Advisory" in data["reason"]
+    action = (await _queued(db_session, tid))[0]
+    assert action.status == "queued"
+
+    base = f"/api/v1/tenant/{tid}/autopilot/actions"
+    for url in (f"{base}/{action.id}/approve", f"{base}/approve-all"):
+        refused = await authenticated_client.post(url)
+        assert refused.status_code == 409, refused.text
+        assert "Advisory" in refused.json()["detail"]
+    dispatch.assert_not_called()

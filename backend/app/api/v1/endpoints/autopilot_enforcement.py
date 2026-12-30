@@ -186,7 +186,7 @@ async def get_enforcement_settings(
                 "rules": [r.dict() for r in settings.rules],
             },
             "modes": {
-                "advisory": "Warn only, no blocking",
+                "advisory": "Recommend only, never run an action",
                 "soft_block": "Warn + require confirmation to proceed",
                 "hard_block": "Prevent action via API, log override attempts",
             },
