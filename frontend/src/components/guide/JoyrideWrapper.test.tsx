@@ -6,6 +6,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -43,14 +44,15 @@ vi.mock('react-joyride', async (original) => ({
 
 import DashboardLayout from '@/views/DashboardLayout'
 import { JoyrideProvider } from './JoyrideWrapper'
-import { generalTour } from './tours'
+import { dataTeamTour, generalTour, portfolioTour, tenantAdminTour, tenantNarrativeTour } from './tours'
 
-const restartTour = () => {
+const restartTour = (page?: ReactNode) => {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/dashboard/overview']}>
         <JoyrideProvider>
           <DashboardLayout />
+          {page}
         </JoyrideProvider>
       </MemoryRouter>
     </QueryClientProvider>
@@ -76,6 +78,18 @@ describe('dashboard tour', () => {
     expect(missing).toEqual([])
     expect(steps()).toHaveLength(generalTour.steps.length)
   })
+
+  it.each([portfolioTour, tenantNarrativeTour, tenantAdminTour, dataTeamTour])(
+    'runs the $id on the page it is about',
+    (tour) => {
+      const targets = tour.steps.map((step) => step.target as string)
+      const page = targets
+        .filter((target) => target !== 'body')
+        .map((target) => <div key={target} data-tour={target.match(/"(.+)"/)?.[1]} />)
+      restartTour(page)
+      expect(steps().map((step) => step.target)).toEqual(targets)
+    }
+  )
 
   it('leaves out a step whose target the user has collapsed', () => {
     restartTour()
