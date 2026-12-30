@@ -247,3 +247,81 @@ async def test_create_ignores_tenant_id_and_stays_in_own_workspace(
         select(APIKey.tenant_id).where(APIKey.id == resp.json()["data"]["id"])
     )
     assert tenant.scalar_one() == superadmin_user["tenant_id"]
+
+
+async def test_admin_cannot_deactivate_in_another_workspace(
+    client: AsyncClient, db_session, test_user, superadmin_user
+):
+    other = await _other_tenant(db_session, "keys-admin-deactivate")
+    key_id = await _seed_key(db_session, other, superadmin_user["id"])
+
+    resp = await client.patch(
+        f"{_BASE}/{key_id}/deactivate",
+        params={"tenant_id": other},
+        headers=_headers(test_user),
+    )
+    assert resp.status_code == 403, resp.text
+
+
+async def test_out_of_range_tenant_id_is_rejected(client: AsyncClient, superadmin_user):
+    resp = await client.get(
+        _BASE, params={"tenant_id": 3_000_000_000}, headers=_headers(superadmin_user)
+    )
+    assert resp.status_code == 422, resp.text
+
+
+async def test_token_without_a_workspace_cannot_target_one(
+    client: AsyncClient, db_session, superadmin_user
+):
+    from app.core.security import create_access_token
+
+    other = await _other_tenant(db_session, "keys-no-claim")
+    await _seed_key(db_session, other, superadmin_user["id"])
+    token = create_access_token(
+        subject=superadmin_user["id"],
+        additional_claims={"role": superadmin_user["role"]},
+        expires_delta=timedelta(hours=1),
+    )
+
+    resp = await client.get(
+        _BASE,
+        params={"tenant_id": other},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp.status_code == 401, resp.text
+
+
+async def test_long_request_id_does_not_block_revocation(
+    client: AsyncClient, db_session, superadmin_user
+):
+    other = await _other_tenant(db_session, "keys-long-request-id")
+    key_id = await _seed_key(db_session, other, superadmin_user["id"])
+
+    resp = await client.patch(
+        f"{_BASE}/{key_id}/deactivate",
+        params={"tenant_id": other},
+        headers={**_headers(superadmin_user), "X-Request-ID": "r" * 150},
+    )
+    assert resp.status_code == 200, resp.text
+
+
+async def test_audit_row_records_the_forwarded_client_ip(
+    client: AsyncClient, db_session, superadmin_user
+):
+    from app.base_models import AuditLog
+
+    other = await _other_tenant(db_session, "keys-forwarded-ip")
+    key_id = await _seed_key(db_session, other, superadmin_user["id"])
+
+    resp = await client.patch(
+        f"{_BASE}/{key_id}/deactivate",
+        params={"tenant_id": other},
+        headers={**_headers(superadmin_user), "X-Forwarded-For": "198.51.100.7"},
+    )
+    assert resp.status_code == 200, resp.text
+    ip = await db_session.execute(
+        select(AuditLog.ip_address).where(
+            AuditLog.tenant_id == other, AuditLog.resource_id == str(key_id)
+        )
+    )
+    assert ip.scalar_one() == "198.51.100.7"

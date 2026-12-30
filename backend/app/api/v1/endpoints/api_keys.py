@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.permissions import require_super_admin
 from app.base_models import AuditAction, AuditLog
+from app.core.client_ip import get_client_ip
 from app.core.logging import get_logger
 from app.db.session import get_async_session
 from app.models import APIKey, Tenant
@@ -120,6 +121,7 @@ def mask_key(prefix: str) -> str:
 _TargetTenant = Query(
     default=None,
     ge=1,
+    le=2_147_483_647,
     description="Workspace to act in; defaults to the caller's own.",
 )
 
@@ -131,13 +133,18 @@ async def _target_tenant(
     The tenant a key-management request acts in.
 
     The caller's own tenant unless ``tenant_id`` names another live (not
-    deleted) workspace. The row filter is then scoped to that workspace for
-    the rest of the request; ``require_super_admin`` has already verified the
-    caller against the database.
+    deleted) workspace. Isolation comes from the explicit ``tenant_id`` filter
+    on every query: ``require_super_admin`` has verified the caller against the
+    database, which lifts row-level security for the request, so the database
+    no longer filters by tenant here.
+
+    The caller's token must name a workspace of its own even when targeting
+    another, as before this parameter existed; the audit middleware files the
+    request under it.
     """
     user_id = getattr(request.state, "user_id", None)
     own_tenant_id = getattr(request.state, "tenant_id", None)
-    if not user_id or (not own_tenant_id and tenant_id is None):
+    if not user_id or not own_tenant_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
@@ -145,9 +152,6 @@ async def _target_tenant(
     if tenant_id is None or tenant_id == own_tenant_id:
         return int(own_tenant_id)
 
-    from app.db.auth_lookup import scope_to_tenant
-
-    await scope_to_tenant(db, tenant_id)
     exists = await db.execute(
         select(Tenant.id).where(Tenant.id == tenant_id, Tenant.is_deleted.is_(False))
     )
@@ -185,9 +189,11 @@ def _audit_in_other_tenant(
             resource_id=str(api_key.id),
             old_value={"owner_id": api_key.user_id, "name": api_key.name},
             new_value=new_value,
-            ip_address=request.client.host if request.client else None,
+            # Truncated to the column sizes: an oversized header must never
+            # make the revocation itself fail.
+            ip_address=get_client_ip(request)[:45],
             user_agent=request.headers.get("User-Agent", "")[:500] or None,
-            request_id=request.headers.get("X-Request-ID") or None,
+            request_id=request.headers.get("X-Request-ID", "")[:100] or None,
         )
     )
 

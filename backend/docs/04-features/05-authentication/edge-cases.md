@@ -389,6 +389,7 @@ other than the one their token is in.
 - A deactivation or deletion made from another workspace is also written to
   that workspace's audit log (`resource_type="api_key"`), so its admins can see
   it. The audit middleware's own row still goes to the caller's workspace.
+  Listing another workspace's keys is a read and is not audited there.
 - Creating and regenerating keys ignore `?tenant_id=`: a key acts for its
   creator, so it is made in the creator's own workspace.
 
