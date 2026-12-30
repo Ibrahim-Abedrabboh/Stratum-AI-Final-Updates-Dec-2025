@@ -1,5 +1,5 @@
 # =============================================================================
-# Stratum AI - Integration Module Tests
+# Stratum AI - Stratum module component tests
 # =============================================================================
 """
 Test suite for the Stratum integration module.
@@ -11,25 +11,11 @@ Tests:
 - Integration bridge
 """
 
-import sys
-from pathlib import Path
-
-# Fix Windows encoding
-if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
-# Add parent directory to path for imports
-sys.path.insert(
-    0,
-    str(Path(__file__).resolve().parent.parent.parent.parent.parent),
-)
-
 from datetime import UTC, datetime, timedelta
 
-# Use ASCII-compatible symbols for Windows
-PASS = "[PASS]"
-FAIL = "[FAIL]"
-CHECK = "[OK]"
+import pytest
+
+pytestmark = pytest.mark.unit
 
 
 def test_models():
@@ -124,7 +110,6 @@ def test_models():
     print("[OK] AutomationAction model works correctly")
 
     print("\n[PASS] All model tests passed!")
-    return True
 
 
 def test_signal_health_calculator():
@@ -200,18 +185,27 @@ def test_signal_health_calculator():
     )
     calculator_custom = SignalHealthCalculator(config=custom_config)
 
-    health_custom = calculator_custom.calculate(emq_scores=[7.5])
+    health_custom = calculator_custom.calculate(
+        emq_scores=[5.0],
+        last_data_received=datetime.now(UTC) - timedelta(hours=2),
+    )
     print(
         f"\n  Custom Config - Score: {health_custom.overall_score}, Status: {health_custom.status}"
     )
 
-    # With threshold 80, a score of 75 should be degraded
-    if health_custom.overall_score < 80:
-        assert health_custom.status == "degraded"
-        print("[OK] Custom thresholds work correctly")
+    # Healthy by default, but degraded against a threshold of 80
+    assert 70 <= health_custom.overall_score < 80
+    assert health_custom.status == "degraded"
+    print("[OK] Custom thresholds work correctly")
+
+    # Test 5: Missing data blocks, whatever the other inputs say (B-024)
+    health_missing = calculator.calculate(emq_scores=[9.0])
+
+    assert health_missing.overall_score == 0.0
+    assert health_missing.status == "critical"
+    print("[OK] A missing data timestamp scores 0")
 
     print("\n[PASS] All signal health calculator tests passed!")
-    return True
 
 
 def test_trust_gate():
@@ -276,7 +270,7 @@ def test_trust_gate():
     assert result_hold.decision == GateDecision.HOLD
     print("[OK] HOLD decision for degraded signal + high-risk action")
 
-    # Test 3: PASS for conservative action with degraded signal
+    # Test 3: HOLD for a conservative action too. Nothing passes below 70 (B-028)
     action_reduce_budget = AutomationAction(
         platform=Platform.META,
         account_id="act_123",
@@ -292,8 +286,8 @@ def test_trust_gate():
     print(f"  Signal Score: {degraded_signal.overall_score}")
     print(f"  Decision: {result_conservative.decision.value}")
 
-    assert result_conservative.decision == GateDecision.PASS
-    print("[OK] PASS decision for degraded signal + conservative action")
+    assert result_conservative.decision == GateDecision.HOLD
+    print("[OK] HOLD decision for degraded signal + conservative action")
 
     # Test 4: BLOCK decision with critical signal
     critical_signal = SignalHealth(
@@ -322,8 +316,9 @@ def test_trust_gate():
     print(f"\n  Allowed actions (degraded): {allowed}")
     print(f"  Restricted actions (degraded): {restricted}")
 
-    assert "reduce_budget" in allowed
-    assert "increase_budget" in restricted
+    # Below 70 only the always-allowed safety actions remain (B-028)
+    assert set(allowed) == {"pause_all", "emergency_stop"}
+    assert {"reduce_budget", "increase_budget"} <= set(restricted)
     print("[OK] Allowed/restricted actions calculated correctly")
 
     # Test 6: Emergency action always passes
@@ -346,7 +341,6 @@ def test_trust_gate():
     print("[OK] Emergency action always passes")
 
     print("\n[PASS] All trust gate tests passed!")
-    return True
 
 
 def test_integration_bridge():
@@ -485,7 +479,6 @@ def test_integration_bridge():
     print("[OK] create_automation_action works")
 
     print("\n[PASS] All integration bridge tests passed!")
-    return True
 
 
 def test_adapter_registry():
@@ -512,59 +505,3 @@ def test_adapter_registry():
     print("[OK] is_registered works")
 
     print("\n[PASS] All adapter registry tests passed!")
-    return True
-
-
-def run_all_tests():
-    """Run all tests and report results."""
-    print("\n" + "=" * 60)
-    print("STRATUM INTEGRATION MODULE TEST SUITE")
-    print("=" * 60)
-
-    tests = [
-        ("Models", test_models),
-        ("Signal Health Calculator", test_signal_health_calculator),
-        ("Trust Gate", test_trust_gate),
-        ("Integration Bridge", test_integration_bridge),
-        ("Adapter Registry", test_adapter_registry),
-    ]
-
-    results = []
-    for name, test_func in tests:
-        try:
-            success = test_func()
-            results.append((name, success, None))
-        except Exception as e:
-            import traceback
-
-            results.append((name, False, str(e)))
-            print(f"\n[FAIL] {name} FAILED: {e}")
-            traceback.print_exc()
-
-    # Summary
-    print("\n" + "=" * 60)
-    print("TEST SUMMARY")
-    print("=" * 60)
-
-    passed = sum(1 for _, success, _ in results if success)
-    total = len(results)
-
-    for name, success, error in results:
-        status = "[PASS] PASS" if success else "[FAIL] FAIL"
-        print(f"  {status} - {name}")
-        if error:
-            print(f"         Error: {error}")
-
-    print(f"\nTotal: {passed}/{total} tests passed")
-
-    if passed == total:
-        print("\n*** ALL TESTS PASSED!")
-        return True
-    else:
-        print(f"\n[WARN] {total - passed} test(s) failed")
-        return False
-
-
-if __name__ == "__main__":
-    success = run_all_tests()
-    sys.exit(0 if success else 1)

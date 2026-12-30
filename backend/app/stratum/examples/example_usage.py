@@ -102,18 +102,16 @@ async def example_meta_integration():
     # Calculate signal health
     logger.info("\nStep 6: Calculate signal health")
     calculator = SignalHealthCalculator()
-    signal_health = calculator.calculate(
-        platform=Platform.META,
-        account_id="act_123456789",
+    signal_health = calculator.calculate_from_platform_data(
         emq_scores=emq_scores,
         recent_metrics=recent_metrics,
     )
-    logger.info(f"  Signal Health Score: {signal_health.score}/100")
+    logger.info(f"  Signal Health Score: {signal_health.overall_score}/100")
     logger.info(f"    EMQ Component: {signal_health.emq_score}")
     logger.info(f"    Freshness Component: {signal_health.freshness_score}")
     logger.info(f"    Variance Component: {signal_health.variance_score}")
     logger.info(f"    Anomaly Component: {signal_health.anomaly_score}")
-    logger.info(f"  Autopilot Allowed: {signal_health.autopilot_allowed}")
+    logger.info(f"  Autopilot Allowed: {signal_health.is_autopilot_safe()}")
 
     # Create an automation action
     logger.info("\nStep 7: Create automation action")
@@ -124,7 +122,7 @@ async def example_meta_integration():
         entity_id="1234567890",
         action_type="update_budget",
         parameters={"daily_budget": 150.00},
-        signal_health_at_creation=signal_health.score,
+        signal_health_at_creation=signal_health.overall_score,
     )
     logger.info("  Action: Update campaign budget to $150/day")
 
@@ -135,7 +133,7 @@ async def example_meta_integration():
     logger.info(f"  Gate Decision: {result.decision.value.upper()}")
     logger.info(f"  Reason: {result.reason}")
 
-    if result.decision.value in ["approved", "overridden"]:
+    if result.decision.value == "pass":
         logger.info("\n[OK] Action APPROVED - Would execute:")
         logger.info("   await adapter.execute_action(action)")
     else:
@@ -143,9 +141,9 @@ async def example_meta_integration():
         logger.info(f"   Status: {result.decision.value}")
 
     # Show recommendations
-    if signal_health.recommendations:
+    if result.recommendations:
         logger.info("\n[INFO] Recommendations:")
-        for rec in signal_health.recommendations:
+        for rec in result.recommendations:
             logger.info(f"   - {rec}")
 
 

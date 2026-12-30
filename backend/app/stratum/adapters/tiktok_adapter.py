@@ -565,6 +565,7 @@ class TikTokAdapter(BaseAdapter):
                     platform=Platform.TIKTOK,
                     event_name="pixel_" + str(pixel_id),
                     score=6.0,  # Default moderate score
+                    is_estimated=True,
                     last_updated=datetime.now(UTC),
                 )
                 emq_scores.append(emq)

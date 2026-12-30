@@ -586,6 +586,7 @@ class TestGetEmqScores:
         assert {s.event_name for s in scores} == {"pixel_px1", "pixel_px2"}
         assert all(s.score == 6.0 for s in scores)
         assert all(s.platform == Platform.TIKTOK.value for s in scores)
+        assert all(s.is_estimated for s in scores)
 
     async def test_api_error_returns_empty_list(self):
         adapter = make_adapter([err(message="pixel scope missing")])

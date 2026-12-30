@@ -800,9 +800,7 @@ class TrustGatedAutopilot:
             Tuple of (can_proceed: bool, gate_result: TrustGateResult)
         """
         # Calculate signal health
-        signal_health = self.health_calculator.calculate(
-            platform=action.platform,
-            account_id=action.account_id,
+        signal_health = self.health_calculator.calculate_from_platform_data(
             emq_scores=emq_scores,
             recent_metrics=recent_metrics,
         )

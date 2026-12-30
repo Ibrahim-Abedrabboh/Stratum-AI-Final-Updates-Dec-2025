@@ -659,6 +659,7 @@ class SnapchatAdapter(BaseAdapter):
                     platform=Platform.SNAPCHAT,
                     event_name=f"pixel_{pixel.get('id', 'unknown')}",
                     score=score,
+                    is_estimated=True,
                     last_updated=datetime.now(UTC),
                 )
                 emq_scores.append(emq)
