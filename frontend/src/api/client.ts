@@ -136,8 +136,32 @@ let sessionGeneration = 0;
 export function endClientSession(): void {
   sessionGeneration += 1;
   setAccessToken(null);
-  isRefreshing = false;
+  endRefresh();
   refreshSubscribers = [];
+}
+
+// True while POST /auth/switch-tenant is in flight. The switch ends the
+// access token it was made with, so other requests still running with it get
+// 401; refreshing then would use the refresh token the switch just ended
+// (signing the user out) or bring back home-workspace tokens. Those 401s are
+// rejected as they are, and the page reloads after the switch.
+let tenantSwitchInProgress = false;
+
+/**
+ * Await before posting /auth/switch-tenant. Waits for a refresh already in
+ * flight: it has rotated the refresh token the switch is about to send, so the
+ * switch has to use the tokens that refresh brings back.
+ */
+export async function beginTenantSwitch(): Promise<void> {
+  while (isRefreshing) {
+    await new Promise<void>((resolve) => refreshSettledWaiters.push(resolve));
+  }
+  tenantSwitchInProgress = true;
+}
+
+/** Call if the switch fails; on success the page reloads. */
+export function endTenantSwitch(): void {
+  tenantSwitchInProgress = false;
 }
 
 // Token refresh mutex — prevents multiple concurrent 401s from each
@@ -145,6 +169,15 @@ export function endClientSession(): void {
 // subsequent 401s wait for the same promise to resolve.
 let isRefreshing = false;
 let refreshSubscribers: ((token: string) => void)[] = [];
+let refreshSettledWaiters: (() => void)[] = [];
+
+/** Release the mutex. Every way out of a refresh must call this. */
+function endRefresh() {
+  isRefreshing = false;
+  const waiters = refreshSettledWaiters;
+  refreshSettledWaiters = [];
+  waiters.forEach((resolve) => resolve());
+}
 
 function subscribeTokenRefresh(cb: (token: string) => void) {
   refreshSubscribers.push(cb);
@@ -162,6 +195,14 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
     // Handle 401 - try to refresh token
+    if (
+      error.response?.status === 401 &&
+      tenantSwitchInProgress &&
+      !String(originalRequest?.url ?? '').endsWith('/auth/switch-tenant')
+    ) {
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -213,7 +254,7 @@ apiClient.interceptors.response.use(
             sessionStorage.setItem('refresh_token', newRefreshToken);
           }
 
-          isRefreshing = false;
+          endRefresh();
           onTokenRefreshed(newAccessToken);
 
           if (originalRequest.headers) {
@@ -221,13 +262,15 @@ apiClient.interceptors.response.use(
           }
           return apiClient(originalRequest);
         }
+        // Nothing to refresh with: the 401 is handed back below.
+        endRefresh();
       } catch (refreshError) {
         // Logged out meanwhile: logout already cleared the session, ended the
         // tokens and owns the navigation.
         if (generation !== sessionGeneration) {
           return Promise.reject(error);
         }
-        isRefreshing = false;
+        endRefresh();
         refreshSubscribers = [];
         // A 429, a 503, a network error or a malformed reply does not mean the
         // refresh token is dead, and it is about to be thrown away, so end it

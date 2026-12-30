@@ -23,7 +23,7 @@ import { tx } from '@/i18n/tx';
 
 export default function CMSLogin() {
   const navigate = useNavigate();
-  const { login, user } = useAuth();
+  const { login, logout, user } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,9 +52,9 @@ export default function CMSLogin() {
           navigate('/cms');
         } else {
           setError(tx('No CMS role assigned. Contact your CMS administrator.'));
-          localStorage.removeItem('access_token');
-          localStorage.removeItem('refresh_token');
-          localStorage.removeItem('stratum_auth');
+          // The login above started a real session (tokens in sessionStorage);
+          // end it properly so it is cleared here and revoked on the server.
+          logout();
         }
       } else {
         setError(tx(result.error) || tx('Invalid credentials'));

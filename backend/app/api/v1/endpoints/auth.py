@@ -16,6 +16,7 @@ from typing import Annotated, Optional
 import redis.asyncio as redis
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +25,7 @@ from app.core.logging import get_logger
 from app.core.security import (
     blacklist_token,
     check_login_rate_limit,
+    claim_token_once,
     clear_login_attempts,
     create_access_token,
     create_refresh_token,
@@ -372,7 +374,7 @@ async def send_whatsapp_otp(
             await redis_client.delete(f"{OTP_ATTEMPTS_PREFIX}whatsapp:{phone_number}")
         finally:
             await redis_client.close()
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_store_otp_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -415,7 +417,7 @@ async def send_whatsapp_otp(
                 f"WhatsApp API error sending OTP to {phone_number[:6]}***: "
                 f"{e.message} (code={e.error_code}, subcode={e.error_subcode})"
             )
-        except (ConnectionError, TimeoutError, OSError) as e:
+        except (ConnectionError, TimeoutError, OSError, RedisError) as e:
             logger.error("whatsapp_otp_send_failed", error=str(e))
 
     background_tasks.add_task(send_whatsapp_message)
@@ -522,7 +524,7 @@ async def verify_whatsapp_otp(request: VerifyOTPRequest):
 
     except HTTPException:
         raise
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_verify_otp_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -563,7 +565,7 @@ async def send_email_otp(
             await redis_client.delete(f"{OTP_ATTEMPTS_PREFIX}email:{email}")
         finally:
             await redis_client.close()
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_store_email_otp_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -586,7 +588,7 @@ async def send_email_otp(
                     email_prefix=email[:6] + "***",
                     detail="email_service.send_otp_email returned False — check SENDGRID_API_KEY / SMTP creds",
                 )
-        except (ConnectionError, TimeoutError, OSError) as e:
+        except (ConnectionError, TimeoutError, OSError, RedisError) as e:
             logger.error("email_otp_send_failed", error=str(e))
 
     background_tasks.add_task(send_otp_email_bg)
@@ -676,7 +678,7 @@ async def verify_email_otp(request: VerifyEmailOTPRequest):
 
     except HTTPException:
         raise
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_verify_email_otp_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -773,7 +775,7 @@ async def _issue_login_tokens(request: Request, user: User, db: AsyncSession) ->
             # NOTE: email intentionally excluded from JWT to prevent PII leakage
         },
     )
-    refresh_token = create_refresh_token(subject=user.id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=user.tenant_id)
 
     audit_log = AuditLog(
         tenant_id=user.tenant_id,
@@ -846,7 +848,7 @@ async def login(
             )
     except HTTPException:
         raise
-    except (ConnectionError, TimeoutError, OSError) as exc:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
         # Graceful degradation: allow login when Redis is unavailable.
         # Rate limiting is best-effort; password verification is the real gate.
         logger.warning("redis_unavailable_rate_limit_check", error=str(exc))
@@ -885,7 +887,7 @@ async def login(
         # Record failed attempt
         try:
             await record_failed_login(email_hash)
-        except (ConnectionError, TimeoutError, OSError) as exc:
+        except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
             logger.warning("redis_unavailable_record_failed_login", error=str(exc))
         logger.warning("login_failed", email_hash=email_hash[:16])
         raise HTTPException(
@@ -896,7 +898,7 @@ async def login(
     # Clear failed attempts on successful login
     try:
         await clear_login_attempts(email_hash)
-    except (ConnectionError, TimeoutError, OSError) as exc:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
         logger.warning("redis_unavailable_clear_login_attempts", error=str(exc))
 
     # MFA gate — when the user has a verified second factor, do NOT issue
@@ -1013,7 +1015,7 @@ async def register(
         await redis_client.close()
     except HTTPException:
         raise
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_validate_signup_token_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -1103,7 +1105,7 @@ async def register(
         try:
             email_service = get_email_service()
             email_service.send_welcome_email(to_email=email_lower, user_name=user_name)
-        except (ConnectionError, TimeoutError, OSError) as e:
+        except (ConnectionError, TimeoutError, OSError, RedisError) as e:
             logger.warning("welcome_email_send_failed", error=str(e))
 
     background_tasks.add_task(send_welcome)
@@ -1163,8 +1165,6 @@ async def refresh_token(
     # Fail closed, like TenantMiddleware and get_current_user: without the
     # revocation check there is no telling whether this token was rotated or
     # its user's sessions ended, so issue nothing.
-    from redis.exceptions import RedisError
-
     from app.core.security import is_token_blacklisted
 
     try:
@@ -1206,8 +1206,24 @@ async def refresh_token(
             detail="User not found or inactive",
         )
 
-    # SECURITY: Revoke the old refresh token before issuing new ones (token rotation)
-    await blacklist_token(token_data.refresh_token, payload)
+    # SECURITY: rotate by claiming the old refresh token atomically. The check
+    # above and a later blacklist write let two refreshes racing with one
+    # token both succeed and fork two live sessions; SET NX lets one win.
+    try:
+        claimed = await claim_token_once(token_data.refresh_token, payload)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.warning(
+            "redis_unavailable_during_refresh", error_type=type(exc).__name__
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to verify session. Please try again.",
+        ) from exc
+    if not claimed:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token has been revoked",
+        )
 
     # Create new tokens
     access_token = create_access_token(
@@ -1218,7 +1234,7 @@ async def refresh_token(
             "cms_role": user.cms_role,
         },
     )
-    refresh_token = create_refresh_token(subject=user.id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=user.tenant_id)
 
     return APIResponse(
         success=True,
@@ -1261,7 +1277,7 @@ async def logout(
         if payload:
             try:
                 await blacklist_token(token, payload)
-            except (ConnectionError, TimeoutError, OSError) as exc:
+            except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
                 logger.warning("redis_unavailable_token_blacklist", error=str(exc))
                 # Token will expire naturally via JWT exp claim
 
@@ -1271,7 +1287,7 @@ async def logout(
         if refresh_payload:
             try:
                 await blacklist_token(logout_data.refresh_token, refresh_payload)
-            except (ConnectionError, TimeoutError, OSError) as exc:
+            except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
                 logger.warning("redis_unavailable_refresh_blacklist", error=str(exc))
 
     if user_id:
@@ -1319,8 +1335,6 @@ async def revoke_refresh_token(
     if not payload or payload.get("type") != "refresh":
         return APIResponse(success=True, message="Logged out successfully")
 
-    from redis.exceptions import RedisError
-
     from app.core.security import is_token_blacklisted
 
     try:
@@ -1338,8 +1352,10 @@ async def revoke_refresh_token(
             detail="Unable to end the session. Please try again.",
         ) from exc
 
-    # Audit in the user's own tenant, as /logout does. A user who no longer
-    # exists has nothing to audit against; the token is revoked regardless.
+    # Audit in the workspace the session was in: the token's tenant_id claim
+    # (signed by us) when it has one, else the user's home tenant (tokens
+    # issued before the claim existed). A user who no longer exists has
+    # nothing to audit against; the token is revoked regardless.
     try:
         user_id = int(payload["sub"])
     except (KeyError, TypeError, ValueError):
@@ -1347,7 +1363,13 @@ async def revoke_refresh_token(
 
     from app.db.auth_lookup import scope_to_tenant, user_tenant
 
-    tenant_id = await user_tenant(db, user_id)
+    home_tenant = await user_tenant(db, user_id)
+    claimed_tenant = payload.get("tenant_id")
+    tenant_id = (
+        int(claimed_tenant)
+        if home_tenant is not None and isinstance(claimed_tenant, int)
+        else home_tenant
+    )
     if tenant_id is not None:
         await scope_to_tenant(db, tenant_id)
         db.add(
@@ -1523,10 +1545,12 @@ async def switch_tenant(
             and old_payload.get("type") == "refresh"
             and str(old_payload.get("sub")) == str(user.id)
         ):
-            from redis.exceptions import RedisError
-
             try:
-                await blacklist_token(switch_data.refresh_token, old_payload)
+                # Claimed, not just blacklisted: a refresh or another switch
+                # racing with the same token must not also succeed.
+                refresh_claimed = await claim_token_once(
+                    switch_data.refresh_token, old_payload
+                )
             except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
                 logger.warning(
                     "redis_unavailable_switch_revoke", error_type=type(exc).__name__
@@ -1535,6 +1559,41 @@ async def switch_tenant(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail="Unable to switch workspace right now. Please try again.",
                 ) from exc
+            if not refresh_claimed:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Session has ended. Please sign in again.",
+                )
+
+    # End the access token this switch was made with: it is scoped to the
+    # previous workspace and would otherwise keep working for up to 30
+    # minutes next to the new one. The web app pauses token refresh while a
+    # switch is in flight (see beginTenantSwitch) and reloads afterwards, so
+    # requests still running with it fail without signing the user out.
+    # Fails closed like the refresh revocation.
+    from app.middleware.tenant import bearer_token
+
+    old_access = bearer_token(request)
+    old_access_payload = decode_token(old_access) if old_access else None
+    if old_access and old_access_payload and old_access_payload.get("type") == "access":
+        try:
+            # Claimed atomically: parallel switches with one session must not
+            # each come away with new tokens.
+            access_claimed = await claim_token_once(old_access, old_access_payload)
+        except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+            logger.warning(
+                "redis_unavailable_switch_revoke_access",
+                error_type=type(exc).__name__,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Unable to switch workspace right now. Please try again.",
+            ) from exc
+        if not access_claimed:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session has ended. Please sign in again.",
+            )
 
     access_token = create_access_token(
         subject=user.id,
@@ -1544,7 +1603,7 @@ async def switch_tenant(
             "cms_role": user.cms_role,
         },
     )
-    refresh_token = create_refresh_token(subject=user.id)
+    refresh_token = create_refresh_token(subject=user.id, tenant_id=tenant.id)
 
     # Audit log the switch, recorded in the target tenant (membership verified)
     await scope_to_tenant(db, tenant.id)
@@ -1637,7 +1696,7 @@ async def forgot_password(
             str(user.id),
         )
         await redis_client.close()
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_store_reset_token_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -1673,7 +1732,7 @@ async def forgot_password(
                     message=f"Your Stratum AI password reset link:\n{reset_url}\n\nThis link expires in 1 hour.",
                 )
                 logger.info("password_reset_whatsapp_sent", user_id=user.id)
-            except (ConnectionError, TimeoutError, OSError) as e:
+            except (ConnectionError, TimeoutError, OSError, RedisError) as e:
                 logger.error("whatsapp_reset_send_failed", error=str(e))
 
         background_tasks.add_task(send_whatsapp_reset)
@@ -1688,7 +1747,7 @@ async def forgot_password(
                     user_name=user_name,
                 )
                 logger.info("password_reset_email_sent", user_id=user.id)
-            except (ConnectionError, TimeoutError, OSError) as e:
+            except (ConnectionError, TimeoutError, OSError, RedisError) as e:
                 logger.error("reset_email_send_failed", error=str(e))
 
         background_tasks.add_task(send_reset_email)
@@ -1745,7 +1804,7 @@ async def reset_password(
 
     except HTTPException:
         raise
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_validate_reset_token_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -1781,8 +1840,6 @@ async def reset_password(
     # stolen session, so end every token issued before it (refresh tokens
     # included). Best effort, like user removal: the password change has
     # already committed and Redis answered the token lookup a moment ago.
-    from redis.exceptions import RedisError
-
     from app.core.security import revoke_user_tokens
 
     try:
@@ -1850,7 +1907,7 @@ async def accept_invite(
 
     except HTTPException:
         raise
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_validate_invite_token_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -1939,7 +1996,7 @@ async def verify_email(
 
     except HTTPException:
         raise
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_validate_verification_token_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -2075,7 +2132,7 @@ async def resend_verification(
             str(user.id),
         )
         await redis_client.close()
-    except (ConnectionError, TimeoutError, OSError) as e:
+    except (ConnectionError, TimeoutError, OSError, RedisError) as e:
         logger.error("redis_store_verification_token_failed", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -2100,7 +2157,7 @@ async def resend_verification(
                 user_name=user_name,
             )
             logger.info("verification_email_resent", user_id=user.id)
-        except (ConnectionError, TimeoutError, OSError) as e:
+        except (ConnectionError, TimeoutError, OSError, RedisError) as e:
             logger.error("verification_email_send_failed", error=str(e))
 
     background_tasks.add_task(send_verification)

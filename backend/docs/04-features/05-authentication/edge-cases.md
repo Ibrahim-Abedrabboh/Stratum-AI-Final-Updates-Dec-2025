@@ -219,17 +219,14 @@ if user.totp_lockout_until and now < user.totp_lockout_until:
 
 ### 10. Refresh Token After Password Change
 
-**Scenario**: User changes password, has existing refresh token.
+**Scenario**: User changes or resets their password while holding refresh tokens.
 
 **Current Behavior**:
-- Existing refresh tokens remain valid
-- No automatic invalidation
-
-**Recommended**:
-```python
-# On password change
-await invalidate_all_refresh_tokens(user_id)
-```
+- `POST /users/me/password` and `POST /auth/reset-password` both call
+  `revoke_user_tokens(user_id)`, which stores a per-user cutoff in Redis.
+- `is_token_blacklisted` refuses every token issued before the cutoff, access
+  and refresh alike. The cutoff lasts the longest token lifetime (the 7-day
+  refresh lifetime), so no older token outlives it.
 
 ---
 
@@ -330,17 +327,43 @@ if not user or user.is_deleted:
 
 ## Known Limitations
 
-### 1. No Refresh Token Revocation
+### 1. Session revocation depends on Redis
 
-**Limitation**: Cannot revoke individual refresh tokens.
+**How it works**: individual tokens are revoked by `jti` (logout,
+`/auth/revoke`, rotation on refresh, workspace switch), and all of a user's or
+tenant's tokens by a cutoff (removal, deactivation, demotion, password change
+or reset, tenant deletion). Refresh rotation claims the old token atomically
+(`SET NX`), so two refreshes racing with one token cannot both succeed. Every
+check fails closed: if Redis cannot answer, the request gets 503.
 
-**Impact**: Logged-out users could technically still refresh.
+**Limitation**: the revocation records live only in Redis, which runs with
+`maxmemory-policy noeviction` (the API logs `redis_eviction_policy_unsafe` at
+startup otherwise). When Redis is full it refuses new writes: logout,
+`/auth/revoke`, refresh and workspace switch then answer 503, but the
+best-effort revocation after removing, deactivating or demoting a user, or a
+password change or reset, is only logged as an error, so those sessions keep
+working until the tokens expire.
 
-**Mitigation**: Short refresh token expiry, password change invalidates all.
+**Mitigation**: size Redis memory with headroom and alert on its use. A
+durable copy of the cutoffs in PostgreSQL would remove the dependency.
 
 ---
 
-### 2. Single Authenticator App
+### 2. Idle logout in older Firefox
+
+**Limitation**: the web app sends the logout requests with `fetch` and
+`keepalive`, so they finish while the idle timeout navigates to the login
+page. Firefox before version 133 (including ESR 128) ignores `keepalive`, so
+the navigation can cancel the request and the refresh token stays usable
+until it expires. Manual logouts are not affected (no navigation races them).
+
+**Mitigation**: none in the app today; `navigator.sendBeacon` would need the
+revoke endpoint to accept a CORS-safelisted content type.
+
+---
+
+### 3. Single Authenticator App
+
 
 **Limitation**: Only one TOTP secret per user.
 
@@ -350,7 +373,7 @@ if not user or user.is_deleted:
 
 ---
 
-### 3. No Session Management UI
+### 4. No Session Management UI
 
 **Limitation**: Users cannot see or manage active sessions.
 
@@ -358,7 +381,7 @@ if not user or user.is_deleted:
 
 ---
 
-### 4. PII Encryption Key Rotation
+### 5. PII Encryption Key Rotation
 
 **Limitation**: Key rotation requires re-encryption of all data.
 

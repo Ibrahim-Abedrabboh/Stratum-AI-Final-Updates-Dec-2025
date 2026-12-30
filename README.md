@@ -60,18 +60,20 @@ components:
 
 | Component                 | Weight |
 | ------------------------- | ------ |
-| EMQ (Event Match Quality) | 35%    |
-| API Health                | 25%    |
-| Event Loss                | 20%    |
-| Platform Stability        | 10%    |
-| Data Quality              | 10%    |
+| EMQ (Event Match Quality) | 40%    |
+| Freshness                 | 25%    |
+| Variance                  | 20%    |
+| Anomalies                 | 15%    |
+
+When a CDP match-quality score is supplied, it takes 10% and the other weights
+shrink proportionally.
 
 Thresholds are **per-tenant configurable** (`TrustGateConfig`); the defaults
 above are the safe baseline. Enforcement runs in one of three modes —
 **Advisory**, **Soft-Block**, or **Hard-Block**.
 
 Key implementation:
-`backend/app/analytics/logic/signal_health.py`,
+`backend/app/stratum/core/signal_health.py`,
 `backend/app/stratum/core/trust_gate.py`,
 `backend/app/autopilot/enforcer.py`.
 
