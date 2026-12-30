@@ -1494,7 +1494,10 @@ class SwitchTenantRequest(BaseModel):
     tenant_id: int = Field(..., description="Target tenant ID to switch to")
     refresh_token: Optional[str] = Field(
         None,
-        description="The session's current refresh token, ended by the switch",
+        description=(
+            "The session's current refresh token. Required: it is verified "
+            "and ended by the switch (missing or invalid gives 401)."
+        ),
     )
 
 
@@ -1566,37 +1569,43 @@ async def switch_tenant(
     )
 
     # Issue new tokens scoped to the target tenant
-    # End the refresh token this switch replaces. The client overwrites it
-    # with the new one, so left alone it stayed usable for up to 7 days and
-    # survived a later logout. Only the switching user's own refresh token is
-    # ended. Done before anything is issued: if Redis cannot record it, the
-    # switch fails rather than leave the old token live next to a new one.
-    if switch_data.refresh_token:
-        old_payload = decode_token(switch_data.refresh_token)
-        if (
-            old_payload
-            and old_payload.get("type") == "refresh"
-            and str(old_payload.get("sub")) == str(user.id)
-        ):
-            try:
-                # Claimed, not just blacklisted: a refresh or another switch
-                # racing with the same token must not also succeed.
-                refresh_claimed = await claim_token_once(
-                    switch_data.refresh_token, old_payload
-                )
-            except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
-                logger.warning(
-                    "redis_unavailable_switch_revoke", error_type=type(exc).__name__
-                )
-                raise HTTPException(
-                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail="Unable to switch workspace right now. Please try again.",
-                ) from exc
-            if not refresh_claimed:
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Session has ended. Please sign in again.",
-                )
+    # The session's refresh token is required, not optional. The switch
+    # issues a fresh 7-day refresh token, so authenticating it by the access
+    # token alone let a stolen access token (30 minutes) be traded for a
+    # long-lived session. The token must be genuine, this user's, and still
+    # live (blacklist plus the user/tenant revocation cutoffs), and it is
+    # claimed once: ending it here also stops it outliving the switch (the
+    # client overwrites it with the new one). Done before anything is issued;
+    # if Redis cannot answer, the switch fails rather than skip the check.
+    old_payload = (
+        decode_token(switch_data.refresh_token) if switch_data.refresh_token else None
+    )
+    if (
+        not old_payload
+        or old_payload.get("type") != "refresh"
+        or str(old_payload.get("sub")) != str(user.id)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session could not be verified. Please sign in again.",
+        )
+    from app.core.security import is_token_blacklisted
+
+    try:
+        refresh_claimed = not await is_token_blacklisted(
+            old_payload, switch_data.refresh_token
+        ) and await claim_token_once(switch_data.refresh_token, old_payload)
+    except (ConnectionError, TimeoutError, OSError, RedisError) as exc:
+        logger.warning("redis_unavailable_switch_revoke", error_type=type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to switch workspace right now. Please try again.",
+        ) from exc
+    if not refresh_claimed:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session has ended. Please sign in again.",
+        )
 
     # End the access token this switch was made with: it is scoped to the
     # previous workspace and would otherwise keep working for up to 30

@@ -89,6 +89,13 @@ def _access(user_id, tenant_id, role="admin"):
     )
 
 
+def _refresh(user_id, tenant_id):
+    """The session's refresh token, which a workspace switch requires."""
+    from app.core.security import create_refresh_token
+
+    return create_refresh_token(subject=user_id, tenant_id=tenant_id)
+
+
 def _claims(token):
     return jwt.decode(token, options={"verify_signature": False})
 
@@ -174,7 +181,11 @@ async def test_switch_ends_the_access_token_it_was_made_with(client, db_session)
     old_access = _access(user.id, home.id)
     headers = {"Authorization": f"Bearer {old_access}"}
 
-    resp = await client.post(_SWITCH, json={"tenant_id": other.id}, headers=headers)
+    resp = await client.post(
+        _SWITCH,
+        json={"tenant_id": other.id, "refresh_token": _refresh(user.id, home.id)},
+        headers=headers,
+    )
     assert resp.status_code == 200, resp.text
 
     reuse = await client.get(_TENANTS, headers=headers)
@@ -197,7 +208,11 @@ async def test_switch_refuses_when_the_old_access_token_cannot_be_ended(
     # The switch claims tokens atomically (claim_token_once) rather than
     # plain-blacklisting them; Redis failing there must still refuse it.
     monkeypatch.setattr("app.api.v1.endpoints.auth.claim_token_once", unavailable)
-    resp = await client.post(_SWITCH, json={"tenant_id": other.id}, headers=headers)
+    resp = await client.post(
+        _SWITCH,
+        json={"tenant_id": other.id, "refresh_token": _refresh(user.id, home.id)},
+        headers=headers,
+    )
     assert resp.status_code == 503, resp.text
     assert "access_token" not in resp.text
 
@@ -211,7 +226,7 @@ async def test_switch_issues_a_refresh_token_for_the_new_workspace(client, db_se
     user, home, other = await _two_workspaces(db_session)
     resp = await client.post(
         _SWITCH,
-        json={"tenant_id": other.id},
+        json={"tenant_id": other.id, "refresh_token": _refresh(user.id, home.id)},
         headers={"Authorization": f"Bearer {_access(user.id, home.id)}"},
     )
     assert resp.status_code == 200, resp.text

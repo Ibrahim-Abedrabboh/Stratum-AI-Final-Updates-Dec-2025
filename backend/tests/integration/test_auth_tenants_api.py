@@ -69,10 +69,17 @@ class TestListTenants:
 
 class TestSwitchTenant:
     async def test_switch_to_member_tenant_issues_token(
-        self, authenticated_client, memberships
+        self, authenticated_client, memberships, test_user
     ):
+        from app.core.security import create_refresh_token
+
+        # A switch requires the session's refresh token.
         resp = await authenticated_client.post(
-            _SWITCH, json={"tenant_id": memberships["second"]}
+            _SWITCH,
+            json={
+                "tenant_id": memberships["second"],
+                "refresh_token": create_refresh_token(subject=test_user["id"]),
+            },
         )
         assert resp.status_code == 200, resp.text
         assert resp.json()["data"]["access_token"]

@@ -79,7 +79,7 @@ async def test_refresh_after_a_switch_stays_in_that_workspace(client, session):
     )
     switched = await client.post(
         _SWITCH,
-        json={"tenant_id": other.id},
+        json={"tenant_id": other.id, "refresh_token": _refresh_token(user, home.id)},
         headers={"Authorization": f"Bearer {access}"},
     )
     assert switched.status_code == 200, switched.text
