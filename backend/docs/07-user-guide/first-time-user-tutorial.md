@@ -11,7 +11,7 @@
 3. [Set Up Your First Tenant](#step-2-set-up-your-first-tenant)
 4. [Connect Your Ad Platforms](#step-3-connect-your-ad-platforms)
 5. [Explore the Dashboard](#step-4-explore-the-dashboard)
-6. [Understand Your Trust Score](#step-5-understand-your-trust-score)
+6. [Understand Your Signal Health](#step-5-understand-your-signal-health)
 7. [Create Your First Campaign](#step-6-create-your-first-campaign)
 8. [Set Up Autopilot](#step-7-set-up-autopilot)
 9. [Review Insights & Take Action](#step-8-review-insights--take-action)
@@ -159,34 +159,47 @@ Click the **moon/sun icon** in the top bar to toggle dark mode. Your preference 
 
 ---
 
-## Step 5: Understand Your Trust Score
+## Step 5: Understand Your Signal Health
 
-The Trust Score is Stratum's unique safety mechanism. It ranges from **0 to 100**.
+Signal health is Stratum's safety mechanism. It is a score from **0 to 100** that shows how far your data can be trusted.
 
 ### Where to Find It
 
-Navigate to **Trust → Overview**. You'll see:
-- **Overall Trust Score** (big number at top)
-- **5 Component Scores**: CAPI Health, Pixel Firing, Event Match Quality, Attribution Variance, Autopilot History
-- **Trend Line**: How the score changed over the last 30 days
+Navigate to **Trust Engine → Overview**. The Trust Gate panel shows:
+- **Signal health score** (the big number)
+- **Contributing signals**: the components behind the score, weakest first
+- **Not measured**: a component with no data yet. It does not count toward the score. Anomaly needs at least 7 earlier days of campaign data. Variance needs GA4 revenue, which Stratum does not collect yet.
+- **Allowed now / Restricted**: which automated actions could run at this score
+
+### What Goes Into the Score
+
+| Component | Weight | What it tells you |
+|-----------|--------|-------------------|
+| **EMQ** (Event Match Quality) | 40% | How well your events match people on the ad platforms |
+| **Freshness** | 25% | How recently your data arrived |
+| **Variance** | 20% | How closely platform revenue agrees with GA4 |
+| **Anomaly** | 15% | Whether spend, conversions, CPA or ROAS moved unusually |
+
+When a CDP score is supplied, CDP takes 10% and the other weights shrink proportionally. If there is no data to judge variance or anomalies, they are left out and the other weights scale up.
 
 ### Score Interpretation
 
 | Score | Status | Meaning |
 |-------|--------|---------|
-| 90-100 | Excellent | Data is reliable. Autopilot can execute freely. |
-| 70-89 | Good | Minor issues. Autopilot runs in Supervised mode. |
-| 50-69 | Fair | Significant gaps. Actions require approval. |
-| 0-49 | Poor | Data is untrustworthy. Automation is blocked. |
+| 70-100 | Healthy | Autopilot can run once all other checks pass. Higher-risk actions, such as budget increases, need 80 or more. |
+| 40-69 | Degraded | Autopilot holds and alerts you. Nothing runs automatically. |
+| 0-39 | Unhealthy | Automation is blocked until someone steps in. |
+
+These are the default thresholds. Your workspace may set stricter ones. If key data is missing, the score drops to 0 and automation is blocked.
 
 ### Fix Your First Signal Issue
 
-If any component is below 70, click it to see:
-- **What's wrong** (e.g., "Event match rate is 62%")
-- **Impact** (e.g., "Attribution accuracy reduced by 18%")
-- **Recommended fix** (e.g., "Enable Advanced Matching in Meta Events Manager")
+If a component is below 70:
+1. Read the issues listed under the score to see what's wrong.
+2. Check the **Fix Playbook** on the same page for recommended steps.
+3. Open **Signal Hub** from the command palette (Ctrl+K or ⌘K) to see which platform is affected.
 
-Follow the recommendation, wait 24 hours for data to refresh, and watch your score improve.
+The score uses a daily rollup, so allow a day for a fix to show.
 
 ---
 
@@ -221,7 +234,7 @@ Follow the recommendation, wait 24 hours for data to refresh, and watch your sco
 ### Step 4: Review & Publish
 
 - Review all settings
-- **Trust Gate Check**: Stratum runs a pre-flight check. If your Trust Score is above 70, you'll see a green checkmark.
+- **Trust Gate Check**: Stratum runs a pre-flight check. If your signal health is 70 or above, you'll see a green checkmark.
 - Click **Publish** or **Save as Draft**
 
 > 🎯 **Pro Tip:** Save as draft if you want a teammate to review before going live.
@@ -230,7 +243,7 @@ Follow the recommendation, wait 24 hours for data to refresh, and watch your sco
 
 ## Step 7: Set Up Autopilot
 
-Autopilot is where Stratum AI earns its name. It monitors your campaigns and takes action — but only when your Trust Score permits.
+Autopilot is where Stratum AI earns its name. It monitors your campaigns and takes action — but only when your signal health permits.
 
 ### Go to Autopilot → Settings
 
@@ -259,7 +272,7 @@ Within 24-48 hours of connecting platforms, Autopilot will generate its first re
 2. Click it to see: *"Increase Summer Sale 2025 budget by 15%? ROAS is 4.2x."*
 3. Review the reasoning, then click **Approve** or **Dismiss**.
 
-> 🛡️ **If Trust Score drops below 70**, Autopilot pauses and alerts you. Fix the signal issue to resume.
+> 🛡️ **If signal health drops below 70**, Autopilot pauses and alerts you. Fix the signal issue to resume.
 
 ---
 
@@ -315,7 +328,7 @@ You've completed the essentials. Here's your 30-60-90 day roadmap:
 
 ### First 30 Days — Foundation
 - [ ] Connect all active ad platforms
-- [ ] Review and resolve all Trust Score components above 70
+- [ ] Review and resolve signal health issues until every component is above 70
 - [ ] Create 3-5 campaigns through the builder
 - [ ] Approve or dismiss 10 Autopilot actions to train your preferences
 - [ ] Set up Slack notifications (Settings → Notifications)

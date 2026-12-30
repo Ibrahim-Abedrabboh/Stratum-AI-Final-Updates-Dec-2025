@@ -99,12 +99,18 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
   // Signal-health components, worst-first. Numeric values only: the map is
   // typed Record<string, number> but comes straight off the wire, so a
   // non-numeric entry should be skipped rather than rendered as NaN.
+  // Unmeasured components go last: they have no score and do not count.
   const componentRows = useMemo(() => {
     const raw = data?.signal_health?.components ?? {}
+    const unmeasured = new Set(data?.signal_health?.unmeasured_components ?? [])
     return Object.entries(raw)
       .filter(([, value]) => typeof value === 'number' && Number.isFinite(value))
-      .map(([name, score]) => ({ name, score: score as number }))
-      .sort((a, b) => a.score - b.score)
+      .map(([name, score]) => ({
+        name,
+        score: score as number,
+        measured: !unmeasured.has(name),
+      }))
+      .sort((a, b) => Number(b.measured) - Number(a.measured) || a.score - b.score)
   }, [data])
 
   const handleEvaluate = (event: FormEvent<HTMLFormElement>) => {
@@ -211,32 +217,38 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
               {tx('Contributing signals')}
             </h4>
             <ul className="space-y-1">
-              {componentRows.map(({ name, score }) => (
+              {componentRows.map(({ name, score, measured }) => (
                 <li key={name} className="flex items-baseline justify-between gap-3 text-sm">
                   <span data-slot="component-name" className="capitalize text-foreground">
                     {tx(name.replace(/_/g, ' '))}
                   </span>
-                  <span className="flex items-baseline gap-2">
-                    <span className="font-mono tabular-nums text-foreground">
-                      {Math.round(score)}
-                    </span>
-                    <StatusPill
-                      size="sm"
-                      variant={
-                        score >= data.thresholds.pass_threshold
-                          ? 'healthy'
+                  {measured ? (
+                    <span className="flex items-baseline gap-2">
+                      <span className="font-mono tabular-nums text-foreground">
+                        {Math.round(score)}
+                      </span>
+                      <StatusPill
+                        size="sm"
+                        variant={
+                          score >= data.thresholds.pass_threshold
+                            ? 'healthy'
+                            : score >= data.thresholds.hold_threshold
+                              ? 'degraded'
+                              : 'unhealthy'
+                        }
+                      >
+                        {score >= data.thresholds.pass_threshold
+                          ? tx('Pass')
                           : score >= data.thresholds.hold_threshold
-                            ? 'degraded'
-                            : 'unhealthy'
-                      }
-                    >
-                      {score >= data.thresholds.pass_threshold
-                        ? tx('Pass')
-                        : score >= data.thresholds.hold_threshold
-                          ? tx('Hold')
-                          : tx('Block')}
+                            ? tx('Hold')
+                            : tx('Block')}
+                      </StatusPill>
+                    </span>
+                  ) : (
+                    <StatusPill size="sm" variant="neutral">
+                      {tx('Not measured')}
                     </StatusPill>
-                  </span>
+                  )}
                 </li>
               ))}
             </ul>

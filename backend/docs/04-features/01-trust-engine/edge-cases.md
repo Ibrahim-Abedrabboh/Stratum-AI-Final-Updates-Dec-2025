@@ -13,9 +13,9 @@ This document covers error handling, edge cases, and known limitations for the T
 **Scenario**: Platform EMQ scores are not available (new account, API issues).
 
 **Behavior**:
-- System uses default EMQ score of 75.0
+- The EMQ component shows a placeholder of 75.0
 - Issue added: "No EMQ data available - using default score"
-- Does not block automation
+- Overall score is 0, so automation is blocked until EMQ data arrives
 
 **Handling**:
 ```python
@@ -103,14 +103,14 @@ if all(p.status == "critical" for p in platforms):
 **Scenario**: Account has < 7 days of data.
 
 **Behavior**:
-- Anomaly detection uses default score of 90.0
+- Anomaly is left out of the score and the other weights scale up
 - Historical variance calculation limited
 - Conservative thresholds applied
 
 **Handling**:
 ```python
 if len(historical_metrics) < 7:
-    return 90.0  # Default good score with insufficient data
+    return 90.0  # Placeholder; calculate() leaves it out of the score
 ```
 
 **User Impact**: Info banner explaining limited historical analysis.
@@ -274,7 +274,8 @@ if signal_health.status == "critical":
 | Error | Handling | Fallback |
 |-------|----------|----------|
 | Division by zero | Catch and handle | Return neutral score |
-| Missing component | Use default | Component-specific default |
+| Missing variance or anomaly | Leave out of the score | Remaining weights scale up |
+| Missing EMQ or timestamp | Block automation | Score 0 |
 | Invalid score range | Clamp to 0-100 | `max(0, min(100, score))` |
 
 ### Recovery Strategies

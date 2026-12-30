@@ -33,7 +33,7 @@ export const trustEngineArticles: DocArticle[] = [
       },
       {
         type: 'paragraph',
-        text: 'Match quality and a data timestamp are required: if either is missing, the score is 0 and automation is blocked until data arrives. If there is not enough data to judge variance or anomalies, those two use a fixed default score instead.',
+        text: 'Match quality and a data timestamp are required: if either is missing, the score is 0 and automation is blocked until data arrives. If there is no data to judge variance or anomalies, they are left out and the other weights scale up.',
       },
       {
         type: 'callout',

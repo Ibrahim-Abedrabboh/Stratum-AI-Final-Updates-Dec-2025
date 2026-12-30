@@ -186,7 +186,7 @@ def test_signal_health_calculator():
     calculator_custom = SignalHealthCalculator(config=custom_config)
 
     health_custom = calculator_custom.calculate(
-        emq_scores=[5.0],
+        emq_scores=[6.0],
         last_data_received=datetime.now(UTC) - timedelta(hours=2),
     )
     print(

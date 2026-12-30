@@ -374,3 +374,121 @@ class TestTrustGateStaleness:
         data = resp.json()["data"]
         assert data["data_available"] is False
         assert data["signal_health"]["status"] == "critical"
+
+
+# =============================================================================
+# Trust gate — measured variance and anomaly
+# =============================================================================
+class TestTrustGateMeasuredComponents:
+    async def _campaign(self, db: AsyncSession, tenant_id: int, name: str):
+        from app.base_models import AdPlatform, Campaign, CampaignStatus
+
+        campaign = Campaign(
+            tenant_id=tenant_id,
+            platform=AdPlatform.META,
+            external_id=f"ext-{name}",
+            account_id="acct_1",
+            name=name,
+            status=CampaignStatus.ACTIVE,
+        )
+        db.add(campaign)
+        await db.flush()
+        return campaign
+
+    async def _seed_metrics(self, db: AsyncSession, campaign, spend_today: int):
+        """Fifteen days of metrics ending yesterday, the rollup date."""
+        from app.base_models import CampaignMetric
+
+        for days_ago in range(1, 16):
+            db.add(
+                CampaignMetric(
+                    tenant_id=campaign.tenant_id,
+                    campaign_id=campaign.id,
+                    date=dt.date.today() - dt.timedelta(days=days_ago),
+                    spend_cents=(
+                        spend_today if days_ago == 1 else 10_000 + days_ago % 3 * 100
+                    ),
+                    conversions=10 + days_ago % 2,
+                    revenue_cents=40_000 + days_ago % 3 * 500,
+                )
+            )
+        await db.flush()
+
+    async def _gate(self, client: AsyncClient, db: AsyncSession, tenant_id: int):
+        from app.models.trust_layer import SignalHealthStatus
+
+        await _seed_signal_health(
+            db,
+            tenant_id,
+            platform="meta",
+            status=SignalHealthStatus.OK,
+            days_ago=1,
+        )
+        resp = await client.get(f"{_base(tenant_id)}/trust-gate")
+        assert resp.status_code == 200, resp.text
+        return resp.json()["data"]["signal_health"]
+
+    async def test_spend_spike_is_measured(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        campaign = await self._campaign(db_session, test_tenant["id"], "spike")
+        await self._seed_metrics(db_session, campaign, spend_today=90_000)
+
+        health = await self._gate(authenticated_client, db_session, test_tenant["id"])
+        assert health["components"]["anomaly"] < 70
+        # No GA4 source, so variance stays unmeasured.
+        assert health["unmeasured_components"] == ["variance"]
+
+    async def test_attribution_variance_is_measured(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        from app.models.trust_layer import FactAttributionVarianceDaily
+
+        db_session.add(
+            FactAttributionVarianceDaily(
+                tenant_id=test_tenant["id"],
+                date=dt.date.today() - dt.timedelta(days=1),
+                platform="meta",
+                ga4_revenue=1000.0,
+                platform_revenue=1500.0,
+            )
+        )
+        await db_session.flush()
+
+        health = await self._gate(authenticated_client, db_session, test_tenant["id"])
+        assert health["components"]["variance"] == 0.0
+        assert health["unmeasured_components"] == ["anomaly"]
+
+    async def test_other_tenants_data_is_ignored(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+    ):
+        from app.base_models import Tenant
+        from app.models.trust_layer import FactAttributionVarianceDaily
+
+        other = Tenant(name="Other tenant", slug="other-trust-gate-tenant")
+        db_session.add(other)
+        await db_session.flush()
+        campaign = await self._campaign(db_session, other.id, "other")
+        await self._seed_metrics(db_session, campaign, spend_today=90_000)
+        db_session.add(
+            FactAttributionVarianceDaily(
+                tenant_id=other.id,
+                date=dt.date.today() - dt.timedelta(days=1),
+                platform="meta",
+                ga4_revenue=1000.0,
+                platform_revenue=1500.0,
+            )
+        )
+        await db_session.flush()
+
+        health = await self._gate(authenticated_client, db_session, test_tenant["id"])
+        assert health["unmeasured_components"] == ["variance", "anomaly"]

@@ -9,9 +9,15 @@ trust-gate engine; these lock in the safety default (no data blocks
 automation) and the row mapping (EMQ rescale, worst-platform freshness).
 """
 
+from datetime import date, timedelta
+
 import pytest
 
-from app.api.v1.endpoints.trust_layer import _signal_health_from_rows
+from app.api.v1.endpoints.trust_layer import (
+    GateInputs,
+    _daily_metrics,
+    _signal_health_from_rows,
+)
 from app.stratum.core.trust_gate import GateDecision, TrustGate, get_autopilot_mode
 from app.stratum.models import AutomationAction, Platform
 
@@ -87,3 +93,90 @@ def test_worst_platform_freshness_wins():
         ]
     )
     assert mixed.freshness_score < all_fresh.freshness_score
+
+
+# =============================================================================
+# Variance and anomaly inputs
+# =============================================================================
+
+_AS_OF = date(2026, 12, 28)
+_ROWS = [_Row(emq_score=90.0, freshness_minutes=10)]
+
+
+def _days(count, spend_cents=10_000, conversions=10, revenue_cents=40_000):
+    """``count`` slightly varying days before ``_AS_OF``, as query rows."""
+    return [
+        (
+            _AS_OF - timedelta(days=i + 1),
+            spend_cents + (i % 3) * 100,
+            conversions + i % 2,
+            revenue_cents + (i % 3) * 500,
+        )
+        for i in range(count)
+    ]
+
+
+def _anomaly_inputs(today, history_days=14):
+    current, history = _daily_metrics([today, *_days(history_days)], _AS_OF)
+    return GateInputs(current_metrics=current, historical_metrics=history)
+
+
+def test_spend_spike_lowers_the_anomaly_score():
+    normal = _signal_health_from_rows(
+        _ROWS, _anomaly_inputs((_AS_OF, 10_100, 10, 40_500))
+    )
+    spike = _signal_health_from_rows(
+        _ROWS, _anomaly_inputs((_AS_OF, 90_000, 10, 40_500))
+    )
+
+    assert normal.anomaly_score == 100.0
+    assert spike.anomaly_score < 70
+    assert spike.overall_score < normal.overall_score
+    assert any("spend" in issue for issue in spike.issues)
+
+
+def test_revenue_gap_lowers_the_variance_score():
+    matched = _signal_health_from_rows(
+        _ROWS, GateInputs(platform_revenue=1000.0, ga4_revenue=1000.0)
+    )
+    inflated = _signal_health_from_rows(
+        _ROWS, GateInputs(platform_revenue=1500.0, ga4_revenue=1000.0)
+    )
+
+    assert matched.variance_score == 100.0
+    assert inflated.variance_score == 0.0
+
+
+def test_measured_inputs_are_not_reported_as_unmeasured():
+    inputs = _anomaly_inputs((_AS_OF, 10_100, 10, 40_500), history_days=7)
+    inputs.platform_revenue, inputs.ga4_revenue = 1000.0, 1000.0
+
+    assert _signal_health_from_rows(_ROWS, inputs).unmeasured_components == []
+
+
+def test_missing_inputs_are_reported_as_unmeasured():
+    assert _signal_health_from_rows(_ROWS).unmeasured_components == [
+        "variance",
+        "anomaly",
+    ]
+    # Too little history to judge the day.
+    short = _anomaly_inputs((_AS_OF, 90_000, 10, 40_500), history_days=6)
+    assert "anomaly" in _signal_health_from_rows(_ROWS, short).unmeasured_components
+    # No metrics for the day itself.
+    current, history = _daily_metrics(_days(14), _AS_OF)
+    assert current is None
+    no_day = GateInputs(current_metrics=current, historical_metrics=history)
+    assert "anomaly" in _signal_health_from_rows(_ROWS, no_day).unmeasured_components
+    # No rollup at all.
+    assert _signal_health_from_rows([]).unmeasured_components == [
+        "emq",
+        "freshness",
+        "variance",
+        "anomaly",
+    ]
+
+
+def test_ratios_are_left_out_when_they_cannot_be_computed():
+    """No conversions means no CPA, and no spend means no ROAS; neither is 0."""
+    current, _ = _daily_metrics([(_AS_OF, 0, 0, 0)], _AS_OF)
+    assert current == {"spend": 0.0, "conversions": 0.0}

@@ -93,6 +93,8 @@ export interface GateSignalHealth {
   status: string
   components: Record<string, number>
   issues: string[]
+  /** Components with no data behind them; their value is a placeholder that does not count. */
+  unmeasured_components?: string[]
 }
 
 export interface TrustGateThresholds {

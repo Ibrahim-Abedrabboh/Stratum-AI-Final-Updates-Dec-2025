@@ -4142,7 +4142,7 @@
 "Match Rate Analytics": "تحليلات معدل المطابقة",
 "Match Rate Tracking": "تتبع معدل المطابقة",
 "Match profiles where:": "مطابقة الملفات التعريفية حيث:",
-"Match quality and a data timestamp are required: if either is missing, the score is 0 and automation is blocked until data arrives. If there is not enough data to judge variance or anomalies, those two use a fixed default score instead.": "جودة المطابقة والطابع الزمني للبيانات مطلوبان: إذا غاب أحدهما، تكون الدرجة 0 وتُحظر الأتمتة حتى تصل البيانات. وإذا لم تتوفر بيانات كافية لتقييم التباين أو الحالات الشاذة، يُستخدم لهذين المكونين درجة افتراضية ثابتة.",
+"Match quality and a data timestamp are required: if either is missing, the score is 0 and automation is blocked until data arrives. If there is no data to judge variance or anomalies, they are left out and the other weights scale up.": "جودة المطابقة والطابع الزمني للبيانات مطلوبان: إذا غاب أحدهما، تكون الدرجة 0 وتُحظر الأتمتة حتى تصل البيانات. وإذا لم توجد بيانات كافية للحكم على التباين أو الحالات الشاذة، فلا يُحتسبان في الدرجة وتزداد الأوزان الأخرى بالتناسب.",
 "Match rate": "معدل المطابقة",
 "Match-rate tracking": "تتبّع معدل المطابقة",
 "Mauritania": "موريتانيا",

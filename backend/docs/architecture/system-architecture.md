@@ -250,7 +250,8 @@ Client Request
          │               └─────────────────┘
          │
          ├──────────────→┌─────────────────┐
-         │               │  trust_scores   │
+         │               │  fact_signal_   │
+         │               │  health_daily   │
          │               │  (daily rollup) │
          │               └─────────────────┘
          │
@@ -300,7 +301,7 @@ Platform Webhook / API Poll
         → Validate & Normalize
         → Write to PostgreSQL (state)
         → Write to ClickHouse (events)
-        → Trigger Trust Score Recalculation
+        → Trigger Signal Health Recalculation
             → If score changed → Emit Event
                 → Autopilot Evaluator
                     → If action warranted → Queue Action
@@ -313,7 +314,7 @@ Platform Webhook / API Poll
 | Schedule | Task | Purpose |
 |----------|------|---------|
 | Every 5 min | Platform sync | Poll Meta/Google for fresh campaign data |
-| Every 15 min | Trust score rollup | Recalculate 5-component trust score |
+| Daily at 02:00 UTC | Signal health rollup | Aggregate the previous day's signals per platform |
 | Every 1 hour | Attribution variance | Compare platform-reported vs. GA4 revenue |
 | Daily at 00:00 | EMQ score calculation | Event Match Quality scoring |
 | Daily at 06:00 | Autopilot evaluation | Batch review campaigns for actions |
@@ -323,42 +324,33 @@ Platform Webhook / API Poll
 
 ## Trust Engine
 
-### 5-Component Scoring
+### Signal Health Score
 
-```
-Trust Score = weighted_average(
-    CAPI_Health       × 0.25,
-    Pixel_Firing      × 0.20,
-    Event_Match_Quality × 0.20,
-    Attribution_Variance × 0.20,
-    Autopilot_History × 0.15
-)
-```
+Signal health is a weighted score from 0 to 100, computed by `SignalHealthCalculator` in `backend/app/stratum/core/signal_health.py`:
 
-### Component Details
+| Component | Weight | With CDP score | What it measures |
+|-----------|--------|----------------|------------------|
+| **EMQ** | 40% | 36% | Event Match Quality reported by the ad platforms |
+| **Freshness** | 25% | 22.5% | How recently data arrived: full marks up to 24 hours, zero from 48 |
+| **Variance** | 20% | 18% | Gap between platform-reported and GA4 revenue |
+| **Anomaly** | 15% | 13.5% | Unusual movement in spend, conversions, CPA or ROAS |
+| **CDP** | - | 10% | CDP match quality, counted only when a score is supplied |
 
-| Component | Data Source | Threshold | Failure Mode |
-|-----------|-------------|-----------|--------------|
-| **CAPI Health** | Meta Conversions API deduplication rate | < 85% | Undercounted conversions |
-| **Pixel Firing** | Server-side vs. browser event ratio | < 70% | Signal loss |
-| **Event Match Quality** | Advanced matching coverage | < 80% | Poor attribution |
-| **Attribution Variance** | Platform revenue vs. GA4 | > 15% | Data discrepancy |
-| **Autopilot History** | Success rate of past actions | < 75% | Bad automation decisions |
+When a CDP score is supplied, it takes 10% and the other weights shrink proportionally, so the total stays 100%. If there is no data to judge variance or anomalies, they are left out and the other weights scale up.
 
 ### Trust Gate Logic
 
-```python
-class TrustGate:
-    def evaluate(self, action: Action, trust_score: int) -> GateResult:
-        if trust_score >= 90:
-            return GateResult(verdict="PASS", mode="automatic")
-        elif trust_score >= 70:
-            return GateResult(verdict="PASS", mode="supervised")
-        elif trust_score >= 50:
-            return GateResult(verdict="HOLD", mode="approval_required")
-        else:
-            return GateResult(verdict="BLOCK", mode="manual_only")
-```
+`TrustGate` in `backend/app/stratum/core/trust_gate.py` turns the score into a decision:
+
+| Signal health | Decision | Behavior |
+|---------------|----------|----------|
+| 70-100 | PASS | Automation may run once all other checks pass |
+| 40-69 | HOLD | Alert and hold; nothing runs automatically |
+| 0-39 | BLOCK | Manual intervention required |
+
+These are the defaults. High-risk actions, such as `increase_budget`, need 80 or more. Tenant settings can raise the thresholds but never lower them. If EMQ scores or the data timestamp are missing, the score is 0 and automation is blocked.
+
+Before executing, `backend/app/autopilot/gate.py` also checks the daily signal health rollup. It blocks when any platform is degraded or critical, or when there is no rollup from the last 2 days.
 
 ---
 
@@ -371,7 +363,7 @@ class TrustGate:
 │  MONITOR │ ─────────────→ │  QUEUED  │ ───────────→ │ EXECUTED │
 └──────────┘                └──────────┘               └──────────┘
      │                           │                          │
-     │ trust_score_drop          │ timeout                  │ rollback
+     │ signal_health_drop        │ timeout                  │ rollback
      ▼                           ▼                          ▼
 ┌──────────┐                ┌──────────┐               ┌──────────┐
 │  BLOCKED │                │ EXPIRED  │               │ REVERTED │
@@ -564,7 +556,7 @@ Git Push
 | API P95 Latency | < 200ms | ~150ms |
 | Dashboard Load | < 2s | ~1.8s |
 | Campaign Sync Latency | < 5 min | ~3 min |
-| Trust Score Recalculation | < 30s | ~20s |
+| Signal Health Recalculation | < 30s | ~20s |
 | Autopilot Action Latency | < 60s | ~45s |
 
 ---

@@ -16,7 +16,7 @@ Stratum AI is a multi-tenant revenue operating system with Trust-Gated Autopilot
 - Treat missing or stale signal data as blocked.
 - Preserve tenant scope, authorization, enforcement limits, idempotency, and audit logging for every mutation.
 - `backend/app/autopilot/gate.py` currently uses `70` and `40` directly, while tenant settings also store thresholds. Do not assume all paths honor per-tenant values; trace every consumer before changing threshold behavior and do not add more copies.
-- `backend/app/stratum/core/signal_health.py` weights EMQ 40%, freshness 25%, variance 20%, and anomaly 15%. With CDP enabled, base weights are proportionally reduced and CDP contributes 10%. Keep the total at `1.0` and test both modes.
+- `backend/app/stratum/core/signal_health.py` weights EMQ 40%, freshness 25%, variance 20%, and anomaly 15%. With CDP enabled, base weights are proportionally reduced and CDP contributes 10%. Variance or anomaly with no data is left out and the remaining weights scale up; missing EMQ or freshness scores 0. Keep the total at `1.0` and test every mode.
 
 ## Sources of truth
 

@@ -213,3 +213,91 @@ class TestFromEmqDrivers:
         )
         assert health.issues
         assert any("Event match rate low" in i for i in health.issues)
+
+
+# =============================================================================
+# Components with no data are left out of the score
+# =============================================================================
+def _history(days: int = 14) -> list[dict[str, float]]:
+    return [{"spend": 100.0 + i % 3, "conversions": 10.0} for i in range(days)]
+
+
+class TestUnmeasuredComponents:
+    def _calculate(self, calc, emq=8.0, **inputs):
+        return calc.calculate(
+            emq_scores=[emq], last_data_received=datetime.now(UTC), **inputs
+        )
+
+    def test_unmeasured_components_do_not_count(self, calc):
+        health = self._calculate(calc)
+
+        assert health.unmeasured_components == ["variance", "anomaly"]
+        # (80 x 0.40 + 100 x 0.25) / 0.65, with no 80 or 90 default mixed in.
+        assert health.overall_score == 87.6
+
+    def test_only_the_unmeasured_component_is_left_out(self, calc):
+        health = self._calculate(calc, platform_revenue=1000.0, ga4_revenue=1000.0)
+
+        assert health.unmeasured_components == ["anomaly"]
+        # (80 x 0.40 + 100 x 0.25 + 100 x 0.20) / 0.85
+        assert health.overall_score == 90.5
+
+    def test_fully_measured_score_uses_the_plain_weights(self, calc):
+        health = self._calculate(
+            calc,
+            platform_revenue=1000.0,
+            ga4_revenue=1000.0,
+            current_metrics={"spend": 101.0, "conversions": 10.0},
+            historical_metrics=_history(),
+        )
+
+        assert health.unmeasured_components == []
+        assert health.overall_score == 92.0
+
+    def test_cdp_still_counts_when_others_are_left_out(self, calc):
+        health = self._calculate(calc, cdp_emq_score=50.0)
+
+        # (80 x 0.36 + 100 x 0.225 + 50 x 0.10) / 0.685
+        assert health.overall_score == 82.1
+
+    def test_metrics_without_enough_values_are_unmeasured(self, calc):
+        """A present day is not enough: each metric needs seven past values."""
+        history = [{"spend": 100.0}] * 6 + [{"conversions": 10.0}] * 6
+        health = self._calculate(
+            calc, current_metrics={"spend": 900.0}, historical_metrics=history
+        )
+
+        assert "anomaly" in health.unmeasured_components
+
+    @pytest.mark.parametrize("emq", [4.0, 5.0, 6.0, 7.0, 8.0])
+    @pytest.mark.parametrize("hours", [1, 28, 32, 36, 47])
+    def test_leaving_defaults_out_never_opens_the_gate(self, calc, emq, hours):
+        """Missing data must not turn a score below a pass line into a pass."""
+        health = calc.calculate(
+            emq_scores=[emq],
+            last_data_received=datetime.now(UTC) - timedelta(hours=hours),
+        )
+        with_defaults = (
+            health.emq_score * 0.40 + health.freshness_score * 0.25 + 16.0 + 13.5
+        )
+        for pass_line in (70.0, 80.0):
+            if health.overall_score >= pass_line:
+                assert with_defaults >= pass_line
+
+    def test_exact_pass_line_is_not_lost_to_float_error(self, calc):
+        """(51.25 x 0.40 + 100 x 0.25) / 0.65 is exactly 70, which passes."""
+        health = self._calculate(calc, emq=5.125)
+
+        assert health.overall_score == 70.0
+        assert health.status == HealthStatus.HEALTHY.value
+
+    def test_missing_core_data_still_blocks(self, calc):
+        health = calc.calculate()
+
+        assert health.overall_score == 0.0
+        assert health.unmeasured_components == [
+            "emq",
+            "freshness",
+            "variance",
+            "anomaly",
+        ]

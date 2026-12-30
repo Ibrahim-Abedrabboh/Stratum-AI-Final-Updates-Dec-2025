@@ -239,6 +239,8 @@ class SignalHealth(BaseModel):
     )  # CDP EMQ integration
     status: str = "healthy"  # healthy, degraded, critical
     issues: list[str] = Field(default_factory=list)
+    # Components with no data behind them; their score is only a placeholder.
+    unmeasured_components: list[str] = Field(default_factory=list)
     last_updated: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     def is_autopilot_safe(self, threshold: float = 70.0) -> bool:
