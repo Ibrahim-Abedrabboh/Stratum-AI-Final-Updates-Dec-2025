@@ -1,7 +1,7 @@
 # =============================================================================
 # Stratum AI - callers of the signal health calculator
 # =============================================================================
-"""The autopilot runner, TrustGatedAutopilot and data sync passed the calculator arguments
+"""TrustGatedAutopilot and data sync passed the calculator arguments
 it does not accept, so every call raised TypeError.
 
 Beyond not crashing, both must keep failing closed: estimated match quality,
@@ -24,7 +24,7 @@ from app.stratum.models import (
     Platform,
     UnifiedCampaign,
 )
-from app.stratum.workers import automation_runner, data_sync
+from app.stratum.workers import data_sync
 
 pytestmark = pytest.mark.unit
 
@@ -112,80 +112,6 @@ class TestTrustGatedAutopilot:
 
         assert normal.signal_health.anomaly_score == 100.0
         assert spike.signal_health.anomaly_score < 100.0
-
-
-class TestRunAutopilotForAccount:
-    @pytest.fixture
-    def run(self, monkeypatch):
-        import app.stratum.adapters.registry as registry
-
-        seen = SimpleNamespace(health=[], dispatched=[])
-        real_evaluate = automation_runner.AutopilotEngine.evaluate_campaign
-
-        async def spy(self, **kwargs):
-            seen.health.append(kwargs["signal_health"])
-            return await real_evaluate(self, **kwargs)
-
-        monkeypatch.setattr(automation_runner.AutopilotEngine, "evaluate_campaign", spy)
-        monkeypatch.setattr(
-            automation_runner.execute_action,
-            "delay",
-            lambda **kwargs: seen.dispatched.append(kwargs),
-        )
-
-        def _run(emq_scores):
-            campaign = UnifiedCampaign(
-                platform=Platform.META,
-                account_id="act_1",
-                campaign_id="c-1",
-                campaign_name="Campaign",
-                status=EntityStatus.ACTIVE,
-                daily_budget=100.0,
-            )
-
-            class FakeAdapter:
-                async def get_campaigns(self, account_id):
-                    return [campaign]
-
-                async def get_emq_scores(self, account_id):
-                    return emq_scores
-
-                async def get_metrics(self, date_start, date_end, **kwargs):
-                    metrics = _metrics()
-                    metrics.date_start, metrics.date_end = date_start, date_end
-                    return {"c-1": metrics}
-
-                async def get_adsets(self, account_id, campaign_id):
-                    return []
-
-                async def cleanup(self):
-                    return None
-
-            async def fake_get_adapter(platform, credentials):
-                return FakeAdapter()
-
-            monkeypatch.setattr(registry, "get_adapter", fake_get_adapter)
-            result = automation_runner.run_autopilot_for_account.run(
-                "meta", "act_1", {}, {}
-            )
-            return result, seen
-
-        return _run
-
-    def test_scores_the_campaign_instead_of_crashing(self, run):
-        result, seen = run([_emq(9.0)])
-
-        assert "error" not in result
-        assert result["rules_evaluated"] > 0
-        assert [h.emq_score for h in seen.health] == [90.0]
-        assert seen.health[0].status == "healthy"
-
-    def test_estimated_quality_blocks_and_dispatches_nothing(self, run):
-        result, seen = run([_emq(9.0, True)])
-
-        assert "error" not in result
-        assert seen.health[0].overall_score == 0.0
-        assert seen.dispatched == []
 
 
 class TestDataSyncTasks:

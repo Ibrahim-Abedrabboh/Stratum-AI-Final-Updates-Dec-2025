@@ -8,7 +8,7 @@ and they disagreed:
 
 * ``tasks.apply_actions_queue.check_signal_health`` — correct: reads the
   tenant's rollup, fails closed on missing data.
-* ``stratum.workers.automation_runner.execute_action`` — blocked only below 40,
+* ``stratum.workers.automation_runner`` (since removed) — blocked only below 40,
   executing through the 40-69 DEGRADED band that policy says to hold, and
   trusted a health score handed to it by its caller rather than measuring one.
 * ``workers.tasks.rules._execute_action`` — no gate at all.
