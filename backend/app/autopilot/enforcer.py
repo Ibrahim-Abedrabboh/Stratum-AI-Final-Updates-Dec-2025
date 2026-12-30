@@ -551,6 +551,15 @@ class AutopilotEnforcer:
 
         # Get strictest mode from violations
         strictest_mode = self._get_strictest_mode(violations, settings.default_mode)
+        if (
+            strictest_mode == EnforcementMode.ADVISORY
+            and settings.default_mode != EnforcementMode.ADVISORY
+            and is_high_risk_action(action_type)
+        ):
+            # TRUST-004 still applies: breaking only warn-only rules must not
+            # skip the confirmation that breaking no rule would require.
+            strictest_mode = EnforcementMode.SOFT_BLOCK
+            warnings.append(f"{action_type} is a high-risk action")
 
         for v in violations:
             warnings.append(v.get("message", str(v.get("type"))))
