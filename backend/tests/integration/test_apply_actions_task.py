@@ -172,6 +172,16 @@ def seeded(sync_engine):
             row.autopilot_frozen = frozen
         session.commit()
 
+    def set_mode(mode: str) -> None:
+        """Set the tenant's enforcement mode for the worker's own session."""
+        from app.models.autopilot import EnforcementMode as DBMode
+        from app.models.autopilot import TenantEnforcementSettings
+
+        session.add(
+            TenantEnforcementSettings(tenant_id=tenant.id, default_mode=DBMode(mode))
+        )
+        session.commit()
+
     # The signal-health gate now fails CLOSED on no recent data (P0 TRUST-001),
     # so a tenant with no rollup would defer every action. Seed a healthy rollup
     # (trust_layer's enum spells it OK, not HEALTHY) for today by default; tests
@@ -185,6 +195,7 @@ def seeded(sync_engine):
         "add_action": add_action,
         "add_health_row": add_health_row,
         "set_frozen": set_frozen,
+        "set_mode": set_mode,
         "session": session,
     }
 
@@ -516,3 +527,211 @@ class TestRollbackAction:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+# =============================================================================
+# Advisory mode: recommends, never runs
+# =============================================================================
+
+
+class TestAdvisoryNeverRuns:
+    """These use the real enforcer, unlike the tests above."""
+
+    @staticmethod
+    def _run(task, **kwargs):
+        execute = AsyncMock()
+        with (
+            patch.object(mod, "publish_action_status_update", AsyncMock()),
+            patch.dict(mod.PLATFORM_EXECUTORS, {"meta": AsyncMock()}),
+        ):
+            mod.PLATFORM_EXECUTORS["meta"].execute_action = execute
+            result = task.apply(kwargs=kwargs).get()
+        return result, execute
+
+    def _assert_back_in_queue(self, seeded, action_id):
+        row = reload_action(seeded["session"], action_id)
+        assert row.status == "queued"  # still a recommendation, not a failure
+        assert row.approved_at is None
+        assert row.approved_by_user_id is None
+        assert "Advisory" in row.error
+
+    def test_approved_action_goes_back_to_the_queue(self, seeded):
+        seeded["set_mode"]("advisory")
+        action_id = seeded["add_action"](
+            action_type="budget_decrease",
+            approved_at=datetime.now(timezone.utc),
+            approved_by_user_id=seeded["user_id"],
+        )
+
+        result, execute = self._run(
+            mod.apply_single_action, action_id=str(action_id), user_id=1
+        )
+
+        assert result["status"] == "blocked"
+        execute.assert_not_called()
+        self._assert_back_in_queue(seeded, action_id)
+
+    def test_queue_sweep_runs_nothing(self, seeded):
+        seeded["set_mode"]("advisory")
+        action_id = seeded["add_action"](action_type="budget_decrease")
+
+        _result, execute = self._run(
+            mod.apply_actions_queue, tenant_id=seeded["tenant_id"]
+        )
+
+        execute.assert_not_called()
+        self._assert_back_in_queue(seeded, action_id)
+
+    @pytest.mark.parametrize("task_name", ["single", "sweep"])
+    def test_hold_drops_an_earlier_confirmation(self, seeded, task_name):
+        """An admin's confirmation given before the switch to Advisory must not
+        let a later approval run the action without a new one."""
+        from app.models.autopilot import EnforcementMode as DBMode
+        from app.models.autopilot import TenantEnforcementSettings
+
+        session = seeded["session"]
+        seeded["set_mode"]("advisory")
+        action_id = seeded["add_action"](
+            action_type="budget_increase",
+            enforcement_confirmed_at=datetime.now(timezone.utc),
+            enforcement_confirmed_by_user_id=seeded["user_id"],
+        )
+
+        def run():
+            if task_name == "single":
+                return self._run(
+                    mod.apply_single_action, action_id=str(action_id), user_id=1
+                )
+            return self._run(mod.apply_actions_queue, tenant_id=seeded["tenant_id"])
+
+        run()
+
+        self._assert_back_in_queue(seeded, action_id)
+        row = reload_action(session, action_id)
+        assert row.enforcement_confirmed_at is None
+        assert row.enforcement_confirmed_by_user_id is None
+
+        # Back in Soft Block, a manager's approval alone is not enough.
+        session.query(TenantEnforcementSettings).filter_by(
+            tenant_id=seeded["tenant_id"]
+        ).update({"default_mode": DBMode.SOFT_BLOCK})
+        row.status = "approved"
+        session.commit()
+
+        _result, execute = run()
+
+        execute.assert_not_called()
+        assert reload_action(session, action_id).status == "pending_approval"
+
+    def test_sweep_writes_a_hold_in_its_own_tenant(self, seeded):
+        """Under RLS a held action must be written before the sweep moves on.
+        Written later, in the next tenant's scope, its UPDATE matches no row
+        and the whole sweep fails."""
+        from sqlalchemy import event, text
+
+        from app.base_models import Tenant
+
+        session = seeded["session"]
+        seeded["set_mode"]("advisory")
+        held_id = seeded["add_action"](action_type="budget_decrease")
+
+        other = Tenant(name="Next Tenant", slug=f"exec-next-{uuid.uuid4().hex[:10]}")
+        session.add(other)
+        session.commit()
+        health = FactSignalHealthDaily(
+            tenant_id=other.id,
+            date=datetime.now(timezone.utc).date(),
+            platform="meta",
+            status=SignalHealthStatus.OK,
+        )
+        session.add(health)
+        session.commit()
+        next_id = seeded["add_action"](
+            action_type="budget_decrease", tenant_id=other.id
+        )
+
+        def restricted_role(_session, _transaction, connection):
+            connection.execute(text("SET LOCAL ROLE stratum_app"))
+
+        execute = AsyncMock(
+            return_value={"success": True, "after_value": {}, "platform_response": {}}
+        )
+        event.listen(Session, "after_begin", restricted_role)
+        try:
+            with (
+                patch.object(mod, "publish_action_status_update", AsyncMock()),
+                patch.dict(mod.PLATFORM_EXECUTORS, {"meta": AsyncMock()}),
+            ):
+                mod.PLATFORM_EXECUTORS["meta"].execute_action = execute
+                result = mod.apply_actions_queue.apply().get()
+            swept = result["status"]
+        except Exception as exc:  # noqa: BLE001 - asserted below, after cleanup
+            swept = repr(exc)
+        finally:
+            event.remove(Session, "after_begin", restricted_role)
+
+        next_status = reload_action(session, next_id).status
+        session.delete(session.get(FactActionsQueue, next_id))
+        session.delete(session.get(FactSignalHealthDaily, health.id))
+        session.commit()
+        session.execute(
+            text("DELETE FROM tenant_enforcement_settings WHERE tenant_id = :t"),
+            {"t": other.id},
+        )
+        session.execute(text("DELETE FROM tenants WHERE id = :t"), {"t": other.id})
+        session.commit()
+
+        assert swept == "success"
+        assert next_status == "applied"
+        execute.assert_called_once()
+        self._assert_back_in_queue(seeded, held_id)
+
+    def test_reading_the_mode_never_creates_the_settings_row(self, seeded):
+        """Two first requests must not race to insert the tenant's only
+        settings row: the loser would fail on the unique tenant_id."""
+        from sqlalchemy import text
+
+        from app.autopilot.enforcer import AutopilotEnforcer
+        from app.db.session import async_session_factory
+        from app.db.tenant_context import set_current_tenant
+        from app.models.autopilot import TenantEnforcementSettings
+
+        session = seeded["session"]
+
+        async def _is_advisory():
+            set_current_tenant(seeded["tenant_id"])
+            async with async_session_factory() as db:
+                await db.execute(text("SET LOCAL lock_timeout = '1s'"))
+                return await AutopilotEnforcer(db).is_advisory(seeded["tenant_id"])
+
+        # The other request has inserted the row and not committed yet.
+        session.add(TenantEnforcementSettings(tenant_id=seeded["tenant_id"]))
+        session.flush()
+        try:
+            assert asyncio.run(_is_advisory()) is False
+        finally:
+            session.rollback()
+
+    @pytest.mark.parametrize(
+        ("mode", "allowed"), [("advisory", False), ("soft_block", True)]
+    )
+    def test_shared_execution_gate(self, seeded, sync_engine, mode, allowed):
+        """The rules engine and automation runner ask this gate, not the enforcer."""
+        from app.autopilot.gate import (
+            evaluate_execution_gate,
+            evaluate_execution_gate_sync,
+        )
+        from app.db.session import async_session_factory
+        from app.db.tenant_context import set_current_tenant
+
+        seeded["set_mode"](mode)
+
+        async def _async_gate():
+            set_current_tenant(seeded["tenant_id"])
+            async with async_session_factory() as db:
+                return await evaluate_execution_gate(db, seeded["tenant_id"])
+
+        with Session(bind=sync_engine) as db:
+            decision = evaluate_execution_gate_sync(db, seeded["tenant_id"])
+        assert decision.allowed is allowed
+        assert asyncio.run(_async_gate()).allowed is allowed

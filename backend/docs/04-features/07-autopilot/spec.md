@@ -113,7 +113,7 @@ class TenantEnforcementSettings:
     enforcement_enabled: bool = True
 
     # Default mode
-    default_mode: EnforcementMode = ADVISORY
+    default_mode: EnforcementMode = SOFT_BLOCK
 
     # Budget thresholds
     max_daily_budget: float | None
@@ -183,7 +183,7 @@ class EnforcementAuditLog:
 
 ```python
 class EnforcementMode(str, Enum):
-    ADVISORY = "advisory"      # Warn only, no blocking
+    ADVISORY = "advisory"      # Recommend only; a rule set to this only warns
     SOFT_BLOCK = "soft_block"  # Warn + require confirmation
     HARD_BLOCK = "hard_block"  # Prevent action via API
 ```

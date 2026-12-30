@@ -7560,7 +7560,7 @@
 "Wait a few minutes for collectors to begin pulling metrics and events.": "انتظر بضع دقائق حتى تبدأ أدوات الجمع بسحب المقاييس والأحداث.",
 "Waiting for reviewer approval": "بانتظار موافقة المراجع",
 "Warn and require user confirmation": "التحذير مع اشتراط تأكيد المستخدم",
-"Warn only, no blocking actions": "تحذير فقط، دون إجراءات حظر",
+"Recommend only, never run an action": "توصية فقط، دون تنفيذ أي إجراء",
 "Warning": "تحذير",
 "Waste Prevented": "الهدر الذي تم تجنبه",
 "Watch": "مراقبة",

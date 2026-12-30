@@ -350,7 +350,7 @@ Get enforcement settings.
       ]
     },
     "modes": {
-      "advisory": "Warn only, no blocking",
+      "advisory": "Recommend only, never run an action",
       "soft_block": "Warn + require confirmation to proceed",
       "hard_block": "Prevent action via API, log override attempts"
     }

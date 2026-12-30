@@ -99,7 +99,7 @@ class GateDecision(str, Enum):
 |------------|-----------|-----------------|
 | **High-Risk** | 80+ | `increase_budget`, `launch_new_campaigns`, `expand_targeting` |
 | **Standard** | 70+ | `update_budget`, `update_bid`, `update_status` |
-| **Conservative** | 60+ | `pause_underperforming`, `reduce_budget`, `reduce_bid` |
+| **Conservative** | 70+ | `pause_underperforming`, `reduce_budget`, `reduce_bid` |
 | **Always Allowed** | Any | `pause_all`, `emergency_stop` |
 
 ### 3. Autopilot Engine
@@ -140,7 +140,7 @@ class TrustGateConfig:
     pass_threshold: float = 70.0       # Score >= 70 allows execution
     hold_threshold: float = 40.0       # Score 40-69 holds for review
     high_risk_threshold: float = 80.0  # Higher threshold for risky actions
-    conservative_threshold: float = 60.0  # Lower for safe actions
+    conservative_threshold: float = 70.0  # Risk-reducing actions; never below the pass line
 
     high_risk_actions: list[str] = [
         "increase_budget",
@@ -298,23 +298,25 @@ Based on signal health, the system operates in different modes:
 
 | Mode | Score Range | Allowed Actions |
 |------|-------------|-----------------|
-| **Normal** | 70+ | All actions enabled |
-| **Limited** | 60-69 | Conservative actions only |
-| **Cuts Only** | 40-59 | Pause/reduce actions only |
+| **Normal** | 70+ | Standard and conservative actions |
+| **Limited** | 60-69 | None run automatically; held for review |
+| **Cuts Only** | 40-59 | None run automatically; held for review |
 | **Frozen** | <40 | No automation |
+
+High-risk actions need 80 even in Normal mode. `pause_all` and `emergency_stop` are always allowed.
 
 ```python
 def get_autopilot_mode(signal_health: SignalHealth) -> tuple[str, str]:
     score = signal_health.overall_score
 
     if score >= 80:
-        return "normal", "Signal health excellent - full autopilot"
+        return "normal", "Signal health excellent - full autopilot enabled"
     elif score >= 70:
         return "normal", "Signal health good - autopilot enabled"
     elif score >= 60:
-        return "limited", "Signal health degraded - conservative only"
+        return "limited", "Signal health below 70 - automatic actions held for review"
     elif score >= 40:
-        return "cuts_only", "Signal health low - pause/reduce only"
+        return "cuts_only", "Signal health low - automatic actions held for review"
     else:
         return "frozen", "Signal health critical - automation frozen"
 ```
