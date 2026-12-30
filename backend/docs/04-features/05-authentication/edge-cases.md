@@ -325,6 +325,22 @@ if not user or user.is_deleted:
 
 ---
 
+### 16. Refresh After a Workspace Switch
+
+**Scenario**: User switches to another workspace, and the access token expires.
+
+**Behavior**:
+- The refresh token's `tenant_id` claim names the workspace the session is in.
+  `POST /auth/refresh` issues the new tokens for that workspace, not the home one.
+- The role is read again on every refresh: `users.role` at home, the membership
+  role elsewhere.
+- If the membership was removed or the workspace deleted, refresh ends the
+  session with 401. It does not fall back to the home workspace, because the UI
+  would still show the other one.
+- Refresh tokens issued before the claim existed go to the home workspace.
+
+---
+
 ## Known Limitations
 
 ### 1. Session revocation depends on Redis
