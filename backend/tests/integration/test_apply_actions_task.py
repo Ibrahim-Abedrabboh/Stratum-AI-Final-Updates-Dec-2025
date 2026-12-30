@@ -582,6 +582,73 @@ class TestAdvisoryNeverRuns:
         execute.assert_not_called()
         self._assert_back_in_queue(seeded, action_id)
 
+    @pytest.mark.parametrize("task_name", ["single", "sweep"])
+    def test_hold_drops_an_earlier_confirmation(self, seeded, task_name):
+        """An admin's confirmation given before the switch to Advisory must not
+        let a later approval run the action without a new one."""
+        from app.models.autopilot import EnforcementMode as DBMode
+        from app.models.autopilot import TenantEnforcementSettings
+
+        session = seeded["session"]
+        seeded["set_mode"]("advisory")
+        action_id = seeded["add_action"](
+            action_type="budget_increase",
+            enforcement_confirmed_at=datetime.now(timezone.utc),
+            enforcement_confirmed_by_user_id=seeded["user_id"],
+        )
+
+        def run():
+            if task_name == "single":
+                return self._run(
+                    mod.apply_single_action, action_id=str(action_id), user_id=1
+                )
+            return self._run(mod.apply_actions_queue, tenant_id=seeded["tenant_id"])
+
+        run()
+
+        self._assert_back_in_queue(seeded, action_id)
+        row = reload_action(session, action_id)
+        assert row.enforcement_confirmed_at is None
+        assert row.enforcement_confirmed_by_user_id is None
+
+        # Back in Soft Block, a manager's approval alone is not enough.
+        session.query(TenantEnforcementSettings).filter_by(
+            tenant_id=seeded["tenant_id"]
+        ).update({"default_mode": DBMode.SOFT_BLOCK})
+        row.status = "approved"
+        session.commit()
+
+        _result, execute = run()
+
+        execute.assert_not_called()
+        assert reload_action(session, action_id).status == "pending_approval"
+
+    def test_reading_the_mode_never_creates_the_settings_row(self, seeded):
+        """Two first requests must not race to insert the tenant's only
+        settings row: the loser would fail on the unique tenant_id."""
+        from sqlalchemy import text
+
+        from app.autopilot.enforcer import AutopilotEnforcer
+        from app.db.session import async_session_factory
+        from app.db.tenant_context import set_current_tenant
+        from app.models.autopilot import TenantEnforcementSettings
+
+        session = seeded["session"]
+
+        async def _is_advisory():
+            set_current_tenant(seeded["tenant_id"])
+            async with async_session_factory() as db:
+                await db.execute(text("SET LOCAL lock_timeout = '1s'"))
+                return await AutopilotEnforcer(db).is_advisory(seeded["tenant_id"])
+
+        # The other request has inserted the row and not committed yet.
+        session.add(TenantEnforcementSettings(tenant_id=seeded["tenant_id"]))
+        session.flush()
+        try:
+            assert asyncio.run(_is_advisory()) is False
+        finally:
+            session.rollback()
+
     @pytest.mark.parametrize(
         ("mode", "allowed"), [("advisory", False), ("soft_block", True)]
     )

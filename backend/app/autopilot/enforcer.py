@@ -867,9 +867,24 @@ class AutopilotEnforcer:
         )
 
     async def is_advisory(self, tenant_id: int) -> bool:
-        """Return True when the tenant's mode never runs actions."""
-        settings = await self.get_settings(tenant_id)
-        return settings.default_mode == EnforcementMode.ADVISORY
+        """Return True when the tenant's mode never runs actions.
+
+        Reads the mode without ``get_settings``, which inserts the default row
+        when there is none: two first requests would race on the unique
+        ``tenant_id``. No row means Soft Block, as in ``get_settings``.
+        """
+        if self.db is None or tenant_id in self._settings_cache:
+            settings = await self.get_settings(tenant_id)
+            return settings.default_mode == EnforcementMode.ADVISORY
+
+        mode = (
+            await self.db.execute(
+                select(TenantEnforcementSettingsDB.default_mode).where(
+                    TenantEnforcementSettingsDB.tenant_id == tenant_id
+                )
+            )
+        ).scalar_one_or_none()
+        return mode == EnforcementMode.ADVISORY
 
     async def is_frozen(self, tenant_id: int) -> bool:
         """Return True when autopilot execution is frozen for the tenant.

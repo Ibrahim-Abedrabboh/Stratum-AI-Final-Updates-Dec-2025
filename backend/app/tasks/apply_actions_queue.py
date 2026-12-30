@@ -1351,9 +1351,12 @@ def _record_enforcement_block(action, enforcement: "EnforcementResult") -> str:
         # confirm-and-execute flow.
         action.confirmation_token = enforcement.confirmation_token
     if enforcement.recommend_only:
-        # Running it later needs a fresh approval.
+        # Running it later needs a fresh approval, and a fresh confirmation if
+        # it is soft-blocked: an earlier one must not carry over.
         action.approved_by_user_id = None
         action.approved_at = None
+        action.enforcement_confirmed_at = None
+        action.enforcement_confirmed_by_user_id = None
     return mode
 
 
