@@ -14,15 +14,17 @@ import secrets
 from datetime import UTC, datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.permissions import require_super_admin
+from app.base_models import AuditAction, AuditLog
+from app.core.client_ip import get_client_ip
 from app.core.logging import get_logger
 from app.db.session import get_async_session
-from app.models import APIKey
+from app.models import APIKey, Tenant
 from app.schemas.response import APIResponse
 
 router = APIRouter(
@@ -113,6 +115,89 @@ def mask_key(prefix: str) -> str:
     return f"{prefix}{'•' * 28}..."
 
 
+# Superadmins (the router requires one) act across every tenant. Without this
+# parameter the routes only ever saw the tenant in the caller's own token, so
+# a leaked key in another workspace could not be found or stopped there.
+_TargetTenant = Query(
+    default=None,
+    ge=1,
+    le=2_147_483_647,
+    description="Workspace to act in; defaults to the caller's own.",
+)
+
+
+async def _target_tenant(
+    request: Request, db: AsyncSession, tenant_id: Optional[int]
+) -> int:
+    """
+    The tenant a key-management request acts in.
+
+    The caller's own tenant unless ``tenant_id`` names another live (not
+    deleted) workspace. Isolation comes from the explicit ``tenant_id`` filter
+    on every query: ``require_super_admin`` has verified the caller against the
+    database, which lifts row-level security for the request, so the database
+    no longer filters by tenant here.
+
+    The caller's token must name a workspace of its own even when targeting
+    another, as before this parameter existed; the audit middleware files the
+    request under it.
+    """
+    user_id = getattr(request.state, "user_id", None)
+    own_tenant_id = getattr(request.state, "tenant_id", None)
+    if not user_id or not own_tenant_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
+    if tenant_id is None or tenant_id == own_tenant_id:
+        return int(own_tenant_id)
+
+    exists = await db.execute(
+        select(Tenant.id).where(Tenant.id == tenant_id, Tenant.is_deleted.is_(False))
+    )
+    if exists.scalar_one_or_none() is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workspace not found",
+        )
+    return tenant_id
+
+
+def _audit_in_other_tenant(
+    request: Request,
+    db: AsyncSession,
+    tenant_id: int,
+    action: AuditAction,
+    api_key: APIKey,
+    new_value: Optional[dict] = None,
+) -> None:
+    """
+    Record a change made from another workspace in the key's own workspace.
+
+    The audit middleware files every request under the caller's token tenant,
+    so without this row the workspace whose key was changed would have no
+    record of it.
+    """
+    if tenant_id == getattr(request.state, "tenant_id", None):
+        return
+    db.add(
+        AuditLog(
+            tenant_id=tenant_id,
+            user_id=request.state.user_id,
+            action=action,
+            resource_type="api_key",
+            resource_id=str(api_key.id),
+            old_value={"owner_id": api_key.user_id, "name": api_key.name},
+            new_value=new_value,
+            # Truncated to the column sizes: an oversized header must never
+            # make the revocation itself fail.
+            ip_address=get_client_ip(request)[:45],
+            user_agent=request.headers.get("User-Agent", "")[:500] or None,
+            request_id=request.headers.get("X-Request-ID", "")[:100] or None,
+        )
+    )
+
+
 # =============================================================================
 # Endpoints
 # =============================================================================
@@ -121,6 +206,7 @@ def mask_key(prefix: str) -> str:
 @router.get("", response_model=APIResponse[list[APIKeyResponse]])
 async def list_api_keys(
     request: Request,
+    tenant_id: Optional[int] = _TargetTenant,
     db: AsyncSession = Depends(get_async_session),
 ) -> APIResponse[list[APIKeyResponse]]:
     """
@@ -128,16 +214,10 @@ async def list_api_keys(
 
     Superadmins (the router requires one) manage all keys in the tenant they
     act in, so a disabled user's keys can be found and stopped by anyone
-    allowed to manage keys, not only by their creator.
+    allowed to manage keys, not only by their creator. ``?tenant_id=`` lists
+    another workspace's keys.
     """
-    user_id = getattr(request.state, "user_id", None)
-    tenant_id = getattr(request.state, "tenant_id", None)
-
-    if not user_id or not tenant_id:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated",
-        )
+    tenant_id = await _target_tenant(request, db, tenant_id)
 
     result = await db.execute(
         select(APIKey)
@@ -328,19 +408,17 @@ async def regenerate_api_key(
 async def delete_api_key(
     request: Request,
     key_id: int,
+    tenant_id: Optional[int] = _TargetTenant,
     db: AsyncSession = Depends(get_async_session),
 ) -> None:
     """
-    Delete (revoke) an API key in the current tenant, whoever created it.
-    """
-    user_id = getattr(request.state, "user_id", None)
-    tenant_id = getattr(request.state, "tenant_id", None)
+    Delete (revoke) an API key, whoever created it.
 
-    if not user_id or not tenant_id:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated",
-        )
+    Acts in the caller's own workspace, or in the one named by ``?tenant_id=``;
+    a change made there is also audited there.
+    """
+    user_id = request.state.user_id
+    tenant_id = await _target_tenant(request, db, tenant_id)
 
     # Find the key
     result = await db.execute(
@@ -359,6 +437,7 @@ async def delete_api_key(
             detail="API key not found",
         )
 
+    _audit_in_other_tenant(request, db, tenant_id, AuditAction.DELETE, api_key)
     await db.delete(api_key)
     await db.commit()
 
@@ -371,20 +450,16 @@ async def delete_api_key(
 async def deactivate_api_key(
     request: Request,
     key_id: int,
+    tenant_id: Optional[int] = _TargetTenant,
     db: AsyncSession = Depends(get_async_session),
 ) -> APIResponse[APIKeyResponse]:
     """
-    Deactivate an API key in the current tenant without deleting it, whoever
-    created it.
-    """
-    user_id = getattr(request.state, "user_id", None)
-    tenant_id = getattr(request.state, "tenant_id", None)
+    Deactivate an API key without deleting it, whoever created it.
 
-    if not user_id or not tenant_id:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated",
-        )
+    Acts in the caller's own workspace, or in the one named by ``?tenant_id=``;
+    a change made there is also audited there.
+    """
+    tenant_id = await _target_tenant(request, db, tenant_id)
 
     result = await db.execute(
         select(APIKey).where(
@@ -403,6 +478,9 @@ async def deactivate_api_key(
         )
 
     api_key.is_active = False
+    _audit_in_other_tenant(
+        request, db, tenant_id, AuditAction.UPDATE, api_key, {"is_active": False}
+    )
     await db.commit()
 
     return APIResponse(
