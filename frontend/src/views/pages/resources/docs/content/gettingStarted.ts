@@ -41,7 +41,7 @@ export const gettingStartedArticles: DocArticle[] = [
       { type: 'heading', text: 'Step 3 — Watch signal health populate' },
       {
         type: 'paragraph',
-        text: 'Signal Health is a composite 0–100 score of how reliable your data is right now. It blends Event Match Quality, API health, event loss, platform stability, and data quality. Give it 15–30 minutes after connecting to settle.',
+        text: 'Signal Health is a composite 0–100 score of how reliable your data is right now. It blends Event Match Quality, data freshness, revenue variance, and anomaly detection. Give it 15–30 minutes after connecting to settle.',
       },
       {
         type: 'callout',

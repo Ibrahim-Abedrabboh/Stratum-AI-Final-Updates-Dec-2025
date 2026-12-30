@@ -540,10 +540,9 @@ export function getPlatformConnections(): PlatformConnection[] {
 export interface SignalHealthDetail {
   overall: number
   emq: number
-  apiHealth: number
-  eventLoss: number
-  platformStability: number
-  dataQuality: number
+  freshness: number
+  variance: number
+  anomaly: number
   status: 'PASS' | 'HOLD' | 'BLOCK'
 }
 
@@ -551,24 +550,22 @@ export function getSignalHealth(): SignalHealthDetail {
   const timeSeed = Math.floor(Date.now() / 5000) // every 5 seconds
 
   const emq = Math.min(100, Math.max(55, Math.round(gaussianRandom(82, 5, timeSeed))))
-  const apiHealth = Math.min(100, Math.max(60, Math.round(gaussianRandom(90, 4, timeSeed + 1))))
-  const eventLoss = Math.min(100, Math.max(50, Math.round(gaussianRandom(85, 6, timeSeed + 2))))
-  const platformStability = Math.min(100, Math.max(55, Math.round(gaussianRandom(88, 5, timeSeed + 3))))
-  const dataQuality = Math.min(100, Math.max(60, Math.round(gaussianRandom(87, 4, timeSeed + 4))))
+  const freshness = Math.min(100, Math.max(60, Math.round(gaussianRandom(90, 4, timeSeed + 1))))
+  const variance = Math.min(100, Math.max(50, Math.round(gaussianRandom(85, 6, timeSeed + 2))))
+  const anomaly = Math.min(100, Math.max(55, Math.round(gaussianRandom(88, 5, timeSeed + 3))))
 
-  // Weighted score as per CLAUDE.md
+  // Same weights as SignalHealthConfig in the backend.
   const overall = Math.round(
-    emq * 0.35 +
-    apiHealth * 0.25 +
-    eventLoss * 0.20 +
-    platformStability * 0.10 +
-    dataQuality * 0.10
+    emq * 0.40 +
+    freshness * 0.25 +
+    variance * 0.20 +
+    anomaly * 0.15
   )
 
   const status: 'PASS' | 'HOLD' | 'BLOCK' =
     overall >= 70 ? 'PASS' : overall >= 40 ? 'HOLD' : 'BLOCK'
 
-  return { overall, emq, apiHealth, eventLoss, platformStability, dataQuality, status }
+  return { overall, emq, freshness, variance, anomaly, status }
 }
 
 // ============================================================================
