@@ -8,6 +8,7 @@
  */
 
 import { useMemo, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/primitives/Card'
 import { StatusPill, type StatusPillVariant } from '@/components/primitives/StatusPill'
 import {
@@ -79,6 +80,7 @@ function ActionChips({ actions, restricted }: { actions: string[]; restricted?: 
 }
 
 export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
+  const { t } = useTranslation()
   const { data, isLoading, isError, refetch } = useTrustGateStatus(tenantId)
   const evaluate = useEvaluateTrustGate(tenantId)
 
@@ -98,12 +100,18 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
   // Signal-health components, worst-first. Numeric values only: the map is
   // typed Record<string, number> but comes straight off the wire, so a
   // non-numeric entry should be skipped rather than rendered as NaN.
+  // Unmeasured components go last: their score is a default, not a finding.
   const componentRows = useMemo(() => {
     const raw = data?.signal_health?.components ?? {}
+    const unmeasured = new Set(data?.signal_health?.unmeasured_components ?? [])
     return Object.entries(raw)
       .filter(([, value]) => typeof value === 'number' && Number.isFinite(value))
-      .map(([name, score]) => ({ name, score: score as number }))
-      .sort((a, b) => a.score - b.score)
+      .map(([name, score]) => ({
+        name,
+        score: score as number,
+        measured: !unmeasured.has(name),
+      }))
+      .sort((a, b) => Number(b.measured) - Number(a.measured) || a.score - b.score)
   }, [data])
 
   const handleEvaluate = (event: FormEvent<HTMLFormElement>) => {
@@ -211,32 +219,43 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
               Contributing signals
             </h4>
             <ul className="space-y-1">
-              {componentRows.map(({ name, score }) => (
+              {componentRows.map(({ name, score, measured }) => (
                 <li key={name} className="flex items-baseline justify-between gap-3 text-sm">
                   <span data-slot="component-name" className="capitalize text-foreground">
                     {name}
                   </span>
-                  <span className="flex items-baseline gap-2">
-                    <span className="font-mono tabular-nums text-foreground">
-                      {Math.round(score)}
-                    </span>
-                    <StatusPill
-                      size="sm"
-                      variant={
-                        score >= data.thresholds.pass_threshold
-                          ? 'healthy'
+                  {measured ? (
+                    <span className="flex items-baseline gap-2">
+                      <span className="font-mono tabular-nums text-foreground">
+                        {Math.round(score)}
+                      </span>
+                      <StatusPill
+                        size="sm"
+                        variant={
+                          score >= data.thresholds.pass_threshold
+                            ? 'healthy'
+                            : score >= data.thresholds.hold_threshold
+                              ? 'degraded'
+                              : 'unhealthy'
+                        }
+                      >
+                        {score >= data.thresholds.pass_threshold
+                          ? 'Pass'
                           : score >= data.thresholds.hold_threshold
-                            ? 'degraded'
-                            : 'unhealthy'
-                      }
-                    >
-                      {score >= data.thresholds.pass_threshold
-                        ? 'Pass'
-                        : score >= data.thresholds.hold_threshold
-                          ? 'Hold'
-                          : 'Block'}
-                    </StatusPill>
-                  </span>
+                            ? 'Hold'
+                            : 'Block'}
+                      </StatusPill>
+                    </span>
+                  ) : (
+                    <span className="flex items-baseline gap-2">
+                      <span className="text-muted-foreground">
+                        {t('trustGatePanel.defaultScore', { score: Math.round(score) })}
+                      </span>
+                      <StatusPill size="sm" variant="neutral">
+                        {t('trustGatePanel.notMeasured')}
+                      </StatusPill>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

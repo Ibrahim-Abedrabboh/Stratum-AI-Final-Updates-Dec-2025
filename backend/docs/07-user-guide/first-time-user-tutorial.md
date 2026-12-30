@@ -168,6 +168,7 @@ Signal health is Stratum's safety mechanism. It is a score from **0 to 100** tha
 Navigate to **Trust Engine → Overview**. The Trust Gate panel shows:
 - **Signal health score** (the big number)
 - **Contributing signals**: the components behind the score, weakest first
+- **Not measured**: a component with no data yet, so its score is only a default. Anomaly needs at least 7 earlier days of campaign data. Variance needs GA4 revenue, which Stratum does not collect yet.
 - **Allowed now / Restricted**: which automated actions could run at this score
 
 ### What Goes Into the Score

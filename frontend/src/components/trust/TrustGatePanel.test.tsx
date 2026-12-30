@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import '@/i18n';
 import { TrustGatePanel } from './TrustGatePanel';
 
 vi.mock('@/api/trustLayer', () => ({
@@ -191,6 +192,32 @@ describe('TrustGatePanel', () => {
         container.querySelectorAll('[data-slot="component-name"]'),
       ).map((el) => el.textContent);
       expect(names).toEqual(['variance', 'anomaly', 'emq', 'freshness']);
+    });
+
+    it('shows unmeasured components as not measured, never as passing', () => {
+      mockUseTrustGateStatus.mockReturnValue({
+        isLoading: false,
+        isError: false,
+        data: {
+          ...healthyGate,
+          signal_health: {
+            ...healthyGate.signal_health,
+            unmeasured_components: ['variance'],
+          },
+        },
+      });
+      const { container } = render(<TrustGatePanel tenantId={2} />);
+
+      const rows = Array.from(
+        container.querySelectorAll('[data-slot="component-name"]'),
+      ).map((el) => el.closest('li')?.textContent);
+      // Measured components first; the default is labelled as a default.
+      expect(rows).toEqual([
+        'anomaly85Pass',
+        'emq90Pass',
+        'freshness95Pass',
+        'variancedefault 80Not measured',
+      ]);
     });
 
     it('renders nothing extra when the gate reports no components', () => {

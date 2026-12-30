@@ -706,6 +706,10 @@
     "incidentsError": "تعذّر تحميل الحوادث.",
     "actionsError": "تعذّر تحميل الإجراءات."
   },
+  "trustGatePanel": {
+    "defaultScore": "القيمة الافتراضية {{score}}",
+    "notMeasured": "غير مُقاس"
+  },
   "trustGateIndicator": {
     "label": "بوابة الثقة: {{status}}. سلامة الإشارات: {{score}}",
     "signalHealth": "سلامة الإشارات",

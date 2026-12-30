@@ -708,6 +708,10 @@
     "incidentsError": "Incidents could not be loaded.",
     "actionsError": "Actions could not be loaded."
   },
+  "trustGatePanel": {
+    "defaultScore": "default {{score}}",
+    "notMeasured": "Not measured"
+  },
   "trustGateIndicator": {
     "label": "Trust gate: {{status}}. Signal health: {{score}}",
     "signalHealth": "Signal health",
