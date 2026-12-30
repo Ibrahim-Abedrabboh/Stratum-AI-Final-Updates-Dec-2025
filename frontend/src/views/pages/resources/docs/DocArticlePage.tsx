@@ -19,7 +19,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { docsNav, getDocArticle, docArticleOrder, docArticles } from './registry';
 import type { DocBlock } from './types';
-import { tx } from '@/i18n/tx';
+import { isArabic, tx } from '@/i18n/tx';
 
 function calloutClasses(tone: 'info' | 'warning' | 'success' | undefined): string {
   switch (tone) {
@@ -140,7 +140,8 @@ export default function DocArticlePage() {
   const category = article?.category ?? 'Docs';
   const description = article?.description ?? cmsPage?.meta_description ?? '';
   const readTime = article?.readTime;
-  const cmsHtml = cmsPage?.content;
+  // The CMS copy is English only, so Arabic uses the translated built-in article.
+  const cmsHtml = isArabic() && article ? undefined : cmsPage?.content;
   const orderSlug = article?.slug ?? slug;
 
   const idx = docArticleOrder.indexOf(orderSlug);
