@@ -82,9 +82,9 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
 
   // Get ROAS color - uses semantic status colors from design system
   const getROASColor = (roas: number) => {
-    if (roas >= 3.0) return 'text-emerald-600 dark:text-emerald-400 font-bold'
+    if (roas >= 3.0) return 'text-success font-bold'
     if (roas >= 2.0) return 'text-emerald-500 dark:text-emerald-500'
-    if (roas >= 1.0) return 'text-amber-600 dark:text-amber-400'
+    if (roas >= 1.0) return 'text-warning'
     return 'text-red-500 dark:text-red-400'
   }
 

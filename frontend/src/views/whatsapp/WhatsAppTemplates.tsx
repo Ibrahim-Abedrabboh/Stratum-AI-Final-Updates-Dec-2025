@@ -132,7 +132,7 @@ export default function WhatsAppTemplates() {
               className={cn(
                 'px-3 py-1.5 rounded-lg text-sm transition-colors',
                 categoryFilter === cat
-                  ? 'bg-success text-foreground'
+                  ? 'bg-success text-ink'
                   : 'bg-muted/50 text-gray-400 hover:text-foreground'
               )}
             >
@@ -149,7 +149,7 @@ export default function WhatsAppTemplates() {
               className={cn(
                 'px-3 py-1.5 rounded-lg text-sm transition-colors',
                 statusFilter === status
-                  ? 'bg-success text-foreground'
+                  ? 'bg-success text-ink'
                   : 'bg-muted/50 text-gray-400 hover:text-foreground'
               )}
             >
@@ -460,7 +460,7 @@ function CreateTemplateModal({
                   className={cn(
                     'flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm transition-colors',
                     formData.header_type === opt.value
-                      ? 'bg-success text-foreground'
+                      ? 'bg-success text-ink'
                       : 'bg-card text-gray-400 hover:text-foreground'
                   )}
                 >

@@ -97,7 +97,7 @@ export default function PortalLayout() {
               <div className="hidden md:flex items-center gap-2">
                 <span className="text-sm text-foreground/60">{user?.name}</span>
                 <div className="h-6 w-6 flex-shrink-0 rounded-full bg-primary flex items-center justify-center">
-                  <span className="text-white text-xs font-medium">{userInitials}</span>
+                  <span className="text-primary-foreground text-xs font-medium">{userInitials}</span>
                 </div>
               </div>
 

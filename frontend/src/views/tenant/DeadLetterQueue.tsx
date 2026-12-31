@@ -369,7 +369,7 @@ export default function DeadLetterQueue() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="text-sm text-red-600 dark:text-red-400 truncate max-w-xs">
+                    <p className="text-sm text-danger truncate max-w-xs">
                       {tx(entry.errorMessage)}
                     </p>
                     {entry.errorCode && (

@@ -171,7 +171,7 @@ export default function CMSAuthors() {
                     decoding="async"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-white text-xl font-bold flex-shrink-0">
+                  <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xl font-bold flex-shrink-0">
                     {author.name.charAt(0)}
                   </div>
                 )}

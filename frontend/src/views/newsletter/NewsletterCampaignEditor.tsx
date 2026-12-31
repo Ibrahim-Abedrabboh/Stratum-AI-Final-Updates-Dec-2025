@@ -527,7 +527,7 @@ export default function NewsletterCampaignEditor() {
               {/* Refused send or schedule (B-071) */}
               {sendError && (
                 <p
-                  className="text-sm text-red-600 dark:text-red-400 rounded-xl bg-red-500/10 px-3 py-2"
+                  className="text-sm text-danger rounded-xl bg-red-500/10 px-3 py-2"
                   role="alert"
                 >
                   {tx(getApiErrorMessage(sendError))}

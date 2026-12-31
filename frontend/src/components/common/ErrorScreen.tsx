@@ -4,7 +4,7 @@
  * Stratum's domain is signal health and a trust gate that resolves to
  * PASS / HOLD / BLOCK. These error pages lean into that: an instrument
  * readout rather than a generic "big gradient number" page. Ink + ember,
- * hairline borders, Geist Mono for status/diagnostics, one ember CTA.
+ * hairline borders, fixed-width figures for diagnostics, one ember CTA.
  *
  * Theme-aware via semantic tokens (dark + light both first-class). The
  * entrance is a single orchestrated stagger; it collapses to a static

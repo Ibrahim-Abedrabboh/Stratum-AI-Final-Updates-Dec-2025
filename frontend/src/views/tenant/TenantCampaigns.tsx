@@ -155,7 +155,7 @@ export default function TenantCampaigns() {
                   </td>
                   <td className="px-6 py-4 text-end text-sm">${campaign.spend.toLocaleString()}</td>
                   <td className="px-6 py-4 text-end text-sm">
-                    <span className={campaign.roas >= 3 ? 'text-emerald-600 dark:text-emerald-400' : campaign.roas < 2 ? 'text-red-600 dark:text-red-400' : ''}>
+                    <span className={campaign.roas >= 3 ? 'text-success' : campaign.roas < 2 ? 'text-danger' : ''}>
                       {campaign.roas > 0 ? tx('{{roas}}x', { roas: campaign.roas }) : '-'}
                     </span>
                   </td>

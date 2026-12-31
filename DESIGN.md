@@ -321,11 +321,11 @@ components:
 
 This is the master design file for Stratum AI: the public website, sign-in, the product, the client portal, the console, emails and documents. It replaces every earlier design document. Follow it when you add or change anything a person sees.
 
-**Where the code is today.** This file describes the target. The live app still uses the earlier theme: Geist, near-white light pages and white text on ember. Until the move is done:
+**Where the code is today.** The app uses this file's colours and typeface. The primitives, public page layouts and older product screens are still moving over; see [Moving the app](#moving-the-app).
 
-- Use the semantic tokens (`bg-card`, `text-foreground`, `text-primary`), the shared primitives and the `Logo` component. They will change in one place.
-- Don't type this file's hex values or font into a single page. That would leave two looks side by side.
-- The move itself happens in `frontend/src/index.css`, `frontend/tailwind.config.js` and `frontend/index.html`, then in the primitives. See [Moving the app](#moving-the-app).
+- Use the semantic tokens (`bg-card`, `text-foreground`, `text-primary`), the shared primitives and the `Logo` component.
+- `bg-primary` is bright ember. `text-primary` and the status text classes use darker values on light pages so words stay readable. Both come from `frontend/src/index.css`.
+- Don't type hex values or a font name into a page.
 
 When this file and the code disagree on the look, this file says where to go. For how something behaves, the code and its tests win.
 
@@ -393,6 +393,7 @@ One family: **Bricolage Grotesque** (SIL Open Font License), loaded with its wid
 - **Card names:** weight 600, width 90, sentence case.
 - **Everything else:** width 100, weights 400 to 700.
 - **Numbers:** turn on tabular figures (`font-variant-numeric: tabular-nums`) in tables, KPIs and anything that updates, so columns line up.
+- **Code:** API keys, SQL and code samples use the system monospaced font (`font-code`, or a `<code>` or `<pre>` element). It is the only exception.
 - **Eyebrows:** 12.5px, uppercase, wide spacing, with a 9px ember dot before them.
 
 Public headline tokens are the sizes at 1440px. Make them fluid:
@@ -520,7 +521,7 @@ Use the shared primitives in `frontend/src/components/primitives/` before buildi
 **Don't**
 
 - Put white text on ember.
-- Add a second typeface for Latin text.
+- Add a second typeface for Latin text, except the monospaced one for code.
 - Use condensed uppercase inside the product, or in Arabic.
 - Put shadows on cards that don't float.
 - Use red, amber or green for anything but status.
@@ -530,8 +531,8 @@ Use the shared primitives in `frontend/src/components/primitives/` before buildi
 
 Do this in separate, reviewed changes. Each one covers light, dark, English and Arabic.
 
-1. **Tokens:** set the colours above in `index.css`, with ink as `--primary-foreground`. Add the status text colours.
-2. **Type:** load Bricolage Grotesque with its width axis, keep Cairo for Arabic, then retire Geist and Geist Mono.
+1. **Tokens:** done.
+2. **Type:** done. Static pages in `frontend/public/` still load their own fonts.
 3. **Primitives:** buttons, cards, KPI, table, status and sidebar.
 4. **Public pages:** headline style, night and cream sections, feature tiles.
 5. **Product screens:** views that don't use the primitives yet.
@@ -540,7 +541,7 @@ Do this in separate, reviewed changes. Each one covers light, dark, English and 
 
 These are in the app now. Fix them rather than copy them.
 
-1. White text on ember buttons is 3.1:1 in dark and 3.8:1 in light.
+1. Many older screens hard-code greys and greens (`text-gray-400`, `text-green-500`) that are hard to read on cream.
 2. The console Users page is styled for dark only, so its heading nearly disappears in light.
 3. CMS screens still use purple for buttons, toggles and loaders.
 4. Several older static pages in `frontend/public/` have their own fonts, colours and text logos, including `landing-ar.html`, which serves `/ar`.

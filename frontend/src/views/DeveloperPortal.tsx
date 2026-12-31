@@ -130,7 +130,7 @@ export default function DeveloperPortal() {
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
-                activeTab === tab.id ? 'bg-primary text-white' : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
+                activeTab === tab.id ? 'bg-primary text-primary-foreground' : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
               )}
             >
               <tab.icon className="w-5 h-5" />
@@ -161,7 +161,7 @@ function KeysPanel() {
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">{tx('API Keys')}</h3>
-          <button className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors">
+          <button className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors">
             <PlusIcon className="w-4 h-4" /> {tx('Create Key')}
           </button>
         </div>
@@ -328,7 +328,7 @@ function WebhooksPanel() {
               setNewWebhook({ name: '', url: '', events: [] });
             }
           }}
-          className="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
         >
           <PlusIcon className="w-4 h-4" /> {tx('Register Webhook')}
         </button>
@@ -394,7 +394,7 @@ function SDKPanel() {
               onClick={() => setActiveLang(i)}
               className={cn(
                 'px-4 py-2 rounded-lg text-sm font-medium transition-all',
-                activeLang === i ? 'bg-primary text-white' : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
+                activeLang === i ? 'bg-primary text-primary-foreground' : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
               )}
             >
               {ex.language}

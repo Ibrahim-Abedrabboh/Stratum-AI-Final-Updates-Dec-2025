@@ -134,11 +134,11 @@ export function Pricing() {
         <div className="mt-16 text-center">
           <p className="text-body text-muted-foreground">
             {tx('Have questions?')}{' '}
-            <button type="button" className="text-stratum-400 hover:text-stratum-300 transition-colors">
+            <button type="button" className="text-primary hover:text-stratum-300 transition-colors">
               {tx('Check our FAQ')}
             </button>{' '}
             {tx('or')}{' '}
-            <a href="mailto:sales@stratumai.app" className="text-stratum-400 hover:text-stratum-300 transition-colors">
+            <a href="mailto:sales@stratumai.app" className="text-primary hover:text-stratum-300 transition-colors">
               {tx('contact sales')}
             </a>
           </p>

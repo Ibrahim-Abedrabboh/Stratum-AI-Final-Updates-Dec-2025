@@ -102,6 +102,32 @@ export default {
         info: 'hsl(var(--info))',
         insight: 'hsl(var(--insight))',
       },
+      // Words need more contrast than fills, so `text-primary` and the status
+      // text classes read their own variables. `bg-*`, `border-*` and `fill-*`
+      // keep the bright values above.
+      textColor: {
+        primary: {
+          DEFAULT: 'hsl(var(--primary-text))',
+          foreground: 'hsl(var(--primary-foreground))',
+        },
+        secondary: {
+          DEFAULT: 'hsl(var(--secondary-text))',
+          foreground: 'hsl(var(--secondary-foreground))',
+        },
+        destructive: {
+          DEFAULT: 'hsl(var(--danger-text))',
+          foreground: 'hsl(var(--destructive-foreground))',
+        },
+        // `text-meta` is a font size. Without this it also paints text Meta blue.
+        meta: undefined,
+        success: 'hsl(var(--success-text))',
+        warning: 'hsl(var(--warning-text))',
+        danger: 'hsl(var(--danger-text))',
+        info: 'hsl(var(--info-text))',
+        insight: 'hsl(var(--secondary-text))',
+        'status-healthy': 'hsl(var(--success-text))',
+        'status-critical': 'hsl(var(--danger-text))',
+      },
       borderRadius: {
         sm: '8px',
         md: '12px',
@@ -110,19 +136,16 @@ export default {
         '2xl': '18px',
       },
       fontFamily: {
-        // Geist has no Arabic glyphs; Cairo supplies them.
-        sans: ['Geist', 'Cairo', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        display: ['Geist', 'Cairo', 'system-ui', 'sans-serif'],
+        // Bricolage Grotesque has no Arabic glyphs; Cairo supplies them.
+        sans: ['Bricolage Grotesque', 'Cairo', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['Bricolage Grotesque', 'Cairo', 'system-ui', 'sans-serif'],
+        // Labels and figures: the same face with fixed-width numbers. Code uses
+        // `font-code`, or a <code>/<pre> element.
         mono: [
-          'Geist Mono',
-          'Cairo',
-          'ui-monospace',
-          'SFMono-Regular',
-          'Menlo',
-          'Monaco',
-          'Consolas',
-          'monospace',
+          ['Bricolage Grotesque', 'Cairo', 'system-ui', 'sans-serif'],
+          { fontFeatureSettings: '"tnum"' },
         ],
+        code: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       fontSize: {
         micro: ['10px', { lineHeight: '1.4', fontWeight: '400' }],

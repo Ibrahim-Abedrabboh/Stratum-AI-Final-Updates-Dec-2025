@@ -207,7 +207,7 @@ export default function Landing() {
                     {[...Array(5)].map((_, j) => (
                       <svg
                         key={j}
-                        className="w-4 h-4 text-stratum-400"
+                        className="w-4 h-4 text-primary"
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >

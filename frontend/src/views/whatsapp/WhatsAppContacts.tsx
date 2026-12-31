@@ -186,7 +186,7 @@ export default function WhatsAppContacts() {
               className={cn(
                 'px-4 py-2 rounded-xl transition-colors text-sm font-medium',
                 statusFilter === status
-                  ? 'bg-success text-foreground'
+                  ? 'bg-success text-ink'
                   : 'bg-muted/50 text-gray-400 hover:text-foreground border border-foreground/10'
               )}
             >

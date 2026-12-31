@@ -1,6 +1,6 @@
 /**
  * Shared Left Panel for Authentication pages
- * Stratum figma theme — ink surface, ember accent, Geist typography
+ * Stratum figma theme — ink surface, ember accent, Bricolage Grotesque
  */
 
 import { cn } from '@/lib/utils';
@@ -18,7 +18,7 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
         'hidden lg:flex w-2/5 bg-[#0B0B0B] relative flex-col justify-between p-12 border-e border-[#1F1F1F] overflow-hidden',
         className
       )}
-      style={{ fontFamily: 'Geist, Cairo, system-ui, sans-serif' }}
+      style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
     >
       {/* Side ember glow */}
       <div
@@ -82,7 +82,7 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
       {/* Bottom: status marker */}
       <div
         className="relative z-10 flex items-center gap-2 text-[11px] text-[#6B6B6B] uppercase tracking-[0.12em]"
-        style={{ fontFamily: 'Geist Mono, Cairo, monospace' }}
+        style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
       >
         <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]" />
         {tx('Trust engine — operational')}

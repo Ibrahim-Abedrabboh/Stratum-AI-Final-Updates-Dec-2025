@@ -101,7 +101,7 @@ export function ActionsPanel({
           {onApplyAll && pendingActions.length > 0 && !isActionsDisabled && (
             <button
               onClick={() => onApplyAll(pendingActions)}
-              className="text-sm text-stratum-400 hover:text-stratum-300 transition-colors"
+              className="text-sm text-primary hover:text-stratum-300 transition-colors"
             >
               {tx('Apply all ({{count}})', { count: pendingActions.length })}
             </button>
@@ -135,7 +135,7 @@ export function ActionsPanel({
               className={cn(
                 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-colors whitespace-nowrap',
                 activeFilter === tab.type
-                  ? 'bg-stratum-500/10 text-stratum-400'
+                  ? 'bg-stratum-500/10 text-primary'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
@@ -184,7 +184,7 @@ export function ActionsPanel({
       {/* Footer */}
       {pendingActions.length > maxActions && (
         <div className="p-4 border-t border-foreground/10">
-          <button className="text-sm text-stratum-400 hover:text-stratum-300 transition-colors">
+          <button className="text-sm text-primary hover:text-stratum-300 transition-colors">
             {tx('View all {{count}} actions', { count: pendingActions.length })}
           </button>
         </div>

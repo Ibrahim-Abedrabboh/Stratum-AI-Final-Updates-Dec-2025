@@ -105,7 +105,7 @@ export default function SQLEditor() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 rows={10}
-                className="w-full bg-muted/60 border border-border rounded-lg p-4 font-mono text-sm text-foreground focus:outline-none focus:border-primary resize-y"
+                className="w-full bg-muted/60 border border-border rounded-lg p-4 font-code text-sm text-foreground focus:outline-none focus:border-primary resize-y"
                 spellCheck={false}
               />
               <div className="flex items-center justify-between mt-3">
@@ -181,7 +181,7 @@ export default function SQLEditor() {
                           {row.map((cell, j) => (
                             <td
                               key={j}
-                              className="py-2 px-3 text-foreground whitespace-nowrap font-mono text-xs"
+                              className="py-2 px-3 text-foreground whitespace-nowrap font-code text-xs"
                             >
                               {String(cell ?? 'NULL')}
                             </td>

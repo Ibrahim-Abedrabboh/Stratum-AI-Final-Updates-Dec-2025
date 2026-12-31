@@ -109,7 +109,7 @@ export default function LaunchReadiness() {
       {/* Header */}
       <header className="space-y-2">
         <div className="flex items-center gap-3">
-          <RocketLaunchIcon className="w-6 h-6 text-stratum-400" />
+          <RocketLaunchIcon className="w-6 h-6 text-primary" />
           <h1 className="text-2xl font-bold text-white tracking-tight">{tx('Launch Readiness')}</h1>
         </div>
         <p className="text-muted-foreground max-w-2xl">

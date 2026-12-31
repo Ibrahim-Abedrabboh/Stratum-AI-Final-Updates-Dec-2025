@@ -20,9 +20,9 @@ interface PageHeaderProps {
 export function PageHeader({ title, context, actions, className }: PageHeaderProps) {
   return (
     <header className={cn('border-b border-border pb-5', className)}>
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold leading-tight text-foreground">{tx(title)}</h1>
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-foreground">{tx(title)}</h1>
           {context ? (
             <p data-slot="context" className="mt-1 text-sm text-muted-foreground">
               {tx(context)}

@@ -222,7 +222,7 @@ export default function PublishLogs() {
               {selectedLog.errorMessage && (
                 <div>
                   <p className="text-sm text-muted-foreground">{tx('Error Message')}</p>
-                  <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 p-3 rounded-lg">
+                  <p className="text-sm text-danger bg-red-50 dark:bg-red-950/20 p-3 rounded-lg">
                     {tx(selectedLog.errorMessage)}
                   </p>
                 </div>

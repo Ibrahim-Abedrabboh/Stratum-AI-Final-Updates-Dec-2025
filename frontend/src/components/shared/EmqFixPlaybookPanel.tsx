@@ -87,7 +87,7 @@ export function EmqFixPlaybookPanel({
       <div className="flex items-center justify-between p-4 border-b border-foreground/10">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-stratum-500/10">
-            <WrenchScrewdriverIcon className="w-5 h-5 text-stratum-400" />
+            <WrenchScrewdriverIcon className="w-5 h-5 text-primary" />
           </div>
           <div>
             <h3 className="font-semibold text-foreground">{tx('Fix Playbook')}</h3>
@@ -169,7 +169,7 @@ export function EmqFixPlaybookPanel({
                           e.stopPropagation()
                           onAssign?.(item)
                         }}
-                        className="flex items-center gap-1.5 text-xs text-stratum-400 hover:text-stratum-300"
+                        className="flex items-center gap-1.5 text-xs text-primary hover:text-stratum-300"
                       >
                         <UserCircleIcon className="w-4 h-4" />
                         <span>{tx('Assign')}</span>
@@ -201,7 +201,7 @@ export function EmqFixPlaybookPanel({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="flex items-center gap-1 text-xs text-stratum-400 hover:text-stratum-300"
+                        className="flex items-center gap-1 text-xs text-primary hover:text-stratum-300"
                       >
                         <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
                       </a>
@@ -214,7 +214,7 @@ export function EmqFixPlaybookPanel({
                           e.stopPropagation()
                           onApply(item)
                         }}
-                        className="ms-auto px-3 py-1 text-xs font-medium rounded-lg bg-stratum-500 text-white hover:bg-stratum-600 transition-colors"
+                        className="ms-auto px-3 py-1 text-xs font-medium rounded-lg bg-stratum-500 text-primary-foreground hover:bg-stratum-600 transition-colors"
                       >
                         {tx('Apply Fix')}
                       </button>
@@ -230,7 +230,7 @@ export function EmqFixPlaybookPanel({
       {/* Footer - show more */}
       {remainingCount > 0 && (
         <div className="p-4 border-t border-foreground/10">
-          <button className="text-sm text-stratum-400 hover:text-stratum-300 transition-colors">
+          <button className="text-sm text-primary hover:text-stratum-300 transition-colors">
             {tx('View {{remainingCount}} more fixes', { remainingCount })}
           </button>
         </div>

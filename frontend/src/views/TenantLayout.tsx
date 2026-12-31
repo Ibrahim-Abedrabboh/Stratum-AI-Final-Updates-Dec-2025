@@ -175,7 +175,7 @@ export default function TenantLayout() {
                     className={cn(
                       'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200',
                       isActive
-                        ? 'bg-primary text-white shadow-glow-sm'
+                        ? 'bg-primary text-primary-foreground shadow-glow-sm'
                         : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                     )}
                     onClick={() => setSidebarOpen(false)}
@@ -251,7 +251,7 @@ export default function TenantLayout() {
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200',
                 location.pathname.includes('/settings')
-                  ? 'bg-primary text-white shadow-glow-sm'
+                  ? 'bg-primary text-primary-foreground shadow-glow-sm'
                   : 'text-muted-foreground hover:bg-accent hover:text-foreground'
               )}
             >
@@ -306,7 +306,7 @@ export default function TenantLayout() {
                 className="flex items-center gap-2 p-2 rounded-lg hover:bg-accent transition-colors"
               >
                 <div className="h-7 w-7 rounded-full bg-primary flex items-center justify-center">
-                  <span className="text-white text-xs font-medium">{getUserInitials()}</span>
+                  <span className="text-primary-foreground text-xs font-medium">{getUserInitials()}</span>
                 </div>
                 <div className="hidden lg:block text-start">
                   <span className="text-sm font-medium block">{user?.name || tx('User')}</span>
