@@ -33,13 +33,6 @@ const fallbackHero = {
   ctaLink: '/signup',
 };
 
-const fallbackStats = [
-  { value: '2.5M+', label: 'Profiles Unified' },
-  { value: '47%', label: 'Higher Match Rate' },
-  { value: '3.2x', label: 'ROAS Improvement' },
-  { value: '<100ms', label: 'Sync Latency' },
-];
-
 const fallbackFeatures = [
   {
     icon: UserGroupIcon,
@@ -101,7 +94,8 @@ export default function CDPSolution() {
   }, [page?.meta_title, page?.meta_description]);
 
   const hero = content?.hero ?? fallbackHero;
-  const stats = content?.stats?.length ? content.stats : fallbackStats;
+  // Figures show only once someone has entered confirmed ones in the CMS.
+  const stats = content?.stats ?? [];
   const features = content?.features?.length
     ? content.features.map((f) => ({
         icon: iconMap[f.iconName] ?? UserGroupIcon,
@@ -122,11 +116,13 @@ export default function CDPSolution() {
         primary={{ label: hero.ctaText, href: hero.ctaLink }}
         secondary={{ label: 'Sync audiences', href: '/solutions/audience-sync' }}
       >
-        <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, i) => (
-            <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
-          ))}
-        </div>
+        {stats.length > 0 && (
+          <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((stat, i) => (
+              <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
+            ))}
+          </div>
+        )}
       </MktHero>
 
       <section>

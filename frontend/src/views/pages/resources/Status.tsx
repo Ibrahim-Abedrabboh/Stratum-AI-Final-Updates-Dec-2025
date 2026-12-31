@@ -3,6 +3,7 @@
  */
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { usePageContent, type StatusPageContent } from '@/api/cms';
 import { PageLayout } from '@/components/landing/PageLayout';
 import { CTA } from '@/components/landing/CTA';
@@ -40,73 +41,6 @@ interface Incident {
   updatedAt: string;
   updates: { time: string; message: string }[];
 }
-
-const fallbackServices: Service[] = [
-  {
-    name: 'API Gateway',
-    status: 'operational',
-    uptime: '99.99%',
-    latency: '45ms',
-    icon: ServerIcon,
-  },
-  { name: 'Dashboard', status: 'operational', uptime: '99.98%', latency: '120ms', icon: CloudIcon },
-  {
-    name: 'Trust Engine',
-    status: 'operational',
-    uptime: '99.99%',
-    latency: '85ms',
-    icon: ShieldCheckIcon,
-  },
-  {
-    name: 'CDP Pipeline',
-    status: 'operational',
-    uptime: '99.97%',
-    latency: '150ms',
-    icon: CpuChipIcon,
-  },
-  {
-    name: 'Audience Sync',
-    status: 'operational',
-    uptime: '99.95%',
-    latency: '200ms',
-    icon: ArrowPathIcon,
-  },
-  { name: 'Webhooks', status: 'operational', uptime: '99.98%', latency: '65ms', icon: SignalIcon },
-];
-
-const fallbackIncidents: Incident[] = [
-  {
-    id: '1',
-    title: 'Elevated API Latency',
-    status: 'resolved',
-    severity: 'minor',
-    createdAt: 'January 18, 2026 - 14:23 UTC',
-    updatedAt: 'January 18, 2026 - 15:45 UTC',
-    updates: [
-      { time: '15:45', message: 'Issue resolved. All systems operating normally.' },
-      { time: '15:10', message: 'Fix deployed. Monitoring for stability.' },
-      { time: '14:35', message: 'Root cause identified as database connection pool saturation.' },
-      { time: '14:23', message: 'Investigating elevated API response times.' },
-    ],
-  },
-];
-
-const uptimeHistory = [
-  { date: 'Jan 22', uptime: 100 },
-  { date: 'Jan 21', uptime: 100 },
-  { date: 'Jan 20', uptime: 100 },
-  { date: 'Jan 19', uptime: 100 },
-  { date: 'Jan 18', uptime: 99.8 },
-  { date: 'Jan 17', uptime: 100 },
-  { date: 'Jan 16', uptime: 100 },
-  { date: 'Jan 15', uptime: 100 },
-  { date: 'Jan 14', uptime: 100 },
-  { date: 'Jan 13', uptime: 100 },
-  { date: 'Jan 12', uptime: 100 },
-  { date: 'Jan 11', uptime: 100 },
-  { date: 'Jan 10', uptime: 100 },
-  { date: 'Jan 9', uptime: 100 },
-];
 
 const getStatusTextClass = (status: ServiceStatus) => {
   switch (status) {
@@ -151,12 +85,6 @@ const getSeverityDotClass = (severity: string) => {
   }
 };
 
-const getUptimeBarClass = (uptime: number) => {
-  if (uptime === 100) return 'bg-success';
-  if (uptime > 99) return 'bg-warning';
-  return 'bg-destructive';
-};
-
 const serviceIconMap: Record<string, typeof ServerIcon> = {
   ServerIcon,
   CloudIcon,
@@ -170,19 +98,17 @@ export default function StatusPage() {
   const { content } = usePageContent<StatusPageContent>('status');
   const [expandedIncident, setExpandedIncident] = useState<string | null>(null);
 
-  // Use CMS data if available, otherwise fallback
-  const services: Service[] = content?.services?.length
-    ? content.services.map((s) => ({
+  // Never show a status nobody measured: services and incidents come only from
+  // the CMS, and the page says so when there are none.
+  const services: Service[] = (content?.services ?? []).map((s) => ({
         name: s.name,
         status: s.status as ServiceStatus,
         uptime: s.uptime,
         latency: s.latency,
         icon: serviceIconMap[s.name.replace(/\s+/g, '')] || ServerIcon,
-      }))
-    : fallbackServices;
+      }));
 
-  const recentIncidents: Incident[] = content?.incidents?.length
-    ? content.incidents.map((inc, i) => ({
+  const recentIncidents: Incident[] = (content?.incidents ?? []).map((inc, i) => ({
         id: String(i + 1),
         title: inc.title,
         status: inc.status as Incident['status'],
@@ -190,8 +116,7 @@ export default function StatusPage() {
         createdAt: inc.date,
         updatedAt: inc.date,
         updates: inc.updates,
-      }))
-    : fallbackIncidents;
+      }));
 
   const allOperational = services.every((s) => s.status === 'operational');
 
@@ -199,161 +124,149 @@ export default function StatusPage() {
     <PageLayout>
       <MktHero
         title={tx('System Status')}
-        subtitle={tx('Real-time status and uptime monitoring for all Stratum AI services.')}
+        subtitle={tx('The state of each Stratum AI service, and any recent incidents.')}
       >
-        <p
-          className={`mt-6 flex items-center gap-3 text-lg font-semibold ${
-            allOperational ? 'text-success' : 'text-warning'
-          }`}
-        >
-          {allOperational ? (
-            <CheckCircleIcon className="h-6 w-6" />
-          ) : (
-            <ExclamationTriangleIcon className="h-6 w-6" />
-          )}
-          {allOperational ? tx('All Systems Operational') : tx('Some Systems Degraded')}
-        </p>
+        {services.length > 0 && (
+          <p
+            className={`mt-6 flex items-center gap-3 text-lg font-semibold ${
+              allOperational ? 'text-success' : 'text-warning'
+            }`}
+          >
+            {allOperational ? (
+              <CheckCircleIcon className="h-6 w-6" />
+            ) : (
+              <ExclamationTriangleIcon className="h-6 w-6" />
+            )}
+            {allOperational ? tx('All Systems Operational') : tx('Some Systems Degraded')}
+          </p>
+        )}
       </MktHero>
 
-      {/* Uptime Graph */}
-      <section className="pb-7">
-        <div className="max-w-4xl mx-auto px-6 lg:px-8">
-          <MktCard className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-h3 text-foreground font-semibold">{tx('Uptime - Last 14 Days')}</h3>
-              <span className="text-success font-mono text-meta">{tx('99.98% average')}</span>
-            </div>
-            <div className="flex gap-1">
-              {uptimeHistory.map((day, i) => (
-                <div key={i} className="flex-1 group relative">
-                  <div
-                    className={`h-7 rounded transition-transform duration-200 group-hover:scale-110 opacity-80 ${getUptimeBarClass(
-                      day.uptime
-                    )}`}
-                  />
-                  <div className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                    <div className="px-2 py-1 rounded text-micro text-foreground whitespace-nowrap bg-card border border-border">
-                      {tx(day.date)}: {day.uptime}%
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-between mt-2 text-micro text-muted-foreground">
-              <span>{tx('14 days ago')}</span>
-              <span>{tx('Today')}</span>
-            </div>
-          </MktCard>
-        </div>
-      </section>
-
-      {/* Services List */}
-      <section className="pb-7">
-        <div className="max-w-4xl mx-auto px-6 lg:px-8">
-          <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Services')}</h2>
-          <div className="space-y-3">
-            {services.map((service) => (
-              <MktCard
-                key={service.name}
-                className="!rounded-2xl flex flex-wrap items-center justify-between gap-3 p-4"
-              >
-                <div className="flex items-center gap-4">
-                  <service.icon className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-body text-foreground font-medium">{tx(service.name)}</span>
-                </div>
-                <div className="flex items-center gap-6">
-                  <div className="text-end">
-                    <span className="text-micro text-muted-foreground">{tx('Uptime')}</span>
-                    <p className="text-meta text-foreground font-mono">{service.uptime}</p>
-                  </div>
-                  <div className="text-end">
-                    <span className="text-micro text-muted-foreground">{tx('Latency')}</span>
-                    <p className="text-meta text-foreground font-mono">{service.latency}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {getStatusIcon(service.status)}
-                    <span
-                      className={`text-meta font-medium capitalize ${getStatusTextClass(
-                        service.status
-                      )}`}
-                    >
-                      {tx(service.status)}
-                    </span>
-                  </div>
-                </div>
-              </MktCard>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Recent Incidents */}
-      <section className="pb-7">
-        <div className="max-w-4xl mx-auto px-6 lg:px-8">
-          <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Recent Incidents')}</h2>
-
-          {recentIncidents.length === 0 ? (
-            <MktCard className="p-6 text-center">
-              <CheckCircleIcon className="w-12 h-12 mx-auto mb-4 text-success" />
-              <p className="text-body text-foreground font-medium">{tx('No incidents reported')}</p>
-              <p className="text-meta text-muted-foreground mt-1">
-                {tx('All systems have been operating normally.')}
-              </p>
-            </MktCard>
-          ) : (
-            <div className="space-y-4">
-              {recentIncidents.map((incident) => (
-                <MktCard key={incident.id} className="overflow-hidden">
-                  <button
-                    className="w-full flex items-center justify-between p-4"
-                    onClick={() =>
-                      setExpandedIncident(expandedIncident === incident.id ? null : incident.id)
-                    }
+      {services.length > 0 ? (
+        <>
+          {/* Services List */}
+          <section className="pb-7">
+            <div className="max-w-4xl mx-auto px-6 lg:px-8">
+              <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Services')}</h2>
+              <div className="space-y-3">
+                {services.map((service) => (
+                  <MktCard
+                    key={service.name}
+                    className="!rounded-2xl flex flex-wrap items-center justify-between gap-3 p-4"
                   >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`w-2 h-2 rounded-full ${getSeverityDotClass(
-                          incident.severity
-                        )}`}
-                      />
-                      <span className="text-body text-foreground font-medium">
-                        {tx(incident.title)}
-                      </span>
-                      <span
-                        className={`text-micro font-medium px-2 py-0.5 rounded-full capitalize border ${
-                          incident.status === 'resolved'
-                            ? 'bg-success/10 text-success border-success/20'
-                            : 'bg-warning/10 text-warning border-warning/20'
-                        }`}
-                      >
-                        {tx(incident.status)}
-                      </span>
+                    <div className="flex items-center gap-4">
+                      <service.icon className="w-5 h-5 text-muted-foreground" />
+                      <span className="text-body text-foreground font-medium">{tx(service.name)}</span>
                     </div>
-                    <span className="text-meta text-muted-foreground">{incident.createdAt}</span>
-                  </button>
-
-                  {expandedIncident === incident.id && (
-                    <div className="px-4 pb-4 border-t border-border">
-                      <div className="mt-4 space-y-3">
-                        {incident.updates.map((update, i) => (
-                          <div key={i} className="flex gap-3">
-                            <span className="text-micro w-12 flex-shrink-0 text-muted-foreground">
-                              {tx(update.time)}
-                            </span>
-                            <span className="text-meta text-muted-foreground">
-                              {tx(update.message)}
-                            </span>
-                          </div>
-                        ))}
+                    <div className="flex items-center gap-6">
+                      <div className="text-end">
+                        <span className="text-micro text-muted-foreground">{tx('Uptime')}</span>
+                        <p className="text-meta text-foreground font-mono">{service.uptime}</p>
+                      </div>
+                      <div className="text-end">
+                        <span className="text-micro text-muted-foreground">{tx('Latency')}</span>
+                        <p className="text-meta text-foreground font-mono">{service.latency}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {getStatusIcon(service.status)}
+                        <span
+                          className={`text-meta font-medium capitalize ${getStatusTextClass(
+                            service.status
+                          )}`}
+                        >
+                          {tx(service.status)}
+                        </span>
                       </div>
                     </div>
-                  )}
-                </MktCard>
-              ))}
+                  </MktCard>
+                ))}
+              </div>
             </div>
-          )}
-        </div>
-      </section>
+          </section>
+
+          {/* Recent Incidents */}
+          <section className="pb-7">
+            <div className="max-w-4xl mx-auto px-6 lg:px-8">
+              <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Recent Incidents')}</h2>
+
+              {recentIncidents.length === 0 ? (
+                <MktCard className="p-6 text-center">
+                  <CheckCircleIcon className="w-12 h-12 mx-auto mb-4 text-success" />
+                  <p className="text-body text-foreground font-medium">{tx('No incidents reported')}</p>
+                  <p className="text-meta text-muted-foreground mt-1">
+                    {tx('All systems have been operating normally.')}
+                  </p>
+                </MktCard>
+              ) : (
+                <div className="space-y-4">
+                  {recentIncidents.map((incident) => (
+                    <MktCard key={incident.id} className="overflow-hidden">
+                      <button
+                        className="w-full flex items-center justify-between p-4"
+                        onClick={() =>
+                          setExpandedIncident(expandedIncident === incident.id ? null : incident.id)
+                        }
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`w-2 h-2 rounded-full ${getSeverityDotClass(
+                              incident.severity
+                            )}`}
+                          />
+                          <span className="text-body text-foreground font-medium">
+                            {tx(incident.title)}
+                          </span>
+                          <span
+                            className={`text-micro font-medium px-2 py-0.5 rounded-full capitalize border ${
+                              incident.status === 'resolved'
+                                ? 'bg-success/10 text-success border-success/20'
+                                : 'bg-warning/10 text-warning border-warning/20'
+                            }`}
+                          >
+                            {tx(incident.status)}
+                          </span>
+                        </div>
+                        <span className="text-meta text-muted-foreground">{incident.createdAt}</span>
+                      </button>
+
+                      {expandedIncident === incident.id && (
+                        <div className="px-4 pb-4 border-t border-border">
+                          <div className="mt-4 space-y-3">
+                            {incident.updates.map((update, i) => (
+                              <div key={i} className="flex gap-3">
+                                <span className="text-micro w-12 flex-shrink-0 text-muted-foreground">
+                                  {tx(update.time)}
+                                </span>
+                                <span className="text-meta text-muted-foreground">
+                                  {tx(update.message)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </MktCard>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        </>
+      ) : (
+        <section>
+          <div className="mkt-wrap">
+            <MktCard className="max-w-3xl p-6">
+              <h2 className="mkt-md">{tx('No live status yet')}</h2>
+              <p className="mkt-lead mt-3">
+                {tx("We don't publish service status here yet. If something isn't working, tell us and we'll look into it.")}
+              </p>
+              <Link to="/contact" className="mkt-btn mkt-btn-outline mt-5">
+                {tx('Contact Support')}
+              </Link>
+            </MktCard>
+          </div>
+        </section>
+      )}
 
       <CTA />
     </PageLayout>

@@ -5,7 +5,6 @@ import {
   TierFeatureGrid,
   TierHero,
   TierPricingCTA,
-  TierTestimonials,
 } from '@/components/landing/tier';
 import { PageLayout } from '@/components/landing/PageLayout';
 
@@ -27,7 +26,6 @@ export default function TierLandingPage() {
     <PageLayout key={tier}>
       <TierHero content={content} />
       <TierFeatureGrid content={content} />
-      <TierTestimonials content={content} />
       <TierPricingCTA content={content} />
       <TierFAQ content={content} />
     </PageLayout>

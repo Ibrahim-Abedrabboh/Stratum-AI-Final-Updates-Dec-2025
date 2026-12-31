@@ -545,4 +545,3 @@ These are in the app now. Fix them rather than copy them.
 1. CMS screens are always dark, whatever theme the person chose.
 2. Several older static pages in `frontend/public/` have their own fonts, colours and text logos. No route uses `landing-ar.html` any more; `/ar` opens the home page in Arabic.
 3. `frontend/src/components/common/SEO.tsx` points to `/og-image.png`, which doesn't exist, so shared links may have no picture.
-4. Case studies, About, plan pages, solution pages, Status and `landing.html` still show customers, quotes, results or uptime figures that nobody has confirmed. Replace or remove them.

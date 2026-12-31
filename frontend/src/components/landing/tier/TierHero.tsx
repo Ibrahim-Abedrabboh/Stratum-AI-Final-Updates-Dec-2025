@@ -9,7 +9,6 @@ import { MktEyebrow, MktPrimaryButton, MktSecondaryButton } from '../marketing';
 const metricTooltips: Record<string, string> = {
   'Ad Accounts': 'Number of ad platform accounts you can connect (Meta, Google, TikTok, Snapchat).',
   'Monthly Spend': 'Maximum combined monthly ad spend across all connected accounts.',
-  'Avg ROI Lift': 'Average ROAS improvement seen by customers on this tier.',
 };
 
 interface TierHeroProps {
@@ -45,7 +44,7 @@ export function TierHero({ content }: TierHeroProps) {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {hero.metrics.map((metric) => (
             <div key={metric.label} className="mkt-tile p-5">
               <p className="mkt-md tabular-nums">{tx(metric.value)}</p>

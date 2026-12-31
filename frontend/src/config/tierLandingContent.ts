@@ -1,6 +1,6 @@
 /**
  * Tier-Specific Landing Page Content Configuration
- * Contains all content, features, testimonials, and visual treatments for each subscription tier
+ * Contains all content, features and visual treatments for each subscription tier
  */
 
 // ============================================================================
@@ -61,18 +61,6 @@ export interface TierPricing {
   };
 }
 
-export interface TierTestimonial {
-  quote: string;
-  author: string;
-  role: string;
-  company: string;
-  companySize: string;
-  metric?: {
-    label: string;
-    value: string;
-  };
-}
-
 export interface TierFAQ {
   question: string;
   answer: string;
@@ -85,7 +73,6 @@ export interface TierContent {
   hero: TierHeroContent;
   featureCategories: TierFeatureCategory[];
   pricing: TierPricing;
-  testimonials: TierTestimonial[];
   faqs: TierFAQ[];
 }
 
@@ -114,7 +101,6 @@ const starterContent: TierContent = {
     metrics: [
       { label: 'Ad Accounts', value: '5', description: 'Connect up to 5 ad accounts' },
       { label: 'Monthly Spend', value: '$100K', description: 'Up to $100K monthly ad spend' },
-      { label: 'Avg ROI Lift', value: '+18%', description: 'Average ROAS improvement' },
     ],
     trustBadges: ['14-day free trial', 'No credit card required', 'Cancel anytime'],
   },
@@ -217,26 +203,6 @@ const starterContent: TierContent = {
       link: '/plans/professional',
     },
   },
-  testimonials: [
-    {
-      quote:
-        'Stratum helped us catch a $12K attribution gap we never knew existed. The signal health feature alone paid for the subscription in the first month.',
-      author: 'Sarah Chen',
-      role: 'Marketing Lead',
-      company: 'GrowthBox',
-      companySize: '15 employees',
-      metric: { label: 'ROAS Improvement', value: '+23%' },
-    },
-    {
-      quote:
-        'Finally, a tool that tells me when NOT to trust my data. The anomaly alerts have saved us from making costly scaling mistakes multiple times.',
-      author: 'Michael Torres',
-      role: 'Founder',
-      company: 'Bloom DTC',
-      companySize: '8 employees',
-      metric: { label: 'Waste Prevented', value: '$8K/mo' },
-    },
-  ],
   faqs: [
     {
       question: 'What happens when I hit the $100K ad spend limit?',
@@ -293,7 +259,6 @@ const professionalContent: TierContent = {
     metrics: [
       { label: 'Ad Accounts', value: '15', description: 'Connect up to 15 ad accounts' },
       { label: 'Monthly Spend', value: '$500K', description: 'Up to $500K monthly ad spend' },
-      { label: 'Avg ROI Lift', value: '+34%', description: 'Average ROAS improvement' },
     ],
     trustBadges: ['14-day free trial', 'No credit card required', 'Priority support'],
   },
@@ -415,35 +380,6 @@ const professionalContent: TierContent = {
       link: '/plans/enterprise',
     },
   },
-  testimonials: [
-    {
-      quote:
-        'The segment builder changed how we think about audiences. We went from generic retargeting to hyper-specific segments that actually convert.',
-      author: 'David Park',
-      role: 'Head of Growth',
-      company: 'Fintech Pro',
-      companySize: '45 employees',
-      metric: { label: 'CAC Reduction', value: '-28%' },
-    },
-    {
-      quote:
-        'Syncing our CDP segments directly to Meta and Google saved our team hours every week. The match rates are consistently above 70%.',
-      author: 'Jessica Liu',
-      role: 'Performance Marketing Manager',
-      company: 'StyleHub',
-      companySize: '120 employees',
-      metric: { label: 'Match Rate', value: '73%' },
-    },
-    {
-      quote:
-        'Trust Gate audit logs give us the confidence to let automations run. We can see exactly why every decision was made.',
-      author: 'Robert Kim',
-      role: 'VP Marketing',
-      company: 'CloudScale',
-      companySize: '85 employees',
-      metric: { label: 'Time Saved', value: '12hr/wk' },
-    },
-  ],
   faqs: [
     {
       question: "What's the difference between Starter and Professional?",
@@ -500,7 +436,6 @@ const enterpriseContent: TierContent = {
     metrics: [
       { label: 'Ad Accounts', value: 'Unlimited', description: 'No limits on ad accounts' },
       { label: 'Monthly Spend', value: 'Unlimited', description: 'No spend caps' },
-      { label: 'Avg ROI Lift', value: '+52%', description: 'Average ROAS improvement' },
     ],
     trustBadges: ['Custom pricing', 'Dedicated success manager', 'SLA guarantee'],
   },
@@ -647,35 +582,6 @@ const enterpriseContent: TierContent = {
     adSpendLimit: 'Unlimited monthly ad spend',
     accountLimit: 'Unlimited ad accounts',
   },
-  testimonials: [
-    {
-      quote:
-        'Predictive churn modeling identified $2.3M in at-risk revenue. We intervened early and retained 78% of those customers.',
-      author: 'Amanda Foster',
-      role: 'CMO',
-      company: 'RetailMax',
-      companySize: '500+ employees',
-      metric: { label: 'Revenue Retained', value: '$1.8M' },
-    },
-    {
-      quote:
-        'The identity graph finally solved our cross-device attribution problem. We can now see the complete customer journey across web, mobile, and in-store.',
-      author: 'James Wilson',
-      role: 'VP Data & Analytics',
-      company: 'OmniChannel Corp',
-      companySize: '1200 employees',
-      metric: { label: 'Attribution Accuracy', value: '+45%' },
-    },
-    {
-      quote:
-        'Custom autopilot rules let us encode our exact playbook. The system now makes the same decisions our best media buyer would make, 24/7.',
-      author: 'Catherine Li',
-      role: 'Director of Performance',
-      company: 'Global Brands Inc',
-      companySize: '800 employees',
-      metric: { label: 'ROAS Improvement', value: '+67%' },
-    },
-  ],
   faqs: [
     {
       question: 'How is Enterprise pricing determined?',

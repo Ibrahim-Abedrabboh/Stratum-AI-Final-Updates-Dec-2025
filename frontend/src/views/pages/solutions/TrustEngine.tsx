@@ -138,6 +138,7 @@ export default function TrustEngineSolution() {
               <SignalIcon className="w-12 h-12 mx-auto mb-2 text-success" />
               <div className="text-h3 text-foreground font-semibold">{tx('Signal Health')}</div>
               <div className="text-display-xs font-semibold mt-2 text-success">87</div>
+              <p className="mt-1 text-sm text-muted-foreground">{tx('Sample data')}</p>
             </div>
             <div className="flex items-center justify-center gap-4">
               <div className="text-center">

@@ -24,15 +24,6 @@ import { tx } from '@/i18n/tx';
 
 const valueIcons = [ShieldCheckIcon, UserGroupIcon, ChartBarIcon, BoltIcon];
 
-const fallbackTeam = [
-  { name: 'Sarah Chen', role: 'CEO & Co-Founder', image: 'SC' },
-  { name: 'Marcus Rodriguez', role: 'CTO & Co-Founder', image: 'MR' },
-  { name: 'Emily Watson', role: 'VP of Product', image: 'EW' },
-  { name: 'David Kim', role: 'VP of Engineering', image: 'DK' },
-  { name: 'Lisa Thompson', role: 'VP of Sales', image: 'LT' },
-  { name: 'James Park', role: 'VP of Customer Success', image: 'JP' },
-];
-
 const fallbackValues = [
   {
     title: 'Trust First',
@@ -53,20 +44,13 @@ const fallbackValues = [
   },
 ];
 
-const fallbackStats = [
-  { value: '150+', label: 'Growth Teams' },
-  { value: '$2B+', label: 'Ad Spend Managed' },
-  { value: '50+', label: 'Integrations' },
-  { value: '99.9%', label: 'Uptime' },
-];
-
 export default function About() {
   const { content } = usePageContent<AboutPageContent>('about');
 
-  // Use CMS data if available, otherwise fallback
-  const team = content?.team?.length ? content.team : fallbackTeam;
+  // People and figures show only once someone has entered real ones in the CMS.
+  const team = content?.team ?? [];
+  const stats = content?.stats ?? [];
   const values = content?.values?.length ? content.values : fallbackValues;
-  const stats = content?.stats?.length ? content.stats : fallbackStats;
 
   return (
     <PageLayout>
@@ -78,11 +62,13 @@ export default function About() {
         highlight={tx('revenue operations')}
         subtitle={tx('We\'re on a mission to help growth teams make smarter decisions with AI-powered intelligence and trust-gated automation.')}
       >
-        <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, i) => (
-            <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
-          ))}
-        </div>
+        {stats.length > 0 && (
+          <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((stat, i) => (
+              <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
+            ))}
+          </div>
+        )}
       </MktHero>
 
       {/* Story */}
@@ -123,23 +109,24 @@ export default function About() {
         </div>
       </section>
 
-      {/* Team */}
-      <section className="mkt-top">
-        <div className="mkt-wrap">
-          <MktSectionHeader eyebrow={tx('The people')} title={tx('Leadership')} highlight={tx('team')} />
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-            {team.map((member, i) => (
-              <MktCard key={member.name} className="p-6 text-center" delay={(i % 6) * 0.05}>
-                <div className="w-20 h-20 rounded-2xl bg-muted flex items-center justify-center text-display-xs font-semibold text-secondary mx-auto mb-4">
-                  {member.image}
-                </div>
-                <h3 className="text-h3 text-foreground font-semibold">{member.name}</h3>
-                <p className="mt-1 text-meta uppercase text-muted-foreground">{tx(member.role)}</p>
-              </MktCard>
-            ))}
+      {team.length > 0 && (
+        <section className="mkt-top">
+          <div className="mkt-wrap">
+            <MktSectionHeader eyebrow={tx('The people')} title={tx('Leadership')} highlight={tx('team')} />
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+              {team.map((member, i) => (
+                <MktCard key={member.name} className="p-6 text-center" delay={(i % 6) * 0.05}>
+                  <div className="w-20 h-20 rounded-2xl bg-muted flex items-center justify-center text-display-xs font-semibold text-secondary mx-auto mb-4">
+                    {member.image}
+                  </div>
+                  <h3 className="text-h3 text-foreground font-semibold">{member.name}</h3>
+                  <p className="mt-1 text-meta uppercase text-muted-foreground">{tx(member.role)}</p>
+                </MktCard>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <CTA />
     </PageLayout>

@@ -449,7 +449,7 @@ export interface ApiDocsPageContent {
 
 export interface AboutPageContent {
   mission?: string;
-  team: Array<{ name: string; role: string; image: string }>;
+  team?: Array<{ name: string; role: string; image: string }>;
   values: Array<{ title: string; description: string }>;
   stats?: Array<{ value: string; label: string }>;
 }
