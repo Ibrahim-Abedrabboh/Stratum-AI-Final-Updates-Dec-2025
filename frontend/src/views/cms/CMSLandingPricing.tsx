@@ -19,6 +19,8 @@ import {
   useUpdatePost,
   useDeletePost,
 } from '@/api/cms';
+import { UnsavedTextNotice } from '@/components/cms/UnsavedTextNotice';
+import { useUnsavedText } from '@/hooks/useUnsavedText';
 import { tx } from '@/i18n/tx';
 
 export default function CMSLandingPricing() {
@@ -43,6 +45,12 @@ export default function CMSLandingPricing() {
     badge: '',
     displayOrder: 0,
   });
+
+  const unsaved = useUnsavedText(
+    showEditor ? `tier:${editingTier?.id ?? 'new'}` : null,
+    formData,
+    setFormData
+  );
 
   const pricingTiers = tiers || [];
 
@@ -249,6 +257,7 @@ export default function CMSLandingPricing() {
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
+            <UnsavedTextNotice unsaved={unsaved} />
 
             <div className="p-6 space-y-4">
               <div>

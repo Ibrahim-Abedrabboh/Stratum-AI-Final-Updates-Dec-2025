@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCmsMutation } from '@/api/cms';
 import { apiClient } from '@/api/client';
 import { CMSRole } from '@/api/cms';
 import { useOptionalAuth } from '@/contexts/AuthContext';
@@ -120,7 +121,7 @@ export default function CMSUsers() {
     },
   });
 
-  const updateRoleMutation = useMutation({
+  const updateRoleMutation = useCmsMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: CMSRole }) => {
       const res = await apiClient.patch(`/cms/admin/users/${userId}/role`, {
         cms_role: role,
@@ -132,7 +133,7 @@ export default function CMSUsers() {
     },
   });
 
-  const revokeMutation = useMutation({
+  const revokeMutation = useCmsMutation({
     mutationFn: async (userId: string) => {
       const res = await apiClient.delete(`/cms/admin/users/${userId}/role`);
       return res.data;

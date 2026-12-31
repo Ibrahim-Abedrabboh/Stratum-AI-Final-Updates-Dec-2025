@@ -62,10 +62,10 @@ export const superAdminTour: TourConfig = {
 }
 
 /**
- * Account Manager Tour
- * Focus: Reduce firefighting, explain performance, drive renewals
+ * Account Manager Tour: the portfolio page
+ * Focus: Reduce firefighting, drive renewals
  */
-export const accountManagerTour: TourConfig = {
+export const portfolioTour: TourConfig = {
   id: 'account-manager-tour',
   role: 'account_manager',
   name: 'Portfolio Management Tour',
@@ -87,10 +87,24 @@ export const accountManagerTour: TourConfig = {
       contentKey: 'tour.accountManager.priorityAlerts',
       placement: 'bottom',
     },
+  ],
+}
+
+/**
+ * Account Manager Tour: one tenant's narrative page
+ * Focus: Explain performance to stakeholders
+ */
+export const tenantNarrativeTour: TourConfig = {
+  id: 'tenant-narrative-tour',
+  role: 'account_manager',
+  name: 'Tenant Narrative Tour',
+  description: 'Learn how to explain a tenant\'s performance',
+  steps: [
     {
       target: '[data-tour="narrative-tabs"]',
       contentKey: 'tour.accountManager.tenantNarrative',
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '[data-tour="fix-playbook"]',
@@ -273,7 +287,7 @@ export function getTourByRole(role: TourRole): TourConfig {
     case 'superadmin':
       return superAdminTour
     case 'account_manager':
-      return accountManagerTour
+      return portfolioTour
     case 'tenant_admin':
       return tenantAdminTour
     case 'media_buyer':
@@ -286,12 +300,21 @@ export function getTourByRole(role: TourRole): TourConfig {
 }
 
 /**
+ * The step whose target tells which page a tour is about: its first element.
+ * Later targets can appear on several pages.
+ */
+export function getPageMarker(tour: TourConfig): TourStep | undefined {
+  return tour.steps.find((step) => step.target !== 'body')
+}
+
+/**
  * Get all available tours
  */
 export function getAllTours(): TourConfig[] {
   return [
     superAdminTour,
-    accountManagerTour,
+    portfolioTour,
+    tenantNarrativeTour,
     tenantAdminTour,
     mediaBuyerTour,
     dataTeamTour,

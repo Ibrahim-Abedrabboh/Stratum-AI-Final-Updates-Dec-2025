@@ -20,6 +20,8 @@ import {
   useUpdateAuthor,
   useDeleteAuthor,
 } from '@/api/cms';
+import { UnsavedTextNotice } from '@/components/cms/UnsavedTextNotice';
+import { useUnsavedText } from '@/hooks/useUnsavedText';
 import { tx } from '@/i18n/tx';
 
 export default function CMSAuthors() {
@@ -44,6 +46,12 @@ export default function CMSAuthors() {
     website_url: '',
     is_active: true,
   });
+
+  const unsaved = useUnsavedText(
+    showEditor ? `author:${editingAuthor?.id ?? 'new'}` : null,
+    formData,
+    setFormData
+  );
 
   const authors = data?.authors || [];
 
@@ -225,6 +233,7 @@ export default function CMSAuthors() {
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
+            <UnsavedTextNotice unsaved={unsaved} />
 
             <div className="p-6 space-y-4">
               <div>

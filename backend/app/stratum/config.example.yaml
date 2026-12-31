@@ -198,6 +198,3 @@ celery:
       task: "app.stratum.workers.data_sync.sync_all_platforms"
       schedule: 900  # Every 15 minutes
 
-    run_automations:
-      task: "app.stratum.workers.automation_runner.run_pending_automations"
-      schedule: 300  # Every 5 minutes

@@ -4,7 +4,7 @@
  * JSON content editor, quick-create presets, and preview.
  */
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   PlusIcon,
   RectangleStackIcon,
@@ -28,6 +28,8 @@ import {
   useUpdatePage,
   useDeletePage,
 } from '@/api/cms';
+import { UnsavedTextNotice } from '@/components/cms/UnsavedTextNotice';
+import { useUnsavedText } from '@/hooks/useUnsavedText';
 import { tx } from '@/i18n/tx';
 
 // =============================================================================
@@ -113,6 +115,17 @@ export default function CMSPages() {
     show_in_navigation: false,
     navigation_order: 0,
   });
+
+  // The JSON of structured pages is typed in its own box.
+  const typed = useMemo(() => ({ formData, contentJsonStr }), [formData, contentJsonStr]);
+  const unsaved = useUnsavedText(
+    showEditor ? `page:${editingPage?.id ?? 'new'}` : null,
+    typed,
+    (text) => {
+      setFormData(text.formData);
+      setContentJsonStr(text.contentJsonStr);
+    }
+  );
 
   const pages = data?.pages || [];
   const existingSlugs = new Set(pages.map((p) => p.slug));
@@ -410,6 +423,7 @@ export default function CMSPages() {
                 </button>
               </div>
             </div>
+            <UnsavedTextNotice unsaved={unsaved} />
 
             <div className="p-6 space-y-5">
               {/* Title */}

@@ -316,11 +316,25 @@ Automated campaign management that executes only when signal health permits.
 
 ### Enforcement Modes
 
-| Mode | Description | Use Case |
-|------|-------------|----------|
-| **Advisory** | Suggests only, never executes | Learning the system |
-| **Supervised** | Suggests, executes after approval | Recommended default |
-| **Hard Block** | Auto-blocks risky, executes safe | Experienced users |
+The enforcement mode decides whether autopilot can run actions, and what happens when one breaks a budget, ROAS, frequency or custom rule.
+
+| Mode | When an action breaks a rule | High-risk action, no rule broken |
+|------|------------------------------|----------------------------------|
+| **Advisory** | Never runs; reports the broken rule | Never runs |
+| **Soft Block** (default) | Holds it until a user confirms | Needs confirmation |
+| **Hard Block** | Stops it and logs the attempt | Needs confirmation |
+
+In Advisory, actions stay queued as recommendations and approving them is refused, whatever the autopilot level. Undoing an action that already ran is still allowed.
+
+### Autopilot Levels
+
+The autopilot level decides whether an action needs approval first. It is separate from the enforcement mode.
+
+| Level | Name | Behavior |
+|-------|------|----------|
+| 0 | Suggest only | Nothing runs without approval |
+| 1 | Guarded auto | Safe actions within caps are approved automatically; the rest need approval |
+| 2 | Approval required | Every action needs approval |
 
 ### Action Types
 

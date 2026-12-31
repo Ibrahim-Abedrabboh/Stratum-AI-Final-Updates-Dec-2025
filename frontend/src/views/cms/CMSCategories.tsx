@@ -20,6 +20,8 @@ import {
   useUpdateCategory,
   useDeleteCategory,
 } from '@/api/cms';
+import { UnsavedTextNotice } from '@/components/cms/UnsavedTextNotice';
+import { useUnsavedText } from '@/hooks/useUnsavedText';
 import { tx } from '@/i18n/tx';
 
 const COLOR_PRESETS = [
@@ -45,6 +47,12 @@ export default function CMSCategories() {
     display_order: 0,
     is_active: true,
   });
+
+  const unsaved = useUnsavedText(
+    showEditor ? `category:${editingCategory?.id ?? 'new'}` : null,
+    formData,
+    setFormData
+  );
 
   const categories = data?.categories || [];
 
@@ -206,6 +214,7 @@ export default function CMSCategories() {
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
+            <UnsavedTextNotice unsaved={unsaved} />
 
             <div className="p-6 space-y-5">
               <div>

@@ -30,4 +30,12 @@ describe('getApiErrorMessage', () => {
     expect(getApiErrorMessage(undefined)).toMatch(/something went wrong/i);
     expect(getApiErrorMessage(new Error('boom'))).toBe('boom');
   });
+
+  it('names the field when the server rejects one', () => {
+    const detail = [{ loc: ['body', 'meta_title'], msg: 'String should have at most 70 characters' }];
+    expect(getApiErrorMessage(axiosError(422, detail))).toBe(
+      'meta title: String should have at most 70 characters'
+    );
+    expect(getApiErrorMessage(axiosError(422, []))).toMatch(/something went wrong/i);
+  });
 });

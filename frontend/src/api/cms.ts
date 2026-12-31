@@ -5,8 +5,35 @@
  * Handles blog posts, pages, categories, tags, authors, and contact submissions.
  */
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationOptions,
+} from '@tanstack/react-query';
+import { toast } from '@/components/ui/use-toast';
+import { tx } from '@/i18n/tx';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { apiClient, ApiResponse } from './client';
+
+/**
+ * A change made in the CMS. If the server refuses it, the person is told and
+ * their form stays open; before this, a failed save looked like nothing at all.
+ */
+export function useCmsMutation<TData, TVariables = void>(
+  options: Omit<UseMutationOptions<TData, Error, TVariables>, 'onError'>
+) {
+  return useMutation<TData, Error, TVariables>({
+    ...options,
+    onError: (error) =>
+      toast({
+        variant: 'destructive',
+        title: tx('Your change was not saved'),
+        description: tx(getApiErrorMessage(error)),
+        duration: 15_000,
+      }),
+  });
+}
 
 // =============================================================================
 // TypeScript Types
@@ -999,7 +1026,7 @@ export const useAdminPost = (id: string) => {
 
 export const useCreatePost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: createPost,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.posts() });
@@ -1009,7 +1036,7 @@ export const useCreatePost = () => {
 
 export const useUpdatePost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ id, data }: { id: string; data: PostUpdate }) => updatePost(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.posts() });
@@ -1019,7 +1046,7 @@ export const useUpdatePost = () => {
 
 export const useDeletePost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: deletePost,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.posts() });
@@ -1040,7 +1067,7 @@ export const useAdminCategories = () => {
 
 export const useCreateCategory = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: createCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.categories() });
@@ -1050,7 +1077,7 @@ export const useCreateCategory = () => {
 
 export const useUpdateCategory = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ id, data }: { id: string; data: CategoryUpdate }) => updateCategory(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.categories() });
@@ -1060,7 +1087,7 @@ export const useUpdateCategory = () => {
 
 export const useDeleteCategory = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: deleteCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.categories() });
@@ -1081,7 +1108,7 @@ export const useAdminTags = () => {
 
 export const useCreateTag = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: createTag,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.tags() });
@@ -1091,7 +1118,7 @@ export const useCreateTag = () => {
 
 export const useUpdateTag = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ id, data }: { id: string; data: TagUpdate }) => updateTag(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.tags() });
@@ -1101,7 +1128,7 @@ export const useUpdateTag = () => {
 
 export const useDeleteTag = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: deleteTag,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.tags() });
@@ -1122,7 +1149,7 @@ export const useAdminAuthors = () => {
 
 export const useCreateAuthor = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: createAuthor,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.authors() });
@@ -1132,7 +1159,7 @@ export const useCreateAuthor = () => {
 
 export const useUpdateAuthor = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ id, data }: { id: string; data: AuthorUpdate }) => updateAuthor(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.authors() });
@@ -1142,7 +1169,7 @@ export const useUpdateAuthor = () => {
 
 export const useDeleteAuthor = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: deleteAuthor,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.authors() });
@@ -1163,7 +1190,7 @@ export const useAdminPages = () => {
 
 export const useCreatePage = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: createPage,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.pages() });
@@ -1173,7 +1200,7 @@ export const useCreatePage = () => {
 
 export const useUpdatePage = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ id, data }: { id: string; data: PageUpdate }) => updatePage(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.pages() });
@@ -1183,7 +1210,7 @@ export const useUpdatePage = () => {
 
 export const useDeletePage = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: deletePage,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.pages() });
@@ -1256,7 +1283,7 @@ export const useAdminContacts = (filters: ContactFilters = {}) => {
 
 export const useMarkContactRead = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ id, isRead }: { id: string; isRead: boolean }) => markContactRead(id, isRead),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.contacts() });
@@ -1266,7 +1293,7 @@ export const useMarkContactRead = () => {
 
 export const useMarkContactResponded = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({
       id,
       isResponded,
@@ -1284,7 +1311,7 @@ export const useMarkContactResponded = () => {
 
 export const useMarkContactSpam = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ id, isSpam }: { id: string; isSpam: boolean }) => markContactSpam(id, isSpam),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.contacts() });
@@ -1407,7 +1434,7 @@ export const restorePostVersion = async (
 
 export const useSubmitForReview = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ postId, reviewerId }: { postId: string; reviewerId?: number }) =>
       submitPostForReview(postId, reviewerId),
     onSuccess: () => {
@@ -1418,7 +1445,7 @@ export const useSubmitForReview = () => {
 
 export const useApprovePost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ postId, notes }: { postId: string; notes?: string }) =>
       approvePost(postId, notes),
     onSuccess: () => {
@@ -1429,7 +1456,7 @@ export const useApprovePost = () => {
 
 export const useRejectPost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ postId, reason }: { postId: string; reason: string }) =>
       rejectPost(postId, reason),
     onSuccess: () => {
@@ -1440,7 +1467,7 @@ export const useRejectPost = () => {
 
 export const useRequestChanges = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ postId, notes }: { postId: string; notes: string }) =>
       requestPostChanges(postId, notes),
     onSuccess: () => {
@@ -1451,7 +1478,7 @@ export const useRequestChanges = () => {
 
 export const useSchedulePost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ postId, scheduledAt }: { postId: string; scheduledAt: string }) =>
       schedulePost(postId, scheduledAt),
     onSuccess: () => {
@@ -1462,7 +1489,7 @@ export const useSchedulePost = () => {
 
 export const usePublishPost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: (postId: string) => publishPostImmediately(postId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.posts() });
@@ -1472,7 +1499,7 @@ export const usePublishPost = () => {
 
 export const useUnpublishPost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: (postId: string) => unpublishPost(postId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.posts() });
@@ -1482,7 +1509,7 @@ export const useUnpublishPost = () => {
 
 export const useArchivePost = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: (postId: string) => archivePost(postId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: cmsKeys.posts() });
@@ -1508,7 +1535,7 @@ export const useVersionHistory = (postId: string, page = 1, pageSize = 20) => {
 
 export const useRestoreVersion = () => {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useCmsMutation({
     mutationFn: ({ postId, version }: { postId: string; version: number }) =>
       restorePostVersion(postId, version),
     onSuccess: (_, variables) => {
