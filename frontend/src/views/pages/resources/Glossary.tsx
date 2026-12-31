@@ -95,7 +95,7 @@ const fallbackGlossaryData: GlossaryCategory[] = [
         definition:
           'Automated actions that execute when trust gates pass. Includes budget adjustments, campaign pausing, and optimization.',
         values: [
-          { value: 'ADVISORY', description: 'Warn only, no blocking actions' },
+          { value: 'ADVISORY', description: 'Recommend only, never run an action' },
           { value: 'SOFT_BLOCK', description: 'Warn and require user confirmation' },
           { value: 'HARD_BLOCK', description: 'Prevent action entirely, log overrides' },
         ],

@@ -8,9 +8,10 @@ API endpoints for Trust Layer features:
 - Trust banners and status
 """
 
+import json
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -19,12 +20,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_async_session
 from app.features.service import can_access_feature
-from app.models import Campaign, CampaignMetric
 from app.models.trust_layer import (
     FactAttributionVarianceDaily,
     FactSignalHealthDaily,
     SignalHealthStatus,
 )
+from app.quality.metric_history import load_metric_history
 from app.quality.trust_layer_service import (
     AttributionVarianceService,
     SignalHealthService,
@@ -398,8 +399,6 @@ async def _latest_health_rows(
     return list(result.scalars().all())
 
 
-# Days of campaign metrics the anomaly score compares the rollup day against.
-ANOMALY_HISTORY_DAYS = 28
 # How old the newest platform-versus-GA4 comparison may be to count as current.
 VARIANCE_MAX_AGE_DAYS = 3
 
@@ -412,30 +411,6 @@ class GateInputs:
     ga4_revenue: Optional[float] = None
     current_metrics: Optional[Dict[str, float]] = None
     historical_metrics: List[Dict[str, float]] = field(default_factory=list)
-
-
-def _daily_metrics(
-    day_rows: Iterable[Tuple[date, int, int, int]], as_of: date
-) -> Tuple[Optional[Dict[str, float]], List[Dict[str, float]]]:
-    """Split (date, spend cents, conversions, revenue cents) rows into the
-    ``as_of`` day and the days before it, in the calculator's format.
-
-    CPA and ROAS are left out on days when they are undefined, so a day with
-    no conversions or no spend is not read as a zero.
-    """
-    current: Optional[Dict[str, float]] = None
-    history: List[Dict[str, float]] = []
-    for day, spend_cents, conversions, revenue_cents in day_rows:
-        metrics = {"spend": spend_cents / 100, "conversions": float(conversions)}
-        if conversions:
-            metrics["cpa"] = spend_cents / 100 / conversions
-        if spend_cents:
-            metrics["roas"] = revenue_cents / spend_cents
-        if day == as_of:
-            current = metrics
-        elif day < as_of:
-            history.append(metrics)
-    return current, history
 
 
 async def _load_gate_inputs(
@@ -470,26 +445,7 @@ async def _load_gate_inputs(
         )
     ).one()
 
-    day_rows = (
-        await db.execute(
-            select(
-                CampaignMetric.date,
-                func.sum(CampaignMetric.spend_cents),
-                func.sum(CampaignMetric.conversions),
-                func.sum(CampaignMetric.revenue_cents),
-            )
-            .join(Campaign, Campaign.id == CampaignMetric.campaign_id)
-            .where(
-                CampaignMetric.tenant_id == tenant_id,
-                CampaignMetric.date >= as_of - timedelta(days=ANOMALY_HISTORY_DAYS),
-                CampaignMetric.date <= as_of,
-                Campaign.tenant_id == tenant_id,
-                Campaign.is_deleted.is_(False),
-            )
-            .group_by(CampaignMetric.date)
-        )
-    ).all()
-    current, history = _daily_metrics([tuple(row) for row in day_rows], as_of)
+    current, history = await load_metric_history(db, tenant_id, as_of)
 
     return GateInputs(
         platform_revenue=platform_revenue,
@@ -541,7 +497,7 @@ def _signal_health_from_rows(
 
     inputs = inputs or GateInputs()
     calculator = SignalHealthCalculator()
-    return calculator.calculate(
+    health = calculator.calculate(
         emq_scores=emq_scores or None,
         last_data_received=last_data_received,
         platform_revenue=inputs.platform_revenue,
@@ -549,6 +505,38 @@ def _signal_health_from_rows(
         current_metrics=inputs.current_metrics,
         historical_metrics=inputs.historical_metrics,
     )
+    return _reflect_held_automation(health, rows)
+
+
+def _reflect_held_automation(health, rows: List[FactSignalHealthDaily]):
+    """Lower the score when the execution gate holds automation.
+
+    That gate reads each platform's rollup status, not this score. Without this
+    the panel could report a pass while every automation is held.
+    """
+    from app.autopilot.gate import (
+        BLOCKING_STATUSES,
+        DEGRADED_THRESHOLD,
+        HEALTHY_THRESHOLD,
+    )
+
+    held = [row for row in rows if row.status in BLOCKING_STATUSES]
+    if not held:
+        return health
+
+    critical = any(row.status == SignalHealthStatus.CRITICAL for row in held)
+    ceiling = (DEGRADED_THRESHOLD if critical else HEALTHY_THRESHOLD) - 0.1
+    if health.overall_score > ceiling:
+        health.overall_score = ceiling
+        health.status = "critical" if critical else "degraded"
+    for row in held:
+        try:
+            reasons = json.loads(row.issues or "[]")
+        except ValueError:
+            reasons = [row.issues]
+        reasons = reasons or ["signal health is below the pass line"]
+        health.issues.extend(f"{row.platform}: {reason}" for reason in reasons)
+    return health
 
 
 async def _trust_gate_for_tenant(db: AsyncSession, tenant_id: int):

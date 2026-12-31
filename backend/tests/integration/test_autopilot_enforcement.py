@@ -120,14 +120,8 @@ class TestEnforcementCheckEndpoint:
     ):
         """Test checking action with performance metrics."""
         # budget_increase is a high-risk action, so under the default SOFT_BLOCK
-        # (TRUST-003) it requires confirmation (TRUST-004). Opt into ADVISORY to
-        # isolate what this test checks: a compliant increase (20%, under the
-        # 30% limit) with healthy metrics is allowed with no violations.
-        await authenticated_client.put(
-            f"/api/v1/tenant/{test_tenant['id']}/autopilot/enforcement/settings",
-            json={"default_mode": "advisory"},
-        )
-
+        # (TRUST-003) it requires confirmation (TRUST-004). A compliant increase
+        # (20%, under the 30% limit) with healthy metrics breaks no other rule.
         response = await authenticated_client.post(
             f"/api/v1/tenant/{test_tenant['id']}/autopilot/enforcement/check",
             json={
@@ -144,7 +138,8 @@ class TestEnforcementCheckEndpoint:
         data = response.json()
 
         assert data["success"] is True
-        assert data["data"]["allowed"] is True
+        assert data["data"]["requires_confirmation"] is True
+        assert [v["type"] for v in data["data"]["violations"]] == ["high_risk_action"]
 
     @pytest.mark.asyncio
     async def test_check_budget_violation(
@@ -177,8 +172,9 @@ class TestEnforcementCheckEndpoint:
         data = response.json()
 
         assert data["success"] is True
-        # In advisory mode, still allowed but with violations
-        assert data["data"]["allowed"] is True
+        # Advisory never runs the action, and still reports the violations
+        assert data["data"]["allowed"] is False
+        assert data["data"]["recommend_only"] is True
         assert len(data["data"]["violations"]) > 0
         assert len(data["data"]["warnings"]) > 0
 

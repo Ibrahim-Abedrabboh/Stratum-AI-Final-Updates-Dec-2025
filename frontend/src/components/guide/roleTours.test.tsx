@@ -8,11 +8,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import {
-  accountManagerTour,
   dataTeamTour,
   mediaBuyerTour,
+  portfolioTour,
   superAdminTour,
   tenantAdminTour,
+  tenantNarrativeTour,
   type TourConfig,
 } from './tours';
 
@@ -49,16 +50,11 @@ import Console from '@/views/tenant/Console';
 import TenantOverview from '@/views/tenant/Overview';
 import SignalHub from '@/views/tenant/SignalHub';
 
-/** Each tour with the pages it covers. */
+/** Each tour with the page it covers. */
 const TOURS: [TourConfig, ReactElement][] = [
   [superAdminTour, <ControlTower key="p" />],
-  [
-    accountManagerTour,
-    <div key="p">
-      <Portfolio />
-      <TenantNarrative />
-    </div>,
-  ],
+  [portfolioTour, <Portfolio key="p" />],
+  [tenantNarrativeTour, <TenantNarrative key="p" />],
   [tenantAdminTour, <TenantOverview key="p" />],
   [mediaBuyerTour, <Console key="p" />],
   [dataTeamTour, <SignalHub key="p" />],

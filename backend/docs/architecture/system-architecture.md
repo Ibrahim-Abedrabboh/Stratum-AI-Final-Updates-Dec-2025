@@ -350,7 +350,7 @@ When a CDP score is supplied, it takes 10% and the other weights shrink proporti
 
 These are the defaults. High-risk actions, such as `increase_budget`, need 80 or more. Tenant settings can raise the thresholds but never lower them. If EMQ scores or the data timestamp are missing, the score is 0 and automation is blocked.
 
-Before executing, `backend/app/autopilot/gate.py` also checks the daily signal health rollup. It blocks when any platform is degraded or critical, or when there is no rollup from the last 2 days.
+Before executing, `backend/app/autopilot/gate.py` also checks the daily signal health rollup. It blocks when any platform is degraded or critical, or when there is no rollup from the last 2 days. Unusual campaign results on a platform's last complete day also make it degraded.
 
 ---
 

@@ -94,7 +94,7 @@ The CDP provides a unified customer data layer that collects events from multipl
 
 ### 3.3 Autopilot Enforcement Engine
 
-The Autopilot system manages automated campaign actions through a trust-gated approval workflow. Actions flow through three enforcement modes: Advisory (warn only), Soft-Block (warn + require confirmation), and Hard-Block (prevent action, log override attempts). The engine supports action types including budget increases/decreases, campaign/adset/creative pause/enable, and bid adjustments. Safe actions (budget decreases, pauses, bid decreases) can auto-execute at Guarded Auto level, while all other actions require explicit approval. Every action is audit-logged with before/after values and platform responses.
+The Autopilot system manages automated campaign actions through a trust-gated approval workflow. Actions flow through three enforcement modes: Advisory (recommend only, never run an action), Soft-Block (warn + require confirmation), and Hard-Block (prevent action, log override attempts). The engine supports action types including budget increases/decreases, campaign/adset/creative pause/enable, and bid adjustments. Safe actions (budget decreases, pauses, bid decreases) can auto-execute at Guarded Auto level, while all other actions require explicit approval. Every action is audit-logged with before/after values and platform responses.
 
 **Key files:** `autopilot/enforcer.py`, `autopilot/service.py`
 
@@ -385,7 +385,7 @@ The onboarding flow is a structured 5-step wizard that guides new tenants from i
 
 1. A SuperAdmin or automated provisioning system creates a new tenant record via `POST /api/v1/tenants`.
 2. The tenant is assigned a unique `slug` (used for subdomain routing, e.g., `acme.stratum.ai`), a subscription plan (`starter`, `professional`, or `enterprise`), and a `plan_expires_at` date.
-3. The system initializes the tenant's configuration with default settings: enforcement mode (advisory), autopilot level (suggest-only), and Trust Engine thresholds.
+3. The system initializes the tenant's configuration with default settings: enforcement mode (soft block), autopilot level (suggest-only), and Trust Engine thresholds.
 4. The tenant receives a unique `tenant_id` that isolates all subsequent data.
 
 ### Step 2: Admin User Setup

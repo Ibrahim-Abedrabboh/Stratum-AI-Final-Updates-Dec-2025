@@ -80,6 +80,17 @@ Anomaly: 15%          Anomaly: 13.5%
 
 If there is no data to judge variance or anomalies, they are left out and the other weights scale up. Missing EMQ scores or data timestamp score 0 and block automation. `SignalHealth.unmeasured_components` lists what was missing.
 
+#### Anomalies Hold Automation
+
+The daily rollup also compares each platform's last complete day with its previous 28 days. If spend, conversions, CPA or ROAS is both more than 4 standard deviations and at least 30% from its average, the platform is marked `degraded`. That holds automation for the whole tenant, including cuts. Approved actions wait and resume after a later rollup is clean.
+
+- A day counts as complete once it has ended in every enabled ad account's timezone, as of its last sync.
+- Fewer than seven earlier days is too little to judge, so it does not hold.
+- Stratum's own campaign budget changes and pauses do not hold by themselves. The days before each applied change are also rescaled by its size, and a metric holds only if it is unusual in the same direction against both the real and the rescaled days. A spike larger than the change explains still holds.
+- Ad set and creative changes, and changes made outside Stratum, are not adjusted for.
+- The two limits are `_MIN_HOLD_Z_SCORE` and `_MIN_HOLD_CHANGE` in `app/stratum/core/signal_health.py`. They are starting points to tune on real account history. The anomaly score has its own limit of 3 standard deviations, so the panel can list an anomaly that does not hold automation.
+- The trust gate panel lowers its score to match whenever a platform's status holds automation.
+
 ### 2. Trust Gate
 
 The binary decision checkpoint that evaluates whether an automation action should proceed.
@@ -99,7 +110,7 @@ class GateDecision(str, Enum):
 |------------|-----------|-----------------|
 | **High-Risk** | 80+ | `increase_budget`, `launch_new_campaigns`, `expand_targeting` |
 | **Standard** | 70+ | `update_budget`, `update_bid`, `update_status` |
-| **Conservative** | 60+ | `pause_underperforming`, `reduce_budget`, `reduce_bid` |
+| **Conservative** | 70+ | `pause_underperforming`, `reduce_budget`, `reduce_bid` |
 | **Always Allowed** | Any | `pause_all`, `emergency_stop` |
 
 ### 3. Autopilot Engine
@@ -140,7 +151,7 @@ class TrustGateConfig:
     pass_threshold: float = 70.0       # Score >= 70 allows execution
     hold_threshold: float = 40.0       # Score 40-69 holds for review
     high_risk_threshold: float = 80.0  # Higher threshold for risky actions
-    conservative_threshold: float = 60.0  # Lower for safe actions
+    conservative_threshold: float = 70.0  # Risk-reducing actions; never below the pass line
 
     high_risk_actions: list[str] = [
         "increase_budget",
@@ -298,23 +309,25 @@ Based on signal health, the system operates in different modes:
 
 | Mode | Score Range | Allowed Actions |
 |------|-------------|-----------------|
-| **Normal** | 70+ | All actions enabled |
-| **Limited** | 60-69 | Conservative actions only |
-| **Cuts Only** | 40-59 | Pause/reduce actions only |
+| **Normal** | 70+ | Standard and conservative actions |
+| **Limited** | 60-69 | None run automatically; held for review |
+| **Cuts Only** | 40-59 | None run automatically; held for review |
 | **Frozen** | <40 | No automation |
+
+High-risk actions need 80 even in Normal mode. `pause_all` and `emergency_stop` are always allowed.
 
 ```python
 def get_autopilot_mode(signal_health: SignalHealth) -> tuple[str, str]:
     score = signal_health.overall_score
 
     if score >= 80:
-        return "normal", "Signal health excellent - full autopilot"
+        return "normal", "Signal health excellent - full autopilot enabled"
     elif score >= 70:
         return "normal", "Signal health good - autopilot enabled"
     elif score >= 60:
-        return "limited", "Signal health degraded - conservative only"
+        return "limited", "Signal health below 70 - automatic actions held for review"
     elif score >= 40:
-        return "cuts_only", "Signal health low - pause/reduce only"
+        return "cuts_only", "Signal health low - automatic actions held for review"
     else:
         return "frozen", "Signal health critical - automation frozen"
 ```
