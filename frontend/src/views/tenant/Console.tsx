@@ -118,7 +118,7 @@ export default function Console() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-foreground/10 pb-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-foreground/10 pb-4">
         {tabs.map((tab) => {
           const Icon = tab.icon
           return (

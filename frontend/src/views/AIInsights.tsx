@@ -74,7 +74,7 @@ export default function AIInsights() {
           </p>
         </header>
 
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { id: 'nlq' as const, label: 'Ask a Question', icon: LightBulbIcon },
             { id: 'anomaly' as const, label: 'Anomaly Center', icon: ExclamationTriangleIcon },

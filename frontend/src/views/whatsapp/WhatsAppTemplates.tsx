@@ -123,7 +123,7 @@ export default function WhatsAppTemplates() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-4">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <span className="text-sm text-gray-400 self-center">{tx('Category:')}</span>
           {['all', 'MARKETING', 'UTILITY', 'AUTHENTICATION'].map((cat) => (
             <button
@@ -140,7 +140,7 @@ export default function WhatsAppTemplates() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <span className="text-sm text-gray-400 self-center">{tx('Status:')}</span>
           {['all', 'approved', 'pending', 'rejected'].map((status) => (
             <button

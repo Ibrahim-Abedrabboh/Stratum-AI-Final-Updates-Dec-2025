@@ -255,7 +255,7 @@ export function Benchmarks() {
           <p className="text-muted-foreground">{t('benchmarks.subtitle')}</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <select
             value={selectedIndustry}
             onChange={(e) => setSelectedIndustry(e.target.value)}

@@ -195,7 +195,7 @@ export default function CaseStudiesPage() {
       {/* Case Studies Grid */}
       <section className="py-24 lg:py-28">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {caseStudies.map((study, i) => (
               <MktCard key={study.id} delay={(i % 3) * 0.05} className="group p-6 flex flex-col">
                 {/* Header */}
@@ -222,7 +222,7 @@ export default function CaseStudiesPage() {
                 <p className="text-body text-muted-foreground mb-5">{tx(study.description)}</p>
 
                 {/* Metrics */}
-                <div className="grid grid-cols-3 gap-2 mb-5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
                   {study.metrics.map((metric) => (
                     <div
                       key={metric.label}

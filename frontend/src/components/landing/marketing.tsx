@@ -192,7 +192,7 @@ export function MktFeatureCard({
 /** A compact KPI/stat tile. */
 export function MktStat({ value, label, delay }: { value: string; label: string; delay?: number }) {
   return (
-    <MktCard className="p-6 text-center" delay={delay}>
+    <MktCard className="p-4 text-center sm:p-6" delay={delay}>
       <p className="text-display-xs text-gradient-primary font-medium">{value}</p>
       <p className="mt-1 text-meta uppercase text-muted-foreground">{tx(label)}</p>
     </MktCard>

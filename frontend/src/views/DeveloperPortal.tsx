@@ -118,7 +118,7 @@ export default function DeveloperPortal() {
           <p className="text-gray-400 mt-2">{tx('API keys, usage analytics, webhook management, and SDK quickstart')}</p>
         </header>
 
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { id: 'keys' as const, label: 'API Keys', icon: KeyIcon },
             { id: 'usage' as const, label: 'Usage', icon: ChartBarIcon },

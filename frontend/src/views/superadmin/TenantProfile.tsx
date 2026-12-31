@@ -303,7 +303,7 @@ export default function TenantProfile() {
   return (
     <div className="space-y-6">
       {/* Back Link & Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Link
             to="/dashboard/superadmin/tenants"
@@ -322,7 +322,7 @@ export default function TenantProfile() {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => handleAdminAction('support')}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
@@ -391,7 +391,7 @@ export default function TenantProfile() {
       <KpiStrip kpis={kpis} />
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-foreground/10 pb-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-foreground/10 pb-4">
         {tabs.map((tab) => (
           <button
             key={tab.id}

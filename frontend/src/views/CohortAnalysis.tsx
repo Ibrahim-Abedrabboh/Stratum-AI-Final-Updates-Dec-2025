@@ -122,7 +122,7 @@ export default function CohortAnalysis() {
               </option>
             </select>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <div>
               <label className="block text-sm text-muted-foreground mb-1">{tx('From')}</label>
               <input

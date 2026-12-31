@@ -213,7 +213,7 @@ export default function ModelExplainability() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{tx('Model Explainability')}</h1>
           <p className="text-muted-foreground">
@@ -235,7 +235,7 @@ export default function ModelExplainability() {
 
       {/* Tabs */}
       <div className="border-b">
-        <nav className="flex gap-4">
+        <nav className="flex gap-4 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           {tabs.map((tab) => (
             <button
               key={tab.id}

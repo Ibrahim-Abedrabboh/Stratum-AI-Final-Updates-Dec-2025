@@ -142,7 +142,7 @@ export default function Billing() {
         }
       />
 
-      <div role="tablist" className="flex items-center gap-2 border-b border-border pb-4">
+      <div role="tablist" className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
         {TABS.map((tab) => (
           <button
             key={tab}

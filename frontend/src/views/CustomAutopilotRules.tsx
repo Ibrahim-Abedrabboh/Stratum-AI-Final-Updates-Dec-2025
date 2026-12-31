@@ -502,13 +502,13 @@ export default function CustomAutopilotRules() {
             key={rule.id}
             className="rounded-xl border bg-card p-5 hover:shadow-md transition-shadow"
           >
-            <div className="flex items-start justify-between mb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div className="flex items-start gap-4">
                 <div className="p-2 rounded-lg bg-primary/10">
                   <Zap className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <h3 className="font-semibold">{rule.name}</h3>
                     {getStatusBadge(rule.status)}
                     {rule.trustGate.enabled && (
@@ -569,7 +569,7 @@ export default function CustomAutopilotRules() {
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium text-primary">{tx('IF')}</span>
                 {rule.conditionGroups.map((group, gIdx) => (
-                  <span key={group.id} className="flex items-center gap-2">
+                  <span key={group.id} className="flex flex-wrap items-center gap-2">
                     {gIdx > 0 && (
                       <span className="text-primary font-medium">{tx(rule.conditionLogic)}</span>
                     )}

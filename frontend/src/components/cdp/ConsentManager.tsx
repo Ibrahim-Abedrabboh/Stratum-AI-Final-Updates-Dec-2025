@@ -120,7 +120,7 @@ export function ConsentManager() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
             <Shield className="w-6 h-6 text-primary" />
@@ -146,7 +146,7 @@ export function ConsentManager() {
       </div>
 
       {/* Consent Stats Cards */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {statsLoading
           ? Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="p-4 rounded-xl border bg-card animate-pulse">
@@ -206,8 +206,8 @@ export function ConsentManager() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-4 p-4 rounded-xl border bg-card">
-        <div className="flex-1 relative">
+      <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border bg-card">
+        <div className="min-w-48 flex-1 relative">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
@@ -218,7 +218,7 @@ export function ConsentManager() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Filter className="w-4 h-4 text-muted-foreground" />
           <select
             value={selectedType || ''}
@@ -360,7 +360,7 @@ export function ConsentManager() {
           <Shield className="w-4 h-4" />
           {tx('Compliance Information')}
         </h3>
-        <div className="grid grid-cols-3 gap-4 text-sm">
+        <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
           <div>
             <span className="text-muted-foreground">{tx('Data Retention:')}</span>
             <span className="ms-2 font-medium">{tx('365 days')}</span>

@@ -35,7 +35,7 @@ export default function IntegrationHub() {
           </p>
         </header>
 
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { id: 'zapier' as const, label: 'Zapier / Make', icon: BoltIcon },
             { id: 'warehouse' as const, label: 'Data Warehouse', icon: CloudArrowUpIcon },

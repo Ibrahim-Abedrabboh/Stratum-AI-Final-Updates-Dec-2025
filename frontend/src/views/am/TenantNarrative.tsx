@@ -137,7 +137,7 @@ export default function TenantNarrative() {
   return (
     <div data-tour="tenant-narrative" className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Link
             to="/dashboard/am/portfolio"
@@ -156,7 +156,7 @@ export default function TenantNarrative() {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleScheduleCall}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
@@ -186,7 +186,7 @@ export default function TenantNarrative() {
       {showPriceMetrics && <KpiStrip kpis={kpis} emqScore={emqScore ?? undefined} />}
 
       {/* Tabs */}
-      <div data-tour="narrative-tabs" className="flex items-center gap-2 border-b border-foreground/10 pb-4">
+      <div data-tour="narrative-tabs" className="flex flex-wrap items-center gap-2 border-b border-foreground/10 pb-4">
         {tabs.map((tab) => (
           <button
             key={tab.id}
