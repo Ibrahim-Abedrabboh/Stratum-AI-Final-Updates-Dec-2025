@@ -11,12 +11,12 @@ interface KPIWidgetProps {
 }
 
 const config = {
-  spend: { label: 'Total Spend', icon: DollarSign, format: (v: number) => formatCurrency(v), color: 'text-blue-500' },
-  revenue: { label: 'Revenue', icon: DollarSign, format: (v: number) => formatCurrency(v), color: 'text-green-500' },
-  roas: { label: 'ROAS', icon: Target, format: (v: number) => `${v.toFixed(2)}x`, color: 'text-purple-500' },
-  conversions: { label: 'Conversions', icon: ShoppingCart, format: (v: number) => formatCompactNumber(v), color: 'text-amber-500' },
-  ctr: { label: 'CTR', icon: Percent, format: (v: number) => formatPercent(v), color: 'text-cyan-500' },
-  impressions: { label: 'Impressions', icon: Eye, format: (v: number) => formatCompactNumber(v), color: 'text-pink-500' },
+  spend: { label: 'Total Spend', icon: DollarSign, format: (v: number) => formatCurrency(v), color: 'text-info' },
+  revenue: { label: 'Revenue', icon: DollarSign, format: (v: number) => formatCurrency(v), color: 'text-success' },
+  roas: { label: 'ROAS', icon: Target, format: (v: number) => `${v.toFixed(2)}x`, color: 'text-primary' },
+  conversions: { label: 'Conversions', icon: ShoppingCart, format: (v: number) => formatCompactNumber(v), color: 'text-warning' },
+  ctr: { label: 'CTR', icon: Percent, format: (v: number) => formatPercent(v), color: 'text-info' },
+  impressions: { label: 'Impressions', icon: Eye, format: (v: number) => formatCompactNumber(v), color: 'text-primary' },
 }
 
 export function KPIWidget({ type, className }: KPIWidgetProps) {
@@ -50,11 +50,11 @@ export function KPIWidget({ type, className }: KPIWidgetProps) {
         {change !== null && (
         <div className="flex items-center gap-1 mt-1">
           {trend === 'up' ? (
-            <TrendingUp className="w-4 h-4 text-green-500" />
+            <TrendingUp className="w-4 h-4 text-success" />
           ) : (
-            <TrendingDown className="w-4 h-4 text-red-500" />
+            <TrendingDown className="w-4 h-4 text-danger" />
           )}
-          <span className={cn('text-sm font-medium', trend === 'up' ? 'text-green-500' : 'text-red-500')}>
+          <span className={cn('text-sm font-medium', trend === 'up' ? 'text-success' : 'text-danger')}>
             {change > 0 ? ltrSign('+') : ltrSign('')}{change.toFixed(1)}%
           </span>
           <span className="text-xs text-muted-foreground">{tx('vs previous 30 days')}</span>

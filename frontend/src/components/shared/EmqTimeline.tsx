@@ -92,7 +92,7 @@ export function EmqTimeline({
 
   return (
     <div className={cn(
-      'rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden',
+      'rounded-2xl bg-surface-secondary border border-border overflow-hidden',
       className
     )}>
       {/* Header */}
@@ -171,7 +171,7 @@ export function EmqTimeline({
                         <span className={cn(
                           'text-xs px-2 py-0.5 rounded',
                           event.severity === 'critical' && 'bg-danger/10 text-danger',
-                          event.severity === 'high' && 'bg-orange-500/10 text-orange-400',
+                          event.severity === 'high' && 'bg-warning/10 text-warning',
                           event.severity === 'medium' && 'bg-warning/10 text-warning',
                           event.severity === 'low' && 'bg-surface-tertiary text-muted-foreground',
                         )}>

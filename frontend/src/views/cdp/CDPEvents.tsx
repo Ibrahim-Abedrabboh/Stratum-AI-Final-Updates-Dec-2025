@@ -28,10 +28,10 @@ import { dateLocale, ltrSign, tx } from '@/i18n/tx';
 // Severity Badge
 function SeverityBadge({ severity }: { severity: AnomalySeverity }) {
   const config = {
-    low: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    medium: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-    critical: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    low: 'bg-info/15 text-info',
+    medium: 'bg-warning/15 text-warning',
+    high: 'bg-warning/15 text-warning',
+    critical: 'bg-danger/10 text-danger',
   };
 
   return (
@@ -127,7 +127,7 @@ function TrendIndicator({ trend, change }: { trend: string; change: number }) {
       <span
         className={cn(
           'text-2xl font-bold',
-          isUp ? 'text-green-500' : isDown ? 'text-red-500' : 'text-muted-foreground'
+          isUp ? 'text-success' : isDown ? 'text-danger' : 'text-muted-foreground'
         )}
       >
         {isUp ? ltrSign('+') : ltrSign('')}
@@ -143,10 +143,10 @@ function EMQDistributionChart({ data }: { data: Array<{ score_range: string; cou
   const total = data.reduce((sum, d) => sum + d.count, 0);
 
   const getColor = (range: string) => {
-    if (range.includes('90') || range.includes('80-')) return 'bg-green-400';
-    if (range.includes('70') || range.includes('60-')) return 'bg-yellow-400';
-    if (range.includes('50') || range.includes('40-')) return 'bg-orange-400';
-    return 'bg-red-400';
+    if (range.includes('90') || range.includes('80-')) return 'bg-success';
+    if (range.includes('70') || range.includes('60-')) return 'bg-warning';
+    if (range.includes('50') || range.includes('40-')) return 'bg-warning';
+    return 'bg-danger';
   };
 
   return (
@@ -403,7 +403,7 @@ export default function CDPEvents() {
           <div className="flex items-center gap-3">
             <h3 className="text-lg font-semibold">{tx('Anomaly Detection')}</h3>
             {anomalies && anomalies.anomaly_count > 0 && (
-              <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 rounded-full text-xs font-medium">
+              <span className="px-2 py-1 bg-warning/15 text-warning rounded-full text-xs font-medium">
                 {tx('{{anomaly_count}} detected', { anomaly_count: anomalies.anomaly_count })}
               </span>
             )}
@@ -420,9 +420,9 @@ export default function CDPEvents() {
         <div className="flex items-center gap-4 mb-4">
           <div className="flex items-center gap-2">
             {summary?.health_status === 'healthy' ? (
-              <CheckCircleIcon className="h-5 w-5 text-green-500" />
+              <CheckCircleIcon className="h-5 w-5 text-success" />
             ) : (
-              <ExclamationTriangleIcon className="h-5 w-5 text-yellow-500" />
+              <ExclamationTriangleIcon className="h-5 w-5 text-warning" />
             )}
             <span className="font-medium capitalize">{tx(summary?.health_status) || tx('Unknown')}</span>
           </div>
@@ -458,7 +458,7 @@ export default function CDPEvents() {
                     <span
                       className={cn(
                         'text-sm font-medium',
-                        anomaly.direction === 'high' ? 'text-red-500' : 'text-blue-500'
+                        anomaly.direction === 'high' ? 'text-danger' : 'text-info'
                       )}
                     >
                       {anomaly.direction === 'high' ? tx('Spike') : tx('Drop')}
@@ -468,7 +468,7 @@ export default function CDPEvents() {
               ))
             ) : (
               <div className="text-center py-8 text-muted-foreground">
-                <CheckCircleIcon className="h-12 w-12 mx-auto mb-3 text-green-500" />
+                <CheckCircleIcon className="h-12 w-12 mx-auto mb-3 text-success" />
                 <p>{tx('No anomalies detected in the last 7 days')}</p>
               </div>
             )}

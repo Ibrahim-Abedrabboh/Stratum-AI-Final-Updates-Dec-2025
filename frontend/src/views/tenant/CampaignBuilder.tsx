@@ -539,11 +539,11 @@ export default function CampaignBuilder() {
 
             {/* Budget guardrail warning */}
             {draft.budget.amount > 1000 && (
-              <div className="flex items-start gap-3 p-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
-                <ExclamationTriangleIcon className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 p-4 rounded-lg bg-warning/10 border border-warning/30">
+                <ExclamationTriangleIcon className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-amber-800 dark:text-amber-200">{tx('Budget Guardrail')}</p>
-                  <p className="text-sm text-amber-700 dark:text-amber-300">
+                  <p className="font-medium text-warning">{tx('Budget Guardrail')}</p>
+                  <p className="text-sm text-warning">
                     {tx('This campaign requires approval for budgets over SAR 1,000/day')}
                   </p>
                 </div>
@@ -910,12 +910,12 @@ export default function CampaignBuilder() {
             )}
 
             {/* AI Insights */}
-            <div className="rounded-xl border bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/20 dark:to-indigo-950/20 p-6">
+            <div className="rounded-xl border bg-gradient-to-br from-primary/10 to-primary/10 p-6">
               <div className="flex items-center gap-2 mb-4">
-                <SparklesIcon className="h-5 w-5 text-purple-600" />
-                <h3 className="font-semibold text-purple-900 dark:text-purple-100">{tx('AI Insights')}</h3>
+                <SparklesIcon className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold text-primary">{tx('AI Insights')}</h3>
               </div>
-              <ul className="space-y-2 text-sm text-purple-800 dark:text-purple-200">
+              <ul className="space-y-2 text-sm text-primary">
                 <li>{tx('- Budget is within normal range for {{objective}} campaigns', { objective: tx(draft.objective) })}</li>
                 <li>{tx('- Consider adding lookalike audiences for better reach')}</li>
                 <li>{tx('- Estimated ROAS based on similar campaigns: 3.5x - 4.2x')}</li>
@@ -1008,14 +1008,14 @@ export default function CampaignBuilder() {
           {currentStep === steps.length - 1 ? (
             <button
               onClick={handleSubmitForApproval}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
               {tx('Submit for Approval')}
             </button>
           ) : (
             <button
               onClick={handleNext}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
               {tx('Next')}
               <ChevronRightIcon className="rtl-flip h-5 w-5" />

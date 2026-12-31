@@ -38,13 +38,13 @@ const ROLES = [
 const getRoleBadgeColor = (role: string) => {
   switch (role) {
     case 'admin':
-      return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+      return 'bg-danger/10 text-danger'
     case 'manager':
-      return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
+      return 'bg-info/15 text-info'
     case 'analyst':
-      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+      return 'bg-success/15 text-success'
     default:
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'
+      return 'bg-muted text-foreground'
   }
 }
 
@@ -107,12 +107,12 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
         <div className="flex items-center gap-2">
           {user.is_active ? (
             <>
-              <CheckCircleIcon className="h-5 w-5 text-green-500" />
-              <span className="text-sm text-green-600 dark:text-green-400">{tx('Active')}</span>
+              <CheckCircleIcon className="h-5 w-5 text-success" />
+              <span className="text-sm text-success">{tx('Active')}</span>
             </>
           ) : (
             <>
-              <XCircleIcon className="h-5 w-5 text-red-500" />
+              <XCircleIcon className="h-5 w-5 text-danger" />
               <span className="text-sm text-danger">{tx('Inactive')}</span>
             </>
           )}
@@ -133,7 +133,7 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
           </button>
           <button
             onClick={() => onRemove(user.id, user.full_name || user.email)}
-            className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 transition-colors"
+            className="p-2 rounded-lg hover:bg-danger/10 text-danger transition-colors"
             title={tx('Remove member')}
             aria-label={tx('Remove member')}
           >
@@ -305,7 +305,7 @@ export default function TeamManagement() {
         </div>
         <button
           onClick={() => setShowInviteModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
         >
           <UserPlusIcon className="h-5 w-5" />
           {tx('Invite Member')}
@@ -457,7 +457,7 @@ export default function TeamManagement() {
               <button
                 onClick={handleInvite}
                 disabled={inviteMutation.isPending}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {inviteMutation.isPending ? tx('Inviting...') : tx('Send Invite')}
               </button>
@@ -539,7 +539,7 @@ export default function TeamManagement() {
                   setShowEditModal(false)
                 }}
                 disabled={updateMutation.isPending}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {updateMutation.isPending ? tx('Saving...') : tx('Save Changes')}
               </button>

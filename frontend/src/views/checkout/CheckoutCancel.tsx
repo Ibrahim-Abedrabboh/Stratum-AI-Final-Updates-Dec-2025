@@ -17,7 +17,7 @@ export default function CheckoutCancel() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             onClick={() => navigate('/checkout')}
-            className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-colors"
           >
             <ArrowLeft className="rtl-flip w-4 h-4 me-2" />
             {tx('Try again')}

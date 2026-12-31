@@ -155,8 +155,8 @@ export function ExportButton({
 
   const variantClasses = {
     default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-    outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
-    ghost: 'hover:bg-accent hover:text-accent-foreground',
+    outline: 'border border-input bg-background hover:bg-muted hover:text-foreground',
+    ghost: 'hover:bg-muted hover:text-foreground',
   };
 
   const buttonContent = () => {
@@ -172,7 +172,7 @@ export function ExportButton({
     if (exportStatus === 'success') {
       return (
         <>
-          <Check className="h-4 w-4 me-2 text-green-500" />
+          <Check className="h-4 w-4 me-2 text-success" />
           <span>{tx('Exported!')}</span>
         </>
       );
@@ -181,7 +181,7 @@ export function ExportButton({
     if (exportStatus === 'error') {
       return (
         <>
-          <AlertCircle className="h-4 w-4 me-2 text-red-500" />
+          <AlertCircle className="h-4 w-4 me-2 text-danger" />
           <span>{tx('Failed')}</span>
         </>
       );
@@ -239,7 +239,7 @@ export function ExportButton({
             onClick={handlePdfExport}
             className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted transition-colors"
           >
-            <FileText className="h-4 w-4 text-red-500" />
+            <FileText className="h-4 w-4 text-danger" />
             <div className="text-start">
               <div className="font-medium">{tx('PDF Report')}</div>
               <div className="text-xs text-muted-foreground">{tx('Professional document')}</div>
@@ -249,7 +249,7 @@ export function ExportButton({
             onClick={handleCsvExport}
             className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted transition-colors"
           >
-            <FileSpreadsheet className="h-4 w-4 text-green-500" />
+            <FileSpreadsheet className="h-4 w-4 text-success" />
             <div className="text-start">
               <div className="font-medium">{tx('CSV Spreadsheet')}</div>
               <div className="text-xs text-muted-foreground">{tx('For Excel/Sheets')}</div>

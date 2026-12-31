@@ -127,7 +127,7 @@ export default function PushNotifications() {
     return (
       <div className="min-h-screen bg-background text-foreground p-6 flex items-center justify-center">
         <div className="text-center">
-          <AlertTriangle className="w-12 h-12 text-yellow-400 mx-auto mb-4" />
+          <AlertTriangle className="w-12 h-12 text-warning mx-auto mb-4" />
           <h2 className="text-xl font-bold mb-2">{tx('Push Not Supported')}</h2>
           <p className="text-muted-foreground">{tx('Your browser does not support push notifications.')}</p>
         </div>
@@ -141,7 +141,7 @@ export default function PushNotifications() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-gradient-to-br from-danger to-primary flex items-center justify-center">
               <Bell className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -154,7 +154,7 @@ export default function PushNotifications() {
           {permission !== 'granted' && (
             <button
               onClick={requestPermission}
-              className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="bg-primary text-primary-foreground px-4 py-2 rounded-full text-sm font-medium hover:bg-primary/90 transition-colors"
             >
               {tx('Enable Push')}
             </button>
@@ -172,9 +172,9 @@ export default function PushNotifications() {
 
         {/* Permission Banner */}
         {permission === 'denied' && (
-          <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 flex items-center gap-3">
-            <XCircle className="w-5 h-5 text-red-400 shrink-0" />
-            <p className="text-sm text-red-400">
+          <div className="bg-danger/10 border border-danger/20 rounded-xl p-4 mb-6 flex items-center gap-3">
+            <XCircle className="w-5 h-5 text-danger shrink-0" />
+            <p className="text-sm text-danger">
               {tx('Push notifications are blocked. Enable them in your browser settings.')}
             </p>
           </div>
@@ -208,7 +208,7 @@ export default function PushNotifications() {
         {activeTab === 'send' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="space-y-4">
-              <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5">
+              <div className="bg-card border border-border rounded-xl p-5">
                 <h3 className="font-semibold mb-4">{tx('Compose Notification')}</h3>
                 <div className="space-y-3">
                   <div>
@@ -217,7 +217,7 @@ export default function PushNotifications() {
                       value={form.title}
                       onChange={(e) => setForm({ ...form, title: e.target.value })}
                       placeholder={tx('Campaign Alert: ROAS Drop')}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40"
                     />
                   </div>
                   <div>
@@ -227,7 +227,7 @@ export default function PushNotifications() {
                       onChange={(e) => setForm({ ...form, body: e.target.value })}
                       rows={3}
                       placeholder={tx('Your Meta campaign ROAS dropped to 1.2x...')}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/40"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/40"
                     />
                   </div>
                   <div>
@@ -235,7 +235,7 @@ export default function PushNotifications() {
                     <input
                       value={form.url}
                       onChange={(e) => setForm({ ...form, url: e.target.value })}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="flex items-center gap-3 pt-2">
@@ -244,7 +244,7 @@ export default function PushNotifications() {
                       className={cn(
                         'flex items-center gap-2 text-xs px-3 py-1.5 rounded-full transition-colors',
                         form.sendToAll
-                          ? 'bg-primary/20 text-primary'
+                          ? 'bg-primary/10 text-primary'
                           : 'bg-foreground/[0.03] text-muted-foreground'
                       )}
                     >
@@ -275,21 +275,21 @@ export default function PushNotifications() {
 
             {/* Preview */}
             <div>
-              <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5">
+              <div className="bg-card border border-border rounded-xl p-5">
                 <h3 className="font-semibold mb-4">{tx('Preview')}</h3>
                 <div className="bg-card rounded-2xl p-4 max-w-sm mx-auto">
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-danger to-primary flex items-center justify-center shrink-0">
                       <Bell className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold truncate">
                         {tx(form.title) || tx('Notification Title')}
                       </div>
-                      <div className="text-xs text-gray-400 mt-0.5 line-clamp-2">
+                      <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
                         {tx(form.body) || tx('Notification body text...')}
                       </div>
-                      <div className="text-[10px] text-gray-600 mt-1">{form.url}</div>
+                      <div className="text-[10px] text-muted-foreground mt-1">{form.url}</div>
                     </div>
                   </div>
                 </div>
@@ -297,13 +297,13 @@ export default function PushNotifications() {
 
               {/* Quick Stats */}
               <div className="grid grid-cols-2 gap-3 mt-4">
-                <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center">
-                  <Users className="w-5 h-5 text-sky-400 mx-auto mb-1" />
+                <div className="bg-card border border-border rounded-xl p-4 text-center">
+                  <Users className="w-5 h-5 text-info mx-auto mb-1" />
                   <div className="text-xl font-bold">{count(subscribers.length)}</div>
                   <div className="text-[10px] text-muted-foreground">{tx('Subscribers')}</div>
                 </div>
-                <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center">
-                  <Send className="w-5 h-5 text-emerald-400 mx-auto mb-1" />
+                <div className="bg-card border border-border rounded-xl p-4 text-center">
+                  <Send className="w-5 h-5 text-success mx-auto mb-1" />
                   <div className="text-xl font-bold">{count(notifications.length)}</div>
                   <div className="text-[10px] text-muted-foreground">{tx('Sent')}</div>
                 </div>
@@ -314,7 +314,7 @@ export default function PushNotifications() {
 
         {/* Subscribers Tab */}
         {activeTab === 'subscribers' && (
-          <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl overflow-hidden">
+          <div className="bg-card border border-border rounded-xl overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-foreground/10 bg-foreground/[0.02]">
@@ -352,8 +352,8 @@ export default function PushNotifications() {
                         className={cn(
                           'text-xs px-2 py-0.5 rounded-full',
                           sub.is_active
-                            ? 'bg-emerald-500/15 text-emerald-400'
-                            : 'bg-red-500/15 text-red-400'
+                            ? 'bg-success/15 text-success'
+                            : 'bg-danger/10 text-danger'
                         )}
                       >
                         {sub.is_active ? tx('Active') : tx('Inactive')}
@@ -381,11 +381,11 @@ export default function PushNotifications() {
             {notifications.map((n) => (
               <div
                 key={n.id}
-                className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 flex items-center justify-between"
+                className="bg-card border border-border rounded-xl p-4 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-rose-500/15 flex items-center justify-center">
-                    <Bell className="w-4 h-4 text-rose-400" />
+                  <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-danger/15 flex items-center justify-center">
+                    <Bell className="w-4 h-4 text-danger" />
                   </div>
                   <div>
                     <div className="text-sm font-medium">{tx(n.title)}</div>
@@ -413,24 +413,24 @@ export default function PushNotifications() {
                 label: 'Total Subscribers',
                 value: count(subscribers.length),
                 icon: Users,
-                color: 'text-sky-400',
+                color: 'text-info',
               },
               {
                 label: 'Notifications Sent',
                 value: count(notifications.length),
                 icon: Send,
-                color: 'text-emerald-400',
+                color: 'text-success',
               },
               {
                 label: 'Platforms',
                 value: count(new Set(subscribers.map((sub) => sub.platform)).size),
                 icon: Globe,
-                color: 'text-purple-400',
+                color: 'text-primary',
               },
             ].map((m) => (
               <div
                 key={m.label}
-                className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5 text-center"
+                className="bg-card border border-border rounded-xl p-5 text-center"
               >
                 <m.icon className={cn('w-6 h-6 mx-auto mb-2', m.color)} />
                 <div className="text-2xl font-bold">{tx(m.value)}</div>

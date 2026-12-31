@@ -114,11 +114,7 @@ export function FeedbackWidget() {
             whileHover={{ scale: 1.12 }}
             whileTap={{ scale: 0.92 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-36 end-4 w-12 h-12 rounded-full text-primary-foreground shadow-lg hover:shadow-xl transition-shadow z-40 flex items-center justify-center"
-            style={{
-              background: 'hsl(var(--accent))',
-              boxShadow: '0 0 25px hsl(var(--accent) / 0.35)',
-            }}
+            className="fixed bottom-36 end-4 w-12 h-12 rounded-full border border-border bg-card text-foreground shadow-elevated transition-colors hover:border-primary/40 z-40 flex items-center justify-center"
             title={tx('Send Feedback')}
             aria-label={tx('Open feedback form')}
           >
@@ -139,7 +135,7 @@ export function FeedbackWidget() {
             className="fixed bottom-36 end-4 w-[380px] max-w-[calc(100vw-2rem)] max-h-[520px] rounded-2xl border border-primary/20 shadow-2xl flex flex-col overflow-hidden z-50"
             style={{
               background: 'hsl(var(--card))',
-              boxShadow: '0 0 40px hsl(var(--accent) / 0.15), 0 8px 32px rgba(0,0,0,0.4)',
+              boxShadow: '0 0 40px hsl(var(--primary) / 0.15), 0 8px 32px rgba(0,0,0,0.4)',
               backdropFilter: 'blur(40px) saturate(1.8)',
             }}
           >
@@ -150,13 +146,13 @@ export function FeedbackWidget() {
                   <Heart className="w-4 h-4 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-white">{tx('Send Feedback')}</h3>
-                  <p className="text-[11px] text-foreground/40">{tx('Help us improve Stratum AI')}</p>
+                  <h3 className="text-sm font-semibold text-foreground">{tx('Send Feedback')}</h3>
+                  <p className="text-[11px] text-muted-foreground">{tx('Help us improve Stratum AI')}</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-foreground/40 hover:text-white hover:bg-foreground/5 transition-colors"
+                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
                 aria-label={tx('Close feedback')}
               >
                 <X className="w-4 h-4" />
@@ -167,7 +163,7 @@ export function FeedbackWidget() {
             <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
               {/* Rating */}
               <div>
-                <label className="block text-xs font-medium text-foreground/50 mb-3">
+                <label className="block text-xs font-medium text-muted-foreground mb-3">
                   {tx('How\'s your experience?')} <span className="text-primary">*</span>
                 </label>
                 <div className="flex justify-center gap-3">
@@ -189,7 +185,7 @@ export function FeedbackWidget() {
                         style={{
                           color:
                             rating === r.value
-                              ? 'hsl(var(--accent))'
+                              ? 'hsl(var(--primary))'
                               : 'hsl(var(--foreground) / 0.35)',
                         }}
                       >
@@ -202,7 +198,7 @@ export function FeedbackWidget() {
 
               {/* Category */}
               <div>
-                <label className="block text-xs font-medium text-foreground/50 mb-3">
+                <label className="block text-xs font-medium text-muted-foreground mb-3">
                   {tx('Category')} <span className="text-foreground/25">{tx('(optional)')}</span>
                 </label>
                 <div className="flex gap-2">
@@ -216,7 +212,7 @@ export function FeedbackWidget() {
                           'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border',
                           category === cat.value
                             ? 'bg-primary/15 border-primary/40 text-primary'
-                            : 'bg-transparent border-foreground/10 text-foreground/40 hover:border-foreground/20 hover:text-foreground/60'
+                            : 'bg-transparent border-foreground/10 text-muted-foreground hover:border-foreground/20 hover:text-foreground/60'
                         )}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -229,7 +225,7 @@ export function FeedbackWidget() {
 
               {/* Comment */}
               <div>
-                <label className="block text-xs font-medium text-foreground/50 mb-3">
+                <label className="block text-xs font-medium text-muted-foreground mb-3">
                   {tx('Tell us more')} <span className="text-foreground/25">{tx('(optional)')}</span>
                 </label>
                 <textarea

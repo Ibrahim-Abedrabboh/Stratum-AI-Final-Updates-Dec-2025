@@ -5,6 +5,8 @@
  * and actions to unsubscribe/resubscribe individual subscribers.
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
+import { getPlatformBrand } from '@/components/primitives/platformBrands';
 import { useState, useCallback } from 'react';
 import {
   UserGroupIcon,
@@ -36,7 +38,7 @@ const theme = {
   border: 'hsl(var(--border))',
   textPrimary: 'hsl(var(--foreground))',
   textSecondary: 'hsl(var(--muted-foreground))',
-  textMuted: 'hsl(var(--muted-foreground) / 0.6)',
+  textMuted: 'hsl(var(--muted-foreground))',
 };
 
 // ---------------------------------------------------------------------------
@@ -51,14 +53,6 @@ const STATUS_OPTIONS = [
   { label: 'Subscribed', value: 'subscribed' },
   { label: 'Unsubscribed', value: 'unsubscribed' },
 ] as const;
-
-const PLATFORM_COLORS: Record<string, { bg: string; text: string }> = {
-  meta: { bg: 'rgba(59, 130, 246, 0.15)', text: '#60a5fa' },
-  google: { bg: 'rgba(239, 68, 68, 0.15)', text: '#f87171' },
-  tiktok: { bg: 'rgba(236, 72, 153, 0.15)', text: '#f472b6' },
-  snapchat: { bg: 'rgba(234, 179, 8, 0.15)', text: '#facc15' },
-  organic: { bg: 'rgba(34, 197, 94, 0.15)', text: '#4ade80' },
-};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -153,17 +147,11 @@ function PlatformBadge({ platform }: { platform: string | null }) {
     );
   }
 
-  const key = platform.toLowerCase();
-  const colors = PLATFORM_COLORS[key] || {
-    bg: 'hsl(var(--foreground) / 0.06)',
-    text: theme.textSecondary,
-  };
-
   return (
-    <span
-      className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize"
-      style={{ background: colors.bg, color: colors.text }}
-    >
+    <span className="inline-flex items-center gap-2 text-sm font-medium capitalize">
+      {getPlatformBrand(platform) && (
+        <PlatformLogo platform={platform} className="h-5 w-5 rounded-md" />
+      )}
       {platform}
     </span>
   );
@@ -252,12 +240,12 @@ function SubscriberRow({
       {/* Newsletter Status */}
       <td className="p-4">
         {subscriber.subscribed_to_newsletter ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-400">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-success/10 text-success">
             <CheckCircleIcon className="w-3.5 h-3.5" />
             {tx('Subscribed')}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-danger/10 text-danger">
             <UserMinusIcon className="w-3.5 h-3.5" />
             {tx('Unsubscribed')}
           </span>
@@ -495,7 +483,7 @@ export default function NewsletterSubscribers() {
                   background:
                     statusFilter === opt.value ? theme.primary : 'transparent',
                   color:
-                    statusFilter === opt.value ? '#000' : theme.textSecondary,
+                    statusFilter === opt.value ? 'hsl(var(--primary-foreground))' : theme.textSecondary,
                 }}
               >
                 {tx(opt.label)}
@@ -514,7 +502,7 @@ export default function NewsletterSubscribers() {
             <select
               value={platformFilter}
               onChange={(e) => handlePlatformChange(e.target.value)}
-              className="px-3 py-2 rounded-xl text-sm bg-foreground/[0.05] border border-foreground/[0.08] focus:border-primary/50 focus:outline-none transition-colors appearance-none cursor-pointer"
+              className="px-3 py-2 rounded-xl text-sm bg-card border border-border focus:border-primary/50 focus:outline-none transition-colors appearance-none cursor-pointer"
               style={{ color: theme.textPrimary }}
             >
               {PLATFORMS.map((p) => (
@@ -540,7 +528,7 @@ export default function NewsletterSubscribers() {
               placeholder="0"
               value={minScore}
               onChange={(e) => handleMinScoreChange(e.target.value)}
-              className="w-20 px-3 py-2 rounded-xl text-sm bg-foreground/[0.05] border border-foreground/[0.08] focus:border-primary/50 focus:outline-none transition-colors"
+              className="w-20 px-3 py-2 rounded-xl text-sm bg-card border border-border focus:border-primary/50 focus:outline-none transition-colors"
               style={{ color: theme.textPrimary }}
             />
           </div>

@@ -180,7 +180,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
           {submitError && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+              className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
               {tx(submitError)}
             </div>
@@ -345,7 +345,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
               {t('pacing.newTarget.recipientsHelp')}
             </p>
             {errors.recipients && (
-              <p id={`${ids}-recipients-error`} className="text-sm text-red-600 mb-2">
+              <p id={`${ids}-recipients-error`} className="text-sm text-danger mb-2">
                 {errors.recipients}
               </p>
             )}
@@ -354,7 +354,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
                 {t('pacing.newTarget.loadingMembers')}
               </p>
             ) : members.isError ? (
-              <p className="text-sm text-red-600">{t('pacing.newTarget.membersError')}</p>
+              <p className="text-sm text-danger">{t('pacing.newTarget.membersError')}</p>
             ) : activeMembers.length === 0 && !members.isLoading ? (
               <p className="text-sm text-muted-foreground">{t('pacing.newTarget.noMembers')}</p>
             ) : (
@@ -390,7 +390,7 @@ export function NewTargetDialog({ open, onOpenChange, onCreated }: NewTargetDial
             <button
               type="submit"
               disabled={createTarget.isPending}
-              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {createTarget.isPending ? t('pacing.newTarget.creating') : t('pacing.newTarget.create')}
             </button>

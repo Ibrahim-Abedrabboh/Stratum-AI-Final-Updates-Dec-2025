@@ -61,7 +61,7 @@ export function SimulatorWidget({ className }: SimulatorWidgetProps) {
               <p className="text-xs text-muted-foreground">{tx('Estimated ROAS')}</p>
               <p className={cn(
                 'text-lg font-bold',
-                predictedROAS >= currentROAS ? 'text-green-500' : 'text-amber-500'
+                predictedROAS >= currentROAS ? 'text-success' : 'text-warning'
               )}>
                 {predictedROAS.toFixed(2)}x
               </p>

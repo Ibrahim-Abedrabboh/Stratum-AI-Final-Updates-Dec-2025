@@ -185,8 +185,8 @@ export default function AdAccounts() {
                 className={cn(
                   'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                   account.enabled
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400'
-                    : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                    ? 'bg-success/15 text-success'
+                    : 'bg-muted text-muted-foreground'
                 )}
               >
                 {account.enabled ? (
@@ -241,11 +241,11 @@ export default function AdAccounts() {
       )}
 
       {/* Info Box */}
-      <div className="rounded-xl border bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800 p-6">
-        <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
+      <div className="rounded-xl border bg-info/10 border-info/30 p-6">
+        <h3 className="font-semibold text-info mb-2">
           {tx('About Ad Account Management')}
         </h3>
-        <ul className="space-y-1 text-sm text-blue-800 dark:text-blue-200">
+        <ul className="space-y-1 text-sm text-info">
           <li>{tx('- Only enabled accounts can be selected for campaign publishing')}</li>
           <li>{tx('- Accounts are synced automatically every 6 hours')}</li>
           <li>{tx('- Spend caps are pulled from platform settings')}</li>

@@ -24,10 +24,10 @@ import {
 import { tx } from '@/i18n/tx';
 
 const tagConfig: Record<string, { color: string; bg: string; icon: typeof Tag }> = {
-  performance: { color: 'text-blue-600', bg: 'bg-blue-50', icon: BarChart3 },
-  strategy: { color: 'text-purple-600', bg: 'bg-purple-50', icon: Target },
-  alert: { color: 'text-amber-600', bg: 'bg-amber-50', icon: AlertTriangle },
-  question: { color: 'text-cyan-600', bg: 'bg-cyan-50', icon: HelpCircle },
+  performance: { color: 'text-info', bg: 'bg-info/10', icon: BarChart3 },
+  strategy: { color: 'text-primary', bg: 'bg-primary/10', icon: Target },
+  alert: { color: 'text-warning', bg: 'bg-warning/10', icon: AlertTriangle },
+  question: { color: 'text-info', bg: 'bg-info/10', icon: HelpCircle },
   general: { color: 'text-muted-foreground', bg: 'bg-muted/30', icon: Tag },
 };
 
@@ -39,7 +39,7 @@ function AnnotationRow({ annotation }: { annotation: Annotation }) {
   return (
     <div className="border rounded-xl p-3 hover:bg-muted/30 transition-colors">
       <div className="flex items-start gap-3">
-        <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${annotation.author.initials === 'AI' ? 'bg-violet-100 text-violet-600' : 'bg-muted text-muted-foreground'}`}>
+        <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${annotation.author.initials === 'AI' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'}`}>
           {annotation.author.initials}
         </div>
         <div className="flex-1 min-w-0">
@@ -49,15 +49,15 @@ function AnnotationRow({ annotation }: { annotation: Annotation }) {
               <TagIcon className="w-2.5 h-2.5" />{tx(annotation.tag)}
             </span>
             {annotation.pinned && (
-              <Pin className="w-3 h-3 text-amber-500" />
+              <Pin className="w-3 h-3 text-warning" />
             )}
-            <span className="text-[10px] text-muted-foreground/50">{annotation.target_label}</span>
+            <span className="text-[10px] text-muted-foreground">{annotation.target_label}</span>
           </div>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{tx(annotation.content)}</p>
           {annotation.reply_count > 0 && (
             <button
               onClick={() => setShowReplies(!showReplies)}
-              className="flex items-center gap-1.5 mt-2 text-xs text-blue-600 hover:text-blue-700 transition-colors"
+              className="flex items-center gap-1.5 mt-2 text-xs text-info hover:text-info transition-colors"
             >
               <MessageCircle className="w-3 h-3" />
               {tx('{{reply_count}} repl{{s}}', { reply_count: annotation.reply_count, s: annotation.reply_count === 1 ? 'y' : 'ies' })}
@@ -66,7 +66,7 @@ function AnnotationRow({ annotation }: { annotation: Annotation }) {
           {showReplies && annotation.replies.map((r) => (
             <div key={r.reply_id} className="mt-2 ms-4 ps-3 border">
               <div className="flex items-center gap-2">
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${r.author.initials === 'AI' ? 'bg-violet-50 text-violet-600' : 'bg-muted/30 text-muted-foreground'}`}>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${r.author.initials === 'AI' ? 'bg-primary/10 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>
                   {r.author.initials}
                 </span>
                 <span className="text-xs font-medium text-foreground">{r.author.name}</span>
@@ -84,8 +84,8 @@ function InsightRow({ insight }: { insight: AnnotationInsight }) {
   const isWarn = insight.severity === 'warning';
   return (
     <div className="flex items-start gap-3 p-3 rounded-xl border">
-      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isWarn ? 'bg-amber-50' : 'bg-blue-50'}`}>
-        {isWarn ? <AlertTriangle className="w-4 h-4 text-amber-600" /> : <CheckCircle2 className="w-4 h-4 text-blue-600" />}
+      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isWarn ? 'bg-warning/10' : 'bg-info/10'}`}>
+        {isWarn ? <AlertTriangle className="w-4 h-4 text-warning" /> : <CheckCircle2 className="w-4 h-4 text-info" />}
       </div>
       <div className="flex-1">
         <div className="text-sm font-semibold text-foreground">{tx(insight.title)}</div>
@@ -124,8 +124,8 @@ export function CollaborativeAnnotationsCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-sky-50 flex items-center justify-center">
-              <MessageSquareText className="w-5 h-5 text-sky-600" />
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-info/10 flex items-center justify-center">
+              <MessageSquareText className="w-5 h-5 text-info" />
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{tx('Team Annotations')}</h3>
@@ -139,7 +139,7 @@ export function CollaborativeAnnotationsCard() {
             <MessageCircle className="w-3.5 h-3.5" />
             <span>{tx('{{active_discussions}} discussion{{s}}', { active_discussions: data.active_discussions, s: data.active_discussions !== 1 ? 's' : '' })}</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 rounded-lg text-amber-600">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-warning/10 rounded-lg text-warning">
             <Pin className="w-3.5 h-3.5" />
             <span>{tx('{{pinned}} pinned', { pinned: data.stats.pinned })}</span>
           </div>
@@ -155,11 +155,11 @@ export function CollaborativeAnnotationsCard() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`px-3 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
-              tab === t.key ? 'border-sky-600 text-sky-600' : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
+              tab === t.key ? 'border-info text-info' : 'border-transparent text-muted-foreground hover:text-muted-foreground'
             }`}
           >
             {tx(t.label)}
-            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
+            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground">({t.count})</span>}
           </button>
         ))}
       </div>

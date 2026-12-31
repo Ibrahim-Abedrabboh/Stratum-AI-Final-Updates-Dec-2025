@@ -33,10 +33,10 @@ import { dateLocale, tx } from '@/i18n/tx';
 // Lifecycle Stage Badge
 function LifecycleBadge({ stage }: { stage: LifecycleStage }) {
   const config = {
-    anonymous: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
-    known: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    customer: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    churned: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    anonymous: 'bg-muted text-foreground',
+    known: 'bg-info/15 text-info',
+    customer: 'bg-success/15 text-success',
+    churned: 'bg-danger/10 text-danger',
   };
 
   return (
@@ -90,7 +90,7 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
         <div className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center">
-              <UserCircleIcon className="h-6 w-6 text-white" />
+              <UserCircleIcon className="h-6 w-6 text-primary-foreground" />
             </div>
             <div>
               <h3 className="font-semibold">{tx('Profile Details')}</h3>
@@ -212,7 +212,7 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
           </Link>
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:bg-primary/90 transition-colors"
           >
             {tx('Close')}
           </button>
@@ -289,7 +289,7 @@ function FilterPanel({
             onChange={(e) =>
               onFilterChange({ ...filters, has_email: e.target.checked || undefined })
             }
-            className="rounded border-gray-300"
+            className="rounded border-border"
           />
           <span className="text-sm">{tx('Has Email')}</span>
         </label>
@@ -300,7 +300,7 @@ function FilterPanel({
             onChange={(e) =>
               onFilterChange({ ...filters, has_phone: e.target.checked || undefined })
             }
-            className="rounded border-gray-300"
+            className="rounded border-border"
           />
           <span className="text-sm">{tx('Has Phone')}</span>
         </label>
@@ -314,7 +314,7 @@ function FilterPanel({
           onChange={(e) =>
             onFilterChange({ ...filters, is_customer: e.target.checked || undefined })
           }
-          className="rounded border-gray-300"
+          className="rounded border-border"
         />
         <span className="text-sm">{tx('Customers Only')}</span>
       </label>
@@ -501,7 +501,7 @@ export default function CDPProfiles() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="h-6 w-6 flex-shrink-0 rounded-full bg-primary flex items-center justify-center">
-                          <UserCircleIcon className="h-4 w-4 text-white" />
+                          <UserCircleIcon className="h-4 w-4 text-primary-foreground" />
                         </div>
                         <div>
                           <p className="font-medium font-mono text-sm">

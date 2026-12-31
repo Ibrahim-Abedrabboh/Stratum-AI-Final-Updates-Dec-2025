@@ -33,9 +33,9 @@ const paginationButtonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        outline: 'border border-input bg-transparent hover:bg-accent hover:text-accent-foreground',
+        default: 'border border-input bg-background hover:bg-muted hover:text-foreground',
+        ghost: 'hover:bg-muted hover:text-foreground',
+        outline: 'border border-input bg-transparent hover:bg-muted hover:text-foreground',
       },
       isActive: {
         true: 'bg-primary text-primary-foreground hover:bg-primary/90',

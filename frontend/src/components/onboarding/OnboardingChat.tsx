@@ -360,7 +360,7 @@ export default function OnboardingChat({
                 {message.requiresAction && message.actionType === 'oauth_redirect' && (
                   <button
                     onClick={() => handleOAuthRedirect(message.actionData?.platform as string)}
-                    className="mt-3 w-full py-2 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-lg transition-colors hover:shadow-lg"
+                    className="mt-3 w-full py-2 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-full transition-colors hover:shadow-lg"
                   >
                     {tx('Connect {{String}}', { String: String(message.actionData?.platform) })}
                   </button>
@@ -376,7 +376,7 @@ export default function OnboardingChat({
               animate={{ opacity: 1 }}
               className="flex justify-start"
             >
-              <div className="bg-foreground/5 border border-primary/10 rounded-2xl px-4 py-3">
+              <div className="bg-card border border-primary/10 rounded-2xl px-4 py-3">
                 <div className="flex gap-1">
                   <span
                     className="w-2 h-2 bg-primary rounded-full animate-pulse"
@@ -443,7 +443,7 @@ export default function OnboardingChat({
               onKeyPress={handleKeyPress}
               placeholder={tx('Type your message...')}
               disabled={isLoading || progress === 100}
-              className="flex-1 bg-foreground/5 border border-primary/10 rounded-xl px-4 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 disabled:opacity-50 transition-colors"
+              className="flex-1 bg-card border border-primary/10 rounded-xl px-4 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 disabled:opacity-50 transition-colors"
             />
             <button
               onClick={() => sendMessage(inputValue)}

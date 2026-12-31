@@ -91,7 +91,7 @@ export function ROASAlertsWidget({ className, limit = 5 }: ROASAlertsWidgetProps
             <div className="relative">
               <Bell className="w-5 h-5 text-primary" />
               {criticalCount > 0 && (
-                <span className="absolute -top-1 -end-1 w-4 h-4 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                <span className="absolute -top-1 -end-1 w-4 h-4 bg-danger rounded-full text-[10px] font-bold text-white flex items-center justify-center">
                   {criticalCount}
                 </span>
               )}

@@ -459,16 +459,3 @@ export function getActionStatusLabel(status: ActionStatus): string {
   };
   return labels[status] || status;
 }
-
-/**
- * Get platform icon.
- */
-export function getPlatformIcon(platform: string): string {
-  const icons: Record<string, string> = {
-    meta: '📘',
-    google: '🔴',
-    tiktok: '🎵',
-    snapchat: '👻',
-  };
-  return icons[platform] || '📊';
-}

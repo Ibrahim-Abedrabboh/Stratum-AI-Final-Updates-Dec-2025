@@ -22,13 +22,13 @@ const tooltipContentVariants = cva(
         default: 'bg-primary text-primary-foreground',
         dark: 'bg-popover text-popover-foreground border shadow-md',
         light: 'bg-background text-foreground border shadow-md',
-        info: 'bg-info/90 text-white',
-        success: 'bg-success/90 text-white',
+        info: 'bg-info/90 text-primary-foreground',
+        success: 'bg-success/90 text-primary-foreground',
         // Amber stays high-contrast in both themes; explicitly use a
         // theme-agnostic near-black so the choice reads intentional
-        // (was `text-black` which the audit flagged as ad-hoc).
-        warning: 'bg-warning/90 text-zinc-950',
-        destructive: 'bg-destructive/90 text-white',
+        // (was `text-foreground` which the audit flagged as ad-hoc).
+        warning: 'bg-warning/90 text-foreground',
+        destructive: 'bg-destructive/90 text-foreground',
       },
       size: {
         default: 'px-3 py-1.5 text-xs',

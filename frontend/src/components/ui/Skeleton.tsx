@@ -237,7 +237,7 @@ export function DashboardSkeleton() {
 // EMQ Score Card Skeleton
 export function EmqScoreSkeleton() {
   return (
-    <div className="p-6 rounded-2xl bg-surface-secondary border border-foreground/10">
+    <div className="p-6 rounded-2xl bg-surface-secondary border border-border">
       <div className="flex items-center gap-6">
         {/* Score circle */}
         <Skeleton className="h-24 w-24 rounded-full" />
@@ -266,7 +266,7 @@ export function EmqScoreSkeleton() {
 // Fix Playbook Skeleton
 export function PlaybookSkeleton({ items = 3 }: { items?: number }) {
   return (
-    <div className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
+    <div className="rounded-2xl bg-surface-secondary border border-border overflow-hidden">
       <div className="p-4 border-b border-foreground/10">
         <Skeleton className="h-5 w-32" />
       </div>
@@ -294,7 +294,7 @@ export function PlaybookSkeleton({ items = 3 }: { items?: number }) {
 // Timeline Skeleton
 export function TimelineSkeleton({ items = 4 }: { items?: number }) {
   return (
-    <div className="rounded-2xl bg-surface-secondary border border-foreground/10 p-4">
+    <div className="rounded-2xl bg-surface-secondary border border-border p-4">
       <Skeleton className="h-5 w-24 mb-4" />
       <div className="space-y-4">
         {Array.from({ length: items }).map((_, i) => (
@@ -318,7 +318,7 @@ export function TimelineSkeleton({ items = 4 }: { items?: number }) {
 // Trust Header Skeleton
 export function TrustHeaderSkeleton() {
   return (
-    <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
+    <div className="p-4 rounded-xl bg-surface-secondary border border-border">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Skeleton className="h-12 w-12 rounded-xl" />

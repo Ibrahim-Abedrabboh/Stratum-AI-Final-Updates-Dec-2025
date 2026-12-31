@@ -67,7 +67,7 @@ export default function ProfitROAS() {
             {tx('Track true profitability with COGS, margins, and profit-based ROAS')}
           </p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
+        <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
           <PlusIcon className="h-4 w-4" />
           {tx('Add Product')}
         </button>
@@ -130,9 +130,9 @@ export default function ProfitROAS() {
                   <p className="text-4xl font-bold text-primary">{trueROAS.trueRoas.toFixed(2)}x</p>
                   <p className="text-xs text-muted-foreground mt-1">{tx('Gross Profit / Ad Spend')}</p>
                 </div>
-                <div className="text-center p-4 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
+                <div className="text-center p-4 rounded-lg bg-success/10">
                   <p className="text-sm text-muted-foreground mb-1">{tx('Profit ROAS')}</p>
-                  <p className="text-4xl font-bold text-emerald-600">{trueROAS.profitRoas.toFixed(2)}x</p>
+                  <p className="text-4xl font-bold text-success">{trueROAS.profitRoas.toFixed(2)}x</p>
                   <p className="text-xs text-muted-foreground mt-1">{tx('Net Profit / Ad Spend')}</p>
                 </div>
               </div>
@@ -144,8 +144,8 @@ export default function ProfitROAS() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/20">
-                    <CurrencyDollarIcon className="h-5 w-5 text-blue-600" />
+                  <div className="p-2 rounded-lg bg-info/15">
+                    <CurrencyDollarIcon className="h-5 w-5 text-info" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{tx('Total Revenue')}</p>
@@ -155,8 +155,8 @@ export default function ProfitROAS() {
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/20">
-                    <ShoppingBagIcon className="h-5 w-5 text-amber-600" />
+                  <div className="p-2 rounded-lg bg-warning/15">
+                    <ShoppingBagIcon className="h-5 w-5 text-warning" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{tx('Total COGS')}</p>
@@ -166,8 +166,8 @@ export default function ProfitROAS() {
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/20">
-                    <CalculatorIcon className="h-5 w-5 text-purple-600" />
+                  <div className="p-2 rounded-lg bg-primary/15">
+                    <CalculatorIcon className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{tx('Gross Profit')}</p>
@@ -177,8 +177,8 @@ export default function ProfitROAS() {
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/20">
-                    <ArrowTrendingUpIcon className="h-5 w-5 text-emerald-600" />
+                  <div className="p-2 rounded-lg bg-success/15">
+                    <ArrowTrendingUpIcon className="h-5 w-5 text-success" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{tx('Net Profit')}</p>
@@ -245,7 +245,7 @@ export default function ProfitROAS() {
                         strokeWidth="12"
                         fill="none"
                         strokeDasharray={`${(profitSummary.netMarginPct / 100) * 351.86} 351.86`}
-                        className="text-emerald-500"
+                        className="text-success"
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -314,9 +314,9 @@ export default function ProfitROAS() {
                         <span
                           className={cn(
                             'px-2 py-1 rounded-full text-xs',
-                            product.status === 'active' && 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-                            product.status === 'inactive' && 'bg-gray-100 dark:bg-gray-900/20 text-foreground',
-                            product.status === 'discontinued' && 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300'
+                            product.status === 'active' && 'bg-success/15 text-success',
+                            product.status === 'inactive' && 'bg-muted text-foreground',
+                            product.status === 'discontinued' && 'bg-danger/10 text-danger'
                           )}
                         >
                           {tx(product.status)}
@@ -392,11 +392,11 @@ export default function ProfitROAS() {
                       <td className="px-4 py-3 text-center">{rule.priority}</td>
                       <td className="px-4 py-3 text-center">
                         {rule.isActive ? (
-                          <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
+                          <span className="px-2 py-1 rounded-full text-xs bg-success/15 text-success">
                             {tx('Active')}
                           </span>
                         ) : (
-                          <span className="px-2 py-1 rounded-full text-xs bg-gray-100 dark:bg-gray-900/20 text-foreground">
+                          <span className="px-2 py-1 rounded-full text-xs bg-muted text-foreground">
                             {tx('Inactive')}
                           </span>
                         )}
@@ -421,7 +421,7 @@ export default function ProfitROAS() {
             <p className="text-sm text-muted-foreground mb-4">
               {tx('Upload a CSV file with SKU and COGS columns to update product costs')}
             </p>
-            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer">
               <input
                 type="file"
                 accept=".csv"
@@ -475,16 +475,16 @@ export default function ProfitROAS() {
                         {new Date(upload.uploadedAt).toLocaleString(dateLocale())}
                       </td>
                       <td className="px-4 py-3 text-end">{upload.rowCount}</td>
-                      <td className="px-4 py-3 text-end text-emerald-600">{upload.successCount}</td>
-                      <td className="px-4 py-3 text-end text-red-600">{upload.errorCount}</td>
+                      <td className="px-4 py-3 text-end text-success">{upload.successCount}</td>
+                      <td className="px-4 py-3 text-end text-danger">{upload.errorCount}</td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className={cn(
                             'px-2 py-1 rounded-full text-xs',
-                            upload.status === 'completed' && 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-                            upload.status === 'processing' && 'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-                            upload.status === 'failed' && 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300',
-                            upload.status === 'pending' && 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
+                            upload.status === 'completed' && 'bg-success/15 text-success',
+                            upload.status === 'processing' && 'bg-info/15 text-info',
+                            upload.status === 'failed' && 'bg-danger/10 text-danger',
+                            upload.status === 'pending' && 'bg-muted text-foreground'
                           )}
                         >
                           {tx(upload.status)}

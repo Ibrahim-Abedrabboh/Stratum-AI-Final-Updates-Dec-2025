@@ -301,8 +301,8 @@ export function MetricTooltip({
             <div className="flex items-center gap-1 text-xs">
               <span
                 className={cn(
-                  trend === 'up' && 'text-green-500',
-                  trend === 'down' && 'text-red-500',
+                  trend === 'up' && 'text-success',
+                  trend === 'down' && 'text-danger',
                   trend === 'neutral' && 'text-muted-foreground'
                 )}
               >

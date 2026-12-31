@@ -36,62 +36,62 @@ interface InsightsPanelProps {
 
 // Quantum Ember accent colors
 const quantumEmberAccent = {
-  primary: 'from-orange-500 to-amber-500',
-  secondary: 'from-rose-500 to-orange-500',
-  tertiary: 'from-amber-400 to-yellow-500',
+  primary: 'from-warning to-warning',
+  secondary: 'from-danger to-warning',
+  tertiary: 'from-warning to-warning',
 }
 
 const typeConfig = {
   scale: {
     icon: TrendingUp,
-    color: 'text-emerald-500',
-    bgColor: 'bg-emerald-50 dark:bg-emerald-900/20',
-    borderColor: 'border-s-emerald-500',
+    color: 'text-success',
+    bgColor: 'bg-success/10',
+    borderColor: 'border-s-success',
     label: 'Scale Opportunity',
   },
   watch: {
     icon: Eye,
-    color: 'text-amber-500',
-    bgColor: 'bg-amber-50 dark:bg-amber-900/20',
-    borderColor: 'border-s-amber-500',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
+    borderColor: 'border-s-warning',
     label: 'Monitor',
   },
   fix: {
     icon: AlertCircle,
-    color: 'text-red-500',
-    bgColor: 'bg-red-50 dark:bg-red-900/20',
-    borderColor: 'border-s-red-500',
+    color: 'text-danger',
+    bgColor: 'bg-danger/10',
+    borderColor: 'border-s-danger',
     label: 'Needs Attention',
   },
   pause: {
     icon: TrendingDown,
-    color: 'text-gray-500',
+    color: 'text-muted-foreground',
     bgColor: 'bg-muted/20',
-    borderColor: 'border-s-gray-500',
+    borderColor: 'border-s-border',
     label: 'Consider Pausing',
   },
   creative_refresh: {
     icon: RefreshCw,
-    color: 'text-purple-500',
-    bgColor: 'bg-purple-50 dark:bg-purple-900/20',
-    borderColor: 'border-s-purple-500',
+    color: 'text-primary',
+    bgColor: 'bg-primary/10',
+    borderColor: 'border-s-primary',
     label: 'Creative Refresh',
   },
   budget_shift: {
     icon: DollarSign,
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-50 dark:bg-blue-900/20',
-    borderColor: 'border-s-blue-500',
+    color: 'text-info',
+    bgColor: 'bg-info/10',
+    borderColor: 'border-s-info',
     label: 'Budget Optimization',
   },
 }
 
 const priorityLabels = {
-  1: { label: 'Critical', color: 'text-red-600 bg-red-100 dark:bg-red-900/30' },
-  2: { label: 'High', color: 'text-orange-600 bg-orange-100 dark:bg-orange-900/30' },
-  3: { label: 'Medium', color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/30' },
-  4: { label: 'Low', color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/30' },
-  5: { label: 'Info', color: 'text-gray-600 bg-gray-100 dark:bg-gray-900/30' },
+  1: { label: 'Critical', color: 'text-danger bg-danger/15' },
+  2: { label: 'High', color: 'text-warning bg-warning/15' },
+  3: { label: 'Medium', color: 'text-warning bg-warning/15' },
+  4: { label: 'Low', color: 'text-info bg-info/15' },
+  5: { label: 'Info', color: 'text-muted-foreground bg-muted' },
 }
 
 const InsightCard: React.FC<{
@@ -178,7 +178,7 @@ const InsightCard: React.FC<{
           <div className="mt-3 flex items-center gap-4">
             {recommendation.roas_impact && (
               <div className="flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-amber-500" />
+                <Zap className="h-4 w-4 text-warning" />
                 <span className="text-sm font-medium text-warning">
                   {tx('+{{roas_impact}}% ROAS', { roas_impact: (recommendation.roas_impact * 100).toFixed(0) })}
                 </span>
@@ -257,7 +257,7 @@ const InsightCard: React.FC<{
                   {isApplying ? (
                     <RefreshCw className="h-4 w-4 text-muted-foreground animate-spin" aria-label={tx('Applying...')} />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
                   )}
                 </button>
               ))}
@@ -329,7 +329,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
     return (
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
         <div className="flex items-center gap-2 mb-4">
-          <Lightbulb className="h-5 w-5 text-amber-500" aria-hidden="true" />
+          <Lightbulb className="h-5 w-5 text-warning" aria-hidden="true" />
           <h3 className="text-lg font-semibold text-foreground">{tx('AI Insights')}</h3>
         </div>
         <div className="space-y-4" aria-busy="true" aria-label={tx('Loading insights')}>
@@ -345,7 +345,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
     return (
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
         <div className="text-center py-8" role="alert">
-          <AlertCircle className="h-6 w-6 text-red-500 mx-auto mb-2" aria-hidden="true" />
+          <AlertCircle className="h-6 w-6 text-danger mx-auto mb-2" aria-hidden="true" />
           <p className="text-muted-foreground">{tx('Failed to load insights')}</p>
           <button
             onClick={() => refetch()}
@@ -404,7 +404,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
           ))
         ) : (
           <div className="text-center py-8">
-            <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto mb-3" aria-hidden="true" />
+            <CheckCircle2 className="h-12 w-12 text-success mx-auto mb-3" aria-hidden="true" />
             <p className="text-foreground font-medium">{tx('All caught up!')}</p>
             <p className="text-sm text-muted-foreground mt-1">
               {tx('No new insights at this time')}

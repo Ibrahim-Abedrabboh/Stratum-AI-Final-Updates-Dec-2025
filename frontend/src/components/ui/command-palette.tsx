@@ -470,7 +470,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                   {tx('Select')}
                 </span>
               </div>
-              <span className="text-muted-foreground/70">{tx('Stratum AI Command Palette')}</span>
+              <span className="text-muted-foreground">{tx('Stratum AI Command Palette')}</span>
             </div>
           </div>
         </DialogContent>

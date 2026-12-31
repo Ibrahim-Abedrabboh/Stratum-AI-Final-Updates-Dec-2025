@@ -231,7 +231,7 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     {client.is_primary && (
-                      <span className="text-[10px] font-medium text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-medium text-warning bg-warning/10 px-1.5 py-0.5 rounded">
                         {tx('Primary')}
                       </span>
                     )}

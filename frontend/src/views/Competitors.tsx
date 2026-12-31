@@ -199,7 +199,7 @@ export function Competitors() {
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <PlusIcon className="w-4 h-4" />
           {tx('Add Competitor')}
@@ -220,7 +220,7 @@ export function Competitors() {
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <div className="text-sm text-muted-foreground mb-1">{tx('Running Ads')}</div>
-          <div className="text-2xl font-bold text-green-500">{stats.runningAds}</div>
+          <div className="text-2xl font-bold text-success">{stats.runningAds}</div>
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <div className="text-sm text-muted-foreground mb-1">{tx('Active Ads Seen')}</div>
@@ -258,7 +258,7 @@ export function Competitors() {
           </p>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
             {tx('Add Your First Competitor')}
@@ -296,7 +296,7 @@ export function Competitors() {
                   competitor.activeAds === null
                     ? 'bg-muted text-muted-foreground'
                     : competitor.activeAds > 0
-                      ? 'bg-green-500/10 text-green-500'
+                      ? 'bg-success/10 text-success'
                       : 'bg-muted text-muted-foreground'
                 )}>
                   {competitor.activeAds === null
@@ -348,7 +348,7 @@ export function Competitors() {
             </div>
 
             {competitor.fetchError && (
-              <p className="mt-2 text-xs text-amber-600">{competitor.fetchError}</p>
+              <p className="mt-2 text-xs text-warning">{competitor.fetchError}</p>
             )}
 
             {/* Quick Links to Ad Libraries */}
@@ -359,7 +359,7 @@ export function Competitors() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-info/10 text-info hover:bg-info/20 transition-colors"
                 title={tx('Search "{{name}}" in Meta Ads Library', { name: competitor.name })}
               >
                 <span className="font-bold">M</span>
@@ -371,7 +371,7 @@ export function Competitors() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-success/10 text-success hover:bg-success/20 transition-colors"
                 title={tx('Search "{{name}}" in Google Transparency', { name: competitor.name })}
               >
                 <span className="font-bold">G</span>
@@ -383,7 +383,7 @@ export function Competitors() {
                   e.stopPropagation()
                   handleDeleteCompetitor(competitor.id)
                 }}
-                className="ms-auto p-1.5 rounded-md text-red-500 hover:bg-red-500/10 transition-colors"
+                className="ms-auto p-1.5 rounded-md text-danger hover:bg-danger/10 transition-colors"
                 title={tx('Delete competitor')}
               >
                 <TrashIcon className="w-4 h-4" />
@@ -552,7 +552,7 @@ export function Competitors() {
               <button
                 onClick={handleAddCompetitor}
                 disabled={!newCompetitor.name || !newCompetitor.domain || isSubmitting}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>

@@ -52,96 +52,96 @@ const RFM_SEGMENTS: Record<
     label: 'Champions',
     description: 'Best customers who bought recently, buy often and spend the most',
     icon: <Crown className="w-5 h-5" />,
-    color: 'text-amber-500',
-    bgColor: 'bg-amber-500/10',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     actionTip: 'Reward them, make them brand ambassadors',
   },
   loyal_customers: {
     label: 'Loyal Customers',
     description: 'Customers who buy often and spend good money',
     icon: <Heart className="w-5 h-5" />,
-    color: 'text-red-500',
-    bgColor: 'bg-red-500/10',
+    color: 'text-danger',
+    bgColor: 'bg-danger/10',
     actionTip: 'Upsell higher value products, ask for reviews',
   },
   potential_loyalists: {
     label: 'Potential Loyalists',
     description: 'Recent customers with average frequency',
     icon: <Star className="w-5 h-5" />,
-    color: 'text-purple-500',
-    bgColor: 'bg-purple-500/10',
+    color: 'text-primary',
+    bgColor: 'bg-primary/10',
     actionTip: 'Offer membership/loyalty program, recommend products',
   },
   new_customers: {
     label: 'New Customers',
     description: 'Bought recently but not often',
     icon: <Zap className="w-5 h-5" />,
-    color: 'text-green-500',
-    bgColor: 'bg-green-500/10',
+    color: 'text-success',
+    bgColor: 'bg-success/10',
     actionTip: 'Provide onboarding support, special offers',
   },
   promising: {
     label: 'Promising',
     description: 'Recent shoppers but not much spent',
     icon: <TrendingUp className="w-5 h-5" />,
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-500/10',
+    color: 'text-info',
+    bgColor: 'bg-info/10',
     actionTip: 'Create brand awareness, offer free trials',
   },
   need_attention: {
     label: 'Need Attention',
     description: 'Above average recency, frequency and monetary',
     icon: <AlertTriangle className="w-5 h-5" />,
-    color: 'text-orange-500',
-    bgColor: 'bg-orange-500/10',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     actionTip: 'Make limited-time offers, recommend based on past',
   },
   about_to_sleep: {
     label: 'About to Sleep',
     description: 'Below average recency, frequency and monetary',
     icon: <Moon className="w-5 h-5" />,
-    color: 'text-indigo-500',
-    bgColor: 'bg-indigo-500/10',
+    color: 'text-primary',
+    bgColor: 'bg-primary/10',
     actionTip: 'Share valuable resources, recommend popular products',
   },
   at_risk: {
     label: 'At Risk',
     description: 'Spent big money, purchased often but long time ago',
     icon: <AlertTriangle className="w-5 h-5" />,
-    color: 'text-red-600',
-    bgColor: 'bg-red-600/10',
+    color: 'text-danger',
+    bgColor: 'bg-danger/10',
     actionTip: 'Send personalized emails, offer renewals',
   },
   cannot_lose: {
     label: "Can't Lose",
     description: 'Made biggest purchases and often, but long time ago',
     icon: <Heart className="w-5 h-5" />,
-    color: 'text-pink-500',
-    bgColor: 'bg-pink-500/10',
+    color: 'text-primary',
+    bgColor: 'bg-primary/10',
     actionTip: 'Win them back via renewals, newer products',
   },
   hibernating: {
     label: 'Hibernating',
     description: 'Last purchase was long ago, low spenders',
     icon: <Moon className="w-5 h-5" />,
-    color: 'text-gray-500',
-    bgColor: 'bg-gray-500/10',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted-foreground/10',
     actionTip: 'Offer relevant products, special discounts',
   },
   lost: {
     label: 'Lost',
     description: 'Lowest recency, frequency and monetary',
     icon: <Frown className="w-5 h-5" />,
-    color: 'text-gray-400',
-    bgColor: 'bg-gray-400/10',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted-foreground/10',
     actionTip: 'Revive interest with reach out, ignore otherwise',
   },
   other: {
     label: 'Other',
     description: 'Customers that do not fit other segments',
     icon: <Users className="w-5 h-5" />,
-    color: 'text-slate-500',
-    bgColor: 'bg-slate-500/10',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted-foreground/10',
     actionTip: 'Analyze individually for better targeting',
   },
 };
@@ -386,7 +386,7 @@ export function RFMDashboard() {
         <button
           onClick={handleCompute}
           disabled={computeMutation.isPending}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {computeMutation.isPending ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -415,7 +415,7 @@ export function RFMDashboard() {
         {searchProfileId && (
           <button
             onClick={() => setViewingProfileId(searchProfileId)}
-            className="absolute end-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
+            className="absolute end-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
           >
             {tx('View RFM')}
           </button>
@@ -449,7 +449,7 @@ export function RFMDashboard() {
                 <PieChart className="w-4 h-4" />
                 {tx('Coverage')}
               </div>
-              <div className="text-2xl font-bold text-green-500">
+              <div className="text-2xl font-bold text-success">
                 {summary.coverage_pct.toFixed(1)}%
               </div>
             </div>
@@ -570,7 +570,7 @@ export function RFMDashboard() {
           <button
             onClick={handleCompute}
             disabled={computeMutation.isPending}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {computeMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />

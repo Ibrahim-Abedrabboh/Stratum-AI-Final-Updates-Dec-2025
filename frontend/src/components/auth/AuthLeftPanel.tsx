@@ -15,30 +15,18 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
   return (
     <section
       className={cn(
-        'hidden lg:flex w-2/5 bg-[#0B0B0B] relative flex-col justify-between p-12 border-e border-[#1F1F1F] overflow-hidden',
+        'dark hidden lg:flex w-2/5 bg-background text-foreground relative flex-col justify-between p-12 overflow-hidden rounded-e-[57px]',
         className
       )}
-      style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
     >
-      {/* Side ember glow */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-70"
-        style={{
-          background:
-            'radial-gradient(70% 60% at 0% 50%, rgba(255,90,31,0.18) 0%, rgba(255,90,31,0.04) 45%, transparent 75%)',
-          filter: 'blur(40px)',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Top: logo + back-home (plain <a> for full page load → figma landing) */}
+      {/* Top: logo + back-home */}
       <div className="relative z-10 flex items-center justify-between">
         <a href="/" className="flex items-center gap-2" aria-label={tx('Stratum AI home')}>
-          <Logo className="text-white" />
+          <Logo className="text-foreground" />
         </a>
         <a
           href="/"
-          className="text-[12px] text-[#9A9A9A] hover:text-white transition-colors flex items-center gap-1"
+          className="text-[12px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
         >
           {tx('← Back to site')}
         </a>
@@ -59,32 +47,26 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
        */}
       <div className="relative z-10 max-w-md">
         <span
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11.5px] uppercase tracking-[0.06em] font-medium text-[#ECECEC] mb-6"
-          style={{
-            background: 'rgba(255,255,255,0.02)',
-            border: '1px solid #1F1F1F',
-          }}
+          className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[11.5px] uppercase tracking-[0.06em] font-medium text-foreground mb-6"
         >
           <span
-            className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]"
-            style={{ boxShadow: '0 0 8px #FF5A1F' }}
+            className="w-1.5 h-1.5 rounded-full bg-primary"
           />
           {tx('Trust-gated automation')}
         </span>
-        <p className="text-[28px] leading-tight tracking-tight text-white mt-6 mb-6">
+        <p className="mkt-md text-foreground mt-6 mb-6">
           {tx('Automation that declines to act on data it cannot trust.')}
         </p>
-        <p className="text-sm leading-relaxed text-[#9A9A9A]">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {tx('Every automated decision is gated on signal health, recorded with the reason it passed or was held, and reversible.')}
         </p>
       </div>
 
       {/* Bottom: status marker */}
       <div
-        className="relative z-10 flex items-center gap-2 text-[11px] text-[#6B6B6B] uppercase tracking-[0.12em]"
-        style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]" />
+        className="relative z-10 flex items-center gap-2 text-[11px] text-muted-foreground uppercase tracking-[0.12em]"
+        >
+        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
         {tx('Trust engine — operational')}
       </div>
     </section>

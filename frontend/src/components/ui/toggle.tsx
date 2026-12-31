@@ -233,7 +233,7 @@ const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupItemProps
     <Toggle
       ref={ref}
       className={cn(
-        'flex items-center justify-between rounded-lg border border-border p-4 hover:bg-accent/50 transition-colors',
+        'flex items-center justify-between rounded-lg border border-border p-4 hover:bg-muted/50 transition-colors',
         className
       )}
       {...props}

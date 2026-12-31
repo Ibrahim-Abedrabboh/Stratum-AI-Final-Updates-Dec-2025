@@ -37,9 +37,9 @@ type SortDirection = 'asc' | 'desc'
 
 const ActionBadge: React.FC<{ action: string }> = ({ action }) => {
   const styles = {
-    scale: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
-    watch: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-    fix: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    scale: 'bg-success/15 text-success',
+    watch: 'bg-warning/15 text-warning',
+    fix: 'bg-danger/10 text-danger',
   }
 
   const icons = {
@@ -69,10 +69,10 @@ const ScoreBar: React.FC<{ score: number }> = ({ score }) => {
 
   return (
     <div className="flex items-center gap-2">
-      <div className="w-20 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      <div className="w-20 h-2 bg-muted rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-[width] ${
-            isPositive ? 'bg-emerald-500' : 'bg-red-500'
+            isPositive ? 'bg-success' : 'bg-danger'
           }`}
           style={{ width: `${percentage}%` }}
         />
@@ -93,10 +93,10 @@ const SignalIndicator: React.FC<{ value: number; label: string }> = ({ value, la
   const Icon = value > 0 ? ArrowUpRight : value < 0 ? ArrowDownRight : Minus
   const color =
     value > 0
-      ? 'text-emerald-500'
+      ? 'text-success'
       : value < 0
-      ? 'text-red-500'
-      : 'text-gray-400'
+      ? 'text-danger'
+      : 'text-muted-foreground'
 
   return (
     <div className="flex items-center gap-1 text-xs">
@@ -145,7 +145,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
   const SortHeader: React.FC<{ field: SortField; label: string }> = ({ field, label }) => (
     <th scope="col"
-      className="px-4 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50"
+      className="px-4 py-3 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-muted"
       onClick={() => handleSort(field)}
     >
       <div className="flex items-center gap-1">
@@ -165,10 +165,10 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
     return (
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
         <div className="animate-pulse space-y-4">
-          <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-1/3" />
+          <div className="h-6 bg-muted rounded w-1/3" />
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-12 bg-gray-200 dark:bg-gray-700 rounded" />
+              <div key={i} className="h-12 bg-muted rounded" />
             ))}
           </div>
         </div>
@@ -179,7 +179,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   if (error) {
     return (
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
-        <p className="text-red-500">{tx('Failed to load command center data')}</p>
+        <p className="text-danger">{tx('Failed to load command center data')}</p>
       </div>
     )
   }
@@ -207,21 +207,21 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
           {/* Summary badges */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success/10">
               <TrendingUp className="h-4 w-4 text-success" />
-              <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <span className="text-sm font-medium text-success">
                 {tx('{{scale}} Scale', { scale: data?.summary?.scale || 0 })}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/20">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning/10">
               <Eye className="h-4 w-4 text-warning" />
-              <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+              <span className="text-sm font-medium text-warning">
                 {tx('{{watch}} Watch', { watch: data?.summary?.watch || 0 })}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/20">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-danger/10">
               <TrendingDown className="h-4 w-4 text-danger" />
-              <span className="text-sm font-medium text-red-700 dark:text-red-300">
+              <span className="text-sm font-medium text-danger">
                 {tx('{{fix}} Fix', { fix: data?.summary?.fix || 0 })}
               </span>
             </div>
@@ -230,7 +230,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
         {/* Filters */}
         <div className="mt-4 flex items-center gap-2">
-          <Filter className="h-4 w-4 text-gray-400" />
+          <Filter className="h-4 w-4 text-muted-foreground" />
           <div className="flex gap-1">
             {(['all', 'scale', 'watch', 'fix'] as ActionFilter[]).map((filter) => (
               <button
@@ -269,11 +269,11 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody className="divide-y divide-border">
             {sortedItems.map((item) => (
               <React.Fragment key={item.campaign_id}>
                 <tr
-                  className="hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors"
+                  className="hover:bg-muted cursor-pointer transition-colors"
                   onClick={() =>
                     setExpandedRow(expandedRow === item.campaign_id ? null : item.campaign_id)
                   }
@@ -378,7 +378,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                             {tx('Apply Action')}
                           </button>
                           <button
-                            className={`px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg transition-colors ${
+                            className={`px-3 py-1.5 text-sm border border-border rounded-lg transition-colors ${
                               onDismiss ? 'hover:bg-muted cursor-pointer' : 'opacity-50 cursor-not-allowed'
                             }`}
                             onClick={(e) => {

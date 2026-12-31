@@ -24,23 +24,23 @@ import { tx } from '@/i18n/tx';
 
 const stageConfig: Record<string, { color: string; bg: string; border: string; icon: typeof Users }> = {
   anonymous: { color: 'text-muted-foreground', bg: 'bg-muted/30', border: 'border-border', icon: Users },
-  known: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', icon: Target },
-  customer: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', icon: CheckCircle },
-  churned: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', icon: XCircle },
+  known: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', icon: Target },
+  customer: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', icon: CheckCircle },
+  churned: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', icon: XCircle },
 };
 
 const healthConfig = {
-  excellent: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', label: 'Excellent' },
-  good: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', label: 'Good' },
-  needs_attention: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', label: 'Needs Attention' },
-  poor: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', label: 'Poor' },
+  excellent: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', label: 'Excellent' },
+  good: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', label: 'Good' },
+  needs_attention: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', label: 'Needs Attention' },
+  poor: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', label: 'Poor' },
 };
 
 const categoryConfig: Record<string, { color: string; bg: string }> = {
-  acquisition: { color: 'text-purple-600', bg: 'bg-purple-50' },
-  activation: { color: 'text-blue-600', bg: 'bg-blue-50' },
-  retention: { color: 'text-emerald-600', bg: 'bg-emerald-50' },
-  reactivation: { color: 'text-amber-600', bg: 'bg-amber-50' },
+  acquisition: { color: 'text-primary', bg: 'bg-primary/10' },
+  activation: { color: 'text-info', bg: 'bg-info/10' },
+  retention: { color: 'text-success', bg: 'bg-success/10' },
+  reactivation: { color: 'text-warning', bg: 'bg-warning/10' },
 };
 
 function StageBar({ stages }: { stages: LifecycleStageMetric[] }) {
@@ -77,7 +77,7 @@ function StageBar({ stages }: { stages: LifecycleStageMetric[] }) {
               <span className="text-muted-foreground">{s.count.toLocaleString()}</span>
               <span className="text-[10px] text-muted-foreground">({s.pct_of_total}%)</span>
               {s.change_7d > 0 && (
-                <span className="text-[10px] text-emerald-600 font-semibold">+{s.change_7d}</span>
+                <span className="text-[10px] text-success font-semibold">+{s.change_7d}</span>
               )}
             </div>
           );
@@ -92,8 +92,8 @@ function TransitionRow({ transition }: { transition: LifecycleTransition }) {
   const toCfg = stageConfig[transition.to_stage] || stageConfig.anonymous;
   const TrendIcon = transition.trend === 'increasing' ? TrendingUp : transition.trend === 'decreasing' ? TrendingDown : Minus;
   const trendColor = transition.is_positive
-    ? (transition.trend === 'increasing' ? 'text-emerald-600' : 'text-muted-foreground')
-    : (transition.trend === 'increasing' ? 'text-red-600' : 'text-muted-foreground');
+    ? (transition.trend === 'increasing' ? 'text-success' : 'text-muted-foreground')
+    : (transition.trend === 'increasing' ? 'text-danger' : 'text-muted-foreground');
 
   return (
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-background text-xs">
@@ -103,9 +103,9 @@ function TransitionRow({ transition }: { transition: LifecycleTransition }) {
       <span className="ms-auto text-muted-foreground">{tx('{{count_7d}}/wk', { count_7d: transition.count_7d })}</span>
       <TrendIcon className={cn('w-3 h-3', trendColor)} />
       {transition.is_positive ? (
-        <CheckCircle className="w-3 h-3 text-emerald-500" />
+        <CheckCircle className="w-3 h-3 text-success" />
       ) : (
-        <AlertTriangle className="w-3 h-3 text-red-500" />
+        <AlertTriangle className="w-3 h-3 text-danger" />
       )}
     </div>
   );
@@ -114,7 +114,7 @@ function TransitionRow({ transition }: { transition: LifecycleTransition }) {
 function RuleRow({ rule }: { rule: AudienceRule }) {
   const [expanded, setExpanded] = useState(false);
   const catCfg = categoryConfig[rule.category] || categoryConfig.activation;
-  const priorityColors = { high: 'text-red-600 bg-red-50', medium: 'text-amber-600 bg-amber-50', low: 'text-blue-600 bg-blue-50' };
+  const priorityColors = { high: 'text-danger bg-danger/10', medium: 'text-warning bg-warning/10', low: 'text-info bg-info/10' };
 
   return (
     <div className={cn('rounded-lg border transition-colors', expanded ? 'bg-muted/10' : 'bg-background')}>
@@ -158,7 +158,7 @@ function RuleRow({ rule }: { rule: AudienceRule }) {
 }
 
 function RecommendationRow({ rec }: { rec: LifecycleRecommendation }) {
-  const impactColors = { high: 'text-red-600 bg-red-50 border-red-200', medium: 'text-amber-600 bg-amber-50 border-amber-200', low: 'text-blue-600 bg-blue-50 border-blue-200' };
+  const impactColors = { high: 'text-danger bg-danger/10 border-danger/30', medium: 'text-warning bg-warning/10 border-warning/30', low: 'text-info bg-info/10 border-info/30' };
 
   return (
     <div className={cn('flex items-start gap-3 p-3 rounded-lg border', impactColors[rec.impact])}>
@@ -189,15 +189,15 @@ export function AudienceLifecycleCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="relative w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Users className="w-5 h-5 text-indigo-500" />
+          <div className="relative w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <Users className="w-5 h-5 text-primary" />
           </div>
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
                 {tx('Audience Lifecycle')}
               </h2>
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center gap-1">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30 flex items-center gap-1">
                 <Zap className="w-3 h-3" />{tx('AUTOMATED')}
               </span>
               <span className={cn('text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border flex items-center gap-1', hCfg.bg, hCfg.color, hCfg.border)}>
@@ -220,15 +220,15 @@ export function AudienceLifecycleCard() {
       <div className="px-6 pb-4">
         <div className="flex items-center gap-5 text-xs">
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
-            <Users className="w-3.5 h-3.5 text-indigo-500" />
+            <Users className="w-3.5 h-3.5 text-primary" />
             {tx('{{total_profiles}} profiles', { total_profiles: data.total_profiles.toLocaleString() })}
           </span>
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
-            <Play className="w-3.5 h-3.5 text-emerald-500" />
+            <Play className="w-3.5 h-3.5 text-success" />
             {tx('{{active_rules}}/{{total_rules}} rules active', { active_rules: data.active_rules, total_rules: data.total_rules })}
           </span>
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
-            <Shield className="w-3.5 h-3.5 text-blue-500" />
+            <Shield className="w-3.5 h-3.5 text-info" />
             {tx('{{automation_coverage_pct}}% coverage', { automation_coverage_pct: data.automation_coverage_pct })}
           </span>
           {data.profiles_in_automation > 0 && (
@@ -254,7 +254,7 @@ export function AudienceLifecycleCard() {
               className={cn(
                 'flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 transition-colors',
                 activeTab === key
-                  ? 'border-indigo-500 text-indigo-600'
+                  ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >

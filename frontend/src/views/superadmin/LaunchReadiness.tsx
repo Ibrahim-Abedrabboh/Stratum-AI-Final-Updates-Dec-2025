@@ -75,12 +75,12 @@ export default function LaunchReadiness() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="h-24 rounded-2xl bg-surface-secondary border border-foreground/10 animate-pulse" />
+        <div className="h-24 rounded-2xl bg-surface-secondary border border-border animate-pulse" />
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-20 rounded-2xl bg-surface-secondary border border-foreground/10 animate-pulse"
+              className="h-20 rounded-2xl bg-surface-secondary border border-border animate-pulse"
             />
           ))}
         </div>
@@ -110,7 +110,7 @@ export default function LaunchReadiness() {
       <header className="space-y-2">
         <div className="flex items-center gap-3">
           <RocketLaunchIcon className="w-6 h-6 text-primary" />
-          <h1 className="text-2xl font-bold text-white tracking-tight">{tx('Launch Readiness')}</h1>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">{tx('Launch Readiness')}</h1>
         </div>
         <p className="text-muted-foreground max-w-2xl">
           {tx('Sequential go-live gate. Each phase must be 100% complete before the next unlocks. No skipping. Every check is recorded in the audit trail.')}
@@ -118,13 +118,13 @@ export default function LaunchReadiness() {
       </header>
 
       {/* Overall progress card */}
-      <section className="rounded-2xl bg-surface-secondary border border-foreground/10 p-6">
+      <section className="rounded-2xl bg-surface-secondary border border-border p-6">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div className="space-y-1">
             <p className="text-xs uppercase tracking-widest text-muted-foreground">
               {tx('Overall progress')}
             </p>
-            <p className="text-3xl font-bold text-white">
+            <p className="text-3xl font-bold text-foreground">
               {state.overall_completed}
               <span className="text-muted-foreground font-normal text-xl">
                 {' / '}
@@ -143,7 +143,7 @@ export default function LaunchReadiness() {
               ) : (
                 <>
                   {tx('Currently in')}{' '}
-                  <span className="text-white font-medium">
+                  <span className="text-foreground font-medium">
                     {tx('Phase {{current_phase_number}} of {{count}}', { current_phase_number: state.current_phase_number, count: state.phases.length })}
                   </span>
                 </>
@@ -174,7 +174,7 @@ export default function LaunchReadiness() {
                       st === 'complete' &&
                         'bg-success/20 text-success border border-success/30',
                       st === 'active' &&
-                        'bg-stratum-500/20 text-stratum-300 border border-stratum-400/40 ring-2 ring-stratum-400/30',
+                        'bg-primary/10 text-stratum-300 border border-stratum-400/40 ring-2 ring-stratum-400/30',
                       st === 'locked' &&
                         'bg-foreground/5 text-muted-foreground border border-foreground/10'
                     )}
@@ -244,7 +244,7 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
           className={cn(
             'w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0',
             status === 'complete' && 'bg-success/15 text-success border border-success/30',
-            status === 'active' && 'bg-stratum-500/20 text-stratum-300 border border-stratum-400/40',
+            status === 'active' && 'bg-primary/10 text-stratum-300 border border-stratum-400/40',
             status === 'locked' && 'bg-foreground/5 text-muted-foreground border border-foreground/10'
           )}
         >
@@ -263,7 +263,7 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
             <h2
               className={cn(
                 'text-lg font-semibold tracking-tight',
-                status === 'locked' ? 'text-muted-foreground' : 'text-white'
+                status === 'locked' ? 'text-muted-foreground' : 'text-foreground'
               )}
             >
               {tx('Phase {{number}} — {{title}}', { number: phase.number, title: tx(phase.title) })}
@@ -280,7 +280,7 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
         {/* Progress */}
         <div className="hidden md:flex flex-col items-end gap-2 min-w-[160px]">
           <div className="text-sm font-medium">
-            <span className={status === 'locked' ? 'text-muted-foreground' : 'text-white'}>
+            <span className={status === 'locked' ? 'text-muted-foreground' : 'text-foreground'}>
               {phase.completed_count}
             </span>
             <span className="text-muted-foreground">{' / '}{phase.total_count}</span>
@@ -311,7 +311,7 @@ function PhaseCard({ phase, expanded, onToggleExpand }: PhaseCardProps) {
       {expanded && (
         <div className="border-t border-foreground/5 bg-surface-primary/30 px-5 py-4 space-y-2">
           {status === 'locked' && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-foreground/5 border border-foreground/10 mb-2">
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-card border border-border mb-2">
               <LockClosedIcon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
               <p className="text-sm text-muted-foreground">
                 {tx('This phase is locked. Complete the preceding phase first — no skipping.')}
@@ -343,7 +343,7 @@ function StatusPill({ status }: { status: PhaseStatus }) {
   }
   if (status === 'active') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-stratum-500/20 text-stratum-300 border border-stratum-400/40">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-stratum-300 border border-stratum-400/40">
         <BoltIcon className="w-3 h-3" />
         {tx('In progress')}
       </span>
@@ -423,7 +423,7 @@ function ItemRow({ item, disabled, phaseIsComplete }: ItemRowProps) {
         <p
           className={cn(
             'text-sm',
-            item.is_checked ? 'text-white' : 'text-foreground/90',
+            item.is_checked ? 'text-foreground' : 'text-foreground/90',
             disabled && 'text-muted-foreground'
           )}
         >
@@ -452,10 +452,10 @@ function AuditTrail() {
   const { data: events, isLoading } = useLaunchReadinessEvents(undefined, 50)
 
   return (
-    <section className="rounded-2xl bg-surface-secondary border border-foreground/10 p-6">
+    <section className="rounded-2xl bg-surface-secondary border border-border p-6">
       <div className="flex items-center gap-2 mb-4">
         <ClockIcon className="w-5 h-5 text-muted-foreground" />
-        <h2 className="text-lg font-semibold text-white">{tx('Activity')}</h2>
+        <h2 className="text-lg font-semibold text-foreground">{tx('Activity')}</h2>
       </div>
       {isLoading ? (
         <div className="space-y-2">
@@ -503,9 +503,9 @@ function ActionBadge({ action }: { action: string }) {
       : action === 'unchecked'
         ? 'bg-warning/15 text-warning border-warning/30'
         : action === 'phase_completed'
-          ? 'bg-stratum-500/20 text-stratum-300 border-stratum-400/40'
+          ? 'bg-primary/10 text-stratum-300 border-stratum-400/40'
           : action === 'phase_reopened'
-            ? 'bg-danger/15 text-danger border-danger/30'
+            ? 'bg-danger/10 text-danger border-danger/30'
             : 'bg-foreground/5 text-muted-foreground border-foreground/10'
   return (
     <span

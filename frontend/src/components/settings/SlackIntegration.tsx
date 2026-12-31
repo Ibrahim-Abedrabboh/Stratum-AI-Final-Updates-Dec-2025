@@ -118,7 +118,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       label: 'Trust Gate Blocked',
       description: 'Alert when automation is blocked due to low signal health',
       icon: XCircle,
-      color: 'text-red-500',
+      color: 'text-danger',
       recommended: true,
     },
     {
@@ -126,7 +126,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       label: 'Trust Gate Hold',
       description: 'Alert when automation is on hold for monitoring',
       icon: AlertTriangle,
-      color: 'text-yellow-500',
+      color: 'text-warning',
       recommended: true,
     },
     {
@@ -134,14 +134,14 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       label: 'Trust Gate Pass',
       description: 'Notify when automation executes successfully',
       icon: CheckCircle2,
-      color: 'text-green-500',
+      color: 'text-success',
     },
     {
       key: 'signalHealthAlerts' as const,
       label: 'Signal Health Alerts',
       description: 'Alert when signal health drops below thresholds',
       icon: Activity,
-      color: 'text-cyan-500',
+      color: 'text-info',
       recommended: true,
     },
     {
@@ -149,7 +149,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       label: 'Anomaly Detection',
       description: 'Alert when unusual patterns are detected in signals',
       icon: Shield,
-      color: 'text-purple-500',
+      color: 'text-primary',
       recommended: true,
     },
     {
@@ -157,14 +157,14 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
       label: 'Daily Summary',
       description: 'Receive a daily digest of trust gate activity',
       icon: BarChart3,
-      color: 'text-blue-500',
+      color: 'text-info',
     },
     {
       key: 'weeklySummary' as const,
       label: 'Weekly Summary',
       description: 'Receive a weekly performance report',
       icon: Clock,
-      color: 'text-orange-500',
+      color: 'text-warning',
     },
   ];
 
@@ -215,8 +215,8 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
             className={cn(
               'flex items-center gap-2 px-3 py-2 rounded-lg text-sm',
               testResult === 'success'
-                ? 'bg-green-500/10 text-green-500'
-                : 'bg-red-500/10 text-red-500'
+                ? 'bg-success/10 text-success'
+                : 'bg-danger/10 text-danger'
             )}
           >
             {testResult === 'success' ? (
@@ -259,7 +259,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
         >
           <span
             className={cn(
-              'absolute top-1 start-1 w-4 h-4 rounded-full bg-white transition-transform',
+              'absolute top-1 start-1 w-4 h-4 rounded-full bg-card transition-transform',
               config.enabled && 'translate-x-5 rtl:-translate-x-5'
             )}
           />

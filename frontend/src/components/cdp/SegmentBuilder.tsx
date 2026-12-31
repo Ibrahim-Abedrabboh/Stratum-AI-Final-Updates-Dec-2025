@@ -209,7 +209,7 @@ function ConditionBuilder({ condition, onChange, onRemove }: ConditionBuilderPro
       <button
         onClick={onRemove}
         aria-label={tx('Remove condition')}
-        className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
+        className="p-1.5 rounded-md hover:bg-danger/10 text-muted-foreground hover:text-danger transition-colors"
       >
         <Trash2 className="w-4 h-4" />
       </button>
@@ -301,7 +301,7 @@ function RuleGroupBuilder({ group, onChange, onRemove, depth = 0 }: RuleGroupBui
           <button
             onClick={onRemove}
             aria-label={tx('Remove group')}
-            className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
+            className="p-1.5 rounded-md hover:bg-danger/10 text-muted-foreground hover:text-danger transition-colors"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -494,7 +494,7 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
               id="autoRefresh"
               checked={autoRefresh}
               onChange={(e) => setAutoRefresh(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-300"
+              className="w-4 h-4 rounded border-border"
             />
             <label htmlFor="autoRefresh" className="text-sm font-medium">
               {tx('Auto-refresh segment')}
@@ -530,7 +530,7 @@ function SegmentForm({ segment, onSave, onCancel }: SegmentFormProps) {
         <button
           onClick={handleSubmit}
           disabled={!name || isLoading}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {segment ? tx('Update Segment') : tx('Create Segment')}
@@ -581,10 +581,10 @@ export function SegmentBuilder() {
 
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
-      active: 'bg-green-500/10 text-green-500',
-      computing: 'bg-blue-500/10 text-blue-500',
-      stale: 'bg-amber-500/10 text-amber-500',
-      draft: 'bg-gray-500/10 text-gray-500',
+      active: 'bg-success/10 text-success',
+      computing: 'bg-info/10 text-info',
+      stale: 'bg-warning/10 text-warning',
+      draft: 'bg-muted-foreground/10 text-muted-foreground',
     };
     return (
       <span
@@ -642,7 +642,7 @@ export function SegmentBuilder() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
           {tx('New Segment')}
@@ -675,7 +675,7 @@ export function SegmentBuilder() {
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             {tx('Create Segment')}
@@ -727,7 +727,7 @@ export function SegmentBuilder() {
                 </button>
                 <button
                   onClick={() => handleDelete(segment.id)}
-                  className="px-3 py-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 text-sm font-medium transition-colors"
+                  className="px-3 py-1.5 rounded-md hover:bg-danger/10 text-muted-foreground hover:text-danger text-sm font-medium transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

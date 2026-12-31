@@ -222,12 +222,12 @@ export function KeyboardShortcutsHelp({
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" role="presentation" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative bg-surface-secondary border border-foreground/10 rounded-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
+      <div className="relative bg-surface-secondary border border-border rounded-2xl p-6 max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white">{tx('Keyboard Shortcuts')}</h2>
+          <h2 className="text-xl font-bold text-foreground">{tx('Keyboard Shortcuts')}</h2>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-foreground/5 text-muted-foreground hover:text-white transition-colors"
+            className="p-2 rounded-lg hover:bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -247,7 +247,7 @@ export function KeyboardShortcutsHelp({
               <div className="space-y-2">
                 {groupedShortcuts[category]?.map((shortcut, i) => (
                   <div key={i} className="flex items-center justify-between py-2">
-                    <span className="text-white">{tx(shortcut.description)}</span>
+                    <span className="text-foreground">{tx(shortcut.description)}</span>
                     <kbd className="px-2 py-1 rounded bg-surface-tertiary border border-foreground/10 text-muted-foreground text-sm font-mono">
                       {formatKey(shortcut)}
                     </kbd>

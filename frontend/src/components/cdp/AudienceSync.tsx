@@ -3,6 +3,7 @@
  * Manage audience sync to ad platforms (Meta, Google, TikTok, Snapchat)
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -50,34 +51,19 @@ const PLATFORM_CONFIG: Record<
   SyncPlatform,
   {
     name: string;
-    color: string;
-    bgColor: string;
-    icon: string;
   }
 > = {
   meta: {
     name: 'Meta',
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-500/10',
-    icon: 'M',
   },
   google: {
     name: 'Google',
-    color: 'text-red-500',
-    bgColor: 'bg-red-500/10',
-    icon: 'G',
   },
   tiktok: {
     name: 'TikTok',
-    color: 'text-foreground',
-    bgColor: 'bg-gray-900/10 dark:bg-foreground/10',
-    icon: 'T',
   },
   snapchat: {
     name: 'Snapchat',
-    color: 'text-yellow-500',
-    bgColor: 'bg-yellow-500/10',
-    icon: 'S',
   },
 };
 
@@ -89,25 +75,13 @@ function PlatformIcon({
   platform: SyncPlatform;
   size?: 'sm' | 'md' | 'lg';
 }) {
-  const config = PLATFORM_CONFIG[platform];
   const sizeClasses = {
-    sm: 'w-5 h-5 text-xs',
+    sm: 'w-5 h-5 rounded-md text-xs',
     md: 'w-6 h-6 text-sm',
     lg: 'w-7 h-7 text-base',
   };
 
-  return (
-    <div
-      className={cn(
-        'rounded-lg flex items-center justify-center font-bold',
-        config.bgColor,
-        config.color,
-        sizeClasses[size]
-      )}
-    >
-      {config.icon}
-    </div>
-  );
+  return <PlatformLogo platform={platform} className={sizeClasses[size]} />;
 }
 
 // Status badge component
@@ -118,34 +92,34 @@ function StatusBadge({ status }: { status: SyncStatus | null }) {
   > = {
     pending: {
       icon: <Clock className="w-3 h-3" />,
-      className: 'bg-gray-500/10 text-gray-500',
+      className: 'bg-muted-foreground/10 text-muted-foreground',
       label: 'Pending',
     },
     processing: {
       icon: <Loader2 className="w-3 h-3 animate-spin" />,
-      className: 'bg-blue-500/10 text-blue-500',
+      className: 'bg-info/10 text-info',
       label: 'Syncing',
     },
     completed: {
       icon: <CheckCircle2 className="w-3 h-3" />,
-      className: 'bg-green-500/10 text-green-500',
+      className: 'bg-success/10 text-success',
       label: 'Synced',
     },
     failed: {
       icon: <XCircle className="w-3 h-3" />,
-      className: 'bg-red-500/10 text-red-500',
+      className: 'bg-danger/10 text-danger',
       label: 'Failed',
     },
     partial: {
       icon: <AlertCircle className="w-3 h-3" />,
-      className: 'bg-amber-500/10 text-amber-500',
+      className: 'bg-warning/10 text-warning',
       label: 'Partial',
     },
   };
 
   if (!status) {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-500/10 text-gray-500">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-muted-foreground/10 text-muted-foreground">
         <Clock className="w-3 h-3" />
         {tx('Never synced')}
       </span>
@@ -340,7 +314,7 @@ function CreateAudienceModal({
                 id="autoSync"
                 checked={autoSync}
                 onChange={(e) => setAutoSync(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300"
+                className="w-4 h-4 rounded border-border"
               />
               <label htmlFor="autoSync" className="text-sm font-medium">
                 {tx('Auto-sync audience')}
@@ -379,7 +353,7 @@ function CreateAudienceModal({
               disabled={
                 !segmentId || !platform || !adAccountId || !audienceName || createMutation.isPending
               }
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
               {createMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -467,7 +441,7 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
                   </div>
                   <div>
                     <div className="text-muted-foreground">{tx('Added')}</div>
-                    <div className="font-semibold text-green-500">
+                    <div className="font-semibold text-success">
                       +{job.profiles_added.toLocaleString()}
                     </div>
                   </div>
@@ -478,7 +452,7 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
                 </div>
 
                 {job.profiles_failed > 0 && (
-                  <div className="mt-2 text-sm text-red-500">
+                  <div className="mt-2 text-sm text-danger">
                     {tx('{{profiles_failed}} profiles failed', { profiles_failed: job.profiles_failed.toLocaleString() })}
                   </div>
                 )}
@@ -490,7 +464,7 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
                 )}
 
                 {job.error_message && (
-                  <div className="mt-2 p-2 rounded bg-red-500/10 text-red-500 text-sm">
+                  <div className="mt-2 p-2 rounded bg-danger/10 text-danger text-sm">
                     {job.error_message}
                   </div>
                 )}
@@ -643,7 +617,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
                   type="checkbox"
                   checked={includeTraits}
                   onChange={(e) => setIncludeTraits(e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300"
+                  className="w-4 h-4 rounded border-border"
                 />
                 <span className="text-sm">{tx('Profile traits & attributes')}</span>
               </label>
@@ -652,7 +626,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
                   type="checkbox"
                   checked={includeEvents}
                   onChange={(e) => setIncludeEvents(e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300"
+                  className="w-4 h-4 rounded border-border"
                 />
                 <span className="text-sm">{tx('Recent events (last 30 days)')}</span>
               </label>
@@ -678,7 +652,7 @@ function ExportAudienceModal({ isOpen, onClose, segments }: ExportAudienceModalP
             <button
               onClick={handleExport}
               disabled={isExporting}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
               {isExporting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -781,7 +755,7 @@ function AudienceCard({ audience, onSync, onDelete, onViewHistory, isSyncing }: 
         <button
           onClick={onDelete}
           aria-label={tx('Delete')}
-          className="px-3 py-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 text-sm font-medium transition-colors"
+          className="px-3 py-1.5 rounded-md hover:bg-danger/10 text-muted-foreground hover:text-danger text-sm font-medium transition-colors"
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -906,7 +880,7 @@ export function AudienceSync() {
           <button
             onClick={() => setShowCreateModal(true)}
             disabled={connectedPlatforms.length === 0 || segments.length === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
           >
             <Plus className="w-4 h-4" />
             {tx('New Audience')}
@@ -919,7 +893,7 @@ export function AudienceSync() {
         <span className="text-sm text-muted-foreground">{tx('Connected:')}</span>
         {connectedPlatforms.length === 0 ? (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-amber-500">{tx('No platforms connected')}</span>
+            <span className="text-sm text-warning">{tx('No platforms connected')}</span>
             <Link
               to="/dashboard/settings"
               className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
@@ -987,7 +961,7 @@ export function AudienceSync() {
           {connectedPlatforms.length === 0 ? (
             <Link
               to="/dashboard/settings"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <Link2 className="w-4 h-4" />
               {tx('Connect Platforms')}
@@ -995,7 +969,7 @@ export function AudienceSync() {
           ) : segments.length === 0 ? (
             <Link
               to="/dashboard/cdp/segments"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               {tx('Create Segment')}
@@ -1003,7 +977,7 @@ export function AudienceSync() {
           ) : (
             <button
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               {tx('Create Audience')}

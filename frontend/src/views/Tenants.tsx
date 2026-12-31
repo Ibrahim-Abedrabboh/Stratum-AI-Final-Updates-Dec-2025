@@ -51,10 +51,10 @@ interface TenantFormData {
 }
 
 const planConfig = {
-  free: { color: 'bg-gray-500', label: 'Free', limits: { users: 5, campaigns: 10 } },
-  starter: { color: 'bg-blue-500', label: 'Starter', limits: { users: 10, campaigns: 50 } },
-  professional: { color: 'bg-purple-500', label: 'Professional', limits: { users: 25, campaigns: 200 } },
-  enterprise: { color: 'bg-amber-500', label: 'Enterprise', limits: { users: 100, campaigns: 1000 } },
+  free: { color: 'bg-muted', label: 'Free', limits: { users: 5, campaigns: 10 } },
+  starter: { color: 'bg-info', label: 'Starter', limits: { users: 10, campaigns: 50 } },
+  professional: { color: 'bg-primary', label: 'Professional', limits: { users: 25, campaigns: 200 } },
+  enterprise: { color: 'bg-warning', label: 'Enterprise', limits: { users: 100, campaigns: 1000 } },
 }
 
 const featureFlags = [
@@ -234,14 +234,14 @@ export function Tenants() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4 max-w-md">
-          <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto">
-            <AlertTriangle className="h-6 w-6 text-red-500" />
+          <div className="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center mx-auto">
+            <AlertTriangle className="h-6 w-6 text-danger" />
           </div>
           <h2 className="text-lg font-semibold">{tx('Failed to Load Tenants')}</h2>
           <p className="text-muted-foreground text-sm">{tx(error)}</p>
           <button
             onClick={fetchTenants}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
             {tx('Retry')}
@@ -274,7 +274,7 @@ export function Tenants() {
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             {tx('Add Tenant')}
@@ -450,11 +450,11 @@ function StatsCard({
 }) {
   const colorClasses: Record<string, string> = {
     primary: 'bg-primary/10 text-primary',
-    amber: 'bg-amber-500/10 text-amber-500',
-    purple: 'bg-purple-500/10 text-purple-500',
-    blue: 'bg-blue-500/10 text-blue-500',
-    gray: 'bg-gray-500/10 text-gray-500',
-    green: 'bg-green-500/10 text-green-500',
+    amber: 'bg-warning/10 text-warning',
+    purple: 'bg-primary/10 text-primary',
+    blue: 'bg-info/10 text-info',
+    gray: 'bg-muted-foreground/10 text-muted-foreground',
+    green: 'bg-success/10 text-success',
   }
 
   return (
@@ -576,7 +576,7 @@ function TenantRow({
                     setShowMenu(false)
                     onDelete()
                   }}
-                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-danger/10 transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                   {tx('Delete Tenant')}
@@ -662,11 +662,11 @@ function TenantFormModal({
               onChange={(e) => handleNameChange(e.target.value)}
               className={cn(
                 'w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20',
-                errors.name && 'border-red-500'
+                errors.name && 'border-danger'
               )}
               placeholder={tx('Acme Corporation')}
             />
-            {errors.name && <p className="text-xs text-red-500 mt-1">{tx(errors.name)}</p>}
+            {errors.name && <p className="text-xs text-danger mt-1">{tx(errors.name)}</p>}
           </div>
 
           <div>
@@ -677,11 +677,11 @@ function TenantFormModal({
               onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase() })}
               className={cn(
                 'w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20',
-                errors.slug && 'border-red-500'
+                errors.slug && 'border-danger'
               )}
               placeholder={tx('acme-corp')}
             />
-            {errors.slug && <p className="text-xs text-red-500 mt-1">{errors.slug}</p>}
+            {errors.slug && <p className="text-xs text-danger mt-1">{errors.slug}</p>}
             <p className="text-xs text-muted-foreground mt-1">{tx('Used in URLs: {{slug}}.stratum.ai', { slug: formData.slug || tx('slug') })}</p>
           </div>
 
@@ -735,7 +735,7 @@ function TenantFormModal({
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="flex-1 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {tenant ? tx('Save Changes') : tx('Create Tenant')}
             </button>
@@ -762,8 +762,8 @@ function DeleteConfirmModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className="w-full max-w-md bg-card rounded-xl shadow-xl border">
         <div className="p-6 text-center">
-          <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-            <AlertTriangle className="h-6 w-6 text-red-500" />
+          <div className="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center mx-auto mb-4">
+            <AlertTriangle className="h-6 w-6 text-danger" />
           </div>
           <h2 className="text-lg font-semibold mb-2">{tx('Delete Tenant')}</h2>
           <p className="text-muted-foreground mb-4">
@@ -777,7 +777,7 @@ function DeleteConfirmModal({
               type="text"
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
-              className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-red-500/20"
+              className="w-full px-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-danger/20"
               placeholder={tenant.slug}
             />
           </div>
@@ -791,7 +791,7 @@ function DeleteConfirmModal({
             <button
               onClick={onConfirm}
               disabled={confirmText !== tenant.slug}
-              className="flex-1 px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2 rounded-lg bg-danger text-white hover:bg-danger/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {tx('Delete Tenant')}
             </button>
@@ -858,7 +858,7 @@ function FeaturesModal({
               >
                 <span
                   className={cn(
-                    'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                    'absolute start-0 top-1 w-4 h-4 bg-card rounded-full transition-transform',
                     features[flag.key] ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
@@ -876,7 +876,7 @@ function FeaturesModal({
           </button>
           <button
             onClick={() => onSave(features)}
-            className="flex-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="flex-1 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {tx('Save Features')}
           </button>

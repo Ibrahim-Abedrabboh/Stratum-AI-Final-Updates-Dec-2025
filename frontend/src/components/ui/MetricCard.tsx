@@ -98,12 +98,12 @@ export const MetricBadge = memo(function MetricBadge({
   className,
 }: MetricBadgeProps) {
   const variantClasses = {
-    success: 'bg-green-500/10 text-green-400 border-green-500/20',
-    warning: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    error: 'bg-red-500/10 text-red-400 border-red-500/20',
-    info: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-    premium: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-    active: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+    success: 'bg-success/10 text-success border-success/20',
+    warning: 'bg-warning/10 text-warning border-warning/20',
+    error: 'bg-danger/10 text-danger border-danger/20',
+    info: 'bg-info/10 text-info border-info/20',
+    premium: 'bg-primary/10 text-primary border-primary/20',
+    active: 'bg-info/10 text-info border-info/20',
   };
 
   return (
@@ -139,7 +139,7 @@ export const MetricTrend = memo(function MetricTrend({
     <span
       className={cn(
         'inline-flex items-center gap-1 text-sm font-medium',
-        isPositive ? 'text-green-400' : 'text-red-400',
+        isPositive ? 'text-success' : 'text-danger',
         className
       )}
     >

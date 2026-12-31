@@ -138,7 +138,7 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
             <button
               onClick={onRemove}
               aria-label={tx('Remove step')}
-              className="mt-4 p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
+              className="mt-4 p-1.5 rounded-md hover:bg-danger/10 text-muted-foreground hover:text-danger transition-colors"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -191,7 +191,7 @@ function StepBuilder({ step, index, onChange, onRemove, canRemove }: StepBuilder
                 />
                 <button
                   onClick={() => removeCondition(condIndex)}
-                  className="p-1 rounded hover:bg-red-500/10 text-muted-foreground hover:text-red-500"
+                  className="p-1 rounded hover:bg-danger/10 text-muted-foreground hover:text-danger"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -361,7 +361,7 @@ function FunnelForm({ funnel, onSave, onCancel }: FunnelFormProps) {
             id="autoRefresh"
             checked={autoRefresh}
             onChange={(e) => setAutoRefresh(e.target.checked)}
-            className="w-4 h-4 rounded border-gray-300"
+            className="w-4 h-4 rounded border-border"
           />
           <label htmlFor="autoRefresh" className="text-sm font-medium">
             {tx('Auto-refresh metrics')}
@@ -395,7 +395,7 @@ function FunnelForm({ funnel, onSave, onCancel }: FunnelFormProps) {
         <button
           onClick={handleSubmit}
           disabled={!isValid || isLoading}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {funnel ? tx('Update Funnel') : tx('Create Funnel')}
@@ -458,8 +458,8 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
             className={cn(
               'px-2 py-0.5 rounded-full text-xs font-medium',
               funnel.status === 'active'
-                ? 'bg-green-500/10 text-green-500'
-                : 'bg-gray-500/10 text-gray-500'
+                ? 'bg-success/10 text-success'
+                : 'bg-muted-foreground/10 text-muted-foreground'
             )}
           >
             {tx(funnel.status)}
@@ -488,7 +488,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
         <button
           onClick={handleAnalyze}
           disabled={analyzeMutation.isPending}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors"
         >
           {analyzeMutation.isPending ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -524,7 +524,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
             <Zap className="w-4 h-4" />
             {tx('Conversion Rate')}
           </div>
-          <div className="text-2xl font-bold text-green-500">
+          <div className="text-2xl font-bold text-success">
             {(
               (analysis?.overall_conversion_rate || funnel.overall_conversion_rate || 0) * 100
             ).toFixed(1)}
@@ -593,7 +593,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
 
                   {/* Drop-off indicator */}
                   {index > 0 && step.drop_off_count > 0 && (
-                    <div className="absolute -top-3 end-4 flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/10 text-red-500 text-xs font-medium">
+                    <div className="absolute -top-3 end-4 flex items-center gap-1 px-2 py-0.5 rounded-full bg-danger/10 text-danger text-xs font-medium">
                       <TrendingDown className="w-3 h-3" />
                       {tx('{{dropOffPct}}% dropped', { dropOffPct: dropOffPct.toFixed(1) })}
                     </div>
@@ -616,7 +616,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
       {selectedStep !== null && selectedStep > 0 && (
         <div className="p-4 rounded-xl border bg-card">
           <h3 className="font-medium flex items-center gap-2 mb-4">
-            <TrendingDown className="w-4 h-4 text-red-500" />
+            <TrendingDown className="w-4 h-4 text-danger" />
             {tx('Profiles that dropped off at Step {{selectedStep}}', { selectedStep })}
           </h3>
           {dropOffsLoading ? (
@@ -711,10 +711,10 @@ export function FunnelBuilder() {
 
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
-      active: 'bg-green-500/10 text-green-500',
-      computing: 'bg-blue-500/10 text-blue-500',
-      stale: 'bg-amber-500/10 text-amber-500',
-      draft: 'bg-gray-500/10 text-gray-500',
+      active: 'bg-success/10 text-success',
+      computing: 'bg-info/10 text-info',
+      stale: 'bg-warning/10 text-warning',
+      draft: 'bg-muted-foreground/10 text-muted-foreground',
     };
     return (
       <span
@@ -774,7 +774,7 @@ export function FunnelBuilder() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
           {tx('New Funnel')}
@@ -807,7 +807,7 @@ export function FunnelBuilder() {
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             {tx('Create Funnel')}
@@ -888,7 +888,7 @@ export function FunnelBuilder() {
                 </button>
                 <button
                   onClick={() => handleDelete(funnel.id)}
-                  className="px-3 py-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 text-sm font-medium transition-colors"
+                  className="px-3 py-1.5 rounded-md hover:bg-danger/10 text-muted-foreground hover:text-danger text-sm font-medium transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

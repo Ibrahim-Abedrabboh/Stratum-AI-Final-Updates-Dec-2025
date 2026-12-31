@@ -312,7 +312,7 @@ function ProfileSettings() {
         <button
           onClick={handleProfileSave}
           disabled={profileSaving}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
           {profileSaving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -466,7 +466,7 @@ function OrganizationSettings() {
               companyName.trim().length < 2 ||
               companyName.trim() === tenant.name
             }
-            className="flex-shrink-0 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="flex-shrink-0 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {tx('Save organization')}
           </button>
@@ -522,7 +522,7 @@ function OrganizationSettings() {
                 <button
                   onClick={() => handleRemove(member.id)}
                   disabled={removingUserId === member.id}
-                  className="text-sm text-red-500 hover:underline disabled:opacity-50"
+                  className="text-sm text-danger hover:underline disabled:opacity-50"
                 >
                   {removingUserId === member.id ? tx('Removing...') : tx('Remove')}
                 </button>
@@ -578,7 +578,7 @@ function OrganizationSettings() {
               <button
                 onClick={handleInvite}
                 disabled={!inviteEmail || isInviting}
-                className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="px-4 py-2 text-sm rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {isInviting ? tx('Inviting...') : tx('Send Invite')}
               </button>
@@ -672,7 +672,7 @@ function NotificationSettings() {
               </>
             ) : (
               <>
-                <Check className="w-3 h-3 text-green-500" />
+                <Check className="w-3 h-3 text-success" />
                 {tx('Saved')}
               </>
             )}
@@ -696,7 +696,7 @@ function NotificationSettings() {
             >
               <span
                 className={cn(
-                  'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                  'absolute start-0 top-1 w-4 h-4 bg-card rounded-full transition-transform',
                   value ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
                 )}
               />
@@ -819,7 +819,7 @@ function SecuritySettings() {
 
         {/* MFA Status / Idle */}
         {mfaStep === 'idle' && (
-          <div className="flex items-center justify-between p-4 rounded-xl border border-foreground/10 glass">
+          <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-card">
             <div>
               <p className="font-medium">
                 {mfaEnabled ? tx('2FA is Enabled') : t('settings.enable2FA')}
@@ -837,7 +837,7 @@ function SecuritySettings() {
                   setMfaError('');
                   setMfaCode('');
                 }}
-                className="px-4 py-2 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
+                className="px-4 py-2 rounded-xl border border-danger/30 text-danger hover:bg-danger/10 transition-colors"
               >
                 {tx('Disable 2FA')}
               </button>
@@ -856,13 +856,13 @@ function SecuritySettings() {
 
         {/* MFA Setup - Show QR Code */}
         {mfaStep === 'setup' && mfaSetupData && (
-          <div className="p-4 rounded-xl border border-foreground/10 glass space-y-4">
+          <div className="p-4 rounded-xl border border-border bg-card space-y-4">
             <p className="font-medium">{tx('Scan this QR code with your authenticator app')}</p>
             <div className="flex justify-center">
               <img
                 src={`data:image/png;base64,${mfaSetupData.qr_code_base64}`}
                 alt={tx('MFA QR Code')}
-                className="w-48 h-48 rounded-lg bg-white p-2"
+                className="w-48 h-48 rounded-lg bg-card p-2"
                 loading="lazy"
                 decoding="async"
               />
@@ -884,12 +884,12 @@ function SecuritySettings() {
                   onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="000000"
                   maxLength={6}
-                  className="flex-1 px-4 py-2 rounded-xl border border-foreground/10 glass bg-transparent text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="flex-1 px-4 py-2 rounded-xl border border-border bg-card bg-transparent text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
                 <button
                   onClick={handleMfaVerify}
                   disabled={mfaLoading || mfaCode.length < 6}
-                  className="px-6 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="px-6 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {mfaLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   {tx('Verify')}
@@ -897,7 +897,7 @@ function SecuritySettings() {
               </div>
             </div>
             {mfaError && (
-              <p className="text-sm text-red-400 flex items-center gap-1">
+              <p className="text-sm text-danger flex items-center gap-1">
                 <AlertTriangle className="w-4 h-4" /> {tx(mfaError)}
               </p>
             )}
@@ -907,7 +907,7 @@ function SecuritySettings() {
                 setMfaSetupData(null);
                 setMfaError('');
               }}
-              className="text-sm text-muted-foreground hover:text-white transition-colors"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {tx('Cancel setup')}
             </button>
@@ -916,8 +916,8 @@ function SecuritySettings() {
 
         {/* MFA Done - Show Backup Codes */}
         {mfaStep === 'done' && (
-          <div className="p-4 rounded-xl border border-green-500/20 glass space-y-4">
-            <div className="flex items-center gap-2 text-green-400">
+          <div className="p-4 rounded-xl border border-success/20 bg-card space-y-4">
+            <div className="flex items-center gap-2 text-success">
               <Shield className="w-5 h-5" />
               <p className="font-medium">{tx('Two-Factor Authentication Enabled!')}</p>
             </div>
@@ -926,7 +926,7 @@ function SecuritySettings() {
                 <p className="text-sm text-muted-foreground mb-2">
                   {tx('Save these backup codes somewhere safe. You can use them if you lose access to your authenticator app.')}
                 </p>
-                <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-foreground/5 border border-foreground/10">
+                <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-card border border-border">
                   {mfaBackupCodes.map((code, i) => (
                     <code key={i} className="text-sm font-mono text-center py-1">
                       {code}
@@ -940,7 +940,7 @@ function SecuritySettings() {
                 setMfaStep('idle');
                 setMfaBackupCodes([]);
               }}
-              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {tx('Done')}
             </button>
@@ -949,8 +949,8 @@ function SecuritySettings() {
 
         {/* MFA Disable - Enter Code */}
         {mfaStep === 'disable' && (
-          <div className="p-4 rounded-xl border border-red-500/20 glass space-y-4">
-            <p className="font-medium text-red-400">{tx('Disable Two-Factor Authentication')}</p>
+          <div className="p-4 rounded-xl border border-danger/20 bg-card space-y-4">
+            <p className="font-medium text-danger">{tx('Disable Two-Factor Authentication')}</p>
             <p className="text-sm text-muted-foreground">
               {tx('Enter a code from your authenticator app to confirm disabling 2FA.')}
             </p>
@@ -961,19 +961,19 @@ function SecuritySettings() {
                 onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="000000"
                 maxLength={6}
-                className="flex-1 px-4 py-2 rounded-xl border border-foreground/10 glass bg-transparent text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                className="flex-1 px-4 py-2 rounded-xl border border-border bg-card bg-transparent text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-danger/20"
               />
               <button
                 onClick={handleMfaDisable}
                 disabled={mfaLoading || mfaCode.length < 6}
-                className="px-6 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                className="px-6 py-2 rounded-xl bg-danger text-white hover:bg-danger/90 transition-colors disabled:opacity-50 flex items-center gap-2"
               >
                 {mfaLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {tx('Disable')}
               </button>
             </div>
             {mfaError && (
-              <p className="text-sm text-red-400 flex items-center gap-1">
+              <p className="text-sm text-danger flex items-center gap-1">
                 <AlertTriangle className="w-4 h-4" /> {tx(mfaError)}
               </p>
             )}
@@ -983,7 +983,7 @@ function SecuritySettings() {
                 setMfaError('');
                 setMfaCode('');
               }}
-              className="text-sm text-muted-foreground hover:text-white transition-colors"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {tx('Cancel')}
             </button>
@@ -1098,11 +1098,11 @@ export function IntegrationSettings() {
 
   // Ad Platforms — fetch real connection status from backend
   const [adPlatforms, setAdPlatforms] = useState([
-    { id: 'google-ads', name: 'Google Ads', connected: false, color: 'text-blue-500' },
-    { id: 'meta', name: 'Meta Ads', connected: false, color: 'text-blue-600' },
-    { id: 'tiktok', name: 'TikTok Ads', connected: false, color: 'text-pink-500' },
-    { id: 'snapchat', name: 'Snapchat Ads', connected: false, color: 'text-yellow-500' },
-    { id: 'slack', name: 'Slack', connected: false, color: 'text-purple-500' },
+    { id: 'google-ads', name: 'Google Ads', connected: false, color: 'text-info' },
+    { id: 'meta', name: 'Meta Ads', connected: false, color: 'text-info' },
+    { id: 'tiktok', name: 'TikTok Ads', connected: false, color: 'text-primary' },
+    { id: 'snapchat', name: 'Snapchat Ads', connected: false, color: 'text-warning' },
+    { id: 'slack', name: 'Slack', connected: false, color: 'text-primary' },
   ]);
 
   useEffect(() => {
@@ -1131,7 +1131,7 @@ export function IntegrationSettings() {
               return {
                 ...p,
                 connected: isConnected,
-                color: isConnected ? p.color.replace('text-gray-400', p.color) : 'text-gray-400',
+                color: isConnected ? p.color.replace('text-muted-foreground', p.color) : 'text-muted-foreground',
               };
             }
             return p;
@@ -1150,14 +1150,14 @@ export function IntegrationSettings() {
       id: 'google-analytics',
       name: 'Google Analytics',
       connected: true,
-      color: 'text-orange-500',
+      color: 'text-warning',
       description: 'Track website traffic and behavior',
     },
     {
       id: 'google-tag-manager',
       name: 'Google Tag Manager',
       connected: true,
-      color: 'text-blue-500',
+      color: 'text-info',
       description: 'Manage tracking pixels and tags',
     },
   ];
@@ -1168,21 +1168,21 @@ export function IntegrationSettings() {
       id: 'shopify',
       name: 'Shopify',
       connected: true,
-      color: 'text-green-500',
+      color: 'text-success',
       description: 'Sync orders and product catalog',
     },
     {
       id: 'stripe',
       name: 'Stripe',
       connected: false,
-      color: 'text-purple-500',
+      color: 'text-primary',
       description: 'Track payments and subscriptions',
     },
     {
       id: 'wordpress',
       name: 'WordPress',
       connected: false,
-      color: 'text-blue-500',
+      color: 'text-info',
       description: 'Connect WooCommerce and forms',
     },
   ];
@@ -1279,7 +1279,7 @@ export function IntegrationSettings() {
     onConnect?: () => void;
   }) => (
     <div
-      className="flex items-center justify-between p-4 rounded-xl border border-foreground/10 glass card-3d cursor-pointer hover:border-foreground/20 transition-colors"
+      className="flex items-center justify-between p-4 rounded-xl border border-border bg-card card-3d cursor-pointer hover:border-foreground/20 transition-colors"
       onClick={() => handleViewCredentials(integration.id)}
     >
       <div className="flex items-center gap-4">
@@ -1300,7 +1300,7 @@ export function IntegrationSettings() {
       </div>
       <div className="flex items-center gap-3">
         {integration.connected && (
-          <span className="px-2.5 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
+          <span className="px-2.5 py-1 rounded-full bg-success/20 text-success text-xs font-medium border border-success/30">
             {tx('Connected')}
           </span>
         )}
@@ -1309,7 +1309,7 @@ export function IntegrationSettings() {
             e.stopPropagation();
             handleViewCredentials(integration.id);
           }}
-          className="px-3 py-1.5 rounded-xl text-xs font-medium border border-foreground/10 hover:bg-foreground/5 text-foreground/50 hover:text-foreground/80 transition-colors"
+          className="px-3 py-1.5 rounded-xl text-xs font-medium border border-foreground/10 hover:bg-foreground/5 text-muted-foreground hover:text-foreground/80 transition-colors"
         >
           {tx('View Setup')}
         </button>
@@ -1321,7 +1321,7 @@ export function IntegrationSettings() {
           className={cn(
             'px-4 py-2 rounded-xl text-sm font-medium transition-colors',
             integration.connected
-              ? 'border border-foreground/10 hover:bg-foreground/5 text-red-400'
+              ? 'border border-foreground/10 hover:bg-foreground/5 text-danger'
               : 'bg-primary text-primary-foreground hover:bg-primary/90'
           )}
         >
@@ -1346,7 +1346,7 @@ export function IntegrationSettings() {
           </div>
           <button
             onClick={() => setShowAddWebhook(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <span>{tx('+ Add Webhook Endpoint')}</span>
           </button>
@@ -1354,10 +1354,10 @@ export function IntegrationSettings() {
 
         <div className="space-y-3">
           {webhooks.map((webhook) => (
-            <div key={webhook.id} className="p-4 rounded-xl border border-foreground/10 glass">
+            <div key={webhook.id} className="p-4 rounded-xl border border-border bg-card">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1 min-w-0">
-                  <code className="text-sm text-cyan-400 break-all">{webhook.url}</code>
+                  <code className="text-sm text-info break-all">{webhook.url}</code>
                   <div className="flex flex-wrap gap-2 mt-2">
                     {webhook.events.map((event) => (
                       <span
@@ -1370,7 +1370,7 @@ export function IntegrationSettings() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 ms-4">
-                  <span className="px-2.5 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30">
+                  <span className="px-2.5 py-1 rounded-full bg-success/20 text-success text-xs font-medium border border-success/30">
                     {tx('Active')}
                   </span>
                   <button className="px-3 py-1.5 rounded-lg border border-foreground/10 hover:bg-foreground/5 text-sm">
@@ -1378,7 +1378,7 @@ export function IntegrationSettings() {
                   </button>
                   <button
                     onClick={() => deleteWebhook(webhook.id)}
-                    className="px-3 py-1.5 rounded-lg border border-red-500/30 hover:bg-red-500/10 text-red-400 text-sm"
+                    className="px-3 py-1.5 rounded-lg border border-danger/30 hover:bg-danger/10 text-danger text-sm"
                   >
                     {tx('Delete')}
                   </button>
@@ -1394,7 +1394,7 @@ export function IntegrationSettings() {
         {/* Add Webhook Modal */}
         {showAddWebhook && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="w-full max-w-lg rounded-2xl border border-foreground/10 glass-strong p-6">
+            <div className="w-full max-w-lg rounded-2xl border border-border bg-popover p-6">
               <h3 className="text-lg font-semibold mb-4">{tx('Add Webhook Endpoint')}</h3>
 
               <div className="space-y-4">
@@ -1405,7 +1405,7 @@ export function IntegrationSettings() {
                     value={newWebhookUrl}
                     onChange={(e) => setNewWebhookUrl(e.target.value)}
                     placeholder="https://your-app.com/webhooks/stratum"
-                    className="w-full px-4 py-2 rounded-xl border border-foreground/10 glass bg-transparent focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-2 rounded-xl border border-border bg-card bg-transparent focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -1441,7 +1441,7 @@ export function IntegrationSettings() {
                 <button
                   onClick={addWebhook}
                   disabled={!newWebhookUrl || newWebhookEvents.length === 0}
-                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   {tx('Add Webhook')}
                 </button>
@@ -1457,7 +1457,7 @@ export function IntegrationSettings() {
           <h3 className="font-medium">{tx('Ad Platforms')}</h3>
           <button
             onClick={() => navigate('/dashboard/campaigns/connect')}
-            className="px-4 py-2 rounded-xl text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="px-4 py-2 rounded-full text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {tx('Manage Connections')}
           </button>
@@ -1495,7 +1495,7 @@ export function IntegrationSettings() {
           {commerceIntegrations.map((integration) => (
             <div
               key={integration.id}
-              className="p-4 rounded-xl border border-foreground/10 glass card-3d text-center cursor-pointer hover:border-foreground/20 transition-colors"
+              className="p-4 rounded-xl border border-border bg-card card-3d text-center cursor-pointer hover:border-foreground/20 transition-colors"
               onClick={() => handleViewCredentials(integration.id)}
             >
               <div className={cn('p-3 rounded-xl bg-black/30 inline-flex mb-3', integration.color)}>
@@ -1504,11 +1504,11 @@ export function IntegrationSettings() {
               <h4 className="font-medium mb-1">{tx(integration.name)}</h4>
               <p className="text-xs text-muted-foreground mb-3">{tx(integration.description)}</p>
               {integration.connected ? (
-                <span className="px-3 py-1.5 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30 inline-block">
+                <span className="px-3 py-1.5 rounded-full bg-success/20 text-success text-xs font-medium border border-success/30 inline-block">
                   {tx('Connected')}
                 </span>
               ) : (
-                <span className="px-3 py-1.5 rounded-full bg-gray-500/20 text-gray-400 text-xs font-medium border border-gray-500/30 inline-block">
+                <span className="px-3 py-1.5 rounded-full bg-muted-foreground/20 text-muted-foreground text-xs font-medium border border-border inline-block">
                   {tx('Not Connected')}
                 </span>
               )}
@@ -1647,13 +1647,13 @@ function PriceMetricsToggle() {
                 </span>
               )}
               {saveStatus === 'saved' && (
-                <span className="flex items-center gap-1 text-xs text-green-500">
+                <span className="flex items-center gap-1 text-xs text-success">
                   <Check className="w-3 h-3" />
                   {tx('Saved')}
                 </span>
               )}
               {saveStatus === 'error' && (
-                <span className="text-xs text-red-500">{tx('Failed to save')}</span>
+                <span className="text-xs text-danger">{tx('Failed to save')}</span>
               )}
             </div>
             <p className="text-sm text-muted-foreground">
@@ -1671,7 +1671,7 @@ function PriceMetricsToggle() {
         >
           <span
             className={cn(
-              'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+              'absolute start-0 top-1 w-4 h-4 bg-card rounded-full transition-transform',
               showPriceMetrics ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
             )}
           />
@@ -1823,7 +1823,7 @@ function MetricVisibilitySettings() {
               </>
             ) : (
               <>
-                <Check className="w-3 h-3 text-green-500" />
+                <Check className="w-3 h-3 text-success" />
                 {tx('Saved')}
               </>
             )}
@@ -1884,12 +1884,12 @@ function MetricVisibilitySettings() {
                                 {tx(getMetricLabel(metric.id))}
                               </span>
                               {metric.showWithCostTrigger && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold uppercase">
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold uppercase">
                                   {tx('Cost')}
                                 </span>
                               )}
                               {metric.isPriceMetric && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase">
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold uppercase">
                                   {tx('Price')}
                                 </span>
                               )}
@@ -1918,7 +1918,7 @@ function MetricVisibilitySettings() {
                         >
                           <span
                             className={cn(
-                              'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                              'absolute start-0 top-1 w-4 h-4 bg-card rounded-full transition-transform',
                               !isHidden ? 'translate-x-[20px] rtl:-translate-x-[20px]' : 'translate-x-1 rtl:-translate-x-1'
                             )}
                           />
@@ -2007,13 +2007,13 @@ function BillingSettings() {
   const statusColor = (status: string | null | undefined) => {
     switch (status) {
       case 'active':
-        return 'bg-green-500/15 text-green-600 border-green-500/30';
+        return 'bg-success/15 text-success border-success/30';
       case 'trialing':
-        return 'bg-blue-500/15 text-blue-600 border-blue-500/30';
+        return 'bg-info/15 text-info border-info/30';
       case 'past_due':
-        return 'bg-amber-500/15 text-amber-600 border-amber-500/30';
+        return 'bg-warning/15 text-warning border-warning/30';
       case 'canceled':
-        return 'bg-red-500/15 text-red-600 border-red-500/30';
+        return 'bg-danger/10 text-danger border-danger/30';
       default:
         return 'bg-muted text-muted-foreground border-border';
     }
@@ -2052,7 +2052,7 @@ function BillingSettings() {
                   {sub?.status || tx('inactive')}
                 </span>
                 {isCanceling && (
-                  <span className="text-xs text-amber-600">
+                  <span className="text-xs text-warning">
                     {tx('Cancels {{current_period_end}}', { current_period_end: formatDate(sub?.current_period_end) })}
                   </span>
                 )}
@@ -2063,7 +2063,7 @@ function BillingSettings() {
                 </p>
               )}
               {sub?.trial_end && (
-                <p className="text-sm text-blue-600 mt-1">{tx('Trial ends {{trial_end}}', { trial_end: formatDate(sub.trial_end) })}</p>
+                <p className="text-sm text-info mt-1">{tx('Trial ends {{trial_end}}', { trial_end: formatDate(sub.trial_end) })}</p>
               )}
             </div>
           </div>
@@ -2072,7 +2072,7 @@ function BillingSettings() {
               <button
                 onClick={handleReactivate}
                 disabled={reactivateSub.isPending}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm disabled:opacity-50"
               >
                 {reactivateSub.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
                 {tx('Reactivate')}
@@ -2080,7 +2080,7 @@ function BillingSettings() {
             ) : (
               <button
                 onClick={() => navigate('/checkout')}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm"
+                className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm"
               >
                 {tx('Upgrade Plan')}
               </button>
@@ -2205,9 +2205,9 @@ function BillingSettings() {
                           className={cn(
                             'text-xs px-2 py-0.5 rounded-full border font-medium capitalize',
                             inv.status === 'paid'
-                              ? 'bg-green-500/15 text-green-600 border-green-500/30'
+                              ? 'bg-success/15 text-success border-success/30'
                               : inv.status === 'open'
-                                ? 'bg-amber-500/15 text-amber-600 border-amber-500/30'
+                                ? 'bg-warning/15 text-warning border-warning/30'
                                 : 'bg-muted text-muted-foreground border-border'
                           )}
                         >
@@ -2259,7 +2259,7 @@ function BillingSettings() {
           <button
             onClick={handleCancel}
             disabled={cancelSub.isPending}
-            className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 text-sm text-danger hover:text-danger transition-colors disabled:opacity-50"
           >
             {cancelSub.isPending && <Loader2 className="w-3 h-3 animate-spin" />}
             {tx('Cancel Subscription')}
@@ -2373,9 +2373,9 @@ function GDPRSettings() {
     <div className="space-y-6">
       <h2 className="text-lg font-semibold">{t('settings.gdprSettings')}</h2>
 
-      <div className="p-4 rounded-lg border border-amber-500/30 bg-amber-500/10">
+      <div className="p-4 rounded-lg border border-warning/30 bg-warning/10">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5" />
+          <AlertTriangle className="w-5 h-5 text-warning mt-0.5" />
           <div>
             <p className="font-medium">{t('settings.gdprNotice')}</p>
             <p className="text-sm text-muted-foreground mt-1">{t('settings.gdprNoticeDesc')}</p>
@@ -2389,7 +2389,7 @@ function GDPRSettings() {
         <button
           onClick={handleExport}
           disabled={exportStatus === 'processing' || exportData.isPending}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
           {exportStatus === 'processing' || exportData.isPending ? (
             <>
@@ -2411,7 +2411,7 @@ function GDPRSettings() {
       </div>
 
       <div className="border-t pt-6">
-        <h3 className="font-medium mb-3 text-red-500">{t('settings.deleteAccount')}</h3>
+        <h3 className="font-medium mb-3 text-danger">{t('settings.deleteAccount')}</h3>
         <p className="text-sm text-muted-foreground mb-3">{t('settings.deleteAccountDesc')}</p>
         <MyDeletionRequest />
       </div>
@@ -2500,10 +2500,10 @@ function TrustEngineSettings() {
 
       <div className="space-y-6">
         {/* Healthy Threshold */}
-        <div className="p-4 rounded-xl border border-green-500/20 bg-green-500/5">
+        <div className="p-4 rounded-xl border border-success/20 bg-success/5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <label className="font-medium text-green-400">{tx('Healthy Threshold')}</label>
+              <label className="font-medium text-success">{tx('Healthy Threshold')}</label>
               <p className="text-sm text-muted-foreground mt-0.5">
                 {tx('Signal health at or above this value enables autopilot execution')}
               </p>
@@ -2515,24 +2515,24 @@ function TrustEngineSettings() {
                 max={100}
                 value={healthyThreshold}
                 onChange={(e) => setHealthyThreshold(Number(e.target.value))}
-                className="w-20 px-3 py-2 rounded-lg border border-foreground/10 bg-transparent text-center font-mono text-lg focus:outline-none focus:ring-2 focus:ring-green-500/30"
+                className="w-20 px-3 py-2 rounded-lg border border-border bg-transparent text-center font-mono text-lg focus:outline-none focus:ring-2 focus:ring-success/30"
               />
               <span className="text-muted-foreground text-sm">/100</span>
             </div>
           </div>
           <div className="w-full bg-foreground/10 rounded-full h-2">
             <div
-              className="bg-green-500 rounded-full h-2 transition-colors"
+              className="bg-success rounded-full h-2 transition-colors"
               style={{ width: `${healthyThreshold}%` }}
             />
           </div>
         </div>
 
         {/* Degraded Threshold */}
-        <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5">
+        <div className="p-4 rounded-xl border border-warning/20 bg-warning/5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <label className="font-medium text-amber-400">{tx('Degraded Threshold')}</label>
+              <label className="font-medium text-warning">{tx('Degraded Threshold')}</label>
               <p className="text-sm text-muted-foreground mt-0.5">
                 {tx('Below healthy but above this value triggers alerts and holds execution')}
               </p>
@@ -2544,23 +2544,23 @@ function TrustEngineSettings() {
                 max={100}
                 value={degradedThreshold}
                 onChange={(e) => setDegradedThreshold(Number(e.target.value))}
-                className="w-20 px-3 py-2 rounded-lg border border-foreground/10 bg-transparent text-center font-mono text-lg focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                className="w-20 px-3 py-2 rounded-lg border border-border bg-transparent text-center font-mono text-lg focus:outline-none focus:ring-2 focus:ring-warning/30"
               />
               <span className="text-muted-foreground text-sm">/100</span>
             </div>
           </div>
           <div className="w-full bg-foreground/10 rounded-full h-2">
             <div
-              className="bg-amber-500 rounded-full h-2 transition-colors"
+              className="bg-warning rounded-full h-2 transition-colors"
               style={{ width: `${degradedThreshold}%` }}
             />
           </div>
         </div>
 
         {/* Below Degraded Info */}
-        <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5">
+        <div className="p-4 rounded-xl border border-danger/20 bg-danger/5">
           <div>
-            <label className="font-medium text-red-400">{tx('Unhealthy Zone')}</label>
+            <label className="font-medium text-danger">{tx('Unhealthy Zone')}</label>
             <p className="text-sm text-muted-foreground mt-0.5">
               {tx('Below {{degradedThreshold}}: All automations blocked. Manual action required.', { degradedThreshold })}
             </p>
@@ -2568,7 +2568,7 @@ function TrustEngineSettings() {
         </div>
 
         {/* Autopilot Toggle */}
-        <div className="p-4 rounded-xl border border-foreground/10 bg-foreground/5">
+        <div className="p-4 rounded-xl border border-border bg-card">
           <div className="flex items-center justify-between">
             <div>
               <label className="font-medium">{tx('Autopilot Mode')}</label>
@@ -2585,7 +2585,7 @@ function TrustEngineSettings() {
             >
               <span
                 className={cn(
-                  'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                  'absolute start-0 top-1 w-4 h-4 bg-card rounded-full transition-transform',
                   autopilotEnabled ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
                 )}
               />
@@ -2594,26 +2594,26 @@ function TrustEngineSettings() {
         </div>
 
         {/* Visual summary */}
-        <div className="p-4 rounded-xl border border-foreground/10 bg-foreground/5">
+        <div className="p-4 rounded-xl border border-border bg-card">
           <h3 className="font-medium mb-3">{tx('Trust Gate Logic')}</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-3">
-              <span className="w-3 h-3 rounded-full bg-green-500" />
+              <span className="w-3 h-3 rounded-full bg-success" />
               <span>
-                {tx('Score >= {{healthyThreshold}}:', { healthyThreshold })} <strong className="text-green-400">{tx('PASS')}</strong> {tx('- Autopilot {{autopilotEnabled}}', { autopilotEnabled: autopilotEnabled ? tx('executes') : tx('disabled (manual only)') })}
+                {tx('Score >= {{healthyThreshold}}:', { healthyThreshold })} <strong className="text-success">{tx('PASS')}</strong> {tx('- Autopilot {{autopilotEnabled}}', { autopilotEnabled: autopilotEnabled ? tx('executes') : tx('disabled (manual only)') })}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="w-3 h-3 rounded-full bg-amber-500" />
+              <span className="w-3 h-3 rounded-full bg-warning" />
               <span>
                 {tx('Score {{degradedThreshold}}-{{healthyThreshold}}:', { degradedThreshold, healthyThreshold: healthyThreshold - 1 })}{' '}
-                <strong className="text-amber-400">{tx('HOLD')}</strong> {tx('- Alert only, no auto-execution')}
+                <strong className="text-warning">{tx('HOLD')}</strong> {tx('- Alert only, no auto-execution')}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="w-3 h-3 rounded-full bg-red-500" />
+              <span className="w-3 h-3 rounded-full bg-danger" />
               <span>
-                {tx('Score < {{degradedThreshold}}:', { degradedThreshold })} <strong className="text-red-400">{tx('BLOCK')}</strong> {tx('- Manual action required')}
+                {tx('Score < {{degradedThreshold}}:', { degradedThreshold })} <strong className="text-danger">{tx('BLOCK')}</strong> {tx('- Manual action required')}
               </span>
             </div>
           </div>

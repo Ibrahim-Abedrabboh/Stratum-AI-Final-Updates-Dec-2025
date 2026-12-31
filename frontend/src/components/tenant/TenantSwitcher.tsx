@@ -159,11 +159,11 @@ export default function TenantSwitcher() {
   const activeName = activeTenant?.tenant_name || 'Select Workspace';
 
   const roleColors: Record<string, string> = {
-    superadmin: 'text-purple-400 bg-purple-500/10',
-    admin: 'text-blue-400 bg-blue-500/10',
-    manager: 'text-teal-400 bg-teal-500/10',
-    analyst: 'text-amber-400 bg-amber-500/10',
-    viewer: 'text-gray-400 bg-gray-500/10',
+    superadmin: 'text-primary bg-primary/10',
+    admin: 'text-info bg-info/10',
+    manager: 'text-success bg-success/10',
+    analyst: 'text-warning bg-warning/10',
+    viewer: 'text-muted-foreground bg-muted-foreground/10',
   };
 
   return (
@@ -174,7 +174,7 @@ export default function TenantSwitcher() {
         className={cn(
           'flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors text-sm',
           isOpen
-            ? 'bg-foreground/10 border-primary/30 text-white'
+            ? 'bg-foreground/10 border-primary/30 text-foreground'
             : 'bg-foreground/5 border-foreground/10 text-foreground/80 hover:bg-foreground/10 hover:border-foreground/20'
         )}
       >
@@ -183,7 +183,7 @@ export default function TenantSwitcher() {
         {isSwitching ? (
           <ArrowsRightLeftIcon className="w-4 h-4 text-info animate-spin flex-shrink-0" />
         ) : (
-          <ChevronUpDownIcon className="w-4 h-4 text-foreground/40 flex-shrink-0" />
+          <ChevronUpDownIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
         )}
       </button>
 
@@ -201,7 +201,7 @@ export default function TenantSwitcher() {
             className="px-4 py-3"
             style={{ borderBottom: '1px solid hsl(var(--foreground) / 0.06)' }}
           >
-            <p className="text-xs font-medium text-foreground/50 uppercase tracking-wider">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               {tx('Switch Workspace')}
             </p>
           </div>
@@ -229,7 +229,7 @@ export default function TenantSwitcher() {
                     <span
                       className={cn(
                         'text-xs font-bold',
-                        isActive ? 'text-info' : 'text-foreground/50'
+                        isActive ? 'text-info' : 'text-muted-foreground'
                       )}
                     >
                       {t.tenant_name
@@ -254,12 +254,12 @@ export default function TenantSwitcher() {
                       <span
                         className={cn(
                           'text-[10px] font-medium px-1.5 py-0.5 rounded capitalize',
-                          roleColors[t.role] || 'text-gray-400 bg-gray-500/10'
+                          roleColors[t.role] || 'text-muted-foreground bg-muted-foreground/10'
                         )}
                       >
                         {tx(t.role)}
                       </span>
-                      <span className="text-[10px] text-foreground/30 capitalize">
+                      <span className="text-[10px] text-muted-foreground capitalize">
                         {t.tenant_plan}
                       </span>
                     </div>
@@ -267,7 +267,7 @@ export default function TenantSwitcher() {
 
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     {t.is_default && (
-                      <span className="text-[10px] font-medium text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-medium text-warning bg-warning/10 px-1.5 py-0.5 rounded">
                         {tx('Default')}
                       </span>
                     )}
@@ -283,7 +283,7 @@ export default function TenantSwitcher() {
             className="px-4 py-2.5"
             style={{ borderTop: '1px solid hsl(var(--foreground) / 0.06)' }}
           >
-            <p className="text-[11px] text-foreground/30">
+            <p className="text-[11px] text-muted-foreground">
               {tx('{{count}} workspace{{s}} available', { count: tenants.length, s: tenants.length !== 1 ? 's' : '' })}
             </p>
           </div>

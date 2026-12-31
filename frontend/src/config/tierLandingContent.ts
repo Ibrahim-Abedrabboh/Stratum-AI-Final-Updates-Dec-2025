@@ -85,9 +85,9 @@ const starterContent: TierContent = {
   name: 'Starter',
   visuals: {
     primaryColor: 'cyan',
-    gradientFrom: 'from-cyan-500',
-    gradientTo: 'to-blue-500',
-    accentColor: 'text-cyan-400',
+    gradientFrom: 'from-info',
+    gradientTo: 'to-info',
+    accentColor: 'text-info',
   },
   hero: {
     tagline: 'Starter Plan',
@@ -241,11 +241,11 @@ const professionalContent: TierContent = {
   name: 'Professional',
   visuals: {
     primaryColor: 'orange',
-    gradientFrom: 'from-orange-500',
-    gradientTo: 'to-amber-500',
-    accentColor: 'text-orange-400',
+    gradientFrom: 'from-warning',
+    gradientTo: 'to-warning',
+    accentColor: 'text-warning',
     badgeText: 'Most Popular',
-    badgeColor: 'bg-orange-500',
+    badgeColor: 'bg-warning',
   },
   hero: {
     tagline: 'Professional Plan',
@@ -418,11 +418,11 @@ const enterpriseContent: TierContent = {
   name: 'Enterprise',
   visuals: {
     primaryColor: 'purple',
-    gradientFrom: 'from-purple-500',
-    gradientTo: 'to-indigo-500',
-    accentColor: 'text-purple-400',
+    gradientFrom: 'from-primary',
+    gradientTo: 'to-primary',
+    accentColor: 'text-primary',
     badgeText: 'Custom Solutions',
-    badgeColor: 'bg-purple-500',
+    badgeColor: 'bg-primary',
   },
   hero: {
     tagline: 'Enterprise Plan',

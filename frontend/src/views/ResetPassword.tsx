@@ -47,8 +47,8 @@ export default function ResetPassword() {
         <AuthLeftPanel />
         <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
           <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
-            <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-6">
-              <AlertTriangle className="w-6 h-6 text-red-400" />
+            <div className="w-16 h-16 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle className="w-6 h-6 text-danger" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
               {tx('Invalid reset link')}
@@ -58,7 +58,7 @@ export default function ResetPassword() {
             </p>
             <Link
               to="/forgot-password"
-              className="block w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 text-center"
+              className="block w-full bg-primary text-primary-foreground font-semibold rounded-full py-3 hover:brightness-110 transition-colors duration-200 text-center"
             >
               {tx('Request new link')}
             </Link>
@@ -79,8 +79,8 @@ export default function ResetPassword() {
         <AuthLeftPanel />
         <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
           <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-6 h-6 text-emerald-400" />
+            <div className="w-16 h-16 rounded-full bg-success/10 border border-success/20 flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-6 h-6 text-success" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
               {tx('Password reset complete')}
@@ -90,7 +90,7 @@ export default function ResetPassword() {
             </p>
             <button
               onClick={() => navigate('/login')}
-              className="w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200"
+              className="w-full bg-primary text-primary-foreground font-semibold rounded-full py-3 hover:brightness-110 transition-colors duration-200"
             >
               {tx('Sign in')}
             </button>
@@ -120,7 +120,7 @@ export default function ResetPassword() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {/* API Error */}
             {apiError && (
-              <div className="flex items-center gap-2 p-3 rounded-lg text-sm bg-red-500/10 border border-red-500/20 text-red-400">
+              <div className="flex items-center gap-2 p-3 rounded-lg text-sm bg-danger/10 border border-danger/20 text-danger">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{tx(apiError)}</span>
               </div>
@@ -150,7 +150,7 @@ export default function ResetPassword() {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.password.message)}</p>
+                <p className="text-xs text-danger mt-1 ms-1">{tx(errors.password.message)}</p>
               )}
             </div>
 
@@ -178,7 +178,7 @@ export default function ResetPassword() {
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="text-xs text-red-400 mt-1 ms-1">{tx(errors.confirmPassword.message)}</p>
+                <p className="text-xs text-danger mt-1 ms-1">{tx(errors.confirmPassword.message)}</p>
               )}
             </div>
 
@@ -186,7 +186,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full bg-primary text-primary-foreground font-semibold rounded-full py-3 hover:brightness-110 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <span className="flex items-center gap-2">

@@ -63,11 +63,11 @@ function CampaignDetail() {
 
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
-      active: 'bg-green-500/10 text-green-500',
-      paused: 'bg-amber-500/10 text-amber-500',
-      completed: 'bg-blue-500/10 text-blue-500',
-      draft: 'bg-gray-500/10 text-gray-500',
-      error: 'bg-red-500/10 text-red-500',
+      active: 'bg-success/10 text-success',
+      paused: 'bg-warning/10 text-warning',
+      completed: 'bg-info/10 text-info',
+      draft: 'bg-muted-foreground/10 text-muted-foreground',
+      error: 'bg-danger/10 text-danger',
     }
     return (
       <span className={cn('px-3 py-1 rounded-full text-sm font-medium', styles[status] || styles.draft)}>
@@ -96,7 +96,7 @@ function CampaignDetail() {
     }
     return (
       <div
-        className="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-white text-sm font-bold"
+        className="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-foreground text-sm font-bold"
         style={{ backgroundColor: getPlatformColor(platform) }}
         title={tx(platform.charAt(0).toUpperCase() + platform.slice(1))}
       >
@@ -127,7 +127,7 @@ function CampaignDetail() {
         </button>
 
         <div className="flex flex-col items-center justify-center p-12 rounded-xl border bg-card">
-          <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
+          <AlertCircle className="w-12 h-12 text-danger mb-4" />
           <h3 className="text-lg font-semibold mb-2">{tx('Campaign not found')}</h3>
           <p className="text-muted-foreground text-center max-w-md mb-6">
             {error instanceof Error
@@ -136,7 +136,7 @@ function CampaignDetail() {
           </p>
           <button
             onClick={handleBack}
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {tx('Return to Campaigns')}
           </button>
@@ -198,8 +198,8 @@ function CampaignDetail() {
               className={cn(
                 'flex items-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm disabled:opacity-50',
                 campaign.status === 'active'
-                  ? 'bg-amber-500/10 text-amber-500 hover:bg-amber-500/20'
-                  : 'bg-green-500/10 text-green-500 hover:bg-green-500/20'
+                  ? 'bg-warning/10 text-warning hover:bg-warning/20'
+                  : 'bg-success/10 text-success hover:bg-success/20'
               )}
             >
               {pauseCampaign.isPending || activateCampaign.isPending ? (
@@ -234,7 +234,7 @@ function CampaignDetail() {
                 <TrendingUp className="w-4 h-4" />
                 <span className="text-sm font-medium">{tx('Revenue')}</span>
               </div>
-              <p className="text-2xl font-bold text-green-500">{formatCurrency(metrics.revenue)}</p>
+              <p className="text-2xl font-bold text-success">{formatCurrency(metrics.revenue)}</p>
             </div>
           )}
 
@@ -247,9 +247,9 @@ function CampaignDetail() {
               <p
                 className={cn(
                   'text-2xl font-bold',
-                  metrics.roas >= 4 && 'text-green-500',
+                  metrics.roas >= 4 && 'text-success',
                   metrics.roas >= 3 && metrics.roas < 4 && 'text-primary',
-                  metrics.roas < 3 && 'text-amber-500'
+                  metrics.roas < 3 && 'text-warning'
                 )}
               >
                 {metrics.roas.toFixed(2)}x

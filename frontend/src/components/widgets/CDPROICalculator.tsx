@@ -238,7 +238,7 @@ export function CDPROICalculator({
               className="flex items-center justify-between text-sm mb-2"
             >
               <span>{tx('Current Identity Match Rate')}</span>
-              <span className="text-amber-500">{inputs.currentMatchRate}%</span>
+              <span className="text-warning">{inputs.currentMatchRate}%</span>
             </label>
             <input
               type="range"
@@ -247,7 +247,7 @@ export function CDPROICalculator({
               step="5"
               value={inputs.currentMatchRate}
               onChange={(e) => updateInput('currentMatchRate', Number(e.target.value))}
-              className="w-full accent-amber-500"
+              className="w-full accent-warning"
               aria-labelledby="current-match-rate-label"
               aria-valuemin={10}
               aria-valuemax={70}
@@ -263,7 +263,7 @@ export function CDPROICalculator({
               className="flex items-center justify-between text-sm mb-2"
             >
               <span>{tx('Expected Match Rate Improvement')}</span>
-              <span className="text-green-500">
+              <span className="text-success">
                 +{inputs.expectedMatchRateImprovement}%
               </span>
             </label>
@@ -274,7 +274,7 @@ export function CDPROICalculator({
               step="5"
               value={inputs.expectedMatchRateImprovement}
               onChange={(e) => updateInput('expectedMatchRateImprovement', Number(e.target.value))}
-              className="w-full accent-green-500"
+              className="w-full accent-success"
               aria-labelledby="improvement-label"
               aria-valuemin={10}
               aria-valuemax={60}
@@ -321,20 +321,20 @@ export function CDPROICalculator({
           <div className="grid grid-cols-2 gap-3">
             <div className="p-4 rounded-lg bg-muted/30 border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <Users className="w-4 h-4 text-amber-500" />
+                <Users className="w-4 h-4 text-warning" />
                 <span className="text-xs text-muted-foreground">{tx('Current Attributed')}</span>
               </div>
-              <p className="text-2xl font-bold text-amber-500">
+              <p className="text-2xl font-bold text-warning">
                 {outputs.currentAttributedConversions.toLocaleString()}
               </p>
               <p className="text-xs text-muted-foreground">{tx('conversions/mo')}</p>
             </div>
-            <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+            <div className="p-4 rounded-lg bg-success/10 border border-success/20">
               <div className="flex items-center gap-2 mb-2">
-                <Users className="w-4 h-4 text-green-500" />
+                <Users className="w-4 h-4 text-success" />
                 <span className="text-xs text-muted-foreground">{tx('Projected Attributed')}</span>
               </div>
-              <p className="text-2xl font-bold text-green-500">
+              <p className="text-2xl font-bold text-success">
                 {outputs.projectedAttributedConversions.toLocaleString()}
               </p>
               <p className="text-xs text-muted-foreground">{tx('conversions/mo')}</p>
@@ -374,10 +374,10 @@ export function CDPROICalculator({
                 className={cn(
                   'text-2xl font-bold',
                   outputs.monthlyROI >= 100
-                    ? 'text-green-500'
+                    ? 'text-success'
                     : outputs.monthlyROI >= 0
-                      ? 'text-amber-500'
-                      : 'text-red-500'
+                      ? 'text-warning'
+                      : 'text-danger'
                 )}
               >
                 {outputs.monthlyROI.toFixed(0)}%
@@ -392,9 +392,9 @@ export function CDPROICalculator({
                 className={cn(
                   'text-2xl font-bold',
                   outputs.paybackPeriodMonths <= 1
-                    ? 'text-green-500'
+                    ? 'text-success'
                     : outputs.paybackPeriodMonths <= 3
-                      ? 'text-amber-500'
+                      ? 'text-warning'
                       : 'text-muted-foreground'
                 )}
               >
@@ -412,7 +412,7 @@ export function CDPROICalculator({
             <p
               className={cn(
                 'text-3xl font-bold',
-                outputs.annualValue >= 0 ? 'text-primary' : 'text-red-500'
+                outputs.annualValue >= 0 ? 'text-primary' : 'text-danger'
               )}
             >
               {format(outputs.annualValue)}
@@ -426,8 +426,8 @@ export function CDPROICalculator({
           <div className="p-4 rounded-lg bg-muted/20 border border-border">
             <p className="text-sm text-muted-foreground leading-relaxed">
               {tx('By improving identity match rate from')}{' '}
-              <span className="font-medium text-amber-500">{inputs.currentMatchRate}%</span> {tx('to')}{' '}
-              <span className="font-medium text-green-500">
+              <span className="font-medium text-warning">{inputs.currentMatchRate}%</span> {tx('to')}{' '}
+              <span className="font-medium text-success">
                 {Math.min(inputs.currentMatchRate + inputs.expectedMatchRateImprovement, 100)}%
               </span>
               {tx(', you could recover')}{' '}

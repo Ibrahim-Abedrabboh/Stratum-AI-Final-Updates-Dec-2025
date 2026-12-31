@@ -88,7 +88,7 @@ export function TrustStatusHeader({
   if (compact) {
     return (
       <div className={cn(
-        'flex items-center gap-4 p-3 rounded-xl bg-surface-secondary border border-foreground/10',
+        'flex items-center gap-4 p-3 rounded-xl bg-surface-secondary border border-border',
         className
       )}>
         <div className="flex items-center gap-2">
@@ -116,7 +116,7 @@ export function TrustStatusHeader({
 
   return (
     <div className={cn(
-      'rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden',
+      'rounded-2xl bg-surface-secondary border border-border overflow-hidden',
       className
     )}>
       {/* Main header */}

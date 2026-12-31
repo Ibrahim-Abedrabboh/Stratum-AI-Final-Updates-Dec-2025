@@ -57,7 +57,7 @@ class WidgetErrorBoundary extends Component<
       return (
         <div className="h-full flex items-center justify-center p-4 text-center">
           <div>
-            <AlertTriangle className="w-6 h-6 text-amber-500 mx-auto mb-2" />
+            <AlertTriangle className="w-6 h-6 text-warning mx-auto mb-2" />
             <p className="text-xs text-muted-foreground">{tx('Failed to load {{widgetTitle}}', { widgetTitle: tx(this.props.widgetTitle) })}</p>
           </div>
         </div>
@@ -267,7 +267,7 @@ function CustomDashboardContent() {
               </button>
               <button
                 onClick={handleSave}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
                 <Save className="w-4 h-4" />
                 {tx('Save Layout')}

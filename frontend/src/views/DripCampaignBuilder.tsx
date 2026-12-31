@@ -68,7 +68,7 @@ const NODE_TEMPLATES = [
     type: 'trigger' as const,
     label: 'Trigger',
     icon: Zap,
-    color: 'bg-amber-500',
+    color: 'bg-warning',
     description: 'Start the sequence',
     defaults: { trigger_type: 'user_subscribed' },
   },
@@ -76,7 +76,7 @@ const NODE_TEMPLATES = [
     type: 'email' as const,
     label: 'Send Email',
     icon: Mail,
-    color: 'bg-blue-500',
+    color: 'bg-info',
     description: 'Send newsletter email',
     defaults: { subject: '', template_id: '' },
   },
@@ -84,7 +84,7 @@ const NODE_TEMPLATES = [
     type: 'wait' as const,
     label: 'Wait',
     icon: Clock,
-    color: 'bg-slate-500',
+    color: 'bg-muted',
     description: 'Delay before next step',
     defaults: { delay_hours: 24 },
   },
@@ -92,7 +92,7 @@ const NODE_TEMPLATES = [
     type: 'condition' as const,
     label: 'Condition',
     icon: GitBranch,
-    color: 'bg-purple-500',
+    color: 'bg-primary',
     description: 'Branch based on action',
     defaults: { condition: 'email_opened' },
   },
@@ -100,7 +100,7 @@ const NODE_TEMPLATES = [
     type: 'notification' as const,
     label: 'Push Notify',
     icon: Bell,
-    color: 'bg-rose-500',
+    color: 'bg-danger',
     description: 'Send push notification',
     defaults: { title: '', body: '' },
   },
@@ -108,7 +108,7 @@ const NODE_TEMPLATES = [
     type: 'end' as const,
     label: 'End',
     icon: X,
-    color: 'bg-gray-500',
+    color: 'bg-muted',
     description: 'End of sequence',
     defaults: {},
   },
@@ -314,7 +314,7 @@ export default function DripCampaignBuilder() {
                 key={template.type}
                 draggable
                 onDragStart={(e) => onDragStart(e, template.type)}
-                className="flex items-center gap-3 p-2.5 rounded-lg bg-foreground/[0.03] hover:bg-foreground/[0.08] border border-foreground/[0.06] hover:border-foreground/[0.12] cursor-grab active:cursor-grabbing transition-all group"
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-card hover:bg-foreground/[0.08] border border-border hover:border-foreground/[0.12] cursor-grab active:cursor-grabbing transition-all group"
               >
                 <div
                   className={cn(
@@ -328,7 +328,7 @@ export default function DripCampaignBuilder() {
                   <div className="text-xs font-medium">{tx(template.label)}</div>
                   <div className="text-[10px] text-muted-foreground">{tx(template.description)}</div>
                 </div>
-                <GripVertical className="w-3 h-3 text-muted-foreground/30 ms-auto group-hover:text-muted-foreground/60" />
+                <GripVertical className="w-3 h-3 text-muted-foreground ms-auto group-hover:text-muted-foreground/60" />
               </div>
             );
           })}
@@ -342,7 +342,7 @@ export default function DripCampaignBuilder() {
           <select
             value={selectedTrigger}
             onChange={(e) => setSelectedTrigger(e.target.value)}
-            className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-2 py-1.5 text-xs text-foreground"
+            className="w-full bg-card border border-border rounded-lg px-2 py-1.5 text-xs text-foreground"
           >
             {TRIGGER_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value} className="bg-card">
@@ -367,8 +367,8 @@ export default function DripCampaignBuilder() {
               className={cn(
                 'text-[10px] px-2 py-0.5 rounded-full',
                 status === 'active'
-                  ? 'bg-emerald-500/15 text-emerald-400'
-                  : 'bg-yellow-500/15 text-yellow-400'
+                  ? 'bg-success/15 text-success'
+                  : 'bg-warning/15 text-warning'
               )}
             >
               {tx(status)}
@@ -386,8 +386,8 @@ export default function DripCampaignBuilder() {
               className={cn(
                 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
                 status === 'draft'
-                  ? 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'
-                  : 'bg-yellow-500/15 text-yellow-400 hover:bg-yellow-500/25'
+                  ? 'bg-success/15 text-success hover:bg-success/25'
+                  : 'bg-warning/15 text-warning hover:bg-warning/25'
               )}
             >
               {status === 'draft' ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
@@ -395,7 +395,7 @@ export default function DripCampaignBuilder() {
             </button>
             <button
               onClick={saveSequence}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
             >
               <Save className="w-3 h-3" />
               {tx('Save')}
@@ -483,12 +483,12 @@ export default function DripCampaignBuilder() {
                 className={cn(
                   'absolute cursor-pointer select-none transition-all',
                   isSelected && 'ring-2 ring-primary/50',
-                  isConnecting && 'ring-2 ring-amber-400/50 animate-pulse'
+                  isConnecting && 'ring-2 ring-warning/50 animate-pulse'
                 )}
                 style={{ left: node.position.x, top: node.position.y }}
                 onClick={() => handleNodeClick(node.id)}
               >
-                <div className="flex items-center gap-2 bg-card border border-foreground/[0.08] hover:border-foreground/[0.15] rounded-xl px-3 py-2 shadow-lg shadow-black/20 min-w-[160px]">
+                <div className="flex items-center gap-2 bg-card border border-border hover:border-foreground/[0.15] rounded-xl px-3 py-2 shadow-lg shadow-black/20 min-w-[160px]">
                   <div
                     className={cn(
                       'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
@@ -556,7 +556,7 @@ export default function DripCampaignBuilder() {
                 <input
                   value={sequenceName}
                   onChange={(e) => setSequenceName(e.target.value)}
-                  className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40"
+                  className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40"
                 />
               </div>
               <div>
@@ -567,7 +567,7 @@ export default function DripCampaignBuilder() {
                   value={sequenceDesc}
                   onChange={(e) => setSequenceDesc(e.target.value)}
                   rows={3}
-                  className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 resize-none"
+                  className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 resize-none"
                   placeholder={tx('What does this sequence do?')}
                 />
               </div>
@@ -618,7 +618,7 @@ export default function DripCampaignBuilder() {
                         updateNodeData(selectedNodeData.id, { subject: e.target.value })
                       }
                       placeholder={tx('Email subject...')}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -630,7 +630,7 @@ export default function DripCampaignBuilder() {
                       onChange={(e) =>
                         updateNodeData(selectedNodeData.id, { template_id: e.target.value })
                       }
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
                     >
                       <option value="">{tx('Select template...')}</option>
                       <option value="welcome">{tx('Welcome Email')}</option>
@@ -697,7 +697,7 @@ export default function DripCampaignBuilder() {
                       onChange={(e) =>
                         updateNodeData(selectedNodeData.id, { condition: e.target.value })
                       }
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
                     >
                       {CONDITION_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -708,8 +708,8 @@ export default function DripCampaignBuilder() {
                   </div>
                   <div className="text-[10px] text-muted-foreground mt-2 p-2 bg-foreground/[0.02] rounded-lg">
                     {tx('Connect two outgoing edges:')}
-                    <br />• <span className="text-emerald-400">{tx('Yes branch')}</span> {tx('— condition met')}
-                    <br />• <span className="text-red-400">{tx('No branch')}</span> {tx('— condition not met')}
+                    <br />• <span className="text-success">{tx('Yes branch')}</span> {tx('— condition met')}
+                    <br />• <span className="text-danger">{tx('No branch')}</span> {tx('— condition not met')}
                   </div>
                 </>
               )}
@@ -727,7 +727,7 @@ export default function DripCampaignBuilder() {
                         updateNodeData(selectedNodeData.id, { trigger_type: e.target.value });
                         setSelectedTrigger(e.target.value);
                       }}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
                     >
                       {TRIGGER_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -752,7 +752,7 @@ export default function DripCampaignBuilder() {
                         updateNodeData(selectedNodeData.id, { title: e.target.value })
                       }
                       placeholder={tx('Notification title...')}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -766,7 +766,7 @@ export default function DripCampaignBuilder() {
                       }
                       rows={3}
                       placeholder={tx('Notification body...')}
-                      className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-sm resize-none"
+                      className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm resize-none"
                     />
                   </div>
                 </>
@@ -782,7 +782,7 @@ export default function DripCampaignBuilder() {
                 </button>
                 <button
                   onClick={() => deleteNode(selectedNodeData.id)}
-                  className="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-lg bg-danger/10 hover:bg-danger/20 text-danger transition-colors"
                 >
                   <Trash2 className="w-3 h-3" /> {tx('Delete')}
                 </button>

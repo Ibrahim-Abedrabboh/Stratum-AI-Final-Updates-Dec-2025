@@ -37,7 +37,7 @@ export function CampaignsWidget({ className }: CampaignsWidgetProps) {
           >
             <div className="flex items-center gap-3">
               <div
-                className="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                className="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-foreground text-xs font-bold"
                 style={{ backgroundColor: getPlatformColor(campaign.platform) }}
               >
                 {campaign.platform.charAt(0).toUpperCase()}
@@ -50,14 +50,14 @@ export function CampaignsWidget({ className }: CampaignsWidgetProps) {
             <div className="flex items-center gap-2">
               <span className={cn(
                 'font-semibold text-sm',
-                campaign.roas >= 4 && 'text-emerald-500 dark:text-emerald-400',
+                campaign.roas >= 4 && 'text-success',
                 campaign.roas >= 3 && campaign.roas < 4 && 'text-primary',
-                campaign.roas < 3 && 'text-amber-500 dark:text-amber-400'
+                campaign.roas < 3 && 'text-warning'
               )}>
                 {campaign.roas.toFixed(1)}x
               </span>
-              {campaign.trend === 'up' && <TrendingUp className="w-4 h-4 text-emerald-500 dark:text-emerald-400" aria-label={tx('Trending up')} />}
-              {campaign.trend === 'down' && <TrendingDown className="w-4 h-4 text-red-500 dark:text-red-400" aria-label={tx('Trending down')} />}
+              {campaign.trend === 'up' && <TrendingUp className="w-4 h-4 text-success" aria-label={tx('Trending up')} />}
+              {campaign.trend === 'down' && <TrendingDown className="w-4 h-4 text-danger" aria-label={tx('Trending down')} />}
               {campaign.trend === 'stable' && <div className="w-4 h-0.5 bg-muted-foreground" aria-label={tx('Stable')} />}
             </div>
           </div>

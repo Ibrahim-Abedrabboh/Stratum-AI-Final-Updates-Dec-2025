@@ -610,12 +610,12 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                       {formData.dimensions.map((dimension) => (
                         <span
                           key={dimension.id}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-sm"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-info/10 text-info text-sm"
                         >
                           {tx(dimension.name)}
                           <button
                             onClick={() => handleRemoveDimension(dimension.id)}
-                            className="hover:bg-blue-500/20 rounded-full p-0.5"
+                            className="hover:bg-info/20 rounded-full p-0.5"
                           >
                             <XMarkIcon className="w-3 h-3" />
                           </button>
@@ -629,7 +629,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                           <button
                             key={dimension.id}
                             onClick={() => handleAddDimension(dimension)}
-                            className="px-3 py-1 rounded-full border text-sm hover:border-blue-500 hover:text-blue-500 transition-colors"
+                            className="px-3 py-1 rounded-full border text-sm hover:border-info hover:text-info transition-colors"
                           >
                             + {tx(dimension.name)}
                           </button>
@@ -781,7 +781,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                 >
                   <span
                     className={cn(
-                      'absolute top-1 start-1 w-4 h-4 rounded-full bg-white shadow transition-transform',
+                      'absolute top-1 start-1 w-4 h-4 rounded-full bg-card shadow transition-transform',
                       formData.schedule.enabled ? 'translate-x-5 rtl:-translate-x-5' : ''
                     )}
                   />
@@ -854,7 +854,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                       />
                       <button
                         onClick={handleAddRecipient}
-                        className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+                        className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
                       >
                         {tx('Add')}
                       </button>
@@ -906,7 +906,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                 handleSave();
               }}
               disabled={!formData.name || !formData.dataSource || formData.metrics.length === 0}
-              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {tx('Publish Report')}
             </button>
@@ -943,8 +943,8 @@ const ReportCard = memo(function ReportCard({ report, onEdit, onDuplicate, onDel
           className={cn(
             'px-2 py-1 rounded-full text-xs font-medium',
             report.status === 'published'
-              ? 'bg-green-500/10 text-green-500'
-              : 'bg-yellow-500/10 text-yellow-500'
+              ? 'bg-success/10 text-success'
+              : 'bg-warning/10 text-warning'
           )}
         >
           {tx(report.status)}
@@ -963,7 +963,7 @@ const ReportCard = memo(function ReportCard({ report, onEdit, onDuplicate, onDel
           </span>
         </div>
         {report.schedule.enabled && (
-          <div className="flex items-center gap-2 text-blue-500">
+          <div className="flex items-center gap-2 text-info">
             <ClockIcon className="w-4 h-4" />
             <span className="capitalize">
               {tx('{{frequency}} at {{time}}', { frequency: tx(report.schedule.frequency), time: tx(report.schedule.time) })}
@@ -1079,7 +1079,7 @@ export default function CustomReportBuilder() {
         </div>
         <button
           onClick={handleCreateReport}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
           {tx('Create Report')}
@@ -1094,11 +1094,11 @@ export default function CustomReportBuilder() {
         </div>
         <div className="p-4 rounded-xl bg-card border">
           <div className="text-sm text-muted-foreground">{tx('Published')}</div>
-          <div className="text-2xl font-bold mt-1 text-green-500">{stats.published}</div>
+          <div className="text-2xl font-bold mt-1 text-success">{stats.published}</div>
         </div>
         <div className="p-4 rounded-xl bg-card border">
           <div className="text-sm text-muted-foreground">{tx('Scheduled')}</div>
-          <div className="text-2xl font-bold mt-1 text-blue-500">{stats.scheduled}</div>
+          <div className="text-2xl font-bold mt-1 text-info">{stats.scheduled}</div>
         </div>
       </div>
 
@@ -1145,7 +1145,7 @@ export default function CustomReportBuilder() {
           {!searchQuery && (
             <button
               onClick={handleCreateReport}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <PlusIcon className="w-5 h-5" />
               {tx('Create Report')}

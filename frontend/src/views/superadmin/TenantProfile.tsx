@@ -71,14 +71,14 @@ function ConfirmDialog({
 
   const variantStyles = {
     danger: 'bg-danger hover:bg-danger/80 text-white',
-    warning: 'bg-warning hover:bg-warning/80 text-zinc-950',
+    warning: 'bg-warning hover:bg-warning/80 text-primary-foreground',
     primary: 'bg-stratum-500 hover:bg-stratum-600 text-primary-foreground',
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/50" role="presentation" onClick={onCancel} />
-      <div className="relative bg-surface-primary border border-foreground/10 rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl">
+      <div className="relative bg-surface-primary border border-border rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl">
         <button
           onClick={onCancel}
           aria-label={tx('Cancel')}
@@ -92,7 +92,7 @@ function ConfirmDialog({
           <button
             onClick={onCancel}
             disabled={isLoading}
-            className="px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-surface-secondary border border-border text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
           >
             {tx('Cancel')}
           </button>
@@ -307,7 +307,7 @@ export default function TenantProfile() {
         <div className="flex items-center gap-4">
           <Link
             to="/dashboard/superadmin/tenants"
-            className="p-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
+            className="p-2 rounded-lg bg-surface-secondary border border-border text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeftIcon className="rtl-flip w-5 h-5" />
           </Link>
@@ -325,7 +325,7 @@ export default function TenantProfile() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => handleAdminAction('support')}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-border text-muted-foreground hover:text-foreground transition-colors"
           >
             <UserGroupIcon className="w-4 h-4" />
             {tx('Contact Support')}
@@ -349,7 +349,7 @@ export default function TenantProfile() {
 
       {/* Tenant Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
+        <div className="p-4 rounded-xl bg-surface-secondary border border-border">
           <div className="flex items-center gap-3 mb-2">
             <CalendarIcon className="w-5 h-5 text-muted-foreground" />
             <span className="text-muted-foreground">{tx('Customer Since')}</span>
@@ -364,7 +364,7 @@ export default function TenantProfile() {
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-surface-secondary border border-foreground/10">
+        <div className="p-4 rounded-xl bg-surface-secondary border border-border">
           <div className="flex items-center gap-3 mb-2">
             <Cog6ToothIcon className="w-5 h-5 text-muted-foreground" />
             <span className="text-muted-foreground">{tx('Features')}</span>
@@ -438,7 +438,7 @@ export default function TenantProfile() {
             <span className="text-sm text-muted-foreground">{tx('Last 30 days')}</span>
           </div>
 
-          <div className="rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden">
+          <div className="rounded-2xl bg-surface-secondary border border-border overflow-hidden">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-foreground/10">
@@ -468,7 +468,7 @@ export default function TenantProfile() {
                         className={cn(
                           'px-2 py-1 rounded-full text-xs font-medium',
                           event.severity === 'critical' && 'bg-danger/10 text-danger',
-                          event.severity === 'high' && 'bg-orange-500/10 text-orange-400',
+                          event.severity === 'high' && 'bg-warning/10 text-warning',
                           event.severity === 'medium' && 'bg-warning/10 text-warning',
                           event.severity === 'low' && 'bg-success/10 text-success'
                         )}
@@ -493,14 +493,14 @@ export default function TenantProfile() {
             <h2 className="text-lg font-semibold text-foreground">{tx('Action Log')}</h2>
             <button
               onClick={handleRefreshActionLog}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-border text-muted-foreground hover:text-foreground transition-colors"
             >
               <ArrowPathIcon className="w-4 h-4" />
               {tx('Refresh')}
             </button>
           </div>
 
-          <div className="rounded-2xl bg-surface-secondary border border-foreground/10 p-6">
+          <div className="rounded-2xl bg-surface-secondary border border-border p-6">
             <div className="text-center text-muted-foreground py-8">
               <ClockIcon className="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p>{tx('Action log will display automated and manual actions taken.')}</p>
@@ -515,7 +515,7 @@ export default function TenantProfile() {
           <h2 className="text-lg font-semibold text-foreground">{tx('Admin Controls')}</h2>
 
           {/* Mode Override */}
-          <div className="rounded-2xl bg-surface-secondary border border-foreground/10 p-6">
+          <div className="rounded-2xl bg-surface-secondary border border-border p-6">
             <h3 className="font-medium text-foreground mb-4">{tx('Autopilot Mode Override')}</h3>
             <p className="text-sm text-muted-foreground mb-4">
               {tx('Override the automated mode selection for this tenant. Use with caution.')}

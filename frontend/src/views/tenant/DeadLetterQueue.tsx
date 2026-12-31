@@ -4,6 +4,7 @@
  * Dedicated view for managing CAPI failed events with retry capabilities.
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -158,17 +159,10 @@ function useDeleteEntry() {
 
 // Status colors
 const statusColors: Record<DLQStatus, string> = {
-  pending: 'bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
-  retrying: 'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-  failed: 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300',
-  resolved: 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-}
-
-const platformColors: Record<Platform, string> = {
-  meta: 'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-  google: 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300',
-  tiktok: 'bg-pink-100 dark:bg-pink-900/20 text-pink-700 dark:text-pink-300',
-  snapchat: 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300',
+  pending: 'bg-warning/15 text-warning',
+  retrying: 'bg-info/15 text-info',
+  failed: 'bg-danger/10 text-danger',
+  resolved: 'bg-success/15 text-success',
 }
 
 export default function DeadLetterQueue() {
@@ -255,31 +249,31 @@ export default function DeadLetterQueue() {
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
-              <ClockIcon className="h-5 w-5 text-amber-500" />
+              <ClockIcon className="h-5 w-5 text-warning" />
               <p className="text-sm text-muted-foreground">{tx('Pending')}</p>
             </div>
-            <p className="text-2xl font-bold mt-1 text-amber-600">{stats.pending.toLocaleString()}</p>
+            <p className="text-2xl font-bold mt-1 text-warning">{stats.pending.toLocaleString()}</p>
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
-              <ArrowPathIcon className="h-5 w-5 text-blue-500" />
+              <ArrowPathIcon className="h-5 w-5 text-info" />
               <p className="text-sm text-muted-foreground">{tx('Retrying')}</p>
             </div>
-            <p className="text-2xl font-bold mt-1 text-blue-600">{stats.retrying.toLocaleString()}</p>
+            <p className="text-2xl font-bold mt-1 text-info">{stats.retrying.toLocaleString()}</p>
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
-              <XCircleIcon className="h-5 w-5 text-red-500" />
+              <XCircleIcon className="h-5 w-5 text-danger" />
               <p className="text-sm text-muted-foreground">{tx('Failed')}</p>
             </div>
-            <p className="text-2xl font-bold mt-1 text-red-600">{stats.failed.toLocaleString()}</p>
+            <p className="text-2xl font-bold mt-1 text-danger">{stats.failed.toLocaleString()}</p>
           </div>
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <div className="flex items-center gap-2">
-              <CheckCircleIcon className="h-5 w-5 text-emerald-500" />
+              <CheckCircleIcon className="h-5 w-5 text-success" />
               <p className="text-sm text-muted-foreground">{tx('Resolved')}</p>
             </div>
-            <p className="text-2xl font-bold mt-1 text-emerald-600">{stats.resolved.toLocaleString()}</p>
+            <p className="text-2xl font-bold mt-1 text-success">{stats.resolved.toLocaleString()}</p>
           </div>
         </div>
       )}
@@ -292,11 +286,9 @@ export default function DeadLetterQueue() {
             {Object.entries(stats.byPlatform).map(([platform, count]) => (
               <div
                 key={platform}
-                className={cn(
-                  'px-4 py-2 rounded-lg flex items-center gap-2',
-                  platformColors[platform as Platform]
-                )}
+                className="flex items-center gap-2 rounded-lg border border-border px-4 py-2"
               >
+                <PlatformLogo platform={platform} className="h-6 w-6" />
                 <span className="font-medium capitalize">{platform}</span>
                 <span className="text-lg font-bold">{count}</span>
               </div>
@@ -351,7 +343,7 @@ export default function DeadLetterQueue() {
             {entries?.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center">
-                  <CheckCircleIcon className="h-12 w-12 mx-auto text-emerald-500 mb-3" />
+                  <CheckCircleIcon className="h-12 w-12 mx-auto text-success mb-3" />
                   <p className="text-lg font-medium">{tx('No Failed Events')}</p>
                   <p className="text-muted-foreground">{tx('All CAPI events are being delivered successfully')}</p>
                 </td>
@@ -364,7 +356,8 @@ export default function DeadLetterQueue() {
                     <p className="text-xs text-muted-foreground font-mono">{entry.eventId.slice(0, 12)}...</p>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={cn('px-2 py-1 rounded text-xs capitalize', platformColors[entry.platform])}>
+                    <span className="inline-flex items-center gap-2 text-sm capitalize">
+                      <PlatformLogo platform={entry.platform} className="h-5 w-5 rounded-md" />
                       {tx(entry.platform)}
                     </span>
                   </td>
@@ -379,7 +372,7 @@ export default function DeadLetterQueue() {
                   <td className="px-4 py-3 text-center">
                     <span className={cn(
                       'font-medium',
-                      entry.retryCount >= entry.maxRetries ? 'text-red-600' : ''
+                      entry.retryCount >= entry.maxRetries ? 'text-danger' : ''
                     )}>
                       {entry.retryCount}/{entry.maxRetries}
                     </span>
@@ -408,7 +401,7 @@ export default function DeadLetterQueue() {
                         <button
                           onClick={() => retryEntry.mutate(entry.id)}
                           disabled={retryEntry.isPending}
-                          className="p-2 rounded hover:bg-muted text-blue-600"
+                          className="p-2 rounded hover:bg-muted text-info"
                           title={tx('Retry')}
                         >
                           <ArrowPathIcon className={cn('h-4 w-4', retryEntry.isPending && 'animate-spin')} />
@@ -417,7 +410,7 @@ export default function DeadLetterQueue() {
                       {entry.status !== 'resolved' && (
                         <button
                           onClick={() => handleResolve(entry)}
-                          className="p-2 rounded hover:bg-muted text-emerald-600"
+                          className="p-2 rounded hover:bg-muted text-success"
                           title={tx('Mark Resolved')}
                         >
                           <CheckCircleIcon className="h-4 w-4" />
@@ -425,7 +418,7 @@ export default function DeadLetterQueue() {
                       )}
                       <button
                         onClick={() => handleDelete(entry)}
-                        className="p-2 rounded hover:bg-muted text-red-600"
+                        className="p-2 rounded hover:bg-muted text-danger"
                         title={tx('Delete')}
                       >
                         <TrashIcon className="h-4 w-4" />
@@ -464,7 +457,7 @@ export default function DeadLetterQueue() {
               </div>
               <div className="mb-4">
                 <p className="text-sm text-muted-foreground">{tx('Error Message')}</p>
-                <p className="text-red-600">{tx(selectedEntry.errorMessage)}</p>
+                <p className="text-danger">{tx(selectedEntry.errorMessage)}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground mb-2">{tx('Payload')}</p>
@@ -486,7 +479,7 @@ export default function DeadLetterQueue() {
                   setShowPayloadModal(false)
                 }}
                 disabled={selectedEntry.status === 'resolved'}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {tx('Retry Event')}
               </button>

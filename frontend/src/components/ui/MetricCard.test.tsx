@@ -169,29 +169,29 @@ describe('MetricBadge', () => {
   it('applies info variant by default', () => {
     const { container } = render(<MetricBadge>Info</MetricBadge>);
 
-    expect(container.firstChild).toHaveClass('bg-blue-500/10');
-    expect(container.firstChild).toHaveClass('text-blue-400');
+    expect(container.firstChild).toHaveClass('bg-info/10');
+    expect(container.firstChild).toHaveClass('text-info');
   });
 
   it('applies success variant classes', () => {
     const { container } = render(<MetricBadge variant="success">OK</MetricBadge>);
 
-    expect(container.firstChild).toHaveClass('bg-green-500/10');
-    expect(container.firstChild).toHaveClass('text-green-400');
+    expect(container.firstChild).toHaveClass('bg-success/10');
+    expect(container.firstChild).toHaveClass('text-success');
   });
 
   it('applies warning variant classes', () => {
     const { container } = render(<MetricBadge variant="warning">Warn</MetricBadge>);
 
-    expect(container.firstChild).toHaveClass('bg-amber-500/10');
-    expect(container.firstChild).toHaveClass('text-amber-400');
+    expect(container.firstChild).toHaveClass('bg-warning/10');
+    expect(container.firstChild).toHaveClass('text-warning');
   });
 
   it('applies error variant classes', () => {
     const { container } = render(<MetricBadge variant="error">Error</MetricBadge>);
 
-    expect(container.firstChild).toHaveClass('bg-red-500/10');
-    expect(container.firstChild).toHaveClass('text-red-400');
+    expect(container.firstChild).toHaveClass('bg-danger/10');
+    expect(container.firstChild).toHaveClass('text-danger');
   });
 });
 
@@ -209,20 +209,20 @@ describe('MetricTrend', () => {
   it('shows green color for positive values by default', () => {
     const { container } = render(<MetricTrend value={5} />);
 
-    expect(container.firstChild).toHaveClass('text-green-400');
+    expect(container.firstChild).toHaveClass('text-success');
   });
 
   it('shows red color for negative values by default', () => {
     const { container } = render(<MetricTrend value={-5} />);
 
-    expect(container.firstChild).toHaveClass('text-red-400');
+    expect(container.firstChild).toHaveClass('text-danger');
   });
 
   it('inverts colors when inverted prop is true', () => {
     const { container } = render(<MetricTrend value={-5} inverted />);
 
     // Negative value with inverted = positive display
-    expect(container.firstChild).toHaveClass('text-green-400');
+    expect(container.firstChild).toHaveClass('text-success');
   });
 
   it('uses custom suffix', () => {

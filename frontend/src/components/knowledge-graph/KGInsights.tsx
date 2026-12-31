@@ -70,31 +70,31 @@ interface ProblemsResponse {
 const severityConfig = {
   critical: {
     icon: AlertTriangle,
-    color: 'text-red-500',
-    bg: 'bg-red-500/10',
-    border: 'border-red-500/30',
-    badge: 'bg-red-500 text-white',
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    border: 'border-danger/30',
+    badge: 'bg-danger text-white',
   },
   high: {
     icon: AlertCircle,
-    color: 'text-orange-500',
-    bg: 'bg-orange-500/10',
-    border: 'border-orange-500/30',
-    badge: 'bg-orange-500 text-white',
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+    border: 'border-warning/30',
+    badge: 'bg-warning text-primary-foreground',
   },
   medium: {
     icon: Info,
-    color: 'text-yellow-500',
-    bg: 'bg-yellow-500/10',
-    border: 'border-yellow-500/30',
-    badge: 'bg-yellow-500 text-black',
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+    border: 'border-warning/30',
+    badge: 'bg-warning text-primary-foreground',
   },
   low: {
     icon: CheckCircle2,
-    color: 'text-blue-500',
-    bg: 'bg-blue-500/10',
-    border: 'border-blue-500/30',
-    badge: 'bg-blue-500 text-white',
+    color: 'text-info',
+    bg: 'bg-info/10',
+    border: 'border-info/30',
+    badge: 'bg-info text-primary-foreground',
   },
 };
 
@@ -148,8 +148,8 @@ function HealthScoreRing({ score, status }: { score: number; status: string }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold text-white">{Math.round(score)}</span>
-        <span className="text-xs text-gray-400 uppercase tracking-wider">{status}</span>
+        <span className="text-3xl font-bold text-foreground">{Math.round(score)}</span>
+        <span className="text-xs text-muted-foreground uppercase tracking-wider">{status}</span>
       </div>
     </div>
   );
@@ -181,23 +181,23 @@ function ProblemCard({ problem, isExpanded, onToggle }: {
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${config.badge}`}>
               {problem.severity.toUpperCase()}
             </span>
-            <span className="text-xs text-gray-500 flex items-center gap-1">
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
               <CategoryIcon className="w-3 h-3" />
               {tx(problem.category.replace(/_/g, ' '))}
             </span>
           </div>
-          <h3 className="text-white font-semibold truncate">{tx(problem.title)}</h3>
-          <p className="text-sm text-gray-400 mt-1 line-clamp-2">{tx(problem.description)}</p>
+          <h3 className="text-foreground font-semibold truncate">{tx(problem.title)}</h3>
+          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{tx(problem.description)}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-muted-foreground">
             {tx('{{count}} solution{{s}}', { count: problem.solutions.length, s: problem.solutions.length !== 1 ? 's' : '' })}
           </span>
           {isExpanded ? (
-            <ChevronDown className="w-5 h-5 text-gray-400" />
+            <ChevronDown className="w-5 h-5 text-muted-foreground" />
           ) : (
-            <ChevronRight className="rtl-flip w-5 h-5 text-gray-400" />
+            <ChevronRight className="rtl-flip w-5 h-5 text-muted-foreground" />
           )}
         </div>
       </button>
@@ -208,22 +208,22 @@ function ProblemCard({ problem, isExpanded, onToggle }: {
           {/* Root Cause Path */}
           {problem.root_cause_path.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+              <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
                 <GitBranch className="w-4 h-4" />
                 {tx('Root Cause Analysis')}
               </h4>
               <div className="space-y-2">
                 {problem.root_cause_path.map((cause, idx) => (
                   <div key={idx} className="flex items-start gap-2 text-sm">
-                    <div className="w-6 h-6 rounded-full bg-foreground/10 flex items-center justify-center text-xs text-gray-400">
+                    <div className="w-6 h-6 rounded-full bg-foreground/10 flex items-center justify-center text-xs text-muted-foreground">
                       {idx + 1}
                     </div>
                     <div>
-                      <span className="text-cyan-400 font-medium">{String(cause.node)}</span>
-                      <span className="text-gray-400 mx-2">→</span>
-                      <span className="text-white">{String(cause.finding)}</span>
+                      <span className="text-info font-medium">{String(cause.node)}</span>
+                      <span className="text-muted-foreground mx-2">→</span>
+                      <span className="text-foreground">{String(cause.finding)}</span>
                       {!!cause.detail && (
-                        <p className="text-gray-500 text-xs mt-0.5">{String(cause.detail)}</p>
+                        <p className="text-muted-foreground text-xs mt-0.5">{String(cause.detail)}</p>
                       )}
                     </div>
                   </div>
@@ -235,17 +235,17 @@ function ProblemCard({ problem, isExpanded, onToggle }: {
           {/* Metrics */}
           {Object.keys(problem.metrics).length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+              <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4" />
                 {tx('Key Metrics')}
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {Object.entries(problem.metrics).slice(0, 6).map(([key, value]) => (
                   <div key={key} className="bg-foreground/5 rounded-lg p-2">
-                    <div className="text-xs text-gray-500 truncate">
+                    <div className="text-xs text-muted-foreground truncate">
                       {tx(key.replace(/_/g, ' '))}
                     </div>
-                    <div className="text-sm font-medium text-white truncate">
+                    <div className="text-sm font-medium text-foreground truncate">
                       {typeof value === 'number'
                         ? value.toLocaleString(undefined, { maximumFractionDigits: 1 })
                         : String(value)}
@@ -258,8 +258,8 @@ function ProblemCard({ problem, isExpanded, onToggle }: {
 
           {/* Solutions */}
           <div>
-            <h4 className="text-sm font-medium text-gray-300 mb-3 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" />
+            <h4 className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-warning" />
               {tx('Suggested Solutions')}
             </h4>
             <div className="space-y-3">
@@ -279,35 +279,35 @@ function SolutionCard({ solution, priority }: { solution: Solution; priority: nu
   const [showSteps, setShowSteps] = useState(false);
 
   const actionTypeColors: Record<string, string> = {
-    investigate: 'bg-blue-500/20 text-blue-400',
-    fix: 'bg-red-500/20 text-red-400',
-    adjust: 'bg-amber-500/20 text-amber-400',
-    monitor: 'bg-green-500/20 text-green-400',
+    investigate: 'bg-info/20 text-info',
+    fix: 'bg-danger/20 text-danger',
+    adjust: 'bg-warning/20 text-warning',
+    monitor: 'bg-success/20 text-success',
   };
 
   return (
-    <div className="bg-foreground/5 rounded-lg p-4 border border-foreground/10">
+    <div className="bg-card rounded-lg p-4 border border-border">
       <div className="flex items-start gap-3">
-        <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-xs font-bold text-amber-400">
+        <div className="w-6 h-6 rounded-full bg-warning/20 flex items-center justify-center text-xs font-bold text-warning">
           {priority}
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <h5 className="text-white font-medium">{tx(solution.title)}</h5>
-            <span className={`px-2 py-0.5 rounded text-xs ${actionTypeColors[solution.action_type] || 'bg-gray-500/20 text-gray-400'}`}>
+            <h5 className="text-foreground font-medium">{tx(solution.title)}</h5>
+            <span className={`px-2 py-0.5 rounded text-xs ${actionTypeColors[solution.action_type] || 'bg-muted-foreground/20 text-muted-foreground'}`}>
               {solution.action_type}
             </span>
             {solution.auto_fixable && (
-              <span className="px-2 py-0.5 rounded text-xs bg-green-500/20 text-green-400 flex items-center gap-1">
+              <span className="px-2 py-0.5 rounded text-xs bg-success/20 text-success flex items-center gap-1">
                 <Zap className="w-3 h-3" />
                 {tx('Auto-fix available')}
               </span>
             )}
           </div>
-          <p className="text-sm text-gray-400">{tx(solution.description)}</p>
+          <p className="text-sm text-muted-foreground">{tx(solution.description)}</p>
 
           {solution.estimated_impact && (
-            <p className="text-xs text-cyan-400 mt-2 flex items-center gap-1">
+            <p className="text-xs text-info mt-2 flex items-center gap-1">
               <ArrowRight className="rtl-flip w-3 h-3" />
               {solution.estimated_impact}
             </p>
@@ -317,14 +317,14 @@ function SolutionCard({ solution, priority }: { solution: Solution; priority: nu
             <div className="mt-3">
               <button
                 onClick={() => setShowSteps(!showSteps)}
-                className="text-xs text-gray-400 hover:text-white flex items-center gap-1 transition-colors"
+                className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
               >
                 {showSteps ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="rtl-flip w-3 h-3" />}
                 {tx('{{showSteps}} {{count}} steps', { showSteps: showSteps ? tx('Hide') : tx('Show'), count: solution.steps.length })}
               </button>
 
               {showSteps && (
-                <ol className="mt-2 space-y-1 text-sm text-gray-400 list-decimal list-inside">
+                <ol className="mt-2 space-y-1 text-sm text-muted-foreground list-decimal list-inside">
                   {solution.steps.map((step, idx) => (
                     <li key={idx} className="ps-2">{tx(step)}</li>
                   ))}
@@ -377,25 +377,25 @@ export function KGInsights() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-400" />
+          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-warning" />
             {tx('Knowledge Graph Insights')}
           </h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             {tx('AI-powered problem detection with suggested solutions')}
           </p>
         </div>
         <button
           onClick={handleRefresh}
           aria-label={tx('Refresh insights')}
-          className="p-2 rounded-lg bg-foreground/5 hover:bg-foreground/10 text-gray-400 hover:text-white transition-colors"
+          className="p-2 rounded-lg bg-foreground/5 hover:bg-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
         >
           <RefreshCw className="w-5 h-5" />
         </button>
       </div>
 
       {/* Health Summary Card */}
-      <div className="bg-[rgba(255,_255,_255,_0.05)] rounded-xl border border-foreground/10 p-6">
+      <div className="bg-card rounded-xl border border-border p-6">
         <div className="flex items-center gap-8">
           {healthLoading ? (
             <div className="w-32 h-32 rounded-full bg-foreground/5 animate-pulse" />
@@ -404,7 +404,7 @@ export function KGInsights() {
           ) : null}
 
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-white mb-4">{tx('System Health Overview')}</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-4">{tx('System Health Overview')}</h3>
             <div className="grid grid-cols-4 gap-4">
               {Object.entries(health?.problem_counts || {}).map(([severity, count]) => {
                 const config = severityConfig[severity as keyof typeof severityConfig];
@@ -421,7 +421,7 @@ export function KGInsights() {
                     <div className={`text-2xl font-bold ${config?.color || 'text-white'}`}>
                       {String(count)}
                     </div>
-                    <div className="text-xs text-gray-400 capitalize">{severity}</div>
+                    <div className="text-xs text-muted-foreground capitalize">{severity}</div>
                   </button>
                 );
               })}
@@ -430,15 +430,15 @@ export function KGInsights() {
 
           {/* Top Problem Preview */}
           {health?.top_problem && (
-            <div className="w-80 bg-foreground/5 rounded-lg p-4 border border-foreground/10">
-              <div className="text-xs text-gray-500 mb-2">{tx('Top Priority')}</div>
+            <div className="w-80 bg-card rounded-lg p-4 border border-border">
+              <div className="text-xs text-muted-foreground mb-2">{tx('Top Priority')}</div>
               <div className="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-500 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-danger mt-0.5" />
                 <div>
-                  <div className="text-sm font-medium text-white line-clamp-1">
+                  <div className="text-sm font-medium text-foreground line-clamp-1">
                     {tx(health.top_problem.title)}
                   </div>
-                  <div className="text-xs text-gray-400 mt-1 line-clamp-2">
+                  <div className="text-xs text-muted-foreground mt-1 line-clamp-2">
                     {tx(health.top_problem.solutions[0]?.title) || tx('View solutions')}
                   </div>
                 </div>
@@ -451,11 +451,11 @@ export function KGInsights() {
       {/* Severity Filter Pills */}
       {severityFilter && (
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-400">{tx('Filtering by:')}</span>
+          <span className="text-sm text-muted-foreground">{tx('Filtering by:')}</span>
           <button
             onClick={() => setSeverityFilter(null)}
             className={`px-3 py-1 rounded-full text-sm flex items-center gap-1 ${
-              severityConfig[severityFilter as keyof typeof severityConfig]?.badge || 'bg-gray-500 text-white'
+              severityConfig[severityFilter as keyof typeof severityConfig]?.badge || 'bg-muted text-foreground'
             }`}
           >
             {severityFilter}
@@ -473,10 +473,10 @@ export function KGInsights() {
             ))}
           </div>
         ) : problems.length === 0 ? (
-          <div className="text-center py-12 bg-[rgba(255,_255,_255,_0.05)] rounded-xl border border-foreground/10">
-            <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-white mb-2">{tx('All Systems Healthy')}</h3>
-            <p className="text-gray-400">{tx('No problems detected in the last 7 days.')}</p>
+          <div className="text-center py-12 bg-card rounded-xl border border-border">
+            <CheckCircle2 className="w-12 h-12 text-success mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-foreground mb-2">{tx('All Systems Healthy')}</h3>
+            <p className="text-muted-foreground">{tx('No problems detected in the last 7 days.')}</p>
           </div>
         ) : (
           problems.map((problem: Problem) => (

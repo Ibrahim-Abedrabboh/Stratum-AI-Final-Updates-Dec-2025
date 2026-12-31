@@ -8,27 +8,17 @@ import { tx } from '@/i18n/tx';
 export default function AuthLoader() {
   return (
     <div
-      className="min-h-screen flex items-center justify-center bg-[#0B0B0B] text-white"
-      style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
+      className="min-h-screen flex items-center justify-center bg-background text-foreground"
     >
-      <div
-        className="absolute inset-x-0 top-0 h-72 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(60% 60% at 50% 0%, rgba(255,90,31,0.16) 0%, rgba(255,90,31,0.04) 40%, transparent 70%)',
-        }}
-        aria-hidden="true"
-      />
       <div className="flex flex-col items-center gap-4 relative z-10">
         <div
-          className="w-7 h-7 rounded-full border-2 border-[#1F1F1F] border-t-[#FF5A1F] animate-spin"
+          className="w-7 h-7 rounded-full border-2 border-border border-t-primary animate-spin"
           role="status"
           aria-label={tx('Loading')}
         />
         <span
-          className="text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B]"
-          style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
-        >
+          className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
+            >
           {tx('Loading')}
         </span>
       </div>

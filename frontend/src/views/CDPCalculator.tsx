@@ -29,7 +29,7 @@ export default function CDPCalculator() {
             </div>
             <Link
               to="/signup"
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:bg-primary/90 transition-colors"
             >
               {tx('Get Started')}
             </Link>
@@ -61,8 +61,8 @@ export default function CDPCalculator() {
             </div>
           </div>
           <div className="flex items-start gap-4 p-6 rounded-xl bg-card border border-border">
-            <div className="p-2 rounded-lg bg-green-500/10">
-              <TrendingUp className="w-5 h-5 text-green-500" />
+            <div className="p-2 rounded-lg bg-success/10">
+              <TrendingUp className="w-5 h-5 text-success" />
             </div>
             <div>
               <h2 className="font-semibold mb-1">{tx('Improved Attribution')}</h2>
@@ -72,8 +72,8 @@ export default function CDPCalculator() {
             </div>
           </div>
           <div className="flex items-start gap-4 p-6 rounded-xl bg-card border border-border">
-            <div className="p-2 rounded-lg bg-amber-500/10">
-              <Shield className="w-5 h-5 text-amber-500" />
+            <div className="p-2 rounded-lg bg-warning/10">
+              <Shield className="w-5 h-5 text-warning" />
             </div>
             <div>
               <h2 className="font-semibold mb-1">{tx('Privacy-First')}</h2>
@@ -105,7 +105,7 @@ export default function CDPCalculator() {
           <div className="flex items-center justify-center gap-4">
             <Link
               to="/signup"
-              className="px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
+              className="px-6 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
             >
               {tx('Start Free Pilot')}
             </Link>

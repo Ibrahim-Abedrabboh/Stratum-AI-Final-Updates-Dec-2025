@@ -63,8 +63,8 @@ interface AvailableUser {
 const roleBadge = (role: string) => {
   const config =
     role === 'manager'
-      ? { bg: 'bg-violet-500/10', text: 'text-violet-400', border: 'border-violet-500/20' }
-      : { bg: 'bg-cyan-500/10', text: 'text-cyan-400', border: 'border-cyan-500/20' };
+      ? { bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/20' }
+      : { bg: 'bg-info/10', text: 'text-info', border: 'border-info/20' };
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text} border ${config.border} capitalize`}
@@ -106,7 +106,7 @@ const AssignmentRow = memo(function AssignmentRow({
             </span>
             {roleBadge(assignment.role)}
             {assignment.is_primary && (
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs bg-warning/10 text-warning border border-warning/20">
                 <StarIconSolid className="w-3 h-3" />
                 {tx('Primary')}
               </span>
@@ -130,7 +130,7 @@ const AssignmentRow = memo(function AssignmentRow({
           <div className="flex items-center gap-1">
             <button
               onClick={() => onConfirmRemove(clientId, assignment.id)}
-              className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+              className="p-1.5 rounded-lg bg-danger/10 text-danger hover:bg-danger/20 transition-colors"
               title={tx('Confirm remove')}
               aria-label={tx('Confirm remove')}
             >
@@ -148,7 +148,7 @@ const AssignmentRow = memo(function AssignmentRow({
         ) : (
           <button
             onClick={() => onRequestRemove(clientId, assignment.id)}
-            className="p-1.5 rounded-lg hover:bg-red-500/10 text-muted-foreground hover:text-red-400 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger transition-colors"
             title={tx('Remove assignment')}
             aria-label={tx('Remove assignment')}
           >
@@ -342,7 +342,7 @@ export default function ClientAssignments() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <ExclamationTriangleIcon className="w-12 h-12 text-amber-400 mx-auto mb-3" />
+          <ExclamationTriangleIcon className="w-12 h-12 text-warning mx-auto mb-3" />
           <h3 className="text-lg font-medium text-foreground">{tx('Access Restricted')}</h3>
           <p className="text-muted-foreground text-sm mt-1">
             {tx('Only Admin and Super Admin users can manage client assignments.')}
@@ -367,7 +367,7 @@ export default function ClientAssignments() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <ExclamationTriangleIcon className="w-12 h-12 text-red-400 mx-auto mb-3" />
+          <ExclamationTriangleIcon className="w-12 h-12 text-danger mx-auto mb-3" />
           <h3 className="text-lg font-medium text-foreground">{tx('Error')}</h3>
           <p className="text-muted-foreground text-sm mt-1">{tx(error)}</p>
           <button
@@ -425,12 +425,12 @@ export default function ClientAssignments() {
                     <span>{tx('{{campaign_count}} campaigns', { campaign_count: client.campaign_count })}</span>
                     <span
                       className={`inline-flex items-center gap-1 ${
-                        client.status === 'active' ? 'text-emerald-400' : 'text-amber-400'
+                        client.status === 'active' ? 'text-success' : 'text-warning'
                       }`}
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          client.status === 'active' ? 'bg-emerald-400' : 'bg-amber-400'
+                          client.status === 'active' ? 'bg-success' : 'bg-warning'
                         }`}
                       />
                       {tx(client.status)}
@@ -450,7 +450,7 @@ export default function ClientAssignments() {
             {/* Assignments List */}
             {client.assignments.length === 0 ? (
               <div className="p-6 text-center">
-                <UserGroupIcon className="w-6 h-6 text-muted-foreground/30 mx-auto mb-2" />
+                <UserGroupIcon className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
                 <p className="text-sm text-muted-foreground">{tx('No users assigned to this client')}</p>
                 <button
                   onClick={() => handleOpenAssignModal(client)}
@@ -486,7 +486,7 @@ export default function ClientAssignments() {
 
       {filteredClients.length === 0 && (
         <div className="text-center py-12">
-          <BuildingOfficeIcon className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
+          <BuildingOfficeIcon className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
           <p className="text-muted-foreground">{tx('No clients found matching your search.')}</p>
         </div>
       )}

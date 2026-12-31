@@ -92,7 +92,7 @@ export default function CMSLayout() {
         </div>
         <div>
           <span className="text-lg font-bold text-foreground">{tx('Stratum')}</span>
-          <span className="text-lg font-light text-purple-400 ms-1">{tx('CMS')}</span>
+          <span className="text-lg font-light text-primary ms-1">{tx('CMS')}</span>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ export default function CMSLayout() {
                 cn(
                   'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
                   active || isActive(item.href)
-                    ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                    ? 'bg-primary/10 text-primary border border-primary/30'
                     : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
                 )
               }
@@ -118,7 +118,7 @@ export default function CMSLayout() {
               <item.icon className="w-5 h-5" />
               {tx(item.name)}
               {item.badge && (
-                <span className="ms-auto text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full">
+                <span className="ms-auto text-xs bg-warning/20 text-warning px-2 py-0.5 rounded-full">
                   {tx(item.badge)}
                 </span>
               )}
@@ -149,8 +149,8 @@ export default function CMSLayout() {
                     cn(
                       'flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ms-2',
                       active
-                        ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                        : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5'
+                        ? 'bg-info/20 text-info border border-info/30'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
                     )
                   }
                 >
@@ -173,7 +173,7 @@ export default function CMSLayout() {
               cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
                 active
-                  ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                  ? 'bg-primary/10 text-primary border border-primary/30'
                   : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
               )
             }
@@ -194,7 +194,7 @@ export default function CMSLayout() {
               cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
                 active
-                  ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
+                  ? 'bg-primary/10 text-primary border border-primary/30'
                   : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
               )
             }
@@ -214,7 +214,7 @@ export default function CMSLayout() {
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-sm font-medium text-foreground truncate">{user?.name || tx('Admin')}</div>
-            <div className="text-xs text-foreground/50 truncate">{user?.email}</div>
+            <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
           </div>
         </div>
         <div className="flex gap-2">
@@ -231,7 +231,7 @@ export default function CMSLayout() {
             variant="outline"
             size="sm"
             onClick={handleLogout}
-            className="border-foreground/10 text-foreground/60 hover:text-red-400 hover:border-red-500/30 hover:bg-red-500/10"
+            className="border-foreground/10 text-foreground/60 hover:text-danger hover:border-danger/30 hover:bg-danger/10"
           >
             <ArrowLeftOnRectangleIcon className="rtl-flip w-4 h-4" />
           </Button>

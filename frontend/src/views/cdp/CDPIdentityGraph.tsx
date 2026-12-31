@@ -33,11 +33,11 @@ const nodeConfig: Record<
   IdentifierType,
   { icon: React.ElementType; color: string; label: string }
 > = {
-  email: { icon: EnvelopeIcon, color: 'bg-blue-500', label: 'Email' },
-  phone: { icon: PhoneIcon, color: 'bg-green-500', label: 'Phone' },
-  device_id: { icon: DevicePhoneMobileIcon, color: 'bg-purple-500', label: 'Device' },
-  anonymous_id: { icon: UserCircleIcon, color: 'bg-gray-500', label: 'Anonymous' },
-  external_id: { icon: LinkIcon, color: 'bg-orange-500', label: 'External' },
+  email: { icon: EnvelopeIcon, color: 'bg-info', label: 'Email' },
+  phone: { icon: PhoneIcon, color: 'bg-success', label: 'Phone' },
+  device_id: { icon: DevicePhoneMobileIcon, color: 'bg-primary', label: 'Device' },
+  anonymous_id: { icon: UserCircleIcon, color: 'bg-muted', label: 'Anonymous' },
+  external_id: { icon: LinkIcon, color: 'bg-warning', label: 'External' },
 };
 
 // Graph Node Component
@@ -81,9 +81,9 @@ function GraphNode({
       {/* Primary badge */}
       {node.is_primary && (
         <g transform="translate(16, -16)">
-          <circle r={8} className="fill-yellow-400" />
+          <circle r={8} className="fill-warning" />
           <foreignObject x={-6} y={-6} width={12} height={12}>
-            <CheckBadgeIcon className="h-3 w-3 text-yellow-900" />
+            <CheckBadgeIcon className="h-3 w-3 text-warning" />
           </foreignObject>
         </g>
       )}
@@ -121,7 +121,7 @@ function GraphEdge({
         y2={y2}
         stroke="currentColor"
         strokeWidth={Math.max(1, confidence / 25)}
-        className="text-muted-foreground/50"
+        className="text-muted-foreground"
         strokeDasharray={confidence < 50 ? '4 4' : undefined}
       />
       {/* Edge label */}
@@ -247,7 +247,7 @@ function MergeHistory({ profileId }: { profileId: string }) {
             {tx('Merged {{merged_event_count}} events, {{merged_identifier_count}} identifiers', { merged_event_count: merge.merged_event_count, merged_identifier_count: merge.merged_identifier_count })}
           </p>
           {merge.is_rolled_back && (
-            <span className="mt-1 inline-block px-2 py-0.5 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded text-xs">
+            <span className="mt-1 inline-block px-2 py-0.5 bg-warning/15 text-warning rounded text-xs">
               {tx('Rolled back')}
             </span>
           )}
@@ -329,7 +329,7 @@ export default function CDPIdentityGraph() {
         </div>
         <button
           onClick={handleSearch}
-          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
+          className="px-4 py-2 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
         >
           {tx('Load Graph')}
         </button>
@@ -350,7 +350,7 @@ export default function CDPIdentityGraph() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center">
-                <UserCircleIcon className="h-6 w-6 text-white" />
+                <UserCircleIcon className="h-6 w-6 text-primary-foreground" />
               </div>
               <div>
                 <p className="font-semibold font-mono">{profile.id.slice(0, 16)}...</p>

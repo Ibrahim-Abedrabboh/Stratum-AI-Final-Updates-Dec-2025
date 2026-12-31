@@ -14,15 +14,15 @@ interface LivePredictionsWidgetProps {
 }
 
 const getHealthColor = (score: number) => {
-  if (score >= 70) return 'text-green-500'
-  if (score >= 40) return 'text-amber-500'
-  return 'text-red-500'
+  if (score >= 70) return 'text-success'
+  if (score >= 40) return 'text-warning'
+  return 'text-danger'
 }
 
 const getHealthBg = (score: number) => {
-  if (score >= 70) return 'bg-green-500/10'
-  if (score >= 40) return 'bg-amber-500/10'
-  return 'bg-red-500/10'
+  if (score >= 70) return 'bg-success/10'
+  if (score >= 40) return 'bg-warning/10'
+  return 'bg-danger/10'
 }
 
 const getHealthStatus = (score: number) => {
@@ -91,9 +91,9 @@ export function LivePredictionsWidget({ className }: LivePredictionsWidgetProps)
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-muted-foreground">{tx('Portfolio ROAS')}</span>
                   {portfolio.portfolio_roas >= 2 ? (
-                    <TrendingUp className="w-4 h-4 text-green-500" />
+                    <TrendingUp className="w-4 h-4 text-success" />
                   ) : (
-                    <TrendingDown className="w-4 h-4 text-amber-500" />
+                    <TrendingDown className="w-4 h-4 text-warning" />
                   )}
                 </div>
                 <div className="text-2xl font-bold text-foreground">
@@ -117,8 +117,8 @@ export function LivePredictionsWidget({ className }: LivePredictionsWidgetProps)
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={cn(
                         'w-2 h-2 rounded-full flex-shrink-0',
-                        campaign.health_score >= 70 ? 'bg-green-500' :
-                        campaign.health_score >= 40 ? 'bg-amber-500' : 'bg-red-500'
+                        campaign.health_score >= 70 ? 'bg-success' :
+                        campaign.health_score >= 40 ? 'bg-warning' : 'bg-danger'
                       )} />
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">
@@ -137,11 +137,11 @@ export function LivePredictionsWidget({ className }: LivePredictionsWidgetProps)
                         {campaign.health_score.toFixed(0)}%
                       </span>
                       {campaign.health_score >= 70 ? (
-                        <CheckCircle className="w-4 h-4 text-green-500" />
+                        <CheckCircle className="w-4 h-4 text-success" />
                       ) : campaign.health_score >= 40 ? (
-                        <AlertCircle className="w-4 h-4 text-amber-500" />
+                        <AlertCircle className="w-4 h-4 text-warning" />
                       ) : (
-                        <AlertCircle className="w-4 h-4 text-red-500" />
+                        <AlertCircle className="w-4 h-4 text-danger" />
                       )}
                     </div>
                   </div>

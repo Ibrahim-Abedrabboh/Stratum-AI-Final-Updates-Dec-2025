@@ -34,15 +34,15 @@ import { tx } from '@/i18n/tx'
 type TabType = 'overview' | 'targets' | 'alerts' | 'forecasts'
 
 const statusColors: Record<PacingState, string> = {
-  on_track: 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-  at_risk: 'bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
-  will_miss: 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300',
+  on_track: 'bg-success/15 text-success',
+  at_risk: 'bg-warning/15 text-warning',
+  will_miss: 'bg-danger/10 text-danger',
 }
 
 const statusBar: Record<PacingState, string> = {
-  on_track: 'bg-emerald-500',
-  at_risk: 'bg-amber-500',
-  will_miss: 'bg-red-500',
+  on_track: 'bg-success',
+  at_risk: 'bg-warning',
+  will_miss: 'bg-danger',
 }
 
 type Severity = PacingAlert['severity']
@@ -105,7 +105,7 @@ export default function Pacing() {
               setCreatedName(null)
               setShowNewTarget(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <PlusIcon className="h-4 w-4" />
             {t('pacing.page.newTarget')}
@@ -116,14 +116,14 @@ export default function Pacing() {
       {loadError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+          className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           {t('pacing.page.loadError')}
         </div>
       )}
 
       {createdName && (
-        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
+        <p role="status" className="text-sm text-success">
           {t('pacing.page.created', { name: createdName })}
         </p>
       )}
@@ -166,7 +166,7 @@ export default function Pacing() {
             >
               {tx(tab.label)}
               {tab.badge != null && tab.badge > 0 && (
-                <span className="px-2 py-0.5 text-xs rounded-full bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300">
+                <span className="px-2 py-0.5 text-xs rounded-full bg-danger/10 text-danger">
                   {tab.badge}
                 </span>
               )}
@@ -187,15 +187,15 @@ export default function Pacing() {
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <p className="text-sm text-muted-foreground">{t('pacing.page.summary.onTrack')}</p>
-                <p className="text-2xl font-bold text-emerald-600">{summary.onTrack}</p>
+                <p className="text-2xl font-bold text-success">{summary.onTrack}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <p className="text-sm text-muted-foreground">{t('pacing.page.summary.atRisk')}</p>
-                <p className="text-2xl font-bold text-amber-600">{summary.atRisk}</p>
+                <p className="text-2xl font-bold text-warning">{summary.atRisk}</p>
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <p className="text-sm text-muted-foreground">{t('pacing.page.summary.willMiss')}</p>
-                <p className="text-2xl font-bold text-red-600">{summary.willMiss}</p>
+                <p className="text-2xl font-bold text-danger">{summary.willMiss}</p>
               </div>
             </div>
           )}
@@ -313,11 +313,11 @@ export default function Pacing() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     {target.isActive ? (
-                      <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
+                      <span className="px-2 py-1 rounded-full text-xs bg-success/15 text-success">
                         {t('pacing.page.active')}
                       </span>
                     ) : (
-                      <span className="px-2 py-1 rounded-full text-xs bg-gray-100 dark:bg-gray-900/20 text-foreground">
+                      <span className="px-2 py-1 rounded-full text-xs bg-muted text-foreground">
                         {t('pacing.page.inactive')}
                       </span>
                     )}
@@ -334,7 +334,7 @@ export default function Pacing() {
         <div className="space-y-4">
           {alerts?.length === 0 ? (
             <div className="rounded-xl border bg-card p-12 text-center">
-              <CheckCircleIcon className="h-12 w-12 mx-auto text-emerald-500 mb-3" />
+              <CheckCircleIcon className="h-12 w-12 mx-auto text-success mb-3" />
               <p className="text-lg font-medium">{t('pacing.page.noAlerts')}</p>
               <p className="text-muted-foreground">{t('pacing.page.noAlertsHelp')}</p>
             </div>
@@ -344,18 +344,18 @@ export default function Pacing() {
                 key={alert.id}
                 className={cn(
                   'rounded-xl border p-4 flex items-start justify-between gap-4',
-                  alert.severity === 'critical' && 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20',
-                  alert.severity === 'warning' && 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20',
-                  alert.severity === 'info' && 'border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20'
+                  alert.severity === 'critical' && 'border-danger/30 bg-danger/10',
+                  alert.severity === 'warning' && 'border-warning/30 bg-warning/10',
+                  alert.severity === 'info' && 'border-info/30 bg-info/10'
                 )}
               >
                 <div className="flex items-start gap-3">
                   {alert.severity === 'critical' ? (
-                    <ExclamationTriangleIcon className="h-5 w-5 text-red-500 mt-0.5" />
+                    <ExclamationTriangleIcon className="h-5 w-5 text-danger mt-0.5" />
                   ) : alert.severity === 'warning' ? (
-                    <ExclamationTriangleIcon className="h-5 w-5 text-amber-500 mt-0.5" />
+                    <ExclamationTriangleIcon className="h-5 w-5 text-warning mt-0.5" />
                   ) : (
-                    <BellAlertIcon className="h-5 w-5 text-blue-500 mt-0.5" />
+                    <BellAlertIcon className="h-5 w-5 text-info mt-0.5" />
                   )}
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide">
@@ -399,7 +399,7 @@ export default function Pacing() {
                       onClick={() => resolveAlert.mutate({ alertId: alert.id })}
                       disabled={acknowledgeAlert.isPending || resolveAlert.isPending}
                       aria-label={t('pacing.page.resolveLabel', { title: alert.title })}
-                      className="px-3 py-1 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                      className="px-3 py-1 text-sm rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     >
                       {t('pacing.page.resolve')}
                     </button>

@@ -321,7 +321,7 @@ components:
 
 This is the master design file for Stratum AI: the public website, sign-in, the product, the client portal, the console, emails and documents. It replaces every earlier design document. Follow it when you add or change anything a person sees.
 
-**Where the code is today.** The app uses this file's colours and typeface. The public pages follow it too. The primitives and older product screens are still moving over; see [Moving the app](#moving-the-app).
+**Where the code is today.** The app uses this file's colours and typeface. The public pages follow it too. Product screens use the theme's colours; a few still use their own cards and buttons, see [Moving the app](#moving-the-app).
 
 - Use the semantic tokens (`bg-card`, `text-foreground`, `text-primary`), the shared primitives and the `Logo` component.
 - `bg-primary` is bright ember. `text-primary` and the status text classes use darker values on light pages so words stay readable. Both come from `frontend/src/index.css`.
@@ -534,16 +534,14 @@ Do this in separate, reviewed changes. Each one covers light, dark, English and 
 
 1. **Tokens:** done.
 2. **Type:** done. Older static pages in `frontend/public/`, other than `landing.html`, still load their own fonts.
-3. **Primitives:** buttons, cards, KPI, table, status and sidebar.
+3. **Primitives:** done.
 4. **Public pages:** done. Build them from `frontend/src/components/landing/marketing.tsx`, `PageLayout` and the `mkt-` classes in `frontend/src/index.css`.
-5. **Product screens:** views that don't use the primitives yet.
+5. **Product screens:** colours done. Next, replace hand-built cards, tables and buttons with the primitives.
 
 ### Known issues in the live design
 
 These are in the app now. Fix them rather than copy them.
 
-1. Many older screens hard-code greys and greens (`text-gray-400`, `text-green-500`) that are hard to read on cream.
-2. The console Users page is styled for dark only, so its heading nearly disappears in light.
-3. CMS screens still use purple for buttons, toggles and loaders.
-4. Several older static pages in `frontend/public/` have their own fonts, colours and text logos. No route uses `landing-ar.html` any more; `/ar` opens the home page in Arabic.
-5. `frontend/src/components/common/SEO.tsx` points to `/og-image.png`, which doesn't exist, so shared links may have no picture.
+1. CMS screens are always dark, whatever theme the person chose.
+2. Several older static pages in `frontend/public/` have their own fonts, colours and text logos. No route uses `landing-ar.html` any more; `/ar` opens the home page in Arabic.
+3. `frontend/src/components/common/SEO.tsx` points to `/og-image.png`, which doesn't exist, so shared links may have no picture.

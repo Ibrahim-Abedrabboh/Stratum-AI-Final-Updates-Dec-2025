@@ -151,17 +151,17 @@ export function Rules() {
   const getActionIcon = (action: RuleAction) => {
     switch (action) {
       case 'apply_label':
-        return <Tag className="w-4 h-4 text-blue-500" />
+        return <Tag className="w-4 h-4 text-info" />
       case 'send_alert':
-        return <Bell className="w-4 h-4 text-amber-500" />
+        return <Bell className="w-4 h-4 text-warning" />
       case 'pause_campaign':
-        return <Pause className="w-4 h-4 text-red-500" />
+        return <Pause className="w-4 h-4 text-danger" />
       case 'adjust_budget':
-        return <DollarSign className="w-4 h-4 text-green-500" />
+        return <DollarSign className="w-4 h-4 text-success" />
       case 'notify_slack':
-        return <Settings className="w-4 h-4 text-purple-500" />
+        return <Settings className="w-4 h-4 text-primary" />
       case 'notify_whatsapp':
-        return <MessageCircle className="w-4 h-4 text-green-600" />
+        return <MessageCircle className="w-4 h-4 text-success" />
     }
   }
 
@@ -517,7 +517,7 @@ function RuleModal({ rule, fields: fieldsList, operators: operatorsList, onClose
           <button
             onClick={handleSubmit}
             disabled={isSaving || !name.trim()}
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 animate-spin inline me-2" />

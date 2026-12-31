@@ -21,10 +21,10 @@ import type { PrioritizedNotification, NotificationGroup } from '@/api/dashboard
 import { tx } from '@/i18n/tx';
 
 const priorityConfig = {
-  critical: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', dot: 'bg-red-500' },
-  high: { color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-200', dot: 'bg-orange-500' },
-  medium: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', dot: 'bg-amber-500' },
-  low: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', dot: 'bg-blue-500' },
+  critical: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', dot: 'bg-danger' },
+  high: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', dot: 'bg-warning' },
+  medium: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', dot: 'bg-warning' },
+  low: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', dot: 'bg-info' },
 };
 
 const typeIcons = {
@@ -149,10 +149,10 @@ export function UnifiedNotificationsCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="relative w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Bell className="w-5 h-5 text-blue-500" />
+          <div className="relative w-7 h-7 rounded-lg bg-info/10 border border-info/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <Bell className="w-5 h-5 text-info" />
             {data.unread_count > 0 && (
-              <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-danger text-white text-[9px] font-bold flex items-center justify-center">
                 {data.unread_count > 9 ? '9+' : data.unread_count}
               </span>
             )}
@@ -162,7 +162,7 @@ export function UnifiedNotificationsCard() {
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
                 {tx('Notifications')}
               </h2>
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center gap-1">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/30 flex items-center gap-1">
                 <Zap className="w-3 h-3" />{tx('AI-PRIORITIZED')}
               </span>
             </div>
@@ -205,14 +205,14 @@ export function UnifiedNotificationsCard() {
       <div className="px-6 pb-4">
         <div className="flex items-center gap-4 text-xs">
           {data.critical_count > 0 && (
-            <span className="flex items-center gap-1.5 text-red-600 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-red-500" />
+            <span className="flex items-center gap-1.5 text-danger font-semibold">
+              <span className="w-2 h-2 rounded-full bg-danger" />
               {tx('{{critical_count}} critical', { critical_count: data.critical_count })}
             </span>
           )}
           {data.high_count > 0 && (
-            <span className="flex items-center gap-1.5 text-orange-600 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-orange-500" />
+            <span className="flex items-center gap-1.5 text-warning font-semibold">
+              <span className="w-2 h-2 rounded-full bg-warning" />
               {tx('{{high_count}} high', { high_count: data.high_count })}
             </span>
           )}
@@ -221,7 +221,7 @@ export function UnifiedNotificationsCard() {
             {tx('{{total_count}} total', { total_count: data.total_count })}
           </span>
           {data.unread_count > 0 && (
-            <span className="flex items-center gap-1.5 text-blue-600 font-semibold">
+            <span className="flex items-center gap-1.5 text-info font-semibold">
               <Bell className="w-3.5 h-3.5" />
               {tx('{{unread_count}} unread', { unread_count: data.unread_count })}
             </span>

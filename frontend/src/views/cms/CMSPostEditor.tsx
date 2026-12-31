@@ -55,7 +55,7 @@ export default function CMSPostEditor() {
   if (isEditing && postLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
+        <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -65,7 +65,7 @@ export default function CMSPostEditor() {
       {/* Back Link */}
       <button
         onClick={() => navigate('/cms/posts')}
-        className="flex items-center gap-2 text-foreground/60 hover:text-white transition-colors"
+        className="flex items-center gap-2 text-foreground/60 hover:text-foreground transition-colors"
       >
         <ArrowLeftIcon className="rtl-flip w-4 h-4" />
         {tx('Back to Posts')}

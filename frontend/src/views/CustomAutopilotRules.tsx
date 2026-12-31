@@ -329,9 +329,9 @@ export default function CustomAutopilotRules() {
 
   const getStatusBadge = (status: string) => {
     const config = {
-      active: { color: 'bg-green-500/10 text-green-500', icon: CheckCircle2, label: 'Active' },
-      paused: { color: 'bg-amber-500/10 text-amber-500', icon: Pause, label: 'Paused' },
-      draft: { color: 'bg-gray-500/10 text-gray-500', icon: Edit, label: 'Draft' },
+      active: { color: 'bg-success/10 text-success', icon: CheckCircle2, label: 'Active' },
+      paused: { color: 'bg-warning/10 text-warning', icon: Pause, label: 'Paused' },
+      draft: { color: 'bg-muted-foreground/10 text-muted-foreground', icon: Edit, label: 'Draft' },
     };
     const { color, icon: Icon, label } = config[status as keyof typeof config] || config.draft;
     return (
@@ -396,7 +396,7 @@ export default function CustomAutopilotRules() {
               <Zap className="w-7 h-7 text-primary" />
               {tx('Custom Autopilot Rules')}
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-500/20 to-primary/20 text-primary text-xs font-medium">
+            <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-primary/20 to-primary/20 text-primary text-xs font-medium">
               {tx('Enterprise')}
             </span>
           </div>
@@ -407,7 +407,7 @@ export default function CustomAutopilotRules() {
 
         <button
           onClick={() => setShowBuilder(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>{tx('Create Rule')}</span>
@@ -416,11 +416,11 @@ export default function CustomAutopilotRules() {
 
       {/* Error Banner */}
       {error && (
-        <div className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-sm">
           <span>{tx(error)}</span>
           <button
             onClick={() => setError(null)}
-            className="text-red-400 hover:text-red-300 font-medium"
+            className="text-danger hover:text-danger font-medium"
           >
             {tx('Dismiss')}
           </button>
@@ -435,13 +435,13 @@ export default function CustomAutopilotRules() {
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <p className="text-sm text-muted-foreground mb-1">{tx('Active')}</p>
-          <p className="text-2xl font-bold text-green-500">
+          <p className="text-2xl font-bold text-success">
             {rules.filter((r) => r.status === 'active').length}
           </p>
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <p className="text-sm text-muted-foreground mb-1">{tx('Paused')}</p>
-          <p className="text-2xl font-bold text-amber-500">
+          <p className="text-2xl font-bold text-warning">
             {rules.filter((r) => r.status === 'paused').length}
           </p>
         </div>
@@ -512,7 +512,7 @@ export default function CustomAutopilotRules() {
                     <h3 className="font-semibold">{rule.name}</h3>
                     {getStatusBadge(rule.status)}
                     {rule.trustGate.enabled && (
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-xs font-medium inline-flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full bg-info/10 text-info text-xs font-medium inline-flex items-center gap-1">
                         <Shield className="w-3 h-3" />
                         {tx('Trust-Gated')}
                       </span>
@@ -637,7 +637,7 @@ export default function CustomAutopilotRules() {
               </div>
               {rule.trustGate.enabled && (
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-blue-500" />
+                  <Shield className="w-4 h-4 text-info" />
                   <span className="text-muted-foreground">{tx('Min Health:')}</span>
                   <span className="font-medium">{rule.trustGate.minSignalHealth}</span>
                 </div>

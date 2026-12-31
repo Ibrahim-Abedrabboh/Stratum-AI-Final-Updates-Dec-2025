@@ -341,7 +341,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
               <button
                 onClick={handleScan}
                 disabled={isScanning}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {isScanning ? (
                   <>
@@ -359,7 +359,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
 
             {/* Scan Error */}
             {scanError && (
-              <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-400">
+              <div className="p-4 rounded-lg bg-danger/10 border border-danger/20 text-sm text-danger">
                 <div className="flex items-center gap-2">
                   <ExclamationTriangleIcon className="w-5 h-5 shrink-0" />
                   {tx(scanError)}
@@ -374,9 +374,9 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                 <div className="p-4 rounded-lg bg-muted/50 space-y-3">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     {hasSocialLinks ? (
-                      <CheckCircleIcon className="w-5 h-5 text-green-500" />
+                      <CheckCircleIcon className="w-5 h-5 text-success" />
                     ) : (
-                      <XCircleIcon className="w-5 h-5 text-amber-500" />
+                      <XCircleIcon className="w-5 h-5 text-warning" />
                     )}
                     {tx('Social Media Links')}
                   </div>
@@ -388,9 +388,9 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           href={socialLinks.facebook}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-sm text-blue-500 hover:underline"
+                          className="flex items-center gap-2 text-sm text-info hover:underline"
                         >
-                          <span className="w-6 h-6 rounded bg-blue-500/10 flex items-center justify-center text-xs font-bold text-blue-500">
+                          <span className="w-6 h-6 rounded bg-info/10 flex items-center justify-center text-xs font-bold text-info">
                             f
                           </span>
                           {socialLinks.facebook}
@@ -402,9 +402,9 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           href={socialLinks.instagram}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-sm text-pink-500 hover:underline"
+                          className="flex items-center gap-2 text-sm text-primary hover:underline"
                         >
-                          <span className="w-6 h-6 rounded bg-pink-500/10 flex items-center justify-center text-xs font-bold text-pink-500">
+                          <span className="w-6 h-6 rounded bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
                             {tx('IG')}
                           </span>
                           {socialLinks.instagram}
@@ -416,9 +416,9 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           href={socialLinks.twitter}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-sm text-sky-500 hover:underline"
+                          className="flex items-center gap-2 text-sm text-info hover:underline"
                         >
-                          <span className="w-6 h-6 rounded bg-sky-500/10 flex items-center justify-center text-xs font-bold text-sky-500">
+                          <span className="w-6 h-6 rounded bg-info/10 flex items-center justify-center text-xs font-bold text-info">
                             X
                           </span>
                           {socialLinks.twitter}
@@ -444,9 +444,9 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                           href={socialLinks.linkedin}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
+                          className="flex items-center gap-2 text-sm text-info hover:underline"
                         >
-                          <span className="w-6 h-6 rounded bg-blue-600/10 flex items-center justify-center text-xs font-bold text-blue-600">
+                          <span className="w-6 h-6 rounded bg-info/10 flex items-center justify-center text-xs font-bold text-info">
                             {tx('in')}
                           </span>
                           {socialLinks.linkedin}
@@ -466,26 +466,26 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                   className={cn(
                     'p-4 rounded-lg border space-y-3',
                     adLibrary?.has_ads
-                      ? 'bg-green-500/5 border-green-500/20'
-                      : 'bg-amber-500/5 border-amber-500/20'
+                      ? 'bg-success/5 border-success/20'
+                      : 'bg-warning/5 border-warning/20'
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-sm font-medium">
                       {adLibrary?.has_ads ? (
                         <>
-                          <CheckCircleIcon className="w-5 h-5 text-green-500" />
-                          <span className="text-green-500">{tx('Active Ads Found')}</span>
+                          <CheckCircleIcon className="w-5 h-5 text-success" />
+                          <span className="text-success">{tx('Active Ads Found')}</span>
                         </>
                       ) : (
                         <>
-                          <XCircleIcon className="w-5 h-5 text-amber-500" />
-                          <span className="text-amber-500">{tx('No Active Ads')}</span>
+                          <XCircleIcon className="w-5 h-5 text-warning" />
+                          <span className="text-warning">{tx('No Active Ads')}</span>
                         </>
                       )}
                     </div>
                     {adLibrary?.has_ads && (
-                      <span className="px-2 py-0.5 rounded-full text-xs bg-green-500/10 text-green-500 font-medium">
+                      <span className="px-2 py-0.5 rounded-full text-xs bg-success/10 text-success font-medium">
                         {tx('{{ad_count}}+ ads', { ad_count: adLibrary.ad_count })}
                       </span>
                     )}
@@ -552,7 +552,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                   )}
 
                   {adLibrary?.error && adLibrary.error !== 'no_access_token' && (
-                    <p className="text-xs text-amber-500">
+                    <p className="text-xs text-warning">
                       {tx('API note: {{error}}', { error: tx(adLibrary.error) })}
                     </p>
                   )}
@@ -577,7 +577,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                     href={getMetaAdsLibraryUrl(scanResult?.fb_page_name || scanResult?.ad_library?.page_name || newCompetitor.name, newCompetitor.country, newCompetitor.fb_page_name)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-info/10 text-info hover:bg-info/20 transition-colors"
                   >
                     <span className="font-bold">M</span>
                     {tx('Meta Ad Library')}
@@ -587,7 +587,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
                     href={getGoogleTransparencyUrl(newCompetitor.domain, newCompetitor.country)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-success/10 text-success hover:bg-success/20 transition-colors"
                   >
                     <span className="font-bold">G</span>
                     {tx('Google Transparency')}
@@ -610,7 +610,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
           <button
             onClick={handleAddCompetitor}
             disabled={!newCompetitor.name || !newCompetitor.domain || isSubmitting}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>

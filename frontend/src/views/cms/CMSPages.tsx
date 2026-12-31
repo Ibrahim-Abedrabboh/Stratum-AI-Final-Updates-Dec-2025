@@ -37,11 +37,11 @@ import { tx } from '@/i18n/tx';
 // =============================================================================
 
 const PAGE_STATUS_STYLES: Record<PageStatus, { label: string; color: string; bg: string }> = {
-  draft: { label: 'Draft', color: 'text-gray-400', bg: 'bg-gray-500/20' },
-  in_review: { label: 'In Review', color: 'text-yellow-400', bg: 'bg-yellow-500/20' },
-  approved: { label: 'Approved', color: 'text-green-400', bg: 'bg-green-500/20' },
-  published: { label: 'Published', color: 'text-emerald-400', bg: 'bg-emerald-500/20' },
-  archived: { label: 'Archived', color: 'text-gray-500', bg: 'bg-gray-600/20' },
+  draft: { label: 'Draft', color: 'text-muted-foreground', bg: 'bg-muted-foreground/20' },
+  in_review: { label: 'In Review', color: 'text-warning', bg: 'bg-warning/20' },
+  approved: { label: 'Approved', color: 'text-success', bg: 'bg-success/20' },
+  published: { label: 'Published', color: 'text-success', bg: 'bg-success/20' },
+  archived: { label: 'Archived', color: 'text-muted-foreground', bg: 'bg-muted-foreground/20' },
 };
 
 const TEMPLATES = [
@@ -249,7 +249,7 @@ export default function CMSPages() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">{tx('Pages')}</h1>
+          <h1 className="text-2xl font-bold text-foreground">{tx('Pages')}</h1>
           <p className="text-foreground/60 mt-1">
             {tx('Manage static website pages · {{count}} total', { count: pages.length })}
           </p>
@@ -259,7 +259,7 @@ export default function CMSPages() {
           <div className="relative">
             <button
               onClick={() => setShowPresets(!showPresets)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 bg-card border border-border hover:bg-foreground/10 text-foreground rounded-lg font-medium transition-colors"
             >
               {tx('Quick Create')}
               <ChevronDownIcon className="w-4 h-4" />
@@ -267,9 +267,9 @@ export default function CMSPages() {
             {showPresets && (
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setShowPresets(false)} />
-                <div className="absolute end-0 top-full mt-2 z-40 w-72 bg-neutral-900 border border-foreground/10 rounded-xl shadow-2xl max-h-80 overflow-y-auto">
+                <div className="absolute end-0 top-full mt-2 z-40 w-72 bg-card border border-border rounded-xl shadow-2xl max-h-80 overflow-y-auto">
                   <div className="p-2">
-                    <p className="text-xs font-medium text-foreground/40 px-3 py-2 uppercase tracking-wider">
+                    <p className="text-xs font-medium text-muted-foreground px-3 py-2 uppercase tracking-wider">
                       {tx('Page Presets')}
                     </p>
                     {PAGE_PRESETS.map((preset) => {
@@ -282,16 +282,16 @@ export default function CMSPages() {
                           className={`w-full text-start px-3 py-2 rounded-lg text-sm transition-colors ${
                             exists
                               ? 'opacity-40 cursor-not-allowed'
-                              : 'hover:bg-foreground/5 text-white'
+                              : 'hover:bg-foreground/5 text-foreground'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-medium">{tx(preset.title)}</span>
                             {exists && (
-                              <CheckCircleIcon className="w-4 h-4 text-emerald-400" />
+                              <CheckCircleIcon className="w-4 h-4 text-success" />
                             )}
                           </div>
-                          <span className="text-foreground/40 text-xs">/{preset.slug}</span>
+                          <span className="text-muted-foreground text-xs">/{preset.slug}</span>
                         </button>
                       );
                     })}
@@ -303,7 +303,7 @@ export default function CMSPages() {
 
           <button
             onClick={() => openEditor()}
-            className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium transition-colors"
           >
             <PlusIcon className="w-5 h-5" />
             {tx('New Page')}
@@ -312,21 +312,21 @@ export default function CMSPages() {
       </div>
 
       {/* Pages List */}
-      <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
+            <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
           </div>
         ) : pages.length === 0 ? (
           <div className="text-center py-20">
-            <RectangleStackIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
+            <RectangleStackIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-foreground/60 mb-2">{tx('No pages yet')}</p>
-            <p className="text-foreground/40 text-sm mb-6">
+            <p className="text-muted-foreground text-sm mb-6">
               {tx('Use Quick Create to set up all public pages instantly')}
             </p>
             <button
               onClick={() => openEditor()}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-colors"
             >
               <PlusIcon className="w-4 h-4" />
               {tx('Create your first page')}
@@ -344,11 +344,11 @@ export default function CMSPages() {
                 >
                   <div className="flex items-center gap-4 min-w-0">
                     <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <RectangleStackIcon className="w-5 h-5 text-cyan-400" />
+                      <RectangleStackIcon className="w-5 h-5 text-info" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-white font-medium truncate">{tx(page.title)}</p>
-                      <div className="flex items-center gap-2 text-xs text-foreground/40">
+                      <p className="text-foreground font-medium truncate">{tx(page.title)}</p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>/{page.slug}</span>
                         <span>&middot;</span>
                         <span>{tx(templateInfo?.label) || page.template}</span>
@@ -370,21 +370,21 @@ export default function CMSPages() {
                     </span>
                     <button
                       onClick={() => handlePreview(page.slug)}
-                      className="p-1.5 text-foreground/40 hover:text-cyan-400 transition-colors"
+                      className="p-1.5 text-muted-foreground hover:text-info transition-colors"
                       title={tx('Preview page')}
                     >
                       <EyeIcon className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => openEditor(page)}
-                      className="p-1.5 text-foreground/40 hover:text-white transition-colors"
+                      className="p-1.5 text-muted-foreground hover:text-foreground transition-colors"
                       title={tx('Edit page')}
                     >
                       <PencilSquareIcon className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setDeleteConfirm(page.id)}
-                      className="p-1.5 text-foreground/40 hover:text-red-400 transition-colors"
+                      className="p-1.5 text-muted-foreground hover:text-danger transition-colors"
                       title={tx('Delete page')}
                     >
                       <TrashIcon className="w-4 h-4" />
@@ -400,7 +400,7 @@ export default function CMSPages() {
       {/* Page Editor Modal */}
       {showEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-card border border-border rounded-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-foreground/10">
               <h2 className="text-lg font-semibold text-white">
                 {editingPage ? tx('Edit Page') : tx('Create New Page')}
@@ -409,7 +409,7 @@ export default function CMSPages() {
                 {editingPage && (
                   <button
                     onClick={() => handlePreview(formData.slug || editingPage.slug)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-cyan-400 hover:bg-cyan-500/10 rounded-lg transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-info hover:bg-info/10 rounded-lg transition-colors"
                   >
                     <EyeIcon className="w-4 h-4" />
                     {tx('Preview')}
@@ -417,7 +417,7 @@ export default function CMSPages() {
                 )}
                 <button
                   onClick={() => setShowEditor(false)}
-                  className="p-2 text-foreground/40 hover:text-white"
+                  className="p-2 text-muted-foreground hover:text-foreground"
                 >
                   <XMarkIcon className="w-5 h-5" />
                 </button>
@@ -440,7 +440,7 @@ export default function CMSPages() {
                       slug: f.slug || generateSlug(title),
                     }));
                   }}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder={tx('Page title')}
                 />
               </div>
@@ -452,7 +452,7 @@ export default function CMSPages() {
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData((f) => ({ ...f, slug: e.target.value }))}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder={tx('page-url-slug')}
                 />
               </div>
@@ -466,10 +466,10 @@ export default function CMSPages() {
                     onChange={(e) =>
                       setFormData((f) => ({ ...f, status: e.target.value as PageStatus }))
                     }
-                    className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white focus:outline-none focus:border-purple-500/50"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground focus:outline-none focus:border-primary/50"
                   >
                     {Object.entries(PAGE_STATUS_STYLES).map(([val, { label }]) => (
-                      <option key={val} value={val} className="bg-neutral-900">
+                      <option key={val} value={val} className="bg-card">
                         {tx(label)}
                       </option>
                     ))}
@@ -480,15 +480,15 @@ export default function CMSPages() {
                   <select
                     value={formData.template}
                     onChange={(e) => setFormData((f) => ({ ...f, template: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white focus:outline-none focus:border-purple-500/50"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground focus:outline-none focus:border-primary/50"
                   >
                     {TEMPLATES.map((t) => (
-                      <option key={t.value} value={t.value} className="bg-neutral-900">
+                      <option key={t.value} value={t.value} className="bg-card">
                         {tx(t.label)}
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs text-foreground/30 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {tx(TEMPLATES.find((t) => t.value === formData.template)?.description)}
                   </p>
                 </div>
@@ -504,7 +504,7 @@ export default function CMSPages() {
                     value={formData.content}
                     onChange={(e) => setFormData((f) => ({ ...f, content: e.target.value }))}
                     rows={10}
-                    className="w-full px-4 py-3 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none font-mono text-sm"
+                    className="w-full px-4 py-3 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50 resize-none font-mono text-sm"
                     placeholder={tx('HTML content for the page...')}
                   />
                 </div>
@@ -520,7 +520,7 @@ export default function CMSPages() {
                     </label>
                     <button
                       onClick={formatJson}
-                      className="text-xs text-purple-400 hover:text-purple-300 transition-colors"
+                      className="text-xs text-primary hover:text-primary transition-colors"
                     >
                       {tx('Format JSON')}
                     </button>
@@ -532,16 +532,16 @@ export default function CMSPages() {
                       setJsonError(null);
                     }}
                     rows={14}
-                    className={`w-full px-4 py-3 bg-foreground/5 border rounded-lg text-white placeholder-foreground/20 focus:outline-none resize-none font-mono text-sm leading-relaxed ${
+                    className={`w-full px-4 py-3 bg-card border rounded-lg text-foreground placeholder-foreground/20 focus:outline-none resize-none font-mono text-sm leading-relaxed ${
                       jsonError
-                        ? 'border-red-500/50 focus:border-red-500'
-                        : 'border-foreground/10 focus:border-purple-500/50'
+                        ? 'border-danger/50 focus:border-danger'
+                        : 'border-foreground/10 focus:border-primary/50'
                     }`}
                     placeholder={tx('Enter JSON content...')}
                     spellCheck={false}
                   />
                   {jsonError && (
-                    <div className="flex items-center gap-2 mt-2 text-red-400 text-xs">
+                    <div className="flex items-center gap-2 mt-2 text-danger text-xs">
                       <ExclamationTriangleIcon className="w-4 h-4 flex-shrink-0" />
                       {tx(jsonError)}
                     </div>
@@ -551,7 +551,7 @@ export default function CMSPages() {
 
               {/* SEO Fields */}
               <div className="border-t border-foreground/5 pt-5">
-                <p className="text-xs font-medium text-foreground/40 uppercase tracking-wider mb-4">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-4">
                   {tx('SEO Metadata')}
                 </p>
                 <div className="space-y-4">
@@ -566,10 +566,10 @@ export default function CMSPages() {
                         setFormData((f) => ({ ...f, meta_title: e.target.value }))
                       }
                       maxLength={70}
-                      className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                      className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                       placeholder={tx('SEO title (max 70 chars)')}
                     />
-                    <p className="text-xs text-foreground/30 mt-1 text-end">
+                    <p className="text-xs text-muted-foreground mt-1 text-end">
                       {(formData.meta_title || '').length}/70
                     </p>
                   </div>
@@ -584,10 +584,10 @@ export default function CMSPages() {
                       }
                       rows={2}
                       maxLength={160}
-                      className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
+                      className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50 resize-none"
                       placeholder={tx('SEO description (max 160 chars)')}
                     />
-                    <p className="text-xs text-foreground/30 mt-1 text-end">
+                    <p className="text-xs text-muted-foreground mt-1 text-end">
                       {(formData.meta_description || '').length}/160
                     </p>
                   </div>
@@ -603,7 +603,7 @@ export default function CMSPages() {
                     onChange={(e) =>
                       setFormData((f) => ({ ...f, show_in_navigation: e.target.checked }))
                     }
-                    className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-purple-600 focus:ring-purple-500"
+                    className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-primary focus:ring-primary"
                   />
                   <span className="text-sm text-foreground/70">{tx('Show in navigation')}</span>
                 </label>
@@ -616,7 +616,7 @@ export default function CMSPages() {
                       onChange={(e) =>
                         setFormData((f) => ({ ...f, navigation_label: e.target.value }))
                       }
-                      className="w-28 px-3 py-1.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white text-sm focus:outline-none focus:border-purple-500/50"
+                      className="w-28 px-3 py-1.5 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/50"
                       placeholder={tx('Nav label')}
                     />
                     <label className="text-sm text-foreground/70">{tx('Order:')}</label>
@@ -626,7 +626,7 @@ export default function CMSPages() {
                       onChange={(e) =>
                         setFormData((f) => ({ ...f, navigation_order: Number(e.target.value) }))
                       }
-                      className="w-20 px-3 py-1.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white text-sm focus:outline-none focus:border-purple-500/50"
+                      className="w-20 px-3 py-1.5 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/50"
                     />
                   </div>
                 )}
@@ -637,7 +637,7 @@ export default function CMSPages() {
             <div className="flex justify-end gap-3 p-4 border-t border-foreground/10">
               <button
                 onClick={() => setShowEditor(false)}
-                className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
+                className="px-4 py-2 text-foreground/60 hover:text-foreground transition-colors"
               >
                 {tx('Cancel')}
               </button>
@@ -646,7 +646,7 @@ export default function CMSPages() {
                 disabled={
                   !formData.title || createMutation.isPending || updateMutation.isPending
                 }
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium transition-colors disabled:opacity-50"
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? tx('Saving...')
@@ -662,7 +662,7 @@ export default function CMSPages() {
       {/* Delete Confirmation */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete Page')}</h3>
             <p className="text-foreground/60 mb-6">
               {tx('Are you sure? This action cannot be undone.')}
@@ -670,14 +670,14 @@ export default function CMSPages() {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 text-foreground/60 hover:text-white"
+                className="px-4 py-2 text-foreground/60 hover:text-foreground"
               >
                 {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
+                className="px-4 py-2 bg-danger hover:bg-danger/90 text-white rounded-lg font-medium disabled:opacity-50"
               >
                 {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>

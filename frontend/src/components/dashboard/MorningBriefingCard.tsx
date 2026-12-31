@@ -33,23 +33,23 @@ function formatNumber(value: number): string {
 }
 
 const healthConfig = {
-  strong: { label: 'Strong', color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', icon: CheckCircle },
-  steady: { label: 'Steady', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', icon: Activity },
-  needs_attention: { label: 'Needs Attention', color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', icon: AlertTriangle },
-  critical: { label: 'Critical', color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', icon: AlertTriangle },
+  strong: { label: 'Strong', color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', icon: CheckCircle },
+  steady: { label: 'Steady', color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', icon: Activity },
+  needs_attention: { label: 'Needs Attention', color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', icon: AlertTriangle },
+  critical: { label: 'Critical', color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', icon: AlertTriangle },
 };
 
 const signalConfig = {
-  healthy: { label: 'Healthy', color: 'text-emerald-600', bg: 'bg-emerald-50' },
-  risk: { label: 'At Risk', color: 'text-amber-600', bg: 'bg-amber-50' },
-  degraded: { label: 'Degraded', color: 'text-orange-600', bg: 'bg-orange-50' },
-  critical: { label: 'Critical', color: 'text-red-600', bg: 'bg-red-50' },
+  healthy: { label: 'Healthy', color: 'text-success', bg: 'bg-success/10' },
+  risk: { label: 'At Risk', color: 'text-warning', bg: 'bg-warning/10' },
+  degraded: { label: 'Degraded', color: 'text-warning', bg: 'bg-warning/10' },
+  critical: { label: 'Critical', color: 'text-danger', bg: 'bg-danger/10' },
 };
 
 const priorityConfig = {
-  critical: { color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-200', dot: 'bg-red-500' },
-  high: { color: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200', dot: 'bg-amber-500' },
-  medium: { color: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-200', dot: 'bg-blue-500' },
+  critical: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', dot: 'bg-danger' },
+  high: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', dot: 'bg-warning' },
+  medium: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', dot: 'bg-info' },
 };
 
 const actionTypeIcons = {
@@ -76,8 +76,8 @@ export function MorningBriefingCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Sun className="w-5 h-5 text-amber-600" />
+          <div className="w-7 h-7 rounded-lg bg-warning/10 border border-warning/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <Sun className="w-5 h-5 text-warning" />
           </div>
           <div>
             <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
@@ -116,12 +116,12 @@ export function MorningBriefingCard() {
             <div key={kpi.label} className="rounded-lg border bg-background p-3">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{tx(kpi.label)}</span>
-                <kpi.icon className="w-3.5 h-3.5 text-muted-foreground/50" />
+                <kpi.icon className="w-3.5 h-3.5 text-muted-foreground" />
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-lg font-bold text-foreground font-display">{tx(kpi.value)}</span>
                 {kpi.change !== null && (
-                  <span className={cn('flex items-center text-xs font-semibold', kpi.change >= 0 ? 'text-emerald-600' : 'text-red-500')}>
+                  <span className={cn('flex items-center text-xs font-semibold', kpi.change >= 0 ? 'text-success' : 'text-danger')}>
                     {kpi.change >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                     {Math.abs(kpi.change).toFixed(1)}%
                   </span>
@@ -147,14 +147,14 @@ export function MorningBriefingCard() {
             {tx('{{active_campaigns}} active campaigns', { active_campaigns: briefing.active_campaigns })}
           </div>
           {briefing.scale_candidates > 0 && (
-            <div className="flex items-center gap-1.5 text-emerald-600 font-medium">
+            <div className="flex items-center gap-1.5 text-success font-medium">
               <TrendingUp className="w-3.5 h-3.5" />
               {tx('{{scale_candidates}} ready to scale', { scale_candidates: briefing.scale_candidates })}
             </div>
           )}
           {briefing.autopilot_enabled && (
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              <Zap className="w-3.5 h-3.5 text-warning" />
               {tx('Autopilot active')}
             </div>
           )}
@@ -179,17 +179,17 @@ export function MorningBriefingCard() {
                 const isUp = change.direction === 'up';
                 return (
                   <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
-                    <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-emerald-50' : 'bg-red-50')}>
-                      {isUp ? <TrendingUp className="w-4 h-4 text-emerald-600" /> : <TrendingDown className="w-4 h-4 text-red-500" />}
+                    <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-success/10' : 'bg-danger/10')}>
+                      {isUp ? <TrendingUp className="w-4 h-4 text-success" /> : <TrendingDown className="w-4 h-4 text-danger" />}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <span className="text-sm font-semibold text-foreground capitalize">{tx(change.metric)}</span>
-                        <span className={cn('text-xs font-bold', isUp ? 'text-emerald-600' : 'text-red-500')}>
+                        <span className={cn('text-xs font-bold', isUp ? 'text-success' : 'text-danger')}>
                           {isUp ? ltrSign('+') : ltrSign('-')}{change.change_percent.toFixed(1)}%
                         </span>
                         {change.severity === 'critical' && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-1.5 py-0.5 rounded">{tx('Critical')}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-danger bg-danger/10 px-1.5 py-0.5 rounded">{tx('Critical')}</span>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">{change.narrative}</p>

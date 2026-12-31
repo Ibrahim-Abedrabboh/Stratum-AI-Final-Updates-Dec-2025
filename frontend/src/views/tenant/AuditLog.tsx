@@ -37,14 +37,14 @@ const fadeIn = {
 };
 
 const actionConfig: Record<AuditAction, { color: string; bg: string }> = {
-  create: { color: 'text-green-400', bg: 'bg-green-500/10' },
-  update: { color: 'text-blue-400', bg: 'bg-blue-500/10' },
-  delete: { color: 'text-red-400', bg: 'bg-red-500/10' },
-  login: { color: 'text-purple-400', bg: 'bg-purple-500/10' },
-  logout: { color: 'text-gray-400', bg: 'bg-gray-500/10' },
-  export: { color: 'text-amber-400', bg: 'bg-amber-500/10' },
-  sync: { color: 'text-cyan-400', bg: 'bg-cyan-500/10' },
-  invite: { color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
+  create: { color: 'text-success', bg: 'bg-success/10' },
+  update: { color: 'text-info', bg: 'bg-info/10' },
+  delete: { color: 'text-danger', bg: 'bg-danger/10' },
+  login: { color: 'text-primary', bg: 'bg-primary/10' },
+  logout: { color: 'text-muted-foreground', bg: 'bg-muted-foreground/10' },
+  export: { color: 'text-warning', bg: 'bg-warning/10' },
+  sync: { color: 'text-info', bg: 'bg-info/10' },
+  invite: { color: 'text-primary', bg: 'bg-primary/10' },
 };
 
 export default function TenantAuditLog() {
@@ -83,25 +83,25 @@ export default function TenantAuditLog() {
       label: 'Total Events',
       value: stats?.totalEvents?.toLocaleString() ?? '0',
       icon: ClockIcon,
-      color: 'text-blue-500',
+      color: 'text-info',
     },
     {
       label: 'Successful',
       value: stats?.successful?.toLocaleString() ?? '0',
       icon: CheckCircleIcon,
-      color: 'text-green-500',
+      color: 'text-success',
     },
     {
       label: 'Failed',
       value: stats?.failed?.toLocaleString() ?? '0',
       icon: XCircleIcon,
-      color: 'text-red-500',
+      color: 'text-danger',
     },
     {
       label: 'Active Users',
       value: stats?.activeUsers?.toString() ?? '0',
       icon: UsersIcon,
-      color: 'text-purple-500',
+      color: 'text-primary',
     },
   ];
 
@@ -186,13 +186,13 @@ export default function TenantAuditLog() {
               placeholder={tx('Search by user, resource, or details...')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full ps-7 pe-4 py-2 rounded-lg border border-foreground/10 bg-foreground/5 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+              className="w-full ps-7 pe-4 py-2 rounded-lg border border-border bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
             />
           </div>
           <select
             value={actionFilter}
             onChange={(e) => { setActionFilter(e.target.value as AuditAction | ''); setPage(1); }}
-            className="px-3 py-2 rounded-lg border border-foreground/10 bg-foreground/5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="px-3 py-2 rounded-lg border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             <option value="">{tx('All Actions')}</option>
             {Object.keys(actionConfig).map((action) => (
@@ -281,9 +281,9 @@ export default function TenantAuditLog() {
                           </td>
                           <td className="py-3 px-4">
                             {entry.status === 'success' ? (
-                              <CheckCircleIcon className="h-4 w-4 text-green-500" />
+                              <CheckCircleIcon className="h-4 w-4 text-success" />
                             ) : (
-                              <XCircleIcon className="h-4 w-4 text-red-500" />
+                              <XCircleIcon className="h-4 w-4 text-danger" />
                             )}
                           </td>
                           <td className="py-3 px-4 text-xs text-muted-foreground font-mono">

@@ -199,7 +199,7 @@ describe('CDPROICalculator', () => {
       // We need to get the parent's parent to include the value <p> element
       const roiSection = screen.getByText('Monthly ROI').parentElement?.parentElement;
       const roiValue = within(roiSection!).getByText(/%$/);
-      expect(roiValue).toHaveClass('text-green-500');
+      expect(roiValue).toHaveClass('text-success');
     });
 
     it('calculates payback period correctly', () => {
@@ -364,7 +364,7 @@ describe('CDPROICalculator', () => {
       const projectedSection =
         screen.getByText('Projected Attributed').parentElement?.parentElement;
       const valueElement = within(projectedSection!).getByText('1,875');
-      expect(valueElement).toHaveClass('text-green-500');
+      expect(valueElement).toHaveClass('text-success');
     });
 
     it('shows amber color for current metrics', () => {
@@ -373,7 +373,7 @@ describe('CDPROICalculator', () => {
       // Current attributed should be amber (value is a <p> element)
       const currentSection = screen.getByText('Current Attributed').parentElement?.parentElement;
       const valueElement = within(currentSection!).getByText('875');
-      expect(valueElement).toHaveClass('text-amber-500');
+      expect(valueElement).toHaveClass('text-warning');
     });
   });
 });

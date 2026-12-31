@@ -40,19 +40,19 @@ interface InvitePayload {
 // ─── CMS Role config ───────────────────────────────────────────────────────
 
 const CMS_ROLES: { value: CMSRole; label: string; color: string }[] = [
-  { value: 'super_admin', label: 'Super Admin', color: 'text-red-400 bg-red-400/10' },
-  { value: 'admin', label: 'Admin', color: 'text-orange-400 bg-orange-400/10' },
-  { value: 'editor_in_chief', label: 'Editor-in-Chief', color: 'text-yellow-400 bg-yellow-400/10' },
-  { value: 'editor', label: 'Editor', color: 'text-cyan-400 bg-cyan-400/10' },
-  { value: 'author', label: 'Author', color: 'text-purple-400 bg-purple-400/10' },
-  { value: 'contributor', label: 'Contributor', color: 'text-blue-400 bg-blue-400/10' },
-  { value: 'reviewer', label: 'Reviewer', color: 'text-green-400 bg-green-400/10' },
-  { value: 'viewer', label: 'Viewer', color: 'text-foreground/50 bg-foreground/5' },
+  { value: 'super_admin', label: 'Super Admin', color: 'text-danger bg-danger/10' },
+  { value: 'admin', label: 'Admin', color: 'text-warning bg-warning/10' },
+  { value: 'editor_in_chief', label: 'Editor-in-Chief', color: 'text-warning bg-warning/10' },
+  { value: 'editor', label: 'Editor', color: 'text-info bg-info/10' },
+  { value: 'author', label: 'Author', color: 'text-primary bg-primary/10' },
+  { value: 'contributor', label: 'Contributor', color: 'text-info bg-info/10' },
+  { value: 'reviewer', label: 'Reviewer', color: 'text-success bg-success/10' },
+  { value: 'viewer', label: 'Viewer', color: 'text-muted-foreground bg-foreground/5' },
 ];
 
 function getRoleBadge(role: CMSRole) {
   const cfg = CMS_ROLES.find((r) => r.value === role);
-  if (!cfg) return { label: role, color: 'text-foreground/50 bg-foreground/5' };
+  if (!cfg) return { label: role, color: 'text-muted-foreground bg-foreground/5' };
   return cfg;
 }
 
@@ -175,7 +175,7 @@ export default function CMSUsers() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <UserCircleIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
+          <UserCircleIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <p className="text-foreground/60" role="status">
             {hasPermission('manage_users')
               ? tx('Managing CMS users requires a platform super admin.')
@@ -191,14 +191,14 @@ export default function CMSUsers() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">{tx('CMS Users')}</h1>
+          <h1 className="text-2xl font-bold text-foreground">{tx('CMS Users')}</h1>
           <p className="text-foreground/60 mt-1">
             {tx('{{count}} user{{s}} with CMS access', { count: users.length, s: users.length !== 1 ? 's' : '' })}
           </p>
         </div>
         <button
           onClick={() => setShowInviteModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
           {tx('Invite User')}
@@ -207,33 +207,33 @@ export default function CMSUsers() {
 
       {/* Search */}
       <div className="relative max-w-md">
-        <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
+        <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={tx('Search by name or email...')}
-          className="w-full ps-7 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
+          className="w-full ps-7 pe-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/40 focus:outline-none focus:border-primary/50"
         />
       </div>
 
       {/* Users Table */}
-      <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
+            <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
           </div>
         ) : isError ? (
           <div className="text-center py-20">
-            <p className="text-red-400">{tx('Failed to load users. Please try again.')}</p>
+            <p className="text-danger">{tx('Failed to load users. Please try again.')}</p>
           </div>
         ) : users.length === 0 ? (
           <div className="text-center py-20">
-            <UserCircleIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
+            <UserCircleIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-foreground/60 mb-4">{tx('No CMS users found')}</p>
             <button
               onClick={() => setShowInviteModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-colors"
             >
               <PlusIcon className="w-4 h-4" />
               {tx('Invite your first user')}
@@ -242,7 +242,7 @@ export default function CMSUsers() {
         ) : (
           <>
             {/* Table Header */}
-            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b border-foreground/10 text-xs font-medium text-foreground/50 uppercase tracking-wider">
+            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b border-foreground/10 text-xs font-medium text-muted-foreground uppercase tracking-wider">
               <div className="col-span-3">{tx('Name')}</div>
               <div className="col-span-3">{tx('Email')}</div>
               <div className="col-span-2">{tx('CMS Role')}</div>
@@ -262,10 +262,10 @@ export default function CMSUsers() {
                   >
                     {/* Name */}
                     <div className="col-span-3 flex items-center gap-3 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-white font-medium text-sm flex-shrink-0">
+                      <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-foreground font-medium text-sm flex-shrink-0">
                         {u.full_name?.charAt(0)?.toUpperCase() || 'U'}
                       </div>
-                      <span className="text-white font-medium truncate">
+                      <span className="text-foreground font-medium truncate">
                         {u.full_name || tx('Unnamed')}
                       </span>
                     </div>
@@ -283,10 +283,10 @@ export default function CMSUsers() {
                             role: e.target.value as CMSRole,
                           })
                         }
-                        className={`text-xs font-medium px-2.5 py-1 rounded-full border-0 appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-purple-500/50 ${roleBadge.color}`}
+                        className={`text-xs font-medium px-2.5 py-1 rounded-full border-0 appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary/50 ${roleBadge.color}`}
                       >
                         {CMS_ROLES.map((r) => (
-                          <option key={r.value} value={r.value} className="bg-neutral-900 text-white">
+                          <option key={r.value} value={r.value} className="bg-card text-white">
                             {tx(r.label)}
                           </option>
                         ))}
@@ -298,8 +298,8 @@ export default function CMSUsers() {
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                           u.is_active
-                            ? 'bg-green-500/10 text-green-400'
-                            : 'bg-red-500/10 text-red-400'
+                            ? 'bg-success/10 text-success'
+                            : 'bg-danger/10 text-danger'
                         }`}
                       >
                         {u.is_active ? tx('Active') : tx('Inactive')}
@@ -307,7 +307,7 @@ export default function CMSUsers() {
                     </div>
 
                     {/* Last Login */}
-                    <div className="col-span-2 text-sm text-foreground/50">
+                    <div className="col-span-2 text-sm text-muted-foreground">
                       {formatDate(u.last_login_at)}
                     </div>
 
@@ -315,7 +315,7 @@ export default function CMSUsers() {
                     <div className="col-span-1 flex items-center justify-end">
                       <button
                         onClick={() => setRevokeConfirm(u.id)}
-                        className="px-3 py-1 text-xs font-medium text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                        className="px-3 py-1 text-xs font-medium text-danger hover:bg-danger/10 rounded-lg transition-colors"
                       >
                         {tx('Revoke')}
                       </button>
@@ -331,7 +331,7 @@ export default function CMSUsers() {
       {/* ── Invite User Modal ─────────────────────────────────────────────── */}
       {showInviteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full mx-4">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold text-white">{tx('Invite CMS User')}</h3>
               <button
@@ -339,14 +339,14 @@ export default function CMSUsers() {
                   setShowInviteModal(false);
                   setInviteError(null);
                 }}
-                className="p-1 text-foreground/40 hover:text-white"
+                className="p-1 text-muted-foreground hover:text-foreground"
               >
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
 
             {inviteError && (
-              <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-400">
+              <div className="mb-4 p-3 rounded-lg bg-danger/10 border border-danger/30 text-sm text-danger">
                 {tx(inviteError)}
               </div>
             )}
@@ -364,7 +364,7 @@ export default function CMSUsers() {
                   }
                   placeholder={tx('Jane Smith')}
                   required
-                  className="w-full px-3 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-3 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                 />
               </div>
 
@@ -380,7 +380,7 @@ export default function CMSUsers() {
                   }
                   placeholder="jane@company.com"
                   required
-                  className="w-full px-3 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-3 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                 />
               </div>
 
@@ -396,7 +396,7 @@ export default function CMSUsers() {
                   }
                   placeholder={tx('Temporary password')}
                   required
-                  className="w-full px-3 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-3 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                 />
               </div>
 
@@ -409,10 +409,10 @@ export default function CMSUsers() {
                   onChange={(e) =>
                     setInviteForm((f) => ({ ...f, cms_role: e.target.value as CMSRole }))
                   }
-                  className="w-full px-3 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white appearance-none focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-3 py-2.5 bg-card border border-border rounded-lg text-foreground appearance-none focus:outline-none focus:border-primary/50"
                 >
                   {CMS_ROLES.map((r) => (
-                    <option key={r.value} value={r.value} className="bg-neutral-900">
+                    <option key={r.value} value={r.value} className="bg-card">
                       {tx(r.label)}
                     </option>
                   ))}
@@ -426,14 +426,14 @@ export default function CMSUsers() {
                     setShowInviteModal(false);
                     setInviteError(null);
                   }}
-                  className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
+                  className="px-4 py-2 text-foreground/60 hover:text-foreground transition-colors"
                 >
                   {tx('Cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={inviteMutation.isPending}
-                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium transition-colors disabled:opacity-50"
                 >
                   {inviteMutation.isPending ? tx('Inviting...') : tx('Invite User')}
                 </button>
@@ -446,7 +446,7 @@ export default function CMSUsers() {
       {/* ── Revoke Confirmation Modal ─────────────────────────────────────── */}
       {revokeConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold text-white mb-2">{tx('Revoke CMS Access')}</h3>
             <p className="text-foreground/60 mb-6">
               {tx('Are you sure you want to revoke this user\'s CMS access? They will no longer be able to log in to the CMS.')}
@@ -454,14 +454,14 @@ export default function CMSUsers() {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setRevokeConfirm(null)}
-                className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
+                className="px-4 py-2 text-foreground/60 hover:text-foreground transition-colors"
               >
                 {tx('Cancel')}
               </button>
               <button
                 onClick={() => revokeMutation.mutate(revokeConfirm)}
                 disabled={revokeMutation.isPending}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-danger hover:bg-danger/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {revokeMutation.isPending ? tx('Revoking...') : tx('Revoke Access')}
               </button>

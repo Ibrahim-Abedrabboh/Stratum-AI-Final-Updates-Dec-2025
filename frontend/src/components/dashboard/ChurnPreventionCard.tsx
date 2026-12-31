@@ -23,17 +23,17 @@ import type { AtRiskCampaign, ChurnIntervention, RetentionMetric } from '@/api/d
 import { tx } from '@/i18n/tx';
 
 const riskConfig = {
-  healthy: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', label: 'Healthy' },
-  watch: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', label: 'Watch' },
-  warning: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', label: 'Warning' },
-  critical: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', label: 'Critical' },
+  healthy: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', label: 'Healthy' },
+  watch: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', label: 'Watch' },
+  warning: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', label: 'Warning' },
+  critical: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', label: 'Critical' },
 };
 
 const campaignRiskColors = {
-  low: 'bg-emerald-500',
-  medium: 'bg-amber-500',
-  high: 'bg-orange-500',
-  critical: 'bg-red-500',
+  low: 'bg-success',
+  medium: 'bg-warning',
+  high: 'bg-warning',
+  critical: 'bg-danger',
 };
 
 const categoryIcons = {
@@ -45,13 +45,13 @@ const categoryIcons = {
 };
 
 const priorityConfig = {
-  immediate: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', label: 'Immediate' },
-  soon: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', label: 'Soon' },
-  monitor: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', label: 'Monitor' },
+  immediate: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', label: 'Immediate' },
+  soon: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', label: 'Soon' },
+  monitor: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', label: 'Monitor' },
 };
 
 function RiskBar({ score }: { score: number }) {
-  const color = score >= 70 ? 'bg-red-500' : score >= 45 ? 'bg-orange-500' : score >= 25 ? 'bg-amber-500' : 'bg-emerald-500';
+  const color = score >= 70 ? 'bg-danger' : score >= 45 ? 'bg-warning' : score >= 25 ? 'bg-warning' : 'bg-success';
   return (
     <div className="flex items-center gap-2">
       <div className="w-16 h-1.5 bg-muted/30 rounded-full overflow-hidden">
@@ -72,13 +72,13 @@ function MetricPill({ metric }: { metric: RetentionMetric }) {
   return (
     <div className={cn(
       'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium',
-      metric.is_healthy ? 'bg-emerald-50/50 border-emerald-200 text-emerald-700' : 'bg-amber-50/50 border-amber-200 text-amber-700',
+      metric.is_healthy ? 'bg-success/50 border-success/30 text-success' : 'bg-warning/50 border-warning/30 text-warning',
     )}>
       <span className="text-muted-foreground">{tx(metric.label)}:</span>
       <span className="font-bold">{metric.value}</span>
       <span className={cn(
         'flex items-center gap-0.5',
-        metric.trend === 'improving' ? 'text-emerald-600' : metric.trend === 'declining' ? 'text-red-500' : 'text-muted-foreground',
+        metric.trend === 'improving' ? 'text-success' : metric.trend === 'declining' ? 'text-danger' : 'text-muted-foreground',
       )}>
         {trendIcon}
       </span>
@@ -102,7 +102,7 @@ function InterventionRow({ intervention }: { intervention: ChurnIntervention }) 
             {tx(pConfig.label)}
           </span>
           {intervention.auto_eligible && (
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-violet-50 text-violet-600 border border-violet-200 flex items-center gap-0.5">
+            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/30 flex items-center gap-0.5">
               <Zap className="w-2.5 h-2.5" />{tx('Auto')}
             </span>
           )}
@@ -150,7 +150,7 @@ function CampaignRiskRow({ campaign }: { campaign: AtRiskCampaign }) {
               {campaign.signals.map((sig, i) => (
                 <div key={i} className={cn(
                   'flex items-start gap-1.5 text-[11px]',
-                  sig.severity === 'critical' ? 'text-red-600' : sig.severity === 'high' ? 'text-orange-600' : 'text-amber-600',
+                  sig.severity === 'critical' ? 'text-danger' : sig.severity === 'high' ? 'text-warning' : 'text-warning',
                 )}>
                   <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0" />
                   {tx(sig.description)}
@@ -192,11 +192,11 @@ export function ChurnPreventionCard() {
           <div className={cn(
             'w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border',
             data.portfolio_risk_level === 'critical' || data.portfolio_risk_level === 'warning'
-              ? 'bg-red-50 border-red-200' : 'bg-emerald-50 border-emerald-200',
+              ? 'bg-danger/10 border-danger/30' : 'bg-success/10 border-success/30',
           )}>
             {data.at_risk_count > 0
-              ? <ShieldAlert className="w-5 h-5 text-red-500" />
-              : <HeartPulse className="w-5 h-5 text-emerald-500" />
+              ? <ShieldAlert className="w-5 h-5 text-danger" />
+              : <HeartPulse className="w-5 h-5 text-success" />
             }
           </div>
           <div>
@@ -239,23 +239,23 @@ export function ChurnPreventionCard() {
         <div className="px-6 pb-4">
           <div className="flex items-center gap-1 h-2 rounded-full overflow-hidden bg-muted/30">
             {data.risk_distribution.critical > 0 && (
-              <div className="bg-red-500 h-full rounded-full" style={{ width: `${(data.risk_distribution.critical / data.total_campaigns_analyzed) * 100}%` }} />
+              <div className="bg-danger h-full rounded-full" style={{ width: `${(data.risk_distribution.critical / data.total_campaigns_analyzed) * 100}%` }} />
             )}
             {data.risk_distribution.high > 0 && (
-              <div className="bg-orange-500 h-full rounded-full" style={{ width: `${(data.risk_distribution.high / data.total_campaigns_analyzed) * 100}%` }} />
+              <div className="bg-warning h-full rounded-full" style={{ width: `${(data.risk_distribution.high / data.total_campaigns_analyzed) * 100}%` }} />
             )}
             {data.risk_distribution.medium > 0 && (
-              <div className="bg-amber-500 h-full rounded-full" style={{ width: `${(data.risk_distribution.medium / data.total_campaigns_analyzed) * 100}%` }} />
+              <div className="bg-warning h-full rounded-full" style={{ width: `${(data.risk_distribution.medium / data.total_campaigns_analyzed) * 100}%` }} />
             )}
             {data.risk_distribution.low > 0 && (
-              <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${(data.risk_distribution.low / data.total_campaigns_analyzed) * 100}%` }} />
+              <div className="bg-success h-full rounded-full" style={{ width: `${(data.risk_distribution.low / data.total_campaigns_analyzed) * 100}%` }} />
             )}
           </div>
           <div className="flex items-center gap-4 mt-1.5 text-[10px] text-muted-foreground">
-            {data.risk_distribution.critical > 0 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" />{tx('{{critical}} critical', { critical: data.risk_distribution.critical })}</span>}
-            {data.risk_distribution.high > 0 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-500" />{tx('{{high}} high', { high: data.risk_distribution.high })}</span>}
-            {data.risk_distribution.medium > 0 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" />{tx('{{medium}} medium', { medium: data.risk_distribution.medium })}</span>}
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" />{tx('{{low}} healthy', { low: data.risk_distribution.low })}</span>
+            {data.risk_distribution.critical > 0 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-danger" />{tx('{{critical}} critical', { critical: data.risk_distribution.critical })}</span>}
+            {data.risk_distribution.high > 0 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-warning" />{tx('{{high}} high', { high: data.risk_distribution.high })}</span>}
+            {data.risk_distribution.medium > 0 && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-warning" />{tx('{{medium}} medium', { medium: data.risk_distribution.medium })}</span>}
+            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-success" />{tx('{{low}} healthy', { low: data.risk_distribution.low })}</span>
           </div>
         </div>
       )}

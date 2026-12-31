@@ -39,13 +39,13 @@ interface CampaignDraft {
 }
 
 const statusConfig: Record<DraftStatus, { icon: React.ComponentType<{ className?: string }>; label: string; color: string }> = {
-  draft: { icon: DocumentTextIcon, label: 'Draft', color: 'text-gray-600 bg-muted' },
-  submitted: { icon: ClockIcon, label: 'Pending Approval', color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/30' },
-  approved: { icon: CheckCircleIcon, label: 'Approved', color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30' },
-  rejected: { icon: XCircleIcon, label: 'Rejected', color: 'text-red-600 bg-red-100 dark:bg-red-900/30' },
-  publishing: { icon: ClockIcon, label: 'Publishing...', color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/30' },
-  published: { icon: CheckCircleIcon, label: 'Published', color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30' },
-  failed: { icon: XCircleIcon, label: 'Failed', color: 'text-red-600 bg-red-100 dark:bg-red-900/30' },
+  draft: { icon: DocumentTextIcon, label: 'Draft', color: 'text-muted-foreground bg-muted' },
+  submitted: { icon: ClockIcon, label: 'Pending Approval', color: 'text-warning bg-warning/15' },
+  approved: { icon: CheckCircleIcon, label: 'Approved', color: 'text-success bg-success/15' },
+  rejected: { icon: XCircleIcon, label: 'Rejected', color: 'text-danger bg-danger/15' },
+  publishing: { icon: ClockIcon, label: 'Publishing...', color: 'text-info bg-info/15' },
+  published: { icon: CheckCircleIcon, label: 'Published', color: 'text-success bg-success/15' },
+  failed: { icon: XCircleIcon, label: 'Failed', color: 'text-danger bg-danger/15' },
 }
 
 export default function CampaignDrafts() {
@@ -141,7 +141,7 @@ export default function CampaignDrafts() {
         </div>
         <Link
           to={`/app/${tenantId}/campaigns/new`}
-          className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+          className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
         >
           {tx('Create New Draft')}
         </Link>
@@ -223,7 +223,7 @@ export default function CampaignDrafts() {
                       </button>
                       <button
                         onClick={() => handleDelete(draft.id)}
-                        className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 transition-colors"
+                        className="p-2 rounded-lg hover:bg-danger/10 text-danger transition-colors"
                         title={tx('Delete')}
                       >
                         <TrashIcon className="h-5 w-5" />
@@ -235,7 +235,7 @@ export default function CampaignDrafts() {
                     <button
                       onClick={() => handlePublish(draft.id)}
                       disabled={publishDraft.isPending}
-                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success text-primary-foreground hover:bg-success/90 transition-colors disabled:opacity-50"
                     >
                       <PaperAirplaneIcon className="h-4 w-4" />
                       {tx('Publish')}
@@ -279,7 +279,7 @@ export default function CampaignDrafts() {
           </p>
           <Link
             to={`/app/${tenantId}/campaigns/new`}
-            className="inline-block mt-4 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+            className="inline-block mt-4 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
           >
             {tx('Create Draft')}
           </Link>

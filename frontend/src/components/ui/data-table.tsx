@@ -234,7 +234,7 @@ function DataTableInner<T>(
   // Sort icon
   const SortIcon = ({ columnId }: { columnId: string }) => {
     if (sort.column !== columnId) {
-      return <ChevronsUpDown className="ms-1 h-4 w-4 text-muted-foreground/50" />;
+      return <ChevronsUpDown className="ms-1 h-4 w-4 text-muted-foreground" />;
     }
     if (sort.direction === 'asc') {
       return <ChevronUp className="ms-1 h-4 w-4" />;
@@ -457,7 +457,7 @@ function DataTableInner<T>(
               <button
                 onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={pagination.page === 1}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground"
                 aria-label={tx('Previous page')}
               >
                 <ChevronLeft className="rtl-flip h-4 w-4" />
@@ -468,7 +468,7 @@ function DataTableInner<T>(
               <button
                 onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={pagination.page >= totalPages}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-muted hover:text-foreground"
                 aria-label={tx('Next page')}
               >
                 <ChevronRight className="rtl-flip h-4 w-4" />

@@ -119,11 +119,11 @@ export default function WhatsAppBroadcast() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">{tx('Broadcast Campaigns')}</h2>
-          <p className="text-gray-400 text-sm">{tx('Send approved templates to multiple contacts')}</p>
+          <p className="text-muted-foreground text-sm">{tx('Send approved templates to multiple contacts')}</p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 px-4 py-2 bg-whatsapp text-primary-foreground rounded-xl hover:opacity-90 transition-opacity"
         >
           <MegaphoneIcon className="w-4 h-4" />
           {tx('New Broadcast')}
@@ -159,7 +159,7 @@ export default function WhatsAppBroadcast() {
       </div>
 
       {/* Broadcast History */}
-      <div className="bg-muted/50 rounded-2xl border border-foreground/5 overflow-hidden">
+      <div className="bg-muted/50 rounded-2xl border border-border overflow-hidden">
         <div className="p-5 border-b border-foreground/5">
           <h3 className="font-semibold">{tx('Broadcast History')}</h3>
         </div>
@@ -167,17 +167,17 @@ export default function WhatsAppBroadcast() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-foreground/5">
-                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Template')}</th>
-                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Recipients')}</th>
-                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Delivery')}</th>
-                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Status')}</th>
-                <th className="p-4 text-start text-sm font-medium text-gray-400">{tx('Sent At')}</th>
+                <th className="p-4 text-start text-sm font-medium text-muted-foreground">{tx('Template')}</th>
+                <th className="p-4 text-start text-sm font-medium text-muted-foreground">{tx('Recipients')}</th>
+                <th className="p-4 text-start text-sm font-medium text-muted-foreground">{tx('Delivery')}</th>
+                <th className="p-4 text-start text-sm font-medium text-muted-foreground">{tx('Status')}</th>
+                <th className="p-4 text-start text-sm font-medium text-muted-foreground">{tx('Sent At')}</th>
               </tr>
             </thead>
             <tbody>
               {history.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-gray-400">
+                  <td colSpan={5} className="p-8 text-center text-muted-foreground">
                     <MegaphoneIcon className="w-7 h-7 mx-auto mb-3 opacity-50" />
                     <p className="font-medium">{tx('No broadcasts yet')}</p>
                     <p className="text-sm mt-1">{tx('Create your first broadcast campaign to get started')}</p>
@@ -209,31 +209,31 @@ export default function WhatsAppBroadcast() {
                     </td>
                     <td className="p-4">
                       <div className="flex items-center gap-2">
-                        <UserGroupIcon className="w-4 h-4 text-gray-400" />
+                        <UserGroupIcon className="w-4 h-4 text-muted-foreground" />
                         <span>{broadcast.recipients.toLocaleString()}</span>
                       </div>
                     </td>
                     <td className="p-4">
                       <div className="space-y-1">
                         <div className="flex items-center gap-4 text-sm">
-                          <span className="text-gray-400">
+                          <span className="text-muted-foreground">
                             {tx('Sent:')}{' '}
                             <span className="text-foreground">{broadcast.sent.toLocaleString()}</span>
                           </span>
-                          <span className="text-gray-400">
-                            {tx('Delivered:')} <span className="text-green-400">{deliveryRate}%</span>
+                          <span className="text-muted-foreground">
+                            {tx('Delivered:')} <span className="text-success">{deliveryRate}%</span>
                           </span>
-                          <span className="text-gray-400">
-                            {tx('Read:')} <span className="text-cyan-400">{readRate}%</span>
+                          <span className="text-muted-foreground">
+                            {tx('Read:')} <span className="text-info">{readRate}%</span>
                           </span>
                         </div>
                         <div className="flex gap-1 h-1.5">
                           <div
-                            className="bg-success rounded-full"
+                            className="bg-whatsapp text-primary-foreground rounded-full"
                             style={{ width: `${(broadcast.sent / broadcast.recipients) * 100}%` }}
                           />
                           <div
-                            className="bg-green-500/50 rounded-full"
+                            className="bg-success/50 rounded-full"
                             style={{
                               width: `${(broadcast.delivered / broadcast.recipients) * 100 - (broadcast.sent / broadcast.recipients) * 100}%`,
                             }}
@@ -244,7 +244,7 @@ export default function WhatsAppBroadcast() {
                     <td className="p-4">
                       <StatusBadge status={broadcast.status} />
                     </td>
-                    <td className="p-4 text-gray-400 text-sm">
+                    <td className="p-4 text-muted-foreground text-sm">
                       {new Date(broadcast.sent_at).toLocaleString(dateLocale())}
                     </td>
                   </tr>
@@ -302,15 +302,15 @@ function StatCard({
   icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="bg-muted/50 rounded-2xl border border-foreground/5 p-5">
+    <div className="bg-muted/50 rounded-2xl border border-border p-5">
       <div className="flex items-center gap-3 mb-3">
         <div className="p-2 bg-success/10 rounded-lg">
           <Icon className="w-5 h-5 text-success" />
         </div>
-        <span className="text-sm text-gray-400">{tx(title)}</span>
+        <span className="text-sm text-muted-foreground">{tx(title)}</span>
       </div>
       <div className="text-2xl font-bold mb-1">{tx(value)}</div>
-      <div className="text-xs text-gray-500">{tx(subtitle)}</div>
+      <div className="text-xs text-muted-foreground">{tx(subtitle)}</div>
     </div>
   );
 }
@@ -319,26 +319,26 @@ function StatusBadge({ status }: { status: BroadcastHistory['status'] }) {
   const config = {
     completed: {
       label: 'Completed',
-      color: 'text-green-400',
-      bg: 'bg-green-500/10',
+      color: 'text-success',
+      bg: 'bg-success/10',
       icon: CheckCircleIcon,
     },
     in_progress: {
       label: 'In Progress',
-      color: 'text-cyan-400',
-      bg: 'bg-cyan-500/10',
+      color: 'text-info',
+      bg: 'bg-info/10',
       icon: ClockIcon,
     },
     scheduled: {
       label: 'Scheduled',
-      color: 'text-yellow-400',
-      bg: 'bg-yellow-500/10',
+      color: 'text-warning',
+      bg: 'bg-warning/10',
       icon: CalendarIcon,
     },
     failed: {
       label: 'Failed',
-      color: 'text-red-400',
-      bg: 'bg-red-500/10',
+      color: 'text-danger',
+      bg: 'bg-danger/10',
       icon: ExclamationTriangleIcon,
     },
   };
@@ -418,14 +418,14 @@ function CreateBroadcastModal({
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-3xl bg-muted/50 rounded-2xl border border-foreground/10 p-6 my-8"
+        className="w-full max-w-3xl bg-muted/50 rounded-2xl border border-border p-6 my-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-xl font-semibold">{tx('Create Broadcast')}</h3>
-            <p className="text-sm text-gray-400">{tx('Step {{step}} of 3', { step })}</p>
+            <p className="text-sm text-muted-foreground">{tx('Step {{step}} of 3', { step })}</p>
           </div>
           <button onClick={onClose} aria-label={tx('Close')} className="p-2 hover:bg-foreground/5 rounded-lg">
             <XMarkIcon className="w-5 h-5" />
@@ -439,7 +439,7 @@ function CreateBroadcastModal({
               key={s}
               className={cn(
                 'flex-1 h-1 rounded-full transition-colors',
-                s <= step ? 'bg-success' : 'bg-foreground/10'
+                s <= step ? 'bg-whatsapp text-primary-foreground' : 'bg-foreground/10'
               )}
             />
           ))}
@@ -450,11 +450,11 @@ function CreateBroadcastModal({
           <div className="space-y-4">
             <h4 className="font-medium">{tx('Select Template')}</h4>
             <div className="relative mb-4">
-              <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <input
                 type="text"
                 placeholder={tx('Search templates...')}
-                className="w-full ps-7 pe-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
+                className="w-full ps-7 pe-4 py-3 bg-background border border-border rounded-xl focus:border-success/50 focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto">
@@ -471,12 +471,12 @@ function CreateBroadcastModal({
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-medium">{template.name}</span>
-                    <span className="text-xs text-gray-500 px-2 py-0.5 bg-foreground/5 rounded">
+                    <span className="text-xs text-muted-foreground px-2 py-0.5 bg-foreground/5 rounded">
                       {template.category}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-400 line-clamp-2">{template.body_text}</p>
-                  <p className="text-xs text-gray-500 mt-2">{tx('Used {{usage_count}} times', { usage_count: template.usage_count })}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-2">{template.body_text}</p>
+                  <p className="text-xs text-muted-foreground mt-2">{tx('Used {{usage_count}} times', { usage_count: template.usage_count })}</p>
                 </button>
               ))}
             </div>
@@ -488,7 +488,7 @@ function CreateBroadcastModal({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="font-medium">{tx('Select Audience')}</h4>
-              <span className="text-sm text-gray-400">
+              <span className="text-sm text-muted-foreground">
                 {tx('{{totalRecipients}} recipients selected', { totalRecipients: totalRecipients.toLocaleString() })}
               </span>
             </div>
@@ -508,8 +508,8 @@ function CreateBroadcastModal({
                     className={cn(
                       'w-5 h-5 rounded border-2 flex items-center justify-center transition-colors',
                       selectedSegments.includes(segment.id)
-                        ? 'border-success bg-success'
-                        : 'border-gray-500'
+                        ? 'border-success bg-whatsapp text-primary-foreground'
+                        : 'border-border'
                     )}
                   >
                     {selectedSegments.includes(segment.id) && (
@@ -518,14 +518,14 @@ function CreateBroadcastModal({
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <TagIcon className="w-4 h-4 text-gray-400" />
+                      <TagIcon className="w-4 h-4 text-muted-foreground" />
                       <span className="font-medium">{segment.name}</span>
                     </div>
-                    <p className="text-sm text-gray-400">{segment.description}</p>
+                    <p className="text-sm text-muted-foreground">{segment.description}</p>
                   </div>
                   <div className="text-end">
                     <div className="font-medium">{segment.count.toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">{tx('contacts')}</div>
+                    <div className="text-xs text-muted-foreground">{tx('contacts')}</div>
                   </div>
                 </button>
               ))}
@@ -539,7 +539,7 @@ function CreateBroadcastModal({
             <div>
               <h4 className="font-medium mb-4">{tx('Template Variables')}</h4>
               <div className="bg-background rounded-xl p-4 mb-4">
-                <p className="text-sm text-gray-400 mb-3">{tx('Preview:')}</p>
+                <p className="text-sm text-muted-foreground mb-3">{tx('Preview:')}</p>
                 <p className="text-sm">
                   {tx(selectedTemplate?.body_text.replace(/\{\{(\d+)\}\}/g, (_, n) => {
                     return variables[n] || `[Variable ${n}]`;
@@ -549,13 +549,13 @@ function CreateBroadcastModal({
               <div className="grid grid-cols-3 gap-3">
                 {[1, 2, 3].map((num) => (
                   <div key={num}>
-                    <label className="block text-sm text-gray-400 mb-1">{`{{${num}}}`}</label>
+                    <label className="block text-sm text-muted-foreground mb-1">{`{{${num}}}`}</label>
                     <input
                       type="text"
                       placeholder={tx('Variable {{num}}', { num })}
                       value={variables[num] || ''}
                       onChange={(e) => setVariables({ ...variables, [num]: e.target.value })}
-                      className="w-full px-3 py-2 bg-background border border-foreground/10 rounded-lg text-sm"
+                      className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm"
                     />
                   </div>
                 ))}
@@ -576,7 +576,7 @@ function CreateBroadcastModal({
                 >
                   <PaperAirplaneIcon className="w-6 h-6 mb-2 text-success" />
                   <div className="font-medium">{tx('Send Now')}</div>
-                  <div className="text-sm text-gray-400">{tx('Start immediately')}</div>
+                  <div className="text-sm text-muted-foreground">{tx('Start immediately')}</div>
                 </button>
                 <button
                   onClick={() => setScheduleType('scheduled')}
@@ -589,7 +589,7 @@ function CreateBroadcastModal({
                 >
                   <CalendarIcon className="w-6 h-6 mb-2 text-success" />
                   <div className="font-medium">{tx('Schedule')}</div>
-                  <div className="text-sm text-gray-400">{tx('Pick date & time')}</div>
+                  <div className="text-sm text-muted-foreground">{tx('Pick date & time')}</div>
                 </button>
               </div>
               {scheduleType === 'scheduled' && (
@@ -598,13 +598,13 @@ function CreateBroadcastModal({
                     type="date"
                     value={scheduledDate}
                     onChange={(e) => setScheduledDate(e.target.value)}
-                    className="px-4 py-3 bg-background border border-foreground/10 rounded-xl"
+                    className="px-4 py-3 bg-background border border-border rounded-xl"
                   />
                   <input
                     type="time"
                     value={scheduledTime}
                     onChange={(e) => setScheduledTime(e.target.value)}
-                    className="px-4 py-3 bg-background border border-foreground/10 rounded-xl"
+                    className="px-4 py-3 bg-background border border-border rounded-xl"
                   />
                 </div>
               )}
@@ -615,15 +615,15 @@ function CreateBroadcastModal({
               <h4 className="font-medium mb-3">{tx('Summary')}</h4>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-400">{tx('Template')}</span>
+                  <span className="text-muted-foreground">{tx('Template')}</span>
                   <span>{selectedTemplate?.name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">{tx('Recipients')}</span>
+                  <span className="text-muted-foreground">{tx('Recipients')}</span>
                   <span>{totalRecipients.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">{tx('Schedule')}</span>
+                  <span className="text-muted-foreground">{tx('Schedule')}</span>
                   <span>
                     {scheduleType === 'now'
                       ? tx('Send immediately')
@@ -640,14 +640,14 @@ function CreateBroadcastModal({
           {step > 1 && (
             <button
               onClick={() => setStep((s) => s - 1)}
-              className="px-6 py-3 bg-card border border-foreground/10 rounded-xl hover:bg-muted transition-colors"
+              className="px-6 py-3 bg-card border border-border rounded-xl hover:bg-muted transition-colors"
             >
               {tx('Back')}
             </button>
           )}
           <button
             onClick={onClose}
-            className="px-6 py-3 bg-card border border-foreground/10 rounded-xl hover:bg-muted transition-colors"
+            className="px-6 py-3 bg-card border border-border rounded-xl hover:bg-muted transition-colors"
           >
             {tx('Cancel')}
           </button>
@@ -658,14 +658,14 @@ function CreateBroadcastModal({
               disabled={
                 (step === 1 && !selectedTemplate) || (step === 2 && selectedSegments.length === 0)
               }
-              className="px-6 py-3 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity font-medium disabled:opacity-50"
+              className="px-6 py-3 bg-whatsapp text-primary-foreground rounded-xl hover:opacity-90 transition-opacity font-medium disabled:opacity-50"
             >
               {tx('Continue')}
             </button>
           ) : (
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-xl hover:opacity-90 transition-opacity font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-whatsapp text-primary-foreground rounded-xl hover:opacity-90 transition-opacity font-medium"
             >
               <PaperAirplaneIcon className="w-4 h-4" />
               {scheduleType === 'now' ? tx('Send Broadcast') : tx('Schedule Broadcast')}

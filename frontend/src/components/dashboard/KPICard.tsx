@@ -107,7 +107,7 @@ export const KPICard: React.FC<KPICardProps> = ({
       className={cn(
         'relative overflow-hidden rounded-2xl motion-card motion-enter group',
         highlight
-          ? 'bg-gradient-to-br from-primary/90 to-cyan-500/80 text-primary-foreground shadow-glow border border-primary/30'
+          ? 'bg-gradient-to-br from-primary/90 to-info/80 text-primary-foreground shadow-glow border border-primary/30'
           : 'bg-foreground/[0.04] border border-foreground/[0.07] hover:bg-foreground/[0.07] hover:border-primary/20 hover:shadow-lg',
         size === 'small' ? 'p-4' : 'p-5',
         className
@@ -121,7 +121,7 @@ export const KPICard: React.FC<KPICardProps> = ({
       <div
         className={cn(
           'absolute start-0 top-0 w-full h-[2px] transition-opacity duration-200',
-          highlight ? 'bg-primary-foreground/30 opacity-100' : 'bg-gradient-to-r from-primary/60 to-cyan-500/60 opacity-0 group-hover:opacity-100'
+          highlight ? 'bg-primary-foreground/30 opacity-100' : 'bg-gradient-to-r from-primary/60 to-info/60 opacity-0 group-hover:opacity-100'
         )}
       />
 

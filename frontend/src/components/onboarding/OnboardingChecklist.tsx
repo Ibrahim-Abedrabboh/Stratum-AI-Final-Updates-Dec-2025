@@ -228,14 +228,14 @@ export function OnboardingChecklist({
             className="w-full max-w-md bg-card rounded-2xl border shadow-2xl overflow-hidden"
           >
             <div className="relative p-8 text-center">
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 via-cyan-600/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-info/10 to-transparent" />
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring' }}
                 className="relative w-20 h-20 mx-auto mb-6 rounded-full bg-primary flex items-center justify-center"
               >
-                <PartyPopper className="h-7 w-7 text-white" />
+                <PartyPopper className="h-7 w-7 text-primary-foreground" />
               </motion.div>
               <h2 className="text-2xl font-bold mb-2">{tx('You\'re All Set!')}</h2>
               <p className="text-muted-foreground mb-6">
@@ -247,7 +247,7 @@ export function OnboardingChecklist({
                     setShowCelebration(false);
                     dismiss();
                   }}
-                  className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90"
+                  className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground font-medium hover:bg-primary/90"
                 >
                   {tx('Let\'s Go!')}
                 </button>
@@ -267,7 +267,7 @@ export function OnboardingChecklist({
           {/* Progress indicator */}
           <div className="flex items-center gap-3">
             <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center">
-              <Rocket className="h-4 w-4 text-white" />
+              <Rocket className="h-4 w-4 text-primary-foreground" />
             </div>
             <div className="whitespace-nowrap">
               <span className="text-sm font-medium">{tx('Getting Started')}</span>
@@ -288,7 +288,7 @@ export function OnboardingChecklist({
                   className={cn(
                     'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors',
                     item.completed
-                      ? 'bg-green-500/10 text-green-600'
+                      ? 'bg-success/10 text-success'
                       : 'bg-foreground/5 hover:bg-foreground/10 text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -338,7 +338,7 @@ export function OnboardingChecklist({
       >
         <div className="flex items-center gap-3">
           <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-primary flex items-center justify-center">
-            <Rocket className="h-5 w-5 text-white" />
+            <Rocket className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
             <h3 className="font-semibold text-sm">{tx('Getting Started')}</h3>
@@ -377,12 +377,12 @@ export function OnboardingChecklist({
                   key={item.id}
                   className={cn(
                     'group flex items-start gap-3 p-3 rounded-xl transition-colors',
-                    item.completed ? 'bg-green-500/5' : 'hover:bg-accent/50'
+                    item.completed ? 'bg-success/5' : 'hover:bg-accent/50'
                   )}
                 >
                   <div className="mt-0.5">
                     {item.completed ? (
-                      <CheckCircle2 className="h-5 w-5 text-green-500" />
+                      <CheckCircle2 className="h-5 w-5 text-success" />
                     ) : (
                       <Circle className="h-5 w-5 text-muted-foreground" />
                     )}

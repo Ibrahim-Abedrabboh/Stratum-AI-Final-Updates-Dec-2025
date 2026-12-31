@@ -180,8 +180,8 @@ function Simulator({
         <span
           className={cn(
             'text-sm font-semibold',
-            value > 0 && 'text-green-500',
-            value < 0 && 'text-red-500'
+            value > 0 && 'text-success',
+            value < 0 && 'text-danger'
           )}
         >
           {value > 0 ? ltrSign('+') : ltrSign('')}
@@ -211,7 +211,7 @@ function Simulator({
       <span
         className={cn(
           'flex items-center gap-0.5 text-xs',
-          change > 0 ? 'text-green-500' : 'text-red-500'
+          change > 0 ? 'text-success' : 'text-danger'
         )}
       >
         {change > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}

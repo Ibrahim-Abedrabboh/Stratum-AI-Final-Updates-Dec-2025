@@ -52,11 +52,11 @@ const IDENTIFIER_ICONS: Record<IdentifierType, React.ReactNode> = {
 
 // Color mapping for identifier types
 const IDENTIFIER_COLORS: Record<IdentifierType, string> = {
-  email: 'bg-blue-500',
-  phone: 'bg-green-500',
-  device_id: 'bg-purple-500',
-  anonymous_id: 'bg-gray-500',
-  external_id: 'bg-amber-500',
+  email: 'bg-info',
+  phone: 'bg-success',
+  device_id: 'bg-primary',
+  anonymous_id: 'bg-muted',
+  external_id: 'bg-warning',
 };
 
 interface GraphNodeProps {
@@ -80,7 +80,7 @@ function GraphNode({ node, isSelected, isPrimary, onClick, position }: GraphNode
       style={{ left: position.x, top: position.y }}
       onClick={onClick}
     >
-      <div className={cn('p-1.5 rounded-full text-white', IDENTIFIER_COLORS[node.type])}>
+      <div className={cn('p-1.5 rounded-full text-foreground', IDENTIFIER_COLORS[node.type])}>
         {IDENTIFIER_ICONS[node.type]}
       </div>
       <div className="min-w-0">
@@ -166,11 +166,11 @@ function MergeHistoryItem({ merge }: MergeHistoryItemProps) {
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-medium">{tx(getReasonLabel(merge.merge_reason))}</span>
         {merge.is_rolled_back ? (
-          <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-xs font-medium">
+          <span className="px-2 py-0.5 rounded-full bg-warning/10 text-warning text-xs font-medium">
             {tx('Rolled Back')}
           </span>
         ) : (
-          <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-500 text-xs font-medium">
+          <span className="px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium">
             {tx('Active')}
           </span>
         )}
@@ -341,7 +341,7 @@ export function IdentityGraphVisualization({
                 <div key={type} className="flex items-center gap-2">
                   <div
                     className={cn(
-                      'p-1 rounded text-white',
+                      'p-1 rounded text-foreground',
                       IDENTIFIER_COLORS[type as IdentifierType]
                     )}
                   >
@@ -377,7 +377,7 @@ export function IdentityGraphVisualization({
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">{tx('Verified')}</span>
                   {canonical.is_verified ? (
-                    <CheckCircle2 className="w-4 h-4 text-green-500" />
+                    <CheckCircle2 className="w-4 h-4 text-success" />
                   ) : (
                     <span className="text-muted-foreground">{tx('No')}</span>
                   )}
@@ -438,7 +438,7 @@ export function IdentityGraphVisualization({
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">{tx('Primary')}</span>
                       {node.is_primary ? (
-                        <CheckCircle2 className="w-4 h-4 text-green-500" />
+                        <CheckCircle2 className="w-4 h-4 text-success" />
                       ) : (
                         <span className="text-muted-foreground">{tx('No')}</span>
                       )}
@@ -597,7 +597,7 @@ export function IdentityGraph() {
             <button
               onClick={handleMerge}
               disabled={!sourceProfileId || !targetProfileId || mergeMutation.isPending}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
               {mergeMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -628,7 +628,7 @@ export function IdentityGraph() {
         {searchQuery && (
           <button
             onClick={() => setSelectedProfileId(searchQuery)}
-            className="absolute end-3 top-1/2 -translate-y-1/2 px-3 py-1 rounded-md bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
+            className="absolute end-3 top-1/2 -translate-y-1/2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-sm hover:bg-primary/90 transition-colors"
           >
             {tx('View Graph')}
           </button>
@@ -700,11 +700,11 @@ export function IdentityGraph() {
                     <td className="py-3 px-4 text-sm">{merge.merged_identifier_count}</td>
                     <td className="py-3 px-4">
                       {merge.is_rolled_back ? (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-xs font-medium">
+                        <span className="px-2 py-0.5 rounded-full bg-warning/10 text-warning text-xs font-medium">
                           {tx('Rolled Back')}
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-500 text-xs font-medium">
+                        <span className="px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium">
                           {tx('Active')}
                         </span>
                       )}

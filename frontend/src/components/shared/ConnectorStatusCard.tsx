@@ -6,6 +6,7 @@
  * Used in ConnectPlatforms enhancement.
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { cn } from '@/lib/utils';
 import { ArrowPathIcon, LinkIcon, SignalIcon } from '@heroicons/react/24/outline';
 import { tx } from '@/i18n/tx';
@@ -26,10 +27,10 @@ interface ConnectorStatusCardProps {
 }
 
 const healthConfig: Record<ConnectionHealth, { color: string; bg: string; label: string }> = {
-  healthy: { color: 'bg-green-500', bg: 'bg-green-500/10', label: 'Healthy' },
-  degraded: { color: 'bg-amber-500', bg: 'bg-amber-500/10', label: 'Degraded' },
-  unhealthy: { color: 'bg-red-500', bg: 'bg-red-500/10', label: 'Unhealthy' },
-  disconnected: { color: 'bg-gray-500', bg: 'bg-gray-500/10', label: 'Disconnected' },
+  healthy: { color: 'bg-success', bg: 'bg-success/10', label: 'Healthy' },
+  degraded: { color: 'bg-warning', bg: 'bg-warning/10', label: 'Degraded' },
+  unhealthy: { color: 'bg-danger', bg: 'bg-danger/10', label: 'Unhealthy' },
+  disconnected: { color: 'bg-muted', bg: 'bg-muted-foreground/10', label: 'Disconnected' },
 };
 
 export function ConnectorStatusCard({
@@ -57,13 +58,7 @@ export function ConnectorStatusCard({
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
-            {platformIcon || (
-              <span className="text-sm font-bold text-gray-600 dark:text-gray-300">
-                {platform.charAt(0)}
-              </span>
-            )}
-          </div>
+          {platformIcon || <PlatformLogo platform={platform} />}
           <div>
             <h3 className="font-semibold">{platform}</h3>
             <div className="flex items-center gap-2 mt-0.5">
@@ -110,7 +105,7 @@ export function ConnectorStatusCard({
             {onDisconnect && (
               <button
                 onClick={onDisconnect}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg text-red-400 hover:bg-red-500/10 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg text-danger hover:bg-danger/10 transition-colors"
               >
                 {tx('Disconnect')}
               </button>
@@ -120,7 +115,7 @@ export function ConnectorStatusCard({
           onConnect && (
             <button
               onClick={onConnect}
-              className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              className="flex items-center gap-1.5 px-4 py-2 text-sm rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
               <LinkIcon className="h-4 w-4" />
               {tx('Connect {{platform}}', { platform })}

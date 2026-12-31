@@ -43,7 +43,7 @@ const indicatorVariants = cva('h-full w-full flex-1 transition-[width]', {
       warning: 'bg-warning',
       destructive: 'bg-destructive',
       info: 'bg-info',
-      gradient: 'bg-gradient-to-r from-primary to-cyan-500',
+      gradient: 'bg-gradient-to-r from-primary to-info',
     },
     animated: {
       true: 'animate-pulse',
@@ -249,7 +249,7 @@ const ProgressSteps = React.forwardRef<HTMLDivElement, ProgressStepsProps>(
                 <div
                   className={cn(
                     'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors',
-                    status === 'completed' && 'border-success bg-success text-white',
+                    status === 'completed' && 'border-success bg-success text-primary-foreground',
                     status === 'current' && 'border-primary bg-primary text-primary-foreground',
                     status === 'error' && 'border-destructive bg-destructive text-white',
                     status === 'pending' &&

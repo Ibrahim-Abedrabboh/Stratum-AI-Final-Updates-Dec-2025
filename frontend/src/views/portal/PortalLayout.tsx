@@ -48,7 +48,7 @@ export default function PortalLayout() {
     .slice(0, 2) || 'U';
 
   return (
-    <div className="min-h-screen bg-background text-white">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Top Navigation Bar */}
       <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -58,7 +58,7 @@ export default function PortalLayout() {
               <LogoMark />
               <div>
                 <h1 className="text-sm font-semibold text-foreground/90">{tx('Client Portal')}</h1>
-                <p className="text-xs text-foreground/40">{user?.organization || tx('Portal')}</p>
+                <p className="text-xs text-muted-foreground">{user?.organization || tx('Portal')}</p>
               </div>
             </div>
 
@@ -75,8 +75,8 @@ export default function PortalLayout() {
                     className={cn(
                       'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                       isActive
-                        ? 'bg-foreground/10 text-white'
-                        : 'text-foreground/50 hover:text-foreground/80 hover:bg-foreground/5'
+                        ? 'bg-foreground/10 text-foreground'
+                        : 'text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5'
                     )}
                   >
                     <item.icon className="w-4 h-4" />
@@ -90,7 +90,7 @@ export default function PortalLayout() {
             <div className="flex items-center gap-3">
               {/* Notifications */}
               <button aria-label={tx('Notifications')} className="p-2 rounded-lg hover:bg-foreground/5 transition-colors relative">
-                <BellIcon className="w-5 h-5 text-foreground/50" />
+                <BellIcon className="w-5 h-5 text-muted-foreground" />
               </button>
 
               {/* User */}
@@ -104,7 +104,7 @@ export default function PortalLayout() {
               {/* Logout */}
               <button
                 onClick={handleLogout}
-                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-danger hover:bg-danger/10 transition-colors"
               >
                 <ArrowRightOnRectangleIcon className="rtl-flip w-4 h-4" />
                 {tx('Logout')}
@@ -139,8 +139,8 @@ export default function PortalLayout() {
                     className={cn(
                       'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
                       isActive
-                        ? 'bg-foreground/10 text-white'
-                        : 'text-foreground/50 hover:text-foreground/80 hover:bg-foreground/5'
+                        ? 'bg-foreground/10 text-foreground'
+                        : 'text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5'
                     )}
                   >
                     <item.icon className="w-5 h-5" />
@@ -150,7 +150,7 @@ export default function PortalLayout() {
               })}
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 w-full transition-colors"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-danger hover:bg-danger/10 w-full transition-colors"
               >
                 <ArrowRightOnRectangleIcon className="rtl-flip w-5 h-5" />
                 {tx('Logout')}

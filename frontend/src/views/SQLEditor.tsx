@@ -115,7 +115,7 @@ export default function SQLEditor() {
                 <button
                   onClick={runQuery}
                   disabled={loading || !query.trim()}
-                  className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-5 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+                  className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-5 py-2 rounded-full font-medium flex items-center gap-2 transition-colors"
                 >
                   {loading ? (
                     <ArrowPathIcon className="w-5 h-5 animate-spin" />

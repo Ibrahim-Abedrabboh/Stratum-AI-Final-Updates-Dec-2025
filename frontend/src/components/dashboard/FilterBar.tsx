@@ -265,12 +265,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           {!isExpanded && activeFiltersCount > 0 && (
             <div className="hidden sm:flex items-center gap-2">
               {filters.platforms.length > 0 && (
-                <span className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full">
+                <span className="px-2 py-1 text-xs bg-info/15 text-info rounded-full">
                   {tx('{{count}} platforms', { count: filters.platforms.length })}
                 </span>
               )}
               {filters.regions.length > 0 && (
-                <span className="px-2 py-1 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">
+                <span className="px-2 py-1 text-xs bg-success/15 text-success rounded-full">
                   {tx('{{count}} regions', { count: filters.regions.length })}
                 </span>
               )}
@@ -462,7 +462,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                           className={cn(
                             'px-2 py-0.5 text-xs rounded transition-colors',
                             isContinentFullySelected(continent)
-                              ? 'bg-primary/20 text-primary'
+                              ? 'bg-primary/10 text-primary'
                               : 'bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary'
                           )}
                         >

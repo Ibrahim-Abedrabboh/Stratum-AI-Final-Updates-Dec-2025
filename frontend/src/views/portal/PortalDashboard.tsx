@@ -26,16 +26,16 @@ import { dateLocale, ltrSign, tx } from '@/i18n/tx';
 // ── Theme ──────────────────────────────────────────────────────────────────
 const theme = {
   bgBase: 'hsl(var(--background))',
-  bgCard: 'hsl(var(--foreground) / 0.04)',
+  bgCard: 'hsl(var(--card))',
   bgCardHover: 'hsl(var(--foreground) / 0.06)',
   bgSurface: 'hsl(var(--foreground) / 0.03)',
-  bgInput: 'hsl(var(--foreground) / 0.05)',
-  primary: 'hsl(var(--accent))',
-  primaryLight: 'hsl(var(--accent) / 0.15)',
-  textPrimary: 'hsl(var(--foreground) / 0.92)',
-  textSecondary: 'hsl(var(--foreground) / 0.6)',
-  textMuted: 'hsl(var(--foreground) / 0.4)',
-  border: 'hsl(var(--foreground) / 0.06)',
+  bgInput: 'hsl(var(--card))',
+  primary: 'hsl(var(--primary))',
+  primaryLight: 'hsl(var(--primary) / 0.15)',
+  textPrimary: 'hsl(var(--foreground))',
+  textSecondary: 'hsl(var(--muted-foreground))',
+  textMuted: 'hsl(var(--muted-foreground))',
+  border: 'hsl(var(--border))',
   success: 'hsl(var(--success))',
   danger: 'hsl(var(--destructive))',
   warning: 'hsl(var(--warning))',
@@ -246,11 +246,11 @@ export default function PortalDashboard() {
       {!isLoading && error && (
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
-            <p className="text-sm mb-3" style={{ color: theme.danger }}>{tx(error)}</p>
+            <p className="text-sm mb-3" style={{ color: 'hsl(var(--danger-text))' }}>{tx(error)}</p>
             <button
               onClick={fetchDashboardData}
               className="px-4 py-2 rounded-lg text-sm font-medium"
-              style={{ background: theme.primaryLight, color: theme.primary }}
+              style={{ background: theme.primaryLight, color: 'hsl(var(--primary-text))' }}
             >
               {tx('Retry')}
             </button>
@@ -281,7 +281,7 @@ export default function PortalDashboard() {
                   className="p-2 rounded-lg"
                   style={{ background: theme.primaryLight }}
                 >
-                  <span style={{ color: theme.primary }}><Icon className="h-5 w-5" /></span>
+                  <span style={{ color: 'hsl(var(--primary-text))' }}><Icon className="h-5 w-5" /></span>
                 </div>
                 <span className="text-sm font-medium" style={{ color: theme.textSecondary }}>
                   {tx(metric.title)}
@@ -292,10 +292,10 @@ export default function PortalDashboard() {
               </p>
               <div className="flex items-center gap-1.5">
                 {metric.changeType === 'positive' && (
-                  <ArrowTrendingUpIcon className="h-3.5 w-3.5" style={{ color: theme.success }} />
+                  <ArrowTrendingUpIcon className="h-3.5 w-3.5" style={{ color: 'hsl(var(--success-text))' }} />
                 )}
                 {metric.changeType === 'negative' && (
-                  <ArrowTrendingDownIcon className="h-3.5 w-3.5" style={{ color: theme.danger }} />
+                  <ArrowTrendingDownIcon className="h-3.5 w-3.5" style={{ color: 'hsl(var(--danger-text))' }} />
                 )}
                 <span
                   className="text-xs"
@@ -328,7 +328,7 @@ export default function PortalDashboard() {
       >
         <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: `1px solid ${theme.border}` }}>
           <div className="flex items-center gap-2">
-            <MegaphoneIcon className="h-5 w-5" style={{ color: theme.primary }} />
+            <MegaphoneIcon className="h-5 w-5" style={{ color: 'hsl(var(--primary-text))' }} />
             <h2 className="text-lg font-semibold" style={{ color: theme.textPrimary }}>
               {tx('Recent Campaigns')}
             </h2>
@@ -389,7 +389,7 @@ export default function PortalDashboard() {
               <div className="text-sm text-end" style={{ color: theme.textPrimary }}>
                 {campaign.spend}
               </div>
-              <div className="text-sm text-end font-medium" style={{ color: theme.primary }}>
+              <div className="text-sm text-end font-medium" style={{ color: 'hsl(var(--primary-text))' }}>
                 {campaign.roas}
               </div>
               <div className="text-sm text-end" style={{ color: theme.textPrimary }}>
@@ -416,11 +416,11 @@ export default function PortalDashboard() {
           className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors duration-200"
           style={{
             background: theme.primary,
-            color: '#000',
+            color: 'hsl(var(--primary-foreground))',
             boxShadow: `0 0 20px ${theme.primaryLight}`,
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.boxShadow = `0 0 30px hsl(var(--accent) / 0.35)`;
+            e.currentTarget.style.boxShadow = `0 0 30px hsl(var(--primary) / 0.35)`;
             e.currentTarget.style.transform = 'translateY(-1px)';
           }}
           onMouseLeave={(e) => {
@@ -451,7 +451,7 @@ export default function PortalDashboard() {
                   className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
                   style={{ background: `${theme.success}20` }}
                 >
-                  <CheckCircleIcon className="h-6 w-6" style={{ color: theme.success }} />
+                  <CheckCircleIcon className="h-6 w-6" style={{ color: 'hsl(var(--success-text))' }} />
                 </div>
                 <h3 className="text-xl font-semibold mb-2" style={{ color: theme.textPrimary }}>
                   {tx('Request Submitted')}
@@ -606,7 +606,7 @@ export default function PortalDashboard() {
                     className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
                       background: theme.primary,
-                      color: '#000',
+                      color: 'hsl(var(--primary-foreground))',
                     }}
                     onMouseEnter={(e) => {
                       if (requestForm.description.trim()) {

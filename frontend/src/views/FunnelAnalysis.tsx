@@ -133,7 +133,7 @@ export default function FunnelAnalysis() {
           <label className="block text-sm text-muted-foreground mb-2">{tx('Steps (in order)')}</label>
           {steps.map((s, i) => (
             <div key={i} className="flex gap-2 mb-2">
-              <span className="text-muted-foreground/60 w-6 text-center pt-2">{i + 1}</span>
+              <span className="text-muted-foreground w-6 text-center pt-2">{i + 1}</span>
               <select
                 value={s}
                 onChange={(e) => updateStep(i, e.target.value)}
@@ -171,7 +171,7 @@ export default function FunnelAnalysis() {
           <button
             onClick={analyze}
             disabled={loading || steps.filter(Boolean).length < 2}
-            className="mt-4 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+            className="mt-4 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-6 py-2 rounded-full font-medium flex items-center gap-2 transition-colors"
           >
             {loading ? (
               <ArrowPathIcon className="w-5 h-5 animate-spin" />

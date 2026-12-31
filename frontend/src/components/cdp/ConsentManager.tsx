@@ -137,7 +137,7 @@ export function ConsentManager() {
           </button>
           <button
             onClick={() => handleExportConsent()}
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2"
+            className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
             {tx('Export All')}
@@ -177,10 +177,10 @@ export function ConsentManager() {
                       className={cn(
                         'text-xs px-2 py-0.5 rounded-full',
                         stat.grant_rate >= 70
-                          ? 'bg-green-500/10 text-green-600'
+                          ? 'bg-success/10 text-success'
                           : stat.grant_rate >= 50
-                            ? 'bg-yellow-500/10 text-yellow-600'
-                            : 'bg-red-500/10 text-red-600'
+                            ? 'bg-warning/10 text-warning'
+                            : 'bg-danger/10 text-danger'
                       )}
                     >
                       {stat.grant_rate.toFixed(1)}%
@@ -191,11 +191,11 @@ export function ConsentManager() {
                     {tx('of {{total_profiles}} profiles', { total_profiles: stat.total_profiles.toLocaleString() })}
                   </div>
                   <div className="mt-2 flex items-center gap-2 text-xs">
-                    <span className="flex items-center gap-1 text-green-600">
+                    <span className="flex items-center gap-1 text-success">
                       <CheckCircle className="w-3 h-3" />
                       {stat.granted}
                     </span>
-                    <span className="flex items-center gap-1 text-red-600">
+                    <span className="flex items-center gap-1 text-danger">
                       <XCircle className="w-3 h-3" />
                       {stat.revoked}
                     </span>
@@ -311,12 +311,12 @@ export function ConsentManager() {
                       </td>
                       <td className="px-4 py-3">
                         {profile.granted ? (
-                          <span className="flex items-center gap-1 text-green-600">
+                          <span className="flex items-center gap-1 text-success">
                             <CheckCircle className="w-4 h-4" />
                             {tx('Granted')}
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 text-red-600">
+                          <span className="flex items-center gap-1 text-danger">
                             <XCircle className="w-4 h-4" />
                             {tx('Revoked')}
                           </span>
@@ -367,11 +367,11 @@ export function ConsentManager() {
           </div>
           <div>
             <span className="text-muted-foreground">{tx('Audit Trail:')}</span>
-            <span className="ms-2 text-green-600 font-medium">{tx('Enabled')}</span>
+            <span className="ms-2 text-success font-medium">{tx('Enabled')}</span>
           </div>
           <div>
             <span className="text-muted-foreground">{tx('Auto-Expiry:')}</span>
-            <span className="ms-2 text-green-600 font-medium">{tx('Enabled (24 months)')}</span>
+            <span className="ms-2 text-success font-medium">{tx('Enabled (24 months)')}</span>
           </div>
         </div>
       </div>

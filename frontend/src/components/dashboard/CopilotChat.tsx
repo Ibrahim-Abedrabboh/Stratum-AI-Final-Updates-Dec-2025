@@ -20,13 +20,13 @@ import { tx } from '@/i18n/tx';
 
 function DataCard({ card }: { card: CopilotDataCard }) {
   const statusColors: Record<string, string> = {
-    healthy: 'text-emerald-600',
-    degraded: 'text-amber-600',
-    critical: 'text-red-600',
-    low: 'text-emerald-600',
-    moderate: 'text-blue-600',
-    elevated: 'text-amber-600',
-    high: 'text-red-600',
+    healthy: 'text-success',
+    degraded: 'text-warning',
+    critical: 'text-danger',
+    low: 'text-success',
+    moderate: 'text-info',
+    elevated: 'text-warning',
+    high: 'text-danger',
   };
   const valueColor = card.status
     ? statusColors[card.status] || 'text-foreground'
@@ -41,7 +41,7 @@ function DataCard({ card }: { card: CopilotDataCard }) {
           <span
             className={cn(
               'text-[10px] font-semibold flex items-center',
-              card.change >= 0 ? 'text-emerald-600' : 'text-red-500'
+              card.change >= 0 ? 'text-success' : 'text-danger'
             )}
           >
             {card.change >= 0 ? (
@@ -86,7 +86,7 @@ function MessageBubble({ msg }: { msg: CopilotMessage }) {
         {isUser ? (
           <User className="w-3.5 h-3.5 text-primary" />
         ) : (
-          <Bot className="w-3.5 h-3.5 text-white" />
+          <Bot className="w-3.5 h-3.5 text-foreground" />
         )}
       </div>
       <div
@@ -121,9 +121,9 @@ function MessageBubble({ msg }: { msg: CopilotMessage }) {
                   key={`${c.source_path}-${i}`}
                   className="flex items-baseline gap-1.5 text-[11px] text-muted-foreground"
                 >
-                  <span className="font-mono text-muted-foreground/70 tabular-nums">{i + 1}.</span>
+                  <span className="font-mono text-muted-foreground tabular-nums">{i + 1}.</span>
                   <span className="font-medium text-foreground/80 truncate">{c.title}</span>
-                  <span className="font-mono text-muted-foreground/70 truncate ms-auto">
+                  <span className="font-mono text-muted-foreground truncate ms-auto">
                     {tx(c.source_path.replace(/^docs\//, ''))}
                   </span>
                 </li>
@@ -315,7 +315,7 @@ export function CopilotChat() {
           aria-label={tx('Open AI Copilot')}
         >
           <Sparkles className="w-6 h-6 group-hover:rotate-12 transition-transform" />
-          <span className="absolute -top-1 -end-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white" />
+          <span className="absolute -top-1 -end-1 w-3 h-3 bg-success rounded-full border-2 border-foreground" />
         </button>
       )}
 
@@ -365,11 +365,11 @@ export function CopilotChat() {
             {chatMutation.isPending && (
               <div className="flex gap-2.5">
                 <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-                  <Bot className="w-3.5 h-3.5 text-white" />
+                  <Bot className="w-3.5 h-3.5 text-primary-foreground" />
                 </div>
                 <div className="bg-muted/50 border border-border/50 rounded-2xl rounded-ss-md px-4 py-3">
                   <div className="flex items-center gap-1.5">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-500" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
                     <span className="text-xs text-muted-foreground">{tx('Analyzing your data...')}</span>
                   </div>
                 </div>
@@ -390,7 +390,7 @@ export function CopilotChat() {
 
           {/* Input */}
           <form onSubmit={handleSubmit} className="px-4 py-3 border-t bg-card">
-            <div className="flex items-center gap-2 bg-muted/30 rounded-xl border border-border/50 px-3 py-1.5 focus-within:border-violet-400 focus-within:ring-1 focus-within:ring-violet-400/30 transition-colors">
+            <div className="flex items-center gap-2 bg-muted/30 rounded-xl border border-border/50 px-3 py-1.5 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30 transition-colors">
               <MessageSquare className="w-4 h-4 text-muted-foreground flex-shrink-0" />
               <input
                 ref={inputRef}
@@ -408,7 +408,7 @@ export function CopilotChat() {
                 aria-label={tx('Send message')}
                 className={cn(
                   'p-1.5 rounded-lg transition-colors',
-                  input.trim() ? 'text-violet-600 hover:bg-violet-100' : 'text-muted-foreground/40'
+                  input.trim() ? 'text-primary hover:bg-primary/15' : 'text-muted-foreground'
                 )}
               >
                 <Send className="w-4 h-4" />

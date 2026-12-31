@@ -32,8 +32,8 @@ export default function VerifyEmail() {
         <AuthLeftPanel />
         <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
           <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
-            <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-6">
-              <AlertTriangle className="w-6 h-6 text-red-400" />
+            <div className="w-16 h-16 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle className="w-6 h-6 text-danger" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
               {tx('Invalid verification link')}
@@ -43,7 +43,7 @@ export default function VerifyEmail() {
             </p>
             <Link
               to="/login"
-              className="block w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 text-center"
+              className="block w-full bg-primary text-primary-foreground font-semibold rounded-full py-3 hover:brightness-110 transition-colors duration-200 text-center"
             >
               {tx('Back to login')}
             </Link>
@@ -80,8 +80,8 @@ export default function VerifyEmail() {
         <AuthLeftPanel />
         <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
           <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-6 h-6 text-emerald-400" />
+            <div className="w-16 h-16 rounded-full bg-success/10 border border-success/20 flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-6 h-6 text-success" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
               {tx('Email verified')}
@@ -91,7 +91,7 @@ export default function VerifyEmail() {
             </p>
             <Link
               to="/login"
-              className="inline-flex items-center justify-center gap-2 w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200"
+              className="inline-flex items-center justify-center gap-2 w-full bg-primary text-primary-foreground font-semibold rounded-full py-3 hover:brightness-110 transition-colors duration-200"
             >
               {tx('Continue to dashboard')}
               <ArrowRight className="rtl-flip w-4 h-4" />
@@ -108,8 +108,8 @@ export default function VerifyEmail() {
       <AuthLeftPanel />
       <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
         <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
-          <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-6">
-            <AlertTriangle className="w-6 h-6 text-red-400" />
+          <div className="w-16 h-16 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center mx-auto mb-6">
+            <AlertTriangle className="w-6 h-6 text-danger" />
           </div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">
             {tx('Verification failed')}
@@ -120,7 +120,7 @@ export default function VerifyEmail() {
           <div className="space-y-4">
             <Link
               to="/signup"
-              className="block w-full bg-gradient-to-r from-primary to-secondary text-background font-semibold rounded-lg py-3 hover:brightness-110 transition-colors duration-200 text-center"
+              className="block w-full bg-primary text-primary-foreground font-semibold rounded-full py-3 hover:brightness-110 transition-colors duration-200 text-center"
             >
               {tx('Create account')}
             </Link>
@@ -161,12 +161,12 @@ export default function VerifyEmail() {
                       : tx('Send verification')}
                 </button>
                 {resendMutation.isError && (
-                  <p className="text-xs text-red-400">
+                  <p className="text-xs text-danger">
                     {tx(resendMutation.error?.message) || tx('Failed to resend verification.')}
                   </p>
                 )}
                 {resendMutation.isSuccess && (
-                  <p className="text-xs text-emerald-400">
+                  <p className="text-xs text-success">
                     {tx('Verification sent. Check your inbox.')}
                   </p>
                 )}

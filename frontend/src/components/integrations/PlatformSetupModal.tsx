@@ -5,6 +5,7 @@
  * each integration platform. Opens when user clicks a platform card.
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { useState, useEffect, useRef } from 'react';
 import {
   XMarkIcon,
@@ -37,7 +38,6 @@ export interface PlatformCredentialConfig {
   id: string;
   name: string;
   category: 'ad-platform' | 'crm' | 'messaging' | 'analytics' | 'payments' | 'commerce';
-  color: string;
   icon: string; // first letter or emoji
   subtitle: string;
   description: string;
@@ -57,7 +57,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'meta',
     name: 'Meta Ads',
     category: 'ad-platform',
-    color: 'from-blue-500 to-blue-700',
     icon: 'M',
     subtitle: 'Facebook & Instagram Ads',
     description:
@@ -137,7 +136,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'google',
     name: 'Google Ads',
     category: 'ad-platform',
-    color: 'from-green-500 to-blue-500',
     icon: 'G',
     subtitle: 'Google Ads & Enhanced Conversions',
     description:
@@ -219,7 +217,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'tiktok',
     name: 'TikTok Ads',
     category: 'ad-platform',
-    color: 'from-pink-500 to-gray-900',
     icon: 'T',
     subtitle: 'TikTok for Business',
     description:
@@ -305,7 +302,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'snapchat',
     name: 'Snapchat Ads',
     category: 'ad-platform',
-    color: 'from-yellow-400 to-yellow-600',
     icon: 'S',
     subtitle: 'Snapchat Marketing API',
     description:
@@ -376,7 +372,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'hubspot',
     name: 'HubSpot',
     category: 'crm',
-    color: 'from-orange-500 to-orange-700',
     icon: 'H',
     subtitle: 'CRM & Marketing Hub',
     description: 'Sync contacts, companies, and deals between Stratum AI and HubSpot CRM.',
@@ -431,7 +426,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'pipedrive',
     name: 'Pipedrive',
     category: 'crm',
-    color: 'from-emerald-500 to-emerald-700',
     icon: 'P',
     subtitle: 'Sales CRM',
     description: 'Connect Pipedrive to sync deals, contacts, and organizations.',
@@ -469,7 +463,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'whatsapp',
     name: 'WhatsApp Business',
     category: 'messaging',
-    color: 'from-green-500 to-green-700',
     icon: 'W',
     subtitle: 'WhatsApp Cloud API',
     description:
@@ -537,7 +530,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'slack',
     name: 'Slack',
     category: 'messaging',
-    color: 'from-purple-500 to-purple-700',
     icon: 'SL',
     subtitle: 'Team Notifications',
     description:
@@ -578,7 +570,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'stripe',
     name: 'Stripe',
     category: 'payments',
-    color: 'from-violet-500 to-indigo-700',
     icon: '$',
     subtitle: 'Payments & Subscriptions',
     description: 'Manage subscriptions, process payments, and receive webhook events from Stripe.',
@@ -654,7 +645,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'google-analytics',
     name: 'Google Analytics',
     category: 'analytics',
-    color: 'from-orange-500 to-yellow-600',
     icon: 'GA',
     subtitle: 'GA4 Web Analytics',
     description:
@@ -700,7 +690,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'google-tag-manager',
     name: 'Google Tag Manager',
     category: 'analytics',
-    color: 'from-blue-500 to-blue-700',
     icon: 'GT',
     subtitle: 'Tag Management',
     description: 'Manage tracking pixels, conversion tags, and marketing scripts through GTM.',
@@ -737,7 +726,6 @@ export const platformCredentials: PlatformCredentialConfig[] = [
     id: 'shopify',
     name: 'Shopify',
     category: 'commerce',
-    color: 'from-green-500 to-lime-600',
     icon: 'SH',
     subtitle: 'E-commerce Platform',
     description: 'Sync orders, products, and customer data from your Shopify store.',
@@ -852,32 +840,30 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl my-8 rounded-2xl border border-foreground/10 bg-background shadow-2xl"
+        className="w-full max-w-2xl my-8 rounded-2xl border border-border bg-background shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className={cn('relative rounded-t-2xl p-6 bg-gradient-to-r', platform.color)}>
+        <div className="relative rounded-t-2xl border-b border-border bg-card p-5">
           <button
             onClick={onClose}
             aria-label={tx('Close')}
-            className="absolute top-4 end-4 p-1.5 rounded-lg bg-black/20 hover:bg-black/40 transition-colors text-white"
+            className="absolute top-4 end-4 p-1.5 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <XMarkIcon className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 rounded-xl bg-foreground/15 flex items-center justify-center">
-              <span className="text-xl font-bold text-white">{platform.icon}</span>
-            </div>
+            <PlatformLogo platform={platform.name} fallback={platform.icon} className="h-14 w-14 rounded-2xl text-xl" />
             <div>
-              <h2 className="text-xl font-bold text-white">{tx(platform.name)}</h2>
-              <p className="text-sm text-foreground/80">{tx(platform.subtitle)}</p>
+              <h2 className="text-xl font-bold text-foreground">{tx(platform.name)}</h2>
+              <p className="text-sm text-muted-foreground">{tx(platform.subtitle)}</p>
             </div>
           </div>
-          <p className="mt-3 text-sm text-foreground/70">{tx(platform.description)}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{tx(platform.description)}</p>
 
           {/* Auth badge + API version */}
           <div className="flex items-center gap-2 mt-3">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-foreground/15 text-white text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted text-foreground text-xs font-medium">
               <ShieldCheckIcon className="h-3.5 w-3.5" />
               {platform.authMethod === 'oauth'
                 ? tx('OAuth 2.0')
@@ -888,7 +874,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                     : tx('API Key')}
             </span>
             {platform.apiVersion && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-foreground/15 text-white text-xs font-medium">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted text-foreground text-xs font-medium">
                 {tx('API {{apiVersion}}', { apiVersion: platform.apiVersion })}
               </span>
             )}
@@ -902,8 +888,8 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
             className={cn(
               'flex-1 px-4 py-3 text-sm font-medium transition-colors',
               activeTab === 'credentials'
-                ? 'text-white border-b-2 border-primary'
-                : 'text-foreground/50 hover:text-foreground/80'
+                ? 'text-foreground border-b-2 border-primary'
+                : 'text-muted-foreground hover:text-foreground/80'
             )}
           >
             <KeyIcon className="h-4 w-4 inline me-2" />
@@ -914,8 +900,8 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
             className={cn(
               'flex-1 px-4 py-3 text-sm font-medium transition-colors',
               activeTab === 'info'
-                ? 'text-white border-b-2 border-primary'
-                : 'text-foreground/50 hover:text-foreground/80'
+                ? 'text-foreground border-b-2 border-primary'
+                : 'text-muted-foreground hover:text-foreground/80'
             )}
           >
             <InformationCircleIcon className="h-4 w-4 inline me-2" />
@@ -930,7 +916,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               {/* Required Credentials */}
               <div>
                 <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-red-400" />
+                  <span className="w-2 h-2 rounded-full bg-danger" />
                   {tx('Required ({{count}})', { count: requiredFields.length })}
                 </h3>
                 <div className="space-y-3">
@@ -951,7 +937,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
               {optionalFields.length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-gray-400" />
+                    <span className="w-2 h-2 rounded-full bg-muted" />
                     {tx('Optional ({{count}})', { count: optionalFields.length })}
                   </h3>
                   <div className="space-y-3">
@@ -1000,7 +986,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
                     {platform.capiEvents.map((event) => (
                       <span
                         key={event}
-                        className="inline-block px-3 py-1.5 text-xs rounded-full bg-emerald-950/40 text-emerald-400 border border-emerald-800/50"
+                        className="inline-block px-3 py-1.5 text-xs rounded-full bg-success/40 text-success border border-success/50"
                       >
                         {tx(event)}
                       </span>
@@ -1056,7 +1042,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
             href={platform.docsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-foreground/50 hover:text-foreground/80 transition-colors flex items-center gap-1"
+            className="text-sm text-muted-foreground hover:text-foreground/80 transition-colors flex items-center gap-1"
           >
             <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
             {tx('Docs')}
@@ -1071,7 +1057,7 @@ export function PlatformSetupModal({ platform, onClose, onConnect }: PlatformSet
             {onConnect && (
               <button
                 onClick={() => onConnect(platform.id)}
-                className="px-6 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors"
+                className="px-6 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors"
               >
                 {tx('Connect {{name}}', { name: tx(platform.name) })}
               </button>
@@ -1107,18 +1093,18 @@ function CredentialFieldCard({
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-foreground/90">{tx(field.label)}</span>
             {field.required && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 font-medium">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-danger/20 text-danger font-medium">
                 {tx('REQUIRED')}
               </span>
             )}
           </div>
-          <p className="text-xs text-foreground/40 mt-0.5">{tx(field.helpText)}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{tx(field.helpText)}</p>
         </div>
         <div className="flex items-center gap-1">
           {field.type === 'password' && (
             <button
               onClick={onToggleVisibility}
-              className="p-1.5 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-foreground/70 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-foreground/5 text-muted-foreground hover:text-foreground/70 transition-colors"
               title={isVisible ? tx('Hide') : tx('Show')}
             >
               {isVisible ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
@@ -1126,11 +1112,11 @@ function CredentialFieldCard({
           )}
           <button
             onClick={onCopy}
-            className="p-1.5 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-foreground/70 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-foreground/5 text-muted-foreground hover:text-foreground/70 transition-colors"
             title={tx('Copy placeholder')}
           >
             {isCopied ? (
-              <CheckIcon className="h-4 w-4 text-emerald-400" />
+              <CheckIcon className="h-4 w-4 text-success" />
             ) : (
               <ClipboardDocumentIcon className="h-4 w-4" />
             )}
@@ -1151,8 +1137,8 @@ function CredentialFieldCard({
           ))}
         </div>
       ) : (
-        <div className="mt-2 px-3 py-2 rounded-lg bg-black/30 border border-foreground/5">
-          <code className="text-xs text-foreground/50 font-mono">
+        <div className="mt-2 px-3 py-2 rounded-lg bg-black/30 border border-border">
+          <code className="text-xs text-muted-foreground font-mono">
             {field.type === 'password' && !isVisible
               ? field.placeholder.replace(/./g, '•')
               : field.placeholder}

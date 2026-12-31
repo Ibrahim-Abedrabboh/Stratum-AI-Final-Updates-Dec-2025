@@ -57,7 +57,7 @@ export function EmqImpactPanel({
 
   return (
     <div className={cn(
-      'rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden',
+      'rounded-2xl bg-surface-secondary border border-border overflow-hidden',
       className
     )}>
       {/* Header */}
@@ -73,7 +73,7 @@ export function EmqImpactPanel({
             )} />
           </div>
           <div>
-            <h3 className="font-semibold text-white">{tx('Estimated ROAS Impact')}</h3>
+            <h3 className="font-semibold text-foreground">{tx('Estimated ROAS Impact')}</h3>
             <p className="text-sm text-muted-foreground">
               {tx('Based on current data quality')}
             </p>
@@ -139,7 +139,7 @@ export function EmqImpactPanel({
       {showBreakdown && breakdown.length > 0 && (
         <div className="border-t border-foreground/10">
           <div className="p-4">
-            <h4 className="text-sm font-medium text-white mb-3">{tx('Impact by Platform')}</h4>
+            <h4 className="text-sm font-medium text-foreground mb-3">{tx('Impact by Platform')}</h4>
             <div className="space-y-3">
               {breakdown.map((item) => (
                 <div key={item.platform} className="flex items-center justify-between">
