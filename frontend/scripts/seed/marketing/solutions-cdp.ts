@@ -11,12 +11,6 @@ const content_json: SolutionPageContent = {
     ctaText: 'Start Free Trial',
     ctaLink: '/signup',
   },
-  stats: [
-    { value: '2.5M+', label: 'Profiles Unified', description: 'Customer profiles unified across sources.' },
-    { value: '47%', label: 'Higher Match Rate', description: 'Improvement in audience match rate.' },
-    { value: '3.2x', label: 'ROAS Improvement', description: 'Average return on ad spend lift.' },
-    { value: '<100ms', label: 'Sync Latency', description: 'Time to push segments to platforms.' },
-  ],
   features: [
     {
       iconName: 'UserGroupIcon',

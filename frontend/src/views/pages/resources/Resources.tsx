@@ -19,7 +19,6 @@ import {
   DocumentTextIcon,
   NewspaperIcon,
   PlayIcon,
-  PresentationChartBarIcon,
 } from '@heroicons/react/24/outline';
 import { tx } from '@/i18n/tx';
 
@@ -30,13 +29,6 @@ const resourceCategories = [
     icon: BookOpenIcon,
     href: '/docs',
     cta: 'Browse Docs',
-  },
-  {
-    title: 'Case Studies',
-    description: 'Success stories from our customers',
-    icon: PresentationChartBarIcon,
-    href: '/case-studies',
-    cta: 'Read Stories',
   },
   {
     title: 'Blog',
@@ -81,48 +73,21 @@ const fallbackGuides = [
   },
 ];
 
-const fallbackWebinars = [
-  {
-    title: 'Mastering Trust-Gated Automation in 2026',
-    date: 'February 15, 2026',
-    time: '11:00 AM EST',
-    speakers: ['Sarah Chen, VP of Growth', 'Mike Rodriguez, Product Lead'],
-    isUpcoming: true,
-  },
-  {
-    title: 'CDP Best Practices for E-Commerce',
-    date: 'January 28, 2026',
-    time: 'On-Demand',
-    speakers: ['Lisa Park, CDO', 'James Liu, Head of Growth'],
-    isUpcoming: false,
-  },
-  {
-    title: 'Predictive Analytics for Marketing Teams',
-    date: 'January 10, 2026',
-    time: 'On-Demand',
-    speakers: ['Dr. Alex Kim, ML Engineer'],
-    isUpcoming: false,
-  },
-];
-
 const fallbackWhitepapers = [
   {
     title: 'The State of Marketing Automation 2026',
     description: 'Industry report on automation trends and best practices.',
     pages: 42,
-    downloads: '5.2K',
   },
   {
     title: 'Signal Health: A New Framework for Ad Optimization',
     description: 'Technical whitepaper on our signal health methodology.',
     pages: 28,
-    downloads: '3.8K',
   },
   {
     title: 'Privacy-First Customer Data Strategies',
     description: 'How to build effective CDP strategies in a privacy-focused world.',
     pages: 35,
-    downloads: '4.1K',
   },
 ];
 
@@ -139,22 +104,20 @@ export default function ResourcesPage() {
       }))
     : fallbackGuides;
 
-  const webinars = content?.webinars?.length
-    ? content.webinars.map((w) => ({
-        title: w.title,
-        date: w.date,
-        time: w.status === 'upcoming' ? 'TBD' : tx('On-Demand'),
-        speakers: [] as string[],
-        isUpcoming: w.status === 'upcoming',
-      }))
-    : fallbackWebinars;
+  // Events come only from the CMS: never announce one that isn't planned.
+  const webinars = (content?.webinars ?? []).map((w) => ({
+    title: w.title,
+    description: w.description,
+    date: w.date,
+    time: w.status === 'upcoming' ? 'TBD' : tx('On-Demand'),
+    isUpcoming: w.status === 'upcoming',
+  }));
 
   const whitepapers = content?.whitepapers?.length
     ? content.whitepapers.map((wp) => ({
         title: wp.title,
         description: wp.description,
         pages: wp.pages,
-        downloads: '',
       }))
     : fallbackWhitepapers;
 
@@ -170,7 +133,7 @@ export default function ResourcesPage() {
       {/* Category Cards */}
       <section>
         <div className="mkt-wrap">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {resourceCategories.map((cat, i) => (
               <MktCard
                 key={cat.title}
@@ -241,53 +204,54 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      {/* Webinars */}
-      <section className="mkt-top">
-        <div className="mkt-wrap">
-          <MktSectionHeader eyebrow={tx('Watch')} title={tx('Webinars')} />
-          <div className="grid md:grid-cols-3 gap-6">
-            {webinars.map((webinar, i) => (
-              <MktCard
-                key={webinar.title}
-                delay={(i % 3) * 0.05}
-                className={`p-6 flex flex-col ${
-                  webinar.isUpcoming ? 'border-secondary/40' : ''
-                }`}
-              >
-                {webinar.isUpcoming && (
-                  <span className="inline-flex items-center gap-1 self-start text-micro uppercase font-medium px-2 py-1 rounded-full bg-success/15 text-success mb-3">
-                    <CalendarIcon className="w-3 h-3" />
-                    {tx('Upcoming')}
-                  </span>
-                )}
-                <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(webinar.title)}</h3>
-                <p className="text-body text-muted-foreground mb-3">
-                  {tx(webinar.date)} • {tx(webinar.time)}
-                </p>
-                <p className="text-meta uppercase text-muted-foreground mb-4">
-                  {tx('Speakers: {{speakers}}', { speakers: webinar.speakers.join(', ') })}
-                </p>
-                <button
-                  className="mt-auto inline-flex items-center gap-2 self-start text-body font-medium text-secondary hover:gap-3 transition-all"
-                  type="button"
+      {webinars.length > 0 && (
+        <section className="mkt-top">
+          <div className="mkt-wrap">
+            <MktSectionHeader eyebrow={tx('Watch')} title={tx('Webinars')} />
+            <div className="grid md:grid-cols-3 gap-6">
+              {webinars.map((webinar, i) => (
+                <MktCard
+                  key={webinar.title}
+                  delay={(i % 3) * 0.05}
+                  className={`p-6 flex flex-col ${
+                    webinar.isUpcoming ? 'border-secondary/40' : ''
+                  }`}
                 >
-                  {webinar.isUpcoming ? (
-                    <>
-                      <CalendarIcon className="w-4 h-4" />
-                      {tx('Register Now')}
-                    </>
-                  ) : (
-                    <>
-                      <PlayIcon className="w-4 h-4" />
-                      {tx('Watch Recording')}
-                    </>
+                  {webinar.isUpcoming && (
+                    <span className="inline-flex items-center gap-1 self-start text-micro uppercase font-medium px-2 py-1 rounded-full bg-success/15 text-success mb-3">
+                      <CalendarIcon className="w-3 h-3" />
+                      {tx('Upcoming')}
+                    </span>
                   )}
-                </button>
-              </MktCard>
-            ))}
+                  <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(webinar.title)}</h3>
+                  <p className="text-body text-muted-foreground mb-3">
+                    {tx(webinar.date)} • {tx(webinar.time)}
+                  </p>
+                  {webinar.description ? (
+                    <p className="mb-4 text-sm text-muted-foreground">{tx(webinar.description)}</p>
+                  ) : null}
+                  <button
+                    className="mt-auto inline-flex items-center gap-2 self-start text-body font-medium text-secondary hover:gap-3 transition-all"
+                    type="button"
+                  >
+                    {webinar.isUpcoming ? (
+                      <>
+                        <CalendarIcon className="w-4 h-4" />
+                        {tx('Register Now')}
+                      </>
+                    ) : (
+                      <>
+                        <PlayIcon className="w-4 h-4" />
+                        {tx('Watch Recording')}
+                      </>
+                    )}
+                  </button>
+                </MktCard>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Whitepapers */}
       <section className="mkt-top">
@@ -307,7 +271,7 @@ export default function ResourcesPage() {
                 <p className="text-body text-muted-foreground mb-4">{tx(paper.description)}</p>
                 <div className="mt-auto flex items-center justify-between">
                   <span className="text-micro uppercase text-muted-foreground">
-                    {tx('{{pages}} pages{{downloads}}', { pages: paper.pages, downloads: paper.downloads ? tx(' • {{downloads}} downloads', { downloads: paper.downloads }) : '' })}
+                    {tx('{{pages}} pages', { pages: paper.pages })}
                   </span>
                   <button
                     className="inline-flex items-center gap-1 text-body font-medium text-secondary hover:gap-2 transition-all"

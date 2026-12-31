@@ -225,74 +225,6 @@ tailwind.config = {
   /* Bar chart bars (legacy) */
   .bar { background: linear-gradient(180deg, var(--ember) 0%, #B33A0F 100%); border-radius: 4px 4px 0 0; }
 
-  /* Slider drag-hint indicator */
-  .slider-wrap {
-    position: relative;
-    padding-bottom: 22px;
-  }
-  .slider-hint {
-    position: absolute;
-    top: 22px;
-    transform: translateX(-50%);
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 9.5px;
-    color: var(--ember);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-    transition: left 0.05s linear, opacity 0.3s ease;
-    white-space: nowrap;
-  }
-  .slider-hint .material-symbols-outlined {
-    font-size: 14px;
-    font-variation-settings: 'wght' 400;
-  }
-  @keyframes hint-bounce {
-    0%, 100%   { transform: translateX(-50%) translateY(0); }
-    50%        { transform: translateX(-50%) translateY(3px); }
-  }
-  .slider-hint.bounce { animation: hint-bounce 1.6s ease-in-out 3; }
-
-  /* Range input — visible orange thumb consistent across browsers */
-  input[type="range"]#spend-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-    cursor: grab;
-  }
-  input[type="range"]#spend-slider:active { cursor: grabbing; }
-  input[type="range"]#spend-slider::-webkit-slider-runnable-track {
-    height: 6px;
-    background: var(--line2);
-    border-radius: 999px;
-  }
-  input[type="range"]#spend-slider::-moz-range-track {
-    height: 6px;
-    background: var(--line2);
-    border-radius: 999px;
-  }
-  input[type="range"]#spend-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 18px; height: 18px;
-    background: var(--ember);
-    border-radius: 50%;
-    margin-top: -6px;
-    box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.15), 0 2px 8px rgba(255, 90, 31, 0.45);
-    transition: transform 0.15s ease;
-  }
-  input[type="range"]#spend-slider::-webkit-slider-thumb:active { transform: scale(1.12); }
-  input[type="range"]#spend-slider::-moz-range-thumb {
-    width: 18px; height: 18px;
-    background: var(--ember);
-    border: none;
-    border-radius: 50%;
-    box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.15), 0 2px 8px rgba(255, 90, 31, 0.45);
-  }
-
   /* Scroll-triggered line chart animation */
   .line-chart .line-path {
     stroke-dasharray: 1800;
@@ -604,7 +536,7 @@ tailwind.config = {
         </div>
         <div class="text-[11px] font-mono text-micro tracking-widest uppercase">stratum-trust-engine.ai</div>
         <div class="flex items-center gap-1.5 text-[10px] font-mono text-muted">
-          <span class="w-1.5 h-1.5 rounded-full bg-ember pulse-live"></span> LIVE
+          <span class="w-1.5 h-1.5 rounded-full bg-ember "></span> SAMPLE DATA
         </div>
       </div>
 
@@ -725,60 +657,6 @@ tailwind.config = {
   </div>
 </section>
 
-<div class="hairline max-w-content mx-auto"></div>
-
-<!-- ═══════════════════ 5. STATS ═══════════════════ -->
-<section class="section-tight">
-  <div class="max-w-content mx-auto px-6 lg:px-10">
-    <div class="grid md:grid-cols-3 gap-5">
-      <!-- Stat 1 -->
-      <article class="card p-7 flex items-start justify-between gap-6 reveal-up">
-        <div>
-          <div class="text-[64px] font-medium leading-none tracking-[-0.04em]"><span class="text-ember count-up" data-target="3.2" data-decimals="1">3.2</span><span>×</span></div>
-          <div class="mt-3 text-white text-[15px] font-medium">ROAS Improvement</div>
-          <p class="mt-1.5 text-muted text-[14px] leading-relaxed max-w-[260px]">Average lift our customers see in the first 90 days, holdout-tested.</p>
-        </div>
-        <!-- Mini ascending bars -->
-        <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" fill="none">
-          <rect x="6"  y="40" width="8" height="18" fill="#2A2A2A" rx="1.5"/>
-          <rect x="20" y="32" width="8" height="26" fill="#3A3A3A" rx="1.5"/>
-          <rect x="34" y="22" width="8" height="36" fill="#FF8A4A" rx="1.5"/>
-          <rect x="48" y="10" width="8" height="48" fill="#FF5A1F" rx="1.5"/>
-        </svg>
-      </article>
-
-      <!-- Stat 2 -->
-      <article class="card p-7 flex items-start justify-between gap-6 reveal-up delay-1">
-        <div>
-          <div class="text-[64px] font-medium leading-none tracking-[-0.04em]"><span>$</span><span class="text-ember count-up" data-target="42" data-decimals="0">42</span><span>K</span></div>
-          <div class="mt-3 text-white text-[15px] font-medium">Monthly Savings</div>
-          <p class="mt-1.5 text-muted text-[14px] leading-relaxed max-w-[260px]">Average wasted ad spend caught and paused by Trust-Gated Autopilot.</p>
-        </div>
-        <!-- Mini coin/savings glyph -->
-        <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="20" stroke="#2A2A2A" stroke-width="2"/>
-          <circle cx="32" cy="32" r="20" stroke="#FF5A1F" stroke-width="2" stroke-dasharray="125.6" stroke-dashoffset="40" transform="rotate(-90 32 32)"/>
-          <path d="M28 26h6a3 3 0 010 6h-4a3 3 0 000 6h6M32 22v4M32 38v4" stroke="#FF8A4A" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </article>
-
-      <!-- Stat 3 -->
-      <article class="card p-7 flex items-start justify-between gap-6 reveal-up delay-2">
-        <div>
-          <div class="text-[64px] font-medium leading-none tracking-[-0.04em]"><span class="text-ember count-up" data-target="97" data-decimals="0">97</span><span>%</span></div>
-          <div class="mt-3 text-white text-[15px] font-medium">Trust Score</div>
-          <p class="mt-1.5 text-muted text-[14px] leading-relaxed max-w-[260px]">Of decisions execute autonomously — every other one queued for human review.</p>
-        </div>
-        <!-- Mini gauge ring -->
-        <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="22" stroke="#2A2A2A" stroke-width="6"/>
-          <circle cx="32" cy="32" r="22" stroke="#FF5A1F" stroke-width="6" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="4" transform="rotate(-90 32 32)"/>
-        </svg>
-      </article>
-    </div>
-  </div>
-</section>
-
 <!-- ═══════════════════ 6. FEATURES ═══════════════════ -->
 <section id="features" class="section">
   <div class="max-w-content mx-auto px-6 lg:px-10">
@@ -868,7 +746,7 @@ tailwind.config = {
           <!-- Line chart -->
           <div class="card p-5" style="background: #0F0F0F;">
             <div class="flex items-center justify-between mb-4">
-              <div class="text-[11px] text-micro uppercase tracking-widest">Live revenue attribution &middot; 14 days</div>
+              <div class="text-[11px] text-micro uppercase tracking-widest">Revenue attribution &middot; 14 days &middot; sample data</div>
               <div class="text-[11px] font-mono text-ember">+38.4%</div>
             </div>
 
@@ -941,175 +819,6 @@ tailwind.config = {
   </div>
 </section>
 
-<!-- ═══════════════════ 6.5 ROI CALCULATOR ═══════════════════ -->
-<section id="roi" class="section">
-  <div class="max-w-content mx-auto px-6 lg:px-10">
-    <div class="text-center mb-12">
-      <div class="section-sep mb-7 reveal-up">
-        <span class="pill">ROI Calculator</span>
-      </div>
-      <h2 class="reveal-up delay-1 text-white text-[38px] sm:text-[44px] lg:text-[52px] font-medium leading-[1.05] tracking-[-0.02em] max-w-3xl mx-auto">
-        Calculate your<br/>potential <span class="text-ember">ROI</span>.
-      </h2>
-      <p class="mt-5 text-muted text-[16px] max-w-xl mx-auto leading-relaxed">
-        Plug in your real campaign metrics. See projected lift from Trust-Gated Autopilot before you ever connect an account.
-      </p>
-    </div>
-
-    <div class="grid lg:grid-cols-12 gap-5">
-      <!-- LEFT: explainer -->
-      <div class="lg:col-span-5 card p-7 lg:p-9 flex flex-col justify-between">
-        <div class="space-y-7">
-          <div class="flex gap-4">
-            <span class="w-9 h-9 rounded-md flex items-center justify-center shrink-0" style="background: rgba(255,90,31,0.1); border: 1px solid rgba(255,90,31,0.25);">
-              <span class="material-symbols-outlined text-ember" style="font-size:18px;">database</span>
-            </span>
-            <div>
-              <h4 class="text-[15.5px] font-medium mb-1.5">Based on your data</h4>
-              <p class="text-muted text-[14px] leading-relaxed">Enter your campaign metrics to see projected improvements from AI-powered optimization.</p>
-            </div>
-          </div>
-          <div class="flex gap-4">
-            <span class="w-9 h-9 rounded-md flex items-center justify-center shrink-0" style="background: rgba(255,90,31,0.1); border: 1px solid rgba(255,90,31,0.25);">
-              <span class="material-symbols-outlined text-ember" style="font-size:18px;">visibility</span>
-            </span>
-            <div>
-              <h4 class="text-[15.5px] font-medium mb-1.5">Transparent calculations</h4>
-              <p class="text-muted text-[14px] leading-relaxed">No hidden assumptions. Results based on your actual metrics and our optimization algorithms.</p>
-            </div>
-          </div>
-          <div class="flex gap-4">
-            <span class="w-9 h-9 rounded-md flex items-center justify-center shrink-0" style="background: rgba(255,90,31,0.1); border: 1px solid rgba(255,90,31,0.25);">
-              <span class="material-symbols-outlined text-ember" style="font-size:18px;">verified</span>
-            </span>
-            <div>
-              <h4 class="text-[15.5px] font-medium mb-1.5">Holdout-tested</h4>
-              <p class="text-muted text-[14px] leading-relaxed">Lift numbers come from controlled holdouts on real customer accounts — not marketing math.</p>
-            </div>
-          </div>
-        </div>
-        <p class="mt-8 pt-6 border-t border-line text-[12px] text-micro font-mono">avg. customer · 90 days · q4 2025 cohort</p>
-      </div>
-
-      <!-- RIGHT: calculator -->
-      <div class="lg:col-span-7 card p-7 lg:p-9 relative overflow-hidden" style="background: linear-gradient(180deg, #161616 0%, #0F0F0F 100%);">
-        <div class="absolute top-0 right-0 w-40 h-40 rounded-full blur-3xl pointer-events-none" style="background: rgba(255, 90, 31, 0.15);"></div>
-
-        <div class="flex items-center justify-between mb-7 relative z-10">
-          <h3 class="text-[18px] font-medium">See your potential returns</h3>
-          <span class="text-[11px] font-mono text-micro uppercase tracking-widest">Live</span>
-        </div>
-
-        <!-- Slider input -->
-        <div class="space-y-7 relative z-10">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <label class="text-[13px] text-muted">Monthly ad spend</label>
-              <output class="text-[15px] font-mono text-white" id="spend-output">$60,000</output>
-            </div>
-            <div class="slider-wrap">
-              <input
-                id="spend-slider"
-                type="range" min="1000" max="500000" step="1000" value="60000"
-                class="w-full h-1.5 outline-none"
-                oninput="recalc()"
-              />
-              <div class="slider-hint bounce" id="slider-hint">
-                <span class="material-symbols-outlined">swap_horiz</span>
-                <span>drag</span>
-              </div>
-            </div>
-            <div class="mt-1.5 flex justify-between text-[10.5px] font-mono text-micro">
-              <span>$1K</span><span>$100K</span><span>$500K</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-[13px] text-muted block mb-2">Industry</label>
-              <select id="industry" onchange="recalc()" class="w-full bg-ink border border-line rounded-lg px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-ember/50">
-                <option value="1.0">E-commerce</option>
-                <option value="0.95">SaaS</option>
-                <option value="1.1">DTC</option>
-                <option value="0.9">Lead Gen</option>
-                <option value="0.85">Local Services</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[13px] text-muted block mb-2">Current ROAS</label>
-              <select id="roas" onchange="recalc()" class="w-full bg-ink border border-line rounded-lg px-3.5 py-2.5 text-[14px] text-white outline-none focus:border-ember/50">
-                <option value="1.5">1.5×</option>
-                <option value="2.0" selected>2.0×</option>
-                <option value="3.0">3.0×</option>
-                <option value="4.0">4.0×</option>
-                <option value="5.0">5.0×</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Result cards -->
-          <div class="grid grid-cols-2 gap-3 pt-4">
-            <div class="card p-5" style="background: rgba(255, 90, 31, 0.06); border-color: rgba(255, 90, 31, 0.2);">
-              <div class="text-[10.5px] uppercase tracking-widest text-ember mb-2 font-mono">Additional Revenue</div>
-              <div class="text-[28px] font-medium tracking-tight text-white" id="revenue-display">$3,000</div>
-              <div class="text-[11px] text-micro mt-1">per month</div>
-            </div>
-            <div class="card p-5" style="background: rgba(255, 90, 31, 0.06); border-color: rgba(255, 90, 31, 0.2);">
-              <div class="text-[10.5px] uppercase tracking-widest text-ember mb-2 font-mono">Additional Profit</div>
-              <div class="text-[28px] font-medium tracking-tight text-white" id="profit-display">$1,200</div>
-              <div class="text-[11px] text-micro mt-1">per month</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="section">
-  <div class="max-w-content mx-auto px-6 lg:px-10 text-center">
-    <div class="section-sep mb-7 reveal-up">
-      <span class="pill">Enterprise-Grade Security</span>
-    </div>
-    <h2 class="reveal-up delay-1 text-white text-[38px] sm:text-[44px] lg:text-[52px] font-medium leading-[1.05] tracking-[-0.02em] max-w-3xl mx-auto">
-      Your customer data.<br/><span class="text-ember">Locked down</span> by default.
-    </h2>
-    <p class="mt-5 text-muted text-[16px] max-w-xl mx-auto leading-relaxed">
-      SOC 2 Type II, end-to-end encryption, regional data residency, and per-agent permissions on every workspace.
-    </p>
-
-    <!-- Verification modal mockup -->
-    <div class="relative mt-16 inline-block">
-      <div class="absolute inset-0 -m-12 glow-security pointer-events-none"></div>
-      <div class="card p-9 relative z-10 text-left max-w-md" style="background: linear-gradient(180deg, #161616 0%, #0F0F0F 100%);">
-        <div class="flex items-center gap-3 mb-5">
-          <span class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: rgba(255,90,31,0.1); border: 1px solid rgba(255,90,31,0.25);">
-            <span class="material-symbols-outlined text-ember" style="font-size:20px;">lock</span>
-          </span>
-          <div>
-            <div class="text-[15px] font-medium">Verify workspace access</div>
-            <div class="text-[12px] text-micro">Code sent to maya@northstar.tech</div>
-          </div>
-        </div>
-
-        <div class="flex justify-between gap-2 my-7" id="verify-cells">
-          <div class="vc-cell" data-digit="8"><span class="digit">8</span><span class="vc-cursor"></span></div>
-          <div class="vc-cell" data-digit="2"><span class="digit">2</span><span class="vc-cursor"></span></div>
-          <div class="vc-cell" data-digit="4"><span class="digit">4</span><span class="vc-cursor"></span></div>
-          <div class="vc-cell"><span class="digit"></span><span class="vc-cursor"></span></div>
-          <div class="vc-cell"><span class="digit"></span><span class="vc-cursor"></span></div>
-          <div class="vc-cell"><span class="digit"></span><span class="vc-cursor"></span></div>
-        </div>
-
-        <button class="w-full py-3.5 rounded-full font-medium text-[14px]" style="background: var(--ember); color: white; box-shadow: 0 8px 32px rgba(255, 90, 31, 0.3);">Verify access</button>
-        <div class="mt-4 flex items-center justify-between text-[12px] text-micro">
-          <span>Resend code in 0:42</span>
-          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined" style="font-size:13px;">shield_lock</span> SOC 2 Type II</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ═══════════════════ 8. AI MODELS BENTO GRID ═══════════════════ -->
 <section class="section">
   <div class="max-w-content mx-auto px-6 lg:px-10">
@@ -1137,10 +846,6 @@ tailwind.config = {
         <h3 class="text-[17px] font-medium mb-1">ROAS Predictor</h3>
         <p class="text-ember text-[12.5px] font-mono uppercase tracking-wider mb-3">Know ROI Before You Spend</p>
         <p class="text-muted text-[14px] leading-relaxed mb-6">ML-powered predictions for Meta, Google, TikTok &amp; Snapchat campaigns with platform-specific baselines.</p>
-        <div class="flex items-center gap-6 pt-5 border-t border-line">
-          <div><div class="text-[18px] font-medium tracking-tight">94<span class="text-muted text-[13px]">%</span></div><div class="text-[10px] text-micro uppercase tracking-widest mt-0.5 font-mono">accuracy</div></div>
-          <div><div class="text-[18px] font-medium tracking-tight">23<span class="text-muted text-[13px]">ms</span></div><div class="text-[10px] text-micro uppercase tracking-widest mt-0.5 font-mono">latency</div></div>
-        </div>
       </article>
 
       <!-- 2. LTV Predictor -->
@@ -1167,10 +872,6 @@ tailwind.config = {
         <h3 class="text-[17px] font-medium mb-1">Churn Predictor</h3>
         <p class="text-ember text-[12.5px] font-mono uppercase tracking-wider mb-3">Retain Revenue at Risk</p>
         <p class="text-muted text-[14px] leading-relaxed mb-6">Identify at-risk customers with contributing factors and recommended actions, ranked by urgency.</p>
-        <div class="flex items-center gap-6 pt-5 border-t border-line">
-          <div><div class="text-[18px] font-medium tracking-tight">0.89</div><div class="text-[10px] text-micro uppercase tracking-widest mt-0.5 font-mono">roc-auc</div></div>
-          <div><div class="text-[18px] font-medium tracking-tight">87<span class="text-muted text-[13px]">%</span></div><div class="text-[10px] text-micro uppercase tracking-widest mt-0.5 font-mono">precision</div></div>
-        </div>
       </article>
 
       <!-- 4. Conversion Predictor -->
@@ -1182,10 +883,6 @@ tailwind.config = {
         <h3 class="text-[17px] font-medium mb-1">Conversion Predictor</h3>
         <p class="text-ember text-[12.5px] font-mono uppercase tracking-wider mb-3">Prioritize High-Intent Audiences</p>
         <p class="text-muted text-[14px] leading-relaxed mb-6">Predict conversion likelihood per campaign with platform-specific baselines and behavioral signals.</p>
-        <div class="flex items-center gap-6 pt-5 border-t border-line">
-          <div><div class="text-[18px] font-medium tracking-tight">91<span class="text-muted text-[13px]">%</span></div><div class="text-[10px] text-micro uppercase tracking-widest mt-0.5 font-mono">accuracy</div></div>
-          <div><div class="text-[18px] font-medium tracking-tight">12</div><div class="text-[10px] text-micro uppercase tracking-widest mt-0.5 font-mono">features</div></div>
-        </div>
       </article>
 
       <!-- 5. Creative Lifecycle -->
@@ -1224,10 +921,6 @@ tailwind.config = {
       <div class="flex items-center gap-2">
         <span class="w-1.5 h-1.5 rounded-full bg-ember pulse-live"></span>
         <span>Hybrid inference (local + cloud)</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined" style="font-size:14px;">schedule</span>
-        <span>&lt;50ms average latency</span>
       </div>
       <div class="flex items-center gap-2">
         <span>Powered by</span>
@@ -1342,93 +1035,21 @@ tailwind.config = {
 </footer>
 
 <script>
-  // ROI Calculator
-  function recalc() {
-    const slider   = document.getElementById('spend-slider');
-    const spend    = parseInt(slider.value, 10);
-    const industry = parseFloat(document.getElementById('industry').value);
-    const roas     = parseFloat(document.getElementById('roas').value);
-
-    // Format spend
-    document.getElementById('spend-output').textContent =
-      '$' + spend.toLocaleString();
-
-    // Reposition the drag-hint to follow the thumb
-    const hint = document.getElementById('slider-hint');
-    if (hint) {
-      const min = parseFloat(slider.min);
-      const max = parseFloat(slider.max);
-      const pct = ((spend - min) / (max - min)) * 100;
-      hint.style.left = pct + '%';
-    }
-
-    // Stratum's lift model
-    const upliftFactor      = 0.30 * industry;
-    const additionalRevenue = spend * roas * upliftFactor;
-    const additionalProfit  = additionalRevenue * 0.40;
-
-    document.getElementById('revenue-display').textContent =
-      '$' + Math.round(additionalRevenue).toLocaleString();
-    document.getElementById('profit-display').textContent =
-      '$' + Math.round(additionalProfit).toLocaleString();
-  }
-  // Stop the hint's attention-bounce after the user touches the slider
-  document.addEventListener('DOMContentLoaded', () => {
-    const slider = document.getElementById('spend-slider');
-    const hint = document.getElementById('slider-hint');
-    if (slider && hint) {
-      slider.addEventListener('pointerdown', () => hint.classList.remove('bounce'), { once: true });
-    }
-  });
-  // Initial render
-  if (document.readyState !== 'loading') recalc();
-  else document.addEventListener('DOMContentLoaded', recalc);
-
-  // Reset count-up elements to 0 before they animate (avoids final-value flash)
-  document.querySelectorAll('.count-up').forEach(el => {
-    const decimals = parseInt(el.dataset.decimals, 10) || 0;
-    el.textContent = (0).toFixed(decimals);
-  });
-
   // ─── SCROLL-TRIGGERED ANIMATIONS ────────────────────────────────
-  // One observer for chart bars, reveal-ups, and stat counters.
+  // One observer for charts and reveal-ups.
   // Threshold: 0.15 = fires once 15% of element is visible (reliable).
-
-  function animateCount(el) {
-    const target   = parseFloat(el.dataset.target);
-    const decimals = parseInt(el.dataset.decimals, 10) || 0;
-    const duration = 1500;
-    const start    = performance.now();
-    const fmt = (n) => {
-      const fixed = n.toFixed(decimals);
-      // Add thousands separator for ints with many digits (e.g. $42 K stays as "42")
-      return fixed;
-    };
-    function frame(now) {
-      const elapsed = now - start;
-      const t = Math.min(elapsed / duration, 1);
-      // Ease-out cubic
-      const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = fmt(target * eased);
-      if (t < 1) requestAnimationFrame(frame);
-      else el.textContent = fmt(target);
-    }
-    requestAnimationFrame(frame);
-  }
 
   const animObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       const el = entry.target;
       el.classList.add('in-view');
-      // If this is a stat counter, kick off the count animation
-      if (el.classList.contains('count-up')) animateCount(el);
       animObserver.unobserve(el);
     });
   }, { threshold: 0.15 });
 
   // Observe everything that should animate on scroll
-  document.querySelectorAll('.line-chart, .reveal-up, .count-up')
+  document.querySelectorAll('.line-chart, .reveal-up')
     .forEach(el => animObserver.observe(el));
 
   // ─── LIVE ACTIVITY STREAM ──────────────────────────────────────

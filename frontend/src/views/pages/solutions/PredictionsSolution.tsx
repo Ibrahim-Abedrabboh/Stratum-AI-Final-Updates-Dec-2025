@@ -46,7 +46,6 @@ const fallbackFeatures = [
     title: 'Churn Prediction',
     description:
       'Identify at-risk customers before they leave. Get actionable retention recommendations.',
-    accuracy: '94%',
   },
   {
     icon: CurrencyDollarIcon,
@@ -54,25 +53,22 @@ const fallbackFeatures = [
     title: 'LTV Forecasting',
     description:
       'Predict customer lifetime value at acquisition. Optimize acquisition spend accordingly.',
-    accuracy: '91%',
   },
   {
     icon: ArrowTrendingUpIcon,
     iconName: 'ArrowTrendingUpIcon',
     title: 'Revenue Forecasting',
     description: 'Accurate revenue predictions based on historical patterns and market signals.',
-    accuracy: '89%',
   },
   {
     icon: LightBulbIcon,
     iconName: 'LightBulbIcon',
     title: 'Next-Best-Action',
     description: 'AI-powered recommendations for the optimal next engagement for each customer.',
-    accuracy: '87%',
   },
 ];
 
-/** Predictions surfaced in the hero diagram, with genuine status semantics preserved. */
+/** Example values for the hero diagram, labelled as sample data where they show. */
 const heroPredictions = [
   {
     label: 'High Churn Risk',
@@ -141,10 +137,9 @@ export default function PredictionsSolution() {
   const hero = content?.hero ?? fallbackHero;
   const steps = content?.steps?.length ? content.steps : fallbackSteps;
   const predictions = content?.features?.length
-    ? content.features.map((f, i) => ({
+    ? content.features.map((f) => ({
         ...f,
         icon: iconMap[f.iconName] ?? SparklesIcon,
-        accuracy: fallbackFeatures[i]?.accuracy ?? '',
       }))
     : fallbackFeatures;
 
@@ -165,6 +160,7 @@ export default function PredictionsSolution() {
         secondary={{ label: 'Explore the CDP', href: '/solutions/cdp' }}
       >
         <MktCard className="mt-7 max-w-xl p-5 text-start">
+          <p className="mb-4 text-sm text-muted-foreground">{tx('Sample data')}</p>
           <div className="space-y-4">
             {heroPredictions.map((p) => {
               const tone = toneClasses[p.tone];
@@ -201,14 +197,7 @@ export default function PredictionsSolution() {
                     <pred.icon className="w-6 h-6 text-secondary" />
                   </div>
                   <div className="flex-1">
-                    <div className="flex items-center justify-between gap-3 mb-2">
-                      <h3 className="text-h3 text-foreground font-semibold">{tx(pred.title)}</h3>
-                      {pred.accuracy ? (
-                        <span className="text-meta font-semibold px-2 py-1 rounded bg-success/10 text-success">
-                          {tx('{{accuracy}} accuracy', { accuracy: pred.accuracy })}
-                        </span>
-                      ) : null}
-                    </div>
+                    <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(pred.title)}</h3>
                     <p className="text-body text-muted-foreground leading-relaxed">
                       {tx(pred.description)}
                     </p>
