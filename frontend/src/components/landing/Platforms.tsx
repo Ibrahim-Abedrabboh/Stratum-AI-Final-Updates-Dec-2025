@@ -30,7 +30,7 @@ export function Platforms() {
                 className="w-16 h-16 rounded-xl flex items-center justify-center transition-colors duration-base"
                 style={{ backgroundColor: `${platform.color}15` }}
               >
-                <platform.icon className="w-8 h-8" style={{ color: platform.color }} />
+                <platform.icon className="w-6 h-6" style={{ color: platform.color }} />
               </div>
               <span className="text-meta text-muted-foreground group-hover:text-white transition-colors">
                 {tx(platform.name)}

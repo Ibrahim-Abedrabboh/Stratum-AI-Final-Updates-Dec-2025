@@ -376,7 +376,7 @@ export default function ConnectPlatforms() {
       {/* Empty state */}
       {filteredPlatforms.length === 0 && (
         <div className="text-center py-12 text-foreground/40">
-          <MagnifyingGlassIcon className="h-10 w-10 mx-auto mb-3 opacity-30" />
+          <MagnifyingGlassIcon className="h-7 w-7 mx-auto mb-3 opacity-30" />
           <p className="text-sm">{tx('No integrations match your search.')}</p>
         </div>
       )}

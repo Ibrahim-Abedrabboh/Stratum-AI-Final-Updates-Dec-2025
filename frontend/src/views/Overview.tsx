@@ -82,7 +82,7 @@ import { tx } from '@/i18n/tx'
    ═══════════════════════════════════════════════════════════════ */
 function Sparkline({ positive = true }: { positive?: boolean }) {
   return (
-    <div className="h-10 w-full relative overflow-hidden">
+    <div className="h-7 w-full relative overflow-hidden">
       <svg viewBox="0 0 120 40" className="w-full h-full" preserveAspectRatio="none">
         <defs>
           <linearGradient id={`spark-${positive}`} x1="0" y1="0" x2="0" y2="1">

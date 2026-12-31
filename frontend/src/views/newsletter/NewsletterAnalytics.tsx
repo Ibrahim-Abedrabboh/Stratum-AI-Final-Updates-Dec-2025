@@ -86,7 +86,7 @@ function LoadingSkeleton() {
       {/* Header skeleton */}
       <div className="space-y-2">
         <div className="h-5 w-32 bg-foreground/[0.06] rounded" />
-        <div className="h-8 w-64 bg-foreground/[0.06] rounded" />
+        <div className="h-6 w-64 bg-foreground/[0.06] rounded" />
         <div className="h-4 w-48 bg-foreground/[0.06] rounded" />
       </div>
 
@@ -97,7 +97,7 @@ function LoadingSkeleton() {
             key={i}
             className="bg-muted border border-foreground/[0.08] rounded-2xl p-5 space-y-3"
           >
-            <div className="h-10 w-10 bg-foreground/[0.06] rounded-full" />
+            <div className="h-7 w-7 bg-foreground/[0.06] rounded-full" />
             <div className="h-7 w-16 bg-foreground/[0.06] rounded" />
             <div className="h-4 w-20 bg-foreground/[0.06] rounded" />
           </div>
@@ -108,7 +108,7 @@ function LoadingSkeleton() {
       <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6 space-y-4">
         <div className="h-6 w-40 bg-foreground/[0.06] rounded" />
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-10 bg-foreground/[0.06] rounded" />
+          <div key={i} className="h-6 bg-foreground/[0.06] rounded" />
         ))}
       </div>
     </div>
@@ -131,7 +131,7 @@ function StatCard({
   return (
     <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-5">
       <div className="flex items-center justify-between mb-3">
-        <div className="h-10 w-10 rounded-full bg-primary/15 flex items-center justify-center">
+        <div className="h-7 w-7 flex-shrink-0 rounded-full bg-primary/15 flex items-center justify-center">
           <Icon className="h-5 w-5 text-primary" />
         </div>
       </div>
@@ -319,7 +319,7 @@ export default function NewsletterAnalytics() {
                   </div>
 
                   {/* Bar */}
-                  <div className="flex-1 h-9 bg-foreground/[0.04] rounded-lg overflow-hidden">
+                  <div className="flex-1 h-6 bg-foreground/[0.04] rounded-lg overflow-hidden">
                     <div
                       className="h-full rounded-lg flex items-center px-3 transition-[width] duration-500"
                       style={{

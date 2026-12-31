@@ -253,14 +253,14 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
         <button
           onClick={() => updateConfig({ enabled: !config.enabled })}
           className={cn(
-            'relative w-12 h-6 rounded-full transition-colors',
+            'relative w-12 h-5 flex-shrink-0 rounded-full transition-colors',
             config.enabled ? 'bg-primary' : 'bg-muted'
           )}
         >
           <span
             className={cn(
               'absolute top-1 start-1 w-4 h-4 rounded-full bg-white transition-transform',
-              config.enabled && 'translate-x-6 rtl:-translate-x-6'
+              config.enabled && 'translate-x-5 rtl:-translate-x-5'
             )}
           />
         </button>
@@ -289,7 +289,7 @@ export function SlackIntegration({ initialConfig, onSave }: SlackIntegrationProp
             >
               <div
                 className={cn(
-                  'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+                  'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
                   config.notifications[option.key] ? 'bg-primary/10' : 'bg-muted'
                 )}
               >

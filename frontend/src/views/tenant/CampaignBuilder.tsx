@@ -886,7 +886,7 @@ export default function CampaignBuilder() {
                     <div key={asset.id} className="relative aspect-square rounded-lg overflow-hidden bg-muted">
                       {asset.type === 'video' ? (
                         <div className="w-full h-full flex items-center justify-center">
-                          <VideoCameraIcon className="h-8 w-8 text-muted-foreground" />
+                          <VideoCameraIcon className="h-6 w-6 text-muted-foreground" />
                         </div>
                       ) : (
                         <img
@@ -957,7 +957,7 @@ export default function CampaignBuilder() {
           >
             <div
               className={cn(
-                'flex items-center justify-center h-10 w-10 rounded-full border-2 transition-colors',
+                'flex items-center justify-center h-7 w-7 flex-shrink-0 rounded-full border-2 transition-colors',
                 index < currentStep && 'bg-primary border-primary text-primary-foreground',
                 index === currentStep && 'border-primary text-primary',
                 index > currentStep && 'border-muted-foreground text-muted-foreground'

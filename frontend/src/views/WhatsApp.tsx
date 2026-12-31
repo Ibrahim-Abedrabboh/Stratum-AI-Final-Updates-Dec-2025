@@ -941,7 +941,7 @@ export function WhatsApp() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-green-600 mx-auto mb-4" />
+          <Loader2 className="w-6 h-6 animate-spin text-green-600 mx-auto mb-4" />
           <p className="text-muted-foreground">{tx('Loading WhatsApp data...')}</p>
         </div>
       </div>
@@ -1277,7 +1277,7 @@ export function WhatsApp() {
               >
                 <ArrowLeft className="rtl-flip w-5 h-5" />
               </button>
-              <div className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center">
+              <div className="w-7 h-7 flex-shrink-0 rounded-full bg-green-500/10 flex items-center justify-center">
                 <span className="text-green-500 font-medium">
                   {(selectedConversation.contact.display_name || selectedConversation.contact.phone_number).charAt(0).toUpperCase()}
                 </span>
@@ -1490,7 +1490,7 @@ export function WhatsApp() {
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <div className={cn(
-                            'w-10 h-10 rounded-full flex items-center justify-center',
+                            'w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center',
                             isSelected ? 'bg-green-500 text-white' : 'bg-green-500/10'
                           )}>
                             <span className={cn('font-medium', !isSelected && 'text-green-500')}>
@@ -1905,7 +1905,7 @@ export function WhatsApp() {
                       className="hidden"
                     />
                     <Upload className={cn(
-                      'w-10 h-10 mx-auto mb-3',
+                      'w-7 h-7 mx-auto mb-3',
                       isDragging ? 'text-green-500' : 'text-muted-foreground'
                     )} />
                     <p className="text-sm font-medium mb-1">
@@ -1975,7 +1975,7 @@ export function WhatsApp() {
                         >
                           <div className="flex items-center gap-3">
                             <div className={cn(
-                              'w-8 h-8 rounded-full flex items-center justify-center',
+                              'w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center',
                               contact.isValid ? 'bg-green-500/10' : 'bg-red-500/10'
                             )}>
                               {contact.isValid ? (

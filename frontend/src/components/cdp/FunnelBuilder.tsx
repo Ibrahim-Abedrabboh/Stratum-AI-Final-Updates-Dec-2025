@@ -567,7 +567,7 @@ function FunnelAnalysisView({ funnel, onBack }: FunnelAnalysisViewProps) {
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
+                      <div className="w-6 h-6 flex-shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
                         {step.step}
                       </div>
                       <div>
@@ -796,7 +796,7 @@ export function FunnelBuilder() {
       {/* Funnels list */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : filteredFunnels.length === 0 ? (
         <div className="text-center py-12 bg-card border rounded-xl">

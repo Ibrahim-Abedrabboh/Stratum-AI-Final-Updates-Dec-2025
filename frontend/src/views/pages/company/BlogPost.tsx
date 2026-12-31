@@ -36,7 +36,7 @@ export default function BlogPost() {
         <section className="py-20">
           <div className="max-w-3xl mx-auto px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-8 bg-foreground/10 rounded w-3/4 mb-4" />
+              <div className="h-6 bg-foreground/10 rounded w-3/4 mb-4" />
               <div className="h-4 bg-foreground/10 rounded w-1/2 mb-8" />
               <div className="space-y-4">
                 {[...Array(8)].map((_, i) => (
@@ -121,12 +121,12 @@ export default function BlogPost() {
                   <img
                     src={post.author.avatar_url}
                     alt={post.author.name}
-                    className="w-10 h-10 rounded-full object-cover"
+                    className="w-7 h-7 rounded-full object-cover"
                     loading="lazy"
                     decoding="async"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+                  <div className="w-7 h-7 flex-shrink-0 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center">
                     <UserIcon className="w-5 h-5 text-secondary" />
                   </div>
                 )}
@@ -195,7 +195,7 @@ export default function BlogPost() {
                   />
                 ) : (
                   <div className="w-16 h-16 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center">
-                    <UserIcon className="w-8 h-8 text-secondary" />
+                    <UserIcon className="w-6 h-6 text-secondary" />
                   </div>
                 )}
                 <div>

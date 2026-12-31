@@ -356,7 +356,7 @@ function ProfileCard({ profile, onView }: ProfileCardProps) {
     <div className="p-4 rounded-xl border bg-card hover:shadow-md transition-colors">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+          <div className="w-7 h-7 flex-shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
             <User className="w-5 h-5 text-primary" />
           </div>
           <div>
@@ -653,7 +653,7 @@ export function ProfileSearch() {
           {/* Profile grid */}
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
             </div>
           ) : profiles.length === 0 ? (
             <div className="text-center py-12 bg-card border rounded-xl">
@@ -716,7 +716,7 @@ export function ProfileSearch() {
               {/* Profile header */}
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-8 h-8 text-primary" />
+                  <User className="w-6 h-6 text-primary" />
                 </div>
                 <div>
                   <div className="text-lg font-semibold">

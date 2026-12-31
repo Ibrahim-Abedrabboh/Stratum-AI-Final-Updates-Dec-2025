@@ -192,7 +192,7 @@ export function GoalTrackingCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="relative w-10 h-10 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="relative w-7 h-7 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Target className="w-5 h-5 text-teal-500" />
           </div>
           <div>

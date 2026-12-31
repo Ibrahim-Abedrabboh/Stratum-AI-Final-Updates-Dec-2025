@@ -89,7 +89,7 @@ export default function ConsoleLayout() {
         <span>{tx('Back to dashboard')}</span>
       </NavLink>
       <div className="flex items-center gap-3 pt-1">
-        <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+        <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-xs font-semibold text-primary font-mono">{getUserInitials()}</span>
         </div>
         <div className="flex-1 min-w-0">
@@ -181,7 +181,7 @@ export default function ConsoleLayout() {
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                   )}
                 >
-                  <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <div className="h-6 w-6 flex-shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                     <span className="text-xs font-semibold text-primary font-mono">
                       {getUserInitials()}
                     </span>

@@ -60,7 +60,7 @@ function RecommendationRow({ rec }: { rec: CampaignBudgetInsight }) {
         onClick={() => setExpanded(!expanded)}
         className="w-full p-3 flex items-center gap-3 text-start"
       >
-        <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0', config.bg)}>
+        <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0', config.bg)}>
           <ActionIcon className={cn('w-4 h-4', config.color)} />
         </div>
         <div className="min-w-0 flex-1">
@@ -180,7 +180,7 @@ export function PredictiveBudgetCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-violet-50 border border-violet-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="w-7 h-7 rounded-lg bg-violet-50 border border-violet-200 flex items-center justify-center flex-shrink-0 mt-0.5">
             <DollarSign className="w-5 h-5 text-violet-500" />
           </div>
           <div>

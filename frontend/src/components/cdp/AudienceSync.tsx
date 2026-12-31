@@ -91,9 +91,9 @@ function PlatformIcon({
 }) {
   const config = PLATFORM_CONFIG[platform];
   const sizeClasses = {
-    sm: 'w-6 h-6 text-xs',
-    md: 'w-8 h-8 text-sm',
-    lg: 'w-10 h-10 text-base',
+    sm: 'w-5 h-5 text-xs',
+    md: 'w-6 h-6 text-sm',
+    lg: 'w-7 h-7 text-base',
   };
 
   return (
@@ -436,7 +436,7 @@ function SyncHistoryPanel({ audienceId, audienceName, onClose }: SyncHistoryPane
       <div className="flex-1 overflow-auto p-4">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : jobs.length === 0 ? (
           <div className="text-center py-12">
@@ -971,7 +971,7 @@ export function AudienceSync() {
       {/* Audiences grid */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : filteredAudiences.length === 0 ? (
         <div className="text-center py-12 bg-card border rounded-xl">

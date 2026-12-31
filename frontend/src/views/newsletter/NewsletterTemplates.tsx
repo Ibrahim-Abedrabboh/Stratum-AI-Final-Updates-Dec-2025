@@ -141,7 +141,7 @@ export default function NewsletterTemplates() {
                   <div className="h-5 bg-foreground/[0.04] rounded-full w-20" />
                   <div className="h-5 bg-foreground/[0.04] rounded-full w-16" />
                 </div>
-                <div className="h-8 bg-foreground/[0.04] rounded-lg w-full mt-2" />
+                <div className="h-6 bg-foreground/[0.04] rounded-lg w-full mt-2" />
               </div>
             </div>
           ))}
@@ -154,7 +154,7 @@ export default function NewsletterTemplates() {
       {!isLoading && filtered.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
-            <InboxIcon className="w-8 h-8 text-foreground/30" />
+            <InboxIcon className="w-6 h-6 text-foreground/30" />
           </div>
           <h3 className="text-lg font-medium text-[rgba(245,245,247,0.92)] mb-1">
             {tx('No templates yet')}
@@ -203,7 +203,7 @@ export default function NewsletterTemplates() {
                       </div>
                     ) : (
                       <div className="flex items-center justify-center h-full">
-                        <EnvelopeIcon className="w-10 h-10 text-foreground/10" />
+                        <EnvelopeIcon className="w-7 h-7 text-foreground/10" />
                       </div>
                     )}
                     {/* Overlay gradient for readability */}
@@ -448,13 +448,13 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
           {mode === 'edit' && (
             <label className="flex items-center gap-3 cursor-pointer">
               <div
-                className={`relative w-10 h-6 rounded-full transition-colors ${
+                className={`relative w-[40px] h-5 flex-shrink-0 rounded-full transition-colors ${
                   form.is_active ? 'bg-primary' : 'bg-muted'
                 }`}
                 onClick={() => set('is_active', !form.is_active)}
               >
                 <div
-                  className={`absolute top-0.5 start-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+                  className={`absolute top-1 start-1 w-4 h-4 bg-white rounded-full transition-transform ${
                     form.is_active ? 'translate-x-4 rtl:-translate-x-4' : ''
                   }`}
                 />

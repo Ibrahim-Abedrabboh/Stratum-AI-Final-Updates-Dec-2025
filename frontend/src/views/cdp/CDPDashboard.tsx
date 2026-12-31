@@ -52,7 +52,7 @@ function StatCard({
         <div className="flex-1">
           <p className="text-sm font-medium text-muted-foreground">{tx(title)}</p>
           {loading ? (
-            <div className="h-8 w-24 bg-muted animate-pulse rounded mt-2" />
+            <div className="h-6 w-24 bg-muted animate-pulse rounded mt-2" />
           ) : (
             <p className="text-2xl font-bold mt-2">{tx(value)}</p>
           )}
@@ -339,7 +339,7 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/profiles"
           className="metric-card info p-4 flex items-center gap-4"
         >
-          <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-blue-500/10 flex items-center justify-center">
             <UserGroupIcon className="h-5 w-5 text-blue-500" />
           </div>
           <div>
@@ -351,7 +351,7 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/segments"
           className="metric-card premium p-4 flex items-center gap-4"
         >
-          <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-purple-500/10 flex items-center justify-center">
             <TagIcon className="h-5 w-5 text-purple-500" />
           </div>
           <div>
@@ -363,7 +363,7 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/events"
           className="metric-card success p-4 flex items-center gap-4"
         >
-          <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-green-500/10 flex items-center justify-center">
             <ClockIcon className="h-5 w-5 text-green-500" />
           </div>
           <div>
@@ -375,7 +375,7 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/identity"
           className="metric-card warning p-4 flex items-center gap-4"
         >
-          <div className="h-10 w-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-orange-500/10 flex items-center justify-center">
             <ShareIcon className="h-5 w-5 text-orange-500" />
           </div>
           <div>
@@ -387,7 +387,7 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/audience-sync"
           className="metric-card active p-4 flex items-center gap-4"
         >
-          <div className="h-10 w-10 rounded-lg bg-pink-500/10 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-pink-500/10 flex items-center justify-center">
             <ArrowUpOnSquareIcon className="h-5 w-5 text-pink-500" />
           </div>
           <div>

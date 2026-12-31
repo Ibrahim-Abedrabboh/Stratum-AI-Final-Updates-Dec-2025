@@ -151,7 +151,7 @@ export function ConsentManager() {
           ? Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="p-4 rounded-xl border bg-card animate-pulse">
                 <div className="h-4 w-24 bg-muted rounded mb-2" />
-                <div className="h-8 w-16 bg-muted rounded" />
+                <div className="h-6 w-16 bg-muted rounded" />
               </div>
             ))
           : stats?.map((stat) => {
@@ -284,7 +284,7 @@ export function ConsentManager() {
               ) : profiles.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">
-                    <Users className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                    <Users className="w-6 h-6 mx-auto mb-2 opacity-50" />
                     {tx('No consent records found.')}
                   </td>
                 </tr>

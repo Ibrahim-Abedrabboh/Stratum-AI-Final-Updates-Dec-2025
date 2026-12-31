@@ -173,7 +173,7 @@ function NodeDetailPanel({ node, onClose }: { node: IdentityGraphNode; onClose: 
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div
-            className={cn('h-10 w-10 rounded-lg flex items-center justify-center', config.color)}
+            className={cn('h-7 w-7 flex-shrink-0 rounded-lg flex items-center justify-center', config.color)}
           >
             <config.icon className="h-5 w-5 text-white" />
           </div>
@@ -389,7 +389,7 @@ export default function CDPIdentityGraph() {
             </div>
           ) : graphLoading ? (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+              <div className="animate-spin h-6 w-6 border-4 border-primary border-t-transparent rounded-full" />
             </div>
           ) : graphData?.nodes && graphData.nodes.length > 0 ? (
             <>
@@ -481,11 +481,11 @@ export default function CDPIdentityGraph() {
             </div>
             <div className="mt-4 pt-4 border-t space-y-2 text-sm">
               <div className="flex items-center gap-2">
-                <div className="h-4 w-8 border-2 border-muted-foreground/50" />
+                <div className="h-4 w-6 border-2 border-muted-foreground/50" />
                 <span className="text-muted-foreground">{tx('High confidence')}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="h-4 w-8 border-2 border-muted-foreground/50 border-dashed" />
+                <div className="h-4 w-6 border-2 border-muted-foreground/50 border-dashed" />
                 <span className="text-muted-foreground">{tx('Low confidence')}</span>
               </div>
             </div>

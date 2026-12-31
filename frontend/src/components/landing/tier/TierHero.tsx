@@ -121,7 +121,7 @@ export function TierHero({ content }: TierHeroProps) {
           <Button
             onClick={handlePrimaryCta}
             size="lg"
-            className={`group bg-gradient-to-r ${gradientClass} hover:opacity-90 text-white font-semibold px-8 py-6 text-lg shadow-lg transition-opacity`}
+            className={`group bg-gradient-to-r ${gradientClass} hover:opacity-90 text-white font-semibold text-lg shadow-lg transition-opacity`}
           >
             {tx(hero.primaryCta)}
             <ArrowRightIcon className="rtl-flip w-5 h-5 ms-2 group-hover:translate-x-1 transition-transform" />
@@ -130,7 +130,7 @@ export function TierHero({ content }: TierHeroProps) {
           <Button
             variant="outline"
             size="lg"
-            className="group border-foreground/20 text-white hover:bg-foreground/10 px-8 py-6 text-lg"
+            className="group border-foreground/20 text-white hover:bg-foreground/10 text-lg"
             onClick={() => navigate('/contact')}
           >
             <PlayIcon className="w-5 h-5 me-2" />

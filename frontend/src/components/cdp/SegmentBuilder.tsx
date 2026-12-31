@@ -664,7 +664,7 @@ export function SegmentBuilder() {
       {/* Segments list */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : filteredSegments.length === 0 ? (
         <div className="text-center py-12 bg-card border rounded-xl">

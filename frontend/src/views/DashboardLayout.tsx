@@ -93,7 +93,7 @@ export default function DashboardLayout() {
 
   const sidebarFooter = (
     <div className="flex items-center gap-3">
-      <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+      <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
         <span className="text-xs font-semibold text-primary font-mono">{getUserInitials()}</span>
       </div>
       <div className="flex-1 min-w-0">

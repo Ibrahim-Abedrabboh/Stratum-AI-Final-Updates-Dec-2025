@@ -345,7 +345,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
     return (
       <div className={`rounded-xl border bg-card shadow-card p-6 ${className}`}>
         <div className="text-center py-8" role="alert">
-          <AlertCircle className="h-8 w-8 text-red-500 mx-auto mb-2" aria-hidden="true" />
+          <AlertCircle className="h-6 w-6 text-red-500 mx-auto mb-2" aria-hidden="true" />
           <p className="text-muted-foreground">{tx('Failed to load insights')}</p>
           <button
             onClick={() => refetch()}

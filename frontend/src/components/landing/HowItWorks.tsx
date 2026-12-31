@@ -58,10 +58,10 @@ export function HowItWorks() {
                 {/* Step number circle */}
                 <div className="relative inline-flex items-center justify-center mb-8">
                   <div className={`w-20 h-20 rounded-2xl ${step.bgColor} flex items-center justify-center`}>
-                    <step.icon className={`w-10 h-10 ${step.color}`} />
+                    <step.icon className={`w-7 h-7 ${step.color}`} />
                   </div>
                   {/* Number badge */}
-                  <div className="absolute -top-2 -end-2 w-8 h-8 rounded-full bg-surface-primary border border-foreground/10 flex items-center justify-center">
+                  <div className="absolute -top-2 -end-2 w-6 h-6 rounded-full bg-surface-primary border border-foreground/10 flex items-center justify-center">
                     <span className="text-meta text-white font-bold">{step.number}</span>
                   </div>
                 </div>

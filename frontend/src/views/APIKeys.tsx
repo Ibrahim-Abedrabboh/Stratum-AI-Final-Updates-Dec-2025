@@ -200,7 +200,7 @@ export default function APIKeys() {
           type="button"
           onClick={() => setCreateOpen(true)}
           className={cn(
-            'h-10 inline-flex items-center gap-2 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium',
+            'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium',
             'transition-opacity hover:brightness-110',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
           )}
@@ -253,7 +253,7 @@ export default function APIKeys() {
               placeholder={tx('e.g. Reporting integration')}
               autoComplete="off"
               className={cn(
-                'mt-1.5 h-10 w-full px-3 rounded-lg bg-card border border-border text-foreground',
+                'mt-1.5 w-full px-3 py-2 rounded-lg bg-card border border-border text-foreground',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             />
@@ -308,7 +308,7 @@ export default function APIKeys() {
               placeholder={tx('No expiry')}
               autoComplete="off"
               className={cn(
-                'mt-1.5 h-10 w-full px-3 rounded-lg bg-card border border-border text-foreground font-mono',
+                'mt-1.5 w-full px-3 py-2 rounded-lg bg-card border border-border text-foreground font-mono',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             />

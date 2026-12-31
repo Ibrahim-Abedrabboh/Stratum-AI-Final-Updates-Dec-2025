@@ -82,7 +82,7 @@ function CategoryCard({
       {/* Icon and Title */}
       <div className="flex items-center gap-3 mb-4">
         <div
-          className={`w-10 h-10 rounded-lg bg-gradient-to-r ${gradientClass} bg-opacity-20 flex items-center justify-center`}
+          className={`w-7 h-7 flex-shrink-0 rounded-lg bg-gradient-to-r ${gradientClass} bg-opacity-20 flex items-center justify-center`}
         >
           <IconComponent className="w-5 h-5 text-white" />
         </div>
@@ -215,7 +215,7 @@ export function TierFeatureGrid({ content }: TierFeatureGridProps) {
           <div className="inline-flex items-center gap-4 px-6 py-4 rounded-2xl bg-gray-900/50 border border-foreground/5">
             <div className="flex -space-x-2">
               {['bg-meta', 'bg-google', 'bg-tiktok', 'bg-snapchat'].map((bg, i) => (
-                <div key={i} className={`w-8 h-8 rounded-full ${bg} border-2 border-gray-900`} />
+                <div key={i} className={`w-6 h-6 rounded-full ${bg} border-2 border-gray-900`} />
               ))}
             </div>
             <div className="text-start">

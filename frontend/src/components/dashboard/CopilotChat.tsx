@@ -325,7 +325,7 @@ export function CopilotChat() {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b bg-primary text-primary-foreground">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-foreground/20 flex items-center justify-center">
+              <div className="w-6 h-6 flex-shrink-0 rounded-full bg-foreground/20 flex items-center justify-center">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>

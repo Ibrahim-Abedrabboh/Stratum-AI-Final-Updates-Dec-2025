@@ -123,7 +123,7 @@ function CampaignRiskRow({ campaign }: { campaign: AtRiskCampaign }) {
         onClick={() => setExpanded(!expanded)}
         className="w-full p-3 flex items-center gap-3 text-start"
       >
-        <div className={cn('w-2 h-8 rounded-full flex-shrink-0', riskColor)} />
+        <div className={cn('w-2 h-6 rounded-full flex-shrink-0', riskColor)} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-foreground truncate">{campaign.campaign_name}</span>
@@ -190,7 +190,7 @@ export function ChurnPreventionCard() {
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
           <div className={cn(
-            'w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border',
+            'w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border',
             data.portfolio_risk_level === 'critical' || data.portfolio_risk_level === 'warning'
               ? 'bg-red-50 border-red-200' : 'bg-emerald-50 border-emerald-200',
           )}>

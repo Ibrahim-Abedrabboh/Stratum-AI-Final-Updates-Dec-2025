@@ -2245,7 +2245,7 @@ function BillingSettings() {
             </div>
           ) : (
             <div className="p-6 text-center text-muted-foreground">
-              <CreditCard className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <CreditCard className="w-6 h-6 mx-auto mb-2 opacity-50" />
               <p>{tx('No billing history available')}</p>
               <p className="text-sm mt-1">{tx('Invoices will appear here once billing is configured')}</p>
             </div>

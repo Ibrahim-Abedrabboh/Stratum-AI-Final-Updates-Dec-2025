@@ -97,7 +97,7 @@ export function KPI({
 
   const renderValue = () => {
     if (loading) {
-      return <div className="h-9 w-32 bg-muted rounded animate-pulse" aria-hidden="true" />;
+      return <div className="h-6 w-32 bg-muted rounded animate-pulse" aria-hidden="true" />;
     }
     if (error) {
       return (

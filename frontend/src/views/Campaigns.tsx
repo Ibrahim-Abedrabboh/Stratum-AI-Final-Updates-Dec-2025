@@ -160,7 +160,7 @@ export function Campaigns() {
   const columns: DataTableColumn<Campaign>[] = [
     {
       id: 'select',
-      className: 'w-10',
+      className: 'w-7',
       header: (
         <input
           type="checkbox"

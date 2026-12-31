@@ -146,7 +146,7 @@ export function FeedbackWidget() {
             {/* ---- Header ---- */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-muted">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+                <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-primary/15 flex items-center justify-center">
                   <Heart className="w-4 h-4 text-primary" />
                 </div>
                 <div>

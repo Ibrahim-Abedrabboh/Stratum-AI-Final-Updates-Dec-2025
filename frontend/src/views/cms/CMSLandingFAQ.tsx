@@ -136,7 +136,7 @@ export default function CMSLandingFAQ() {
       {/* FAQ List */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full" />
+          <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">

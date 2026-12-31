@@ -211,7 +211,7 @@ export default function TenantAuditLog() {
         >
           {logsLoading ? (
             <div className="flex items-center justify-center py-16">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
             </div>
           ) : (
             <div className="overflow-x-auto">

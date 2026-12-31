@@ -673,7 +673,7 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                 </label>
                 {formData.visualizations.length === 0 ? (
                   <div className="text-center py-8 border rounded-lg border-dashed">
-                    <ChartBarIcon className="w-10 h-10 mx-auto text-muted-foreground mb-2" />
+                    <ChartBarIcon className="w-7 h-7 mx-auto text-muted-foreground mb-2" />
                     <p className="text-muted-foreground">{tx('No visualizations added yet')}</p>
                     <p className="text-sm text-muted-foreground">
                       {tx('Click a chart type above to add one')}
@@ -775,14 +775,14 @@ function ReportBuilderModal({ report, isOpen, onClose, onSave }: ReportBuilderMo
                     })
                   }
                   className={cn(
-                    'relative w-12 h-6 rounded-full transition-colors',
+                    'relative w-12 h-5 flex-shrink-0 rounded-full transition-colors',
                     formData.schedule.enabled ? 'bg-primary' : 'bg-muted'
                   )}
                 >
                   <span
                     className={cn(
-                      'absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform',
-                      formData.schedule.enabled ? 'translate-x-6 rtl:-translate-x-6' : ''
+                      'absolute top-1 start-1 w-4 h-4 rounded-full bg-white shadow transition-transform',
+                      formData.schedule.enabled ? 'translate-x-5 rtl:-translate-x-5' : ''
                     )}
                   />
                 </button>
@@ -1070,7 +1070,7 @@ export default function CustomReportBuilder() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-3">
-            <DocumentChartBarIcon className="w-8 h-8 text-primary" />
+            <DocumentChartBarIcon className="w-6 h-6 text-primary" />
             {tx('Custom Report Builder')}
           </h1>
           <p className="text-muted-foreground mt-1">

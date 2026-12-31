@@ -171,7 +171,7 @@ export default function AIHero() {
               }}
             >
               <div
-                className="w-8 h-8 rounded-full flex items-center justify-center"
+                className="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center"
                 style={{ background: 'rgba(0, 199, 190, 0.15)' }}
               >
                 <div className="w-0 h-0 border-s-[8px] border-s-white border-y-[5px] border-y-transparent ms-1" />
@@ -306,7 +306,7 @@ export default function AIHero() {
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-6 h-10 rounded-full border border-foreground/20 flex items-start justify-center p-2"
+            className="w-6 h-7 rounded-full border border-foreground/20 flex items-start justify-center p-2"
           >
             <div className="w-1 h-2 rounded-full bg-foreground/40" />
           </motion.div>

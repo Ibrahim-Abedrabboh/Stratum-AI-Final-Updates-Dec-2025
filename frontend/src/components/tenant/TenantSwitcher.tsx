@@ -222,7 +222,7 @@ export default function TenantSwitcher() {
                 >
                   <div
                     className={cn(
-                      'w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0',
+                      'w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0',
                       isActive ? 'bg-info/20' : 'bg-foreground/5'
                     )}
                   >

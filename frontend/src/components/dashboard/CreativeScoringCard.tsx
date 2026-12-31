@@ -50,7 +50,7 @@ const severityConfig: Record<string, { color: string; bg: string; icon: typeof C
 
 function GradeBadge({ grade, size = 'md' }: { grade: string; size?: 'sm' | 'md' }) {
   const cfg = gradeConfig[grade] || gradeConfig.C;
-  const sz = size === 'sm' ? 'w-8 h-8 text-sm' : 'w-12 h-12 text-xl';
+  const sz = size === 'sm' ? 'w-6 h-6 text-sm' : 'w-12 h-12 text-xl';
   return (
     <div className={`${sz} rounded-xl ${cfg.bg} ${cfg.color} font-black flex items-center justify-center`}>
       {grade}
@@ -201,7 +201,7 @@ export function CreativeScoringCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-purple-50 flex items-center justify-center">
               <Palette className="w-5 h-5 text-purple-600" />
             </div>
             <div>

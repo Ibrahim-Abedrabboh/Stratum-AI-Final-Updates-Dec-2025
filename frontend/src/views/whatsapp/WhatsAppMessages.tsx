@@ -244,7 +244,7 @@ export default function WhatsAppMessages() {
                   {/* Avatar */}
                   <div
                     className={cn(
-                      'w-10 h-10 rounded-full flex items-center justify-center font-medium',
+                      'w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center font-medium',
                       message.direction === 'outbound'
                         ? 'bg-gradient-to-br from-[#25D366] to-[#128C7E]'
                         : 'bg-primary'

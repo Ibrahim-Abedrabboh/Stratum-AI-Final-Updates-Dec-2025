@@ -306,7 +306,7 @@ export default function SuperAdminUsers() {
                 <tr key={user.id} className="hover:bg-neutral-800/30 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-neutral-700 flex items-center justify-center">
+                      <div className="w-7 h-7 flex-shrink-0 rounded-full bg-neutral-700 flex items-center justify-center">
                         <UserIcon className="w-5 h-5 text-neutral-400" />
                       </div>
                       <div>

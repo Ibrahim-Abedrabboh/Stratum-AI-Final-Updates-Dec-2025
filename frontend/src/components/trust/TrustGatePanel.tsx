@@ -132,7 +132,7 @@ export function TrustGatePanel({ tenantId, className }: TrustGatePanelProps) {
         </Card.Header>
         <Card.Body>
           <div className="animate-pulse space-y-3" aria-label={tx('Loading trust gate status')}>
-            <div className="h-8 w-32 rounded-lg bg-muted" />
+            <div className="h-6 w-32 rounded-lg bg-muted" />
             <div className="h-4 w-3/4 rounded bg-muted" />
             <div className="h-4 w-1/2 rounded bg-muted" />
           </div>

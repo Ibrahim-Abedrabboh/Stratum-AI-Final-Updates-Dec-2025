@@ -54,7 +54,7 @@ export default function PortalLayout() {
           <div className="flex items-center justify-between h-16">
             {/* Logo + Brand */}
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
+              <div className="h-6 w-6 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
                 <span className="text-white font-bold text-sm">S</span>
               </div>
               <div>
@@ -97,7 +97,7 @@ export default function PortalLayout() {
               {/* User */}
               <div className="hidden md:flex items-center gap-2">
                 <span className="text-sm text-foreground/60">{user?.name}</span>
-                <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
+                <div className="h-6 w-6 flex-shrink-0 rounded-full bg-primary flex items-center justify-center">
                   <span className="text-white text-xs font-medium">{userInitials}</span>
                 </div>
               </div>

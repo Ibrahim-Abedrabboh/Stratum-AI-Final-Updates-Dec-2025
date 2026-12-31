@@ -143,21 +143,21 @@ export default function TrustEngineSolution() {
             <div className="flex items-center justify-center gap-4">
               <div className="text-center">
                 <div className="w-16 h-16 rounded-xl bg-success/10 border border-success/20 flex items-center justify-center mx-auto mb-2">
-                  <CheckCircleIcon className="w-8 h-8 text-success" />
+                  <CheckCircleIcon className="w-6 h-6 text-success" />
                 </div>
                 <div className="text-micro uppercase text-muted-foreground">{tx('HEALTHY')}</div>
                 <div className="text-micro text-muted-foreground">≥70</div>
               </div>
               <div className="text-center">
                 <div className="w-16 h-16 rounded-xl bg-warning/10 border border-warning/20 flex items-center justify-center mx-auto mb-2">
-                  <ExclamationTriangleIcon className="w-8 h-8 text-warning" />
+                  <ExclamationTriangleIcon className="w-6 h-6 text-warning" />
                 </div>
                 <div className="text-micro uppercase text-muted-foreground">{tx('DEGRADED')}</div>
                 <div className="text-micro text-muted-foreground">40-69</div>
               </div>
               <div className="text-center">
                 <div className="w-16 h-16 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center mx-auto mb-2">
-                  <XCircleIcon className="w-8 h-8 text-destructive" />
+                  <XCircleIcon className="w-6 h-6 text-destructive" />
                 </div>
                 <div className="text-micro uppercase text-muted-foreground">{tx('UNHEALTHY')}</div>
                 <div className="text-micro text-muted-foreground">{'<40'}</div>

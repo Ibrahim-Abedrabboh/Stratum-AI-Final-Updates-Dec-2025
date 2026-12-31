@@ -54,7 +54,7 @@ function NarrativeCard({ narrative }: { narrative: AnomalyNarrative }) {
         onClick={() => setExpanded(!expanded)}
         className="w-full p-4 flex items-start gap-3 text-start"
       >
-        <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-emerald-50' : 'bg-red-50')}>
+        <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-emerald-50' : 'bg-red-50')}>
           {isUp ? <TrendingUp className="w-4.5 h-4.5 text-emerald-600" /> : <TrendingDown className="w-4.5 h-4.5 text-red-500" />}
         </div>
         <div className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ function CorrelationCard({ insight }: { insight: CorrelationInsight }) {
   return (
     <div className={cn('rounded-lg border p-4', sev.border, sev.bg)}>
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-lg bg-foreground/80 border flex items-center justify-center flex-shrink-0">
+        <div className="w-7 h-7 rounded-lg bg-foreground/80 border flex items-center justify-center flex-shrink-0">
           <Link2 className={cn('w-4.5 h-4.5', sev.color)} />
         </div>
         <div className="min-w-0">
@@ -161,7 +161,7 @@ export function AnomalyNarrativesCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="w-7 h-7 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center flex-shrink-0 mt-0.5">
             <AlertTriangle className="w-5 h-5 text-red-500" />
           </div>
           <div>

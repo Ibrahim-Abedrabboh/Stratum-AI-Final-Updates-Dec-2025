@@ -89,14 +89,14 @@ function CampaignDetail() {
         <img
           src={logo}
           alt={platform}
-          className="w-8 h-8 rounded-full"
+          className="w-6 h-6 rounded-full"
           title={tx(platform.charAt(0).toUpperCase() + platform.slice(1))}
         />
       )
     }
     return (
       <div
-        className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold"
+        className="w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center text-white text-sm font-bold"
         style={{ backgroundColor: getPlatformColor(platform) }}
         title={tx(platform.charAt(0).toUpperCase() + platform.slice(1))}
       >

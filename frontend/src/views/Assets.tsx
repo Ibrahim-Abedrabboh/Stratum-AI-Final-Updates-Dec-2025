@@ -455,7 +455,7 @@ export function Assets() {
       {/* Loading State */}
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-16">
-          <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary mb-4" />
           <p className="text-muted-foreground">{tx('Loading assets...')}</p>
         </div>
       )}

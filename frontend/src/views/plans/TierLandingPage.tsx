@@ -37,7 +37,7 @@ export default function TierLandingPage() {
             {/* Logo and Back */}
             <div className="flex items-center gap-6">
               <Link to="/" className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg  flex items-center justify-center">
+                <div className="w-6 h-6 flex-shrink-0 rounded-lg  flex items-center justify-center">
                   <span className="text-white font-bold">S</span>
                 </div>
                 <span className="text-lg text-white font-semibold hidden sm:inline">

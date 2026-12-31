@@ -67,7 +67,7 @@ function ProfileDetailModal({ profileId, onClose }: { profileId: string; onClose
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
         <div className="bg-card rounded-xl p-8">
-          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+          <div className="animate-spin h-6 w-6 border-4 border-primary border-t-transparent rounded-full" />
         </div>
       </div>
     );
@@ -500,7 +500,7 @@ export default function CDPProfiles() {
                   <tr key={profile.id} className="border-b hover:bg-muted/50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
+                        <div className="h-6 w-6 flex-shrink-0 rounded-full bg-primary flex items-center justify-center">
                           <UserCircleIcon className="h-4 w-4 text-white" />
                         </div>
                         <div>

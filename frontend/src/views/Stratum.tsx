@@ -851,7 +851,7 @@ export function Stratum() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <Sparkles className="w-10 h-10 text-muted-foreground/40 mb-3" />
+            <Sparkles className="w-7 h-7 text-muted-foreground/40 mb-3" />
             <p className="text-sm text-muted-foreground">{tx('No insights available yet.')}</p>
           </div>
         )}
@@ -950,7 +950,7 @@ export function Stratum() {
               </ResponsiveContainer>
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-center p-6">
-                <TrendingUp className="w-10 h-10 text-muted-foreground/40 mb-3" />
+                <TrendingUp className="w-7 h-7 text-muted-foreground/40 mb-3" />
                 <p className="text-sm text-muted-foreground max-w-xs">
                   {tx('No forecast data available yet. Connect your ad platforms to see AI-powered revenue predictions.')}
                 </p>
@@ -1045,7 +1045,7 @@ export function Stratum() {
             </div>
           ) : (
             <div className="h-48 flex flex-col items-center justify-center text-center p-6">
-              <Target className="w-10 h-10 text-muted-foreground/40 mb-3" />
+              <Target className="w-7 h-7 text-muted-foreground/40 mb-3" />
               <p className="text-sm text-muted-foreground max-w-xs">
                 {tx('No attribution data available yet. Attribution insights will appear once campaign data is collected.')}
               </p>
@@ -1128,7 +1128,7 @@ export function Stratum() {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <AlertTriangle className="w-10 h-10 text-muted-foreground/40 mb-3" />
+              <AlertTriangle className="w-7 h-7 text-muted-foreground/40 mb-3" />
               <p className="text-sm text-muted-foreground">{tx('No anomalies detected recently.')}</p>
             </div>
           )}

@@ -270,7 +270,7 @@ export default function OnboardingChat({
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border bg-muted">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-lg" style={{  }}>
+            <div className="w-7 h-7 flex-shrink-0 rounded-full bg-primary flex items-center justify-center shadow-lg" style={{  }}>
               <SparklesIcon className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>

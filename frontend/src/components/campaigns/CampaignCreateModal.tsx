@@ -377,7 +377,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
               <div key={step} className="flex items-center">
                 <div
                   className={cn(
-                    'flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium transition-colors',
+                    'flex items-center justify-center w-6 h-6 flex-shrink-0 rounded-full text-sm font-medium transition-colors',
                     index < currentStepIndex
                       ? 'bg-green-500 text-white'
                       : index === currentStepIndex

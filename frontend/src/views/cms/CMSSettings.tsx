@@ -179,13 +179,13 @@ export default function CMSSettings() {
               <p className="text-sm text-foreground/50">{tx('Enable comments on new posts by default')}</p>
             </div>
             <div
-              className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer ${settings.allowComments ? 'bg-purple-600' : 'bg-foreground/10'}`}
+              className={`relative w-12 h-5 flex-shrink-0 ms-3 rounded-full transition-colors cursor-pointer ${settings.allowComments ? 'bg-purple-600' : 'bg-foreground/10'}`}
               onClick={() =>
                 setSettings((s) => ({ ...s, allowComments: !s.allowComments }))
               }
             >
               <div
-                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.allowComments ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'}`}
+                className={`absolute start-0 top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.allowComments ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'}`}
               />
             </div>
           </label>
@@ -196,13 +196,13 @@ export default function CMSSettings() {
               <p className="text-sm text-foreground/50">{tx('Require approval before comments appear')}</p>
             </div>
             <div
-              className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer ${settings.moderateComments ? 'bg-purple-600' : 'bg-foreground/10'}`}
+              className={`relative w-12 h-5 flex-shrink-0 ms-3 rounded-full transition-colors cursor-pointer ${settings.moderateComments ? 'bg-purple-600' : 'bg-foreground/10'}`}
               onClick={() =>
                 setSettings((s) => ({ ...s, moderateComments: !s.moderateComments }))
               }
             >
               <div
-                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.moderateComments ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'}`}
+                className={`absolute start-0 top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.moderateComments ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'}`}
               />
             </div>
           </label>
@@ -213,13 +213,13 @@ export default function CMSSettings() {
               <p className="text-sm text-foreground/50">{tx('Generate RSS feed for published posts')}</p>
             </div>
             <div
-              className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer ${settings.enableRSS ? 'bg-purple-600' : 'bg-foreground/10'}`}
+              className={`relative w-12 h-5 flex-shrink-0 ms-3 rounded-full transition-colors cursor-pointer ${settings.enableRSS ? 'bg-purple-600' : 'bg-foreground/10'}`}
               onClick={() =>
                 setSettings((s) => ({ ...s, enableRSS: !s.enableRSS }))
               }
             >
               <div
-                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.enableRSS ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'}`}
+                className={`absolute start-0 top-1 w-4 h-4 rounded-full bg-white transition-transform ${settings.enableRSS ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'}`}
               />
             </div>
           </label>

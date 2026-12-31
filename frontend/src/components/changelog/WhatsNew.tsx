@@ -387,7 +387,7 @@ export function WhatsNewModal({ isOpen, onClose }: WhatsNewModalProps) {
                           >
                             <div
                               className={cn(
-                                'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+                                'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
                                 bg
                               )}
                             >

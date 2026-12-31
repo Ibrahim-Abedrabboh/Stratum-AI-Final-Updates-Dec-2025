@@ -379,7 +379,7 @@ export default function CustomAutopilotRules() {
     return (
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
           <span className="ms-3 text-muted-foreground">{tx('Loading rules…')}</span>
         </div>
       </div>

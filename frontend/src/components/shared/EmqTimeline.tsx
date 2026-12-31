@@ -136,7 +136,7 @@ export function EmqTimeline({
                 <div className="flex gap-4">
                   {/* Icon */}
                   <div className={cn(
-                    'relative z-10 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center',
+                    'relative z-10 flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center',
                     config.bgColor
                   )}>
                     <Icon className={cn('w-4 h-4', config.color)} />

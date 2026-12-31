@@ -90,7 +90,7 @@ export default function FunnelAnalysis() {
       <div className="max-w-6xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            <FunnelIcon className="w-8 h-8 text-primary" />
+            <FunnelIcon className="w-6 h-6 text-primary" />
             {tx('Funnel Analysis')}
           </h1>
           <p className="text-muted-foreground mt-2">
@@ -190,7 +190,7 @@ export default function FunnelAnalysis() {
 
         {!result && !loading && !error && (
           <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground">
-            <FunnelIcon className="w-10 h-10 mx-auto mb-3 opacity-40" />
+            <FunnelIcon className="w-7 h-7 mx-auto mb-3 opacity-40" />
             <p className="text-sm">
               {tx('Pick at least two steps and a date range, then click Analyze Funnel.')}
             </p>
@@ -230,7 +230,7 @@ export default function FunnelAnalysis() {
                           {step.count.toLocaleString()}
                         </span>
                       </div>
-                      <div className="h-10 bg-muted rounded-lg overflow-hidden relative">
+                      <div className="h-6 bg-muted rounded-lg overflow-hidden relative">
                         <div
                           className={cn(
                             'h-full rounded-lg transition-all flex items-center px-3',

@@ -222,7 +222,7 @@ export function Tenants() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+          <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
           <p className="text-muted-foreground">{tx('Loading tenants...')}</p>
         </div>
       </div>
@@ -492,7 +492,7 @@ function TenantRow({
     <tr className="hover:bg-muted/30 transition-colors">
       <td className="px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-semibold">
+          <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-semibold">
             {tenant.name.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -852,14 +852,14 @@ function FeaturesModal({
               <button
                 onClick={() => toggleFeature(flag.key)}
                 className={cn(
-                  'relative w-12 h-6 rounded-full transition-colors',
+                  'relative w-12 h-5 flex-shrink-0 ms-3 rounded-full transition-colors',
                   features[flag.key] ? 'bg-primary' : 'bg-muted'
                 )}
               >
                 <span
                   className={cn(
-                    'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-                    features[flag.key] ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
+                    'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                    features[flag.key] ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>

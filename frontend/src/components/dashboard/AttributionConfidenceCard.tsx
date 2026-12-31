@@ -171,7 +171,7 @@ function QualityRow({ metric }: { metric: DataQualityMetric }) {
 
   return (
     <div className="flex items-center gap-3 p-3 rounded-xl border hover:bg-muted/30 transition-colors">
-      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${cfg.bg}`}>
+      <div className={`w-6 h-6 flex-shrink-0 rounded-lg flex items-center justify-center ${cfg.bg}`}>
         <Icon className={`w-4 h-4 ${cfg.color}`} />
       </div>
       <div className="flex-1 min-w-0">
@@ -238,7 +238,7 @@ export function AttributionConfidenceCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-blue-50 flex items-center justify-center">
               <Shield className="w-5 h-5 text-blue-600" />
             </div>
             <div>
@@ -305,7 +305,7 @@ export function AttributionConfidenceCard() {
         {tab === 'recommendations' && data.recommendations.map((r, i) => <RecommendationRow key={`${r.title}-${i}`} rec={r} />)}
         {tab === 'recommendations' && data.recommendations.length === 0 && (
           <div className="text-center py-8 text-sm text-muted-foreground/50">
-            <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-400" />
+            <CheckCircle2 className="w-6 h-6 mx-auto mb-2 text-emerald-400" />
             {tx('Attribution data quality is excellent. No actions needed.')}
           </div>
         )}

@@ -46,7 +46,7 @@ function PathRow({ path }: { path: JourneyPath }) {
   return (
     <div className={`border rounded-xl transition-colors ${open ? 'border-foreground/15' : ''}`}>
       <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
-        <div className="w-9 h-9 rounded-lg bg-teal-50 flex items-center justify-center shrink-0">
+        <div className="w-7 h-7 rounded-lg bg-teal-50 flex items-center justify-center shrink-0">
           <Route className="w-4.5 h-4.5 text-teal-600" />
         </div>
         <div className="flex-1 min-w-0">
@@ -77,7 +77,7 @@ function PathRow({ path }: { path: JourneyPath }) {
               return (
                 <div key={i} className="flex items-center gap-1 shrink-0">
                   <div className="flex flex-col items-center gap-1">
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${tp.interaction_type === 'conversion' ? 'bg-emerald-50' : 'bg-muted/30'}`}>
+                    <div className={`w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center ${tp.interaction_type === 'conversion' ? 'bg-emerald-50' : 'bg-muted/30'}`}>
                       <TpIcon className={`w-4.5 h-4.5 ${tp.interaction_type === 'conversion' ? 'text-emerald-600' : 'text-muted-foreground/50'}`} />
                     </div>
                     <span className="text-[10px] font-bold text-muted-foreground">{tp.platform.slice(0, 6)}</span>
@@ -112,7 +112,7 @@ function PathRow({ path }: { path: JourneyPath }) {
 function ContributionRow({ cc }: { cc: ChannelContribution }) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-xl border">
-      <div className="w-8 h-8 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
+      <div className="w-6 h-6 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
         <MapPin className="w-4 h-4 text-muted-foreground/50" />
       </div>
       <div className="flex-1 min-w-0">
@@ -195,7 +195,7 @@ export function JourneyMapCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-teal-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-teal-50 flex items-center justify-center">
               <Route className="w-5 h-5 text-teal-600" />
             </div>
             <div>

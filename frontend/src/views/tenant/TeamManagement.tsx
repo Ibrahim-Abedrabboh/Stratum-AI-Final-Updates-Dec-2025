@@ -69,7 +69,7 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
     <tr className="hover:bg-muted/50 transition-colors">
       <td className="px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
             <span className="text-sm font-medium text-primary">
               {user.full_name?.[0]?.toUpperCase() || user.email[0].toUpperCase()}
             </span>
@@ -280,7 +280,7 @@ export default function TeamManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
       </div>
     )
   }

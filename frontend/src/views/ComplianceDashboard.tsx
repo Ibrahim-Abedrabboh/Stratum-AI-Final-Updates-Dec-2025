@@ -62,7 +62,7 @@ export default function ComplianceDashboard() {
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            <ShieldCheckIcon className="w-8 h-8 text-primary" />
+            <ShieldCheckIcon className="w-6 h-6 text-primary" />
             {tx('Compliance & Governance')}
           </h1>
           <p className="text-gray-400 mt-2">{tx('Audit logs, role-based access control, and data retention policies')}</p>

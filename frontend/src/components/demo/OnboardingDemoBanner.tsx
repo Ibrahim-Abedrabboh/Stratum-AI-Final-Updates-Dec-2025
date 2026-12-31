@@ -50,7 +50,7 @@ export function OnboardingDemoBanner({
         {/* Icon + message */}
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center">
+            <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-amber-500/15 flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-amber-500" />
             </div>
             <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">

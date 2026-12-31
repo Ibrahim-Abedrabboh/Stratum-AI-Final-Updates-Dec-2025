@@ -131,7 +131,7 @@ export default function CMSCategories() {
       {/* Categories Grid */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full" />
+          <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
         </div>
       ) : categories.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
@@ -160,7 +160,7 @@ export default function CMSCategories() {
 
               <div className="flex items-start justify-between mb-3">
                 <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  className="w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center"
                   style={{ backgroundColor: `${cat.color || '#8B5CF6'}20` }}
                 >
                   <TagIcon className="w-5 h-5" style={{ color: cat.color || '#8B5CF6' }} />
@@ -267,7 +267,7 @@ export default function CMSCategories() {
                       key={color}
                       type="button"
                       onClick={() => setFormData((f) => ({ ...f, color }))}
-                      className={`w-8 h-8 rounded-full transition-transform ${formData.color === color ? 'ring-2 ring-white ring-offset-2 ring-offset-neutral-900 scale-110' : 'hover:scale-105'}`}
+                      className={`w-6 h-6 rounded-full transition-transform ${formData.color === color ? 'ring-2 ring-white ring-offset-2 ring-offset-neutral-900 scale-110' : 'hover:scale-105'}`}
                       style={{ backgroundColor: color }}
                     />
                   ))}

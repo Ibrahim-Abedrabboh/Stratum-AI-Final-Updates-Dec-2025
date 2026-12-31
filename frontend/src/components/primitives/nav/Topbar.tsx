@@ -108,7 +108,7 @@ export function Topbar({
             }}
             placeholder={searchPlaceholder}
             className={cn(
-              'w-full h-9 ps-9 pe-3 rounded-full',
+              'w-full py-2 ps-7 pe-3 rounded-full',
               'bg-muted/40 border border-transparent text-body text-foreground',
               'placeholder:text-muted-foreground',
               'transition-colors duration-200',

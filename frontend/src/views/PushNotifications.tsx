@@ -141,7 +141,7 @@ export default function PushNotifications() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center">
               <Bell className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -279,7 +279,7 @@ export default function PushNotifications() {
                 <h3 className="font-semibold mb-4">{tx('Preview')}</h3>
                 <div className="bg-card rounded-2xl p-4 max-w-sm mx-auto">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center shrink-0">
                       <Bell className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -384,7 +384,7 @@ export default function PushNotifications() {
                 className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-rose-500/15 flex items-center justify-center">
+                  <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-rose-500/15 flex items-center justify-center">
                     <Bell className="w-4 h-4 text-rose-400" />
                   </div>
                   <div>

@@ -115,7 +115,7 @@ export default function FeatureFlags() {
             value={tenantId ?? ''}
             onChange={(e) => setTenantId(Number(e.target.value))}
             className={cn(
-              'h-10 px-3 rounded-lg bg-card border border-border text-foreground text-sm',
+              'px-3 py-2 rounded-lg bg-card border border-border text-foreground text-sm',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               'min-w-56'
             )}
@@ -133,7 +133,7 @@ export default function FeatureFlags() {
             onClick={handleSave}
             disabled={!dirty || updateMutation.isPending}
             className={cn(
-              'h-10 inline-flex items-center gap-2 px-4 rounded-lg',
+              'inline-flex items-center gap-2 px-4 py-2 rounded-lg',
               'bg-primary text-primary-foreground text-sm font-medium',
               'transition-opacity disabled:opacity-50 disabled:cursor-not-allowed',
               'hover:brightness-110',
@@ -150,7 +150,7 @@ export default function FeatureFlags() {
             onClick={() => setResetOpen(true)}
             disabled={!tenantId || resetMutation.isPending}
             className={cn(
-              'h-10 inline-flex items-center gap-2 px-4 rounded-lg',
+              'inline-flex items-center gap-2 px-4 py-2 rounded-lg',
               'border border-border text-muted-foreground text-sm',
               'transition-colors hover:text-foreground hover:border-border',
               'disabled:opacity-50 disabled:cursor-not-allowed',
@@ -228,7 +228,7 @@ export default function FeatureFlags() {
                               }))
                             }
                             className={cn(
-                              'h-9 w-28 px-3 rounded-md bg-card border border-border text-foreground text-sm font-mono',
+                              'w-28 px-3 py-2 rounded-md bg-card border border-border text-foreground text-sm font-mono',
                               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                             )}
                           />
@@ -277,15 +277,15 @@ function Toggle({
       aria-label={tx(label)}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+        'relative inline-flex h-5 w-11 flex-shrink-0 items-center rounded-full transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         checked ? 'bg-primary' : 'bg-muted'
       )}
     >
       <span
         className={cn(
-          'inline-block h-5 w-5 transform rounded-full bg-card shadow-sm transition-transform',
-          checked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0.5 rtl:-translate-x-0.5'
+          'inline-block h-4 w-4 transform rounded-full bg-card shadow-sm transition-transform',
+          checked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
         )}
       />
     </button>

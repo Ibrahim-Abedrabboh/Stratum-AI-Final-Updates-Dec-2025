@@ -19,7 +19,7 @@ export function WidgetState({ query, emptyMessage, className }: WidgetStateProps
         aria-label={t('dataState.loading')}
         className={cn('h-full min-h-12 p-4', className)}
       >
-        <div className="h-full min-h-8 animate-pulse rounded bg-muted" />
+        <div className="h-full min-h-6 animate-pulse rounded bg-muted" />
       </div>
     )
   }

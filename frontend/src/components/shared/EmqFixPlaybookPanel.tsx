@@ -120,7 +120,7 @@ export function EmqFixPlaybookPanel({
               <div className="flex items-start gap-4">
                 {/* Priority number */}
                 <div className={cn(
-                  'flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm',
+                  'flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center font-bold text-sm',
                   isCompleted ? 'bg-success/10 text-success' : priority.bgColor,
                   isCompleted ? '' : priority.color
                 )}>

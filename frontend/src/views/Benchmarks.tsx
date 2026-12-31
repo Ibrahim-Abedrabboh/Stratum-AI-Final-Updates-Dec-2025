@@ -557,7 +557,7 @@ export function Benchmarks() {
             </div>
           ) : (
             <div className="text-center py-8">
-              <Globe className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
+              <Globe className="w-7 h-7 mx-auto text-muted-foreground mb-3" />
               <p className="text-sm text-muted-foreground mb-1">{tx('Language breakdown not available')}</p>
               <p className="text-xs text-muted-foreground">{tx('This needs per-language impression and CTR data, which we don\'t collect yet.')}</p>
             </div>
@@ -605,7 +605,7 @@ export function Benchmarks() {
             </div>
           ) : (
             <div className="text-center py-8">
-              <Smartphone className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
+              <Smartphone className="w-7 h-7 mx-auto text-muted-foreground mb-3" />
               <p className="text-sm text-muted-foreground mb-1">{tx('Device breakdown not available')}</p>
               <p className="text-xs text-muted-foreground">{tx('Touchpoints record a device type, but not the impressions and CTR this panel reports.')}</p>
             </div>
@@ -645,7 +645,7 @@ export function Benchmarks() {
           </div>
         ) : (
           <div className="text-center py-8">
-            <Monitor className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
+            <Monitor className="w-7 h-7 mx-auto text-muted-foreground mb-3" />
             <p className="text-sm text-muted-foreground mb-1">{tx('OS breakdown not available')}</p>
             <p className="text-xs text-muted-foreground">{tx('This needs per-OS delivery data, which we don\'t collect yet.')}</p>
           </div>
@@ -688,7 +688,7 @@ export function Benchmarks() {
           </div>
         ) : (
           <div className="text-center py-8">
-            <Globe className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
+            <Globe className="w-7 h-7 mx-auto text-muted-foreground mb-3" />
             <p className="text-sm text-muted-foreground mb-1">{tx('Regional performance not available')}</p>
             <p className="text-xs text-muted-foreground">{tx('Touchpoints record a country, but not the impressions and ROAS this panel reports.')}</p>
           </div>

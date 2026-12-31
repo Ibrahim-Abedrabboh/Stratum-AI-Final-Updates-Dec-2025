@@ -153,7 +153,7 @@ export default function ChangelogPage() {
                 {/* Version header */}
                 <div className="flex items-start gap-4 mb-6">
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border ${
+                    className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 border ${
                       release.type === 'major'
                         ? 'bg-stratum-500 border-secondary/40'
                         : 'bg-secondary/20 border-secondary/40'
