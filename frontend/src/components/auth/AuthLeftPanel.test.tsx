@@ -34,7 +34,7 @@ describe('AuthLeftPanel', () => {
     const logo = screen.getByRole('img', { name: 'Stratum AI' });
     // Plain <a> (not React Router Link) so the browser does a full page
     // load and lands on the figma marketing page, not the SPA route.
-    expect(logo.closest('a')).toHaveAttribute('href', '/landing.html');
+    expect(logo.closest('a')).toHaveAttribute('href', '/');
   });
 
   it('states what the product does', () => {

@@ -116,31 +116,31 @@ export default function CDPSolution() {
 
       <MktHero
         badge={tx(hero.badge)}
-        badgeIcon={UserGroupIcon}
         title={tx(hero.title)}
         highlight={tx(hero.titleHighlight)}
         subtitle={tx(hero.description)}
         primary={{ label: hero.ctaText, href: hero.ctaLink }}
         secondary={{ label: 'Sync audiences', href: '/solutions/audience-sync' }}
       >
-        <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (
             <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
           ))}
         </div>
       </MktHero>
 
-      <section className="pb-24 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('What\'s inside')}
             title={tx('A complete')}
             highlight={tx('data foundation')}
             subtitle={tx('Everything you need to unify, understand, and activate your first-party data — privacy-first.')}
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mkt-bento">
             {features.map((feature, i) => (
               <MktFeatureCard
+                lead={i === 0}
                 key={feature.title}
                 icon={feature.icon}
                 title={tx(feature.title)}

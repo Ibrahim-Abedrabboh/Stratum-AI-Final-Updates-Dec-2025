@@ -158,14 +158,13 @@ export default function PredictionsSolution() {
 
       <MktHero
         badge={tx(hero.badge)}
-        badgeIcon={SparklesIcon}
         title={tx(hero.title)}
         highlight={tx(hero.titleHighlight)}
         subtitle={tx(hero.description)}
         primary={{ label: hero.ctaText, href: hero.ctaLink }}
         secondary={{ label: 'Explore the CDP', href: '/solutions/cdp' }}
       >
-        <MktCard className="mt-16 max-w-xl mx-auto p-6 text-start">
+        <MktCard className="mt-7 max-w-xl p-5 text-start">
           <div className="space-y-4">
             {heroPredictions.map((p) => {
               const tone = toneClasses[p.tone];
@@ -186,8 +185,8 @@ export default function PredictionsSolution() {
       </MktHero>
 
       {/* Prediction Models */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('Prediction models')}
             title={tx('Enterprise-grade')}
@@ -198,7 +197,7 @@ export default function PredictionsSolution() {
             {predictions.map((pred, i) => (
               <MktCard key={pred.title} delay={(i % 2) * 0.05} className="p-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
                     <pred.icon className="w-6 h-6 text-secondary" />
                   </div>
                   <div className="flex-1">
@@ -222,13 +221,13 @@ export default function PredictionsSolution() {
       </section>
 
       {/* How It Works */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('How it works')} title={tx('From data to')} highlight={tx('decisions')} />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {steps.map((item, i) => (
-              <MktCard key={item.step} delay={i * 0.05} className="p-8">
-                <div className="w-11 h-11 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-5">
+              <MktCard key={item.step} delay={i * 0.05} className="p-6">
+                <div className="w-11 h-11 rounded-full bg-muted flex items-center justify-center mb-5">
                   <span className="text-h3 font-semibold text-secondary">{item.step}</span>
                 </div>
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(item.title)}</h3>

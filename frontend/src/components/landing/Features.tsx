@@ -15,7 +15,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useFeatureLayers } from '@/api/cms';
-import { tx } from '@/i18n/tx';
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
+import { MktFeatureCard, MktSectionHeader } from './marketing';
+
+const PLATFORMS = ['Meta', 'Google Ads', 'TikTok', 'Snapchat'];
 
 const ICON_MAP: Record<string, LucideIcon> = {
   BrainIcon: Brain,
@@ -35,7 +38,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 const DEFAULT_FEATURES = [
   {
-    icon: Brain,
+    icon: Layers,
     title: 'Unified Intelligence',
     description:
       'A single command center that unifies your data across every ad platform. No more fragmented dashboards.',
@@ -89,43 +92,27 @@ export function Features() {
   }, [layers]);
 
   return (
-    <section id="product" className="py-24 lg:py-32 bg-background">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Section header */}
-        <div className="text-center mb-16 lg:mb-20">
-          <h2 className="text-display-sm text-foreground mb-4 animate-enter">
-            {tx('Intelligence you can')}{' '}
-            <span className="text-gradient-primary">{tx('trust and scale')}</span>
-          </h2>
-          <p
-            className="text-body text-muted-foreground max-w-2xl mx-auto animate-enter"
-            style={{ animationDelay: '0.1s' }}
-          >
-            {tx('Every feature is designed around partnership — giving you control, transparency, and confidence at every step.')}
-          </p>
-        </div>
-
-        {/* Feature cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <section id="product" className="mkt-section">
+      <div className="mkt-wrap">
+        <MktSectionHeader
+          eyebrow="Product"
+          title="Know why"
+          subtitle="Every feature is designed around partnership — giving you control, transparency, and confidence at every step."
+        />
+        <div className="mkt-bento">
           {features.map((feature, index) => (
-            <div
-              key={feature.title}
-              className="group relative rounded-2xl bg-card border border-border p-8 hover:border-secondary/30 transition-colors duration-200 animate-enter"
-              style={{ animationDelay: `${0.1 + index * 0.05}s` }}
-            >
-              {/* Icon */}
-              <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-6">
-                <feature.icon className="w-6 h-6 text-secondary" />
-              </div>
-
-              {/* Title */}
-              <h3 className="text-h3 text-foreground mb-2">
-                {tx(feature.title)}
-              </h3>
-              <p className="text-body text-muted-foreground leading-relaxed">
-                {tx(feature.description)}
-              </p>
-            </div>
+            <MktFeatureCard key={feature.title} {...feature} lead={index === 0}>
+              {index === 0 ? (
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {PLATFORMS.map((name) => (
+                    <li key={name} className="flex items-center gap-2 rounded-full border border-border py-1.5 pe-4 ps-1.5 text-sm font-medium">
+                      <PlatformLogo platform={name} className="h-[30px] w-[30px] rounded-full" />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </MktFeatureCard>
           ))}
         </div>
       </div>

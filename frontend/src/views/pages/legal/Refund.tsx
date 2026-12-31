@@ -26,7 +26,6 @@ import { ArabicTranslationNotice } from '@/components/landing/ArabicTranslationN
 import { MktHero, MktCard } from '@/components/landing/marketing';
 import { pageSEO, SEO } from '@/components/common/SEO';
 import { sanitizeHtml } from '@/lib/sanitize';
-import { ReceiptRefundIcon } from '@heroicons/react/24/outline';
 import { isArabic, tx } from '@/i18n/tx';
 
 export default function Refund() {
@@ -48,7 +47,6 @@ export default function Refund() {
       {/* Hero Section */}
       <MktHero
         badge={tx('Legal')}
-        badgeIcon={ReceiptRefundIcon}
         title={tx('Refund &')}
         highlight={tx('Cancellation')}
         subtitle={tx('Last updated: December 29, 2026')}
@@ -58,7 +56,7 @@ export default function Refund() {
       {hasCMSContent ? (
         <section className="pb-24">
           <div className="max-w-4xl mx-auto px-6">
-            <MktCard className="p-8 md:p-10">
+            <MktCard className="p-6">
               <div
                 className="space-y-4 text-body text-muted-foreground [&_h2]:text-h2 [&_h2]:text-foreground [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-h3 [&_h3]:text-foreground [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:ps-6 [&_a]:text-secondary"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(page!.content!) }}
@@ -69,7 +67,7 @@ export default function Refund() {
       ) : (
         <section className="pb-24">
           <div className="max-w-4xl mx-auto px-6">
-            <MktCard className="p-8 md:p-10">
+            <MktCard className="p-6">
               <div className="space-y-8">
                 <ArabicTranslationNotice />
                 <section>

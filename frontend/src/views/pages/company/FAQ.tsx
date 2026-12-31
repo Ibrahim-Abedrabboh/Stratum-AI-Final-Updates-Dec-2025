@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { PageLayout } from '@/components/landing/PageLayout';
 import { CTA } from '@/components/landing/CTA';
-import { MktHero, MktSectionHeader, MktCard } from '@/components/landing/marketing';
+import { MktHero, MktCard } from '@/components/landing/marketing';
 import {
   BoltIcon,
   ChartBarIcon,
@@ -209,7 +209,6 @@ export default function FAQ() {
 
       <MktHero
         badge={tx('Help Center')}
-        badgeIcon={QuestionMarkCircleIcon}
         title={tx('Frequently asked')}
         highlight={tx('questions')}
         subtitle={tx('Everything you need to know about Stratum AI.')}
@@ -226,7 +225,7 @@ export default function FAQ() {
 
         {/* Search */}
         <div
-          className="max-w-xl mx-auto relative mt-8 animate-enter"
+          className="relative mt-5 max-w-xl"
           style={{ animationDelay: '0.3s' }}
         >
           <MagnifyingGlassIcon className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -242,8 +241,8 @@ export default function FAQ() {
 
       {/* Category Filter */}
       <section className="pb-8">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-3">
+        <div className="mkt-wrap">
+          <div className="flex flex-wrap gap-3">
             {categories.map((category) => {
               const Icon = category.icon;
               const isSelected = selectedCategory === category.id;
@@ -268,8 +267,8 @@ export default function FAQ() {
       </section>
 
       {/* FAQ Cards Grid */}
-      <section className="pb-24 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           {filteredFaqs.length === 0 ? (
             <div className="text-center py-12">
               <QuestionMarkCircleIcon className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
@@ -288,7 +287,7 @@ export default function FAQ() {
                   <MktCard key={faq.id} delay={(i % 3) * 0.05} className="p-6">
                     {categoryData ? (
                       <div className="mb-3">
-                        <span className="text-meta uppercase text-secondary px-2 py-1 rounded-full bg-secondary/10 border border-secondary/20">
+                        <span className="text-meta uppercase text-secondary px-2 py-1 rounded-full bg-muted">
                           {tx(categoryData.name)}
                         </span>
                       </div>
@@ -306,23 +305,25 @@ export default function FAQ() {
       </section>
 
       {/* Contact CTA */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
-          <MktCard className="p-12">
-            <MktSectionHeader title={tx('Still have')} highlight={tx('questions?')} />
-            <p className="text-body text-muted-foreground max-w-xl mx-auto mb-8 -mt-8">
+      <section className="mkt-top">
+        <div className="max-w-3xl mx-auto px-6 lg:px-8 ">
+          <MktCard className="p-6">
+            <h2 className="mkt-md">
+              {tx('Still have')} {tx('questions?')}
+            </h2>
+            <p className="mkt-lead mb-5 mt-3">
               {tx('Our team is here to help. Reach out and we\'ll get back to you as soon as possible.')}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-wrap gap-3">
               <a
                 href="/contact"
-                className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-stratum-500 text-primary-foreground font-semibold text-body hover:brightness-110 hover:shadow-glow transition-all duration-200"
+                className="mkt-btn mkt-btn-ember"
               >
                 {tx('Contact Support')}
               </a>
               <a
                 href="mailto:sales@stratumai.app"
-                className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-card border border-border text-foreground font-semibold text-body hover:bg-foreground/5 transition-colors duration-200"
+                className="mkt-btn mkt-btn-outline"
               >
                 {tx('Email Us')}
               </a>

@@ -321,7 +321,7 @@ components:
 
 This is the master design file for Stratum AI: the public website, sign-in, the product, the client portal, the console, emails and documents. It replaces every earlier design document. Follow it when you add or change anything a person sees.
 
-**Where the code is today.** The app uses this file's colours and typeface. The primitives, public page layouts and older product screens are still moving over; see [Moving the app](#moving-the-app).
+**Where the code is today.** The app uses this file's colours and typeface. The public pages follow it too. The primitives and older product screens are still moving over; see [Moving the app](#moving-the-app).
 
 - Use the semantic tokens (`bg-card`, `text-foreground`, `text-primary`), the shared primitives and the `Logo` component.
 - `bg-primary` is bright ember. `text-primary` and the status text classes use darker values on light pages so words stay readable. Both come from `frontend/src/index.css`.
@@ -495,6 +495,7 @@ Use the shared primitives in `frontend/src/components/primitives/` before buildi
 - **Card (`Card`):** unpadded by design. Add `p-5` or `p-6`, or use `Card.Header` and `Card.Body`.
 - **KPI (`KPI`):** label, value, change, status. Say what the change is compared with.
 - **Status (`StatusPill`):** a coloured dot and a word. For health and gate states only.
+- **Platform badge (`PlatformLogo`):** the platform's own logo and colours, with its name beside it. Never recolour it to match the theme.
 - **Table (`DataTable`):** numbers aligned to the end with tabular figures, and its own loading, empty and error states.
 - **Confirming risky actions (`ConfirmDrawer`):** show what will change and how much spend it affects before the confirm button. Destructive confirms are red, never ember.
 - **Sidebar (`Sidebar`):** grouped links. The current page has an ember marker and a quiet fill.
@@ -532,9 +533,9 @@ Use the shared primitives in `frontend/src/components/primitives/` before buildi
 Do this in separate, reviewed changes. Each one covers light, dark, English and Arabic.
 
 1. **Tokens:** done.
-2. **Type:** done. Static pages in `frontend/public/` still load their own fonts.
+2. **Type:** done. Older static pages in `frontend/public/`, other than `landing.html`, still load their own fonts.
 3. **Primitives:** buttons, cards, KPI, table, status and sidebar.
-4. **Public pages:** headline style, night and cream sections, feature tiles.
+4. **Public pages:** done. Build them from `frontend/src/components/landing/marketing.tsx`, `PageLayout` and the `mkt-` classes in `frontend/src/index.css`.
 5. **Product screens:** views that don't use the primitives yet.
 
 ### Known issues in the live design
@@ -544,5 +545,6 @@ These are in the app now. Fix them rather than copy them.
 1. Many older screens hard-code greys and greens (`text-gray-400`, `text-green-500`) that are hard to read on cream.
 2. The console Users page is styled for dark only, so its heading nearly disappears in light.
 3. CMS screens still use purple for buttons, toggles and loaders.
-4. Several older static pages in `frontend/public/` have their own fonts, colours and text logos, including `landing-ar.html`, which serves `/ar`.
+4. Several older static pages in `frontend/public/` have their own fonts, colours and text logos. No route uses `landing-ar.html` any more; `/ar` opens the home page in Arabic.
 5. `frontend/src/components/common/SEO.tsx` points to `/og-image.png`, which doesn't exist, so shared links may have no picture.
+6. Case studies, About, plan pages, solution pages, Status and `landing.html` still show customers, quotes, results or uptime figures that nobody has confirmed. Replace or remove them.

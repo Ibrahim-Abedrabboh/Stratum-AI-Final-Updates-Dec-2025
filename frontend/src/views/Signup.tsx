@@ -606,7 +606,7 @@ export default function Signup() {
 
           {/* Mobile wordmark */}
           <div className="lg:hidden mb-8 self-start">
-            <a href="/landing.html" className="inline-flex">
+            <a href="/" className="inline-flex">
               <Logo className="text-white" />
             </a>
           </div>

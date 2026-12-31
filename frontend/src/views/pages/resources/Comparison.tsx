@@ -290,15 +290,14 @@ export default function ComparisonPage() {
     <PageLayout>
       <MktHero
         badge={tx('Compare')}
-        badgeIcon={ChartBarIcon}
         title={tx('How Stratum AI')}
         highlight={tx('compares')}
         subtitle={tx('See how Stratum AI stacks up against other marketing platforms. Trust-gated automation is our unique differentiator.')}
       />
 
       {/* Key Differentiators */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('Why Stratum')} title={tx('What makes us')} highlight={tx('different')} />
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {differentiators.map((diff, i) => (
@@ -315,7 +314,7 @@ export default function ComparisonPage() {
       </section>
 
       {/* Comparison Table */}
-      <section className="py-24 lg:py-28">
+      <section className="mkt-top">
         <div className="max-w-5xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
             eyebrow={tx('Feature Matrix')}

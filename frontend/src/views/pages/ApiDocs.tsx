@@ -108,7 +108,6 @@ export default function ApiDocs() {
 
       <MktHero
         badge={tx('API Documentation')}
-        badgeIcon={CodeBracketIcon}
         title={tx('Build on the')}
         highlight={tx('Stratum API')}
         subtitle={tx('A clean, predictable REST API for signals, automations, the CDP, and audience sync — with SDKs and real-time webhooks.')}
@@ -117,8 +116,8 @@ export default function ApiDocs() {
       />
 
       {/* Quick links */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {quickLinks.map((link, i) => (
               <MktFeatureCard
@@ -134,7 +133,7 @@ export default function ApiDocs() {
       </section>
 
       {/* Endpoints */}
-      <section className="py-24 lg:py-28">
+      <section className="mkt-top">
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
           <MktSectionHeader
             eyebrow={tx('API Reference')}

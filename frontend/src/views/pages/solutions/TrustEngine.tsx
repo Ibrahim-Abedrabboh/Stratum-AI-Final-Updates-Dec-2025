@@ -126,14 +126,13 @@ export default function TrustEngineSolution() {
 
       <MktHero
         badge={tx(hero.badge)}
-        badgeIcon={ShieldCheckIcon}
         title={tx(hero.title)}
         highlight={tx(hero.titleHighlight)}
         subtitle={tx(hero.description)}
         primary={{ label: hero.ctaText, href: hero.ctaLink }}
         secondary={{ label: 'See Signal Health', href: '/features' }}
       >
-        <MktCard className="mt-16 max-w-xl mx-auto p-8">
+        <MktCard className="mt-7 max-w-xl p-5">
           <div className="space-y-6">
             <div className="text-center">
               <SignalIcon className="w-12 h-12 mx-auto mb-2 text-success" />
@@ -168,8 +167,8 @@ export default function TrustEngineSolution() {
       </MktHero>
 
       {/* How it works */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('How it works')}
             title={tx('How the Trust Engine')}
@@ -177,8 +176,8 @@ export default function TrustEngineSolution() {
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {steps.map((step, i) => (
-              <MktCard key={step.step} delay={i * 0.06} className="p-8">
-                <div className="w-11 h-11 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-5">
+              <MktCard key={step.step} delay={i * 0.06} className="p-6">
+                <div className="w-11 h-11 rounded-full bg-muted flex items-center justify-center mb-5">
                   <span className="text-h3 font-semibold text-secondary">{step.step}</span>
                 </div>
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(step.title)}</h3>
@@ -192,8 +191,8 @@ export default function TrustEngineSolution() {
       </section>
 
       {/* Gate Behaviors */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('Gate behaviors')} title={tx('What the')} highlight={tx('gate does')} />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {gateBehaviors.map((gate, i) => (
@@ -219,8 +218,8 @@ export default function TrustEngineSolution() {
       </section>
 
       {/* Benefits */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('Why it matters')}
             title={tx('Why trust-gated')}

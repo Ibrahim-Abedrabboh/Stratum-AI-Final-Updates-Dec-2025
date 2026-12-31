@@ -134,21 +134,21 @@ export default function Pricing() {
       />
 
       {/* Tiers */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             {tiers.map((tier, i) => (
               <MktCard
                 key={tier.name}
                 delay={i * 0.06}
-                className={`relative p-8 ${
+                className={`relative p-6 ${
                   tier.highlighted
-                    ? 'border-secondary/40 shadow-glow lg:-mt-4 lg:mb-4'
+                    ? 'border-secondary/40 lg:-mt-4 lg:mb-4'
                     : ''
                 }`}
               >
                 {tier.highlighted ? (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center px-3 py-1 rounded-full bg-stratum-500 text-primary-foreground text-meta uppercase font-semibold">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center px-3 py-1 rounded-full bg-primary text-primary-foreground text-meta uppercase font-semibold">
                     {tx('Most popular')}
                   </span>
                 ) : null}
@@ -157,7 +157,7 @@ export default function Pricing() {
                   {tx(tier.description)}
                 </p>
                 <div className="mt-6 flex items-baseline gap-1">
-                  <span className="text-display-sm text-foreground font-medium">
+                  <span className="text-[40px] font-bold leading-none tabular-nums">
                     {tx(tier.price)}
                   </span>
                   {tier.period ? (
@@ -168,7 +168,7 @@ export default function Pricing() {
                   to={tier.href}
                   className={`mt-6 inline-flex w-full items-center justify-center px-6 py-3 rounded-full text-body font-semibold transition-all duration-200 ${
                     tier.highlighted
-                      ? 'bg-stratum-500 text-primary-foreground hover:brightness-110 hover:shadow-glow'
+                      ? 'bg-primary text-primary-foreground hover:bg-secondary'
                       : 'bg-card border border-border text-foreground hover:bg-foreground/5'
                   }`}
                 >
@@ -189,7 +189,7 @@ export default function Pricing() {
       </section>
 
       {/* FAQ */}
-      <section className="py-24 lg:py-28">
+      <section className="mkt-top">
         <div className="max-w-3xl mx-auto px-6 lg:px-8">
           <MktSectionHeader eyebrow={tx('FAQ')} title={tx('Questions,')} highlight={tx('answered')} />
           <div className="space-y-4">

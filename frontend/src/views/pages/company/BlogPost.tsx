@@ -32,7 +32,7 @@ export default function BlogPost() {
 
   if (isLoading) {
     return (
-      <PageLayout>
+      <PageLayout plain>
         <section className="py-20">
           <div className="max-w-3xl mx-auto px-6 lg:px-8">
             <div className="animate-pulse">
@@ -52,16 +52,16 @@ export default function BlogPost() {
 
   if (error || !post) {
     return (
-      <PageLayout>
+      <PageLayout plain>
         <section className="py-20">
           <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
-            <h1 className="text-display-sm text-foreground mb-4">{tx('Post Not Found')}</h1>
+            <h1 className="mkt-lg mb-4">{tx('Post Not Found')}</h1>
             <p className="text-body text-muted-foreground mb-8">
               {tx('The blog post you\'re looking for doesn\'t exist or has been removed.')}
             </p>
             <Link
               to="/blog"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-stratum-500 text-primary-foreground font-semibold text-body hover:brightness-110 hover:shadow-glow transition-all duration-200"
+              className="mkt-btn mkt-btn-ember"
             >
               <ArrowLeftIcon className="rtl-flip w-5 h-5" />
               {tx('Back to Blog')}
@@ -73,7 +73,7 @@ export default function BlogPost() {
   }
 
   return (
-    <PageLayout>
+    <PageLayout plain>
       {/* Back Link */}
       <div className="py-6">
         <div className="max-w-3xl mx-auto px-6 lg:px-8">
@@ -106,7 +106,7 @@ export default function BlogPost() {
           </div>
 
           {/* Title */}
-          <h1 className="text-display-sm text-foreground mb-6">{post.title}</h1>
+          <h1 className="mkt-lg mb-5">{post.title}</h1>
 
           {/* Excerpt */}
           {post.excerpt && (
@@ -126,7 +126,7 @@ export default function BlogPost() {
                     decoding="async"
                   />
                 ) : (
-                  <div className="w-7 h-7 flex-shrink-0 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+                  <div className="w-7 h-7 flex-shrink-0 rounded-full bg-muted flex items-center justify-center">
                     <UserIcon className="w-5 h-5 text-secondary" />
                   </div>
                 )}
@@ -183,7 +183,7 @@ export default function BlogPost() {
 
           {/* Author Bio */}
           {post.author && post.author.bio && (
-            <MktCard className="mt-12 p-8">
+            <MktCard className="mt-12 p-6">
               <div className="flex items-start gap-4">
                 {post.author.avatar_url ? (
                   <img
@@ -194,7 +194,7 @@ export default function BlogPost() {
                     decoding="async"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
                     <UserIcon className="w-6 h-6 text-secondary" />
                   </div>
                 )}

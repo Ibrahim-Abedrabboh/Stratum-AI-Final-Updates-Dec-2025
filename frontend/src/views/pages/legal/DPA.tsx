@@ -8,7 +8,6 @@ import { ArabicTranslationNotice } from '@/components/landing/ArabicTranslationN
 import { MktHero, MktCard, MktPrimaryButton, MktSecondaryButton } from '@/components/landing/marketing';
 import { pageSEO, SEO } from '@/components/common/SEO';
 import { sanitizeHtml } from '@/lib/sanitize';
-import { DocumentCheckIcon } from '@heroicons/react/24/outline';
 import { isArabic, tx } from '@/i18n/tx';
 
 export default function DPA() {
@@ -25,7 +24,6 @@ export default function DPA() {
       {/* Hero Section */}
       <MktHero
         badge={tx('Legal')}
-        badgeIcon={DocumentCheckIcon}
         title={tx('Data Processing')}
         highlight={tx('Agreement')}
         subtitle={tx('Last updated: January 15, 2026')}
@@ -35,7 +33,7 @@ export default function DPA() {
       {hasCMSContent ? (
         <section className="pb-24">
           <div className="max-w-4xl mx-auto px-6">
-            <MktCard className="p-8 md:p-10">
+            <MktCard className="p-6">
               <div
                 className="space-y-4 text-body text-muted-foreground [&_h2]:text-h2 [&_h2]:text-foreground [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-h3 [&_h3]:text-foreground [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:ps-6 [&_a]:text-secondary"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(page!.content!) }}
@@ -47,7 +45,7 @@ export default function DPA() {
         <>
           <section className="pb-12 px-6">
             <div className="max-w-4xl mx-auto">
-              <MktCard className="p-8 md:p-10">
+              <MktCard className="p-6">
                 <div className="space-y-8">
                   <ArabicTranslationNotice />
                   <section>
@@ -194,7 +192,7 @@ export default function DPA() {
           {/* Download CTA */}
           <section className="py-12 pb-24 px-6">
             <div className="max-w-4xl mx-auto text-center">
-              <MktCard className="p-8 md:p-12">
+              <MktCard className="p-6">
                 <h2 className="text-h2 text-foreground font-semibold mb-4">{tx('Need a Signed Copy?')}</h2>
                 <p className="text-body text-muted-foreground leading-relaxed mb-6">
                   {tx('Request a pre-signed DPA for your records or contact us for a custom agreement.')}

@@ -60,13 +60,13 @@ export default function Contact() {
             <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center bg-success/10 border border-success/20">
               <CheckCircleIcon className="w-7 h-7 text-success" />
             </div>
-            <h1 className="text-display-xs md:text-display-sm text-foreground mb-4">{tx('Message sent!')}</h1>
+            <h1 className="mkt-lg mb-4">{tx('Message sent!')}</h1>
             <p className="text-body text-muted-foreground mb-8">
               {tx('Thank you for reaching out. We\'ll get back to you as soon as possible.')}
             </p>
             <button
               onClick={() => setSubmitted(false)}
-              className="bg-stratum-500 text-primary-foreground font-semibold rounded-full px-7 py-3.5 hover:brightness-110 hover:shadow-glow transition-all"
+              className="mkt-btn mkt-btn-ember"
             >
               {tx('Send Another Message')}
             </button>
@@ -82,15 +82,14 @@ export default function Contact() {
 
       <MktHero
         badge={tx('Contact Us')}
-        badgeIcon={ChatBubbleLeftRightIcon}
         title={tx('Get in')}
         highlight={tx('touch')}
         subtitle={tx('Have questions? We\'d love to hear from you. Send us a message and we\'ll respond as soon as possible.')}
       />
 
       {/* Contact Info + Form */}
-      <section className="pb-24 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Contact Info */}
             <div className="space-y-6">
@@ -127,7 +126,7 @@ export default function Contact() {
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Support')}</h3>
                 <p className="text-body text-muted-foreground">
                   {tx('For existing customers, visit our')}{' '}
-                  <a href="/help" className="text-secondary hover:underline">
+                  <a href="/faq" className="text-secondary hover:underline">
                     {tx('Help Center')}
                   </a>{' '}
                   {tx('or email')}{' '}
@@ -140,7 +139,7 @@ export default function Contact() {
 
             {/* Contact Form */}
             <div className="lg:col-span-2">
-              <MktCard className="p-8">
+              <MktCard className="p-6">
                 <form onSubmit={handleSubmit}>
                   <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Send us a Message')}</h2>
 
@@ -216,7 +215,7 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={submitContact.isPending}
-                    className="w-full bg-stratum-500 text-primary-foreground font-semibold rounded-full px-7 py-3.5 hover:brightness-110 hover:shadow-glow transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="mkt-btn mkt-btn-ember w-full disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitContact.isPending ? tx('Sending...') : tx('Send Message')}
                   </button>

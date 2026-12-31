@@ -92,13 +92,13 @@ function Block({ block }: { block: DocBlock }) {
 
 function DocNotFound({ slug }: { slug: string }) {
   return (
-    <PageLayout>
+    <PageLayout plain>
       <SEO title={tx('Documentation Not Found')} description={tx('That documentation page could not be found.')} noIndex />
       <section className="py-24 lg:py-32">
         <div className="max-w-2xl mx-auto px-6 text-center">
           <p className="text-meta uppercase text-secondary mb-3">{tx('Documentation')}</p>
-          <h1 className="text-display-xs md:text-display-sm text-foreground mb-4">
-            {tx('We couldn\'t find')} <span className="text-gradient-primary">{tx('that page')}</span>
+          <h1 className="mkt-lg mb-4">
+            {tx('We couldn\'t find')} <span className="mkt-em">{tx('that page')}</span>
           </h1>
           <p className="text-body text-muted-foreground mb-2">
             {tx('There\'s no documentation article at')}
@@ -106,7 +106,7 @@ function DocNotFound({ slug }: { slug: string }) {
           <p className="font-mono text-meta text-foreground/80 mb-8 break-all">{tx('/docs/{{slug}}', { slug })}</p>
           <Link
             to="/docs"
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-stratum-500 text-primary-foreground font-semibold text-body hover:brightness-110 hover:shadow-glow transition-all duration-200"
+            className="mkt-btn mkt-btn-ember"
           >
             <ArrowLeftIcon className="rtl-flip w-5 h-5" />
             {tx('Back to docs')}
@@ -151,14 +151,14 @@ export default function DocArticlePage() {
   const next = nextSlug ? docArticles[nextSlug] : undefined;
 
   return (
-    <PageLayout>
+    <PageLayout plain>
       <SEO
         title={tx('{{title}} — Docs', { title: tx(title) })}
         description={tx(description)}
         url={`https://stratumai.app/docs/${orderSlug}`}
       />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-12 pb-24">
+      <div className="mkt-wrap pt-12 pb-24">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-meta text-muted-foreground mb-8" aria-label={tx('Breadcrumb')}>
           <Link to="/docs" className="hover:text-secondary transition-colors">
@@ -202,7 +202,7 @@ export default function DocArticlePage() {
           {/* Article */}
           <article className="min-w-0 max-w-3xl">
             <p className="text-meta uppercase text-secondary mb-3">{tx(category)}</p>
-            <h1 className="text-display-xs md:text-display-sm text-foreground mb-4">{tx(title)}</h1>
+            <h1 className="mkt-lg mb-4">{tx(title)}</h1>
             {description ? (
               <p className="text-body text-muted-foreground leading-relaxed mb-3">{tx(description)}</p>
             ) : null}

@@ -33,11 +33,11 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
 
       {/* Top: logo + back-home (plain <a> for full page load → figma landing) */}
       <div className="relative z-10 flex items-center justify-between">
-        <a href="/landing.html" className="flex items-center gap-2" aria-label={tx('Stratum AI home')}>
+        <a href="/" className="flex items-center gap-2" aria-label={tx('Stratum AI home')}>
           <Logo className="text-white" />
         </a>
         <a
-          href="/landing.html"
+          href="/"
           className="text-[12px] text-[#9A9A9A] hover:text-white transition-colors flex items-center gap-1"
         >
           {tx('← Back to site')}

@@ -135,7 +135,6 @@ export default function Features() {
 
       <MktHero
         badge={tx('Platform Features')}
-        badgeIcon={SparklesIcon}
         title={tx('Everything you need to')}
         highlight={tx('scale revenue operations')}
         subtitle={tx('From signal-health monitoring to ML-powered predictions, Stratum AI provides the complete toolkit for modern growth teams.')}
@@ -143,17 +142,18 @@ export default function Features() {
         secondary={{ label: 'View Pricing', href: '/pricing' }}
       />
 
-      <section className="pb-24 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('Capabilities')}
             title={tx('One platform,')}
             highlight={tx('every signal')}
             subtitle={tx('Each capability is wired into the same trust layer — so automation only acts on data you can rely on.')}
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mkt-bento">
             {features.map((feature, i) => (
               <MktFeatureCard
+                lead={i === 0}
                 key={feature.title}
                 icon={feature.icon}
                 title={tx(feature.title)}

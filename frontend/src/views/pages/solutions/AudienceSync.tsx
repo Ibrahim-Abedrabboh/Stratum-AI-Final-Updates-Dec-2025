@@ -21,6 +21,7 @@ import {
   CloudArrowUpIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { tx } from '@/i18n/tx';
 
 const fallbackHero = {
@@ -134,16 +135,16 @@ export default function AudienceSyncSolution() {
 
       <MktHero
         badge={tx(hero.badge)}
-        badgeIcon={ArrowPathIcon}
         title={tx(hero.title)}
         highlight={tx(hero.titleHighlight)}
         subtitle={tx(hero.description)}
         primary={{ label: hero.ctaText, href: hero.ctaLink }}
         secondary={{ label: 'Explore the CDP', href: '/solutions/cdp' }}
       >
-        <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {platforms.map((platform, i) => (
-            <MktCard key={platform.name} delay={i * 0.05} className="p-5 text-center">
+            <MktCard key={platform.name} delay={i * 0.05} className="p-5">
+              <PlatformLogo platform={platform.name} className="mb-4 h-[52px] w-[52px]" />
               <p className="text-h3 text-foreground font-semibold">{tx(platform.name)}</p>
               <p className="mt-1 text-meta uppercase text-muted-foreground">
                 {tx(platform.description)}
@@ -154,13 +155,13 @@ export default function AudienceSyncSolution() {
       </MktHero>
 
       {/* How it works */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('How it works')} title={tx('Live in')} highlight={tx('three steps')} />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {steps.map((s, i) => (
-              <MktCard key={s.title} delay={i * 0.06} className="p-8">
-                <div className="w-11 h-11 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-5">
+              <MktCard key={s.title} delay={i * 0.06} className="p-6">
+                <div className="w-11 h-11 rounded-full bg-muted flex items-center justify-center mb-5">
                   <span className="text-h3 font-semibold text-secondary">{s.step}</span>
                 </div>
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(s.title)}</h3>
@@ -174,16 +175,17 @@ export default function AudienceSyncSolution() {
       </section>
 
       {/* Features */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('Capabilities')}
             title={tx('Built for')}
             highlight={tx('confident activation')}
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mkt-bento">
             {features.map((feature, i) => (
               <MktFeatureCard
+                lead={i === 0}
                 key={feature.title}
                 icon={feature.icon}
                 title={tx(feature.title)}

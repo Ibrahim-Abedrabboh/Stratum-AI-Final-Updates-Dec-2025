@@ -265,7 +265,6 @@ export default function OnboardingChat({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         className="fixed bottom-4 end-4 w-[400px] h-[600px] max-w-[calc(100vw-2rem)] bg-background border border-primary/20 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-50"
-        style={{ boxShadow: '0 0 40px rgba(0, 199, 190, 0.15)' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border bg-muted">
@@ -274,7 +273,7 @@ export default function OnboardingChat({
               <SparklesIcon className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>
-              <h3 className="font-semibold text-white">{tx('Stratum AI Assistant')}</h3>
+              <h3 className="font-semibold text-foreground">{tx('Stratum AI Assistant')}</h3>
               <p className="text-xs text-primary">{tx('Trust-Gated Onboarding')}</p>
             </div>
           </div>
@@ -290,7 +289,7 @@ export default function OnboardingChat({
             <button
               onClick={onClose}
               aria-label={tx('Close')}
-              className="p-2 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-white transition-colors"
+              className="p-2 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-foreground transition-colors"
             >
               <XMarkIcon className="w-5 h-5" />
             </button>
@@ -298,7 +297,7 @@ export default function OnboardingChat({
         </div>
 
         {/* Progress Bar */}
-        <div className="h-1 bg-[rgba(255,_255,_255,_0.05)]">
+        <div className="h-1 bg-foreground/5">
           <motion.div
             className="h-full bg-primary"
             initial={{ width: 0 }}
@@ -362,7 +361,6 @@ export default function OnboardingChat({
                   <button
                     onClick={() => handleOAuthRedirect(message.actionData?.platform as string)}
                     className="mt-3 w-full py-2 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-lg transition-colors hover:shadow-lg"
-                    style={{ boxShadow: '0 0 20px rgba(0, 199, 190, 0.3)' }}
                   >
                     {tx('Connect {{String}}', { String: String(message.actionData?.platform) })}
                   </button>
@@ -378,7 +376,7 @@ export default function OnboardingChat({
               animate={{ opacity: 1 }}
               className="flex justify-start"
             >
-              <div className="bg-[rgba(255,_255,_255,_0.05)] border border-primary/10 rounded-2xl px-4 py-3">
+              <div className="bg-foreground/5 border border-primary/10 rounded-2xl px-4 py-3">
                 <div className="flex gap-1">
                   <span
                     className="w-2 h-2 bg-primary rounded-full animate-pulse"
@@ -445,13 +443,12 @@ export default function OnboardingChat({
               onKeyPress={handleKeyPress}
               placeholder={tx('Type your message...')}
               disabled={isLoading || progress === 100}
-              className="flex-1 bg-[rgba(255,_255,_255,_0.05)] border border-primary/10 rounded-xl px-4 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 disabled:opacity-50 transition-colors"
+              className="flex-1 bg-foreground/5 border border-primary/10 rounded-xl px-4 py-3 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 disabled:opacity-50 transition-colors"
             />
             <button
               onClick={() => sendMessage(inputValue)}
               disabled={!inputValue.trim() || isLoading || progress === 100}
               className="p-3 bg-primary hover:bg-primary/90 rounded-xl text-primary-foreground transition-colors disabled:opacity-50 disabled:hover:bg-primary"
-              style={{ boxShadow: '0 0 15px rgba(0, 199, 190, 0.3)' }}
             >
               <PaperAirplaneIcon className="w-5 h-5" />
             </button>
@@ -478,13 +475,9 @@ export function OnboardingChatButton({
       onClick={onClick}
       aria-label={tx('Open AI assistant')}
       className={cn(
-        'fixed bottom-4 end-4 w-14 h-14 rounded-full text-white shadow-lg hover:shadow-xl transition-colors z-40 flex items-center justify-center',
+        'fixed bottom-4 end-4 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-elevated hover:bg-secondary transition-colors z-40 flex items-center justify-center',
         pulse && 'animate-pulse'
       )}
-      style={{
-        background: 'linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%)',
-        boxShadow: '0 0 30px rgba(139, 92, 246, 0.4)'
-      }}
     >
       <SparklesIcon className="w-6 h-6" />
     </button>

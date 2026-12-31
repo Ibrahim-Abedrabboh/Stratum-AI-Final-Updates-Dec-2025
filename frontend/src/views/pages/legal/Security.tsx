@@ -64,7 +64,6 @@ export default function Security() {
       {/* Hero Section */}
       <MktHero
         badge={tx('Security')}
-        badgeIcon={ShieldCheckIcon}
         title={tx('Security at')}
         highlight={tx('Stratum')}
         subtitle={tx('Your data security is our top priority. We implement industry-leading security measures to protect your information.')}
@@ -74,7 +73,7 @@ export default function Security() {
       {hasCMSContent ? (
         <section className="pb-24">
           <div className="max-w-4xl mx-auto px-6">
-            <MktCard className="p-8 md:p-10">
+            <MktCard className="p-6">
               <div
                 className="space-y-4 text-body text-muted-foreground [&_h2]:text-h2 [&_h2]:text-foreground [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:text-h3 [&_h3]:text-foreground [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:ps-6 [&_a]:text-secondary"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(page!.content!) }}
@@ -103,7 +102,7 @@ export default function Security() {
           {/* Security Practices */}
           <section className="py-12 px-6">
             <div className="max-w-4xl mx-auto">
-              <MktCard className="p-8 md:p-10">
+              <MktCard className="p-6">
                 <h2 className="text-h2 text-foreground font-semibold mb-6">{tx('Our Security Practices')}</h2>
                 <div className="space-y-6">
                   <div>
@@ -156,7 +155,7 @@ export default function Security() {
           {/* Contact */}
           <section className="py-12 pb-24 px-6">
             <div className="max-w-4xl mx-auto text-center">
-              <MktCard className="p-8 md:p-12">
+              <MktCard className="p-6">
                 <h2 className="text-h2 text-foreground font-semibold mb-4">{tx('Security Questions?')}</h2>
                 <p className="text-body text-muted-foreground leading-relaxed mb-6">
                   {tx('Contact our security team for questions, vulnerability reports, or to request our SOC 2 report.')}

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { usePageContent, type StatusPageContent } from '@/api/cms';
 import { PageLayout } from '@/components/landing/PageLayout';
 import { CTA } from '@/components/landing/CTA';
-import { MktCard } from '@/components/landing/marketing';
+import { MktCard, MktHero } from '@/components/landing/marketing';
 import {
   ArrowPathIcon,
   CheckCircleIcon,
@@ -197,52 +197,26 @@ export default function StatusPage() {
 
   return (
     <PageLayout>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-16 pb-12 lg:pt-24 lg:pb-16">
-        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[820px] h-[420px] rounded-full bg-primary/5 blur-3xl" />
-        </div>
-        <div className="relative max-w-4xl mx-auto px-6 lg:px-8 text-center">
-          {/* Overall Status */}
-          <div
-            className={`inline-flex items-center gap-3 px-6 py-3 rounded-full mb-8 animate-enter border ${
-              allOperational
-                ? 'bg-success/10 border-success/30'
-                : 'bg-warning/10 border-warning/30'
-            }`}
-          >
-            {allOperational ? (
-              <CheckCircleIcon className="w-6 h-6 text-success" />
-            ) : (
-              <ExclamationTriangleIcon className="w-6 h-6 text-warning" />
-            )}
-            <span
-              className={`text-body font-semibold ${
-                allOperational ? 'text-success' : 'text-warning'
-              }`}
-            >
-              {allOperational ? tx('All Systems Operational') : tx('Some Systems Degraded')}
-            </span>
-          </div>
-
-          <h1
-            className="text-display-sm md:text-display text-foreground animate-enter"
-            style={{ animationDelay: '0.05s' }}
-          >
-            {tx('Stratum AI')} <span className="text-gradient-primary">{tx('System Status')}</span>
-          </h1>
-
-          <p
-            className="mt-6 text-body text-muted-foreground animate-enter"
-            style={{ animationDelay: '0.15s' }}
-          >
-            {tx('Real-time status and uptime monitoring for all Stratum AI services.')}
-          </p>
-        </div>
-      </section>
+      <MktHero
+        title={tx('System Status')}
+        subtitle={tx('Real-time status and uptime monitoring for all Stratum AI services.')}
+      >
+        <p
+          className={`mt-6 flex items-center gap-3 text-lg font-semibold ${
+            allOperational ? 'text-success' : 'text-warning'
+          }`}
+        >
+          {allOperational ? (
+            <CheckCircleIcon className="h-6 w-6" />
+          ) : (
+            <ExclamationTriangleIcon className="h-6 w-6" />
+          )}
+          {allOperational ? tx('All Systems Operational') : tx('Some Systems Degraded')}
+        </p>
+      </MktHero>
 
       {/* Uptime Graph */}
-      <section className="py-8">
+      <section className="pb-7">
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
           <MktCard className="p-6">
             <div className="flex items-center justify-between mb-4">
@@ -274,14 +248,14 @@ export default function StatusPage() {
       </section>
 
       {/* Services List */}
-      <section className="py-8">
+      <section className="pb-7">
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
           <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Services')}</h2>
           <div className="space-y-3">
             {services.map((service) => (
               <MktCard
                 key={service.name}
-                className="flex flex-wrap items-center justify-between gap-3 p-4"
+                className="!rounded-2xl flex flex-wrap items-center justify-between gap-3 p-4"
               >
                 <div className="flex items-center gap-4">
                   <service.icon className="w-5 h-5 text-muted-foreground" />
@@ -314,12 +288,12 @@ export default function StatusPage() {
       </section>
 
       {/* Recent Incidents */}
-      <section className="py-8">
+      <section className="pb-7">
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
           <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Recent Incidents')}</h2>
 
           {recentIncidents.length === 0 ? (
-            <MktCard className="p-8 text-center">
+            <MktCard className="p-6 text-center">
               <CheckCircleIcon className="w-12 h-12 mx-auto mb-4 text-success" />
               <p className="text-body text-foreground font-medium">{tx('No incidents reported')}</p>
               <p className="text-meta text-muted-foreground mt-1">
