@@ -228,8 +228,8 @@ export default function IntegrationsHub() {
         subtitle={tx('CAPI / Conversions API tokens. Server-to-server event delivery — bypasses ad-blockers and improves match quality.')}
       >
         <Card>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3 min-w-0">
+          <div className="flex flex-col items-end gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex w-full items-start gap-3 min-w-0 sm:w-auto">
               <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Webhook className="w-5 h-5 text-primary" />
               </div>
@@ -262,8 +262,8 @@ export default function IntegrationsHub() {
         subtitle={tx('Sync contacts, deals, and pipeline stages for closed-loop attribution.')}
       >
         <Card>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3 min-w-0">
+          <div className="flex flex-col items-end gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex w-full items-start gap-3 min-w-0 sm:w-auto">
               <div className="w-7 h-7 rounded-lg bg-warning/10 flex items-center justify-center flex-shrink-0 text-warning font-bold">
                 H
               </div>
@@ -332,8 +332,8 @@ export default function IntegrationsHub() {
         subtitle={tx('Push Stratum events to Zapier, Make, Slack, or any HTTPS endpoint.')}
       >
         <Card>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3 min-w-0">
+          <div className="flex flex-col items-end gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex w-full items-start gap-3 min-w-0 sm:w-auto">
               <div className="w-7 h-7 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
                 <Sparkles className="w-5 h-5 text-secondary" />
               </div>
