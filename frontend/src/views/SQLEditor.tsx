@@ -73,7 +73,7 @@ export default function SQLEditor() {
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            <CommandLineIcon className="w-8 h-8 text-primary" />
+            <CommandLineIcon className="w-6 h-6 text-primary" />
             {tx('SQL Query Editor')}
           </h1>
           <p className="text-muted-foreground mt-2">
@@ -135,7 +135,7 @@ export default function SQLEditor() {
 
             {!result && !loading && !error && (
               <div className="rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
-                <CommandLineIcon className="w-10 h-10 mx-auto mb-3 opacity-40" />
+                <CommandLineIcon className="w-7 h-7 mx-auto mb-3 opacity-40" />
                 <p className="text-sm">{tx('Run a query to see results.')}</p>
               </div>
             )}

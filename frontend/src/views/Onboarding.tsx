@@ -372,7 +372,7 @@ export default function Onboarding() {
   if (statusLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -386,7 +386,7 @@ export default function Onboarding() {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-4">
-            <div className="h-10 w-10 rounded-xl  flex items-center justify-center shadow-glow">
+            <div className="h-7 w-7 flex-shrink-0 rounded-xl  flex items-center justify-center shadow-glow">
               <span className="text-white font-bold text-xl">S</span>
             </div>
             <span className="text-2xl font-bold">{tx('Stratum AI')}</span>
@@ -401,7 +401,7 @@ export default function Onboarding() {
         {currentStep === 0 && (
           <div className="mb-8 p-5 rounded-2xl border border-primary/20 bg-primary/5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Zap className="w-5 h-5 text-primary" />
               </div>
               <div>
@@ -575,7 +575,7 @@ export default function Onboarding() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, companyWebsite: e.target.value }))
                       }
-                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder="https://yourcompany.com"
                     />
                   </div>
@@ -601,7 +601,7 @@ export default function Onboarding() {
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          'w-10 h-10 rounded-lg flex items-center justify-center text-white',
+                          'w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center text-white',
                           p.color
                         )}
                       >
@@ -686,7 +686,7 @@ export default function Onboarding() {
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, targetCpa: e.target.value }))
                         }
-                        className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                         placeholder="e.g., 25.00"
                       />
                     </div>
@@ -705,7 +705,7 @@ export default function Onboarding() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, monthlyBudget: e.target.value }))
                       }
-                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder="e.g., 50000"
                     />
                   </div>
@@ -763,7 +763,7 @@ export default function Onboarding() {
                         )}
                       >
                         <div className="flex items-start gap-4">
-                          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                             <ModeIcon className="w-5 h-5 text-primary" />
                           </div>
                           <div className="flex-1">
@@ -918,7 +918,7 @@ export default function Onboarding() {
                           requireApprovalAbove: e.target.value,
                         }))
                       }
-                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder={tx('Leave empty for no limit')}
                     />
                   </div>

@@ -318,7 +318,7 @@ export default function DripCampaignBuilder() {
               >
                 <div
                   className={cn(
-                    'w-8 h-8 rounded-md flex items-center justify-center',
+                    'w-6 h-6 flex-shrink-0 rounded-md flex items-center justify-center',
                     template.color
                   )}
                 >
@@ -491,7 +491,7 @@ export default function DripCampaignBuilder() {
                 <div className="flex items-center gap-2 bg-card border border-foreground/[0.08] hover:border-foreground/[0.15] rounded-xl px-3 py-2 shadow-lg shadow-black/20 min-w-[160px]">
                   <div
                     className={cn(
-                      'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+                      'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
                       template.color
                     )}
                   >

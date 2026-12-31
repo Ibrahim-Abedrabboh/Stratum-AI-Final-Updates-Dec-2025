@@ -168,14 +168,14 @@ export default function TenantSettings() {
               <button
                 onClick={() => setSettings({ ...settings, autoPublish: !settings.autoPublish })}
                 className={cn(
-                  'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                  'relative inline-flex h-5 w-11 flex-shrink-0 items-center rounded-full transition-colors',
                   settings.autoPublish ? 'bg-primary' : 'bg-muted'
                 )}
               >
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.autoPublish ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
+                    settings.autoPublish ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
@@ -196,14 +196,14 @@ export default function TenantSettings() {
               <button
                 onClick={() => setSettings({ ...settings, emailNotifications: !settings.emailNotifications })}
                 className={cn(
-                  'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                  'relative inline-flex h-5 w-11 flex-shrink-0 items-center rounded-full transition-colors',
                   settings.emailNotifications ? 'bg-primary' : 'bg-muted'
                 )}
               >
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.emailNotifications ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
+                    settings.emailNotifications ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
@@ -218,14 +218,14 @@ export default function TenantSettings() {
               <button
                 onClick={() => setSettings({ ...settings, slackNotifications: !settings.slackNotifications })}
                 className={cn(
-                  'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                  'relative inline-flex h-5 w-11 flex-shrink-0 items-center rounded-full transition-colors',
                   settings.slackNotifications ? 'bg-primary' : 'bg-muted'
                 )}
               >
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.slackNotifications ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
+                    settings.slackNotifications ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>
@@ -258,14 +258,14 @@ export default function TenantSettings() {
               <button
                 onClick={() => setSettings({ ...settings, approvalRequired: !settings.approvalRequired })}
                 className={cn(
-                  'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                  'relative inline-flex h-5 w-11 flex-shrink-0 items-center rounded-full transition-colors',
                   settings.approvalRequired ? 'bg-primary' : 'bg-muted'
                 )}
               >
                 <span
                   className={cn(
                     'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                    settings.approvalRequired ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-1 rtl:-translate-x-1'
+                    settings.approvalRequired ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
               </button>

@@ -170,7 +170,7 @@ export default function TenantInsights() {
                   className="rounded-xl border bg-card p-4"
                 >
                   <Skeleton className="h-5 w-5 mb-2" />
-                  <Skeleton className="h-8 w-24 mb-1" />
+                  <Skeleton className="h-6 w-24 mb-1" />
                   <Skeleton className="h-3 w-16" />
                 </div>
               ))
@@ -209,7 +209,7 @@ export default function TenantInsights() {
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full" />
+                <Skeleton key={i} className="h-7 w-full" />
               ))}
             </div>
           ) : platformPerformance.length === 0 ? (
@@ -291,7 +291,7 @@ export default function TenantInsights() {
           {campaignsLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full" />
+                <Skeleton key={i} className="h-7 w-full" />
               ))}
             </div>
           ) : topCampaigns.length === 0 ? (

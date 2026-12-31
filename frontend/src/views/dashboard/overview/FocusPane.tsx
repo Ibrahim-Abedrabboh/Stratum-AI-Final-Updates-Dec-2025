@@ -214,7 +214,7 @@ function TrustHoldsView({
               disabled={dismissingId === r.id || dismiss.isPending}
               aria-label={t('overviewPage.holds.dismissLabel', { name: r.campaign })}
               className={cn(
-                'inline-flex items-center justify-center w-8 h-8 rounded-full',
+                'inline-flex items-center justify-center w-6 h-6 rounded-full',
                 'text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 'disabled:opacity-50 disabled:cursor-not-allowed'

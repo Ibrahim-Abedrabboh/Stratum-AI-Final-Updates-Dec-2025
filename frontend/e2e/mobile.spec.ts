@@ -23,6 +23,21 @@ test.describe('Mobile Responsiveness', () => {
     await expect(page.locator('aside[aria-label="Primary navigation"]')).toBeVisible()
   })
 
+  test('settings content fits the screen without sideways scrolling', async ({ page }) => {
+    await page.route('**/api/v1/**', (route) => route.fulfill({ status: 404, json: { detail: '' } }))
+    await authenticate(page)
+    await page.goto('/dashboard/settings/integrations')
+    await expect(page.getByRole('heading', { name: 'Integrations', level: 1 }).last()).toBeInViewport({
+      ratio: 1,
+      timeout: 15000,
+    })
+    const overflow = await page
+      .locator('main')
+      .last()
+      .evaluate((el) => el.scrollWidth - el.clientWidth)
+    expect(overflow).toBe(0)
+  })
+
   test('landing page should be responsive', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('text=Stratum AI').first()).toBeVisible()

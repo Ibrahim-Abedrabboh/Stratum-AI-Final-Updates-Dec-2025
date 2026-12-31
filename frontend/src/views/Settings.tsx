@@ -140,10 +140,10 @@ export function Settings() {
         <p className="text-muted-foreground">{t('settings.subtitle')}</p>
       </div>
 
-      <div className="flex gap-6">
-        {/* Sidebar Navigation */}
-        <div className="w-64 flex-shrink-0">
-          <nav className="space-y-1">
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+        {/* Tab menu: a compact grid above the content until there is room beside it. */}
+        <div className="w-full flex-shrink-0 lg:w-64">
+          <nav className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -151,15 +151,15 @@ export function Settings() {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as SettingsTab)}
                   className={cn(
-                    'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-start transition-colors',
+                    'w-full flex items-center gap-2 px-3 py-2 rounded-lg text-start transition-colors lg:gap-3 lg:px-4 lg:py-3',
                     activeTab === tab.id
                       ? 'bg-primary/10 text-primary font-medium'
                       : 'hover:bg-muted text-muted-foreground'
                   )}
                 >
-                  <Icon className="w-5 h-5" />
-                  <span>{tx(tab.label)}</span>
-                  {activeTab === tab.id && <ChevronRight className="rtl-flip w-4 h-4 ms-auto" />}
+                  <Icon className="w-5 h-5 flex-shrink-0" />
+                  <span className="min-w-0">{tx(tab.label)}</span>
+                  {activeTab === tab.id && <ChevronRight className="rtl-flip hidden w-4 h-4 ms-auto lg:block" />}
                 </button>
               );
             })}
@@ -167,7 +167,7 @@ export function Settings() {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 rounded-xl border bg-card p-6">{renderTabContent()}</div>
+        <div className="min-w-0 flex-1 rounded-xl border bg-card p-4 lg:p-6">{renderTabContent()}</div>
       </div>
     </div>
   );
@@ -690,14 +690,14 @@ function NotificationSettings() {
             <button
               onClick={() => handleToggle(key)}
               className={cn(
-                'relative w-12 h-6 rounded-full transition-colors',
+                'relative w-12 h-5 flex-shrink-0 ms-3 rounded-full transition-colors',
                 value ? 'bg-primary' : 'bg-muted'
               )}
             >
               <span
                 className={cn(
-                  'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-                  value ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
+                  'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                  value ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
                 )}
               />
             </button>
@@ -1665,14 +1665,14 @@ function PriceMetricsToggle() {
           onClick={handleToggle}
           disabled={saveStatus === 'saving'}
           className={cn(
-            'relative w-12 h-6 rounded-full transition-colors disabled:opacity-50',
+            'relative w-12 h-5 flex-shrink-0 ms-3 rounded-full transition-colors disabled:opacity-50',
             showPriceMetrics ? 'bg-primary' : 'bg-muted'
           )}
         >
           <span
             className={cn(
-              'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-              showPriceMetrics ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
+              'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+              showPriceMetrics ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
             )}
           />
         </button>
@@ -1912,14 +1912,14 @@ function MetricVisibilitySettings() {
                         <button
                           onClick={() => handleToggle(metric.id)}
                           className={cn(
-                            'relative w-10 h-5 rounded-full transition-colors shrink-0 ms-3',
+                            'relative w-[40px] h-5 rounded-full transition-colors shrink-0 ms-3',
                             !isHidden ? 'bg-primary' : 'bg-muted'
                           )}
                         >
                           <span
                             className={cn(
-                              'absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform',
-                              !isHidden ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0.5 rtl:-translate-x-0.5'
+                              'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                              !isHidden ? 'translate-x-[20px] rtl:-translate-x-[20px]' : 'translate-x-1 rtl:-translate-x-1'
                             )}
                           />
                         </button>
@@ -2245,7 +2245,7 @@ function BillingSettings() {
             </div>
           ) : (
             <div className="p-6 text-center text-muted-foreground">
-              <CreditCard className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <CreditCard className="w-6 h-6 mx-auto mb-2 opacity-50" />
               <p>{tx('No billing history available')}</p>
               <p className="text-sm mt-1">{tx('Invoices will appear here once billing is configured')}</p>
             </div>
@@ -2471,7 +2471,7 @@ function TrustEngineSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
         <div>
           <h2 className="text-lg font-semibold">{tx('Trust Engine Configuration')}</h2>
           <p className="text-sm text-muted-foreground">
@@ -2482,7 +2482,7 @@ function TrustEngineSettings() {
           onClick={handleSave}
           disabled={!dirty || saveStatus === 'saving'}
           className={cn(
-            'flex-shrink-0 h-10 inline-flex items-center gap-2 px-4 rounded-lg text-sm font-medium',
+            'flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium',
             'bg-primary text-primary-foreground transition-opacity hover:brightness-110',
             'disabled:opacity-50 disabled:cursor-not-allowed',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -2579,14 +2579,14 @@ function TrustEngineSettings() {
             <button
               onClick={() => setAutopilotEnabled(!autopilotEnabled)}
               className={cn(
-                'relative w-12 h-6 rounded-full transition-colors',
+                'relative w-12 h-5 flex-shrink-0 ms-3 rounded-full transition-colors',
                 autopilotEnabled ? 'bg-primary' : 'bg-muted'
               )}
             >
               <span
                 className={cn(
-                  'absolute top-1 w-4 h-4 bg-white rounded-full transition-transform',
-                  autopilotEnabled ? 'translate-x-7 rtl:-translate-x-7' : 'translate-x-1 rtl:-translate-x-1'
+                  'absolute start-0 top-1 w-4 h-4 bg-white rounded-full transition-transform',
+                  autopilotEnabled ? 'translate-x-[28px] rtl:-translate-x-[28px]' : 'translate-x-1 rtl:-translate-x-1'
                 )}
               />
             </button>

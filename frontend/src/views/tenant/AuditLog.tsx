@@ -186,7 +186,7 @@ export default function TenantAuditLog() {
               placeholder={tx('Search by user, resource, or details...')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full ps-9 pe-4 py-2 rounded-lg border border-foreground/10 bg-foreground/5 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+              className="w-full ps-7 pe-4 py-2 rounded-lg border border-foreground/10 bg-foreground/5 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
             />
           </div>
           <select
@@ -211,7 +211,7 @@ export default function TenantAuditLog() {
         >
           {logsLoading ? (
             <div className="flex items-center justify-center py-16">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
             </div>
           ) : (
             <div className="overflow-x-auto">

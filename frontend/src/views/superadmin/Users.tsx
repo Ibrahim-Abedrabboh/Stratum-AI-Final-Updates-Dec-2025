@@ -220,7 +220,7 @@ export default function SuperAdminUsers() {
             placeholder={tx('Search by email or name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full ps-10 pe-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
+            className="w-full ps-7 pe-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
           />
         </div>
         <select
@@ -306,7 +306,7 @@ export default function SuperAdminUsers() {
                 <tr key={user.id} className="hover:bg-neutral-800/30 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-neutral-700 flex items-center justify-center">
+                      <div className="w-7 h-7 flex-shrink-0 rounded-full bg-neutral-700 flex items-center justify-center">
                         <UserIcon className="w-5 h-5 text-neutral-400" />
                       </div>
                       <div>

@@ -18,9 +18,9 @@ const toggleVariants = cva(
         warning: '',
       },
       size: {
-        default: 'h-5 w-9',
-        sm: 'h-4 w-7',
-        lg: 'h-6 w-11',
+        default: 'h-5 w-[40px]',
+        sm: 'h-4 w-6',
+        lg: 'h-6 w-14',
       },
     },
     defaultVariants: {

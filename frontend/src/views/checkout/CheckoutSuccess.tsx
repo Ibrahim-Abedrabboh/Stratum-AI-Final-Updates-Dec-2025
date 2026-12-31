@@ -15,7 +15,7 @@ export default function CheckoutSuccess() {
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="text-center max-w-md mx-auto px-4">
         <div className="w-16 h-16 rounded-full bg-status-healthy/10 flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 className="w-8 h-8 text-status-healthy" />
+          <CheckCircle2 className="w-6 h-6 text-status-healthy" />
         </div>
         <h1 className="text-2xl font-bold font-display text-foreground mb-3">
           {tx('You\'re all set!')}

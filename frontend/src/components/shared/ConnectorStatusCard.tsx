@@ -57,7 +57,7 @@ export function ConnectorStatusCard({
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
             {platformIcon || (
               <span className="text-sm font-bold text-gray-600 dark:text-gray-300">
                 {platform.charAt(0)}

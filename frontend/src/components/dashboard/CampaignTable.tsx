@@ -143,7 +143,7 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
                 setSearchTerm(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+              className="w-full ps-7 pe-4 py-2 border rounded-lg bg-background text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
               aria-label={tx('Search campaigns by name or platform')}
             />
           </div>
@@ -231,7 +231,7 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
                         onSyncCampaign(campaign.campaign_id)
                       }}
                       disabled={syncingCampaignId === campaign.campaign_id}
-                      className="inline-flex items-center justify-center w-8 h-8 rounded-md hover:bg-muted transition-colors disabled:opacity-50"
+                      className="inline-flex items-center justify-center w-6 h-6 rounded-md hover:bg-muted transition-colors disabled:opacity-50"
                       aria-label={tx('Sync {{campaign_name}}', { campaign_name: campaign.campaign_name })}
                       title={tx('Sync {{campaign_name}} from {{platform}}', { campaign_name: campaign.campaign_name, platform: tx(campaign.platform) })}
                     >

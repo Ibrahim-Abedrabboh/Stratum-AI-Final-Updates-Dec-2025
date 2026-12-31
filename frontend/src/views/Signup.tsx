@@ -549,7 +549,7 @@ export default function Signup() {
       <AuthLayout>
         <div className="w-full max-w-[440px] relative z-10 text-center">
           <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-8 h-8 text-emerald-400" />
+            <CheckCircle className="w-6 h-6 text-emerald-400" />
           </div>
           <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">{tx('Account created')}</h2>
           <p className="text-[14.5px] text-[#9A9A9A] mt-3 mb-6">

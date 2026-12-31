@@ -79,7 +79,7 @@ export default function CohortAnalysis() {
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            <UserGroupIcon className="w-8 h-8 text-primary" />
+            <UserGroupIcon className="w-6 h-6 text-primary" />
             {tx('Cohort Analysis')}
           </h1>
           <p className="text-muted-foreground mt-2">{tx('Retention and behavior cohorts over time')}</p>
@@ -164,7 +164,7 @@ export default function CohortAnalysis() {
 
         {!result && !loading && !error && (
           <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground">
-            <UserGroupIcon className="w-10 h-10 mx-auto mb-3 opacity-40" />
+            <UserGroupIcon className="w-7 h-7 mx-auto mb-3 opacity-40" />
             <p className="text-sm">{tx('Pick a metric and date range, then click Analyze.')}</p>
           </div>
         )}

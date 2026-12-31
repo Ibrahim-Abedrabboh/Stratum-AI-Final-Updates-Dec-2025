@@ -131,7 +131,7 @@ export function TierPricingCTA({ content }: TierPricingCTAProps) {
                   <Button
                     onClick={handlePrimaryCta}
                     size="lg"
-                    className={`group bg-gradient-to-r ${gradientClass} hover:opacity-90 text-white font-semibold px-8 py-6 text-lg`}
+                    className={`group bg-gradient-to-r ${gradientClass} hover:opacity-90 text-white font-semibold text-lg`}
                   >
                     {tx(hero.primaryCta)}
                     <ArrowRightIcon className="rtl-flip w-5 h-5 ms-2 group-hover:translate-x-1 transition-transform" />

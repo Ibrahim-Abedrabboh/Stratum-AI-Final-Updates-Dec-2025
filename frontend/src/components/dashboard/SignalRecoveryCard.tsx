@@ -133,7 +133,7 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
     <div className="rounded-lg border bg-background p-3">
       <div className="flex items-start gap-2.5">
         <div className={cn(
-          'w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0',
+          'w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0',
           action.auto_triggered ? 'bg-blue-50' : 'bg-muted/30'
         )}>
           {action.status === 'in_progress' ? (
@@ -251,7 +251,7 @@ export function SignalRecoveryCard() {
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
           <div className={cn(
-            'w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0 mt-0.5',
+            'w-7 h-7 rounded-lg border flex items-center justify-center flex-shrink-0 mt-0.5',
             config.bg, config.border
           )}>
             <StatusIcon className={cn('w-5 h-5', config.color, config.pulse && 'animate-pulse')} />

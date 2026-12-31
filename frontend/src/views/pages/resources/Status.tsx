@@ -253,7 +253,7 @@ export default function StatusPage() {
               {uptimeHistory.map((day, i) => (
                 <div key={i} className="flex-1 group relative">
                   <div
-                    className={`h-10 rounded transition-transform duration-200 group-hover:scale-110 opacity-80 ${getUptimeBarClass(
+                    className={`h-7 rounded transition-transform duration-200 group-hover:scale-110 opacity-80 ${getUptimeBarClass(
                       day.uptime
                     )}`}
                   />

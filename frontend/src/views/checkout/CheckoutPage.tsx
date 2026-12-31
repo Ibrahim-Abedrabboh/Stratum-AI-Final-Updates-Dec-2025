@@ -184,7 +184,7 @@ export default function CheckoutPage() {
 
                 <div className="flex items-center gap-3 mb-4">
                   <div className={cn(
-                    'w-10 h-10 rounded-xl flex items-center justify-center',
+                    'w-7 h-7 flex-shrink-0 rounded-xl flex items-center justify-center',
                     isSelected ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
                   )}>
                     <Icon className="w-5 h-5" />

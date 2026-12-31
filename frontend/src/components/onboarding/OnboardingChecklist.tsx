@@ -235,7 +235,7 @@ export function OnboardingChecklist({
                 transition={{ delay: 0.2, type: 'spring' }}
                 className="relative w-20 h-20 mx-auto mb-6 rounded-full bg-primary flex items-center justify-center"
               >
-                <PartyPopper className="h-10 w-10 text-white" />
+                <PartyPopper className="h-7 w-7 text-white" />
               </motion.div>
               <h2 className="text-2xl font-bold mb-2">{tx('You\'re All Set!')}</h2>
               <p className="text-muted-foreground mb-6">
@@ -266,7 +266,7 @@ export function OnboardingChecklist({
         <div className="flex items-center gap-6">
           {/* Progress indicator */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+            <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center">
               <Rocket className="h-4 w-4 text-white" />
             </div>
             <div>
@@ -337,7 +337,7 @@ export function OnboardingChecklist({
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+          <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-primary flex items-center justify-center">
             <Rocket className="h-5 w-5 text-white" />
           </div>
           <div>

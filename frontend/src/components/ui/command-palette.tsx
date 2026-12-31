@@ -410,7 +410,7 @@ export function CommandPalette({ tenantId }: CommandPaletteProps) {
                         >
                           <div
                             className={cn(
-                              'flex items-center justify-center w-8 h-8 rounded-md',
+                              'flex items-center justify-center w-6 h-6 flex-shrink-0 rounded-md',
                               isSelected ? 'bg-primary-foreground/20' : 'bg-muted'
                             )}
                           >

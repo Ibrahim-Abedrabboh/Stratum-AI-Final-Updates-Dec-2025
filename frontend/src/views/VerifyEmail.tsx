@@ -33,7 +33,7 @@ export default function VerifyEmail() {
         <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
           <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
             <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-6">
-              <AlertTriangle className="w-8 h-8 text-red-400" />
+              <AlertTriangle className="w-6 h-6 text-red-400" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
               {tx('Invalid verification link')}
@@ -81,7 +81,7 @@ export default function VerifyEmail() {
         <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
           <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
             <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-8 h-8 text-emerald-400" />
+              <CheckCircle className="w-6 h-6 text-emerald-400" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground mb-2">
               {tx('Email verified')}
@@ -109,7 +109,7 @@ export default function VerifyEmail() {
       <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
         <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl text-center">
           <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-6">
-            <AlertTriangle className="w-8 h-8 text-red-400" />
+            <AlertTriangle className="w-6 h-6 text-red-400" />
           </div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">
             {tx('Verification failed')}

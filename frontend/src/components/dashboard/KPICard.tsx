@@ -90,7 +90,7 @@ export const KPICard: React.FC<KPICardProps> = ({
             <div className="h-4 w-24 bg-muted rounded" />
             <div className="h-5 w-5 bg-muted rounded" />
           </div>
-          <div className={cn('h-8 bg-muted rounded', size === 'small' ? 'w-20' : 'w-28')} />
+          <div className={cn('h-6 bg-muted rounded', size === 'small' ? 'w-20' : 'w-28')} />
           {size === 'normal' && (
             <div className="flex items-center gap-2">
               <div className="h-4 w-4 bg-muted rounded" />

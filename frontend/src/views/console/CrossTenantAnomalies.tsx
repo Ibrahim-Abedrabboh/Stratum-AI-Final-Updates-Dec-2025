@@ -131,7 +131,7 @@ export default function CrossTenantAnomalies() {
               type="button"
               onClick={() => setFilter(s.value)}
               className={cn(
-                'inline-flex items-center gap-2 px-3 h-8 rounded-full text-xs font-mono uppercase tracking-wider',
+                'inline-flex items-center gap-2 px-3 h-6 rounded-full text-xs font-mono uppercase tracking-wider',
                 'border transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 active

@@ -73,7 +73,7 @@ export default function PlatformAnalytics() {
               aria-selected={days === w.value}
               onClick={() => setDays(w.value)}
               className={cn(
-                'px-4 h-8 text-xs font-mono uppercase tracking-wider rounded-full',
+                'px-4 h-6 text-xs font-mono uppercase tracking-wider rounded-full',
                 'transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 days === w.value

@@ -119,7 +119,7 @@ export default function CMSLandingFeatures() {
       {/* Feature Layers */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full" />
+          <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
         </div>
       ) : !layers || layers.length === 0 ? (
         <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
@@ -143,7 +143,7 @@ export default function CMSLandingFeatures() {
               {/* Layer Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-foreground/10">
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-lg ${layer.bgColor} flex items-center justify-center`}>
+                  <div className={`w-7 h-7 flex-shrink-0 rounded-lg ${layer.bgColor} flex items-center justify-center`}>
                     <SparklesIcon className="w-5 h-5 text-purple-400" />
                   </div>
                   <div>

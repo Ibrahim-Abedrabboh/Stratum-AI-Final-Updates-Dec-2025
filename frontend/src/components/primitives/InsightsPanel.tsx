@@ -96,7 +96,7 @@ function InsightRow({ item }: { item: InsightItem }) {
     <li className="flex gap-3 py-3 first:pt-0 last:pb-0 border-b border-border last:border-b-0">
       <div
         className={cn(
-          'flex-shrink-0 w-8 h-8 rounded-full inline-flex items-center justify-center',
+          'flex-shrink-0 w-6 h-6 rounded-full inline-flex items-center justify-center',
           'border',
           tone.ring,
           tone.bg
@@ -175,7 +175,7 @@ export function InsightsPanel({
         <ul className="divide-y divide-border" aria-busy="true">
           {Array.from({ length: 3 }).map((_, i) => (
             <li key={i} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-              <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
+              <div className="w-6 h-6 rounded-full bg-muted animate-pulse" />
               <div className="flex-1 space-y-2">
                 <div className="h-3 w-2/3 bg-muted rounded animate-pulse" />
                 <div className="h-3 w-1/2 bg-muted rounded animate-pulse" />

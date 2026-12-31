@@ -135,7 +135,7 @@ export default function CMSPosts() {
               setFilters((f) => ({ ...f, page: 1 }));
             }}
             placeholder={tx('Search posts...')}
-            className="w-full ps-10 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
+            className="w-full ps-7 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
           />
         </div>
 
@@ -151,7 +151,7 @@ export default function CMSPosts() {
                 page: 1,
               }))
             }
-            className="ps-9 pe-8 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white appearance-none focus:outline-none focus:border-purple-500/50"
+            className="ps-7 pe-7 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white appearance-none focus:outline-none focus:border-purple-500/50"
           >
             {STATUS_FILTERS.map((s) => (
               <option key={s.value} value={s.value} className="bg-neutral-900">
@@ -166,7 +166,7 @@ export default function CMSPosts() {
       <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full" />
+            <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
           </div>
         ) : posts.length === 0 ? (
           <div className="text-center py-20">
@@ -204,7 +204,7 @@ export default function CMSPosts() {
                   >
                     {/* Title */}
                     <div className="col-span-5 flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                         <DocumentTextIcon className="w-5 h-5 text-purple-400" />
                       </div>
                       <div className="min-w-0">

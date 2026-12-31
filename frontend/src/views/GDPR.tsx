@@ -88,7 +88,7 @@ export default function GDPR() {
               onClick={handleExport}
               disabled={exportMutation.isPending}
               className={cn(
-                'h-9 inline-flex items-center gap-2 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium',
+                'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium',
                 'transition-opacity disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-110',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
@@ -150,7 +150,7 @@ export default function GDPR() {
                   }
                   disabled={consentMutation.isPending}
                   className={cn(
-                    'h-9 px-4 rounded-lg text-sm font-medium border transition-colors',
+                    'px-4 py-2 rounded-lg text-sm font-medium border transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     c.granted
                       ? 'border-border text-muted-foreground hover:text-destructive hover:border-destructive/40'
@@ -212,7 +212,7 @@ export default function GDPR() {
             value={actionFilter}
             onChange={(e) => setActionFilter((e.target.value as AuditAction | '') || '')}
             className={cn(
-              'h-9 px-3 rounded-lg bg-card border border-border text-foreground text-sm',
+              'px-3 py-2 rounded-lg bg-card border border-border text-foreground text-sm',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               'min-w-44'
             )}

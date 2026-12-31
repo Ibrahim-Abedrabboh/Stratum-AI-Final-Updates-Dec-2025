@@ -434,7 +434,7 @@ function QuickActionCard({
         colorClasses[color]
       )}
     >
-      <Icon className="w-8 h-8 text-gray-400 group-hover:text-current transition-colors mb-4" />
+      <Icon className="w-6 h-6 text-gray-400 group-hover:text-current transition-colors mb-4" />
       <h4 className="font-semibold mb-1">{tx(title)}</h4>
       <p className="text-sm text-gray-500">{tx(description)}</p>
     </button>

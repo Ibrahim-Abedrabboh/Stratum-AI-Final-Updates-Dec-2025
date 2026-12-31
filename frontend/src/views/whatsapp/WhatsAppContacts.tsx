@@ -175,7 +175,7 @@ export default function WhatsAppContacts() {
             placeholder={tx('Search by phone or name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full ps-10 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none transition-colors"
+            className="w-full ps-7 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none transition-colors"
           />
         </div>
         <div className="flex gap-2">
@@ -262,7 +262,7 @@ export default function WhatsAppContacts() {
                     </td>
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] flex items-center justify-center font-medium">
+                        <div className="w-7 h-7 flex-shrink-0 rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] flex items-center justify-center font-medium">
                           {tx(contact.display_name?.[0]) || contact.phone_number[1]}
                         </div>
                         <div>
@@ -568,7 +568,7 @@ function ImportContactsModal({
         >
           {file ? (
             <div className="flex items-center justify-center gap-3">
-              <DocumentArrowDownIcon className="w-8 h-8 text-green-400" />
+              <DocumentArrowDownIcon className="w-6 h-6 text-green-400" />
               <div>
                 <div className="font-medium">{file.name}</div>
                 <div className="text-sm text-gray-400">{tx('{{size}} KB', { size: (file.size / 1024).toFixed(1) })}</div>

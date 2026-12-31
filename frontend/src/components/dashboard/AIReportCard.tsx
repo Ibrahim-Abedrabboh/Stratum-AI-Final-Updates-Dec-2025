@@ -84,7 +84,7 @@ function KPIGrid({ kpis }: { kpis: ReportKPI[] }) {
 function PlatformRow({ platform }: { platform: PlatformBreakdown }) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg border bg-background">
-      <div className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0">
+      <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0">
         <Globe className="w-4 h-4 text-blue-500" />
       </div>
       <div className="flex-1 min-w-0">
@@ -171,7 +171,7 @@ export function AIReportCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-50 to-violet-50 border border-blue-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-50 to-violet-50 border border-blue-200 flex items-center justify-center flex-shrink-0 mt-0.5">
             <FileText className="w-5 h-5 text-blue-500" />
           </div>
           <div>

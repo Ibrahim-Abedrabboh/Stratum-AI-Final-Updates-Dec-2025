@@ -76,7 +76,7 @@ function SegmentRow({ segment }: { segment: SegmentForecast }) {
   return (
     <div className={`border rounded-xl transition-colors ${open ? 'border-foreground/15' : ''}`}>
       <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
-        <div className="w-10 h-10 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
+        <div className="w-7 h-7 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
           <DollarSign className="w-5 h-5 text-muted-foreground/50" />
         </div>
         <div className="flex-1 min-w-0">
@@ -136,7 +136,7 @@ function SegmentRow({ segment }: { segment: SegmentForecast }) {
 function CohortRow({ cohort }: { cohort: CohortLTV }) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-xl border hover:bg-muted/30 transition-colors">
-      <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
+      <div className="w-6 h-6 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
         <Users className="w-4 h-4 text-indigo-500" />
       </div>
       <div className="flex-1 min-w-0">
@@ -248,7 +248,7 @@ export function LTVForecastCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-indigo-50 flex items-center justify-center">
               <TrendingUp className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
@@ -324,7 +324,7 @@ export function LTVForecastCard() {
         {tab === 'insights' && data.insights.map((ins, i) => <InsightRow key={`${ins.title}-${i}`} insight={ins} />)}
         {tab === 'segments' && data.segments.length === 0 && (
           <div className="text-center py-8 text-sm text-muted-foreground/50">
-            <Target className="w-8 h-8 mx-auto mb-2 text-muted-foreground/30" />
+            <Target className="w-6 h-6 mx-auto mb-2 text-muted-foreground/30" />
             {tx('No segment data available yet.')}
           </div>
         )}

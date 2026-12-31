@@ -88,7 +88,7 @@ function Key({ children, large }: KeyProps) {
     <kbd
       className={cn(
         'inline-flex items-center justify-center rounded-md border bg-muted font-mono text-xs font-medium shadow-sm',
-        large ? 'min-w-[2.5rem] h-8 px-2' : 'min-w-[1.75rem] h-6 px-1.5',
+        large ? 'min-w-[2.5rem] h-6 px-2' : 'min-w-[1.75rem] h-5 px-1.5',
         isSpecialKey && 'text-muted-foreground'
       )}
     >
@@ -164,7 +164,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Keyboard className="h-5 w-5 text-primary" />
                 </div>
                 <div>
@@ -224,7 +224,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
               {/* Vim Mode Hint */}
               <div className="mt-6 p-4 rounded-xl bg-primary/5 border">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-lg bg-purple-500/20 flex items-center justify-center shrink-0">
                     <span className="text-purple-500 font-mono text-sm font-bold">{tx('vim')}</span>
                   </div>
                   <div>

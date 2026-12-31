@@ -188,7 +188,7 @@ export default function Attribution() {
           {/* Loading State */}
           {loadingSummary && (
             <div className="flex items-center justify-center py-12">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+              <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
               <span className="ms-3 text-muted-foreground">{tx('Loading attribution data...')}</span>
             </div>
           )}
@@ -370,14 +370,14 @@ export default function Attribution() {
           {/* Trained Models */}
           {loadingModels && (
             <div className="flex items-center justify-center py-12">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+              <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
               <span className="ms-3 text-muted-foreground">{tx('Loading trained models...')}</span>
             </div>
           )}
 
           {!loadingModels && (!trainedModels || trainedModels.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-8 text-center">
-              <BeakerIcon className="h-10 w-10 mx-auto text-muted-foreground" />
+              <BeakerIcon className="h-7 w-7 mx-auto text-muted-foreground" />
               <h3 className="mt-3 font-semibold">{tx('No Trained Models')}</h3>
               <p className="text-sm text-muted-foreground mt-1">
                 {tx('Train a Markov or Shapley model above to get started with data-driven attribution.')}
@@ -439,7 +439,7 @@ export default function Attribution() {
         <div>
           {loadingPaths && (
             <div className="flex items-center justify-center py-12">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+              <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
               <span className="ms-3 text-muted-foreground">{tx('Loading conversion paths...')}</span>
             </div>
           )}
@@ -512,7 +512,7 @@ export default function Attribution() {
       {/* Model Comparison Tab */}
       {activeTab === 'compare' && loadingComparison && (
         <div className="flex items-center justify-center py-12">
-          <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+          <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
           <span className="ms-3 text-muted-foreground">{tx('Loading model comparison...')}</span>
         </div>
       )}

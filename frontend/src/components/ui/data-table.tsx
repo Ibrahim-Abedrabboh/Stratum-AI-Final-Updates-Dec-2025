@@ -260,7 +260,7 @@ function DataTableInner<T>(
             placeholder={filterPlaceholder}
             value={filter}
             onChange={(e) => handleFilterChange(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background ps-10 pe-10 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full rounded-md border border-input bg-background py-2 ps-7 pe-7 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {filter && (
             <button
@@ -441,7 +441,7 @@ function DataTableInner<T>(
               <select
                 value={pagination.pageSize}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                className="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-6 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={tx('Rows per page')}
               >
                 {pageSizeOptions.map((size) => (
@@ -457,7 +457,7 @@ function DataTableInner<T>(
               <button
                 onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={pagination.page === 1}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
                 aria-label={tx('Previous page')}
               >
                 <ChevronLeft className="rtl-flip h-4 w-4" />
@@ -468,7 +468,7 @@ function DataTableInner<T>(
               <button
                 onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={pagination.page >= totalPages}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-input bg-background text-sm disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground"
                 aria-label={tx('Next page')}
               >
                 <ChevronRight className="rtl-flip h-4 w-4" />

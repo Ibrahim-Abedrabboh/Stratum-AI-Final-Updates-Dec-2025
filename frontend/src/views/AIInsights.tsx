@@ -66,7 +66,7 @@ export default function AIInsights() {
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            <SparklesIcon className="w-8 h-8 text-primary" />
+            <SparklesIcon className="w-6 h-6 text-primary" />
             {tx('AI Intelligence Layer')}
           </h1>
           <p className="text-muted-foreground mt-2">

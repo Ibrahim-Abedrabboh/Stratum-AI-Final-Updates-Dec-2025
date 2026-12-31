@@ -229,7 +229,7 @@ export function CAPISetup() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-4" />
           <p className="text-muted-foreground">{tx('Loading platform connections...')}</p>
         </div>
       </div>

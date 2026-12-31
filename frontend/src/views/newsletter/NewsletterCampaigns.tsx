@@ -82,7 +82,7 @@ function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <div className="rounded-2xl bg-muted p-4 mb-4">
-        <EnvelopeIcon className="h-10 w-10 text-[rgba(245,245,247,0.35)]" />
+        <EnvelopeIcon className="h-7 w-7 text-[rgba(245,245,247,0.35)]" />
       </div>
       <h3 className="text-lg font-semibold text-[rgba(245,245,247,0.92)] mb-1">
         {tx('No campaigns yet')}

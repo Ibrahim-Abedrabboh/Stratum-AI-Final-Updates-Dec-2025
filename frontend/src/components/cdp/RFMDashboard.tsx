@@ -229,7 +229,7 @@ function ProfileRFMView({ profileId, onBack }: ProfileRFMViewProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -405,7 +405,7 @@ export function RFMDashboard() {
           value={searchProfileId}
           onChange={(e) => setSearchProfileId(e.target.value)}
           placeholder={tx('Enter Profile ID to view individual RFM analysis...')}
-          className="w-full ps-10 pe-24 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          className="w-full ps-7 pe-24 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && searchProfileId) {
               setViewingProfileId(searchProfileId);
@@ -425,7 +425,7 @@ export function RFMDashboard() {
       {/* Summary stats */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : summary ? (
         <>

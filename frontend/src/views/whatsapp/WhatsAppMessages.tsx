@@ -154,7 +154,7 @@ export default function WhatsAppMessages() {
             placeholder={tx('Search by name, phone, or content...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full ps-10 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
+            className="w-full ps-7 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
           />
         </div>
         <button
@@ -244,7 +244,7 @@ export default function WhatsAppMessages() {
                   {/* Avatar */}
                   <div
                     className={cn(
-                      'w-10 h-10 rounded-full flex items-center justify-center font-medium',
+                      'w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center font-medium',
                       message.direction === 'outbound'
                         ? 'bg-gradient-to-br from-[#25D366] to-[#128C7E]'
                         : 'bg-primary'

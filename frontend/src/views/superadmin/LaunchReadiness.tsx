@@ -170,7 +170,7 @@ export default function LaunchReadiness() {
                     key={phase.number}
                     onClick={() => togglePhase(phase.number)}
                     className={cn(
-                      'w-8 h-8 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors',
+                      'w-6 h-6 flex-shrink-0 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors',
                       st === 'complete' &&
                         'bg-success/20 text-success border border-success/30',
                       st === 'active' &&
@@ -460,7 +460,7 @@ function AuditTrail() {
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-8 rounded bg-foreground/5 animate-pulse" />
+            <div key={i} className="h-6 rounded bg-foreground/5 animate-pulse" />
           ))}
         </div>
       ) : !events || events.length === 0 ? (

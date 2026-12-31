@@ -21,7 +21,7 @@ export default function AuthLoader() {
       />
       <div className="flex flex-col items-center gap-4 relative z-10">
         <div
-          className="w-10 h-10 rounded-full border-2 border-[#1F1F1F] border-t-[#FF5A1F] animate-spin"
+          className="w-7 h-7 rounded-full border-2 border-[#1F1F1F] border-t-[#FF5A1F] animate-spin"
           role="status"
           aria-label={tx('Loading')}
         />

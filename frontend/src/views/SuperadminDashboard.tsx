@@ -392,7 +392,7 @@ export default function SuperadminDashboard() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96 motion-enter">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
         <span className="ms-3 text-muted-foreground">{tx('Loading Super Admin Dashboard...')}</span>
       </div>
     )
@@ -670,7 +670,7 @@ export default function SuperadminDashboard() {
                       >
                         <div className="flex items-center gap-3">
                           <div className={cn(
-                            'w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs',
+                            'w-6 h-6 flex-shrink-0 rounded-lg flex items-center justify-center text-white font-bold text-xs',
                             isOverLimit ? 'bg-danger' : isNearLimit ? 'bg-warning' : 'bg-info'
                           )}>
                             {tenant.name.charAt(0)}
@@ -732,7 +732,7 @@ export default function SuperadminDashboard() {
                 placeholder={tx('Search tenants...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+                className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select className="px-3 py-2 rounded-lg border bg-background">
@@ -781,7 +781,7 @@ export default function SuperadminDashboard() {
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold">
+                          <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold">
                             {tenant.name.charAt(0)}
                           </div>
                           <div>
@@ -1365,7 +1365,7 @@ export default function SuperadminDashboard() {
                 placeholder={tx('Search actions...')}
                 value={auditFilter.action}
                 onChange={(e) => setAuditFilter(f => ({ ...f, action: e.target.value }))}
-                className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+                className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select

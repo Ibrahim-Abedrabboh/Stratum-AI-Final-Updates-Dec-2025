@@ -135,7 +135,7 @@ export default function TenantLayout() {
           {/* Logo and tenant info */}
           <div className="flex h-16 items-center justify-between px-4 border-b">
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-glow-sm">
+              <div className="h-6 w-6 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center shadow-glow-sm">
                 <span className="text-white font-bold text-lg">S</span>
               </div>
               <div className="flex flex-col">

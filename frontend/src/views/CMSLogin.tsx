@@ -79,7 +79,7 @@ export default function CMSLogin() {
         {/* Logo */}
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-primary flex items-center justify-center">
               <PencilSquareIcon className="w-6 h-6 text-foreground" />
             </div>
             <div>
@@ -105,7 +105,7 @@ export default function CMSLogin() {
           {/* Feature cards */}
           <div className="space-y-4">
             <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+              <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-purple-500/20 flex items-center justify-center">
                 <DocumentTextIcon className="w-5 h-5 text-purple-400" />
               </div>
               <div>
@@ -114,7 +114,7 @@ export default function CMSLogin() {
               </div>
             </div>
             <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
-              <div className="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+              <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-cyan-500/20 flex items-center justify-center">
                 <PhotoIcon className="w-5 h-5 text-cyan-400" />
               </div>
               <div>
@@ -123,7 +123,7 @@ export default function CMSLogin() {
               </div>
             </div>
             <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
-              <div className="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center">
+              <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-orange-500/20 flex items-center justify-center">
                 <TagIcon className="w-5 h-5 text-orange-400" />
               </div>
               <div>
@@ -145,7 +145,7 @@ export default function CMSLogin() {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-primary flex items-center justify-center">
               <PencilSquareIcon className="w-6 h-6 text-foreground" />
             </div>
             <div>
@@ -199,7 +199,7 @@ export default function CMSLogin() {
                   placeholder={tx('Enter your password')}
                   required
                   autoComplete="current-password"
-                  className="bg-foreground/5 border-foreground/10 text-foreground placeholder:text-foreground/30 focus:border-purple-500 focus:ring-purple-500/20 pe-10"
+                  className="bg-foreground/5 border-foreground/10 text-foreground placeholder:text-foreground/30 focus:border-purple-500 focus:ring-purple-500/20 pe-7"
                 />
                 <button
                   type="button"
@@ -219,7 +219,7 @@ export default function CMSLogin() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full py-6 bg-primary hover:from-purple-600 hover:to-cyan-600 text-foreground font-semibold"
+              className="w-full bg-primary hover:from-purple-600 hover:to-cyan-600 text-foreground font-semibold"
             >
               {isLoading ? (
                 <span className="flex items-center gap-2">

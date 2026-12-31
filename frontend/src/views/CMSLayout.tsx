@@ -87,7 +87,7 @@ export default function CMSLayout() {
     <>
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-6 border-b border-foreground/10">
-        <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+        <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-primary flex items-center justify-center">
           <PencilSquareIcon className="w-6 h-6 text-foreground" />
         </div>
         <div>
@@ -209,7 +209,7 @@ export default function CMSLayout() {
       {/* User section */}
       <div className="p-4 border-t border-foreground/10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-foreground font-medium">
+          <div className="w-7 h-7 flex-shrink-0 rounded-full bg-primary flex items-center justify-center text-foreground font-medium">
             {user?.name?.charAt(0) || user?.email?.charAt(0) || 'A'}
           </div>
           <div className="flex-1 min-w-0">
@@ -282,7 +282,7 @@ export default function CMSLayout() {
             <Bars3Icon className="w-6 h-6" />
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+            <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center">
               <PencilSquareIcon className="w-5 h-5 text-foreground" />
             </div>
             <span className="font-semibold text-foreground">{tx('Stratum CMS')}</span>

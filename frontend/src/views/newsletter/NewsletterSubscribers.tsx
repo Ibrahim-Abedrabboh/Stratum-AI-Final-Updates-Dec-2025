@@ -114,7 +114,7 @@ function StatCard({
             {tx(title)}
           </p>
           {loading ? (
-            <div className="h-8 w-20 bg-foreground/[0.08] rounded-md animate-pulse mt-1" />
+            <div className="h-6 w-20 bg-foreground/[0.08] rounded-md animate-pulse mt-1" />
           ) : (
             <p
               className="text-2xl font-bold tracking-tight"
@@ -125,7 +125,7 @@ function StatCard({
           )}
         </div>
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center"
+          className="w-7 h-7 flex-shrink-0 rounded-xl flex items-center justify-center"
           style={{ background: `color-mix(in srgb, ${iconColor} 12.5%, transparent)` }}
         >
           <Icon className="w-5 h-5" style={{ color: iconColor }} />
@@ -350,16 +350,16 @@ function SkeletonRows({ count = 5 }: { count?: number }) {
             <div className="h-6 w-16 bg-foreground/[0.08] rounded-full animate-pulse" />
           </td>
           <td className="p-4">
-            <div className="h-4 w-10 bg-foreground/[0.08] rounded animate-pulse" />
+            <div className="h-4 w-7 bg-foreground/[0.08] rounded animate-pulse" />
           </td>
           <td className="p-4">
             <div className="h-6 w-20 bg-foreground/[0.08] rounded-full animate-pulse" />
           </td>
           <td className="p-4">
-            <div className="h-4 w-8 bg-foreground/[0.08] rounded animate-pulse" />
+            <div className="h-4 w-6 bg-foreground/[0.08] rounded animate-pulse" />
           </td>
           <td className="p-4">
-            <div className="h-4 w-8 bg-foreground/[0.08] rounded animate-pulse" />
+            <div className="h-4 w-6 bg-foreground/[0.08] rounded animate-pulse" />
           </td>
           <td className="p-4">
             <div className="h-4 w-20 bg-foreground/[0.08] rounded animate-pulse" />
@@ -603,7 +603,7 @@ export default function NewsletterSubscribers() {
                         style={{ background: 'hsl(var(--foreground) / 0.04)' }}
                       >
                         <UserGroupIcon
-                          className="w-8 h-8"
+                          className="w-6 h-6"
                           style={{ color: theme.textMuted }}
                         />
                       </div>

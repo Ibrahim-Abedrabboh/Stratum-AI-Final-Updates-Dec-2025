@@ -99,7 +99,7 @@ export default function ProfitROAS() {
           {/* Loading State */}
           {(loadingSummary || loadingROAS) && (
             <div className="flex items-center justify-center py-12">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+              <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
               <span className="ms-3 text-muted-foreground">{tx('Loading profit data...')}</span>
             </div>
           )}
@@ -264,7 +264,7 @@ export default function ProfitROAS() {
         <div>
           {loadingProducts && (
             <div className="flex items-center justify-center py-12">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+              <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
               <span className="ms-3 text-muted-foreground">{tx('Loading products...')}</span>
             </div>
           )}
@@ -344,7 +344,7 @@ export default function ProfitROAS() {
 
           {loadingMargins && (
             <div className="flex items-center justify-center py-12">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+              <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
               <span className="ms-3 text-muted-foreground">{tx('Loading margin rules...')}</span>
             </div>
           )}
@@ -435,14 +435,14 @@ export default function ProfitROAS() {
           {/* Upload History */}
           {loadingCOGS && (
             <div className="flex items-center justify-center py-12">
-              <ArrowPathIcon className="h-8 w-8 animate-spin text-primary" />
+              <ArrowPathIcon className="h-6 w-6 animate-spin text-primary" />
               <span className="ms-3 text-muted-foreground">{tx('Loading upload history...')}</span>
             </div>
           )}
 
           {!loadingCOGS && (!cogsUploads || cogsUploads.length === 0) && (
             <div className="rounded-xl border bg-muted/30 p-8 text-center">
-              <DocumentArrowUpIcon className="h-10 w-10 mx-auto text-muted-foreground" />
+              <DocumentArrowUpIcon className="h-7 w-7 mx-auto text-muted-foreground" />
               <h3 className="mt-3 font-semibold">{tx('No Upload History')}</h3>
               <p className="text-sm text-muted-foreground mt-1">
                 {tx('Upload a CSV file above to get started')}

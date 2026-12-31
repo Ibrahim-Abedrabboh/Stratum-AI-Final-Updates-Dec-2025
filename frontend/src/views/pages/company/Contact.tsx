@@ -58,7 +58,7 @@ export default function Contact() {
         <div className="py-32 px-6">
           <div className="max-w-xl mx-auto text-center">
             <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center bg-success/10 border border-success/20">
-              <CheckCircleIcon className="w-10 h-10 text-success" />
+              <CheckCircleIcon className="w-7 h-7 text-success" />
             </div>
             <h1 className="text-display-xs md:text-display-sm text-foreground mb-4">{tx('Message sent!')}</h1>
             <p className="text-body text-muted-foreground mb-8">
@@ -95,7 +95,7 @@ export default function Contact() {
             {/* Contact Info */}
             <div className="space-y-6">
               <MktCard className="p-6">
-                <EnvelopeIcon className="w-8 h-8 mb-4 text-secondary" />
+                <EnvelopeIcon className="w-6 h-6 mb-4 text-secondary" />
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Email Us')}</h3>
                 <p className="text-body text-muted-foreground">
                   <a href="mailto:hello@stratumai.app" className="hover:text-foreground transition-colors">
@@ -111,7 +111,7 @@ export default function Contact() {
               </MktCard>
 
               <MktCard className="p-6">
-                <MapPinIcon className="w-8 h-8 mb-4 text-secondary" />
+                <MapPinIcon className="w-6 h-6 mb-4 text-secondary" />
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Headquarters')}</h3>
                 <p className="text-body text-muted-foreground">
                   {tx('548 Market Street')}
@@ -123,7 +123,7 @@ export default function Contact() {
               </MktCard>
 
               <MktCard className="p-6">
-                <ChatBubbleLeftRightIcon className="w-8 h-8 mb-4 text-secondary" />
+                <ChatBubbleLeftRightIcon className="w-6 h-6 mb-4 text-secondary" />
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx('Support')}</h3>
                 <p className="text-body text-muted-foreground">
                   {tx('For existing customers, visit our')}{' '}

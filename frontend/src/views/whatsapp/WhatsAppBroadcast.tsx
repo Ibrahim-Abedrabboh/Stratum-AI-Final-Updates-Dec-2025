@@ -108,7 +108,7 @@ export default function WhatsAppBroadcast() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-success" />
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-success" />
       </div>
     );
   }
@@ -178,7 +178,7 @@ export default function WhatsAppBroadcast() {
               {history.length === 0 && (
                 <tr>
                   <td colSpan={5} className="p-8 text-center text-gray-400">
-                    <MegaphoneIcon className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                    <MegaphoneIcon className="w-7 h-7 mx-auto mb-3 opacity-50" />
                     <p className="font-medium">{tx('No broadcasts yet')}</p>
                     <p className="text-sm mt-1">{tx('Create your first broadcast campaign to get started')}</p>
                   </td>
@@ -454,7 +454,7 @@ function CreateBroadcastModal({
               <input
                 type="text"
                 placeholder={tx('Search templates...')}
-                className="w-full ps-10 pe-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
+                className="w-full ps-7 pe-4 py-3 bg-background border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto">

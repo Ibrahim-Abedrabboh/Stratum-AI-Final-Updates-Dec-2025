@@ -262,7 +262,7 @@ export default function EMQMeasureWorkflow() {
               'flex flex-col items-center gap-2 py-10 text-center text-sm text-muted-foreground'
             )}
           >
-            <BeakerIcon className="w-10 h-10 opacity-40" />
+            <BeakerIcon className="w-7 h-7 opacity-40" />
             <p>{tx('Enter a pixel ID to load the history.')}</p>
           </div>
         ) : historyQuery.isError ? (

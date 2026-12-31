@@ -224,7 +224,7 @@ export default function ConnectPlatforms() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tx('Search integrations...')}
-            className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-foreground/10 bg-foreground/[0.02] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-colors"
+            className="w-full ps-7 pe-4 py-2.5 rounded-xl border border-foreground/10 bg-foreground/[0.02] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-colors"
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -376,7 +376,7 @@ export default function ConnectPlatforms() {
       {/* Empty state */}
       {filteredPlatforms.length === 0 && (
         <div className="text-center py-12 text-foreground/40">
-          <MagnifyingGlassIcon className="h-10 w-10 mx-auto mb-3 opacity-30" />
+          <MagnifyingGlassIcon className="h-7 w-7 mx-auto mb-3 opacity-30" />
           <p className="text-sm">{tx('No integrations match your search.')}</p>
         </div>
       )}

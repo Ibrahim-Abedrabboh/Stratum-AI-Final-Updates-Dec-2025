@@ -69,7 +69,7 @@ export function AssetMedia({ asset, full = false, className }: AssetMediaProps) 
       aria-label={message ? undefined : asset.name}
       title={tx(message) ?? undefined}
     >
-      <Icon className={full ? 'w-10 h-10' : 'w-6 h-6'} aria-hidden="true" />
+      <Icon className={full ? 'w-7 h-7' : 'w-6 h-6'} aria-hidden="true" />
       {message && <p className={full ? 'text-sm' : 'sr-only'}>{tx(message)}</p>}
     </div>
   )

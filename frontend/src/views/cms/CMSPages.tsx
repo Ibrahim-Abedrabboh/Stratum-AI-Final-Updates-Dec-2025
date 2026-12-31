@@ -315,7 +315,7 @@ export default function CMSPages() {
       <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full" />
+            <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
           </div>
         ) : pages.length === 0 ? (
           <div className="text-center py-20">
@@ -343,7 +343,7 @@ export default function CMSPages() {
                   className="flex items-center justify-between px-6 py-4 hover:bg-foreground/5 transition-colors"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                       <RectangleStackIcon className="w-5 h-5 text-cyan-400" />
                     </div>
                     <div className="min-w-0">

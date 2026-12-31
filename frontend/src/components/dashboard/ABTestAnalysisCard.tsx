@@ -58,7 +58,7 @@ function TestRow({ test }: { test: ABTestResult }) {
   return (
     <div className={`border rounded-xl transition-colors ${open ? 'border-foreground/15' : ''}`}>
       <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
-        <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${scfg.bg}`}>
+        <div className={`w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center ${scfg.bg}`}>
           <StatusIcon className={`w-4.5 h-4.5 ${scfg.color}`} />
         </div>
         <div className="flex-1 min-w-0">
@@ -175,7 +175,7 @@ export function ABTestAnalysisCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-indigo-50 flex items-center justify-center">
               <FlaskConical className="w-5 h-5 text-indigo-600" />
             </div>
             <div>

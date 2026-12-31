@@ -27,7 +27,7 @@ export default function IntegrationHub() {
       <div className="max-w-6xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            <BoltIcon className="w-8 h-8 text-primary" />
+            <BoltIcon className="w-6 h-6 text-primary" />
             {tx('Integration Hub')}
           </h1>
           <p className="text-gray-400 mt-2">

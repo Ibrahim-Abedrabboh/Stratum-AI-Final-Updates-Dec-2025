@@ -250,7 +250,7 @@ export function IdentityGraphVisualization({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -476,7 +476,7 @@ export function IdentityGraphVisualization({
             </div>
           ) : (
             <div className="text-center py-8 text-muted-foreground">
-              <GitMerge className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <GitMerge className="w-6 h-6 mx-auto mb-2 opacity-50" />
               <p>{tx('No merge history for this profile')}</p>
             </div>
           )}
@@ -618,7 +618,7 @@ export function IdentityGraph() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={tx('Enter a Profile ID to view its identity graph...')}
-          className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && searchQuery) {
               setSelectedProfileId(searchQuery);
@@ -643,7 +643,7 @@ export function IdentityGraph() {
         </h3>
         {globalHistoryLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : globalMergeHistory?.merges && globalMergeHistory.merges.length > 0 ? (
           <div className="overflow-x-auto">

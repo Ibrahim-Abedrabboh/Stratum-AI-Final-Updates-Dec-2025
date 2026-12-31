@@ -379,7 +379,7 @@ export default function CustomAutopilotRules() {
     return (
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
           <span className="ms-3 text-muted-foreground">{tx('Loading rules…')}</span>
         </div>
       </div>
@@ -479,7 +479,7 @@ export default function CustomAutopilotRules() {
             placeholder={tx('Search rules...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 

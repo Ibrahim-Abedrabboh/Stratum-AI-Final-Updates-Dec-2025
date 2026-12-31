@@ -248,7 +248,7 @@ const ProgressSteps = React.forwardRef<HTMLDivElement, ProgressStepsProps>(
               <div className="flex flex-col items-center">
                 <div
                   className={cn(
-                    'flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors',
+                    'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors',
                     status === 'completed' && 'border-success bg-success text-white',
                     status === 'current' && 'border-primary bg-primary text-primary-foreground',
                     status === 'error' && 'border-destructive bg-destructive text-white',

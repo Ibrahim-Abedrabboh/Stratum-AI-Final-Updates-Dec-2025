@@ -76,7 +76,7 @@ export function MorningBriefingCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0 mt-0.5">
             <Sun className="w-5 h-5 text-amber-600" />
           </div>
           <div>
@@ -179,7 +179,7 @@ export function MorningBriefingCard() {
                 const isUp = change.direction === 'up';
                 return (
                   <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
-                    <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-emerald-50' : 'bg-red-50')}>
+                    <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-emerald-50' : 'bg-red-50')}>
                       {isUp ? <TrendingUp className="w-4 h-4 text-emerald-600" /> : <TrendingDown className="w-4 h-4 text-red-500" />}
                     </div>
                     <div className="min-w-0">
@@ -221,7 +221,7 @@ export function MorningBriefingCard() {
                 const ActionIcon = actionTypeIcons[action.action_type] || Target;
                 return (
                   <div key={i} className={cn('flex items-start gap-3 p-3 rounded-lg border', pConfig.bg, pConfig.border)}>
-                    <div className="w-8 h-8 rounded-lg bg-foreground/80 border flex items-center justify-center flex-shrink-0">
+                    <div className="w-6 h-6 rounded-lg bg-foreground/80 border flex items-center justify-center flex-shrink-0">
                       <ActionIcon className={cn('w-4 h-4', pConfig.color)} />
                     </div>
                     <div className="min-w-0 flex-1">

@@ -125,7 +125,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-4 border-b">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <div className="w-7 h-7 flex-shrink-0 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Bell className="h-5 w-5 text-primary" />
                 </div>
                 <div>
@@ -185,7 +185,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
               {filteredNotifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center px-4">
                   <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                    <Bell className="h-8 w-8 text-muted-foreground" />
+                    <Bell className="h-6 w-6 text-muted-foreground" />
                   </div>
                   <h3 className="font-medium mb-1">{tx('No notifications')}</h3>
                   <p className="text-sm text-muted-foreground">
@@ -220,7 +220,7 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
                         <div className="flex gap-3">
                           <div
                             className={cn(
-                              'w-10 h-10 rounded-xl flex items-center justify-center shrink-0',
+                              'w-7 h-7 rounded-xl flex items-center justify-center shrink-0',
                               bg
                             )}
                           >

@@ -667,7 +667,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
               return (
                 <div key={action.id} className="rounded-lg border p-4">
                   <div className="flex items-start gap-4">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm">
+                    <div className="flex items-center justify-center w-6 h-6 flex-shrink-0 rounded-full bg-primary/10 text-primary font-medium text-sm">
                       {index + 1}
                     </div>
                     <div className="flex-1 space-y-3">
@@ -896,14 +896,14 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                   }))
                 }
                 className={cn(
-                  'w-12 h-6 rounded-full transition-colors relative',
+                  'w-12 h-5 flex-shrink-0 rounded-full transition-colors relative',
                   formData.schedule.enabled ? 'bg-primary' : 'bg-muted'
                 )}
               >
                 <div
                   className={cn(
-                    'absolute w-5 h-5 rounded-full bg-white top-0.5 transition-colors',
-                    formData.schedule.enabled ? 'start-6' : 'start-0.5'
+                    'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                    formData.schedule.enabled ? 'start-[28px]' : 'start-1'
                   )}
                 />
               </button>
@@ -1024,14 +1024,14 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                   }))
                 }
                 className={cn(
-                  'w-12 h-6 rounded-full transition-colors relative',
+                  'w-12 h-5 flex-shrink-0 rounded-full transition-colors relative',
                   formData.trustGate.enabled ? 'bg-primary' : 'bg-muted'
                 )}
               >
                 <div
                   className={cn(
-                    'absolute w-5 h-5 rounded-full bg-white top-0.5 transition-colors',
-                    formData.trustGate.enabled ? 'start-6' : 'start-0.5'
+                    'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                    formData.trustGate.enabled ? 'start-[28px]' : 'start-1'
                   )}
                 />
               </button>
@@ -1085,14 +1085,14 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                       }))
                     }
                     className={cn(
-                      'w-10 h-5 rounded-full transition-colors relative',
+                      'w-[40px] h-5 flex-shrink-0 rounded-full transition-colors relative',
                       formData.trustGate.requireApproval ? 'bg-primary' : 'bg-muted'
                     )}
                   >
                     <div
                       className={cn(
-                        'absolute w-4 h-4 rounded-full bg-white top-0.5 transition-colors',
-                        formData.trustGate.requireApproval ? 'start-5' : 'start-0.5'
+                        'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                        formData.trustGate.requireApproval ? 'start-[20px]' : 'start-1'
                       )}
                     />
                   </button>
@@ -1116,14 +1116,14 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                       }))
                     }
                     className={cn(
-                      'w-10 h-5 rounded-full transition-colors relative',
+                      'w-[40px] h-5 flex-shrink-0 rounded-full transition-colors relative',
                       formData.trustGate.dryRunFirst ? 'bg-primary' : 'bg-muted'
                     )}
                   >
                     <div
                       className={cn(
-                        'absolute w-4 h-4 rounded-full bg-white top-0.5 transition-colors',
-                        formData.trustGate.dryRunFirst ? 'start-5' : 'start-0.5'
+                        'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                        formData.trustGate.dryRunFirst ? 'start-[20px]' : 'start-1'
                       )}
                     />
                   </button>

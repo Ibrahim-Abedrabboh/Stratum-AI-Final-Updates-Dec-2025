@@ -236,7 +236,7 @@ export default function PortalDashboard() {
       {isLoading && (
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
-            <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-3" style={{ borderColor: theme.primary, borderTopColor: 'transparent' }} />
+            <div className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-3" style={{ borderColor: theme.primary, borderTopColor: 'transparent' }} />
             <p className="text-sm" style={{ color: theme.textSecondary }}>{tx('Loading dashboard...')}</p>
           </div>
         </div>
@@ -354,7 +354,7 @@ export default function PortalDashboard() {
         {/* Rows */}
         {campaigns.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <MegaphoneIcon className="h-8 w-8 mx-auto mb-2" style={{ color: theme.textMuted }} />
+            <MegaphoneIcon className="h-6 w-6 mx-auto mb-2" style={{ color: theme.textMuted }} />
             <p className="text-sm" style={{ color: theme.textMuted }}>{tx('No campaigns found.')}</p>
           </div>
         ) : campaigns.map((campaign) => {
@@ -451,7 +451,7 @@ export default function PortalDashboard() {
                   className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
                   style={{ background: `${theme.success}20` }}
                 >
-                  <CheckCircleIcon className="h-8 w-8" style={{ color: theme.success }} />
+                  <CheckCircleIcon className="h-6 w-6" style={{ color: theme.success }} />
                 </div>
                 <h3 className="text-xl font-semibold mb-2" style={{ color: theme.textPrimary }}>
                   {tx('Request Submitted')}

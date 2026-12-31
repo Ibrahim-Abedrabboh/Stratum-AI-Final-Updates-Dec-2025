@@ -399,7 +399,7 @@ export function Assets() {
             placeholder={t('assets.searchAssets')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -455,7 +455,7 @@ export function Assets() {
       {/* Loading State */}
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-16">
-          <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary mb-4" />
           <p className="text-muted-foreground">{tx('Loading assets...')}</p>
         </div>
       )}

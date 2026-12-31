@@ -431,7 +431,7 @@ function SegmentCard({
     <div className="bg-card rounded-xl border p-4 hover:shadow-lg transition-shadow">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
             <TagIcon className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -598,7 +598,7 @@ export default function CDPSegments() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={tx('Search segments...')}
-          className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
+          className="w-full ps-7 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
         />
       </div>
 
@@ -607,7 +607,7 @@ export default function CDPSegments() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="bg-card rounded-xl border p-4 animate-pulse">
-              <div className="h-10 w-10 bg-muted rounded-lg mb-3" />
+              <div className="h-7 w-7 bg-muted rounded-lg mb-3" />
               <div className="h-5 w-32 bg-muted rounded mb-2" />
               <div className="h-4 w-full bg-muted rounded" />
             </div>
@@ -660,7 +660,7 @@ export default function CDPSegments() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-card rounded-xl border p-6 max-w-md mx-4">
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-10 w-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+              <div className="h-7 w-7 flex-shrink-0 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
                 <ExclamationTriangleIcon className="h-5 w-5 text-red-500" />
               </div>
               <div>

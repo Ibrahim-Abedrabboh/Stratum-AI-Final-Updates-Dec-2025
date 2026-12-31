@@ -261,7 +261,7 @@ export default function CDPEvents() {
             <span className="text-sm">{tx('Total Events')}</span>
           </div>
           {statsLoading ? (
-            <div className="h-8 w-24 bg-muted animate-pulse rounded" />
+            <div className="h-6 w-24 bg-muted animate-pulse rounded" />
           ) : (
             <p className="text-2xl font-bold">{stats?.total_events?.toLocaleString() || 0}</p>
           )}
@@ -273,7 +273,7 @@ export default function CDPEvents() {
             <span className="text-sm">{tx('Unique Profiles')}</span>
           </div>
           {statsLoading ? (
-            <div className="h-8 w-24 bg-muted animate-pulse rounded" />
+            <div className="h-6 w-24 bg-muted animate-pulse rounded" />
           ) : (
             <p className="text-2xl font-bold">{stats?.unique_profiles?.toLocaleString() || 0}</p>
           )}
@@ -285,7 +285,7 @@ export default function CDPEvents() {
             <span className="text-sm">{tx('Avg EMQ Score')}</span>
           </div>
           {statsLoading ? (
-            <div className="h-8 w-24 bg-muted animate-pulse rounded" />
+            <div className="h-6 w-24 bg-muted animate-pulse rounded" />
           ) : (
             <p className="text-2xl font-bold">{stats?.avg_emq_score?.toFixed(1) || 'N/A'}</p>
           )}
@@ -297,7 +297,7 @@ export default function CDPEvents() {
             <span className="text-sm">{tx('Week over Week')}</span>
           </div>
           {trendsLoading ? (
-            <div className="h-8 w-24 bg-muted animate-pulse rounded" />
+            <div className="h-6 w-24 bg-muted animate-pulse rounded" />
           ) : trends ? (
             <TrendIndicator trend={trends.overall_trend} change={trends.overall_change_pct} />
           ) : (
@@ -353,7 +353,7 @@ export default function CDPEvents() {
                 value={eventFilter}
                 onChange={(e) => setEventFilter(e.target.value)}
                 placeholder={tx('Filter events...')}
-                className="ps-9 pe-3 py-1.5 text-sm border rounded-lg bg-background w-40"
+                className="ps-7 pe-3 py-1.5 text-sm border rounded-lg bg-background w-40"
               />
             </div>
           </div>

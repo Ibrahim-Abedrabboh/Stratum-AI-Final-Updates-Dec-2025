@@ -81,7 +81,7 @@ function PlatformRow({ pc }: { pc: PlatformCompetition }) {
   return (
     <div className={`border rounded-xl transition-colors ${open ? 'border-foreground/15' : ''}`}>
       <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-3 p-3 text-start hover:bg-muted/30 rounded-xl transition-colors">
-        <div className="w-10 h-10 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
+        <div className="w-7 h-7 rounded-lg bg-muted/30 flex items-center justify-center shrink-0">
           <BarChart3 className="w-5 h-5 text-muted-foreground/50" />
         </div>
         <div className="flex-1 min-w-0">
@@ -203,7 +203,7 @@ export function CompetitorIntelCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-rose-50 flex items-center justify-center">
               <Swords className="w-5 h-5 text-rose-600" />
             </div>
             <div>

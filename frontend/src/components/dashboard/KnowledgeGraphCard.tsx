@@ -87,7 +87,7 @@ function ClusterRow({ cluster }: { cluster: KnowledgeCluster }) {
   const pcfg = perfConfig[cluster.performance_level] || perfConfig.average;
   return (
     <div className="flex items-center gap-3 p-3 rounded-xl border">
-      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${pcfg.bg}`}>
+      <div className={`w-6 h-6 flex-shrink-0 rounded-lg flex items-center justify-center ${pcfg.bg}`}>
         <Layers className={`w-4 h-4 ${pcfg.color}`} />
       </div>
       <div className="flex-1 min-w-0">
@@ -142,7 +142,7 @@ export function KnowledgeGraphCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-violet-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-violet-50 flex items-center justify-center">
               <Brain className="w-5 h-5 text-violet-600" />
             </div>
             <div>

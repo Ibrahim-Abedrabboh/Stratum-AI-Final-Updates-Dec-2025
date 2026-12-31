@@ -161,7 +161,7 @@ export default function Reporting() {
 
           {/* Add Template Card */}
           <button className="rounded-xl border-2 border-dashed bg-card p-6 flex flex-col items-center justify-center gap-3 text-muted-foreground hover:text-foreground hover:border-primary transition-colors">
-            <PlusIcon className="h-8 w-8" />
+            <PlusIcon className="h-6 w-6" />
             <span className="font-medium">{tx('Create Template')}</span>
           </button>
         </div>

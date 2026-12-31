@@ -665,7 +665,7 @@ function TemplatePreviewModal({ template, onClose }: { template: Template; onClo
             )}
             {template.header_type === 'IMAGE' && (
               <div className="bg-success/10 rounded-lg h-32 flex items-center justify-center mb-2">
-                <PhotoIcon className="w-8 h-8 text-gray-400" />
+                <PhotoIcon className="w-6 h-6 text-gray-400" />
               </div>
             )}
             <div className="text-foreground text-sm whitespace-pre-wrap">

@@ -39,7 +39,7 @@ function AnnotationRow({ annotation }: { annotation: Annotation }) {
   return (
     <div className="border rounded-xl p-3 hover:bg-muted/30 transition-colors">
       <div className="flex items-start gap-3">
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${annotation.author.initials === 'AI' ? 'bg-violet-100 text-violet-600' : 'bg-muted text-muted-foreground'}`}>
+        <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${annotation.author.initials === 'AI' ? 'bg-violet-100 text-violet-600' : 'bg-muted text-muted-foreground'}`}>
           {annotation.author.initials}
         </div>
         <div className="flex-1 min-w-0">
@@ -124,7 +124,7 @@ export function CollaborativeAnnotationsCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-sky-50 flex items-center justify-center">
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-sky-50 flex items-center justify-center">
               <MessageSquareText className="w-5 h-5 text-sky-600" />
             </div>
             <div>
