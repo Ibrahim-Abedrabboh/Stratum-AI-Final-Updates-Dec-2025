@@ -191,7 +191,7 @@ export default function IntegrationsHub() {
           onClick={fetchStatuses}
           disabled={loading}
           className={cn(
-            'h-9 inline-flex items-center gap-2 px-4 rounded-lg border border-border text-muted-foreground text-sm',
+            'inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-muted-foreground text-sm',
             'transition-colors hover:text-foreground',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             'disabled:opacity-50'
@@ -230,7 +230,7 @@ export default function IntegrationsHub() {
         <Card>
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Webhook className="w-5 h-5 text-primary" />
               </div>
               <div className="min-w-0">
@@ -243,7 +243,7 @@ export default function IntegrationsHub() {
             <Link
               to="/dashboard/capi-setup"
               className={cn(
-                'flex-shrink-0 inline-flex items-center gap-2 h-9 px-4 rounded-lg',
+                'flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg',
                 'bg-primary text-primary-foreground text-sm font-medium',
                 'transition-opacity hover:brightness-110',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -264,7 +264,7 @@ export default function IntegrationsHub() {
         <Card>
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center flex-shrink-0 text-warning font-bold">
+              <div className="w-7 h-7 rounded-lg bg-warning/10 flex items-center justify-center flex-shrink-0 text-warning font-bold">
                 H
               </div>
               <div className="min-w-0">
@@ -298,7 +298,7 @@ export default function IntegrationsHub() {
                   onClick={() => triggerSync.mutate(hubspot.id)}
                   disabled={triggerSync.isPending}
                   className={cn(
-                    'inline-flex items-center gap-2 h-9 px-4 rounded-lg',
+                    'inline-flex items-center gap-2 px-4 py-2 rounded-lg',
                     'border border-border text-muted-foreground text-sm hover:text-foreground',
                     'transition-colors disabled:opacity-50',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -311,7 +311,7 @@ export default function IntegrationsHub() {
                 <Link
                   to="/dashboard/campaigns/connect"
                   className={cn(
-                    'inline-flex items-center gap-2 h-9 px-4 rounded-lg',
+                    'inline-flex items-center gap-2 px-4 py-2 rounded-lg',
                     'bg-primary text-primary-foreground text-sm font-medium',
                     'transition-opacity hover:brightness-110',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -334,7 +334,7 @@ export default function IntegrationsHub() {
         <Card>
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
                 <Sparkles className="w-5 h-5 text-secondary" />
               </div>
               <div className="min-w-0">
@@ -347,7 +347,7 @@ export default function IntegrationsHub() {
             <Link
               to="/dashboard/integration-hub"
               className={cn(
-                'flex-shrink-0 inline-flex items-center gap-2 h-9 px-4 rounded-lg',
+                'flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg',
                 'border border-border text-muted-foreground text-sm hover:text-foreground',
                 'transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -425,7 +425,7 @@ function PlatformCard({
       <div className="flex items-start gap-3">
         <div
           className={cn(
-            'w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm uppercase',
+            'w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm uppercase',
             isConnected ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'
           )}
         >
@@ -463,7 +463,7 @@ function PlatformCard({
             onClick={onConnect}
             disabled={loading}
             className={cn(
-              'inline-flex items-center gap-2 h-9 px-4 rounded-lg',
+              'inline-flex items-center gap-2 px-4 py-2 rounded-lg',
               'bg-primary text-primary-foreground text-sm font-medium',
               'transition-opacity hover:brightness-110 disabled:opacity-50',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -480,7 +480,7 @@ function PlatformCard({
               onClick={onRefresh}
               disabled={loading}
               className={cn(
-                'inline-flex items-center gap-2 h-9 px-3 rounded-lg',
+                'inline-flex items-center gap-2 px-3 py-2 rounded-lg',
                 'border border-border text-muted-foreground text-sm hover:text-foreground',
                 'transition-colors disabled:opacity-50',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -494,7 +494,7 @@ function PlatformCard({
               onClick={onDisconnect}
               disabled={loading}
               className={cn(
-                'inline-flex items-center gap-2 h-9 px-3 rounded-lg',
+                'inline-flex items-center gap-2 px-3 py-2 rounded-lg',
                 'border border-border text-muted-foreground text-sm hover:text-destructive hover:border-destructive/40',
                 'transition-colors disabled:opacity-50',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -511,7 +511,7 @@ function PlatformCard({
             onClick={onConnect}
             disabled={loading}
             className={cn(
-              'inline-flex items-center gap-2 h-9 px-4 rounded-lg',
+              'inline-flex items-center gap-2 px-4 py-2 rounded-lg',
               'bg-warning text-ink text-sm font-medium',
               'transition-opacity hover:brightness-110 disabled:opacity-50',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
