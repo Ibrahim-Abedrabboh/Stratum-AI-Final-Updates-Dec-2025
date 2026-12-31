@@ -21,6 +21,7 @@ import {
   CloudArrowUpIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { tx } from '@/i18n/tx';
 
 const fallbackHero = {
@@ -142,7 +143,8 @@ export default function AudienceSyncSolution() {
       >
         <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {platforms.map((platform, i) => (
-            <MktCard key={platform.name} delay={i * 0.05} className="p-5 text-center">
+            <MktCard key={platform.name} delay={i * 0.05} className="p-5">
+              <PlatformLogo platform={platform.name} className="mb-4 h-[52px] w-[52px]" />
               <p className="text-h3 text-foreground font-semibold">{tx(platform.name)}</p>
               <p className="mt-1 text-meta uppercase text-muted-foreground">
                 {tx(platform.description)}

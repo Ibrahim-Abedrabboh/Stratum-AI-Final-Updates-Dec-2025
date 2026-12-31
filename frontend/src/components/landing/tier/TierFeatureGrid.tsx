@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { SmartTooltip } from '@/components/guide/SmartTooltip';
 import type { TierContent, TierFeatureCategory } from '@/config/tierLandingContent';
 import { MktEyebrow } from '../marketing';
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { tx } from '@/i18n/tx';
 
 // Tooltip content for key Stratum features (kept under 150 chars)
@@ -196,9 +197,9 @@ export function TierFeatureGrid({ content }: TierFeatureGridProps) {
         {/* All Features Summary */}
         <div className="mt-16 text-center">
           <div className="inline-flex items-center gap-4 px-6 py-4 rounded-2xl bg-card border border-border">
-            <div className="flex -space-x-2">
-              {['bg-meta', 'bg-google', 'bg-tiktok', 'bg-snapchat'].map((bg, i) => (
-                <div key={i} className={`w-6 h-6 rounded-full ${bg} border-2 border-border`} />
+            <div className="flex gap-1">
+              {['Meta', 'Google Ads', 'TikTok', 'Snapchat'].map((name) => (
+                <PlatformLogo key={name} platform={name} className="h-6 w-6 rounded-full" />
               ))}
             </div>
             <div className="text-start">

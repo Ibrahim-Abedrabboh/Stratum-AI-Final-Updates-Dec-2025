@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useFeatureLayers } from '@/api/cms';
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { MktFeatureCard, MktSectionHeader } from './marketing';
 
 const PLATFORMS = ['Meta', 'Google Ads', 'TikTok', 'Snapchat'];
@@ -104,7 +105,8 @@ export function Features() {
               {index === 0 ? (
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {PLATFORMS.map((name) => (
-                    <li key={name} className="rounded-full border border-border px-4 py-2 text-sm font-medium">
+                    <li key={name} className="flex items-center gap-2 rounded-full border border-border py-1.5 pe-4 ps-1.5 text-sm font-medium">
+                      <PlatformLogo platform={name} className="h-[30px] w-[30px] rounded-full" />
                       {name}
                     </li>
                   ))}

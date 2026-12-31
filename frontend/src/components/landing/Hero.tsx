@@ -1,4 +1,5 @@
 import { tx } from '@/i18n/tx';
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { GateScale, GateStatus, gateResult } from './GateScale';
 import { MktEyebrow, MktPrimaryButton, MktSecondaryButton } from './marketing';
 
@@ -54,9 +55,12 @@ export function Hero() {
           <ul className="divide-y divide-border">
             {SAMPLE_DECISIONS.map(({ action, platform, score, reason }) => (
               <li key={platform} className="grid grid-cols-[1fr_auto] gap-x-5 gap-y-3 px-5 py-5">
-                <div className="min-w-0">
-                  <p className="text-[17px] font-semibold leading-snug">{tx(action)}</p>
-                  <p className="text-sm text-muted-foreground">{platform}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <PlatformLogo platform={platform} className="h-[44px] w-[44px]" />
+                  <div className="min-w-0">
+                    <p className="text-[17px] font-semibold leading-snug">{tx(action)}</p>
+                    <p className="text-sm text-muted-foreground">{platform}</p>
+                  </div>
                 </div>
                 <div className="text-end">
                   <p className="text-[28px] font-bold leading-none tabular-nums">{score}</p>

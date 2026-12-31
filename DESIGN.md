@@ -495,6 +495,7 @@ Use the shared primitives in `frontend/src/components/primitives/` before buildi
 - **Card (`Card`):** unpadded by design. Add `p-5` or `p-6`, or use `Card.Header` and `Card.Body`.
 - **KPI (`KPI`):** label, value, change, status. Say what the change is compared with.
 - **Status (`StatusPill`):** a coloured dot and a word. For health and gate states only.
+- **Platform badge (`PlatformLogo`):** the platform's own logo and colours, with its name beside it. Never recolour it to match the theme.
 - **Table (`DataTable`):** numbers aligned to the end with tabular figures, and its own loading, empty and error states.
 - **Confirming risky actions (`ConfirmDrawer`):** show what will change and how much spend it affects before the confirm button. Destructive confirms are red, never ember.
 - **Sidebar (`Sidebar`):** grouped links. The current page has an ember marker and a quiet fill.

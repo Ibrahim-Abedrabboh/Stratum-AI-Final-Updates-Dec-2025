@@ -6,6 +6,7 @@ import { usePageContent, type IntegrationsPageContent } from '@/api/cms';
 import { PageLayout } from '@/components/landing/PageLayout';
 import { CTA } from '@/components/landing/CTA';
 import { MktHero, MktCard } from '@/components/landing/marketing';
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { SEO } from '@/components/common/SEO';
 import { tx } from '@/i18n/tx';
 
@@ -81,10 +82,10 @@ export default function Integrations() {
       />
 
       <section>
-        <div className="mkt-wrap space-y-16">
+        <div className="mkt-wrap space-y-8">
           {Object.entries(integrations).map(([category, items]) => (
             <div key={category}>
-              <h2 className="text-h1 text-foreground font-semibold mb-8">{tx(category)}</h2>
+              <h2 className="text-h1 text-foreground font-semibold mb-5">{tx(category)}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {items.map((integration, i) => (
                   <MktCard
@@ -92,11 +93,11 @@ export default function Integrations() {
                     delay={(i % 3) * 0.05}
                     className="p-6 flex items-center gap-4"
                   >
-                    <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-muted flex items-center justify-center">
-                      <span className="text-body font-semibold text-secondary">
-                        {integration.logo}
-                      </span>
-                    </div>
+                    <PlatformLogo
+                      platform={integration.name}
+                      fallback={integration.logo}
+                      className="h-[52px] w-[52px]"
+                    />
                     <div className="min-w-0">
                       <h3 className="text-h3 text-foreground font-semibold truncate">
                         {tx(integration.name)}
