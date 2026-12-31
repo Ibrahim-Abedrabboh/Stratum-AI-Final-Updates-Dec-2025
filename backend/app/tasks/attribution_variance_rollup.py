@@ -17,10 +17,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.auth_lookup import live_tenant_ids
 from app.db.session import async_session_factory
 from app.db.tenant_context import set_current_tenant
+from app.models.ga4 import GA4Connection
 from app.models.trust_layer import (
     AttributionVarianceStatus,
     FactAttributionVarianceDaily,
 )
+from app.services.encryption import decrypt_token
+from app.services.ga4 import client as google
+from app.services.ga4.client import GA4AccessError, GA4Error, PlatformTotals
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +42,12 @@ VARIANCE_THRESHOLDS = {
 }
 
 PLATFORMS = ["meta", "google", "tiktok", "snapchat"]
+
+# GA4 can take a day or two to finish processing a day, and an unfinished day
+# looks like missing revenue. Compare only days at least this old, and repeat
+# the last few so late data still corrects them.
+GA4_SETTLE_DAYS = 2
+GA4_RECHECK_DAYS = 3
 
 
 # =============================================================================
@@ -139,12 +149,13 @@ def attribution_variance_rollup(
     """
     Daily attribution variance rollup task.
 
-    Compares platform-reported revenue/conversions with GA4 data.
-    Can run for a specific tenant or all tenants.
+    Compares platform-reported revenue and conversions with GA4, for tenants
+    that connected Google Analytics.
 
     Args:
         tenant_id: Optional tenant ID to process (None = all tenants)
-        target_date: Date to process in ISO format (default: yesterday)
+        target_date: One date in ISO format (default: the last few days that
+            GA4 has finished processing)
     """
     import asyncio
 
@@ -156,133 +167,73 @@ def attribution_variance_rollup(
         await dispose_stale_async_pool()
         async with async_session_factory() as db:
             try:
-                rollup_date = (
-                    date.fromisoformat(target_date)
+                today = datetime.now(timezone.utc).date()
+                days = (
+                    [date.fromisoformat(target_date)]
                     if target_date
-                    else datetime.now(timezone.utc).date() - timedelta(days=1)
+                    else [
+                        today - timedelta(days=GA4_SETTLE_DAYS + n)
+                        for n in range(GA4_RECHECK_DAYS)
+                    ]
                 )
-
                 logger.info(
-                    f"Starting attribution variance rollup for date={rollup_date}, tenant_id={tenant_id}"
+                    f"Starting attribution variance rollup for {days[0]}, tenant_id={tenant_id}"
                 )
 
                 # Get list of tenants to process (the tenants table has no
                 # RLS, so listing them needs no tenant context).
-                if tenant_id:
-                    tenant_ids = [tenant_id]
-                else:
-                    tenant_ids = await live_tenant_ids(db)
+                tenant_ids = [tenant_id] if tenant_id else await live_tenant_ids(db)
 
-                records_created = 0
+                written = 0
                 skipped_no_ga4 = 0
+                ga4_failures = 0
 
                 for tid in tenant_ids:
-                    # RLS: everything below reads and writes this tenant only.
-                    # Flush first so pending rows are written under the
-                    # tenant they belong to.
-                    await db.flush()
+                    # RLS: everything below reads and writes this tenant only,
+                    # and is committed before moving to the next one.
                     set_current_tenant(tid)
-                    for platform in PLATFORMS:
-                        # Fetch GA4 and platform metrics
-                        metrics = await fetch_attribution_metrics(
-                            db, tid, platform, rollup_date
-                        )
-
-                        if metrics is None:
-                            skipped_no_ga4 += 1
-                            continue
-
-                        # Calculate deltas
-                        ga4_revenue = metrics["ga4_revenue"]
-                        platform_revenue = metrics["platform_revenue"]
-                        ga4_conversions = metrics["ga4_conversions"]
-                        platform_conversions = metrics["platform_conversions"]
-
-                        revenue_delta_abs = platform_revenue - ga4_revenue
-                        revenue_delta_pct = (
-                            (revenue_delta_abs / ga4_revenue * 100)
-                            if ga4_revenue > 0
-                            else 0
-                        )
-
-                        conversion_delta_abs = platform_conversions - ga4_conversions
-                        conversion_delta_pct = (
-                            (conversion_delta_abs / ga4_conversions * 100)
-                            if ga4_conversions > 0
-                            else 0
-                        )
-
-                        # Determine status and confidence
-                        status = determine_variance_status(revenue_delta_pct)
-                        confidence = calculate_confidence(
-                            ga4_revenue,
-                            platform_revenue,
-                            ga4_conversions,
-                            platform_conversions,
-                        )
-
-                        # Check if record already exists
-                        existing = await db.execute(
-                            select(FactAttributionVarianceDaily).where(
-                                and_(
-                                    FactAttributionVarianceDaily.tenant_id == tid,
-                                    FactAttributionVarianceDaily.date == rollup_date,
-                                    FactAttributionVarianceDaily.platform == platform,
-                                )
+                    connection = (
+                        await db.execute(
+                            select(GA4Connection).where(
+                                GA4Connection.tenant_id == tid,
+                                GA4Connection.property_id.is_not(None),
                             )
                         )
-                        existing_record = existing.scalar_one_or_none()
-
-                        if existing_record:
-                            # Update existing record
-                            existing_record.ga4_revenue = ga4_revenue
-                            existing_record.platform_revenue = platform_revenue
-                            existing_record.revenue_delta_abs = revenue_delta_abs
-                            existing_record.revenue_delta_pct = revenue_delta_pct
-                            existing_record.ga4_conversions = ga4_conversions
-                            existing_record.platform_conversions = platform_conversions
-                            existing_record.conversion_delta_abs = conversion_delta_abs
-                            existing_record.conversion_delta_pct = conversion_delta_pct
-                            existing_record.confidence = confidence
-                            existing_record.status = status
-                            existing_record.updated_at = datetime.now(timezone.utc)
-                        else:
-                            # Create new record
-                            record = FactAttributionVarianceDaily(
-                                tenant_id=tid,
-                                date=rollup_date,
-                                platform=platform,
-                                ga4_revenue=ga4_revenue,
-                                platform_revenue=platform_revenue,
-                                revenue_delta_abs=revenue_delta_abs,
-                                revenue_delta_pct=revenue_delta_pct,
-                                ga4_conversions=ga4_conversions,
-                                platform_conversions=platform_conversions,
-                                conversion_delta_abs=conversion_delta_abs,
-                                conversion_delta_pct=conversion_delta_pct,
-                                confidence=confidence,
-                                status=status,
-                            )
-                            db.add(record)
-                            records_created += 1
+                    ).scalar_one_or_none()
+                    if connection is None:
+                        skipped_no_ga4 += len(PLATFORMS)
+                        continue
+                    try:
+                        written += await _compare_tenant(db, connection, days)
+                    except GA4Error as exc:
+                        # One customer's Google problem must not stop the rest.
+                        ga4_failures += 1
+                        connection.last_error = exc.code
+                        if isinstance(exc, GA4AccessError):
+                            connection.status = "error"
+                        logger.warning(
+                            f"GA4 collection failed for tenant {tid}: {exc.code}"
+                        )
+                    await db.commit()
 
                 await db.commit()
 
-                if skipped_no_ga4 and not records_created:
+                if skipped_no_ga4 and not written:
                     logger.warning(
                         "Attribution variance rollup wrote nothing: no GA4 source "
-                        f"for {skipped_no_ga4} tenant-platform pairs (date={rollup_date})"
+                        f"for {skipped_no_ga4} tenant-platform pairs (date={days[0]})"
                     )
 
                 logger.info(
-                    f"Attribution variance rollup completed: {records_created} records created/updated"
+                    f"Attribution variance rollup completed: {written} records written"
                 )
 
                 return {
                     "status": "success",
-                    "date": rollup_date.isoformat(),
-                    "records_processed": records_created,
+                    "date": days[0].isoformat(),
+                    "records_processed": written,
                     "skipped_no_ga4_source": skipped_no_ga4,
+                    "ga4_failures": ga4_failures,
                 }
 
             except Exception as e:
@@ -303,34 +254,117 @@ def attribution_variance_rollup(
     return asyncio.run(run_and_close())
 
 
-async def fetch_ga4_metrics(
+async def _compare_tenant(
+    db: AsyncSession, connection: GA4Connection, days: List[date]
+) -> int:
+    """Compare one tenant's days with GA4; returns the number of rows written.
+
+    Raises :class:`GA4Error` when Google cannot be read, writing nothing for
+    the day that failed: a guess here would feed the trust score.
+    """
+    tid = connection.tenant_id
+    reported = {day: await fetch_platform_metrics(db, tid, day) for day in days}
+    # Do not hold a database transaction open while waiting for Google.
+    await db.commit()
+
+    try:
+        refresh_token = decrypt_token(connection.refresh_token_encrypted, tid)
+    except ValueError as exc:
+        raise GA4AccessError("access_revoked") from exc
+    access = await google.access_token_from(refresh_token)
+    written = 0
+    for day in days:
+        measured = {
+            currency: await google.paid_totals(
+                access, connection.property_id, day, currency
+            )
+            for currency in sorted({m["currency"] for m in reported[day].values()})
+        }
+        for platform, platform_metrics in reported[day].items():
+            ga4 = measured[platform_metrics["currency"]].get(platform)
+            if ga4 is None:
+                continue  # GA4 cannot see this platform's traffic: not measured
+            await _save_comparison(db, tid, day, platform, platform_metrics, ga4)
+            written += 1
+
+    connection.status = "connected"
+    connection.last_error = None
+    connection.last_synced_at = datetime.now(timezone.utc)
+    connection.last_synced_date = max(days)
+    return written
+
+
+def _delta_pct(platform_value: float, ga4_value: float) -> float:
+    """Difference as a percentage of GA4. GA4 seeing none of what a platform
+    reports is a full mismatch, not a match."""
+    if ga4_value > 0:
+        return (platform_value - ga4_value) / ga4_value * 100
+    return 100.0 if platform_value > 0 else 0.0
+
+
+async def _save_comparison(
     db: AsyncSession,
     tenant_id: int,
+    day: date,
     platform: str,
-    target_date: date,
-) -> Optional[Dict[str, Any]]:
-    """Return measured GA4 revenue and conversions for one platform and day.
-
-    No GA4 collector exists yet, so there is no measured GA4 data to compare
-    against and this returns ``None``. It must never estimate GA4 figures from
-    platform numbers: the variance it feeds is part of EMQ and therefore of
-    signal health, so a made-up comparison would loosen the trust gate.
-    """
-    return None
+    reported: Dict[str, Any],
+    ga4: PlatformTotals,
+) -> None:
+    """Insert or update the comparison for one platform and day."""
+    ga4_revenue = round(ga4.revenue, 2)
+    revenue, conversions = reported["revenue"], reported["conversions"]
+    revenue_delta_pct = _delta_pct(revenue, ga4_revenue)
+    values = {
+        "ga4_revenue": ga4_revenue,
+        "platform_revenue": revenue,
+        "revenue_delta_abs": round(revenue - ga4_revenue, 2),
+        "revenue_delta_pct": revenue_delta_pct,
+        "ga4_conversions": ga4.conversions,
+        "platform_conversions": conversions,
+        "conversion_delta_abs": conversions - ga4.conversions,
+        "conversion_delta_pct": _delta_pct(conversions, ga4.conversions),
+        "confidence": calculate_confidence(
+            ga4_revenue, revenue, ga4.conversions, conversions
+        ),
+        "status": determine_variance_status(revenue_delta_pct),
+    }
+    record = (
+        await db.execute(
+            select(FactAttributionVarianceDaily).where(
+                and_(
+                    FactAttributionVarianceDaily.tenant_id == tenant_id,
+                    FactAttributionVarianceDaily.date == day,
+                    FactAttributionVarianceDaily.platform == platform,
+                )
+            )
+        )
+    ).scalar_one_or_none()
+    if record is None:
+        db.add(
+            FactAttributionVarianceDaily(
+                tenant_id=tenant_id, date=day, platform=platform, **values
+            )
+        )
+        return
+    for name, value in values.items():
+        setattr(record, name, value)
 
 
 async def fetch_platform_metrics(
-    db: AsyncSession,
-    tenant_id: int,
-    platform: str,
-    target_date: date,
-) -> Dict[str, Any]:
-    """Sum platform-reported revenue and conversions for one platform and day."""
+    db: AsyncSession, tenant_id: int, target_date: date
+) -> Dict[str, Dict[str, Any]]:
+    """Platform-reported revenue, conversions and currency for one day.
+
+    A platform with no metrics that day is absent. So is one whose campaigns
+    report in several currencies, because their sum means nothing.
+    """
     from app.models import Campaign, CampaignMetric
 
-    row = (
+    rows = (
         await db.execute(
             select(
+                Campaign.platform,
+                Campaign.currency,
                 func.coalesce(func.sum(CampaignMetric.revenue_cents), 0),
                 func.coalesce(func.sum(CampaignMetric.conversions), 0),
             )
@@ -340,42 +374,26 @@ async def fetch_platform_metrics(
                     CampaignMetric.tenant_id == tenant_id,
                     CampaignMetric.date == target_date,
                     Campaign.tenant_id == tenant_id,
-                    Campaign.platform == platform,
                     Campaign.is_deleted == False,  # noqa: E712
                 )
             )
+            .group_by(Campaign.platform, Campaign.currency)
         )
-    ).one()
-    return {
-        "platform_revenue": round(int(row[0]) / 100, 2),
-        "platform_conversions": int(row[1]),
-    }
-
-
-async def fetch_attribution_metrics(
-    db: AsyncSession,
-    tenant_id: int,
-    platform: str,
-    target_date: date,
-) -> Optional[Dict[str, Any]]:
-    """Pair measured GA4 data with platform data for one platform and day.
-
-    Returns ``None`` when there is no measured GA4 data, in which case the
-    caller writes no variance record.
-    """
-    ga4 = await fetch_ga4_metrics(db, tenant_id, platform, target_date)
-    if ga4 is None:
-        return None
-
-    platform_metrics = await fetch_platform_metrics(
-        db, tenant_id, platform, target_date
-    )
-    return {
-        "ga4_revenue": round(float(ga4["revenue"]), 2),
-        "platform_revenue": platform_metrics["platform_revenue"],
-        "ga4_conversions": int(ga4["conversions"]),
-        "platform_conversions": platform_metrics["platform_conversions"],
-    }
+    ).all()
+    result: Dict[str, Dict[str, Any]] = {}
+    mixed = set()
+    for platform, currency, revenue_cents, conversions in rows:
+        name = str(getattr(platform, "value", platform))
+        if name not in PLATFORMS:
+            continue
+        if name in result:
+            mixed.add(name)
+        result[name] = {
+            "revenue": round(int(revenue_cents) / 100, 2),
+            "conversions": int(conversions),
+            "currency": currency,
+        }
+    return {name: values for name, values in result.items() if name not in mixed}
 
 
 # =============================================================================

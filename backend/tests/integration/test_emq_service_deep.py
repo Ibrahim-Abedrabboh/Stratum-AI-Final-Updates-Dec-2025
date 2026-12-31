@@ -299,6 +299,8 @@ class TestGetEmqScoreFromVariance:
         assert data["confidenceBand"] == "reliable"
         assert len(data["drivers"]) == 5
         assert data["lastUpdated"].endswith("Z")
+        # One component is no signal health: automation must stay frozen.
+        assert data["noData"] is True
 
     async def test_variance_fallback_directional_band(
         self, emq_service, db_session, test_tenant

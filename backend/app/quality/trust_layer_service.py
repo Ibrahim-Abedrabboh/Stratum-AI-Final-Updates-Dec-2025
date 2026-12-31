@@ -336,13 +336,19 @@ class AttributionVarianceService:
 
         Args:
             tenant_id: Tenant ID
-            target_date: Date to query (defaults to today)
+            target_date: Date to query (defaults to the newest compared day,
+                as GA4 needs a day or two to finish processing)
 
         Returns:
             Attribution variance summary with status, cards, and banners
         """
         if target_date is None:
-            target_date = date.today()
+            newest = await self.db.execute(
+                select(func.max(FactAttributionVarianceDaily.date)).where(
+                    FactAttributionVarianceDaily.tenant_id == tenant_id
+                )
+            )
+            target_date = newest.scalar_one_or_none() or date.today()
 
         # Get records for the date
         result = await self.db.execute(

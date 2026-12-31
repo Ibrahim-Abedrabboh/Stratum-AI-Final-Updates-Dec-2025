@@ -37,6 +37,7 @@ from app.api.v1.endpoints import (  # Previously unregistered endpoints; Gap end
     embed_widgets,
     emq_v2,
     feature_flags,
+    ga4,
     gdpr,
     gdpr_deletion,
     insights,
@@ -403,6 +404,13 @@ api_router.include_router(
 api_router.include_router(
     onboarding.router,
     tags=["Onboarding"],
+)
+
+# Google Analytics 4 connection. Mounted before the ad platforms: both live
+# under /oauth, whose /{platform}/... routes would otherwise match "ga4".
+api_router.include_router(
+    ga4.router,
+    tags=["Google Analytics 4"],
 )
 
 # OAuth (Platform authorization flows)

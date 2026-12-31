@@ -6,6 +6,7 @@
  *
  *   Ad Platforms   — Meta / Google / TikTok / Snapchat (OAuth)
  *   Server-Side    — CAPI / Conversions API tokens
+ *   Analytics      — Google Analytics 4 (read-only sign-in)
  *   CRM            — HubSpot (via existing CRM hooks)
  *   Outbound       — Zapier webhooks, Slack notifications
  *
@@ -33,6 +34,7 @@ import {
 import { Card } from '@/components/primitives/Card';
 import { StatusPill } from '@/components/primitives/StatusPill';
 import { ConfirmDrawer } from '@/components/primitives/ConfirmDrawer';
+import { GA4Card } from '@/components/integrations/GA4Card';
 import { apiClient } from '@/api/client';
 import { useCRMConnections, useTriggerCRMSync } from '@/api/hooks';
 import { cn } from '@/lib/utils';
@@ -254,6 +256,14 @@ export default function IntegrationsHub() {
             </Link>
           </div>
         </Card>
+      </Section>
+
+      {/* Section: Analytics */}
+      <Section
+        title={tx('Analytics')}
+        subtitle={tx('An independent source to check platform-reported results against.')}
+      >
+        <GA4Card />
       </Section>
 
       {/* Section: CRM */}

@@ -9,7 +9,7 @@ Aggregates platform metrics and calculates health status for each tenant.
 import logging
 import math
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 from celery import shared_task
 from sqlalchemy import and_, func, select
@@ -19,6 +19,7 @@ from app.analytics.logic.signal_health import SignalHealthResult, signal_health
 from app.db.session import async_session_factory
 from app.db.tenant_context import tenant_scope
 from app.models.trust_layer import FactSignalHealthDaily, SignalHealthStatus
+from app.quality.metric_history import find_metric_anomalies
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,7 @@ def determine_status(
     event_loss_pct: Optional[float],
     freshness_minutes: Optional[int],
     api_error_rate: Optional[float],
+    anomalies: Sequence[str] = (),
 ) -> SignalHealthStatus:
     """
     Determine signal health status based on metrics.
@@ -69,6 +71,7 @@ def determine_status(
     Returns the worst status among all metrics. EMQ and freshness are the
     core signals: if either is missing or NaN the status is CRITICAL, so the
     execution gate blocks instead of treating "no data" as healthy (B-024).
+    Unusual campaign results are DEGRADED: alert, and hold automation.
     """
     if any(
         value is None or (isinstance(value, float) and math.isnan(value))
@@ -92,7 +95,7 @@ def determine_status(
         return SignalHealthStatus.CRITICAL
 
     # Check degraded thresholds
-    if any(
+    if anomalies or any(
         [
             emq_score is not None
             and emq_score < THRESHOLDS["degraded"]["emq_score_below"],
@@ -128,6 +131,7 @@ def generate_issues(
     event_loss_pct: Optional[float],
     freshness_minutes: Optional[int],
     api_error_rate: Optional[float],
+    anomalies: Sequence[str] = (),
 ) -> List[str]:
     """Generate list of issues based on metrics."""
     issues = []
@@ -152,6 +156,8 @@ def generate_issues(
     if api_error_rate is not None and api_error_rate > 2:
         issues.append(f"API error rate is {api_error_rate:.1f}% (above 2% threshold)")
 
+    issues.extend(f"{anomaly} (automation held)" for anomaly in anomalies)
+
     return issues
 
 
@@ -161,6 +167,7 @@ def generate_actions(
     freshness_minutes: Optional[int],
     api_error_rate: Optional[float],
     platform: str,
+    anomalies: Sequence[str] = (),
 ) -> List[str]:
     """Generate recommended actions based on metrics."""
     actions = []
@@ -186,6 +193,9 @@ def generate_actions(
         actions.append(f"Review {platform} API credentials")
         actions.append("Check rate limits and quotas")
 
+    if anomalies:
+        actions.append(f"Review the unusual {platform} campaign results")
+
     return actions
 
 
@@ -204,12 +214,15 @@ async def _rollup_tenant(db: AsyncSession, tid: int, rollup_date: date) -> int:
         if not metrics:
             continue
 
+        anomalies = await find_metric_anomalies(db, tid, platform, rollup_date)
+
         # Calculate status
         status = determine_status(
             metrics.get("emq_score"),
             metrics.get("event_loss_pct"),
             metrics.get("freshness_minutes"),
             metrics.get("api_error_rate"),
+            anomalies=anomalies,
         )
 
         # Generate issues and actions
@@ -218,6 +231,7 @@ async def _rollup_tenant(db: AsyncSession, tid: int, rollup_date: date) -> int:
             metrics.get("event_loss_pct"),
             metrics.get("freshness_minutes"),
             metrics.get("api_error_rate"),
+            anomalies=anomalies,
         )
 
         actions = generate_actions(
@@ -226,6 +240,7 @@ async def _rollup_tenant(db: AsyncSession, tid: int, rollup_date: date) -> int:
             metrics.get("freshness_minutes"),
             metrics.get("api_error_rate"),
             platform,
+            anomalies=anomalies,
         )
 
         # Check if record already exists

@@ -442,6 +442,33 @@ class TestTrustGateMeasuredComponents:
         # No GA4 source, so variance stays unmeasured.
         assert health["unmeasured_components"] == ["variance"]
 
+    @pytest.mark.parametrize(("days_before", "measured"), [(1, True), (5, False)])
+    async def test_newest_recent_comparison_is_used(
+        self,
+        authenticated_client: AsyncClient,
+        db_session: AsyncSession,
+        test_tenant,
+        days_before,
+        measured,
+    ):
+        """GA4 finishes a day late, so the comparison may be a little older
+        than the signal health day, but not stale."""
+        from app.models.trust_layer import FactAttributionVarianceDaily
+
+        db_session.add(
+            FactAttributionVarianceDaily(
+                tenant_id=test_tenant["id"],
+                date=dt.date.today() - dt.timedelta(days=1 + days_before),
+                platform="meta",
+                ga4_revenue=1000.0,
+                platform_revenue=1000.0,
+            )
+        )
+        await db_session.flush()
+
+        health = await self._gate(authenticated_client, db_session, test_tenant["id"])
+        assert ("variance" not in health["unmeasured_components"]) is measured
+
     async def test_attribution_variance_is_measured(
         self,
         authenticated_client: AsyncClient,

@@ -162,6 +162,10 @@ class Settings(BaseSettings):
     google_ads_refresh_token: Optional[str] = Field(default=None)
     google_ads_customer_id: Optional[str] = Field(default=None)
 
+    # Google Analytics 4 (read-only sign-in, separate from Google Ads)
+    ga4_client_id: Optional[str] = Field(default=None)
+    ga4_client_secret: Optional[str] = Field(default=None)
+
     # TikTok
     tiktok_app_id: Optional[str] = Field(default=None)
     tiktok_secret: Optional[str] = Field(default=None)
@@ -808,6 +812,7 @@ class Settings(BaseSettings):
                 ],
                 [],
             ),
+            "Google Analytics 4": (["ga4_client_id", "ga4_client_secret"], []),
             "TikTok": (["tiktok_app_id", "tiktok_secret"], []),
             "Snapchat": (["snapchat_client_id", "snapchat_client_secret"], []),
             "HubSpot": (["hubspot_client_id", "hubspot_client_secret"], []),

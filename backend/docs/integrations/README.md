@@ -5,6 +5,7 @@
 - Meta Marketing API
 - TikTok Ads API
 - Snapchat Marketing API
+- [Google Analytics 4](ga4.md) (read-only)
 
 ## Adding New Integrations
 1. Create service in `services/{platform}/`

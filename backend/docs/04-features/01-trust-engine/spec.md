@@ -80,6 +80,17 @@ Anomaly: 15%          Anomaly: 13.5%
 
 If there is no data to judge variance or anomalies, they are left out and the other weights scale up. Missing EMQ scores or data timestamp score 0 and block automation. `SignalHealth.unmeasured_components` lists what was missing.
 
+#### Anomalies Hold Automation
+
+The daily rollup also compares each platform's last complete day with its previous 28 days. If spend, conversions, CPA or ROAS is both more than 4 standard deviations and at least 30% from its average, the platform is marked `degraded`. That holds automation for the whole tenant, including cuts. Approved actions wait and resume after a later rollup is clean.
+
+- A day counts as complete once it has ended in every enabled ad account's timezone, as of its last sync.
+- Fewer than seven earlier days is too little to judge, so it does not hold.
+- Stratum's own campaign budget changes and pauses do not hold by themselves. The days before each applied change are also rescaled by its size, and a metric holds only if it is unusual in the same direction against both the real and the rescaled days. A spike larger than the change explains still holds.
+- Ad set and creative changes, and changes made outside Stratum, are not adjusted for.
+- The two limits are `_MIN_HOLD_Z_SCORE` and `_MIN_HOLD_CHANGE` in `app/stratum/core/signal_health.py`. They are starting points to tune on real account history. The anomaly score has its own limit of 3 standard deviations, so the panel can list an anomaly that does not hold automation.
+- The trust gate panel lowers its score to match whenever a platform's status holds automation.
+
 ### 2. Trust Gate
 
 The binary decision checkpoint that evaluates whether an automation action should proceed.
