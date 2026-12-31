@@ -413,7 +413,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   placeholder={tx('Search countries...')}
                   value={regionSearch}
                   onChange={(e) => setRegionSearch(e.target.value)}
-                  className="w-full ps-9 pe-9 py-2 border rounded-md bg-background text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+                  className="w-full ps-7 pe-7 py-2 border rounded-md bg-background text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
                   aria-label={tx('Search countries')}
                 />
                 {regionSearch && (

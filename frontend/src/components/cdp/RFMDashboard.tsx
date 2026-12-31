@@ -405,7 +405,7 @@ export function RFMDashboard() {
           value={searchProfileId}
           onChange={(e) => setSearchProfileId(e.target.value)}
           placeholder={tx('Enter Profile ID to view individual RFM analysis...')}
-          className="w-full ps-10 pe-24 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          className="w-full ps-7 pe-24 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && searchProfileId) {
               setViewingProfileId(searchProfileId);

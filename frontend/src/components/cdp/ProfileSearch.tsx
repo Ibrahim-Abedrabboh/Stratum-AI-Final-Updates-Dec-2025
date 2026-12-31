@@ -587,7 +587,7 @@ export function ProfileSearch() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={tx('Search by external ID or profile data...')}
-                className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+                className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select

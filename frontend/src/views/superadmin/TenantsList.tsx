@@ -81,7 +81,7 @@ export default function TenantsList() {
           placeholder={tx('Search tenants...')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-border bg-card py-2 pe-4 ps-10 text-foreground"
+          className="w-full rounded-lg border border-border bg-card py-2 pe-4 ps-7 text-foreground"
         />
       </div>
       <DataTable

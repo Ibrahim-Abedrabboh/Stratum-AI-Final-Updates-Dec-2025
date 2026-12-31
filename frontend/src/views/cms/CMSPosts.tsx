@@ -135,7 +135,7 @@ export default function CMSPosts() {
               setFilters((f) => ({ ...f, page: 1 }));
             }}
             placeholder={tx('Search posts...')}
-            className="w-full ps-10 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
+            className="w-full ps-7 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
           />
         </div>
 
@@ -151,7 +151,7 @@ export default function CMSPosts() {
                 page: 1,
               }))
             }
-            className="ps-9 pe-8 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white appearance-none focus:outline-none focus:border-purple-500/50"
+            className="ps-7 pe-7 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white appearance-none focus:outline-none focus:border-purple-500/50"
           >
             {STATUS_FILTERS.map((s) => (
               <option key={s.value} value={s.value} className="bg-neutral-900">

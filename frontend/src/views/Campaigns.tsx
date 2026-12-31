@@ -319,7 +319,7 @@ export function Campaigns() {
             placeholder={t('campaigns.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-full border border-border bg-background py-2 ps-10 pe-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full rounded-full border border-border bg-background py-2 ps-7 pe-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>
         <div className="flex gap-2">

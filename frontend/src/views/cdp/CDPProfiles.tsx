@@ -419,7 +419,7 @@ export default function CDPProfiles() {
               setPage(1);
             }}
             placeholder={tx('Search by email, phone, or ID...')}
-            className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
+            className="w-full ps-7 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none"
           />
         </div>
         <button

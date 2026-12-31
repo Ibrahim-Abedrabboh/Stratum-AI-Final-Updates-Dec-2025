@@ -618,7 +618,7 @@ export function IdentityGraph() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={tx('Enter a Profile ID to view its identity graph...')}
-          className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && searchQuery) {
               setSelectedProfileId(searchQuery);

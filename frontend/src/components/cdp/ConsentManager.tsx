@@ -214,7 +214,7 @@ export function ConsentManager() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tx('Search by email or profile ID...')}
-            className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background"
+            className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background"
           />
         </div>
 

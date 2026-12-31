@@ -575,7 +575,7 @@ export default function Onboarding() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, companyWebsite: e.target.value }))
                       }
-                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder="https://yourcompany.com"
                     />
                   </div>
@@ -686,7 +686,7 @@ export default function Onboarding() {
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, targetCpa: e.target.value }))
                         }
-                        className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                         placeholder="e.g., 25.00"
                       />
                     </div>
@@ -705,7 +705,7 @@ export default function Onboarding() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, monthlyBudget: e.target.value }))
                       }
-                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder="e.g., 50000"
                     />
                   </div>
@@ -918,7 +918,7 @@ export default function Onboarding() {
                           requireApprovalAbove: e.target.value,
                         }))
                       }
-                      className="w-full ps-10 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full ps-7 pe-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       placeholder={tx('Leave empty for no limit')}
                     />
                   </div>

@@ -220,7 +220,7 @@ export default function SuperAdminUsers() {
             placeholder={tx('Search by email or name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full ps-10 pe-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
+            className="w-full ps-7 pe-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
           />
         </div>
         <select

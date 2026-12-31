@@ -401,7 +401,7 @@ export default function ClientAssignments() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={tx('Search clients...')}
-          className="w-full ps-10 pe-4 py-2.5 bg-card border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50"
+          className="w-full ps-7 pe-4 py-2.5 bg-card border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50"
         />
       </div>
 
@@ -524,7 +524,7 @@ export default function ClientAssignments() {
                   value={assignSearch}
                   onChange={(e) => setAssignSearch(e.target.value)}
                   placeholder={tx('Search users...')}
-                  className="w-full ps-10 pe-4 py-2.5 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  className="w-full ps-7 pe-4 py-2.5 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
                 />
               </div>
 

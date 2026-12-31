@@ -629,7 +629,7 @@ export function WebhookManager() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={tx('Search webhooks...')}
-          className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+          className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
         />
       </div>
 

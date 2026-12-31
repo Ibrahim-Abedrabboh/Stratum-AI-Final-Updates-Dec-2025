@@ -143,7 +143,7 @@ export const CampaignTable: React.FC<CampaignTableProps> = ({
                 setSearchTerm(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+              className="w-full ps-7 pe-4 py-2 border rounded-lg bg-background text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
               aria-label={tx('Search campaigns by name or platform')}
             />
           </div>

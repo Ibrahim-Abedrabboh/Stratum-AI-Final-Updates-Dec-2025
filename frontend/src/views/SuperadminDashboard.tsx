@@ -732,7 +732,7 @@ export default function SuperadminDashboard() {
                 placeholder={tx('Search tenants...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+                className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select className="px-3 py-2 rounded-lg border bg-background">
@@ -1365,7 +1365,7 @@ export default function SuperadminDashboard() {
                 placeholder={tx('Search actions...')}
                 value={auditFilter.action}
                 onChange={(e) => setAuditFilter(f => ({ ...f, action: e.target.value }))}
-                className="w-full ps-10 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
+                className="w-full ps-7 pe-4 py-2 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select

@@ -183,7 +183,7 @@ export default function ClientContextSwitcher({ className }: ClientContextSwitch
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={tx('Search clients...')}
                   autoFocus
-                  className="w-full ps-8 pe-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  className="w-full ps-7 pe-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
                 />
               </div>
             </div>

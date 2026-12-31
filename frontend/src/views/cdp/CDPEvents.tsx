@@ -353,7 +353,7 @@ export default function CDPEvents() {
                 value={eventFilter}
                 onChange={(e) => setEventFilter(e.target.value)}
                 placeholder={tx('Filter events...')}
-                className="ps-9 pe-3 py-1.5 text-sm border rounded-lg bg-background w-40"
+                className="ps-7 pe-3 py-1.5 text-sm border rounded-lg bg-background w-40"
               />
             </div>
           </div>

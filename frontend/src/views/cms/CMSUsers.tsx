@@ -213,7 +213,7 @@ export default function CMSUsers() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={tx('Search by name or email...')}
-          className="w-full ps-10 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
+          className="w-full ps-7 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
         />
       </div>
 

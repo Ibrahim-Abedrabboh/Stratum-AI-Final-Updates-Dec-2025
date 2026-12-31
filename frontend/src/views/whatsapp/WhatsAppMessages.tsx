@@ -154,7 +154,7 @@ export default function WhatsAppMessages() {
             placeholder={tx('Search by name, phone, or content...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full ps-10 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
+            className="w-full ps-7 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
           />
         </div>
         <button

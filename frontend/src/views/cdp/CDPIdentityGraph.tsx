@@ -324,7 +324,7 @@ export default function CDPIdentityGraph() {
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             placeholder={tx('Enter profile ID...')}
-            className="w-full ps-10 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none font-mono text-sm"
+            className="w-full ps-7 pe-4 py-2 border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:outline-none font-mono text-sm"
           />
         </div>
         <button
