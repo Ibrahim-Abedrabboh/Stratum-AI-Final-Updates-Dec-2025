@@ -33,7 +33,7 @@ export function KPICardSkeleton({ size = 'normal' }: { size?: 'small' | 'normal'
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-5 w-5 rounded" />
         </div>
-        <Skeleton className={cn('h-8', size === 'small' ? 'w-20' : 'w-28')} />
+        <Skeleton className={cn('h-6', size === 'small' ? 'w-20' : 'w-28')} />
         {size === 'normal' && (
           <div className="flex items-center gap-2">
             <Skeleton className="h-4 w-4" />
@@ -199,12 +199,12 @@ export function DashboardSkeleton() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <Skeleton className="h-8 w-48 mb-2" />
+          <Skeleton className="h-6 w-48 mb-2" />
           <Skeleton className="h-4 w-64" />
         </div>
         <div className="flex gap-3">
-          <Skeleton className="h-10 w-24 rounded-lg" />
-          <Skeleton className="h-10 w-24 rounded-lg" />
+          <Skeleton className="h-6 w-24 rounded-lg" />
+          <Skeleton className="h-6 w-24 rounded-lg" />
         </div>
       </div>
 
@@ -243,7 +243,7 @@ export function EmqScoreSkeleton() {
         <Skeleton className="h-24 w-24 rounded-full" />
         <div className="flex-1">
           <Skeleton className="h-5 w-24 mb-2" />
-          <Skeleton className="h-8 w-16 mb-3" />
+          <Skeleton className="h-6 w-16 mb-3" />
           <div className="flex items-center gap-2">
             <Skeleton className="h-6 w-20 rounded-full" />
             <Skeleton className="h-4 w-16" />
@@ -274,7 +274,7 @@ export function PlaybookSkeleton({ items = 3 }: { items?: number }) {
         {Array.from({ length: items }).map((_, i) => (
           <div key={i} className="p-4">
             <div className="flex items-start gap-3">
-              <Skeleton className="h-8 w-8 rounded-lg shrink-0" />
+              <Skeleton className="h-6 w-6 rounded-lg shrink-0" />
               <div className="flex-1">
                 <Skeleton className="h-4 w-3/4 mb-2" />
                 <Skeleton className="h-3 w-full mb-2" />
@@ -300,7 +300,7 @@ export function TimelineSkeleton({ items = 4 }: { items?: number }) {
         {Array.from({ length: items }).map((_, i) => (
           <div key={i} className="flex gap-3">
             <div className="flex flex-col items-center">
-              <Skeleton className="h-8 w-8 rounded-full" />
+              <Skeleton className="h-6 w-6 rounded-full" />
               {i < items - 1 && <Skeleton className="w-0.5 flex-1 mt-2" />}
             </div>
             <div className="flex-1 pb-4">
@@ -328,9 +328,9 @@ export function TrustHeaderSkeleton() {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <Skeleton className="h-8 w-24 rounded-lg" />
-          <Skeleton className="h-8 w-32 rounded-lg" />
-          <Skeleton className="h-8 w-28 rounded-lg" />
+          <Skeleton className="h-6 w-24 rounded-lg" />
+          <Skeleton className="h-6 w-32 rounded-lg" />
+          <Skeleton className="h-6 w-28 rounded-lg" />
         </div>
       </div>
     </div>
@@ -344,12 +344,12 @@ export function TenantOverviewSkeleton() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <Skeleton className="h-8 w-32 mb-2" />
+          <Skeleton className="h-6 w-32 mb-2" />
           <Skeleton className="h-4 w-48" />
         </div>
         <div className="flex gap-3">
-          <Skeleton className="h-10 w-32 rounded-lg" />
-          <Skeleton className="h-10 w-36 rounded-lg" />
+          <Skeleton className="h-6 w-32 rounded-lg" />
+          <Skeleton className="h-6 w-36 rounded-lg" />
         </div>
       </div>
 

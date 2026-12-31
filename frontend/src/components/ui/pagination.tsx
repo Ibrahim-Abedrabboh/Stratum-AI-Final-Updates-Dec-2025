@@ -18,8 +18,8 @@ const paginationVariants = cva('flex items-center gap-1', {
   variants: {
     size: {
       default: '',
-      sm: '[&_button]:h-7 [&_button]:w-7 [&_button]:text-xs',
-      lg: '[&_button]:h-10 [&_button]:w-10 [&_button]:text-base',
+      sm: '[&_button]:h-5 [&_button]:w-5 [&_button]:text-xs',
+      lg: '[&_button]:h-7 [&_button]:w-7 [&_button]:text-base',
     },
   },
   defaultVariants: {
@@ -161,7 +161,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
           <button
             onClick={() => onPageChange(1)}
             disabled={!canGoBack}
-            className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
+            className={cn(paginationButtonVariants({ variant }), 'h-6 w-6')}
             aria-label={tx('Go to first page')}
           >
             <ChevronsLeft className="rtl-flip h-4 w-4" />
@@ -173,7 +173,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
           <button
             onClick={() => onPageChange(currentPage - 1)}
             disabled={!canGoBack}
-            className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
+            className={cn(paginationButtonVariants({ variant }), 'h-6 w-6')}
             aria-label={tx('Go to previous page')}
           >
             <ChevronLeft className="rtl-flip h-4 w-4" />
@@ -185,7 +185,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
           page === 'ellipsis' ? (
             <span
               key={`ellipsis-${index}`}
-              className="flex h-10 w-10 items-center justify-center"
+              className="flex h-6 w-6 items-center justify-center"
               aria-hidden
             >
               <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
@@ -199,7 +199,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
                   variant,
                   isActive: currentPage === page,
                 }),
-                'h-10 w-10'
+                'h-6 w-6'
               )}
               aria-label={tx('Go to page {{page}}', { page })}
               aria-current={currentPage === page ? 'page' : undefined}
@@ -214,7 +214,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
           <button
             onClick={() => onPageChange(currentPage + 1)}
             disabled={!canGoForward}
-            className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
+            className={cn(paginationButtonVariants({ variant }), 'h-6 w-6')}
             aria-label={tx('Go to next page')}
           >
             <ChevronRight className="rtl-flip h-4 w-4" />
@@ -226,7 +226,7 @@ const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
           <button
             onClick={() => onPageChange(totalPages)}
             disabled={!canGoForward}
-            className={cn(paginationButtonVariants({ variant }), 'h-10 w-10')}
+            className={cn(paginationButtonVariants({ variant }), 'h-6 w-6')}
             aria-label={tx('Go to last page')}
           >
             <ChevronsRight className="rtl-flip h-4 w-4" />
@@ -266,7 +266,7 @@ const PaginationLink = React.forwardRef<
         variant: 'default',
         isActive,
       }),
-      'h-10 w-10',
+      'h-6 w-6',
       className
     )}
     {...props}
@@ -281,7 +281,7 @@ const PaginationPrevious = React.forwardRef<
   <button
     ref={ref}
     aria-label={tx('Go to previous page')}
-    className={cn(paginationButtonVariants({ variant: 'default' }), 'h-8 gap-1 px-2.5', className)}
+    className={cn(paginationButtonVariants({ variant: 'default' }), 'h-6 gap-1 px-2.5', className)}
     {...props}
   >
     <ChevronLeft className="rtl-flip h-4 w-4" />
@@ -297,7 +297,7 @@ const PaginationNext = React.forwardRef<
   <button
     ref={ref}
     aria-label={tx('Go to next page')}
-    className={cn(paginationButtonVariants({ variant: 'default' }), 'h-8 gap-1 px-2.5', className)}
+    className={cn(paginationButtonVariants({ variant: 'default' }), 'h-6 gap-1 px-2.5', className)}
     {...props}
   >
     <span>{tx('Next')}</span>
@@ -311,7 +311,7 @@ const PaginationEllipsis = React.forwardRef<HTMLSpanElement, React.HTMLAttribute
     <span
       ref={ref}
       aria-hidden
-      className={cn('flex h-8 w-8 items-center justify-center', className)}
+      className={cn('flex h-6 w-6 items-center justify-center', className)}
       {...props}
     >
       <MoreHorizontal className="h-4 w-4" />

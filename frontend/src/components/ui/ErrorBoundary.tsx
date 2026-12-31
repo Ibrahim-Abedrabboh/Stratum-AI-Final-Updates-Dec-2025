@@ -123,7 +123,7 @@ export function ChartErrorFallback({
       className="flex flex-col items-center justify-center rounded-xl border bg-card"
       style={{ height }}
     >
-      <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center mb-3">
+      <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center mb-3">
         <AlertTriangle className="w-5 h-5 text-amber-500" />
       </div>
       <p className="text-sm font-medium text-foreground mb-1">{tx('Chart unavailable')}</p>
@@ -143,7 +143,7 @@ export function WidgetErrorFallback({ title, onRetry }: { title?: string; onRetr
     <div className="rounded-xl border bg-card p-6">
       {title && <h3 className="text-lg font-semibold text-foreground mb-4">{tx(title)}</h3>}
       <div className="flex flex-col items-center justify-center py-8">
-        <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center mb-3">
+        <div className="w-7 h-7 rounded-full bg-destructive/10 flex items-center justify-center mb-3">
           <AlertTriangle className="w-5 h-5 text-destructive" />
         </div>
         <p className="text-sm text-muted-foreground text-center">{tx('Unable to load this widget')}</p>

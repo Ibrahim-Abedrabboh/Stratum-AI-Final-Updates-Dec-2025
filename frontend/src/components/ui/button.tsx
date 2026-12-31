@@ -19,10 +19,10 @@ const buttonVariants = cva(
         gradient: 'btn-gradient text-white shadow-lg hover:brightness-110',
       },
       size: {
-        default: 'h-9 px-4 py-2',
-        sm: 'h-8 px-3 text-xs',
-        lg: 'h-10 px-8',
-        icon: 'h-9 w-9',
+        default: 'px-4 py-2',
+        sm: 'h-6 px-3 text-xs',
+        lg: 'px-6 py-2.5',
+        icon: 'h-6 w-6',
       },
     },
     defaultVariants: {

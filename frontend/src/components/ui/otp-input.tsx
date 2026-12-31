@@ -131,7 +131,7 @@ export function OTPInput({
           autoFocus={autoFocus && index === 0}
           aria-label={tx('Digit {{index}}', { index: index + 1 })}
           className={cn(
-            'w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-semibold',
+            'w-[40px] h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-semibold',
             'rounded-xl border-2',
             'text-white placeholder-text-muted',
             'transition-colors duration-200 outline-none',
