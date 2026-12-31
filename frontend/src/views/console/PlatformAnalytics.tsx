@@ -133,7 +133,7 @@ export default function PlatformAnalytics() {
       </div>
 
       {/* Signal health trends */}
-      <Card>
+      <Card className="p-5">
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-foreground">{tx('Signal health trends')}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -168,7 +168,7 @@ export default function PlatformAnalytics() {
 
       {/* Actions: daily counts + breakdowns */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <Card className="lg:col-span-2">
+        <Card className="p-5 lg:col-span-2">
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-foreground">{tx('Daily actions')}</h2>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -186,7 +186,7 @@ export default function PlatformAnalytics() {
             height={240}
           />
         </Card>
-        <Card>
+        <Card className="p-5">
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-foreground">{tx('Breakdowns')}</h2>
             <p className="text-sm text-muted-foreground mt-0.5">{tx('By type · status · platform')}</p>
@@ -211,7 +211,7 @@ export default function PlatformAnalytics() {
       </div>
 
       {/* Tenant profitability table */}
-      <Card>
+      <Card className="p-5">
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-foreground">{tx('Tenant profitability')}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">

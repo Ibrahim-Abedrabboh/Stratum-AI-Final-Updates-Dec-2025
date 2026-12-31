@@ -55,13 +55,13 @@ export default function ConsoleCredentials() {
       </div>
 
       {isPending && (
-        <Card>
+        <Card className="p-5">
           <div className="text-sm text-muted-foreground">{tx('Loading credential health…')}</div>
         </Card>
       )}
 
       {error && (
-        <Card className="border-destructive/30">
+        <Card className="border-destructive/30 p-5">
           <div className="text-sm text-destructive">
             {tx('Couldn\'t load credentials health: {{message}}', { message: tx((error as Error).message) })}
           </div>
@@ -74,7 +74,7 @@ export default function ConsoleCredentials() {
           <PlatformsSection title={tx('Billing')} sub={data.billing} />
           <PlatformsSection title={tx('Email')} sub={data.email} />
           <PlatformsSection title={tx('AI')} sub={data.ai} />
-          <Card>
+          <Card className="p-5">
             <div className="mb-4">
               <h2 className="text-lg font-semibold text-foreground">{tx('Infrastructure')}</h2>
               <p className="text-sm text-muted-foreground mt-0.5">
@@ -100,7 +100,7 @@ function PlatformsSection({ title, sub }: PlatformsSectionProps) {
   if (entries.length === 0) return null;
 
   return (
-    <Card>
+    <Card className="p-5">
       <div className="mb-4">
         <h2 className="text-lg font-semibold text-foreground">{tx(title)}</h2>
       </div>
