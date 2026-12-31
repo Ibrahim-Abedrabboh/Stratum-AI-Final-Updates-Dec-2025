@@ -176,7 +176,7 @@ export default function EMQDiagnostics() {
         />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="mb-4 font-mono text-sm uppercase tracking-wider text-muted-foreground">
             {tx('Drivers')}
@@ -185,7 +185,7 @@ export default function EMQDiagnostics() {
             {(score?.drivers ?? []).map((d) => (
               <li
                 key={d.name}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3"
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2">

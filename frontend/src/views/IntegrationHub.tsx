@@ -35,7 +35,7 @@ export default function IntegrationHub() {
           </p>
         </header>
 
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { id: 'zapier' as const, label: 'Zapier / Make', icon: BoltIcon },
             { id: 'warehouse' as const, label: 'Data Warehouse', icon: CloudArrowUpIcon },
@@ -194,10 +194,10 @@ function ZapierPanel() {
           key={wh.id}
           className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
               <h4 className="font-medium">{wh.name}</h4>
-              <p className="text-xs text-gray-500">{wh.webhook_url}</p>
+              <p className="break-all text-xs text-gray-500">{wh.webhook_url}</p>
             </div>
             <div className="flex items-center gap-2">
               <span

@@ -268,7 +268,7 @@ export default function MLTraining() {
 
       {/* Tabs */}
       <div className="border-b border-border">
-        <nav className="flex gap-4">
+        <nav className="flex gap-4 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           {tabs.map((tab) => (
             <button
               key={tab.id}

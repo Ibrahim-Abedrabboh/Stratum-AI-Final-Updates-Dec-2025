@@ -1088,7 +1088,7 @@ export function WhatsApp() {
 
       {/* Tabs */}
       <div className="border-b">
-        <nav className="flex gap-4">
+        <nav className="flex gap-4 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           {[
             { id: 'inbox', label: 'Inbox', icon: Inbox, badge: conversations.reduce((acc, c) => acc + c.unreadCount, 0) },
             { id: 'contacts', label: 'My Contacts', icon: Users },

@@ -227,7 +227,7 @@ export default function IntegrationsHub() {
         title={tx('Server-Side Tracking')}
         subtitle={tx('CAPI / Conversions API tokens. Server-to-server event delivery — bypasses ad-blockers and improves match quality.')}
       >
-        <Card>
+        <Card className="p-5">
           <div className="flex flex-col items-end gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex w-full items-start gap-3 min-w-0 sm:w-auto">
               <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -261,7 +261,7 @@ export default function IntegrationsHub() {
         title={tx('CRM')}
         subtitle={tx('Sync contacts, deals, and pipeline stages for closed-loop attribution.')}
       >
-        <Card>
+        <Card className="p-5">
           <div className="flex flex-col items-end gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex w-full items-start gap-3 min-w-0 sm:w-auto">
               <div className="w-7 h-7 rounded-lg bg-warning/10 flex items-center justify-center flex-shrink-0 text-warning font-bold">
@@ -331,7 +331,7 @@ export default function IntegrationsHub() {
         title={tx('Outbound')}
         subtitle={tx('Push Stratum events to Zapier, Make, Slack, or any HTTPS endpoint.')}
       >
-        <Card>
+        <Card className="p-5">
           <div className="flex flex-col items-end gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex w-full items-start gap-3 min-w-0 sm:w-auto">
               <div className="w-7 h-7 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0">
@@ -421,7 +421,7 @@ function PlatformCard({
   const isError = status?.status === 'error';
 
   return (
-    <Card>
+    <Card className="p-5">
       <div className="flex items-start gap-3">
         <div
           className={cn(

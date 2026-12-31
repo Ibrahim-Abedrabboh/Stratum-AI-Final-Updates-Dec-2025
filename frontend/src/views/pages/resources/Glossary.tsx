@@ -710,7 +710,7 @@ export default function GlossaryPage() {
                             {term.values.map((value, vIndex) => (
                               <div
                                 key={vIndex}
-                                className="flex items-start gap-3 p-3 rounded-lg bg-foreground/[0.03]"
+                                className="flex flex-col items-start gap-3 p-3 rounded-lg bg-foreground/[0.03] sm:flex-row"
                               >
                                 <code className="px-2 py-1 rounded text-body font-mono flex-shrink-0 bg-secondary/10 text-secondary">
                                   {value.value}

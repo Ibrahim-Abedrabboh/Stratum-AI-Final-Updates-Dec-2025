@@ -105,7 +105,7 @@ export default function FeatureFlags() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Tenant picker */}
           <label className="sr-only" htmlFor="tenant-picker">
             {tx('Tenant')}
@@ -165,12 +165,12 @@ export default function FeatureFlags() {
 
       {/* States */}
       {flagsQuery.isPending && tenantId && (
-        <Card>
+        <Card className="p-5">
           <div className="text-muted-foreground text-sm">{tx('Loading feature flags…')}</div>
         </Card>
       )}
       {flagsQuery.isError && (
-        <Card>
+        <Card className="p-5">
           <div className="flex items-center gap-3 text-destructive text-sm">
             <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             {tx('Couldn\'t load feature flags for this tenant.')}
@@ -178,7 +178,7 @@ export default function FeatureFlags() {
         </Card>
       )}
       {dirty && (
-        <Card className="border-warning/30 bg-warning/5">
+        <Card className="border-warning/30 bg-warning/5 p-5">
           <div className="flex items-center gap-2 text-warning text-sm">
             <AlertTriangle className="w-4 h-4" />
             {tx('Unsaved changes for')}{' '}
@@ -191,7 +191,7 @@ export default function FeatureFlags() {
       {data && (
         <div className="space-y-4">
           {Object.entries(data.categories).map(([key, cat]) => (
-            <Card key={key}>
+            <Card key={key} className="p-5">
               <div className="mb-4">
                 <h2 className="text-lg font-semibold text-foreground">{tx(cat.name)}</h2>
                 <p className="text-sm text-muted-foreground mt-0.5">{tx(cat.description)}</p>

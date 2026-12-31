@@ -38,6 +38,19 @@ test.describe('Mobile Responsiveness', () => {
     expect(overflow).toBe(0)
   })
 
+  for (const path of ['overview', 'attribution', 'integration-hub', 'newsletter', 'drip-campaigns']) {
+    test(`${path} does not scroll sideways`, async ({ page }) => {
+      await page.route('**/api/v1/**', (route) => route.fulfill({ status: 404, json: { detail: '' } }))
+      await authenticate(page)
+      await page.goto(`/dashboard/${path}`)
+      const main = page.locator('main').last()
+      await expect(main.locator('h1, h2').first()).toBeVisible({ timeout: 15000 })
+      for (const el of await page.locator('main').all()) {
+        expect(await el.evaluate((m) => m.scrollWidth - m.clientWidth)).toBe(0)
+      }
+    })
+  }
+
   test('landing page should be responsive', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('text=Stratum AI').first()).toBeVisible()

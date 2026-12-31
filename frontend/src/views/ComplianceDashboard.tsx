@@ -68,7 +68,7 @@ export default function ComplianceDashboard() {
           <p className="text-gray-400 mt-2">{tx('Audit logs, role-based access control, and data retention policies')}</p>
         </header>
 
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { id: 'audit' as const, label: 'Audit Log', icon: DocumentTextIcon },
             { id: 'rbac' as const, label: 'RBAC', icon: UserGroupIcon },
@@ -154,7 +154,7 @@ function AuditLogPanel() {
     <div className="space-y-4">
       <ErrorBanner message={tx(error)} />
       <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-3">
           <div>
             <label className="text-xs text-gray-400">{tx('From')}</label>
             <input type="date" value={filters.dateFrom} onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })} className="w-full bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-white" />
@@ -170,7 +170,7 @@ function AuditLogPanel() {
           <div>
             <label className="text-xs text-gray-400">{tx('Search')}</label>
             <div className="flex gap-1">
-              <input value={filters.searchTerm} onChange={(e) => setFilters({ ...filters, searchTerm: e.target.value })} placeholder={tx('keyword...')} className="flex-1 bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-white placeholder-gray-600" />
+              <input value={filters.searchTerm} onChange={(e) => setFilters({ ...filters, searchTerm: e.target.value })} placeholder={tx('keyword...')} className="min-w-0 flex-1 bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-white placeholder-gray-600" />
             </div>
           </div>
         </div>

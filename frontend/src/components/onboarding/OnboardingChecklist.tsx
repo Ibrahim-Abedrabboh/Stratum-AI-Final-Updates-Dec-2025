@@ -262,14 +262,14 @@ export function OnboardingChecklist({
   // Horizontal variant - shows as a bar at the top
   if (variant === 'horizontal') {
     return (
-      <div className="bg-card border-b border-border px-6 py-3">
-        <div className="flex items-center gap-6">
+      <div className="bg-card border-b border-border px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           {/* Progress indicator */}
           <div className="flex items-center gap-3">
             <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center">
               <Rocket className="h-4 w-4 text-white" />
             </div>
-            <div>
+            <div className="whitespace-nowrap">
               <span className="text-sm font-medium">{tx('Getting Started')}</span>
               <span className="text-xs text-muted-foreground ms-2">
                 {completedCount}/{totalCount}
@@ -278,7 +278,7 @@ export function OnboardingChecklist({
           </div>
 
           {/* Horizontal steps */}
-          <div className="flex-1 flex items-center gap-2 overflow-x-auto">
+          <div className="hidden min-w-0 flex-1 items-center gap-2 overflow-x-auto sm:flex">
             {checklist.slice(0, 4).map((item) => {
               const Icon = item.icon;
               return (
@@ -304,8 +304,8 @@ export function OnboardingChecklist({
           </div>
 
           {/* Progress bar */}
-          <div className="flex items-center gap-3">
-            <div className="w-24 h-1.5 rounded-full bg-muted overflow-hidden">
+          <div className="ms-auto flex items-center gap-3 sm:ms-0">
+            <div className="w-16 h-1.5 sm:w-24 rounded-full bg-muted overflow-hidden">
               <div
                 className="h-full bg-primary transition-[width] duration-500"
                 style={{ width: `${progress}%` }}

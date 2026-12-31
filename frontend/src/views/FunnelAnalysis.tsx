@@ -108,7 +108,7 @@ export default function FunnelAnalysis() {
                 className={FIELD_SURFACE}
               />
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <div className="flex-1">
                 <label className="block text-sm text-muted-foreground mb-1">{tx('From')}</label>
                 <input

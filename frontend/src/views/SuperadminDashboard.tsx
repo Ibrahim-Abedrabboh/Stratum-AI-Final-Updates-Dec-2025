@@ -437,7 +437,7 @@ export default function SuperadminDashboard() {
       )}
 
       {/* Tab Navigation */}
-      <div className="flex items-center gap-1 p-1 rounded-lg bg-muted/50 w-fit motion-enter overflow-x-auto">
+      <div className="flex items-center gap-1 p-1 rounded-lg bg-muted/50 w-fit max-w-full motion-enter overflow-x-auto">
         {[
           { id: 'overview', label: 'Overview', icon: BarChart3 },
           { id: 'tenants', label: 'Tenants', icon: Building2 },

@@ -181,7 +181,7 @@ export default function PushNotifications() {
         )}
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { id: 'send', label: 'Send', icon: Send },
             { id: 'subscribers', label: 'Subscribers', icon: Users },

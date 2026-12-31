@@ -295,9 +295,9 @@ export default function DripCampaignBuilder() {
   // ── Render ───────────────────────────────────────────────────────────
 
   return (
-    <div className="h-screen flex bg-background text-foreground">
+    <div className="flex flex-col bg-background lg:h-screen lg:flex-row text-foreground">
       {/* Left Sidebar — Node Palette */}
-      <div className="w-64 border-e border-foreground/10 flex flex-col bg-card">
+      <div className="w-full border-b border-foreground/10 flex flex-col bg-card lg:w-64 lg:border-b-0 lg:border-e">
         <div className="p-4 border-b border-foreground/10">
           <h2 className="font-semibold text-sm flex items-center gap-2">
             <Workflow className="w-4 h-4 text-primary" />
@@ -354,14 +354,14 @@ export default function DripCampaignBuilder() {
       </div>
 
       {/* Center — Canvas */}
-      <div className="flex-1 flex flex-col">
+      <div className="min-w-0 flex-1 flex flex-col">
         {/* Top Bar */}
-        <div className="h-14 border-b border-foreground/10 flex items-center justify-between px-4 bg-card/50">
-          <div className="flex items-center gap-3">
+        <div className="min-h-14 border-b border-foreground/10 flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-card/50">
+          <div className="flex min-w-0 items-center gap-3">
             <input
               value={sequenceName}
               onChange={(e) => setSequenceName(e.target.value)}
-              className="bg-transparent text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-primary/40 rounded px-2 py-1"
+              className="min-w-0 bg-transparent text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-primary/40 rounded px-2 py-1"
             />
             <span
               className={cn(
@@ -409,7 +409,7 @@ export default function DripCampaignBuilder() {
           // Nodes are placed by x/y from the left in every language.
           dir="ltr"
           className={cn(
-            'flex-1 relative overflow-auto',
+            'min-h-[480px] flex-1 relative overflow-auto lg:min-h-0',
             dragOver ? 'bg-primary/5' : 'bg-background'
           )}
           style={{
@@ -538,7 +538,7 @@ export default function DripCampaignBuilder() {
       </div>
 
       {/* Right Sidebar — Node Config */}
-      <div className="w-72 border-s border-foreground/10 bg-card flex flex-col">
+      <div className="w-full border-t border-foreground/10 bg-card flex flex-col lg:w-72 lg:border-t-0 lg:border-s">
         <div className="p-4 border-b border-foreground/10">
           <h2 className="font-semibold text-sm">
             {selectedNodeData ? tx('Node Configuration') : tx('Sequence Settings')}

@@ -194,7 +194,7 @@ export default function SuperAdminUsers() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-3">
             <UserIcon className="w-7 h-7 text-purple-400" />
@@ -238,7 +238,7 @@ export default function SuperAdminUsers() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
           <div className="text-2xl font-bold text-white">{users.length}</div>
           <div className="text-sm text-neutral-400">{tx('Total Users')}</div>
@@ -264,7 +264,7 @@ export default function SuperAdminUsers() {
       </div>
 
       {/* Users Table */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden">
+      <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-x-auto">
         <table className="w-full">
           <thead className="bg-neutral-800/50">
             <tr>

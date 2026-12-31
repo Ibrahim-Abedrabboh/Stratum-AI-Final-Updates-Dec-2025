@@ -246,7 +246,7 @@ export function Predictions() {
         </ul>
       )}
 
-      <div role="tablist" className="flex items-center gap-2 border-b border-border pb-4">
+      <div role="tablist" className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

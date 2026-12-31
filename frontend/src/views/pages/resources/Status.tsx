@@ -281,7 +281,7 @@ export default function StatusPage() {
             {services.map((service) => (
               <MktCard
                 key={service.name}
-                className="flex items-center justify-between p-4"
+                className="flex flex-wrap items-center justify-between gap-3 p-4"
               >
                 <div className="flex items-center gap-4">
                   <service.icon className="w-5 h-5 text-muted-foreground" />
