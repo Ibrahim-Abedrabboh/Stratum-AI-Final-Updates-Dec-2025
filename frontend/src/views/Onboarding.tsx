@@ -47,6 +47,7 @@ import {
 } from '@/api/onboarding';
 import { useToast } from '@/components/ui/use-toast';
 import { tx } from '@/i18n/tx';
+import { LogoMark } from '@/components/primitives/Logo';
 
 // Step configuration
 const STEPS: {
@@ -386,9 +387,7 @@ export default function Onboarding() {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-4">
-            <div className="h-7 w-7 flex-shrink-0 rounded-xl  flex items-center justify-center shadow-glow">
-              <span className="text-white font-bold text-xl">S</span>
-            </div>
+            <LogoMark />
             <span className="text-2xl font-bold">{tx('Stratum AI')}</span>
           </div>
           <h1 className="text-3xl font-bold mb-2">{tx('Let\'s set up your account')}</h1>

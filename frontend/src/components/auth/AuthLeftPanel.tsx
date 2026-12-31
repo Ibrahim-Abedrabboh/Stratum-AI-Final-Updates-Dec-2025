@@ -5,6 +5,7 @@
 
 import { cn } from '@/lib/utils';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 interface AuthLeftPanelProps {
   className?: string;
@@ -33,7 +34,7 @@ export default function AuthLeftPanel({ className }: AuthLeftPanelProps) {
       {/* Top: logo + back-home (plain <a> for full page load → figma landing) */}
       <div className="relative z-10 flex items-center justify-between">
         <a href="/landing.html" className="flex items-center gap-2" aria-label={tx('Stratum AI home')}>
-          <span className="text-[19px] font-medium tracking-tight text-white">stratum.ai</span>
+          <Logo className="text-white" />
         </a>
         <a
           href="/landing.html"

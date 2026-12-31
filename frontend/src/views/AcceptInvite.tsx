@@ -11,6 +11,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, AlertCircle, AlertTriangle, Eye, EyeOff, Lock, User } from 'lucide-react';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 const API_BASE =
   window.__RUNTIME_CONFIG__?.VITE_API_URL ||
@@ -180,14 +181,7 @@ export default function AcceptInvite() {
       <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative">
         {/* Mobile logo */}
         <div className="lg:hidden mb-8">
-          <img
-            src="/images/stratum-logo.png"
-            alt={tx('Stratum AI')}
-            className="h-8"
-            
-            loading="lazy"
-            decoding="async"
-          />
+          <Logo />
         </div>
 
         <div className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-xl">

@@ -20,6 +20,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { cn } from '@/lib/utils';
 import { tx } from '@/i18n/tx';
+import { LogoMark } from '@/components/primitives/Logo';
 
 const portalNavItems = [
   { name: 'Dashboard', href: '/portal', icon: HomeIcon, end: true },
@@ -54,9 +55,7 @@ export default function PortalLayout() {
           <div className="flex items-center justify-between h-16">
             {/* Logo + Brand */}
             <div className="flex items-center gap-3">
-              <div className="h-6 w-6 flex-shrink-0 rounded-lg bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
-                <span className="text-white font-bold text-sm">S</span>
-              </div>
+              <LogoMark />
               <div>
                 <h1 className="text-sm font-semibold text-foreground/90">{tx('Client Portal')}</h1>
                 <p className="text-xs text-foreground/40">{user?.organization || tx('Portal')}</p>

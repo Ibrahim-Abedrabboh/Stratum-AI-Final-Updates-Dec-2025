@@ -1,4 +1,5 @@
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 /**
  * AI Footer Section
  * 2026 Design: Clean, minimal with gradient accents
@@ -86,7 +87,7 @@ export default function AIFooter() {
           {/* Brand Column */}
           <div className="col-span-2 md:col-span-1">
             <a href="/" className="flex items-center gap-3 mb-6">
-              <img src="/images/stratum-logo.png" alt={tx('Stratum AI')} className="h-7" loading="lazy" decoding="async" />
+              <Logo />
             </a>
             <p className="text-sm text-gray-500 mb-6">
               {tx('AI-Powered Revenue Operating System with Trust-Gated Autopilot.')}

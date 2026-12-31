@@ -29,6 +29,7 @@ import {
 import { pageSEO, SEO } from '@/components/common/SEO';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 const FONT_STACK = 'Geist, Cairo, system-ui, sans-serif';
 const MONO_STACK = 'Geist Mono, Cairo, monospace';
@@ -605,8 +606,8 @@ export default function Signup() {
 
           {/* Mobile wordmark */}
           <div className="lg:hidden mb-8 self-start">
-            <a href="/landing.html" className="text-[18px] font-medium tracking-tight text-white">
-              stratum.ai
+            <a href="/landing.html" className="inline-flex">
+              <Logo className="text-white" />
             </a>
           </div>
 

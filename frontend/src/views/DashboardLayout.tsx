@@ -39,6 +39,7 @@ import { Sidebar } from '@/components/primitives/nav/Sidebar';
 import { ThemeToggle } from '@/components/primitives/theme/ThemeToggle';
 import { buildDashboardNav } from '@/components/primitives/nav/dashboardNav';
 import { isArabic, tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 export default function DashboardLayout() {
   const { t, i18n } = useTranslation();
@@ -81,13 +82,7 @@ export default function DashboardLayout() {
 
   const brand = (
     <div className="flex items-center gap-3">
-      <img
-        src="/images/stratum-logo.png"
-        alt={tx('Stratum AI')}
-        className="h-7"
-        loading="lazy"
-        decoding="async"
-      />
+      <Logo />
     </div>
   );
 

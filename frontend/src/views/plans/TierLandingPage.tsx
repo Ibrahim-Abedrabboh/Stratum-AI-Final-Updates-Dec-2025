@@ -11,6 +11,7 @@ import {
 import { Footer } from '@/components/landing/Footer';
 import { Button } from '@/components/ui/button';
 import { tx } from '@/i18n/tx';
+import { LogoMark } from '@/components/primitives/Logo';
 
 export default function TierLandingPage() {
   const { tier } = useParams<{ tier: string }>();
@@ -37,9 +38,7 @@ export default function TierLandingPage() {
             {/* Logo and Back */}
             <div className="flex items-center gap-6">
               <Link to="/" className="flex items-center gap-2">
-                <div className="w-6 h-6 flex-shrink-0 rounded-lg  flex items-center justify-center">
-                  <span className="text-white font-bold">S</span>
-                </div>
+                <LogoMark />
                 <span className="text-lg text-white font-semibold hidden sm:inline">
                   {tx('Stratum AI')}
                 </span>

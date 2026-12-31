@@ -9,6 +9,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, Globe, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isArabic, tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 interface PageLayoutProps {
   children: React.ReactNode;
@@ -99,11 +100,7 @@ export function PageLayout({ children }: PageLayoutProps) {
           <nav className="flex items-center justify-between">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3 group">
-              <img
-                src="/images/stratum-logo.png"
-                alt={tx('Stratum AI')}
-                className="h-8"
-              />
+              <Logo />
             </Link>
 
             {/* Desktop Navigation Links */}
@@ -302,11 +299,7 @@ export function PageLayout({ children }: PageLayoutProps) {
             {/* Brand */}
             <div className="col-span-2">
               <Link to="/" className="inline-flex items-center gap-3 mb-4">
-                <img
-                  src="/images/stratum-logo.png"
-                  alt={tx('Stratum AI')}
-                  className="h-7"
-                />
+                <Logo />
               </Link>
               <p className="text-sm text-muted-foreground mb-6 max-w-xs">
                 {tx('Your AI Partner for Ad Growth. Unify, optimize, and scale with intelligence you can trust.')}
