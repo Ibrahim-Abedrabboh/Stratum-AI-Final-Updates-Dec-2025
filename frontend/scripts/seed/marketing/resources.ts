@@ -35,29 +35,7 @@ const content_json: ResourcesPageContent = {
       tag: 'Tutorial',
     },
   ],
-  webinars: [
-    {
-      title: 'Mastering Trust-Gated Automation in 2026',
-      description: 'Sarah Chen, VP of Growth; Mike Rodriguez, Product Lead.',
-      date: 'February 15, 2026',
-      status: 'upcoming',
-      href: '#',
-    },
-    {
-      title: 'CDP Best Practices for E-Commerce',
-      description: 'Lisa Park, CDO; James Liu, Head of Growth.',
-      date: 'January 28, 2026',
-      status: 'on-demand',
-      href: '#',
-    },
-    {
-      title: 'Predictive Analytics for Marketing Teams',
-      description: 'Dr. Alex Kim, ML Engineer.',
-      date: 'January 10, 2026',
-      status: 'on-demand',
-      href: '#',
-    },
-  ],
+  webinars: [],
   whitepapers: [
     {
       title: 'The State of Marketing Automation 2026',

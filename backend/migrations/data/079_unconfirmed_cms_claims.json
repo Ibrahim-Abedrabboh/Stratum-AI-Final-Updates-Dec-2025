@@ -1,0 +1,385 @@
+[
+  {
+    "slug": "about",
+    "column": "content_json",
+    "key": "team",
+    "old": [
+      {
+        "name": "Sarah Chen",
+        "role": "CEO & Co-Founder",
+        "image": "SC"
+      },
+      {
+        "name": "Marcus Rodriguez",
+        "role": "CTO & Co-Founder",
+        "image": "MR"
+      },
+      {
+        "name": "Emily Watson",
+        "role": "VP of Product",
+        "image": "EW"
+      },
+      {
+        "name": "David Kim",
+        "role": "VP of Engineering",
+        "image": "DK"
+      },
+      {
+        "name": "Lisa Thompson",
+        "role": "VP of Sales",
+        "image": "LT"
+      },
+      {
+        "name": "James Park",
+        "role": "VP of Customer Success",
+        "image": "JP"
+      }
+    ],
+    "new": null
+  },
+  {
+    "slug": "about",
+    "column": "content_json",
+    "key": "stats",
+    "old": [
+      {
+        "value": "150+",
+        "label": "Growth Teams"
+      },
+      {
+        "value": "$2B+",
+        "label": "Ad Spend Managed"
+      },
+      {
+        "value": "50+",
+        "label": "Integrations"
+      },
+      {
+        "value": "99.9%",
+        "label": "Uptime"
+      }
+    ],
+    "new": null
+  },
+  {
+    "slug": "case-studies",
+    "column": "meta_title",
+    "old": "Case Studies — Success Stories from Industry Leaders",
+    "new": "Customer Stories"
+  },
+  {
+    "slug": "case-studies",
+    "column": "meta_description",
+    "old": "Discover how companies across industries use Stratum AI to transform their marketing performance with trust-gated automation.",
+    "new": "Real results from real accounts, published with permission."
+  },
+  {
+    "slug": "case-studies",
+    "column": "content_json",
+    "key": "stats",
+    "old": [
+      {
+        "value": "$50M+",
+        "label": "Ad Spend Optimized"
+      },
+      {
+        "value": "340%",
+        "label": "Avg. ROAS Improvement"
+      },
+      {
+        "value": "10M+",
+        "label": "Profiles Unified"
+      },
+      {
+        "value": "500+",
+        "label": "Companies Trust Us"
+      }
+    ],
+    "new": []
+  },
+  {
+    "slug": "case-studies",
+    "column": "content_json",
+    "key": "studies",
+    "old": [
+      {
+        "company": "Luxe Commerce",
+        "industry": "E-Commerce",
+        "logo": "L",
+        "challenge": "340% increase in ROAS with Trust-Gated Automation",
+        "solution": "How a luxury fashion retailer transformed their ad performance by only executing when signal health was optimal.",
+        "results": [
+          {
+            "metric": "ROAS Increase",
+            "value": "340%"
+          },
+          {
+            "metric": "CAC Reduction",
+            "value": "45%"
+          },
+          {
+            "metric": "Time Saved",
+            "value": "20hrs/week"
+          }
+        ],
+        "quote": "Stratum AI changed how we think about automation. The trust gates give us confidence to scale aggressively.",
+        "quotee": "Sarah Chen"
+      },
+      {
+        "company": "FinServe Global",
+        "industry": "Financial Services",
+        "logo": "F",
+        "challenge": "67% reduction in wasted ad spend",
+        "solution": "A fintech unicorn used signal health monitoring to pause campaigns before they burned budget.",
+        "results": [
+          {
+            "metric": "Spend Saved",
+            "value": "$2.3M"
+          },
+          {
+            "metric": "Lead Quality",
+            "value": "+89%"
+          },
+          {
+            "metric": "Compliance Score",
+            "value": "100%"
+          }
+        ],
+        "quote": "The visibility into signal health helped us maintain compliance while scaling our acquisition campaigns.",
+        "quotee": "Marcus Webb"
+      },
+      {
+        "company": "HealthDirect",
+        "industry": "Healthcare",
+        "logo": "H",
+        "challenge": "Unified 2M+ patient profiles across channels",
+        "solution": "How a healthcare network used CDP to create personalized patient journeys while maintaining HIPAA compliance.",
+        "results": [
+          {
+            "metric": "Profiles Unified",
+            "value": "2.3M"
+          },
+          {
+            "metric": "Engagement Rate",
+            "value": "+156%"
+          },
+          {
+            "metric": "Match Rate",
+            "value": "94%"
+          }
+        ],
+        "quote": "The identity resolution capabilities let us personalize without compromising patient privacy.",
+        "quotee": "Dr. Lisa Park"
+      },
+      {
+        "company": "LearnPath Academy",
+        "industry": "Education",
+        "logo": "L",
+        "challenge": "5x improvement in student acquisition efficiency",
+        "solution": "An online education platform used predictive churn analysis to optimize their enrollment funnels.",
+        "results": [
+          {
+            "metric": "Enrollment Rate",
+            "value": "+212%"
+          },
+          {
+            "metric": "Churn Reduction",
+            "value": "38%"
+          },
+          {
+            "metric": "LTV Increase",
+            "value": "+67%"
+          }
+        ],
+        "quote": "Predictive churn scoring helped us intervene early and keep students engaged throughout their journey.",
+        "quotee": "James Liu"
+      },
+      {
+        "company": "Metro Retail Group",
+        "industry": "Retail",
+        "logo": "M",
+        "challenge": "Synced 500K customer segments to 4 ad platforms",
+        "solution": "A national retail chain used Audience Sync to maintain consistent targeting across all digital channels.",
+        "results": [
+          {
+            "metric": "Segments Synced",
+            "value": "127"
+          },
+          {
+            "metric": "Audience Size",
+            "value": "500K+"
+          },
+          {
+            "metric": "Attribution Accuracy",
+            "value": "+73%"
+          }
+        ],
+        "quote": "One-click audience sync eliminated hours of manual work and kept our targeting fresh across platforms.",
+        "quotee": "Amanda Torres"
+      },
+      {
+        "company": "CloudStack Pro",
+        "industry": "B2B SaaS",
+        "logo": "C",
+        "challenge": "Reduced sales cycle by 40% with predictive scoring",
+        "solution": "An enterprise SaaS company used ML-powered lead scoring to prioritize high-intent accounts.",
+        "results": [
+          {
+            "metric": "Sales Cycle",
+            "value": "-40%"
+          },
+          {
+            "metric": "Win Rate",
+            "value": "+52%"
+          },
+          {
+            "metric": "Pipeline Value",
+            "value": "+$4.2M"
+          }
+        ],
+        "quote": "The predictive models surfaced accounts we would have missed. It changed how our sales team prioritizes.",
+        "quotee": "Robert Chang"
+      }
+    ],
+    "new": []
+  },
+  {
+    "slug": "resources",
+    "column": "content_json",
+    "key": "webinars",
+    "old": [
+      {
+        "title": "Mastering Trust-Gated Automation in 2026",
+        "description": "Sarah Chen, VP of Growth; Mike Rodriguez, Product Lead.",
+        "date": "February 15, 2026",
+        "status": "upcoming",
+        "href": "#"
+      },
+      {
+        "title": "CDP Best Practices for E-Commerce",
+        "description": "Lisa Park, CDO; James Liu, Head of Growth.",
+        "date": "January 28, 2026",
+        "status": "on-demand",
+        "href": "#"
+      },
+      {
+        "title": "Predictive Analytics for Marketing Teams",
+        "description": "Dr. Alex Kim, ML Engineer.",
+        "date": "January 10, 2026",
+        "status": "on-demand",
+        "href": "#"
+      }
+    ],
+    "new": []
+  },
+  {
+    "slug": "status",
+    "column": "meta_description",
+    "old": "Real-time status and uptime monitoring for all Stratum AI services.",
+    "new": "The state of each Stratum AI service, and any recent incidents."
+  },
+  {
+    "slug": "status",
+    "column": "content_json",
+    "key": "services",
+    "old": [
+      {
+        "name": "API Gateway",
+        "status": "operational",
+        "uptime": "99.99%",
+        "latency": "45ms"
+      },
+      {
+        "name": "Dashboard",
+        "status": "operational",
+        "uptime": "99.98%",
+        "latency": "120ms"
+      },
+      {
+        "name": "Trust Engine",
+        "status": "operational",
+        "uptime": "99.99%",
+        "latency": "85ms"
+      },
+      {
+        "name": "CDP Pipeline",
+        "status": "operational",
+        "uptime": "99.97%",
+        "latency": "150ms"
+      },
+      {
+        "name": "Audience Sync",
+        "status": "operational",
+        "uptime": "99.95%",
+        "latency": "200ms"
+      },
+      {
+        "name": "Webhooks",
+        "status": "operational",
+        "uptime": "99.98%",
+        "latency": "65ms"
+      }
+    ],
+    "new": []
+  },
+  {
+    "slug": "status",
+    "column": "content_json",
+    "key": "incidents",
+    "old": [
+      {
+        "title": "Elevated API Latency",
+        "date": "January 18, 2026 - 14:23 UTC",
+        "severity": "minor",
+        "status": "resolved",
+        "updates": [
+          {
+            "time": "15:45",
+            "message": "Issue resolved. All systems operating normally."
+          },
+          {
+            "time": "15:10",
+            "message": "Fix deployed. Monitoring for stability."
+          },
+          {
+            "time": "14:35",
+            "message": "Root cause identified as database connection pool saturation."
+          },
+          {
+            "time": "14:23",
+            "message": "Investigating elevated API response times."
+          }
+        ]
+      }
+    ],
+    "new": []
+  },
+  {
+    "slug": "solutions-cdp",
+    "column": "content_json",
+    "key": "stats",
+    "old": [
+      {
+        "value": "2.5M+",
+        "label": "Profiles Unified",
+        "description": "Customer profiles unified across sources."
+      },
+      {
+        "value": "47%",
+        "label": "Higher Match Rate",
+        "description": "Improvement in audience match rate."
+      },
+      {
+        "value": "3.2x",
+        "label": "ROAS Improvement",
+        "description": "Average return on ad spend lift."
+      },
+      {
+        "value": "<100ms",
+        "label": "Sync Latency",
+        "description": "Time to push segments to platforms."
+      }
+    ],
+    "new": null
+  }
+]

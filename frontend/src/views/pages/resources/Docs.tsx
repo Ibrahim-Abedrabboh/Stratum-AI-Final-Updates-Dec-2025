@@ -15,11 +15,11 @@ import { docsNav as docCategories } from './docs/registry';
 import { tx } from '@/i18n/tx';
 
 const popularArticles = [
-  { title: 'Setting up your first Trust Gate', views: '12.5K', time: '5 min' },
-  { title: 'Understanding Signal Health scores', views: '10.2K', time: '8 min' },
-  { title: 'Connecting Meta Ads API', views: '9.8K', time: '4 min' },
-  { title: 'Building dynamic segments in CDP', views: '8.4K', time: '6 min' },
-  { title: 'Configuring Autopilot rules', views: '7.9K', time: '7 min' },
+  { title: 'Setting up your first Trust Gate', time: '5 min' },
+  { title: 'Understanding Signal Health scores', time: '8 min' },
+  { title: 'Connecting Meta Ads API', time: '4 min' },
+  { title: 'Building dynamic segments in CDP', time: '6 min' },
+  { title: 'Configuring Autopilot rules', time: '7 min' },
 ];
 
 export default function DocsPage() {
@@ -124,7 +124,6 @@ export default function DocsPage() {
                           {tx(article.title)}
                         </h4>
                         <div className="flex items-center gap-3 mt-1 text-micro text-muted-foreground">
-                          <span>{tx('{{views}} views', { views: article.views })}</span>
                           <span>{tx('{{time}} read', { time: tx(article.time) })}</span>
                         </div>
                       </div>

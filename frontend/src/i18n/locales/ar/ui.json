@@ -8801,5 +8801,13 @@
 "Score every signal before you act on it.": "قيّم كل إشارة قبل أن تتصرّف بناءً عليها.",
 "One profile for each customer, with consent built in.": "ملف واحد لكل عميل، مع إدارة الموافقات.",
 "Send segments to Meta, Google, TikTok and Snapchat.": "أرسل الشرائح إلى Meta وGoogle وTikTok وSnapchat.",
-"See churn, lifetime value and next best action early.": "توقّع فقدان العملاء وقيمتهم الدائمة وأفضل إجراء تالٍ مبكرًا."
+"See churn, lifetime value and next best action early.": "توقّع فقدان العملاء وقيمتهم الدائمة وأفضل إجراء تالٍ مبكرًا.",
+"Real results from real accounts, published with permission.": "نتائج حقيقية من حسابات حقيقية، تُنشر بإذن أصحابها.",
+"No stories yet": "لا توجد قصص بعد",
+"We publish a customer story only when the customer has approved it and the numbers are confirmed.": "لا ننشر قصة عميل إلا بعد موافقته وتأكيد الأرقام.",
+"See how the trust engine works": "شاهد كيف يعمل محرك الثقة",
+"The state of each Stratum AI service, and any recent incidents.": "حالة كل خدمة من خدمات Stratum AI وأي أعطال حديثة.",
+"No live status yet": "لا توجد حالة مباشرة بعد",
+"We don't publish service status here yet. If something isn't working, tell us and we'll look into it.": "لا ننشر حالة الخدمات هنا بعد. إذا واجهت مشكلة، فأخبرنا وسننظر فيها.",
+"{{pages}} pages": "{{pages}} صفحة"
 }
