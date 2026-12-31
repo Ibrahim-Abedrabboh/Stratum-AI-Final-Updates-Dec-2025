@@ -16,7 +16,6 @@ import {
   GlobeAltIcon,
   HeartIcon,
   ShoppingBagIcon,
-  TrophyIcon,
 } from '@heroicons/react/24/outline';
 import { tx } from '@/i18n/tx';
 
@@ -170,15 +169,14 @@ export default function CaseStudiesPage() {
     <PageLayout>
       <MktHero
         badge={tx('Case Studies')}
-        badgeIcon={TrophyIcon}
         title={tx('Success stories from')}
         highlight={tx('industry leaders')}
         subtitle={tx('Discover how companies across industries use Stratum AI to transform their marketing performance with trust-gated automation.')}
       />
 
       {/* Stats */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, i) => (
               <MktStat
@@ -193,15 +191,15 @@ export default function CaseStudiesPage() {
       </section>
 
       {/* Case Studies Grid */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {caseStudies.map((study, i) => (
               <MktCard key={study.id} delay={(i % 3) * 0.05} className="group p-6 flex flex-col">
                 {/* Header */}
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
                       <span className="text-body font-semibold text-secondary">{study.logo}</span>
                     </div>
                     <div>
@@ -228,7 +226,7 @@ export default function CaseStudiesPage() {
                       key={metric.label}
                       className="p-2 rounded-xl bg-card border border-border text-center"
                     >
-                      <div className="text-display-xs text-gradient-primary font-medium">
+                      <div className="text-lg font-bold tabular-nums">
                         {tx(metric.value)}
                       </div>
                       <div className="mt-1 text-micro uppercase text-muted-foreground">

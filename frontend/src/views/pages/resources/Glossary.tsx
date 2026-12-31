@@ -620,13 +620,12 @@ export default function GlossaryPage() {
     <PageLayout>
       <MktHero
         badge={tx('Glossary')}
-        badgeIcon={BookOpenIcon}
         title={tx('Platform')}
         highlight={tx('Terminology')}
         subtitle={tx('Complete reference of {{totalTerms}}+ terms, metrics, and values used across Stratum AI.', { totalTerms })}
       >
         <div
-          className="mt-10 relative max-w-xl mx-auto animate-enter"
+          className="relative mt-6 max-w-xl"
           style={{ animationDelay: '0.35s' }}
         >
           <MagnifyingGlassIcon className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -641,8 +640,8 @@ export default function GlossaryPage() {
       </MktHero>
 
       {/* Category Navigation */}
-      <section className="py-4 sticky top-16 z-10 bg-background/80 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="sticky top-[88px] z-10 bg-background py-3">
+        <div className="mkt-wrap">
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
             <button
               onClick={() => setActiveCategory(null)}
@@ -683,7 +682,7 @@ export default function GlossaryPage() {
               <div key={category.id} id={category.id}>
                 {/* Category Header */}
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
                     <category.icon className="w-6 h-6 text-secondary" />
                   </div>
                   <div>
@@ -725,7 +724,7 @@ export default function GlossaryPage() {
                       )}
 
                       {term.example && (
-                        <div className="mt-4 p-3 rounded-lg bg-secondary/10 border border-secondary/20">
+                        <div className="mt-4 p-3 rounded-lg bg-muted">
                           <span className="text-micro uppercase tracking-wide text-secondary">
                             {tx('Example')}
                           </span>

@@ -114,6 +114,10 @@ export default {
           DEFAULT: 'hsl(var(--secondary-text))',
           foreground: 'hsl(var(--secondary-foreground))',
         },
+        accent: {
+          DEFAULT: 'hsl(var(--info-text))',
+          foreground: 'hsl(var(--accent-foreground))',
+        },
         destructive: {
           DEFAULT: 'hsl(var(--danger-text))',
           foreground: 'hsl(var(--destructive-foreground))',

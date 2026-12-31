@@ -12,7 +12,6 @@ import {
   MktCard,
 } from '@/components/landing/marketing';
 import {
-  AcademicCapIcon,
   ArrowDownTrayIcon,
   ArrowRightIcon,
   BookOpenIcon,
@@ -163,15 +162,14 @@ export default function ResourcesPage() {
     <PageLayout>
       <MktHero
         badge={tx('Resources')}
-        badgeIcon={AcademicCapIcon}
         title={tx('Learn, grow, and')}
         highlight={tx('succeed')}
         subtitle={tx('Everything you need to master trust-gated automation and transform your marketing performance.')}
       />
 
       {/* Category Cards */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {resourceCategories.map((cat, i) => (
               <MktCard
@@ -180,7 +178,7 @@ export default function ResourcesPage() {
                 className="group p-6 hover:-translate-y-1"
               >
                 <Link to={cat.href} className="block">
-                  <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-4">
                     <cat.icon className="w-6 h-6 text-secondary" />
                   </div>
                   <h3 className="text-h3 text-foreground font-semibold mb-1">{tx(cat.title)}</h3>
@@ -197,8 +195,8 @@ export default function ResourcesPage() {
       </section>
 
       {/* Guides & Tutorials */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('Learn')}
             title={tx('Guides &')}
@@ -208,7 +206,7 @@ export default function ResourcesPage() {
             {guides.map((guide, i) => (
               <MktCard key={guide.title} delay={(i % 2) * 0.05} className="group p-6">
                 <Link to="#" className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
                     <BookOpenIcon className="w-6 h-6 text-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -244,8 +242,8 @@ export default function ResourcesPage() {
       </section>
 
       {/* Webinars */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('Watch')} title={tx('Webinars')} />
           <div className="grid md:grid-cols-3 gap-6">
             {webinars.map((webinar, i) => (
@@ -292,8 +290,8 @@ export default function ResourcesPage() {
       </section>
 
       {/* Whitepapers */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('Download')}
             title={tx('Whitepapers &')}
@@ -302,7 +300,7 @@ export default function ResourcesPage() {
           <div className="grid md:grid-cols-3 gap-6">
             {whitepapers.map((paper, i) => (
               <MktCard key={paper.title} delay={(i % 3) * 0.05} className="p-6 flex flex-col">
-                <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-4">
+                <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-4">
                   <DocumentTextIcon className="w-6 h-6 text-secondary" />
                 </div>
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(paper.title)}</h3>

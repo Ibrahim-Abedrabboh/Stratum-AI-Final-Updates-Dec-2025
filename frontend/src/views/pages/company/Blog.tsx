@@ -9,7 +9,11 @@ import { PageLayout } from '@/components/landing/PageLayout';
 import { CTA } from '@/components/landing/CTA';
 import { MktHero, MktCard } from '@/components/landing/marketing';
 import { SEO } from '@/components/common/SEO';
-import { CalendarIcon, ClockIcon, NewspaperIcon, UserIcon } from '@heroicons/react/24/outline';
+import {
+  CalendarIcon,
+  ClockIcon,
+  UserIcon,
+} from '@heroicons/react/24/outline';
 import { useCategories, usePosts } from '@/api/cms';
 import { dateLocale, tx } from '@/i18n/tx';
 
@@ -46,16 +50,15 @@ export default function Blog() {
 
       <MktHero
         badge={tx('Blog')}
-        badgeIcon={NewspaperIcon}
         title={tx('Insights &')}
         highlight={tx('resources')}
         subtitle={tx('Latest news, guides, and insights from the Stratum AI team.')}
       />
 
       {/* Categories */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex flex-wrap gap-3 justify-center">
+      <section>
+        <div className="mkt-wrap">
+          <div className="flex flex-wrap gap-3">
             <button
               onClick={() => setSelectedCategory(undefined)}
               className={`px-4 py-2 rounded-full text-meta uppercase font-medium border transition-colors ${
@@ -84,8 +87,8 @@ export default function Blog() {
       </section>
 
       {/* Posts Grid */}
-      <section className="pb-24 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           {postsLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (

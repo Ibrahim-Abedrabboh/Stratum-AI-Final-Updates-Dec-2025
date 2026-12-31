@@ -12,7 +12,6 @@ import {
 } from '@/components/landing/marketing';
 import { SEO } from '@/components/common/SEO';
 import {
-  ArrowPathIcon,
   ChartBarIcon,
   ClockIcon,
   CloudArrowUpIcon,
@@ -133,17 +132,16 @@ export default function AudienceSyncLaunch() {
 
       <MktHero
         badge={tx('New Feature')}
-        badgeIcon={ArrowPathIcon}
         title={tx('Multi-Platform')}
         highlight={tx('Audience Sync')}
         subtitle={tx('Push your CDP segments to Meta, Google, TikTok, and Snapchat with one click. Keep your audiences fresh with automated syncing and maximize your ad targeting precision.')}
         primary={{ label: 'Start Free Trial', href: '/signup' }}
         secondary={{ label: 'Learn More', href: '/solutions/audience-sync' }}
       >
-        <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {platforms.map((platform, i) => (
             <MktCard key={platform.name} delay={i * 0.05} className="p-5 text-center">
-              <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mx-auto mb-3 text-secondary">
+              <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mx-auto mb-3 text-secondary">
                 {platform.logo}
               </div>
               <p className="text-h3 text-foreground font-semibold">{tx(platform.name)}</p>
@@ -156,17 +154,18 @@ export default function AudienceSyncLaunch() {
       </MktHero>
 
       {/* Features */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader
             eyebrow={tx('Why Audience Sync')}
             title={tx('Targeting that stays')}
             highlight={tx('fresh')}
             subtitle={tx('Stop wasting time with manual exports and CSV uploads. Stratum\'s Audience Sync keeps your targeting fresh and your campaigns optimized.')}
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mkt-bento">
             {features.map((feature, i) => (
               <MktFeatureCard
+                lead={i === 0}
                 key={feature.title}
                 icon={feature.icon}
                 title={tx(feature.title)}
@@ -179,13 +178,13 @@ export default function AudienceSyncLaunch() {
       </section>
 
       {/* How it works */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('How it works')} title={tx('Live in')} highlight={tx('four steps')} />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {steps.map((item, i) => (
-              <MktCard key={item.step} delay={i * 0.05} className="p-8">
-                <div className="w-11 h-11 rounded-full bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-5">
+              <MktCard key={item.step} delay={i * 0.05} className="p-6">
+                <div className="w-11 h-11 rounded-full bg-muted flex items-center justify-center mb-5">
                   <span className="text-h3 font-semibold text-secondary">{item.step}</span>
                 </div>
                 <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(item.title)}</h3>

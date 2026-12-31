@@ -1,39 +1,31 @@
 /**
- * Arabic Landing Page
- * Renders the static Arabic landing page HTML in a full-page iframe
- * Includes Chat Widget for visitor engagement (Arabic, click-to-open only)
+ * Arabic home page: the same page as `/`, opened in Arabic, with the Arabic
+ * onboarding chat (it opens on click only).
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { OnboardingChat, OnboardingChatButton } from '@/components/onboarding';
+import Landing from './Landing';
+
+// The app remounts when the language changes. Switch once, so a visitor can
+// still choose English from the menu.
+let switchedToArabic = false;
 
 export default function LandingAr() {
   const [chatOpen, setChatOpen] = useState(false);
+  const { i18n } = useTranslation();
+
+  useEffect(() => {
+    if (switchedToArabic) return;
+    switchedToArabic = true;
+    void i18n.changeLanguage('ar');
+  }, [i18n]);
 
   return (
     <>
-      <iframe
-        src="/landing-ar.html"
-        title="Stratum AI - ذكاء الإيرادات + طبقة الثقة"
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          border: 'none',
-          margin: 0,
-          padding: 0,
-          overflow: 'hidden',
-        }}
-      />
-
-      {/* Chat Button - Always visible, opens chat on click */}
-      {!chatOpen && (
-        <OnboardingChatButton onClick={() => setChatOpen(true)} pulse={true} />
-      )}
-
-      {/* Full Chat Interface (Arabic) */}
+      <Landing />
+      {!chatOpen && <OnboardingChatButton onClick={() => setChatOpen(true)} pulse={true} />}
       <OnboardingChat isOpen={chatOpen} onClose={() => setChatOpen(false)} language="ar" />
     </>
   );

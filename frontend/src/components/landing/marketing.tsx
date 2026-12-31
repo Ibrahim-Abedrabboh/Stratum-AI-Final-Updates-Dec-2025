@@ -1,11 +1,7 @@
 /**
- * Marketing primitives — shared building blocks for the public inner pages
- * (features, pricing, solutions, integrations, api-docs).
- *
- * Encodes the landing-page design language so every inner page matches the
- * home page exactly: ink + ember palette, semantic tokens, `text-display-*`
- * type scale, `text-gradient-primary` accents, restrained ember icon chips
- * (no rainbow), and `animate-enter` reveals.
+ * Shared building blocks for the public pages. They follow the public page
+ * rules in DESIGN.md: condensed uppercase headlines, an eyebrow with an ember
+ * dot, one ember action, and night and cream sections in turn.
  */
 
 import type { ReactNode } from 'react';
@@ -16,45 +12,61 @@ import { tx } from '@/i18n/tx';
 type IconType = React.ComponentType<{ className?: string }>;
 type CTALink = { label: string; href: string };
 
-/** Ember pill used as an eyebrow above headings. */
-export function MktBadge({ icon: Icon, children }: { icon?: IconType; children: ReactNode }) {
-  return (
-    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/10 border border-secondary/20 animate-enter">
-      {Icon ? <Icon className="w-4 h-4 text-secondary" /> : null}
-      <span className="text-meta uppercase text-secondary">{children}</span>
-    </div>
+const reveal = (delay?: number) => (delay ? { animationDelay: `${delay}s` } : undefined);
+
+/** Small label above a headline. */
+export function MktEyebrow({ children }: { children: ReactNode }) {
+  return <p className="mkt-eyebrow">{children}</p>;
+}
+
+function ButtonLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  return href.startsWith('#') ? (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link to={href} className={className}>
+      {children}
+    </Link>
   );
 }
 
-/** Primary (ember) call-to-action button. */
+/** The one ember action on a screen. */
 export function MktPrimaryButton({ label, href }: CTALink) {
   return (
-    <Link
-      to={href}
-      className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-stratum-500 text-primary-foreground font-semibold text-body hover:brightness-110 hover:shadow-glow transition-all duration-200"
-    >
+    <ButtonLink href={href} className="mkt-btn mkt-btn-ember">
       {tx(label)}
-      <ArrowRight className="rtl-flip w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
-    </Link>
+      <ArrowRight className="rtl-flip h-5 w-5" />
+    </ButtonLink>
   );
 }
 
-/** Secondary (outline) call-to-action button. */
+/** Second action: an outlined pill. */
 export function MktSecondaryButton({ label, href }: CTALink) {
   return (
-    <Link
-      to={href}
-      className="inline-flex items-center px-7 py-3.5 rounded-full bg-card border border-border text-foreground font-semibold text-body hover:bg-foreground/5 transition-colors duration-200"
-    >
+    <ButtonLink href={href} className="mkt-btn mkt-btn-outline">
       {tx(label)}
-    </Link>
+    </ButtonLink>
   );
 }
 
-/** Page hero — badge + display heading + subtitle + CTAs, with an ember bleed. */
+function Headline({ title, highlight }: { title: string; highlight?: string }) {
+  return (
+    <>
+      {tx(title)}
+      {highlight ? (
+        <>
+          {' '}
+          <span className="mkt-em">{tx(highlight)}</span>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** Night hero at the top of an inner page. */
 export function MktHero({
   badge,
-  badgeIcon,
   title,
   highlight,
   subtitle,
@@ -63,7 +75,6 @@ export function MktHero({
   children,
 }: {
   badge?: string;
-  badgeIcon?: IconType;
   title: string;
   highlight?: string;
   subtitle: string;
@@ -72,46 +83,32 @@ export function MktHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28">
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[820px] h-[420px] rounded-full bg-primary/5 blur-3xl" />
-      </div>
-      <div className="relative max-w-4xl mx-auto px-6 text-center">
-        {badge ? <MktBadge icon={badgeIcon}>{tx(badge)}</MktBadge> : null}
-        <h1
-          className="mt-6 text-display-sm md:text-display text-foreground animate-enter"
-          style={{ animationDelay: '0.05s' }}
-        >
-          {tx(title)}
-          {highlight ? (
-            <>
-              {' '}
-              <span className="text-gradient-primary">{tx(highlight)}</span>
-            </>
-          ) : null}
-        </h1>
-        <p
-          className="mt-6 text-body text-muted-foreground max-w-2xl mx-auto animate-enter"
-          style={{ animationDelay: '0.15s' }}
-        >
-          {tx(subtitle)}
-        </p>
-        {(primary || secondary) && (
-          <div
-            className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-enter"
-            style={{ animationDelay: '0.25s' }}
-          >
-            {primary ? <MktPrimaryButton {...primary} /> : null}
-            {secondary ? <MktSecondaryButton {...secondary} /> : null}
+    <section className="mkt-night dark mb-[clamp(48px,6vw,96px)] !rounded-t-none">
+      <div className="mkt-wrap pb-[clamp(40px,5vw,80px)] pt-[clamp(128px,14vw,216px)]">
+        <div className="mkt-reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+          <div className="min-w-0 lg:max-w-[70%]">
+            {badge ? <MktEyebrow>{tx(badge)}</MktEyebrow> : null}
+            <h1 className="mkt-lg mt-4">
+              <Headline title={title} highlight={highlight} />
+            </h1>
           </div>
-        )}
+          <div className="lg:w-[min(42ch,30%)] lg:shrink-0">
+            <p className="mkt-lead">{tx(subtitle)}</p>
+            {primary || secondary ? (
+              <div className="mt-5 flex flex-wrap gap-3">
+                {primary ? <MktPrimaryButton {...primary} /> : null}
+                {secondary ? <MktSecondaryButton {...secondary} /> : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
         {children}
       </div>
     </section>
   );
 }
 
-/** Centered section header (eyebrow + display heading + subtitle). */
+/** Section head: eyebrow and headline at the start, a short lead at the end. */
 export function MktSectionHeader({
   eyebrow,
   title,
@@ -124,27 +121,19 @@ export function MktSectionHeader({
   subtitle?: string;
 }) {
   return (
-    <div className="max-w-2xl mx-auto text-center mb-14">
-      {eyebrow ? (
-        <p className="text-meta uppercase text-secondary mb-3">{tx(eyebrow)}</p>
-      ) : null}
-      <h2 className="text-display-xs md:text-display-sm text-foreground">
-        {tx(title)}
-        {highlight ? (
-          <>
-            {' '}
-            <span className="text-gradient-primary">{tx(highlight)}</span>
-          </>
-        ) : null}
-      </h2>
-      {subtitle ? (
-        <p className="mt-4 text-body text-muted-foreground">{tx(subtitle)}</p>
-      ) : null}
+    <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="min-w-0 lg:max-w-[64%]">
+        {eyebrow ? <MktEyebrow>{tx(eyebrow)}</MktEyebrow> : null}
+        <h2 className={`mkt-lg ${eyebrow ? 'mt-4' : ''}`}>
+          <Headline title={title} highlight={highlight} />
+        </h2>
+      </div>
+      {subtitle ? <p className="mkt-lead lg:shrink-0 lg:basis-[30%]">{tx(subtitle)}</p> : null}
     </div>
   );
 }
 
-/** Surface card with hairline border + ember hover (matches landing cards). */
+/** Tile with a hairline edge. */
 export function MktCard({
   className = '',
   delay,
@@ -155,46 +144,64 @@ export function MktCard({
   children: ReactNode;
 }) {
   return (
-    <div
-      className={`rounded-2xl bg-card border border-border transition-colors duration-200 hover:border-secondary/30 animate-enter ${className}`}
-      style={delay ? { animationDelay: `${delay}s` } : undefined}
-    >
+    <div className={`mkt-tile mkt-reveal ${className}`} style={reveal(delay)}>
       {children}
     </div>
   );
 }
 
-/** Feature card: ember icon chip + title + description. */
+/**
+ * Feature tile. `lead` is the large night tile that opens an `mkt-bento` grid;
+ * its children sit above the title.
+ */
 export function MktFeatureCard({
   icon: Icon,
   title,
   description,
   delay,
+  lead = false,
+  children,
 }: {
   icon?: IconType;
   title: string;
   description: string;
   delay?: number;
+  lead?: boolean;
+  children?: ReactNode;
 }) {
   return (
-    <MktCard className="p-8 group" delay={delay}>
-      {Icon ? (
-        <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-5">
-          <Icon className="w-6 h-6 text-secondary" />
-        </div>
-      ) : null}
-      <h3 className="text-h3 text-foreground font-semibold mb-2">{tx(title)}</h3>
-      <p className="text-body text-muted-foreground leading-relaxed">{tx(description)}</p>
+    <MktCard
+      className={`flex flex-col ${lead ? 'dark min-h-[340px] p-5 lg:p-7' : 'p-5 lg:p-6'}`}
+      delay={delay}
+    >
+      {Icon ? <Icon className={`shrink-0 text-primary ${lead ? 'h-8 w-8' : 'h-6 w-6'}`} /> : null}
+      {children}
+      <div className={lead ? 'mt-auto pt-7' : 'mt-auto pt-6'}>
+        <h3 className={lead ? 'mkt-md' : 'mkt-card-title'}>{tx(title)}</h3>
+        <p className={lead ? 'mkt-lead mt-4' : 'mt-2 text-[15px] leading-relaxed text-muted-foreground'}>
+          {tx(description)}
+        </p>
+      </div>
     </MktCard>
   );
 }
 
-/** A compact KPI/stat tile. */
+/** One figure and its label. Only for figures that are real and approved. */
 export function MktStat({ value, label, delay }: { value: string; label: string; delay?: number }) {
   return (
-    <MktCard className="p-4 text-center sm:p-6" delay={delay}>
-      <p className="text-display-xs text-gradient-primary font-medium">{value}</p>
-      <p className="mt-1 text-meta uppercase text-muted-foreground">{tx(label)}</p>
+    <MktCard className="p-4 sm:p-5" delay={delay}>
+      <p className="mkt-md tabular-nums">{value}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{tx(label)}</p>
     </MktCard>
+  );
+}
+
+/** Small outlined chip. */
+export function MktBadge({ icon: Icon, children }: { icon?: IconType; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground">
+      {Icon ? <Icon className="h-4 w-4 text-primary" /> : null}
+      {children}
+    </span>
   );
 }

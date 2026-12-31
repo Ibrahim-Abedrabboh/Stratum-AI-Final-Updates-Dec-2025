@@ -80,8 +80,8 @@ export default function Integrations() {
         secondary={{ label: 'Read the API docs', href: '/api-docs' }}
       />
 
-      <section className="pb-24 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-16">
+      <section>
+        <div className="mkt-wrap space-y-16">
           {Object.entries(integrations).map(([category, items]) => (
             <div key={category}>
               <h2 className="text-h1 text-foreground font-semibold mb-8">{tx(category)}</h2>
@@ -92,7 +92,7 @@ export default function Integrations() {
                     delay={(i % 3) * 0.05}
                     className="p-6 flex items-center gap-4"
                   >
-                    <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+                    <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-muted flex items-center justify-center">
                       <span className="text-body font-semibold text-secondary">
                         {integration.logo}
                       </span>

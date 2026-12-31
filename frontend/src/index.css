@@ -70,6 +70,7 @@
     --warning-text: 37.7 92.1% 50.2%; /* #F59E0B */
     --danger-text: 0 84.2% 60.2%; /* #EF4444 */
     --info-text: 187.9 85.7% 53.3%; /* #22D3EE */
+    --headline-accent: 15 100% 56%; /* ember, very large words on night only */
 
     /* Status — semantic */
     --success: 158 80% 39%; /* #10B981 healthy */
@@ -164,6 +165,7 @@
     --warning-text: 22.7 82.5% 31.4%; /* #92400E */
     --danger-text: 0 73.7% 41.8%; /* #B91C1C */
     --info-text: 191.4 78.9% 26.1%; /* #0E6377 */
+    --headline-accent: 6.7 29% 6.1%; /* ink: ember is too faint on cream */
 
     --success: 158 84% 31%; /* #059669 */
     --warning: 30 95% 44%; /* #D97706 */
@@ -372,6 +374,187 @@
   .status-dot.critical {
     background: hsl(var(--danger));
     box-shadow: 0 0 8px hsl(var(--danger) / 0.6);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PUBLIC PAGES. Sizes and spacing follow "Typography" and "Layout" in
+   DESIGN.md. Never use these inside the product.
+   ═══════════════════════════════════════════════════════════════ */
+@layer components {
+  .mkt-wrap {
+    width: 100%;
+    max-width: 1680px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 3.2vw, 52px);
+  }
+  .mkt-section {
+    padding-block: clamp(64px, 7vw, 120px);
+  }
+  /* Space above a cream section; the next one adds its own. */
+  .mkt-top {
+    padding-top: clamp(64px, 7vw, 120px);
+  }
+  /* Night sections sit on the cream page with very large corners. */
+  .mkt-night {
+    @apply bg-background text-foreground;
+    border-radius: clamp(28px, 4vw, 57px);
+  }
+
+  .mkt-hero,
+  .mkt-xl,
+  .mkt-lg,
+  .mkt-md {
+    font-weight: 800;
+    font-stretch: 75%;
+    text-transform: uppercase;
+    line-height: 0.88;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .mkt-hero {
+    font-size: clamp(50px, min(9vw, 19svh), 210px);
+  }
+  .mkt-xl {
+    font-size: clamp(48px, 7.3vw, 110px);
+  }
+  .mkt-lg {
+    font-size: clamp(38px, 5.6vw, 96px);
+  }
+  .mkt-md {
+    font-size: clamp(28px, 3.4vw, 54px);
+    line-height: 0.94;
+  }
+  .mkt-lead {
+    max-width: 42ch;
+    font-size: clamp(15px, 1.15vw, 18px);
+    line-height: 1.5;
+    @apply text-muted-foreground;
+  }
+  .mkt-card-title {
+    font-size: 20px;
+    font-weight: 600;
+    font-stretch: 90%;
+    line-height: 1.2;
+    @apply text-foreground;
+  }
+  .mkt-em {
+    color: hsl(var(--headline-accent));
+  }
+
+  /* Arabic: Cairo has no condensed width, and joined letters need room. */
+  [lang|='ar'] :is(.mkt-hero, .mkt-xl, .mkt-lg, .mkt-md) {
+    font-stretch: 100%;
+    text-transform: none;
+    line-height: 1.25;
+  }
+  [lang|='ar'] .mkt-hero {
+    font-size: clamp(44px, min(7vw, 15svh), 150px);
+  }
+  [lang|='ar'] .mkt-lg {
+    font-size: clamp(32px, 4.4vw, 76px);
+  }
+
+  .mkt-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    @apply text-primary;
+  }
+  .mkt-eyebrow::before {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+  }
+
+  .mkt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 10px 26px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .mkt-btn-ember {
+    @apply bg-primary text-primary-foreground hover:bg-secondary;
+  }
+  .mkt-btn-outline {
+    border: 1.5px solid hsl(var(--foreground) / 0.35);
+    @apply text-foreground hover:border-foreground;
+  }
+  .mkt-btn-ink {
+    @apply bg-primary-foreground text-foreground;
+  }
+
+  .mkt-tile {
+    border-radius: clamp(22px, 2.4vw, 38px);
+    @apply bg-card text-foreground border border-border;
+  }
+
+  /* One large tile beside smaller ones. Fills every row when the number of
+     tiles is a multiple of three. */
+  .mkt-bento {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .mkt-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mkt-bento > :first-child {
+      grid-column: span 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .mkt-bento {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .mkt-bento > :first-child {
+      grid-row: span 2;
+    }
+  }
+
+  .mkt-reveal {
+    animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .mkt-page :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+  .mkt-page .mkt-on-ember :focus-visible {
+    outline-color: hsl(var(--primary-foreground));
+  }
+  .mkt-page [id] {
+    scroll-margin-top: 104px;
   }
 }
 

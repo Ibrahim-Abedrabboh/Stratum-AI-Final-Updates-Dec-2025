@@ -133,14 +133,13 @@ export default function ChangelogPage() {
     <PageLayout>
       <MktHero
         badge={tx('Changelog')}
-        badgeIcon={SparklesIcon}
         title={tx('What\'s New in')}
         highlight={tx('Stratum AI')}
         subtitle={tx('Stay up to date with the latest features, improvements, and fixes.')}
       />
 
       {/* Releases Timeline */}
-      <section className="pb-12">
+      <section>
         <div className="max-w-4xl mx-auto px-6 lg:px-8">
           <div className="space-y-12">
             {releases.map((release, index) => (
@@ -155,7 +154,7 @@ export default function ChangelogPage() {
                   <div
                     className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 border ${
                       release.type === 'major'
-                        ? 'bg-stratum-500 border-secondary/40'
+                        ? 'bg-primary border-secondary/40'
                         : 'bg-secondary/20 border-secondary/40'
                     }`}
                   >
@@ -183,7 +182,7 @@ export default function ChangelogPage() {
 
                 {/* Highlights */}
                 {release.highlights && (
-                  <MktCard className="ms-12 mb-6 p-4">
+                  <MktCard className="!rounded-2xl ms-12 mb-6 p-4">
                     <h3 className="text-meta uppercase text-secondary mb-3">{tx('Highlights')}</h3>
                     <ul className="space-y-2">
                       {release.highlights.map((highlight, i) => (

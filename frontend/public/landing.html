@@ -7,7 +7,7 @@
 <meta name="description" content="Revenue Operating System with Trust-Gated Autopilot. AI-powered ad optimization with human oversight. Every decision is auditable, explainable, and reversible."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -15,16 +15,16 @@ tailwind.config = {
   theme: {
     extend: {
       fontFamily: {
-        sans:  ['"Geist"', 'system-ui', 'sans-serif'],
-        mono:  ['"Geist Mono"', 'monospace'],
+        sans:  ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        mono:  [['"Bricolage Grotesque"', 'system-ui', 'sans-serif'], { fontFeatureSettings: '"tnum"' }],
       },
       colors: {
         ink:       '#0B0B0B',
         surface:   '#141414',
-        line:      '#1F1F1F',
-        line2:     '#262626',
-        muted:     '#9A9A9A',
-        micro:     '#6B6B6B',
+        line:      '#2C2A28',
+        line2:     '#34312E',
+        muted:     '#A39A92',
+        micro:     '#8C837B',
         ember:     '#FF5A1F',
         'ember-2': '#FF8A4A',
       },
@@ -37,11 +37,12 @@ tailwind.config = {
   :root {
     --ink: #0B0B0B;
     --surface: #141414;
-    --line: #1F1F1F;
-    --line2: #262626;
-    --muted: #9A9A9A;
-    --micro: #6B6B6B;
+    --line: #2C2A28;
+    --line2: #34312E;
+    --muted: #A39A92;
+    --micro: #8C837B;
     --ember: #FF5A1F;
+    --cream: #F6EFE6;
   }
   html, body { background: var(--ink); }
   body { font-feature-settings: 'ss01', 'cv11'; -webkit-font-smoothing: antialiased; }
@@ -54,7 +55,7 @@ tailwind.config = {
     border: 1px solid var(--line);
     border-radius: 999px;
     font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
-    color: #ECECEC; font-weight: 500;
+    color: #F6EFE6; font-weight: 500;
   }
   .pill .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--ember); box-shadow: 0 0 8px var(--ember); }
 
@@ -116,7 +117,7 @@ tailwind.config = {
     border: 1px solid var(--line);
     border-radius: 999px;
     color: var(--muted);
-    font-family: 'Geist Mono', monospace; font-size: 10px;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 10px;
   }
 
   /* CTA pills */
@@ -135,7 +136,7 @@ tailwind.config = {
     display: inline-flex; align-items: center; gap: 0.5rem;
   }
   .btn-ghost {
-    color: #ECECEC;
+    color: #F6EFE6;
     padding: 0.85rem 1.5rem; border-radius: 999px;
     font-weight: 500; font-size: 14.5px;
     border: 1px solid var(--line);
@@ -146,7 +147,7 @@ tailwind.config = {
 
   /* Solid ember-orange pill (used in nav) */
   .btn-ember-fill {
-    background: var(--ember); color: #fff;
+    background: var(--ember); color: #140C0B;
     padding: 0.65rem 1.2rem; border-radius: 999px;
     font-weight: 500; font-size: 13px;
     display: inline-flex; align-items: center; gap: 0.4rem;
@@ -174,7 +175,7 @@ tailwind.config = {
     border-radius: 12px;
     background: rgba(255,255,255,0.015);
     display: inline-flex; align-items: center; justify-content: center;
-    font-family: 'Geist Mono', monospace; font-size: 22px; color: #fff;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 22px; color: #fff;
     position: relative;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
   }
@@ -241,7 +242,7 @@ tailwind.config = {
     color: var(--ember);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    font-family: 'Geist Mono', monospace;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
     transition: left 0.05s linear, opacity 0.3s ease;
     white-space: nowrap;
   }
@@ -378,8 +379,8 @@ tailwind.config = {
   }
 
   /* Logo cloud item */
-  .lc { color: #6B6B6B; transition: color 0.2s ease; }
-  .lc:hover { color: #ECECEC; }
+  .lc { color: #8C837B; transition: color 0.2s ease; }
+  .lc:hover { color: #F6EFE6; }
 
   /* Footer giant wordmark */
   .giant-wordmark {
@@ -513,6 +514,35 @@ tailwind.config = {
     nav { transition: none; }
     #mockup-wrap { transform: none !important; }
   }
+
+  /* ─── Public page style, from DESIGN.md ─── */
+  body { color: var(--cream); overflow-x: clip; }
+  @media (max-width: 640px) {
+    #verify-cells { gap: 6px; }
+    .vc-cell { flex: 1 1 0; width: auto; min-width: 0; height: 52px; }
+    .glow-security + .card { padding: 24px; }
+  }
+  h1, h2 {
+    color: var(--cream) !important;
+    font-weight: 800 !important;
+    font-stretch: 75%;
+    text-transform: uppercase;
+    line-height: 0.88 !important;
+    letter-spacing: -0.015em !important;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(50px, min(9vw, 19svh), 210px) !important; max-width: none !important; }
+  h2 { font-size: clamp(38px, 5.6vw, 96px) !important; }
+  h3 { font-stretch: 90%; font-weight: 600; }
+  .btn-light { background: var(--ember); color: #140C0B; font-weight: 600; }
+  .btn-light:hover { background: #FF8A4A; transform: none; box-shadow: none; }
+  .btn-ember-fill { background: var(--cream); color: #0B0B0B; font-weight: 600; box-shadow: none; }
+  .btn-ember-fill:hover { background: #fff; transform: none; box-shadow: none; }
+  .btn-ghost { border: 1.5px solid rgba(246, 239, 230, 0.35); font-weight: 600; }
+  .btn-ghost:hover { border-color: var(--cream); }
+  .cta-banner-bg { background: var(--ember); }
+  .cta-banner-bg h2, .cta-banner-bg p { color: #140C0B !important; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
 </style>
 </head>
 <body class="font-sans text-white">
@@ -1223,7 +1253,7 @@ tailwind.config = {
         </p>
       </div>
 
-      <form onsubmit="event.preventDefault();" class="flex flex-col sm:flex-row gap-2 bg-ink/95 p-2 rounded-full border border-black/30">
+      <form onsubmit="event.preventDefault(); location.href = '/signup';" class="flex flex-col sm:flex-row gap-2 bg-ink/95 p-2 rounded-full border border-black/30">
         <input type="email" required placeholder="Enter your work email" class="flex-1 bg-transparent px-5 py-3 text-[14.5px] outline-none placeholder:text-micro text-white"/>
         <button type="submit" class="btn-ember whitespace-nowrap py-3 px-6 border border-line2">Unlock free trial <span class="material-symbols-outlined" style="font-size:17px;">arrow_forward</span></button>
       </form>

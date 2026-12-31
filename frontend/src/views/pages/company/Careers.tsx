@@ -10,7 +10,6 @@ import { CTA } from '@/components/landing/CTA';
 import { MktHero, MktSectionHeader, MktCard, MktFeatureCard } from '@/components/landing/marketing';
 import { SEO } from '@/components/common/SEO';
 import {
-  BriefcaseIcon,
   CurrencyDollarIcon,
   MapPinIcon,
   SparklesIcon,
@@ -97,15 +96,14 @@ export default function Careers() {
 
       <MktHero
         badge={tx('We\'re Hiring')}
-        badgeIcon={BriefcaseIcon}
         title={tx('Build the future')}
         highlight={tx('with us')}
         subtitle={tx('Join a team of passionate builders creating the next generation of revenue intelligence.')}
       />
 
       {/* Benefits */}
-      <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section>
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('Perks')} title={tx('Why')} highlight={tx('Stratum AI?')} />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {benefits.map((benefit, i) => (
@@ -122,7 +120,7 @@ export default function Careers() {
       </section>
 
       {/* Open Positions */}
-      <section className="py-24 lg:py-28">
+      <section className="mkt-top">
         <div className="max-w-3xl mx-auto px-6 lg:px-8">
           <MktSectionHeader eyebrow={tx('Careers')} title={tx('Open')} highlight={tx('positions')} />
           <div className="space-y-4">
@@ -132,7 +130,7 @@ export default function Careers() {
                   <div>
                     <h3 className="text-h3 text-foreground font-semibold">{tx(job.title)}</h3>
                     <div className="flex flex-wrap items-center gap-4 mt-3">
-                      <span className="text-meta uppercase text-secondary px-2 py-1 rounded-full bg-secondary/10 border border-secondary/20">
+                      <span className="text-meta uppercase text-secondary px-2 py-1 rounded-full bg-muted">
                         {tx(job.department)}
                       </span>
                       <span className="flex items-center gap-1 text-meta uppercase text-muted-foreground">

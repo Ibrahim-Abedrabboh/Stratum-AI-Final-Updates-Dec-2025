@@ -18,7 +18,6 @@ import {
   BoltIcon,
   ChartBarIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
 import { tx } from '@/i18n/tx';
@@ -75,12 +74,11 @@ export default function About() {
 
       <MktHero
         badge={tx('About Us')}
-        badgeIcon={SparklesIcon}
         title={tx('Building the future of')}
         highlight={tx('revenue operations')}
         subtitle={tx('We\'re on a mission to help growth teams make smarter decisions with AI-powered intelligence and trust-gated automation.')}
       >
-        <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (
             <MktStat key={stat.label} value={stat.value} label={tx(stat.label)} delay={i * 0.05} />
           ))}
@@ -88,9 +86,9 @@ export default function About() {
       </MktHero>
 
       {/* Story */}
-      <section className="pb-12">
+      <section>
         <div className="max-w-3xl mx-auto px-6 lg:px-8">
-          <MktCard className="p-8 md:p-12">
+          <MktCard className="p-6">
             <h2 className="text-h1 text-foreground font-semibold mb-6">{tx('Our Story')}</h2>
             <div className="space-y-4 text-body text-muted-foreground leading-relaxed">
               <p>
@@ -108,8 +106,8 @@ export default function About() {
       </section>
 
       {/* Values */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('What drives us')} title={tx('Our')} highlight={tx('values')} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {values.map((value, i) => (
@@ -126,13 +124,13 @@ export default function About() {
       </section>
 
       {/* Team */}
-      <section className="py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section className="mkt-top">
+        <div className="mkt-wrap">
           <MktSectionHeader eyebrow={tx('The people')} title={tx('Leadership')} highlight={tx('team')} />
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
             {team.map((member, i) => (
               <MktCard key={member.name} className="p-6 text-center" delay={(i % 6) * 0.05}>
-                <div className="w-20 h-20 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center text-display-xs font-semibold text-secondary mx-auto mb-4">
+                <div className="w-20 h-20 rounded-2xl bg-muted flex items-center justify-center text-display-xs font-semibold text-secondary mx-auto mb-4">
                   {member.image}
                 </div>
                 <h3 className="text-h3 text-foreground font-semibold">{member.name}</h3>
