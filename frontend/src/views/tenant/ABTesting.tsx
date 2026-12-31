@@ -40,11 +40,11 @@ import { ltrSign, tx } from '@/i18n/tx'
 type TabType = 'active' | 'completed' | 'drafts' | 'power-analysis'
 
 const statusColors: Record<TestStatus, string> = {
-  draft: 'bg-gray-100 dark:bg-gray-900/20 text-foreground',
-  running: 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-  paused: 'bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
-  completed: 'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-  stopped: 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300',
+  draft: 'bg-muted text-foreground',
+  running: 'bg-success/15 text-success',
+  paused: 'bg-warning/15 text-warning',
+  completed: 'bg-info/15 text-info',
+  stopped: 'bg-danger/10 text-danger',
 }
 
 const testTypeLabels: Record<TestType, string> = {
@@ -162,7 +162,7 @@ export default function ABTesting() {
               e.stopPropagation()
               stopTest.mutate({ testId: test.id })
             }}
-            className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 text-sm"
+            className="flex-1 flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-danger text-white hover:bg-danger/90 text-sm"
           >
             <StopIcon className="h-4 w-4" />
             {tx('Stop')}
@@ -176,7 +176,7 @@ export default function ABTesting() {
             e.stopPropagation()
             startTest.mutate(test.id)
           }}
-          className="w-full flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-sm"
+          className="w-full flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-success text-primary-foreground hover:bg-success/90 text-sm"
         >
           <PlayIcon className="h-4 w-4" />
           {tx('Resume')}
@@ -189,7 +189,7 @@ export default function ABTesting() {
             e.stopPropagation()
             startTest.mutate(test.id)
           }}
-          className="w-full flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm"
+          className="w-full flex items-center justify-center gap-1 px-3 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm"
         >
           <PlayIcon className="h-4 w-4" />
           {tx('Start Test')}
@@ -219,7 +219,7 @@ export default function ABTesting() {
         </div>
         <button
           onClick={() => setShowNewTestModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <PlusIcon className="h-4 w-4" />
           {tx('New Test')}
@@ -281,13 +281,13 @@ export default function ABTesting() {
                 <div className="flex items-center gap-2 mb-4">
                   {testResults.isSignificant ? (
                     <>
-                      <CheckCircleIcon className="h-5 w-5 text-emerald-500" />
-                      <span className="text-emerald-600 font-medium">{tx('Statistically Significant')}</span>
+                      <CheckCircleIcon className="h-5 w-5 text-success" />
+                      <span className="text-success font-medium">{tx('Statistically Significant')}</span>
                     </>
                   ) : (
                     <>
-                      <XCircleIcon className="h-5 w-5 text-amber-500" />
-                      <span className="text-amber-600 font-medium">{tx('Not Yet Significant')}</span>
+                      <XCircleIcon className="h-5 w-5 text-warning" />
+                      <span className="text-warning font-medium">{tx('Not Yet Significant')}</span>
                     </>
                   )}
                   <span className="text-sm text-muted-foreground">
@@ -316,7 +316,7 @@ export default function ABTesting() {
                       key={variant.variantId}
                       className={cn(
                         'rounded-lg border p-4',
-                        variant.isWinner && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/20'
+                        variant.isWinner && 'border-success bg-success/10'
                       )}
                     >
                       <div className="flex items-center justify-between mb-2">
@@ -326,7 +326,7 @@ export default function ABTesting() {
                             <span className="px-2 py-0.5 text-xs rounded bg-muted">{tx('Control')}</span>
                           )}
                           {variant.isWinner && (
-                            <span className="px-2 py-0.5 text-xs rounded bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700">
+                            <span className="px-2 py-0.5 text-xs rounded bg-success/15 text-success">
                               {tx('Winner')}
                             </span>
                           )}
@@ -348,7 +348,7 @@ export default function ABTesting() {
                       </div>
                       {variant.relativeUplift !== undefined && !variant.isControl && (
                         <p className="text-sm mt-2">
-                          <span className={variant.relativeUplift > 0 ? 'text-emerald-600' : 'text-red-600'}>
+                          <span className={variant.relativeUplift > 0 ? 'text-success' : 'text-danger'}>
                             {variant.relativeUplift > 0 ? ltrSign('+') : ltrSign('')}{variant.relativeUplift.toFixed(1)}%
                           </span>
                           <span className="text-muted-foreground"> {tx('vs control')}</span>
@@ -359,12 +359,12 @@ export default function ABTesting() {
                 </div>
 
                 {/* Recommendation */}
-                <div className="mt-4 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 p-4">
+                <div className="mt-4 rounded-lg bg-info/10 border border-info/30 p-4">
                   <div className="flex items-start gap-2">
-                    <LightBulbIcon className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <LightBulbIcon className="h-5 w-5 text-info mt-0.5" />
                     <div>
-                      <p className="font-medium text-blue-900 dark:text-blue-100">{tx('Recommendation')}</p>
-                      <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                      <p className="font-medium text-info">{tx('Recommendation')}</p>
+                      <p className="text-sm text-info mt-1">
                         {tx(testResults.recommendation)}
                       </p>
                     </div>
@@ -376,7 +376,7 @@ export default function ABTesting() {
               {ltvImpact && (
                 <div className="rounded-xl border bg-card p-6 shadow-card">
                   <div className="flex items-center gap-3 mb-4">
-                    <SparklesIcon className="h-6 w-6 text-purple-600" />
+                    <SparklesIcon className="h-6 w-6 text-primary" />
                     <h2 className="text-lg font-semibold">{tx('Projected LTV Impact')}</h2>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -386,7 +386,7 @@ export default function ABTesting() {
                     </div>
                     <div className="rounded-lg bg-muted/50 p-4">
                       <p className="text-sm text-muted-foreground">{tx('Projected Revenue Lift')}</p>
-                      <p className="text-2xl font-bold text-emerald-600">
+                      <p className="text-2xl font-bold text-success">
                         +${ltvImpact.projectedRevenueLift.toLocaleString()}
                       </p>
                     </div>
@@ -517,7 +517,7 @@ export default function ABTesting() {
               <button
                 onClick={runPowerAnalysis}
                 disabled={powerAnalysis.isPending}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {powerAnalysis.isPending ? tx('Calculating...') : tx('Calculate Sample Size')}
               </button>
@@ -549,13 +549,13 @@ export default function ABTesting() {
                 </div>
 
                 {powerAnalysis.data.recommendations.length > 0 && (
-                  <div className="rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 p-4">
-                    <p className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+                  <div className="rounded-lg bg-info/10 border border-info/30 p-4">
+                    <p className="font-medium text-info mb-2">
                       {tx('Recommendations')}
                     </p>
                     <ul className="list-disc list-inside space-y-1">
                       {powerAnalysis.data.recommendations.map((rec, idx) => (
-                        <li key={idx} className="text-sm text-blue-700 dark:text-blue-300">
+                        <li key={idx} className="text-sm text-info">
                           {tx(rec)}
                         </li>
                       ))}

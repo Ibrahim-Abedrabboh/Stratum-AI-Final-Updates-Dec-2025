@@ -75,7 +75,7 @@ export default function Console() {
           </div>
           <div className="flex items-center gap-4">
             {/* EMQ Score */}
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-secondary border border-foreground/10">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-secondary border border-border">
               <span className="text-2xl font-bold text-foreground">{emqScore ?? '—'}</span>
               <div className="flex flex-col">
                 <span className="text-xs text-muted-foreground">{tx('EMQ')}</span>
@@ -136,7 +136,7 @@ export default function Console() {
               {tx(tab.label)}
               <span className={cn(
                 'text-xs px-2 py-0.5 rounded-full',
-                activeTab === tab.id ? 'bg-stratum-500/20' : 'bg-surface-tertiary'
+                activeTab === tab.id ? 'bg-primary/10' : 'bg-surface-tertiary'
               )}>
                 {tab.count}
               </span>

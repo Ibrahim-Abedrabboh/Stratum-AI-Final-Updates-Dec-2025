@@ -31,11 +31,11 @@ function getStrengthLevel(score: number): {
   color: string;
   bgColor: string;
 } {
-  if (score === 0) return { label: 'Too weak', color: 'text-red-500', bgColor: 'bg-red-500' };
-  if (score <= 2) return { label: 'Weak', color: 'text-orange-500', bgColor: 'bg-orange-500' };
-  if (score <= 3) return { label: 'Fair', color: 'text-yellow-500', bgColor: 'bg-yellow-500' };
-  if (score <= 4) return { label: 'Good', color: 'text-lime-500', bgColor: 'bg-lime-500' };
-  return { label: 'Strong', color: 'text-green-500', bgColor: 'bg-green-500' };
+  if (score === 0) return { label: 'Too weak', color: 'text-danger', bgColor: 'bg-danger' };
+  if (score <= 2) return { label: 'Weak', color: 'text-warning', bgColor: 'bg-warning' };
+  if (score <= 3) return { label: 'Fair', color: 'text-warning', bgColor: 'bg-warning' };
+  if (score <= 4) return { label: 'Good', color: 'text-success', bgColor: 'bg-success' };
+  return { label: 'Strong', color: 'text-success', bgColor: 'bg-success' };
 }
 
 export function PasswordStrength({ password, className }: PasswordStrengthProps) {
@@ -82,7 +82,7 @@ export function PasswordStrength({ password, className }: PasswordStrengthProps)
             key={req.label}
             className={cn(
               'flex items-center gap-2 text-xs transition-colors',
-              req.passed ? 'text-green-500' : 'text-muted-foreground'
+              req.passed ? 'text-success' : 'text-muted-foreground'
             )}
           >
             {req.passed ? (

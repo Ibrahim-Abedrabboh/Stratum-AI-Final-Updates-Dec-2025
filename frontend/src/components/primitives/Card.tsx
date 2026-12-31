@@ -62,7 +62,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           />
         </div>
       )}
-      <div className="relative">{children}</div>
+      {variant === 'glow' ? <div className="relative">{children}</div> : children}
     </div>
   );
 });

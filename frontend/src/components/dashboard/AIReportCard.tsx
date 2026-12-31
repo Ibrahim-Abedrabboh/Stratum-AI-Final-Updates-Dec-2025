@@ -29,25 +29,25 @@ import type {
 import { tx } from '@/i18n/tx';
 
 const gradeConfig = {
-  A: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', ring: 'ring-emerald-200' },
-  B: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', ring: 'ring-blue-200' },
-  C: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', ring: 'ring-amber-200' },
-  D: { color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-200', ring: 'ring-orange-200' },
-  F: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', ring: 'ring-red-200' },
+  A: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', ring: 'ring-success/30' },
+  B: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', ring: 'ring-info/30' },
+  C: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', ring: 'ring-warning/30' },
+  D: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', ring: 'ring-warning/30' },
+  F: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', ring: 'ring-danger/30' },
 };
 
 const insightConfig = {
-  trend: { icon: TrendingUp, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' },
-  opportunity: { icon: Lightbulb, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200' },
-  risk: { icon: AlertTriangle, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200' },
-  milestone: { icon: Trophy, color: 'text-violet-600', bg: 'bg-violet-50', border: 'border-violet-200' },
+  trend: { icon: TrendingUp, color: 'text-info', bg: 'bg-info/10', border: 'border-info/30' },
+  opportunity: { icon: Lightbulb, color: 'text-success', bg: 'bg-success/10', border: 'border-success/30' },
+  risk: { icon: AlertTriangle, color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30' },
+  milestone: { icon: Trophy, color: 'text-primary', bg: 'bg-primary/10', border: 'border-primary/30' },
 };
 
 const severityColors = {
-  info: 'text-blue-600',
-  positive: 'text-emerald-600',
-  warning: 'text-amber-600',
-  critical: 'text-red-600',
+  info: 'text-info',
+  positive: 'text-success',
+  warning: 'text-warning',
+  critical: 'text-danger',
 };
 
 function GradeBadge({ grade, label }: { grade: string; label: string }) {
@@ -69,7 +69,7 @@ function KPIGrid({ kpis }: { kpis: ReportKPI[] }) {
           <div className="text-lg font-bold text-foreground mt-0.5">{kpi.formatted}</div>
           {kpi.change_pct !== 0 && (
             <div className={cn('text-[10px] font-semibold flex items-center justify-center gap-0.5 mt-0.5',
-              kpi.is_good ? 'text-emerald-600' : 'text-red-500'
+              kpi.is_good ? 'text-success' : 'text-danger'
             )}>
               {kpi.trend === 'up' ? <ArrowUpRight className="w-3 h-3" /> : kpi.trend === 'down' ? <ArrowDownRight className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
               {Math.abs(kpi.change_pct).toFixed(1)}%
@@ -84,8 +84,8 @@ function KPIGrid({ kpis }: { kpis: ReportKPI[] }) {
 function PlatformRow({ platform }: { platform: PlatformBreakdown }) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg border bg-background">
-      <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0">
-        <Globe className="w-4 h-4 text-blue-500" />
+      <div className="w-7 h-7 rounded-lg bg-info/10 border border-info/30 flex items-center justify-center flex-shrink-0">
+        <Globe className="w-4 h-4 text-info" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ function PlatformRow({ platform }: { platform: PlatformBreakdown }) {
         <div className="flex items-center gap-3 mt-0.5 text-xs text-muted-foreground">
           <span>{tx('Spend: ${{spend}}', { spend: platform.spend.toLocaleString() })}</span>
           <span>{tx('Revenue: ${{revenue}}', { revenue: platform.revenue.toLocaleString() })}</span>
-          <span className={cn('font-bold', platform.roas >= 3 ? 'text-emerald-600' : platform.roas >= 1 ? 'text-amber-600' : 'text-red-500')}>
+          <span className={cn('font-bold', platform.roas >= 3 ? 'text-success' : platform.roas >= 1 ? 'text-warning' : 'text-danger')}>
             {tx('{{roas}}x ROAS', { roas: platform.roas.toFixed(2) })}
           </span>
           <span>{tx('{{spend_share_pct}}% of spend', { spend_share_pct: platform.spend_share_pct.toFixed(0) })}</span>
@@ -110,18 +110,18 @@ function PlatformRow({ platform }: { platform: PlatformBreakdown }) {
 function HighlightRow({ campaign, isTop }: { campaign: CampaignHighlight; isTop: boolean }) {
   return (
     <div className={cn('flex items-start gap-3 p-3 rounded-lg border',
-      isTop ? 'bg-emerald-50/30 border-emerald-200' : 'bg-amber-50/30 border-amber-200'
+      isTop ? 'bg-success/30 border-success/30' : 'bg-warning/30 border-warning/30'
     )}>
       <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5',
-        isTop ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'
+        isTop ? 'bg-success/10 border border-success/30' : 'bg-warning/10 border border-warning/30'
       )}>
-        {isTop ? <Star className="w-3.5 h-3.5 text-emerald-500" /> : <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />}
+        {isTop ? <Star className="w-3.5 h-3.5 text-success" /> : <AlertTriangle className="w-3.5 h-3.5 text-warning" />}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-foreground truncate">{campaign.campaign_name}</span>
           <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">{campaign.platform}</span>
-          <span className={cn('text-xs font-bold', isTop ? 'text-emerald-600' : 'text-amber-600')}>
+          <span className={cn('text-xs font-bold', isTop ? 'text-success' : 'text-warning')}>
             {campaign.metric_value}
           </span>
         </div>
@@ -171,15 +171,15 @@ export function AIReportCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-50 to-violet-50 border border-blue-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <FileText className="w-5 h-5 text-blue-500" />
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-info/10 to-primary/10 border border-info/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <FileText className="w-5 h-5 text-info" />
           </div>
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
                 {data.report_title}
               </h2>
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center gap-1">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/30 flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />{tx('AI-GENERATED')}
               </span>
             </div>
@@ -264,8 +264,8 @@ export function AIReportCard() {
                 {section.section_type === 'recommendations' && section.content && (
                   <div className="space-y-2">
                     {section.content.split('\n').filter(Boolean).map((line, i) => (
-                      <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-emerald-50/40 border border-emerald-200">
-                        <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-success/40 border border-success/30">
+                        <CheckCircle className="w-4 h-4 text-success mt-0.5 flex-shrink-0" />
                         <span className="text-xs text-foreground leading-relaxed">{tx(line.replace(/^[•\s]+/, ''))}</span>
                       </div>
                     ))}

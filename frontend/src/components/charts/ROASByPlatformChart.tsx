@@ -52,7 +52,7 @@ function ROASByPlatformChartInner({
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-foreground">{tx(title)}</h3>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="w-2 h-2 rounded-full bg-amber-500" />
+          <span className="w-2 h-2 rounded-full bg-warning" />
           <span>{tx('Target: {{targetROAS}}x', { targetROAS })}</span>
         </div>
       </div>

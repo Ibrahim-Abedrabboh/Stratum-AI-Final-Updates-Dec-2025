@@ -23,33 +23,33 @@ import { tx } from '@/i18n/tx';
 
 const statusConfig = {
   healthy: {
-    color: 'text-emerald-600',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-200',
+    color: 'text-success',
+    bg: 'bg-success/10',
+    border: 'border-success/30',
     icon: CheckCircle,
     label: 'All Signals Healthy',
     pulse: false,
   },
   recovering: {
-    color: 'text-blue-600',
-    bg: 'bg-blue-50',
-    border: 'border-blue-200',
+    color: 'text-info',
+    bg: 'bg-info/10',
+    border: 'border-info/30',
     icon: RefreshCw,
     label: 'Recovering',
     pulse: true,
   },
   degraded: {
-    color: 'text-amber-600',
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
+    color: 'text-warning',
+    bg: 'bg-warning/10',
+    border: 'border-warning/30',
     icon: AlertTriangle,
     label: 'Degraded',
     pulse: true,
   },
   critical: {
-    color: 'text-red-600',
-    bg: 'bg-red-50',
-    border: 'border-red-200',
+    color: 'text-danger',
+    bg: 'bg-danger/10',
+    border: 'border-danger/30',
     icon: WifiOff,
     label: 'Critical',
     pulse: true,
@@ -57,15 +57,15 @@ const statusConfig = {
 };
 
 const severityColors = {
-  critical: { text: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', dot: 'bg-red-500' },
-  high: { text: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', dot: 'bg-amber-500' },
-  medium: { text: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', dot: 'bg-blue-500' },
-  low: { text: 'text-muted-foreground', bg: 'bg-muted/30', border: 'border-border', dot: 'bg-slate-400' },
+  critical: { text: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', dot: 'bg-danger' },
+  high: { text: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', dot: 'bg-warning' },
+  medium: { text: 'text-info', bg: 'bg-info/10', border: 'border-info/30', dot: 'bg-info' },
+  low: { text: 'text-muted-foreground', bg: 'bg-muted/30', border: 'border-border', dot: 'bg-muted' },
 };
 
 const priorityConfig = {
-  urgent: { label: 'URGENT', color: 'text-red-600 bg-red-50' },
-  high: { label: 'HIGH', color: 'text-amber-600 bg-amber-50' },
+  urgent: { label: 'URGENT', color: 'text-danger bg-danger/10' },
+  high: { label: 'HIGH', color: 'text-warning bg-warning/10' },
   normal: { label: 'NORMAL', color: 'text-muted-foreground bg-muted/30' },
 };
 
@@ -124,9 +124,9 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
 
   const statusBadge = {
     pending: { label: 'Pending', color: 'text-muted-foreground bg-muted/30 border-border' },
-    in_progress: { label: 'In Progress', color: 'text-blue-600 bg-blue-50 border-blue-200' },
-    completed: { label: 'Done', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-    failed: { label: 'Failed', color: 'text-red-600 bg-red-50 border-red-200' },
+    in_progress: { label: 'In Progress', color: 'text-info bg-info/10 border-info/30' },
+    completed: { label: 'Done', color: 'text-success bg-success/10 border-success/30' },
+    failed: { label: 'Failed', color: 'text-danger bg-danger/10 border-danger/30' },
   }[action.status];
 
   return (
@@ -134,12 +134,12 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
       <div className="flex items-start gap-2.5">
         <div className={cn(
           'w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0',
-          action.auto_triggered ? 'bg-blue-50' : 'bg-muted/30'
+          action.auto_triggered ? 'bg-info/10' : 'bg-muted/30'
         )}>
           {action.status === 'in_progress' ? (
-            <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+            <Loader2 className="w-4 h-4 text-info animate-spin" />
           ) : (
-            <Icon className={cn('w-4 h-4', action.auto_triggered ? 'text-blue-500' : 'text-muted-foreground')} />
+            <Icon className={cn('w-4 h-4', action.auto_triggered ? 'text-info' : 'text-muted-foreground')} />
           )}
         </div>
         <div className="min-w-0 flex-1">
@@ -155,7 +155,7 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
           <p className="text-xs text-muted-foreground leading-relaxed">{tx(action.description)}</p>
           <div className="flex items-center gap-3 mt-1.5">
             {action.auto_triggered && (
-              <span className="text-[10px] font-semibold text-blue-600">
+              <span className="text-[10px] font-semibold text-info">
                 <Zap className="w-3 h-3 inline me-0.5" />{tx('Auto-triggered')}
               </span>
             )}
@@ -167,7 +167,7 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
             {action.status === 'pending' && action.type === 'resync' && onTrigger && (
               <button
                 onClick={onTrigger}
-                className="text-[10px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-0.5"
+                className="text-[10px] font-semibold text-info hover:text-info flex items-center gap-0.5"
               >
                 <ArrowRight className="rtl-flip w-3 h-3" />{tx('Execute now')}
               </button>
@@ -181,10 +181,10 @@ function ActionCard({ action, onTrigger }: { action: RecoveryAction; onTrigger?:
 
 function TimelineEntry({ entry }: { entry: RecoveryTimeline }) {
   const typeConfig = {
-    detection: { icon: AlertTriangle, color: 'text-red-500' },
-    action: { icon: Zap, color: 'text-blue-500' },
-    progress: { icon: ArrowRight, color: 'text-amber-500' },
-    resolution: { icon: CheckCircle, color: 'text-emerald-500' },
+    detection: { icon: AlertTriangle, color: 'text-danger' },
+    action: { icon: Zap, color: 'text-info' },
+    progress: { icon: ArrowRight, color: 'text-warning' },
+    resolution: { icon: CheckCircle, color: 'text-success' },
   }[entry.type] || { icon: Activity, color: 'text-muted-foreground' };
 
   const Icon = typeConfig.icon;
@@ -301,7 +301,7 @@ export function SignalRecoveryCard() {
             {tx('{{count}} recovery action{{s}}', { count: data.recovery_actions.length, s: data.recovery_actions.length !== 1 ? 's' : '' })}
           </div>
           {data.recovery_actions.filter(a => a.auto_triggered).length > 0 && (
-            <div className="flex items-center gap-1.5 text-blue-600 font-semibold">
+            <div className="flex items-center gap-1.5 text-info font-semibold">
               <Zap className="w-3.5 h-3.5" />
               {tx('{{count}} auto-triggered', { count: data.recovery_actions.filter(a => a.auto_triggered).length })}
             </div>

@@ -229,7 +229,7 @@ export default function CheckoutPage() {
           <button
             onClick={handleCheckout}
             disabled={checkout.isPending || configLoading}
-            className="inline-flex items-center justify-center px-8 py-3.5 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50 text-base min-w-0 sm:min-w-[280px]"
+            className="inline-flex items-center justify-center px-8 py-3.5 bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-colors disabled:opacity-50 text-base min-w-0 sm:min-w-[280px]"
           >
             {checkout.isPending ? (
               <>

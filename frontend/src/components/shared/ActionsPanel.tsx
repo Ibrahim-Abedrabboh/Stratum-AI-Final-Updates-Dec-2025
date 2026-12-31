@@ -86,7 +86,7 @@ export function ActionsPanel({
 
   return (
     <div className={cn(
-      'rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden',
+      'rounded-2xl bg-surface-secondary border border-border overflow-hidden',
       className
     )}>
       {/* Header */}
@@ -145,7 +145,7 @@ export function ActionsPanel({
                 <span className={cn(
                   'text-xs px-1.5 py-0.5 rounded-full',
                   activeFilter === tab.type
-                    ? 'bg-stratum-500/20'
+                    ? 'bg-primary/10'
                     : 'bg-surface-tertiary'
                 )}>
                   {count}

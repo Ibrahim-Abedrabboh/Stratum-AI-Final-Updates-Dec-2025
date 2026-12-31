@@ -30,7 +30,7 @@ export default function IntegrationHub() {
             <BoltIcon className="w-6 h-6 text-primary" />
             {tx('Integration Hub')}
           </h1>
-          <p className="text-gray-400 mt-2">
+          <p className="text-muted-foreground mt-2">
             {tx('Connect Stratum AI to your external tools and data warehouses')}
           </p>
         </header>
@@ -48,7 +48,7 @@ export default function IntegrationHub() {
                 'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
                 activeTab === tab.id
                   ? 'bg-primary text-primary-foreground'
-                  : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
+                  : 'bg-foreground/[0.03] text-muted-foreground hover:bg-foreground/[0.06]'
               )}
             >
               <tab.icon className="w-5 h-5" />
@@ -135,30 +135,30 @@ function ZapierPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
+      <div className="bg-card border border-border rounded-xl p-6">
         <h3 className="text-lg font-semibold mb-4">{tx('Zapier / Make.com Webhooks')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="text-xs text-gray-400">{tx('Name')}</label>
+            <label className="text-xs text-muted-foreground">{tx('Name')}</label>
             <input
               value={newWebhook.name}
               onChange={(e) => setNewWebhook({ ...newWebhook, name: e.target.value })}
-              className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-white text-sm"
+              className="w-full bg-card border border-border rounded-lg px-3 py-2 text-foreground text-sm"
               placeholder={tx('My Zapier Hook')}
             />
           </div>
           <div>
-            <label className="text-xs text-gray-400">{tx('Webhook URL (https://)')}</label>
+            <label className="text-xs text-muted-foreground">{tx('Webhook URL (https://)')}</label>
             <input
               value={newWebhook.webhook_url}
               onChange={(e) => setNewWebhook({ ...newWebhook, webhook_url: e.target.value })}
-              className="w-full bg-foreground/[0.03] border border-foreground/10 rounded-lg px-3 py-2 text-white text-sm"
+              className="w-full bg-card border border-border rounded-lg px-3 py-2 text-foreground text-sm"
               placeholder="https://hooks.zapier.com/..."
             />
           </div>
         </div>
         <div className="mb-4">
-          <label className="text-xs text-gray-400 block mb-2">{tx('Event Types')}</label>
+          <label className="text-xs text-muted-foreground block mb-2">{tx('Event Types')}</label>
           <div className="flex flex-wrap gap-2">
             {eventOptions.map((e) => (
               <button
@@ -173,7 +173,7 @@ function ZapierPanel() {
                   'text-xs px-3 py-1.5 rounded-full border transition-colors',
                   newWebhook.event_types.includes(e)
                     ? 'bg-primary/20 border-primary text-primary'
-                    : 'bg-foreground/[0.03] border-foreground/10 text-gray-400 hover:bg-foreground/[0.06]'
+                    : 'bg-foreground/[0.03] border-foreground/10 text-muted-foreground hover:bg-foreground/[0.06]'
                 )}
               >
                 {tx(e)}
@@ -183,7 +183,7 @@ function ZapierPanel() {
         </div>
         <button
           onClick={addWebhook}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2 rounded-full text-sm font-medium flex items-center gap-2 transition-colors"
         >
           <PlusIcon className="w-4 h-4" /> {tx('Add Webhook')}
         </button>
@@ -192,18 +192,18 @@ function ZapierPanel() {
       {webhooks.map((wh) => (
         <div
           key={wh.id}
-          className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5"
+          className="bg-card border border-border rounded-xl p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="min-w-0">
               <h4 className="font-medium">{wh.name}</h4>
-              <p className="break-all text-xs text-gray-500">{wh.webhook_url}</p>
+              <p className="break-all text-xs text-muted-foreground">{wh.webhook_url}</p>
             </div>
             <div className="flex items-center gap-2">
               <span
                 className={cn(
                   'text-xs px-2 py-0.5 rounded-full',
-                  wh.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                  wh.is_active ? 'bg-success/20 text-success' : 'bg-muted-foreground/20 text-muted-foreground'
                 )}
               >
                 {wh.is_active ? tx('Active') : tx('Inactive')}
@@ -216,7 +216,7 @@ function ZapierPanel() {
               </button>
               <button
                 onClick={() => setWebhooks(webhooks.filter((w) => w.id !== wh.id))}
-                className="text-red-400 hover:text-red-300 p-1"
+                className="text-danger hover:text-danger p-1"
               >
                 <TrashIcon className="w-4 h-4" />
               </button>
@@ -226,7 +226,7 @@ function ZapierPanel() {
             {wh.event_types.map((e: string) => (
               <span
                 key={e}
-                className="text-xs bg-foreground/[0.03] text-gray-400 px-2 py-0.5 rounded-full"
+                className="text-xs bg-foreground/[0.03] text-muted-foreground px-2 py-0.5 rounded-full"
               >
                 {tx(e)}
               </span>
@@ -236,12 +236,12 @@ function ZapierPanel() {
       ))}
 
       {testResult && (
-        <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4">
+        <div className="bg-card border border-border rounded-xl p-4">
           <h4 className="text-sm font-medium mb-2">{tx('Test Result')}</h4>
-          <div className="text-xs text-gray-400 space-y-1">
+          <div className="text-xs text-muted-foreground space-y-1">
             <div>
               {tx('Status:')}{' '}
-              <span className={testResult.status === 'success' ? 'text-green-400' : 'text-red-400'}>
+              <span className={testResult.status === 'success' ? 'text-success' : 'text-danger'}>
                 {testResult.status}
               </span>
             </div>
@@ -289,10 +289,10 @@ function WarehousePanel() {
   };
 
   const providers = [
-    { id: 'bigquery', name: 'Google BigQuery', color: 'text-blue-400' },
-    { id: 'snowflake', name: 'Snowflake', color: 'text-cyan-400' },
-    { id: 'databricks', name: 'Databricks', color: 'text-red-400' },
-    { id: 'redshift', name: 'Amazon Redshift', color: 'text-orange-400' },
+    { id: 'bigquery', name: 'Google BigQuery', color: 'text-info' },
+    { id: 'snowflake', name: 'Snowflake', color: 'text-info' },
+    { id: 'databricks', name: 'Databricks', color: 'text-danger' },
+    { id: 'redshift', name: 'Amazon Redshift', color: 'text-warning' },
   ];
 
   return (
@@ -301,10 +301,10 @@ function WarehousePanel() {
         {providers.map((p) => (
           <div
             key={p.id}
-            className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4 text-center"
+            className="bg-card border border-border rounded-xl p-4 text-center"
           >
             <div className={`text-lg font-bold ${p.color}`}>{tx(p.name)}</div>
-            <div className="text-xs text-gray-500 mt-1">{tx('Available')}</div>
+            <div className="text-xs text-muted-foreground mt-1">{tx('Available')}</div>
           </div>
         ))}
       </div>
@@ -312,12 +312,12 @@ function WarehousePanel() {
       {exports.map((ex) => (
         <div
           key={ex.id}
-          className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5"
+          className="bg-card border border-border rounded-xl p-5"
         >
           <div className="flex items-center justify-between mb-3">
             <div>
               <h4 className="font-medium">{tx(ex.name)}</h4>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 {ex.provider} · {ex.dataset}
               </p>
             </div>
@@ -325,7 +325,7 @@ function WarehousePanel() {
               <span
                 className={cn(
                   'text-xs px-2 py-0.5 rounded-full',
-                  ex.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                  ex.is_active ? 'bg-success/20 text-success' : 'bg-muted-foreground/20 text-muted-foreground'
                 )}
               >
                 {ex.is_active ? tx('Active') : tx('Inactive')}
@@ -333,25 +333,25 @@ function WarehousePanel() {
               <button
                 onClick={() => syncNow(ex.id)}
                 disabled={syncing}
-                className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                className="text-xs bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-1.5 rounded-full transition-colors disabled:opacity-50"
               >
                 {syncing ? <ArrowPathIcon className="w-3 h-3 animate-spin" /> : tx('Sync Now')}
               </button>
             </div>
           </div>
-          <div className="text-xs text-gray-400">
+          <div className="text-xs text-muted-foreground">
             {tx('Tables:')} {ex.tables.join(', ')} {tx('· Frequency:')} {ex.sync_frequency}
           </div>
         </div>
       ))}
 
       {syncResult && (
-        <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4">
+        <div className="bg-success/5 border border-success/20 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
-            <CheckCircleIcon className="w-5 h-5 text-green-400" />
-            <span className="text-sm font-medium text-green-400">{tx('Sync Complete')}</span>
+            <CheckCircleIcon className="w-5 h-5 text-success" />
+            <span className="text-sm font-medium text-success">{tx('Sync Complete')}</span>
           </div>
-          <div className="text-xs text-gray-400 space-y-1">
+          <div className="text-xs text-muted-foreground space-y-1">
             <div>{tx('Rows exported:')} {syncResult.rows_exported.toLocaleString()}</div>
             <div>{tx('Duration:')} {syncResult.duration_seconds}s</div>
             <div>{tx('Status:')} {syncResult.status}</div>
@@ -408,18 +408,18 @@ function TeamsPanel() {
       {webhooks.map((wh) => (
         <div
           key={wh.id}
-          className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5"
+          className="bg-card border border-border rounded-xl p-5"
         >
           <div className="flex items-center justify-between mb-3">
             <div>
               <h4 className="font-medium">{wh.name}</h4>
-              <p className="text-xs text-gray-500">{tx('Channel:')} {wh.channel_name}</p>
+              <p className="text-xs text-muted-foreground">{tx('Channel:')} {wh.channel_name}</p>
             </div>
             <div className="flex items-center gap-2">
               <span
                 className={cn(
                   'text-xs px-2 py-0.5 rounded-full',
-                  wh.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                  wh.is_active ? 'bg-success/20 text-success' : 'bg-muted-foreground/20 text-muted-foreground'
                 )}
               >
                 {wh.is_active ? tx('Active') : tx('Inactive')}
@@ -432,7 +432,7 @@ function TeamsPanel() {
               </button>
               <button
                 onClick={() => setWebhooks(webhooks.filter((w) => w.id !== wh.id))}
-                className="text-red-400 hover:text-red-300 p-1"
+                className="text-danger hover:text-danger p-1"
               >
                 <TrashIcon className="w-4 h-4" />
               </button>
@@ -442,7 +442,7 @@ function TeamsPanel() {
             {wh.alert_types.map((e: string) => (
               <span
                 key={e}
-                className="text-xs bg-foreground/[0.03] text-gray-400 px-2 py-0.5 rounded-full"
+                className="text-xs bg-foreground/[0.03] text-muted-foreground px-2 py-0.5 rounded-full"
               >
                 {tx(e)}
               </span>
@@ -456,14 +456,14 @@ function TeamsPanel() {
           className={cn(
             'rounded-xl p-4 border',
             testMessage.success
-              ? 'bg-green-500/5 border-green-500/20'
-              : 'bg-red-500/5 border-red-500/20'
+              ? 'bg-success/5 border-success/20'
+              : 'bg-danger/5 border-danger/20'
           )}
         >
           <div className="text-sm font-medium mb-1">
             {testMessage.success ? tx('Message Sent') : tx('Failed')}
           </div>
-          <div className="text-xs text-gray-400">{JSON.stringify(testMessage.data)}</div>
+          <div className="text-xs text-muted-foreground">{JSON.stringify(testMessage.data)}</div>
         </div>
       )}
     </div>

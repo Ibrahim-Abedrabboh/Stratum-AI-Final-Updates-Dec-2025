@@ -74,28 +74,28 @@ export default function TenantInsights() {
         value: m?.revenue?.formatted ?? '$0',
         trend: m?.revenue?.change_percent ?? 0,
         icon: CurrencyDollarIcon,
-        color: 'text-green-500',
+        color: 'text-success',
       },
       {
         label: 'Ad Spend',
         value: m?.spend?.formatted ?? '$0',
         trend: m?.spend?.change_percent ?? 0,
         icon: BanknotesIcon,
-        color: 'text-blue-500',
+        color: 'text-info',
       },
       {
         label: 'ROAS',
         value: m?.roas?.formatted ?? '0x',
         trend: m?.roas?.change_percent ?? 0,
         icon: ArrowTrendingUpIcon,
-        color: 'text-purple-500',
+        color: 'text-primary',
       },
       {
         label: 'Conversions',
         value: m?.conversions?.formatted ?? '0',
         trend: m?.conversions?.change_percent ?? 0,
         icon: ShoppingCartIcon,
-        color: 'text-amber-500',
+        color: 'text-warning',
       },
     ];
     return showPriceMetrics ? all : all.filter((k) => !priceLabels.includes(k.label));
@@ -111,14 +111,14 @@ export default function TenantInsights() {
     const colors: Record<string, string> = {
       Google: 'bg-blue-500/10 text-blue-400',
       Meta: 'bg-indigo-500/10 text-indigo-400',
-      TikTok: 'bg-gray-500/10 text-gray-300',
+      TikTok: 'bg-muted-foreground/10 text-foreground',
       Snapchat: 'bg-yellow-500/10 text-yellow-400',
       google: 'bg-blue-500/10 text-blue-400',
       meta: 'bg-indigo-500/10 text-indigo-400',
-      tiktok: 'bg-gray-500/10 text-gray-300',
+      tiktok: 'bg-muted-foreground/10 text-foreground',
       snapchat: 'bg-yellow-500/10 text-yellow-400',
     };
-    return colors[platform] || 'bg-gray-500/10 text-gray-400';
+    return colors[platform] || 'bg-muted-foreground/10 text-muted-foreground';
   };
 
   // Skeleton loader component
@@ -139,7 +139,7 @@ export default function TenantInsights() {
             <h1 className="text-2xl font-bold">{tx('Insights')}</h1>
             <p className="text-muted-foreground">{tx('Performance overview across all platforms')}</p>
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-foreground/5 border border-foreground/10">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-card border border-border">
             {(['7d', '30d', '90d'] as DateRange[]).map((range) => (
               <button
                 key={range}
@@ -185,8 +185,8 @@ export default function TenantInsights() {
                       className={cn(
                         'text-xs font-medium px-2 py-0.5 rounded-full',
                         kpi.trend >= 0
-                          ? 'bg-green-500/10 text-green-500'
-                          : 'bg-red-500/10 text-red-500'
+                          ? 'bg-success/10 text-success'
+                          : 'bg-danger/10 text-danger'
                       )}
                     >
                       {kpi.trend >= 0 ? ltrSign('+') : ltrSign('')}
@@ -250,10 +250,10 @@ export default function TenantInsights() {
                           className={cn(
                             'px-2 py-0.5 rounded-full text-xs font-medium',
                             row.status === 'connected'
-                              ? 'bg-green-500/10 text-green-400'
+                              ? 'bg-success/10 text-success'
                               : row.status === 'error'
-                                ? 'bg-red-500/10 text-red-400'
-                                : 'bg-gray-500/10 text-gray-400'
+                                ? 'bg-danger/10 text-danger'
+                                : 'bg-muted-foreground/10 text-muted-foreground'
                           )}
                         >
                           {tx(row.status)}
@@ -263,7 +263,7 @@ export default function TenantInsights() {
                         <td className="py-3 px-3 text-sm">{formatCurrency(row.spend)}</td>
                       )}
                       {showPriceMetrics && (
-                        <td className="py-3 px-3 text-sm text-green-400">
+                        <td className="py-3 px-3 text-sm text-success">
                           {formatCurrency(row.revenue)}
                         </td>
                       )}
@@ -335,10 +335,10 @@ export default function TenantInsights() {
                           className={cn(
                             'px-2 py-0.5 rounded-full text-xs font-medium capitalize',
                             c.status === 'active'
-                              ? 'bg-green-500/10 text-green-400'
+                              ? 'bg-success/10 text-success'
                               : c.status === 'paused'
-                                ? 'bg-amber-500/10 text-amber-400'
-                                : 'bg-gray-500/10 text-gray-400'
+                                ? 'bg-warning/10 text-warning'
+                                : 'bg-muted-foreground/10 text-muted-foreground'
                           )}
                         >
                           {c.status}
@@ -348,7 +348,7 @@ export default function TenantInsights() {
                         <td className="py-3 px-3 text-sm">{formatCurrency(c.spend)}</td>
                       )}
                       {showPriceMetrics && (
-                        <td className="py-3 px-3 text-sm text-green-400">
+                        <td className="py-3 px-3 text-sm text-success">
                           {formatCurrency(c.revenue)}
                         </td>
                       )}

@@ -23,18 +23,18 @@ import {
 import { tx } from '@/i18n/tx';
 
 // Platform icon/color mapping
-const PLATFORM_CONFIG: Record<string, { color: string; label: string }> = {
-  meta: { color: 'text-blue-400', label: 'Meta' },
-  google: { color: 'text-yellow-400', label: 'Google' },
-  tiktok: { color: 'text-pink-400', label: 'TikTok' },
-  snapchat: { color: 'text-amber-300', label: 'Snapchat' },
+const PLATFORM_CONFIG: Record<string, { label: string }> = {
+  meta: { label: 'Meta' },
+  google: { label: 'Google' },
+  tiktok: { label: 'TikTok' },
+  snapchat: { label: 'Snapchat' },
 };
 
 const STATUS_CONFIG: Record<string, { color: string; bgColor: string; icon: React.ReactNode }> = {
-  ok: { color: 'text-emerald-400', bgColor: 'bg-emerald-400/10', icon: <CheckCircle className="w-4 h-4" /> },
-  risk: { color: 'text-yellow-400', bgColor: 'bg-yellow-400/10', icon: <AlertTriangle className="w-4 h-4" /> },
-  degraded: { color: 'text-orange-400', bgColor: 'bg-orange-400/10', icon: <AlertTriangle className="w-4 h-4" /> },
-  critical: { color: 'text-red-400', bgColor: 'bg-red-400/10', icon: <XCircle className="w-4 h-4" /> },
+  ok: { color: 'text-success', bgColor: 'bg-success/10', icon: <CheckCircle className="w-4 h-4" /> },
+  risk: { color: 'text-warning', bgColor: 'bg-warning/10', icon: <AlertTriangle className="w-4 h-4" /> },
+  degraded: { color: 'text-warning', bgColor: 'bg-warning/10', icon: <AlertTriangle className="w-4 h-4" /> },
+  critical: { color: 'text-danger', bgColor: 'bg-danger/10', icon: <XCircle className="w-4 h-4" /> },
 };
 
 type SortField = 'spend' | 'revenue' | 'roas' | 'conversions' | 'campaign_count';
@@ -131,8 +131,8 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
 
   if (error) {
     return (
-      <div className={cn('rounded-xl border border-red-500/20 bg-card p-6', className)}>
-        <p className="text-red-400 text-sm">{tx('Failed to load account breakdown')}</p>
+      <div className={cn('rounded-xl border border-danger/20 bg-card p-6', className)}>
+        <p className="text-danger text-sm">{tx('Failed to load account breakdown')}</p>
       </div>
     );
   }
@@ -160,14 +160,14 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
             className={cn(
               'px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
               !platformFilter
-                ? 'bg-primary/20 text-primary border border-primary/30'
+                ? 'bg-primary/10 text-primary border border-primary/30'
                 : 'bg-muted/50 text-muted-foreground hover:bg-muted',
             )}
           >
             {tx('All')}
           </button>
           {platforms.map((p) => {
-            const config = PLATFORM_CONFIG[p] || { color: 'text-gray-400', label: p };
+            const config = PLATFORM_CONFIG[p] || { label: p };
             return (
               <button
                 key={p}
@@ -175,7 +175,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                 className={cn(
                   'px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
                   platformFilter === p
-                    ? 'bg-primary/20 text-primary border border-primary/30'
+                    ? 'bg-primary/10 text-primary border border-primary/30'
                     : 'bg-muted/50 text-muted-foreground hover:bg-muted',
                 )}
               >
@@ -263,7 +263,6 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
             <tbody>
               {sortedAccounts.map((account) => {
                 const platformCfg = PLATFORM_CONFIG[account.platform] || {
-                  color: 'text-gray-400',
                   label: account.platform,
                 };
                 const health = healthLookup[account.account_id];
@@ -294,7 +293,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                         </div>
                       </td>
                       <td className="p-3">
-                        <span className={cn('text-sm font-medium', platformCfg.color)}>
+                        <span className="text-sm font-medium text-foreground">
                           {tx(platformCfg.label)}
                         </span>
                       </td>
@@ -325,10 +324,10 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                           className={cn(
                             'font-medium',
                             account.roas >= 3
-                              ? 'text-emerald-400'
+                              ? 'text-success'
                               : account.roas >= 1.5
-                              ? 'text-yellow-400'
-                              : 'text-red-400',
+                              ? 'text-warning'
+                              : 'text-danger',
                           )}
                         >
                           {account.roas.toFixed(2)}x
@@ -383,7 +382,7 @@ export const AccountBreakdown: React.FC<AccountBreakdownProps> = ({
                           <p className="text-xs text-muted-foreground mt-2">
                             {tx('Account ID: {{account_id}}', { account_id: account.account_id })}
                             {!account.is_enabled && (
-                              <span className="ms-2 text-red-400">{tx('(Disabled)')}</span>
+                              <span className="ms-2 text-danger">{tx('(Disabled)')}</span>
                             )}
                           </p>
                         </td>

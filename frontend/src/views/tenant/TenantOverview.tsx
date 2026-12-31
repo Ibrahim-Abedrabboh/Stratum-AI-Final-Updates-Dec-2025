@@ -44,8 +44,8 @@ function MetricCard({ title, value, change, changeType = 'neutral', icon: Icon }
           <span
             className={cn(
               'text-sm font-medium',
-              changeType === 'positive' && 'text-emerald-600',
-              changeType === 'negative' && 'text-red-600',
+              changeType === 'positive' && 'text-success',
+              changeType === 'negative' && 'text-danger',
               changeType === 'neutral' && 'text-muted-foreground'
             )}
           >
@@ -136,17 +136,17 @@ export default function TenantOverview() {
           <h2 className="text-lg font-semibold mb-4">{tx('Recent Activity')}</h2>
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-sm">
-              <div className="h-2 w-2 rounded-full bg-emerald-500" />
+              <div className="h-2 w-2 rounded-full bg-success" />
               <span className="text-muted-foreground">{tx('Campaign "Summer Sale" published')}</span>
               <span className="text-xs text-muted-foreground ms-auto">{tx('2h ago')}</span>
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <div className="h-2 w-2 rounded-full bg-blue-500" />
+              <div className="h-2 w-2 rounded-full bg-info" />
               <span className="text-muted-foreground">{tx('Meta Ads account connected')}</span>
               <span className="text-xs text-muted-foreground ms-auto">{tx('1d ago')}</span>
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <div className="h-2 w-2 rounded-full bg-amber-500" />
+              <div className="h-2 w-2 rounded-full bg-warning" />
               <span className="text-muted-foreground">{tx('Draft "Q1 Retargeting" saved')}</span>
               <span className="text-xs text-muted-foreground ms-auto">{tx('2d ago')}</span>
             </div>
@@ -168,7 +168,7 @@ export default function TenantOverview() {
               key={platform.name}
               className={cn(
                 'p-4 rounded-lg border',
-                platform.status === 'connected' ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800' : 'bg-muted/50'
+                platform.status === 'connected' ? 'bg-success/10 border-success/30' : 'bg-muted/50'
               )}
             >
               <p className="font-medium text-sm">{tx(platform.name)}</p>

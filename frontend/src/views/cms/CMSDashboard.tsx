@@ -51,28 +51,28 @@ export default function CMSDashboard() {
       value: postsData?.total || postsList.length,
       icon: DocumentTextIcon,
       href: '/cms/posts',
-      color: 'from-purple-500 to-purple-600',
+      color: 'from-primary to-primary',
     },
     {
       name: 'Categories',
       value: categoriesData?.total || categoriesList.length,
       icon: TagIcon,
       href: '/cms/categories',
-      color: 'from-cyan-500 to-cyan-600',
+      color: 'from-info to-info',
     },
     {
       name: 'Authors',
       value: authorsData?.total || authorsList.length,
       icon: UserCircleIcon,
       href: '/cms/authors',
-      color: 'from-orange-500 to-orange-600',
+      color: 'from-warning to-warning',
     },
     {
       name: 'Contact Messages',
       value: contactsData?.total || contactsList.length,
       icon: EnvelopeIcon,
       href: '/cms/contacts',
-      color: 'from-green-500 to-green-600',
+      color: 'from-success to-success',
     },
   ];
 
@@ -90,7 +90,7 @@ export default function CMSDashboard() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-white">{tx('CMS Dashboard')}</h1>
+        <h1 className="text-3xl font-bold text-foreground">{tx('CMS Dashboard')}</h1>
         <p className="text-foreground/60 mt-2">
           {tx('Manage your website content, blog posts, and landing page sections.')}
         </p>
@@ -104,7 +104,7 @@ export default function CMSDashboard() {
           <Link
             key={stat.name}
             to={stat.href}
-            className="group relative overflow-hidden rounded-2xl bg-foreground/5 border border-foreground/10 p-6 hover:border-foreground/20 transition-colors"
+            className="group relative overflow-hidden rounded-2xl bg-card border border-border p-6 hover:border-foreground/20 transition-colors"
           >
             {/* Gradient accent */}
             <div className={`absolute top-0 start-0 end-0 h-1 bg-gradient-to-r ${stat.color}`} />
@@ -112,7 +112,7 @@ export default function CMSDashboard() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-foreground/60">{tx(stat.name)}</p>
-                <p className="text-3xl font-bold text-white mt-2">{stat.value}</p>
+                <p className="text-3xl font-bold text-foreground mt-2">{stat.value}</p>
               </div>
               <div className={`p-3 rounded-xl bg-gradient-to-br ${stat.color} bg-opacity-20`}>
                 <stat.icon className="w-6 h-6 text-white" />
@@ -128,29 +128,29 @@ export default function CMSDashboard() {
       {/* Content Status */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Post Status */}
-        <div className="rounded-2xl bg-foreground/5 border border-foreground/10 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">{tx('Content Status')}</h2>
+        <div className="rounded-2xl bg-card border border-border p-6">
+          <h2 className="text-lg font-semibold text-foreground mb-4">{tx('Content Status')}</h2>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-green-500" />
+                <div className="w-3 h-3 rounded-full bg-success" />
                 <span className="text-foreground/80">{tx('Published Posts')}</span>
               </div>
               <span className="text-white font-medium">{publishedPosts}</span>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                <div className="w-3 h-3 rounded-full bg-warning" />
                 <span className="text-foreground/80">{tx('Draft Posts')}</span>
               </div>
-              <span className="text-white font-medium">{draftPosts}</span>
+              <span className="text-foreground font-medium">{draftPosts}</span>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-orange-500" />
+                <div className="w-3 h-3 rounded-full bg-warning" />
                 <span className="text-foreground/80">{tx('Unread Messages')}</span>
               </div>
-              <span className="text-white font-medium">{unreadContacts}</span>
+              <span className="text-foreground font-medium">{unreadContacts}</span>
             </div>
           </div>
 
@@ -164,7 +164,7 @@ export default function CMSDashboard() {
             </div>
             <div className="h-2 bg-foreground/10 rounded-full overflow-hidden">
               <div
-                className="h-full bg-green-500 transition-[width]"
+                className="h-full bg-success transition-[width]"
                 style={{
                   width: postsList.length ? `${(publishedPosts / postsList.length) * 100}%` : '0%',
                 }}
@@ -174,18 +174,18 @@ export default function CMSDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="rounded-2xl bg-foreground/5 border border-foreground/10 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">{tx('Quick Actions')}</h2>
+        <div className="rounded-2xl bg-card border border-border p-6">
+          <h2 className="text-lg font-semibold text-foreground mb-4">{tx('Quick Actions')}</h2>
           <div className="grid grid-cols-2 gap-4">
             {quickActions.map((action) => (
               <Link
                 key={action.name}
                 to={action.href}
                 target={action.external ? '_blank' : undefined}
-                className="flex items-center gap-3 p-4 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 hover:border-foreground/20 transition-colors"
+                className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border hover:bg-foreground/10 hover:border-foreground/20 transition-colors"
               >
-                <action.icon className="w-5 h-5 text-purple-400" />
-                <span className="text-white font-medium">{tx(action.name)}</span>
+                <action.icon className="w-5 h-5 text-primary" />
+                <span className="text-foreground font-medium">{tx(action.name)}</span>
               </Link>
             ))}
           </div>
@@ -193,12 +193,12 @@ export default function CMSDashboard() {
       </div>
 
       {/* Recent Activity */}
-      <div className="rounded-2xl bg-foreground/5 border border-foreground/10 p-6">
+      <div className="rounded-2xl bg-card border border-border p-6">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-semibold text-white">{tx('Recent Posts')}</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tx('Recent Posts')}</h2>
           <Link
             to="/cms/posts"
-            className="text-sm text-purple-400 hover:text-purple-300 transition-colors"
+            className="text-sm text-primary hover:text-primary transition-colors"
           >
             {tx('View all')}
           </Link>
@@ -209,15 +209,15 @@ export default function CMSDashboard() {
             {recentPosts.map((post) => (
               <div
                 key={post.id}
-                className="flex items-center justify-between p-4 rounded-xl bg-foreground/5 border border-foreground/10"
+                className="flex items-center justify-between p-4 rounded-xl bg-card border border-border"
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <DocumentTextIcon className="w-5 h-5 text-purple-400" />
+                    <DocumentTextIcon className="w-5 h-5 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-white font-medium truncate">{post.title}</p>
-                    <p className="text-sm text-foreground/50">
+                    <p className="text-foreground font-medium truncate">{post.title}</p>
+                    <p className="text-sm text-muted-foreground">
                       {post.author?.name || tx('Unknown')} &middot;{' '}
                       {post.published_at ? new Date(post.published_at).toLocaleDateString(dateLocale()) : tx('Draft')}
                     </p>
@@ -227,15 +227,15 @@ export default function CMSDashboard() {
                   <span
                     className={`px-2.5 py-1 rounded-full text-xs font-medium ${
                       post.status === 'published'
-                        ? 'bg-green-500/20 text-green-400'
-                        : 'bg-yellow-500/20 text-yellow-400'
+                        ? 'bg-success/20 text-success'
+                        : 'bg-warning/20 text-warning'
                     }`}
                   >
                     {tx(post.status)}
                   </span>
                   <Link
                     to={`/cms/posts/${post.id}`}
-                    className="text-foreground/40 hover:text-white transition-colors"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <PencilSquareIcon className="w-5 h-5" />
                   </Link>
@@ -245,11 +245,11 @@ export default function CMSDashboard() {
           </div>
         ) : (
           <div className="text-center py-8">
-            <DocumentTextIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
+            <DocumentTextIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-foreground/60">{tx('No posts yet')}</p>
             <Link
               to="/cms/posts/new"
-              className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-purple-500 text-white hover:bg-purple-600 transition-colors"
+              className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               <PlusIcon className="w-4 h-4" />
               {tx('Create your first post')}

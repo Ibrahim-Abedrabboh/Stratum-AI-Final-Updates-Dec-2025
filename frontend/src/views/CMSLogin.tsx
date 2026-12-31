@@ -104,7 +104,7 @@ export default function CMSLogin() {
 
           {/* Feature cards */}
           <div className="space-y-4">
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
+            <div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border">
               <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-purple-500/20 flex items-center justify-center">
                 <DocumentTextIcon className="w-5 h-5 text-purple-400" />
               </div>
@@ -113,7 +113,7 @@ export default function CMSLogin() {
                 <div className="text-sm text-foreground/50">{tx('Create, edit, and publish blog posts')}</div>
               </div>
             </div>
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
+            <div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border">
               <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-cyan-500/20 flex items-center justify-center">
                 <PhotoIcon className="w-5 h-5 text-cyan-400" />
               </div>
@@ -122,7 +122,7 @@ export default function CMSLogin() {
                 <div className="text-sm text-foreground/50">{tx('Manage features, FAQ, and pricing')}</div>
               </div>
             </div>
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-foreground/5 border border-foreground/10">
+            <div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border">
               <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-orange-500/20 flex items-center justify-center">
                 <TagIcon className="w-5 h-5 text-orange-400" />
               </div>
@@ -135,7 +135,7 @@ export default function CMSLogin() {
         </div>
 
         {/* Footer */}
-        <div className="relative z-10 text-sm text-foreground/40">
+        <div className="relative z-10 text-sm text-muted-foreground">
           <p>{tx('Stratum AI Content Management System')}</p>
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function CMSLogin() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground/60"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground/60"
                   aria-label={showPassword ? tx('Hide password') : tx('Show password')}
                 >
                   {showPassword ? (
@@ -249,7 +249,7 @@ export default function CMSLogin() {
 
           {/* Footer links */}
           <div className="mt-8 text-center space-y-4">
-            <p className="text-sm text-foreground/40">
+            <p className="text-sm text-muted-foreground">
               {tx('Need access?')}{' '}
               <a href="mailto:admin@stratum.ai" className="text-purple-400 hover:underline">
                 {tx('Contact your administrator')}

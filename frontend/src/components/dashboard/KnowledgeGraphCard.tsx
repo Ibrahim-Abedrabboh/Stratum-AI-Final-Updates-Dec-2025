@@ -22,25 +22,25 @@ import {
 import { tx } from '@/i18n/tx';
 
 const severityConfig: Record<string, { color: string; bg: string; icon: typeof CheckCircle2 }> = {
-  positive: { color: 'text-emerald-600', bg: 'bg-emerald-50', icon: CheckCircle2 },
-  info: { color: 'text-blue-600', bg: 'bg-blue-50', icon: Lightbulb },
-  warning: { color: 'text-amber-600', bg: 'bg-amber-50', icon: AlertTriangle },
-  critical: { color: 'text-red-600', bg: 'bg-red-50', icon: AlertTriangle },
+  positive: { color: 'text-success', bg: 'bg-success/10', icon: CheckCircle2 },
+  info: { color: 'text-info', bg: 'bg-info/10', icon: Lightbulb },
+  warning: { color: 'text-warning', bg: 'bg-warning/10', icon: AlertTriangle },
+  critical: { color: 'text-danger', bg: 'bg-danger/10', icon: AlertTriangle },
 };
 
 const relConfig: Record<string, { color: string; label: string }> = {
-  drives: { color: 'text-emerald-600', label: 'Drives' },
-  correlates_with: { color: 'text-blue-600', label: 'Correlates' },
-  inhibits: { color: 'text-red-600', label: 'Inhibits' },
-  depends_on: { color: 'text-amber-600', label: 'Depends' },
+  drives: { color: 'text-success', label: 'Drives' },
+  correlates_with: { color: 'text-info', label: 'Correlates' },
+  inhibits: { color: 'text-danger', label: 'Inhibits' },
+  depends_on: { color: 'text-warning', label: 'Depends' },
 };
 
 const perfConfig: Record<string, { color: string; bg: string }> = {
-  top: { color: 'text-emerald-600', bg: 'bg-emerald-50' },
-  above_average: { color: 'text-blue-600', bg: 'bg-blue-50' },
+  top: { color: 'text-success', bg: 'bg-success/10' },
+  above_average: { color: 'text-info', bg: 'bg-info/10' },
   average: { color: 'text-muted-foreground', bg: 'bg-muted/30' },
-  below_average: { color: 'text-amber-600', bg: 'bg-amber-50' },
-  poor: { color: 'text-red-600', bg: 'bg-red-50' },
+  below_average: { color: 'text-warning', bg: 'bg-warning/10' },
+  poor: { color: 'text-danger', bg: 'bg-danger/10' },
 };
 
 function RelationshipRow({ edge }: { edge: KnowledgeEdge }) {
@@ -56,7 +56,7 @@ function RelationshipRow({ edge }: { edge: KnowledgeEdge }) {
         {tx(rcfg.label)}
       </span>
       <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden shrink-0">
-        <div className="h-full rounded-full bg-blue-500 transition-[width]" style={{ width: `${Math.min(edge.strength, 100)}%` }} />
+        <div className="h-full rounded-full bg-info transition-[width]" style={{ width: `${Math.min(edge.strength, 100)}%` }} />
       </div>
       <span className="text-[10px] font-bold text-muted-foreground shrink-0">{edge.strength.toFixed(0)}%</span>
     </div>
@@ -74,10 +74,10 @@ function PatternRow({ pattern }: { pattern: KnowledgePattern }) {
       <div className="flex-1">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-foreground">{tx(pattern.title)}</span>
-          <span className="text-[10px] font-bold text-muted-foreground/50">{tx('{{confidence}}% conf', { confidence: pattern.confidence.toFixed(0) })}</span>
+          <span className="text-[10px] font-bold text-muted-foreground">{tx('{{confidence}}% conf', { confidence: pattern.confidence.toFixed(0) })}</span>
         </div>
         <div className="text-xs text-muted-foreground mt-0.5">{tx(pattern.description)}</div>
-        <div className="text-xs text-blue-600 font-semibold mt-1">{tx(pattern.recommendation)}</div>
+        <div className="text-xs text-info font-semibold mt-1">{tx(pattern.recommendation)}</div>
       </div>
     </div>
   );
@@ -142,14 +142,14 @@ export function KnowledgeGraphCard() {
       <div className="px-6 pt-5 pb-4 border-b border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-violet-50 flex items-center justify-center">
-              <Brain className="w-5 h-5 text-violet-600" />
+            <div className="w-7 h-7 flex-shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Brain className="w-5 h-5 text-primary" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold text-foreground">{tx('Knowledge Graph')}</h3>
                 {data.key_insight && (
-                  <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-50 text-violet-600">
+                  <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-primary/10 text-primary">
                     {tx('Auto-Insights')}
                   </span>
                 )}
@@ -161,16 +161,16 @@ export function KnowledgeGraphCard() {
 
         <div className="grid grid-cols-3 gap-3 mt-4">
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Entities')}</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">{tx('Entities')}</div>
             <div className="text-lg font-bold text-foreground">{data.nodes.length}</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Relationships')}</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">{tx('Relationships')}</div>
             <div className="text-lg font-bold text-foreground">{data.total_relationships}</div>
           </div>
           <div className="bg-muted/30 rounded-xl p-3">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground/50">{tx('Patterns')}</div>
-            <div className="text-lg font-bold text-violet-600">{data.patterns_discovered}</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">{tx('Patterns')}</div>
+            <div className="text-lg font-bold text-primary">{data.patterns_discovered}</div>
           </div>
         </div>
       </div>
@@ -181,11 +181,11 @@ export function KnowledgeGraphCard() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`px-3 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
-              tab === t.key ? 'border-violet-600 text-violet-600' : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground'
+              tab === t.key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-muted-foreground'
             }`}
           >
             {tx(t.label)}
-            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground/50">({t.count})</span>}
+            {t.count !== undefined && <span className="ms-1 text-[10px] text-muted-foreground">({t.count})</span>}
           </button>
         ))}
       </div>

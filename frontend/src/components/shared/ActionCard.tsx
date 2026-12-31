@@ -106,7 +106,7 @@ export function ActionCard({
   if (compact) {
     return (
       <div className={cn(
-        'flex items-center gap-3 p-3 rounded-xl bg-surface-secondary border border-foreground/10',
+        'flex items-center gap-3 p-3 rounded-xl bg-surface-secondary border border-border',
         className
       )}>
         <div className={cn('p-2 rounded-lg', config.bgColor)}>
@@ -145,7 +145,7 @@ export function ActionCard({
 
   return (
     <div className={cn(
-      'rounded-xl bg-surface-secondary border border-foreground/10 overflow-hidden transition-colors',
+      'rounded-xl bg-surface-secondary border border-border overflow-hidden transition-colors',
       isActionable && 'hover:border-foreground/20',
       className
     )}>

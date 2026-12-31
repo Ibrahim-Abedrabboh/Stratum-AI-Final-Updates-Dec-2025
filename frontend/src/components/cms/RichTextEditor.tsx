@@ -60,15 +60,15 @@ const MenuButton = ({
     onClick={onClick}
     disabled={disabled}
     title={tx(title)}
-    className={`p-2 rounded hover:bg-neutral-800 transition-colors ${
-      isActive ? 'bg-neutral-800 text-white' : 'text-neutral-400'
+    className={`p-2 rounded hover:bg-muted transition-colors ${
+      isActive ? 'bg-muted text-foreground' : 'text-muted-foreground'
     } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
   >
     {children}
   </button>
 );
 
-const Divider = () => <div className="w-px h-6 bg-neutral-700 mx-1" />;
+const Divider = () => <div className="w-px h-6 bg-muted mx-1" />;
 
 export function RichTextEditor({
   content = '',
@@ -88,7 +88,7 @@ export function RichTextEditor({
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-blue-400 hover:text-blue-300 underline',
+          class: 'text-info hover:text-info underline',
         },
       }),
       Image.configure({
@@ -152,19 +152,19 @@ export function RichTextEditor({
 
   if (!editor) {
     return (
-      <div className={`border border-neutral-800 rounded-lg bg-neutral-900 ${className}`}>
-        <div className="p-4 text-neutral-500">{tx('Loading editor...')}</div>
+      <div className={`border border-border rounded-lg bg-card ${className}`}>
+        <div className="p-4 text-muted-foreground">{tx('Loading editor...')}</div>
       </div>
     );
   }
 
   return (
     <div
-      className={`border border-neutral-800 rounded-lg bg-neutral-900 overflow-hidden ${className}`}
+      className={`border border-border rounded-lg bg-card overflow-hidden ${className}`}
     >
       {/* Toolbar */}
       {editable && (
-        <div className="flex flex-wrap items-center gap-1 p-2 border-b border-neutral-800 bg-neutral-900/50">
+        <div className="flex flex-wrap items-center gap-1 p-2 border-b border-border bg-card">
           {/* Undo/Redo */}
           <MenuButton
             onClick={() => editor.chain().focus().undo().run()}
@@ -299,7 +299,7 @@ export function RichTextEditor({
       {editable && (
         <BubbleMenu
           editor={editor}
-          {...{ className: 'flex items-center gap-1 p-1 bg-neutral-800 border border-neutral-700 rounded-lg shadow-lg' } as unknown as Record<string, unknown>}
+          {...{ className: 'flex items-center gap-1 p-1 bg-muted border border-border rounded-lg shadow-lg' } as unknown as Record<string, unknown>}
         >
           <MenuButton
             onClick={() => editor.chain().focus().toggleBold().run()}

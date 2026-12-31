@@ -51,9 +51,9 @@ const modeConfig: Record<AutopilotMode, {
   cuts_only: {
     label: 'Cuts Only',
     icon: ExclamationTriangleIcon,
-    color: 'text-orange-400',
-    bgColor: 'bg-orange-500/5',
-    borderColor: 'border-orange-500/20',
+    color: 'text-warning',
+    bgColor: 'bg-warning/5',
+    borderColor: 'border-warning/20',
     description: 'Only pauses and reductions allowed',
     allowedActions: ['Pause campaigns', 'Reduce budgets', 'No increases allowed'],
   },

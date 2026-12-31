@@ -35,11 +35,11 @@ import { dateLocale, tx } from '@/i18n/tx';
 // Status Badge
 function StatusBadge({ status }: { status: SegmentStatus }) {
   const config = {
-    draft: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
-    computing: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    stale: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-    archived: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    draft: 'bg-muted text-foreground',
+    computing: 'bg-warning/15 text-warning',
+    active: 'bg-success/15 text-success',
+    stale: 'bg-warning/15 text-warning',
+    archived: 'bg-danger/10 text-danger',
   };
 
   return (
@@ -346,7 +346,7 @@ function SegmentBuilderModal({
                 type="checkbox"
                 checked={autoRefresh}
                 onChange={(e) => setAutoRefresh(e.target.checked)}
-                className="rounded border-gray-300"
+                className="rounded border-border"
               />
               <span className="text-sm font-medium">{tx('Auto-refresh segment')}</span>
             </label>
@@ -404,7 +404,7 @@ function SegmentBuilderModal({
           <button
             onClick={handleSave}
             disabled={!name.trim()}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             <CheckIcon className="h-4 w-4 inline-block me-1" />
             {tx('{{segment}} Segment', { segment: segment ? tx('Update') : tx('Create') })}
@@ -500,7 +500,7 @@ function SegmentCard({
           <button
             onClick={onDelete}
             aria-label={tx('Delete')}
-            className="p-2 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors text-red-500"
+            className="p-2 hover:bg-danger/15 rounded-lg transition-colors text-danger"
             title={tx('Delete')}
           >
             <TrashIcon className="h-4 w-4" />
@@ -583,7 +583,7 @@ export default function CDPSegments() {
         </div>
         <button
           onClick={() => setShowBuilder(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90 transition-colors"
         >
           <PlusIcon className="h-4 w-4" />
           {tx('Create Segment')}
@@ -623,7 +623,7 @@ export default function CDPSegments() {
           {!search && (
             <button
               onClick={() => setShowBuilder(true)}
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-full font-medium hover:bg-primary/90"
             >
               {tx('Create Segment')}
             </button>
@@ -660,8 +660,8 @@ export default function CDPSegments() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-card rounded-xl border p-6 max-w-md mx-4">
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-7 w-7 flex-shrink-0 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                <ExclamationTriangleIcon className="h-5 w-5 text-red-500" />
+              <div className="h-7 w-7 flex-shrink-0 rounded-full bg-danger/15 flex items-center justify-center">
+                <ExclamationTriangleIcon className="h-5 w-5 text-danger" />
               </div>
               <div>
                 <h3 className="font-semibold">{tx('Delete Segment')}</h3>
@@ -678,7 +678,7 @@ export default function CDPSegments() {
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 disabled:opacity-50"
+                className="px-4 py-2 bg-danger text-white rounded-lg text-sm font-medium hover:bg-danger/90 disabled:opacity-50"
               >
                 {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>

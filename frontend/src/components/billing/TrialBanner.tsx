@@ -95,7 +95,7 @@ export function TrialBanner() {
   const ctaTone = isExpired
     ? 'bg-danger text-white hover:brightness-110'
     : urgent
-      ? 'bg-warning text-zinc-950 hover:brightness-110'
+      ? 'bg-warning text-foreground hover:brightness-110'
       : 'bg-primary text-primary-foreground hover:brightness-110';
 
   const headline =

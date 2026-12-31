@@ -35,28 +35,28 @@ const PLATFORMS = [
     id: 'meta',
     name: 'Meta',
     description: 'Facebook & Instagram Ads',
-    color: 'bg-blue-600',
+    color: 'bg-info',
     objectives: ['AWARENESS', 'TRAFFIC', 'ENGAGEMENT', 'LEADS', 'APP_PROMOTION', 'SALES'],
   },
   {
     id: 'google',
     name: 'Google',
     description: 'Search, Display & YouTube',
-    color: 'bg-red-500',
+    color: 'bg-danger',
     objectives: ['SEARCH', 'DISPLAY', 'VIDEO', 'SHOPPING', 'PERFORMANCE_MAX', 'DISCOVERY'],
   },
   {
     id: 'tiktok',
     name: 'TikTok',
     description: 'TikTok For Business',
-    color: 'bg-black',
+    color: 'bg-background',
     objectives: ['REACH', 'TRAFFIC', 'VIDEO_VIEWS', 'COMMUNITY_INTERACTION', 'CONVERSIONS', 'APP_PROMOTION'],
   },
   {
     id: 'snapchat',
     name: 'Snapchat',
     description: 'Snapchat Ads Manager',
-    color: 'bg-yellow-400',
+    color: 'bg-warning',
     objectives: ['AWARENESS', 'CONSIDERATION', 'CONVERSIONS', 'CATALOG_SALES'],
   },
 ]
@@ -379,7 +379,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   className={cn(
                     'flex items-center justify-center w-6 h-6 flex-shrink-0 rounded-full text-sm font-medium transition-colors',
                     index < currentStepIndex
-                      ? 'bg-green-500 text-white'
+                      ? 'bg-success text-primary-foreground'
                       : index === currentStepIndex
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-muted-foreground'
@@ -399,7 +399,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   <div
                     className={cn(
                       'w-12 h-0.5 mx-4 transition-colors',
-                      index < currentStepIndex ? 'bg-green-500' : 'bg-muted'
+                      index < currentStepIndex ? 'bg-success' : 'bg-muted'
                     )}
                   />
                 )}
@@ -428,7 +428,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   >
                     <div
                       className={cn(
-                        'w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg',
+                        'w-12 h-12 rounded-xl flex items-center justify-center text-foreground font-bold text-lg',
                         platform.color
                       )}
                     >
@@ -445,7 +445,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                 ))}
               </div>
               {errors.platform && (
-                <p className="text-sm text-red-500 flex items-center gap-1">
+                <p className="text-sm text-danger flex items-center gap-1">
                   <AlertCircle className="w-4 h-4" />
                   {errors.platform}
                 </p>
@@ -468,11 +468,11 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   placeholder={t('campaigns.create.campaignNamePlaceholder')}
                   className={cn(
                     'w-full px-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary',
-                    errors.name && 'border-red-500'
+                    errors.name && 'border-danger'
                   )}
                 />
                 {errors.name && (
-                  <p className="mt-1 text-sm text-red-500">{tx(errors.name)}</p>
+                  <p className="mt-1 text-sm text-danger">{tx(errors.name)}</p>
                 )}
               </div>
 
@@ -498,7 +498,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   ))}
                 </div>
                 {errors.objective && (
-                  <p className="mt-1 text-sm text-red-500">{errors.objective}</p>
+                  <p className="mt-1 text-sm text-danger">{errors.objective}</p>
                 )}
               </div>
 
@@ -518,7 +518,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     onChange={e => handleAccountChange(e.target.value)}
                     className={cn(
                       'w-full px-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary',
-                      errors.account_id && 'border-red-500'
+                      errors.account_id && 'border-danger'
                     )}
                   >
                     <option value="">{tx('Select an ad account')}</option>
@@ -530,7 +530,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                   </select>
                 )}
                 {errors.account_id && (
-                  <p className="mt-1 text-sm text-red-500">{errors.account_id}</p>
+                  <p className="mt-1 text-sm text-danger">{errors.account_id}</p>
                 )}
               </div>
 
@@ -562,9 +562,9 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
           {/* Budget Step */}
           {currentStep === 'budget' && (
             <div className="space-y-5">
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                <DollarSign className="w-5 h-5 text-blue-500" />
-                <p className="text-sm text-blue-600 dark:text-blue-400">
+              <div className="flex items-center gap-3 p-4 rounded-lg bg-info/10 border border-info/20">
+                <DollarSign className="w-5 h-5 text-info" />
+                <p className="text-sm text-info">
                   {t('campaigns.create.budgetInfo')}
                 </p>
               </div>
@@ -605,12 +605,12 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     step="0.01"
                     className={cn(
                       'w-full ps-12 pe-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary',
-                      errors.daily_budget && 'border-red-500'
+                      errors.daily_budget && 'border-danger'
                     )}
                   />
                 </div>
                 {errors.daily_budget && (
-                  <p className="mt-1 text-sm text-red-500">{errors.daily_budget}</p>
+                  <p className="mt-1 text-sm text-danger">{errors.daily_budget}</p>
                 )}
               </div>
 
@@ -659,11 +659,11 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     min={formData.start_date}
                     className={cn(
                       'w-full px-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary',
-                      errors.end_date && 'border-red-500'
+                      errors.end_date && 'border-danger'
                     )}
                   />
                   {errors.end_date && (
-                    <p className="mt-1 text-sm text-red-500">{errors.end_date}</p>
+                    <p className="mt-1 text-sm text-danger">{errors.end_date}</p>
                   )}
                 </div>
               </div>
@@ -673,9 +673,9 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
           {/* Targeting Step */}
           {currentStep === 'targeting' && (
             <div className="space-y-5">
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
-                <Users className="w-5 h-5 text-purple-500" />
-                <p className="text-sm text-purple-600 dark:text-purple-400">
+              <div className="flex items-center gap-3 p-4 rounded-lg bg-primary/10 border border-primary/20">
+                <Users className="w-5 h-5 text-primary" />
+                <p className="text-sm text-primary">
                   {t('campaigns.create.targetingInfo')}
                 </p>
               </div>
@@ -845,7 +845,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     max="100"
                     className={cn(
                       'w-24 px-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary text-center',
-                      errors.targeting_age_min && 'border-red-500'
+                      errors.targeting_age_min && 'border-danger'
                     )}
                   />
                   <span className="text-muted-foreground">{tx('to')}</span>
@@ -857,13 +857,13 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
                     max="100"
                     className={cn(
                       'w-24 px-4 py-2.5 rounded-lg border bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary text-center',
-                      errors.targeting_age_max && 'border-red-500'
+                      errors.targeting_age_max && 'border-danger'
                     )}
                   />
                   <span className="text-sm text-muted-foreground">{t('campaigns.create.yearsOld')}</span>
                 </div>
                 {(errors.targeting_age_min || errors.targeting_age_max) && (
-                  <p className="mt-1 text-sm text-red-500">
+                  <p className="mt-1 text-sm text-danger">
                     {errors.targeting_age_min || errors.targeting_age_max}
                   </p>
                 )}
@@ -942,7 +942,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
 
           {/* Submit Error */}
           {submitError && (
-            <div className="mt-4 flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-600">
+            <div className="mt-4 flex items-center gap-3 p-4 bg-danger/10 border border-danger/20 rounded-lg text-danger">
               <AlertCircle className="w-5 h-5" />
               <span>{tx(submitError)}</span>
             </div>
@@ -962,7 +962,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
           {currentStepIndex < STEPS.length - 1 ? (
             <button
               onClick={handleNext}
-              className="flex items-center gap-2 px-6 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="flex items-center gap-2 px-6 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {t('common.next')}
               <ChevronRight className="rtl-flip w-4 h-4" />
@@ -971,7 +971,7 @@ export function CampaignCreateModal({ open, onClose, onSuccess }: CampaignCreate
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 px-6 py-2 rounded-lg bg-success text-primary-foreground hover:bg-success/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {isSubmitting ? (
                 <>

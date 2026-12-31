@@ -96,7 +96,7 @@ export function EmqScoreCard({
   if (compact) {
     return (
       <div className={cn(
-        'flex items-center gap-3 p-3 rounded-xl bg-surface-secondary border border-foreground/10',
+        'flex items-center gap-3 p-3 rounded-xl bg-surface-secondary border border-border',
         className
       )}>
         <ScoreGauge score={score} size={60} />
@@ -120,7 +120,7 @@ export function EmqScoreCard({
 
   return (
     <div className={cn(
-      'p-6 rounded-2xl bg-surface-secondary border border-foreground/10',
+      'p-6 rounded-2xl bg-surface-secondary border border-border',
       className
     )}>
       <div className="flex items-start justify-between mb-6">

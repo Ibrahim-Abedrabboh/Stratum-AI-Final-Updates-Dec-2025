@@ -195,15 +195,15 @@ const RELEASES: Release[] = [
 const getChangeIcon = (type: ChangeType) => {
   switch (type) {
     case 'feature':
-      return { icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-500/10' };
+      return { icon: Sparkles, color: 'text-primary', bg: 'bg-primary/10' };
     case 'improvement':
-      return { icon: Zap, color: 'text-cyan-500', bg: 'bg-cyan-500/10' };
+      return { icon: Zap, color: 'text-info', bg: 'bg-info/10' };
     case 'fix':
-      return { icon: Bug, color: 'text-green-500', bg: 'bg-green-500/10' };
+      return { icon: Bug, color: 'text-success', bg: 'bg-success/10' };
     case 'breaking':
-      return { icon: Wrench, color: 'text-orange-500', bg: 'bg-orange-500/10' };
+      return { icon: Wrench, color: 'text-warning', bg: 'bg-warning/10' };
     default:
-      return { icon: Star, color: 'text-gray-500', bg: 'bg-gray-500/10' };
+      return { icon: Star, color: 'text-muted-foreground', bg: 'bg-muted-foreground/10' };
   }
 };
 
@@ -279,7 +279,7 @@ export function WhatsNewModal({ isOpen, onClose }: WhatsNewModalProps) {
               <div className="relative px-6 py-5 flex items-start justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shadow-lg">
-                    <Gift className="h-6 w-6 text-white" />
+                    <Gift className="h-6 w-6 text-primary-foreground" />
                   </div>
                   <div>
                     <h2 className="text-xl font-bold">{tx('What\'s New')}</h2>
@@ -314,7 +314,7 @@ export function WhatsNewModal({ isOpen, onClose }: WhatsNewModalProps) {
                     >
                       <div className="flex items-center gap-2">
                         {index === 0 && (
-                          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
                         )}
                         <span className="font-semibold text-sm">v{release.version}</span>
                       </div>
@@ -348,7 +348,7 @@ export function WhatsNewModal({ isOpen, onClose }: WhatsNewModalProps) {
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="text-lg font-bold">{tx(currentRelease.title)}</h3>
                         {selectedRelease === 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-500 text-xs font-medium">
+                          <span className="px-2 py-0.5 rounded-full bg-success/10 text-success text-xs font-medium">
                             {tx('Latest')}
                           </span>
                         )}
@@ -362,13 +362,13 @@ export function WhatsNewModal({ isOpen, onClose }: WhatsNewModalProps) {
                     {currentRelease.highlights && currentRelease.highlights.length > 0 && (
                       <div className="mb-6 p-4 rounded-xl bg-accent border border-border">
                         <div className="flex items-center gap-2 mb-3">
-                          <Rocket className="h-4 w-4 text-purple-500" />
+                          <Rocket className="h-4 w-4 text-primary" />
                           <span className="text-sm font-semibold">{tx('Highlights')}</span>
                         </div>
                         <ul className="space-y-2">
                           {currentRelease.highlights.map((highlight, i) => (
                             <li key={i} className="flex items-start gap-2 text-sm">
-                              <ArrowRight className="rtl-flip h-4 w-4 text-purple-500 shrink-0 mt-0.5" />
+                              <ArrowRight className="rtl-flip h-4 w-4 text-primary shrink-0 mt-0.5" />
                               <span>{tx(highlight)}</span>
                             </li>
                           ))}
@@ -399,10 +399,10 @@ export function WhatsNewModal({ isOpen, onClose }: WhatsNewModalProps) {
                                 <span
                                   className={cn(
                                     'px-1.5 py-0.5 rounded text-[10px] font-medium uppercase',
-                                    change.type === 'feature' && 'bg-purple-500/10 text-purple-500',
-                                    change.type === 'improvement' && 'bg-cyan-500/10 text-cyan-500',
-                                    change.type === 'fix' && 'bg-green-500/10 text-green-500',
-                                    change.type === 'breaking' && 'bg-orange-500/10 text-orange-500'
+                                    change.type === 'feature' && 'bg-primary/10 text-primary',
+                                    change.type === 'improvement' && 'bg-info/10 text-info',
+                                    change.type === 'fix' && 'bg-success/10 text-success',
+                                    change.type === 'breaking' && 'bg-warning/10 text-warning'
                                   )}
                                 >
                                   {tx(getChangeLabel(change.type))}
@@ -434,7 +434,7 @@ export function WhatsNewModal({ isOpen, onClose }: WhatsNewModalProps) {
               </a>
               <button
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
+                className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
               >
                 {tx('Got it!')}
               </button>

@@ -45,14 +45,14 @@ const CATEGORIES: { value: TemplateCategory | 'all'; label: string }[] = [
 ];
 
 const categoryColors: Record<TemplateCategory, { text: string; bg: string }> = {
-  promotional: { text: 'text-purple-400', bg: 'bg-purple-500/10' },
-  transactional: { text: 'text-cyan-400', bg: 'bg-cyan-500/10' },
-  update: { text: 'text-amber-400', bg: 'bg-amber-500/10' },
-  announcement: { text: 'text-pink-400', bg: 'bg-pink-500/10' },
+  promotional: { text: 'text-primary', bg: 'bg-primary/10' },
+  transactional: { text: 'text-info', bg: 'bg-info/10' },
+  update: { text: 'text-warning', bg: 'bg-warning/10' },
+  announcement: { text: 'text-primary', bg: 'bg-primary/10' },
 };
 
 const INPUT_CLS =
-  'bg-muted border border-foreground/[0.08] rounded-xl px-4 py-2.5 text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none w-full';
+  'bg-muted border border-border rounded-xl px-4 py-2.5 text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none w-full';
 
 // ---------------------------------------------------------------------------
 // Main Component
@@ -94,10 +94,10 @@ export default function NewsletterTemplates() {
       {/* Header                                                           */}
       {/* ---------------------------------------------------------------- */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold text-[rgba(245,245,247,0.92)]">{tx('Email Templates')}</h2>
+        <h2 className="text-xl font-semibold text-foreground">{tx('Email Templates')}</h2>
         <button
           onClick={() => setModalState({ mode: 'create' })}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-full transition-colors"
         >
           <PlusIcon className="w-4 h-4" />
           {tx('Create Template')}
@@ -131,7 +131,7 @@ export default function NewsletterTemplates() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="bg-muted border border-foreground/[0.08] rounded-2xl overflow-hidden animate-pulse"
+              className="bg-muted border border-border rounded-2xl overflow-hidden animate-pulse"
             >
               <div className="h-40 bg-foreground/[0.03]" />
               <div className="p-4 space-y-3">
@@ -154,17 +154,17 @@ export default function NewsletterTemplates() {
       {!isLoading && filtered.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
-            <InboxIcon className="w-6 h-6 text-foreground/30" />
+            <InboxIcon className="w-6 h-6 text-muted-foreground" />
           </div>
-          <h3 className="text-lg font-medium text-[rgba(245,245,247,0.92)] mb-1">
+          <h3 className="text-lg font-medium text-foreground mb-1">
             {tx('No templates yet')}
           </h3>
-          <p className="text-[rgba(245,245,247,0.6)] text-sm max-w-sm mb-6">
+          <p className="text-muted-foreground text-sm max-w-sm mb-6">
             {tx('Create your first email template to speed up campaign creation. Templates let you reuse designs and content across campaigns.')}
           </p>
           <button
             onClick={() => setModalState({ mode: 'create' })}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-full transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
             {tx('Create Template')}
@@ -187,7 +187,7 @@ export default function NewsletterTemplates() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="bg-muted border border-foreground/[0.08] rounded-2xl overflow-hidden hover:border-foreground/[0.15] transition-colors group"
+                  className="bg-muted border border-border rounded-2xl overflow-hidden hover:border-foreground/[0.15] transition-colors group"
                 >
                   {/* Preview Area */}
                   <div className="relative h-40 bg-foreground/[0.02] overflow-hidden">
@@ -198,7 +198,7 @@ export default function NewsletterTemplates() {
                       >
                         <div
                           dangerouslySetInnerHTML={{ __html: sanitizeHtml(template.content_html) }}
-                          className="bg-white text-black rounded"
+                          className="bg-card text-foreground rounded"
                         />
                       </div>
                     ) : (
@@ -212,11 +212,11 @@ export default function NewsletterTemplates() {
 
                   {/* Info Section */}
                   <div className="p-4 space-y-2">
-                    <h3 className="font-semibold text-[rgba(245,245,247,0.92)] truncate">
+                    <h3 className="font-semibold text-foreground truncate">
                       {template.name}
                     </h3>
                     {template.subject && (
-                      <p className="text-sm text-[rgba(245,245,247,0.6)] truncate">
+                      <p className="text-sm text-muted-foreground truncate">
                         {template.subject}
                       </p>
                     )}
@@ -227,12 +227,12 @@ export default function NewsletterTemplates() {
                         {tx(template.category)}
                       </span>
                       {!template.is_active && (
-                        <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger/10 text-danger">
                           {tx('Inactive')}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[rgba(245,245,247,0.4)]">
+                    <p className="text-xs text-muted-foreground">
                       {tx('Updated {{value}}', { value: new Date(template.updated_at).toLocaleDateString(dateLocale()) })}
                     </p>
                   </div>
@@ -252,7 +252,7 @@ export default function NewsletterTemplates() {
                     </button>
                     <button
                       onClick={() => setModalState({ mode: 'edit', template })}
-                      className="p-2 text-[rgba(245,245,247,0.6)] hover:bg-muted rounded-lg transition-colors"
+                      className="p-2 text-muted-foreground hover:bg-muted rounded-lg transition-colors"
                       title={tx('Edit template')}
                     >
                       <PencilIcon className="w-4 h-4" />
@@ -260,7 +260,7 @@ export default function NewsletterTemplates() {
                     <button
                       disabled={deletingId === template.id}
                       onClick={() => handleDelete(template.id)}
-                      className="p-2 text-[rgba(245,245,247,0.6)] hover:bg-red-500/10 hover:text-red-400 rounded-lg transition-colors disabled:opacity-40"
+                      className="p-2 text-muted-foreground hover:bg-danger/10 hover:text-danger rounded-lg transition-colors disabled:opacity-40"
                       title={tx('Delete template')}
                     >
                       <TrashIcon className="w-4 h-4" />
@@ -371,7 +371,7 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-semibold text-[rgba(245,245,247,0.92)]">
+          <h3 className="text-xl font-semibold text-foreground">
             {mode === 'create' ? tx('Create Template') : tx('Edit Template')}
           </h3>
           <button
@@ -379,14 +379,14 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
             aria-label={tx('Close')}
             className="p-2 hover:bg-muted rounded-lg transition-colors"
           >
-            <XMarkIcon className="w-5 h-5 text-[rgba(245,245,247,0.6)]" />
+            <XMarkIcon className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Name */}
           <div>
-            <label className="block text-sm font-medium text-[rgba(245,245,247,0.6)] mb-1.5">
+            <label className="block text-sm font-medium text-muted-foreground mb-1.5">
               {tx('Template Name')}
             </label>
             <input
@@ -401,7 +401,7 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
 
           {/* Subject */}
           <div>
-            <label className="block text-sm font-medium text-[rgba(245,245,247,0.6)] mb-1.5">
+            <label className="block text-sm font-medium text-muted-foreground mb-1.5">
               {tx('Subject Line')}
             </label>
             <input
@@ -415,7 +415,7 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
 
           {/* Preheader */}
           <div>
-            <label className="block text-sm font-medium text-[rgba(245,245,247,0.6)] mb-1.5">
+            <label className="block text-sm font-medium text-muted-foreground mb-1.5">
               {tx('Preheader Text')}
             </label>
             <input
@@ -429,7 +429,7 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
 
           {/* Category */}
           <div>
-            <label className="block text-sm font-medium text-[rgba(245,245,247,0.6)] mb-1.5">
+            <label className="block text-sm font-medium text-muted-foreground mb-1.5">
               {tx('Category')}
             </label>
             <select
@@ -454,18 +454,18 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
                 onClick={() => set('is_active', !form.is_active)}
               >
                 <div
-                  className={`absolute top-1 start-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                  className={`absolute top-1 start-1 w-4 h-4 bg-card rounded-full transition-transform ${
                     form.is_active ? 'translate-x-4 rtl:-translate-x-4' : ''
                   }`}
                 />
               </div>
-              <span className="text-sm text-[rgba(245,245,247,0.6)]">{tx('Active')}</span>
+              <span className="text-sm text-muted-foreground">{tx('Active')}</span>
             </label>
           )}
 
           {/* HTML Content */}
           <div>
-            <label className="block text-sm font-medium text-[rgba(245,245,247,0.6)] mb-1.5">
+            <label className="block text-sm font-medium text-muted-foreground mb-1.5">
               {tx('HTML Content')}
             </label>
             <textarea
@@ -482,14 +482,14 @@ function TemplateModal({ mode, template, onClose }: TemplateModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 bg-muted border border-foreground/[0.08] rounded-xl text-[rgba(245,245,247,0.6)] hover:bg-foreground/[0.08] transition-colors"
+              className="flex-1 px-4 py-2.5 bg-muted border border-foreground/[0.08] rounded-xl text-muted-foreground hover:bg-foreground/[0.08] transition-colors"
             >
               {tx('Cancel')}
             </button>
             <button
               type="submit"
               disabled={saving || !form.name.trim()}
-              className="flex-1 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving
                 ? tx('Saving...')

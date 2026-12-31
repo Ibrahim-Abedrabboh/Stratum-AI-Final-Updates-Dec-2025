@@ -46,9 +46,9 @@ const priorityConfig = {
     label: 'Critical',
   },
   high: {
-    color: 'text-orange-400',
-    bgColor: 'bg-orange-500/10',
-    borderColor: 'border-orange-500/30',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
+    borderColor: 'border-warning/30',
     label: 'High',
   },
   medium: {
@@ -80,7 +80,7 @@ export function EmqFixPlaybookPanel({
 
   return (
     <div className={cn(
-      'rounded-2xl bg-surface-secondary border border-foreground/10 overflow-hidden',
+      'rounded-2xl bg-surface-secondary border border-border overflow-hidden',
       className
     )}>
       {/* Header */}

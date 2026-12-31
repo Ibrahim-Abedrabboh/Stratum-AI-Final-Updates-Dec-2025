@@ -46,7 +46,7 @@ function ErrorBanner({ message }: { message: string | null }) {
   if (!message) return null;
   return (
     <div
-      className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400"
+      className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-2 text-sm text-danger"
       role="alert"
     >
       {tx(message)}
@@ -58,14 +58,14 @@ export default function ComplianceDashboard() {
   const [activeTab, setActiveTab] = useState<'audit' | 'rbac' | 'gdpr'>('audit');
 
   return (
-    <div className="min-h-screen bg-background text-white p-6">
+    <div className="min-h-screen bg-background text-foreground p-6">
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <ShieldCheckIcon className="w-6 h-6 text-primary" />
             {tx('Compliance & Governance')}
           </h1>
-          <p className="text-gray-400 mt-2">{tx('Audit logs, role-based access control, and data retention policies')}</p>
+          <p className="text-muted-foreground mt-2">{tx('Audit logs, role-based access control, and data retention policies')}</p>
         </header>
 
         <div className="flex flex-wrap gap-2 mb-6">
@@ -79,7 +79,7 @@ export default function ComplianceDashboard() {
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
-                activeTab === tab.id ? 'bg-primary text-primary-foreground' : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
+                activeTab === tab.id ? 'bg-primary text-primary-foreground' : 'bg-foreground/[0.03] text-muted-foreground hover:bg-foreground/[0.06]'
               )}
             >
               <tab.icon className="w-5 h-5" />
@@ -145,75 +145,75 @@ function AuditLogPanel() {
   };
 
   const severityBadge = (s: string) => {
-    if (s === 'critical') return 'bg-red-500/20 text-red-400';
-    if (s === 'warning') return 'bg-yellow-500/20 text-yellow-400';
-    return 'bg-green-500/20 text-green-400';
+    if (s === 'critical') return 'bg-danger/20 text-danger';
+    if (s === 'warning') return 'bg-warning/20 text-warning';
+    return 'bg-success/20 text-success';
   };
 
   return (
     <div className="space-y-4">
       <ErrorBanner message={tx(error)} />
-      <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-4">
+      <div className="bg-card border border-border rounded-xl p-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-3">
           <div>
-            <label className="text-xs text-gray-400">{tx('From')}</label>
-            <input type="date" value={filters.dateFrom} onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })} className="w-full bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-white" />
+            <label className="text-xs text-muted-foreground">{tx('From')}</label>
+            <input type="date" value={filters.dateFrom} onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })} className="w-full bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-foreground" />
           </div>
           <div>
-            <label className="text-xs text-gray-400">{tx('To')}</label>
-            <input type="date" value={filters.dateTo} onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })} className="w-full bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-white" />
+            <label className="text-xs text-muted-foreground">{tx('To')}</label>
+            <input type="date" value={filters.dateTo} onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })} className="w-full bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-foreground" />
           </div>
           <div>
-            <label className="text-xs text-gray-400">{tx('Severity')}</label>
-            <input value={filters.severity} onChange={(e) => setFilters({ ...filters, severity: e.target.value })} placeholder={tx('info,warning,critical')} className="w-full bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-white placeholder-gray-600" />
+            <label className="text-xs text-muted-foreground">{tx('Severity')}</label>
+            <input value={filters.severity} onChange={(e) => setFilters({ ...filters, severity: e.target.value })} placeholder={tx('info,warning,critical')} className="w-full bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-foreground placeholder-muted-foreground" />
           </div>
           <div>
-            <label className="text-xs text-gray-400">{tx('Search')}</label>
+            <label className="text-xs text-muted-foreground">{tx('Search')}</label>
             <div className="flex gap-1">
-              <input value={filters.searchTerm} onChange={(e) => setFilters({ ...filters, searchTerm: e.target.value })} placeholder={tx('keyword...')} className="min-w-0 flex-1 bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-white placeholder-gray-600" />
+              <input value={filters.searchTerm} onChange={(e) => setFilters({ ...filters, searchTerm: e.target.value })} placeholder={tx('keyword...')} className="min-w-0 flex-1 bg-foreground/[0.03] border border-foreground/10 rounded px-2 py-1.5 text-sm text-foreground placeholder-muted-foreground" />
             </div>
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={search} disabled={loading} className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors">
+          <button onClick={search} disabled={loading} className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-4 py-1.5 rounded-full text-sm font-medium flex items-center gap-2 transition-colors">
             {loading ? <ArrowPathIcon className="w-4 h-4 animate-spin" /> : <MagnifyingGlassIcon className="w-4 h-4" />}
             {tx('Search')}
           </button>
-          <button onClick={() => { setFilters({ dateFrom: '', dateTo: '', actions: '', resourceTypes: '', severity: '', searchTerm: '' }); setEntries([]); setTotal(0); }} className="bg-foreground/[0.03] hover:bg-foreground/[0.06] text-gray-400 px-4 py-1.5 rounded-lg text-sm transition-colors">
+          <button onClick={() => { setFilters({ dateFrom: '', dateTo: '', actions: '', resourceTypes: '', severity: '', searchTerm: '' }); setEntries([]); setTotal(0); }} className="bg-foreground/[0.03] hover:bg-foreground/[0.06] text-muted-foreground px-4 py-1.5 rounded-lg text-sm transition-colors">
             {tx('Reset')}
           </button>
         </div>
       </div>
 
-      <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl overflow-hidden">
+      <div className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-foreground/10 bg-foreground/[0.02]">
-                <th className="text-start py-3 px-4 text-gray-400 font-medium">{tx('Time')}</th>
-                <th className="text-start py-3 px-4 text-gray-400 font-medium">{tx('User')}</th>
-                <th className="text-start py-3 px-4 text-gray-400 font-medium">{tx('Action')}</th>
-                <th className="text-start py-3 px-4 text-gray-400 font-medium">{tx('Resource')}</th>
-                <th className="text-start py-3 px-4 text-gray-400 font-medium">{tx('Severity')}</th>
-                <th className="text-start py-3 px-4 text-gray-400 font-medium">{tx('Details')}</th>
+                <th className="text-start py-3 px-4 text-muted-foreground font-medium">{tx('Time')}</th>
+                <th className="text-start py-3 px-4 text-muted-foreground font-medium">{tx('User')}</th>
+                <th className="text-start py-3 px-4 text-muted-foreground font-medium">{tx('Action')}</th>
+                <th className="text-start py-3 px-4 text-muted-foreground font-medium">{tx('Resource')}</th>
+                <th className="text-start py-3 px-4 text-muted-foreground font-medium">{tx('Severity')}</th>
+                <th className="text-start py-3 px-4 text-muted-foreground font-medium">{tx('Details')}</th>
               </tr>
             </thead>
             <tbody>
               {entries.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-gray-500">{tx('No entries found. Apply filters and search.')}</td>
+                  <td colSpan={6} className="py-8 text-center text-muted-foreground">{tx('No entries found. Apply filters and search.')}</td>
                 </tr>
               )}
               {entries.map((entry, i) => (
                 <tr key={i} className="border-b border-foreground/5 hover:bg-foreground/[0.02]">
-                  <td className="py-3 px-4 text-gray-400 whitespace-nowrap">{entry.timestamp?.slice(0, 16).replace('T', ' ')}</td>
-                  <td className="py-3 px-4 text-gray-300">{entry.user_email || tx('User #{{user_id}}', { user_id: entry.user_id })}</td>
-                  <td className="py-3 px-4 text-gray-300">{entry.action}</td>
-                  <td className="py-3 px-4 text-gray-300">{entry.resource_type}{entry.resource_id ? ` #${entry.resource_id}` : ''}</td>
+                  <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{entry.timestamp?.slice(0, 16).replace('T', ' ')}</td>
+                  <td className="py-3 px-4 text-foreground">{entry.user_email || tx('User #{{user_id}}', { user_id: entry.user_id })}</td>
+                  <td className="py-3 px-4 text-foreground">{entry.action}</td>
+                  <td className="py-3 px-4 text-foreground">{entry.resource_type}{entry.resource_id ? ` #${entry.resource_id}` : ''}</td>
                   <td className="py-3 px-4">
                     <span className={`text-xs px-2 py-0.5 rounded-full ${severityBadge(entry.severity)}`}>{tx(entry.severity)}</span>
                   </td>
-                  <td className="py-3 px-4 text-gray-400 text-xs max-w-xs truncate">{JSON.stringify(entry.details)}</td>
+                  <td className="py-3 px-4 text-muted-foreground text-xs max-w-xs truncate">{JSON.stringify(entry.details)}</td>
                 </tr>
               ))}
             </tbody>
@@ -221,11 +221,11 @@ function AuditLogPanel() {
         </div>
         {total > 50 && (
           <div className="flex items-center justify-between p-4 border-t border-foreground/10">
-            <span className="text-sm text-gray-400">{tx('{{total}} total entries', { total })}</span>
+            <span className="text-sm text-muted-foreground">{tx('{{total}} total entries', { total })}</span>
             <div className="flex gap-2">
-              <button onClick={() => { setPage(Math.max(1, page - 1)); search(); }} disabled={page === 1} className="px-3 py-1 bg-foreground/[0.03] rounded text-sm text-gray-400 hover:bg-foreground/[0.06] disabled:opacity-30">{tx('Previous')}</button>
-              <span className="px-3 py-1 text-sm text-gray-400">{tx('Page {{page}}', { page })}</span>
-              <button onClick={() => { setPage(page + 1); search(); }} disabled={entries.length < 50} className="px-3 py-1 bg-foreground/[0.03] rounded text-sm text-gray-400 hover:bg-foreground/[0.06] disabled:opacity-30">{tx('Next')}</button>
+              <button onClick={() => { setPage(Math.max(1, page - 1)); search(); }} disabled={page === 1} className="px-3 py-1 bg-foreground/[0.03] rounded text-sm text-muted-foreground hover:bg-foreground/[0.06] disabled:opacity-30">{tx('Previous')}</button>
+              <span className="px-3 py-1 text-sm text-muted-foreground">{tx('Page {{page}}', { page })}</span>
+              <button onClick={() => { setPage(page + 1); search(); }} disabled={entries.length < 50} className="px-3 py-1 bg-foreground/[0.03] rounded text-sm text-muted-foreground hover:bg-foreground/[0.06] disabled:opacity-30">{tx('Next')}</button>
             </div>
           </div>
         )}
@@ -323,16 +323,16 @@ function RBACPanel() {
       <ErrorBanner message={tx(error)} />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {displayRoles.map((role) => (
-          <div key={role.id} className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5">
+          <div key={role.id} className="bg-card border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold">{tx(role.name)}</h3>
-              {!role.is_custom && <span className="text-xs bg-foreground/[0.05] text-gray-500 px-2 py-0.5 rounded-full">{tx('Built-in')}</span>}
+              {!role.is_custom && <span className="text-xs bg-foreground/[0.05] text-muted-foreground px-2 py-0.5 rounded-full">{tx('Built-in')}</span>}
             </div>
-            <p className="text-sm text-gray-400 mb-3">{role.description}</p>
+            <p className="text-sm text-muted-foreground mb-3">{role.description}</p>
             <div className="space-y-1">
-              <span className="text-xs text-gray-500 font-medium">{tx('Permissions:')}</span>
+              <span className="text-xs text-muted-foreground font-medium">{tx('Permissions:')}</span>
               {role.permissions.map((p: any, i: number) => (
-                <div key={i} className="text-xs text-gray-400 flex items-center gap-1">
+                <div key={i} className="text-xs text-muted-foreground flex items-center gap-1">
                   <span className="w-1 h-1 rounded-full bg-primary" />
                   {p.resource_type} → {p.action}
                 </div>
@@ -342,9 +342,9 @@ function RBACPanel() {
         ))}
       </div>
 
-      <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
+      <div className="bg-card border border-border rounded-xl p-6">
         <h3 className="text-lg font-semibold mb-4">{tx('Create Custom Role')}</h3>
-        <p className="text-sm text-gray-400">{tx('Custom roles can be defined with resource-level conditions. Contact support to enable.')}</p>
+        <p className="text-sm text-muted-foreground">{tx('Custom roles can be defined with resource-level conditions. Contact support to enable.')}</p>
       </div>
     </div>
   );
@@ -402,7 +402,7 @@ function GDPRPanel() {
   return (
     <div className="space-y-6">
       <ErrorBanner message={tx(error)} />
-      <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
+      <div className="bg-card border border-border rounded-xl p-6">
         <h3 className="text-lg font-semibold mb-4">{tx('Data Retention Policy')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[
@@ -412,7 +412,7 @@ function GDPRPanel() {
             { key: 'campaign_metric_retention_days', label: 'Campaign Metric Retention', min: 90, max: 1825 },
           ].map((field) => (
             <div key={field.key}>
-              <label className="block text-sm text-gray-400 mb-1">{tx('{{label}} ({{min}}-{{max}} days)', { label: tx(field.label), min: field.min, max: field.max })}</label>
+              <label className="block text-sm text-muted-foreground mb-1">{tx('{{label}} ({{min}}-{{max}} days)', { label: tx(field.label), min: field.min, max: field.max })}</label>
               <div className="flex items-center gap-3">
                 <input
                   type="range"
@@ -434,42 +434,42 @@ function GDPRPanel() {
             onChange={(e) => setPolicy({ ...policy, auto_purge_enabled: e.target.checked })}
             className="w-4 h-4 accent-primary"
           />
-          <label className="text-sm text-gray-300">{tx('Enable automated purge')}</label>
+          <label className="text-sm text-foreground">{tx('Enable automated purge')}</label>
         </div>
-        <button onClick={savePolicy} className="mt-4 bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2 rounded-lg text-sm font-medium transition-colors">
+        <button onClick={savePolicy} className="mt-4 bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2 rounded-full text-sm font-medium transition-colors">
           {tx('Save Policy')}
         </button>
       </div>
 
-      <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6">
+      <div className="bg-card border border-border rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">{tx('Purge Preview')}</h3>
           <button
             onClick={previewPurge}
             disabled={loading}
-            className="bg-foreground/[0.03] hover:bg-foreground/[0.06] text-gray-300 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+            className="bg-foreground/[0.03] hover:bg-foreground/[0.06] text-foreground px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
           >
             {loading ? <ArrowPathIcon className="w-4 h-4 animate-spin" /> : <TrashIcon className="w-4 h-4" />}
             {tx('Preview Purge')}
           </button>
         </div>
-        <p className="text-sm text-gray-400 mb-4">{tx('See what data would be deleted under current policy. No data is actually deleted.')}</p>
+        <p className="text-sm text-muted-foreground mb-4">{tx('See what data would be deleted under current policy. No data is actually deleted.')}</p>
 
         {preview && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: 'Profiles', count: preview.profiles_to_purge, color: 'text-purple-400' },
-              { label: 'Events', count: preview.events_to_purge, color: 'text-blue-400' },
-              { label: 'Audit Logs', count: preview.audit_logs_to_purge, color: 'text-yellow-400' },
-              { label: 'Campaign Metrics', count: preview.campaign_metrics_to_purge, color: 'text-green-400' },
+              { label: 'Profiles', count: preview.profiles_to_purge, color: 'text-primary' },
+              { label: 'Events', count: preview.events_to_purge, color: 'text-info' },
+              { label: 'Audit Logs', count: preview.audit_logs_to_purge, color: 'text-warning' },
+              { label: 'Campaign Metrics', count: preview.campaign_metrics_to_purge, color: 'text-success' },
             ].map((item) => (
-              <div key={item.label} className="bg-foreground/[0.03] border border-foreground/5 rounded-lg p-4 text-center">
+              <div key={item.label} className="bg-card border border-border rounded-lg p-4 text-center">
                 <div className={`text-2xl font-bold ${item.color}`}>{item.count.toLocaleString()}</div>
-                <div className="text-xs text-gray-500 mt-1">{tx(item.label)}</div>
+                <div className="text-xs text-muted-foreground mt-1">{tx(item.label)}</div>
               </div>
             ))}
-            <div className="col-span-2 md:col-span-4 bg-foreground/[0.03] border border-foreground/5 rounded-lg p-4">
-              <div className="text-sm text-gray-400">{tx('Estimated space to reclaim:')} <span className="text-white font-medium">{preview.total_estimated_mb} {tx('MB')}</span></div>
+            <div className="col-span-2 md:col-span-4 bg-card border border-border rounded-lg p-4">
+              <div className="text-sm text-muted-foreground">{tx('Estimated space to reclaim:')} <span className="text-foreground font-medium">{preview.total_estimated_mb} {tx('MB')}</span></div>
             </div>
           </div>
         )}

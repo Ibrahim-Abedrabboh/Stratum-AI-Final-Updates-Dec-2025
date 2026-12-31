@@ -422,7 +422,7 @@ export default function SuperadminDashboard() {
             <RefreshCw className={cn('w-4 h-4', isRefreshing && 'animate-spin')} />
             {tx('Refresh')}
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors motion-card">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors motion-card">
             <Plus className="w-4 h-4" />
             {tx('New Tenant')}
           </button>
@@ -604,9 +604,9 @@ export default function SuperadminDashboard() {
                   key={alert.id}
                   className={cn(
                     'flex items-start gap-3 p-3 rounded-lg border motion-enter',
-                    alert.type === 'error' && 'bg-danger/5 border-red-500/20',
-                    alert.type === 'warning' && 'bg-warning/5 border-amber-500/20',
-                    alert.type === 'info' && 'bg-info/5 border-blue-500/20'
+                    alert.type === 'error' && 'bg-danger/5 border-danger/20',
+                    alert.type === 'warning' && 'bg-warning/5 border-warning/20',
+                    alert.type === 'info' && 'bg-info/5 border-info/20'
                   )}
                   style={{ animationDelay: `${idx * 30}ms` }}
                 >
@@ -627,7 +627,7 @@ export default function SuperadminDashboard() {
           {/* Usage Limits & Overage Warnings */}
           <div className="rounded-xl border bg-card p-6 shadow-card motion-card">
             <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <Package className="w-5 h-5 text-purple-500" />
+              <Package className="w-5 h-5 text-primary" />
               {tx('Usage Limits')}
               <span className="ms-auto text-xs font-normal text-muted-foreground">
                 {tx('Tenants approaching plan limits')}
@@ -662,15 +662,15 @@ export default function SuperadminDashboard() {
                         key={tenant.id}
                         className={cn(
                           'flex items-center justify-between p-3 rounded-lg border motion-enter',
-                          isOverLimit ? 'bg-danger/5 border-red-500/20' :
-                          isNearLimit ? 'bg-warning/5 border-amber-500/20' :
-                          'bg-info/5 border-blue-500/20'
+                          isOverLimit ? 'bg-danger/5 border-danger/20' :
+                          isNearLimit ? 'bg-warning/5 border-warning/20' :
+                          'bg-info/5 border-info/20'
                         )}
                         style={{ animationDelay: `${idx * 40}ms` }}
                       >
                         <div className="flex items-center gap-3">
                           <div className={cn(
-                            'w-6 h-6 flex-shrink-0 rounded-lg flex items-center justify-center text-white font-bold text-xs',
+                            'w-6 h-6 flex-shrink-0 rounded-lg flex items-center justify-center text-foreground font-bold text-xs',
                             isOverLimit ? 'bg-danger' : isNearLimit ? 'bg-warning' : 'bg-info'
                           )}>
                             {tenant.name.charAt(0)}
@@ -942,8 +942,8 @@ export default function SuperadminDashboard() {
                 { icon: Database, label: 'Backup Database', color: 'text-info' },
                 { icon: RefreshCw, label: 'Clear Cache', color: 'text-success' },
                 { icon: Key, label: 'Rotate Keys', color: 'text-warning' },
-                { icon: Globe, label: 'CDN Purge', color: 'text-purple-500' },
-                { icon: Activity, label: 'Health Check', color: 'text-cyan-500' },
+                { icon: Globe, label: 'CDN Purge', color: 'text-primary' },
+                { icon: Activity, label: 'Health Check', color: 'text-info' },
                 { icon: Shield, label: 'Security Scan', color: 'text-danger' },
               ].map((action, idx) => (
                 <button
@@ -1092,7 +1092,7 @@ export default function SuperadminDashboard() {
             <>
               <div className={cn('grid grid-cols-1 gap-4', showPriceMetrics ? 'md:grid-cols-4' : 'md:grid-cols-2')}>
                 {showPriceMetrics && (
-                <div className="p-5 rounded-xl bg-success/10 border border-green-500/20 shadow-card motion-card">
+                <div className="p-5 rounded-xl bg-success/10 border border-success/20 shadow-card motion-card">
                   <p className="text-sm text-muted-foreground">{tx('MRR')}</p>
                   <p className="text-3xl font-bold text-success">
                     {revenueMetrics ? formatCurrency(revenueMetrics.mrr) : '—'}
@@ -1100,14 +1100,14 @@ export default function SuperadminDashboard() {
                 </div>
                 )}
                 {showPriceMetrics && (
-                <div className="p-5 rounded-xl bg-purple-500/10 border border-purple-500/20 shadow-card motion-card">
+                <div className="p-5 rounded-xl bg-primary/10 border border-primary/20 shadow-card motion-card">
                   <p className="text-sm text-muted-foreground">{tx('ARR')}</p>
-                  <p className="text-3xl font-bold text-purple-500">
+                  <p className="text-3xl font-bold text-primary">
                     {revenueMetrics ? formatCurrency(revenueMetrics.arr) : '—'}
                   </p>
                 </div>
                 )}
-                <div className="p-5 rounded-xl bg-info/10 border border-blue-500/20 shadow-card motion-card">
+                <div className="p-5 rounded-xl bg-info/10 border border-info/20 shadow-card motion-card">
                   <p className="text-sm text-muted-foreground">{tx('Pending')}</p>
                   <p className="text-3xl font-bold text-info">
                     {formatCurrency(invoices.filter(i => i.status === 'pending').reduce((s, i) => s + i.total, 0))}
@@ -1116,12 +1116,12 @@ export default function SuperadminDashboard() {
                     {tx('{{count}} invoices', { count: invoices.filter(i => i.status === 'pending').length })}
                   </p>
                 </div>
-                <div className="p-5 rounded-xl bg-warning/10 border border-amber-500/20 shadow-card motion-card">
+                <div className="p-5 rounded-xl bg-warning/10 border border-warning/20 shadow-card motion-card">
                   <p className="text-sm text-muted-foreground">{tx('Overdue')}</p>
                   <p className="text-3xl font-bold text-warning">
                     {formatCurrency(invoices.filter(i => i.status === 'overdue').reduce((s, i) => s + i.total, 0))}
                   </p>
-                  <p className="text-xs text-amber-600 mt-2">
+                  <p className="text-xs text-warning mt-2">
                     {tx('{{count}} invoices', { count: invoices.filter(i => i.status === 'overdue').length })}
                   </p>
                 </div>
@@ -1140,9 +1140,9 @@ export default function SuperadminDashboard() {
                       <div className="flex items-center gap-2 mb-2">
                         <div className={cn(
                           'w-3 h-3 rounded-full',
-                          plan.tier === 'enterprise' ? 'bg-purple-500' :
+                          plan.tier === 'enterprise' ? 'bg-primary' :
                           plan.tier === 'professional' ? 'bg-info' :
-                          plan.tier === 'starter' ? 'bg-success' : 'bg-gray-500'
+                          plan.tier === 'starter' ? 'bg-success' : 'bg-muted'
                         )} />
                         <span className="font-medium">{plan.display_name || plan.name}</span>
                       </div>
@@ -1163,7 +1163,7 @@ export default function SuperadminDashboard() {
             <div className="rounded-xl border bg-card shadow-card overflow-hidden">
               <div className="p-4 border-b flex items-center justify-between">
                 <h3 className="font-semibold">{tx('Subscription Plans')}</h3>
-                <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm">
+                <button className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-sm">
                   <Plus className="w-4 h-4" />
                   {tx('Add Plan')}
                 </button>
@@ -1201,7 +1201,7 @@ export default function SuperadminDashboard() {
                       <td className="py-3 px-4 text-center">
                         <span className={cn(
                           'px-2 py-1 rounded-full text-xs',
-                          plan.is_active !== false ? 'bg-success/10 text-success' : 'bg-gray-500/10 text-gray-500'
+                          plan.is_active !== false ? 'bg-success/10 text-success' : 'bg-muted-foreground/10 text-muted-foreground'
                         )}>
                           {plan.is_active !== false ? tx('Active') : tx('Inactive')}
                         </span>
@@ -1231,7 +1231,7 @@ export default function SuperadminDashboard() {
                     <option>{tx('Pending')}</option>
                     <option>{tx('Overdue')}</option>
                   </select>
-                  <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm">
+                  <button className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-sm">
                     <Plus className="w-4 h-4" />
                     {tx('Generate Invoice')}
                   </button>
@@ -1266,7 +1266,7 @@ export default function SuperadminDashboard() {
                             'px-2 py-1 rounded-full text-xs',
                             inv.status === 'paid' ? 'bg-success/10 text-success' :
                             inv.status === 'pending' ? 'bg-info/10 text-info' :
-                            inv.status === 'overdue' ? 'bg-danger/10 text-danger' : 'bg-gray-500/10 text-gray-500'
+                            inv.status === 'overdue' ? 'bg-danger/10 text-danger' : 'bg-muted-foreground/10 text-muted-foreground'
                           )}>
                             {tx(inv.status)}
                           </span>
@@ -1484,7 +1484,7 @@ function KPICard({
     green: 'bg-success/10 text-success',
     amber: 'bg-warning/10 text-warning',
     red: 'bg-danger/10 text-danger',
-    purple: 'bg-purple-500/10 text-purple-500',
+    purple: 'bg-primary/10 text-primary',
   }
 
   return (
@@ -1578,11 +1578,11 @@ function HealthRow({
 
 function PlanBadge({ plan }: { plan: string }) {
   const colors: Record<string, string> = {
-    free: 'bg-gray-500/10 text-gray-500',
-    trial: 'bg-cyan-500/10 text-cyan-500',
+    free: 'bg-muted-foreground/10 text-muted-foreground',
+    trial: 'bg-info/10 text-info',
     starter: 'bg-success/10 text-success',
     professional: 'bg-info/10 text-info',
-    enterprise: 'bg-purple-500/10 text-purple-500',
+    enterprise: 'bg-primary/10 text-primary',
   }
 
   return (
@@ -1596,7 +1596,7 @@ function HealthBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
     healthy: 'bg-success/10 text-success',
     risk: 'bg-warning/10 text-warning',
-    degraded: 'bg-orange-500/10 text-orange-500',
+    degraded: 'bg-warning/10 text-warning',
     critical: 'bg-danger/10 text-danger',
   }
 

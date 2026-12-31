@@ -31,10 +31,10 @@ export function OnboardingDemoBanner({
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
-      className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/5 via-card to-card p-5 lg:p-6"
+      className="relative overflow-hidden rounded-2xl border border-warning/30 bg-gradient-to-br from-warning/5 via-card to-card p-5 lg:p-6"
     >
       {/* Background glow */}
-      <div className="absolute -top-16 -end-16 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-16 -end-16 w-48 h-48 bg-warning/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Dismiss button */}
       <button
@@ -50,8 +50,8 @@ export function OnboardingDemoBanner({
         {/* Icon + message */}
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-amber-500/15 flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-amber-500" />
+            <div className="w-6 h-6 flex-shrink-0 rounded-lg bg-warning/15 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-warning" />
             </div>
             <span className="text-xs font-semibold text-warning uppercase tracking-wider">
               {tx('Sample Data')}
@@ -67,7 +67,7 @@ export function OnboardingDemoBanner({
         {/* CTA */}
         <button
           onClick={() => navigate(ctaRoute)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors group whitespace-nowrap"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors group whitespace-nowrap"
         >
           <Link2 className="w-4 h-4" />
           {tx('Connect Platforms')}

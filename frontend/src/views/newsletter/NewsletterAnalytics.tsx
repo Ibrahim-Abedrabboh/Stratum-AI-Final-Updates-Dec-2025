@@ -26,12 +26,12 @@ import { dateLocale, tx } from '@/i18n/tx';
 const EVENTS_LIMIT = 50;
 
 const EVENT_BADGE_STYLES: Record<string, string> = {
-  sent: 'bg-gray-500/20 text-gray-400',
-  delivered: 'bg-blue-500/20 text-blue-400',
-  opened: 'bg-green-500/20 text-green-400',
-  clicked: 'bg-purple-500/20 text-purple-400',
-  bounced: 'bg-red-500/20 text-red-400',
-  unsubscribed: 'bg-orange-500/20 text-orange-400',
+  sent: 'bg-muted-foreground/20 text-muted-foreground',
+  delivered: 'bg-info/20 text-info',
+  opened: 'bg-success/20 text-success',
+  clicked: 'bg-primary/10 text-primary',
+  bounced: 'bg-danger/20 text-danger',
+  unsubscribed: 'bg-warning/20 text-warning',
 };
 
 const FUNNEL_COLORS: Record<string, string> = {
@@ -95,7 +95,7 @@ function LoadingSkeleton() {
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="bg-muted border border-foreground/[0.08] rounded-2xl p-5 space-y-3"
+            className="bg-muted border border-border rounded-2xl p-5 space-y-3"
           >
             <div className="h-7 w-7 bg-foreground/[0.06] rounded-full" />
             <div className="h-7 w-16 bg-foreground/[0.06] rounded" />
@@ -105,7 +105,7 @@ function LoadingSkeleton() {
       </div>
 
       {/* Funnel skeleton */}
-      <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6 space-y-4">
+      <div className="bg-muted border border-border rounded-2xl p-6 space-y-4">
         <div className="h-6 w-40 bg-foreground/[0.06] rounded" />
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="h-6 bg-foreground/[0.06] rounded" />
@@ -120,7 +120,7 @@ function StatCard({
   label,
   value,
   rate,
-  rateColor = 'text-[rgba(245,245,247,0.6)]',
+  rateColor = 'text-muted-foreground',
 }: {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   label: string;
@@ -129,16 +129,16 @@ function StatCard({
   rateColor?: string;
 }) {
   return (
-    <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-5">
+    <div className="bg-muted border border-border rounded-2xl p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="h-7 w-7 flex-shrink-0 rounded-full bg-primary/15 flex items-center justify-center">
           <Icon className="h-5 w-5 text-primary" />
         </div>
       </div>
-      <div className="text-2xl font-bold text-[rgba(245,245,247,0.92)]">
+      <div className="text-2xl font-bold text-foreground">
         {formatNumber(value)}
       </div>
-      <div className="text-sm text-[rgba(245,245,247,0.6)] mt-1">{tx(label)}</div>
+      <div className="text-sm text-muted-foreground mt-1">{tx(label)}</div>
       {rate !== undefined && (
         <div className={`text-sm font-medium mt-1 ${rateColor}`}>
           {formatPercent(rate)}
@@ -149,7 +149,7 @@ function StatCard({
 }
 
 function EventBadge({ type }: { type: string }) {
-  const style = EVENT_BADGE_STYLES[type] ?? 'bg-gray-500/20 text-gray-400';
+  const style = EVENT_BADGE_STYLES[type] ?? 'bg-muted-foreground/20 text-muted-foreground';
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${style}`}
@@ -224,19 +224,19 @@ export default function NewsletterAnalytics() {
       <div>
         <Link
           to="/dashboard/newsletter/campaigns"
-          className="inline-flex items-center gap-1.5 text-sm text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] transition-colors mb-3"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-3"
         >
           <ArrowLeftIcon className="rtl-flip h-4 w-4" />
           {tx('Back to Campaigns')}
         </Link>
 
-        <h1 className="text-2xl font-bold text-[rgba(245,245,247,0.92)]">
+        <h1 className="text-2xl font-bold text-foreground">
           {campaign.name}
         </h1>
-        <p className="text-sm text-[rgba(245,245,247,0.6)] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           {campaign.subject}
         </p>
-        <p className="text-xs text-[rgba(245,245,247,0.35)] mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           {campaign.sent_at ? tx('Sent on {{sent_at}}', { sent_at: formatDate(campaign.sent_at) }) : tx('Not sent yet')}
           {campaign.completed_at && tx(' · Completed {{completed_at}}', { completed_at: formatDate(campaign.completed_at) })}
         </p>
@@ -273,22 +273,22 @@ export default function NewsletterAnalytics() {
           label={tx('Bounced')}
           value={campaign.total_bounced}
           rate={bounce_rate}
-          rateColor="text-red-400"
+          rateColor="text-danger"
         />
         <StatCard
           icon={UserMinusIcon}
           label={tx('Unsubscribed')}
           value={campaign.total_unsubscribed}
           rate={unsubscribe_rate}
-          rateColor="text-orange-400"
+          rateColor="text-warning"
         />
       </div>
 
       {/* ----------------------------------------------------------------- */}
       {/* Delivery Funnel                                                   */}
       {/* ----------------------------------------------------------------- */}
-      <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6">
-        <h2 className="text-lg font-semibold text-[rgba(245,245,247,0.92)] mb-5">
+      <div className="bg-muted border border-border rounded-2xl p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-5">
           {tx('Delivery Funnel')}
         </h2>
         <div className="space-y-4">
@@ -306,7 +306,7 @@ export default function NewsletterAnalytics() {
                 {dropPct !== null && (
                   <div className="flex items-center gap-2 mb-1.5 ms-2">
                     <div className="h-px w-4 bg-foreground/[0.15]" />
-                    <span className="text-xs text-[rgba(245,245,247,0.35)]">
+                    <span className="text-xs text-muted-foreground">
                       {tx('-{{dropPct}}% drop-off', { dropPct })}
                     </span>
                   </div>
@@ -314,7 +314,7 @@ export default function NewsletterAnalytics() {
 
                 <div className="flex items-center gap-4">
                   {/* Label */}
-                  <div className="w-24 text-sm font-medium text-[rgba(245,245,247,0.6)] shrink-0">
+                  <div className="w-24 text-sm font-medium text-muted-foreground shrink-0">
                     {tx(stage.label)}
                   </div>
 
@@ -328,14 +328,14 @@ export default function NewsletterAnalytics() {
                         opacity: 0.85,
                       }}
                     >
-                      <span className="text-xs font-semibold text-black whitespace-nowrap">
+                      <span className="text-xs font-semibold text-foreground whitespace-nowrap">
                         {formatNumber(stage.count)}
                       </span>
                     </div>
                   </div>
 
                   {/* Percentage of total sent */}
-                  <div className="w-14 text-end text-sm font-medium text-[rgba(245,245,247,0.6)] shrink-0">
+                  <div className="w-14 text-end text-sm font-medium text-muted-foreground shrink-0">
                     {campaign.total_sent > 0
                       ? formatPercent((stage.count / campaign.total_sent) * 100)
                       : '\u2014'}
@@ -350,19 +350,19 @@ export default function NewsletterAnalytics() {
       {/* ----------------------------------------------------------------- */}
       {/* Event Timeline                                                    */}
       {/* ----------------------------------------------------------------- */}
-      <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6">
+      <div className="bg-muted border border-border rounded-2xl p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-semibold text-[rgba(245,245,247,0.92)]">
+          <h2 className="text-lg font-semibold text-foreground">
             {tx('Recent Events')}
           </h2>
-          <span className="text-xs text-[rgba(245,245,247,0.35)]">
+          <span className="text-xs text-muted-foreground">
             {tx('Showing {{count}} of {{count2}}', { count: Math.min(recentEvents.length, EVENTS_LIMIT), count2: events.length })}
           </span>
         </div>
 
         {recentEvents.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-sm text-[rgba(245,245,247,0.6)]">
+            <p className="text-sm text-muted-foreground">
               {tx('No events recorded yet')}
             </p>
           </div>
@@ -370,7 +370,7 @@ export default function NewsletterAnalytics() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-start text-xs font-medium text-[rgba(245,245,247,0.35)] uppercase tracking-wider">
+                <tr className="text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   <th scope="col" className="px-4 py-3">{tx('Event')}</th>
                   <th scope="col" className="px-4 py-3">{tx('Subscriber ID')}</th>
                   <th scope="col" className="px-4 py-3">{tx('Details')}</th>
@@ -394,20 +394,20 @@ export default function NewsletterAnalytics() {
                       <td className="px-4 py-3">
                         <EventBadge type={event.event_type} />
                       </td>
-                      <td className="px-4 py-3 text-sm text-[rgba(245,245,247,0.6)] font-mono">
+                      <td className="px-4 py-3 text-sm text-muted-foreground font-mono">
                         #{event.subscriber_id}
                       </td>
-                      <td className="px-4 py-3 text-sm text-[rgba(245,245,247,0.6)] max-w-xs truncate">
+                      <td className="px-4 py-3 text-sm text-muted-foreground max-w-xs truncate">
                         {clickUrl ? (
                           <span className="inline-flex items-center gap-1 text-primary">
                             <LinkIcon className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">{clickUrl}</span>
                           </span>
                         ) : (
-                          <span className="text-[rgba(245,245,247,0.35)]">\u2014</span>
+                          <span className="text-muted-foreground">\u2014</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-[rgba(245,245,247,0.35)] text-end whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-muted-foreground text-end whitespace-nowrap">
                         {formatTimestamp(event.created_at)}
                       </td>
                     </tr>
@@ -422,14 +422,14 @@ export default function NewsletterAnalytics() {
       {/* ----------------------------------------------------------------- */}
       {/* Link Performance / Click Map                                      */}
       {/* ----------------------------------------------------------------- */}
-      <div className="bg-muted border border-foreground/[0.08] rounded-2xl p-6">
-        <h2 className="text-lg font-semibold text-[rgba(245,245,247,0.92)] mb-5">
+      <div className="bg-muted border border-border rounded-2xl p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-5">
           {tx('Link Performance')}
         </h2>
 
         {linkPerformance.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-sm text-[rgba(245,245,247,0.6)]">
+            <p className="text-sm text-muted-foreground">
               {tx('No link clicks recorded yet')}
             </p>
           </div>
@@ -444,11 +444,11 @@ export default function NewsletterAnalytics() {
               return (
                 <div key={link.url} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-sm text-[rgba(245,245,247,0.6)] truncate flex items-center gap-1.5 min-w-0">
-                      <LinkIcon className="h-3.5 w-3.5 text-[rgba(245,245,247,0.35)] shrink-0" />
+                    <span className="text-sm text-muted-foreground truncate flex items-center gap-1.5 min-w-0">
+                      <LinkIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{link.url}</span>
                     </span>
-                    <span className="text-sm font-semibold text-[rgba(245,245,247,0.92)] shrink-0">
+                    <span className="text-sm font-semibold text-foreground shrink-0">
                       {formatNumber(link.count)} {link.count === 1 ? tx('click') : tx('clicks')}
                     </span>
                   </div>

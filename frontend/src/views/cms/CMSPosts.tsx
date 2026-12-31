@@ -106,7 +106,7 @@ export default function CMSPosts() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">{tx('Posts')}</h1>
+          <h1 className="text-2xl font-bold text-foreground">{tx('Posts')}</h1>
           <p className="text-foreground/60 mt-1">
             {tx('{{total}} post{{s}} total', { total, s: total !== 1 ? 's' : '' })}
           </p>
@@ -114,7 +114,7 @@ export default function CMSPosts() {
         {hasPermission('create_post') && (
           <Link
             to="/cms/posts/new"
-            className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium transition-colors"
           >
             <PlusIcon className="w-5 h-5" />
             {tx('New Post')}
@@ -126,7 +126,7 @@ export default function CMSPosts() {
       <div className="flex flex-col sm:flex-row gap-4">
         {/* Search */}
         <div className="relative flex-1">
-          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
             type="text"
             value={search}
@@ -135,13 +135,13 @@ export default function CMSPosts() {
               setFilters((f) => ({ ...f, page: 1 }));
             }}
             placeholder={tx('Search posts...')}
-            className="w-full ps-7 pe-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/40 focus:outline-none focus:border-purple-500/50"
+            className="w-full ps-7 pe-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/40 focus:outline-none focus:border-primary/50"
           />
         </div>
 
         {/* Status Filter */}
         <div className="relative">
-          <FunnelIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
+          <FunnelIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <select
             value={filters.status_filter || ''}
             onChange={(e) =>
@@ -151,10 +151,10 @@ export default function CMSPosts() {
                 page: 1,
               }))
             }
-            className="ps-7 pe-7 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white appearance-none focus:outline-none focus:border-purple-500/50"
+            className="ps-7 pe-7 py-2.5 bg-card border border-border rounded-lg text-foreground appearance-none focus:outline-none focus:border-primary/50"
           >
             {STATUS_FILTERS.map((s) => (
-              <option key={s.value} value={s.value} className="bg-neutral-900">
+              <option key={s.value} value={s.value} className="bg-card">
                 {tx(s.label)}
               </option>
             ))}
@@ -163,18 +163,18 @@ export default function CMSPosts() {
       </div>
 
       {/* Posts Table */}
-      <div className="rounded-2xl bg-foreground/5 border border-foreground/10 overflow-hidden">
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
+            <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
           </div>
         ) : posts.length === 0 ? (
           <div className="text-center py-20">
-            <DocumentTextIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
+            <DocumentTextIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-foreground/60 mb-4">{tx('No posts found')}</p>
             <Link
               to="/cms/posts/new"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-colors"
             >
               <PlusIcon className="w-4 h-4" />
               {tx('Create your first post')}
@@ -183,7 +183,7 @@ export default function CMSPosts() {
         ) : (
           <>
             {/* Table Header */}
-            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b border-foreground/10 text-xs font-medium text-foreground/50 uppercase tracking-wider">
+            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b border-foreground/10 text-xs font-medium text-muted-foreground uppercase tracking-wider">
               <div className="col-span-5">{tx('Title')}</div>
               <div className="col-span-2">{tx('Status')}</div>
               <div className="col-span-2">{tx('Author')}</div>
@@ -205,16 +205,16 @@ export default function CMSPosts() {
                     {/* Title */}
                     <div className="col-span-5 flex items-center gap-3 min-w-0">
                       <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <DocumentTextIcon className="w-5 h-5 text-purple-400" />
+                        <DocumentTextIcon className="w-5 h-5 text-primary" />
                       </div>
                       <div className="min-w-0">
                         <Link
                           to={`/cms/posts/${post.id}`}
-                          className="text-white font-medium hover:text-purple-400 transition-colors truncate block"
+                          className="text-foreground font-medium hover:text-primary transition-colors truncate block"
                         >
                           {post.title}
                         </Link>
-                        <p className="text-xs text-foreground/40 truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           /{post.slug} &middot; {tx(post.content_type.replace('_', ' '))}
                           {post.is_featured && tx(' • Featured')}
                         </p>
@@ -245,14 +245,14 @@ export default function CMSPosts() {
                       {quickAction && (
                         <button
                           onClick={quickAction.action}
-                          className="px-3 py-1.5 text-xs font-medium bg-purple-500/20 text-purple-400 rounded-lg hover:bg-purple-500/30 transition-colors"
+                          className="px-3 py-1.5 text-xs font-medium bg-primary/10 text-primary rounded-lg hover:bg-primary/30 transition-colors"
                         >
                           {tx(quickAction.label)}
                         </button>
                       )}
                       <button
                         onClick={() => navigate(`/cms/posts/${post.id}`)}
-                        className="p-1.5 text-foreground/40 hover:text-white transition-colors"
+                        className="p-1.5 text-muted-foreground hover:text-foreground transition-colors"
                         title={tx('Edit')}
                       >
                         <PencilSquareIcon className="w-4 h-4" />
@@ -260,7 +260,7 @@ export default function CMSPosts() {
                       {hasPermission('delete_any_post') && (
                         <button
                           onClick={() => setDeleteConfirm(post.id)}
-                          className="p-1.5 text-foreground/40 hover:text-red-400 transition-colors"
+                          className="p-1.5 text-muted-foreground hover:text-danger transition-colors"
                           title={tx('Delete')}
                         >
                           <TrashIcon className="w-4 h-4" />
@@ -278,21 +278,21 @@ export default function CMSPosts() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-foreground/50">
+          <p className="text-sm text-muted-foreground">
             {tx('Page {{page}} of {{totalPages}}', { page: filters.page, totalPages })}
           </p>
           <div className="flex gap-2">
             <button
               onClick={() => setFilters((f) => ({ ...f, page: (f.page || 1) - 1 }))}
               disabled={filters.page === 1}
-              className="px-3 py-1.5 text-sm bg-foreground/5 border border-foreground/10 rounded-lg text-foreground/60 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-sm bg-card border border-border rounded-lg text-foreground/60 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {tx('Previous')}
             </button>
             <button
               onClick={() => setFilters((f) => ({ ...f, page: (f.page || 1) + 1 }))}
               disabled={filters.page === totalPages}
-              className="px-3 py-1.5 text-sm bg-foreground/5 border border-foreground/10 rounded-lg text-foreground/60 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-sm bg-card border border-border rounded-lg text-foreground/60 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {tx('Next')}
             </button>
@@ -303,7 +303,7 @@ export default function CMSPosts() {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete Post')}</h3>
             <p className="text-foreground/60 mb-6">
               {tx('Are you sure you want to delete this post? This action cannot be undone.')}
@@ -311,14 +311,14 @@ export default function CMSPosts() {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
+                className="px-4 py-2 text-foreground/60 hover:text-foreground transition-colors"
               >
                 {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-danger hover:bg-danger/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>

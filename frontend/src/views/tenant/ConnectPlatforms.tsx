@@ -6,6 +6,7 @@
  * Supports OAuth connect/disconnect for ad platforms.
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { useState, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import {
@@ -40,13 +41,13 @@ const statusConfig = {
   connected: {
     icon: CheckCircleIcon,
     color: 'text-success',
-    bgColor: 'bg-emerald-500/15',
-    borderColor: 'border-emerald-500/30',
+    bgColor: 'bg-success/15',
+    borderColor: 'border-success/30',
     label: 'Connected',
   },
   disconnected: {
     icon: XCircleIcon,
-    color: 'text-foreground/40',
+    color: 'text-muted-foreground',
     bgColor: 'bg-foreground/5',
     borderColor: 'border-foreground/10',
     label: 'Not Connected',
@@ -54,15 +55,15 @@ const statusConfig = {
   expired: {
     icon: ExclamationTriangleIcon,
     color: 'text-warning',
-    bgColor: 'bg-amber-500/15',
-    borderColor: 'border-amber-500/30',
+    bgColor: 'bg-warning/15',
+    borderColor: 'border-warning/30',
     label: 'Token Expired',
   },
   error: {
     icon: XCircleIcon,
     color: 'text-danger',
-    bgColor: 'bg-red-500/15',
-    borderColor: 'border-red-500/30',
+    bgColor: 'bg-danger/15',
+    borderColor: 'border-danger/30',
     label: 'Connection Error',
   },
 }
@@ -208,9 +209,9 @@ export default function ConnectPlatforms() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-sm">
-            <span className="text-emerald-400 font-semibold">{connectedCount}</span>
-            <span className="text-foreground/40">{tx('/{{totalPlatforms}} connected', { totalPlatforms })}</span>
+          <div className="px-3 py-1.5 rounded-lg bg-success/10 border border-success/20 text-sm">
+            <span className="text-success font-semibold">{connectedCount}</span>
+            <span className="text-muted-foreground">{tx('/{{totalPlatforms}} connected', { totalPlatforms })}</span>
           </div>
         </div>
       </div>
@@ -218,13 +219,13 @@ export default function ConnectPlatforms() {
       {/* Search + Category Filter */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground/30" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tx('Search integrations...')}
-            className="w-full ps-7 pe-4 py-2.5 rounded-xl border border-foreground/10 bg-foreground/[0.02] text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-colors"
+            className="w-full ps-7 pe-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-colors"
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -234,7 +235,7 @@ export default function ConnectPlatforms() {
               'px-3 py-2 rounded-lg text-xs font-medium transition-colors',
               selectedCategory === 'all'
                 ? 'bg-primary text-primary-foreground'
-                : 'bg-foreground/5 text-foreground/50 hover:text-foreground/80 hover:bg-foreground/10 border border-foreground/10'
+                : 'bg-foreground/5 text-muted-foreground hover:text-foreground/80 hover:bg-foreground/10 border border-foreground/10'
             )}
           >
             {tx('All')}
@@ -247,7 +248,7 @@ export default function ConnectPlatforms() {
                 'px-3 py-2 rounded-lg text-xs font-medium transition-colors',
                 selectedCategory === cat
                   ? 'bg-primary text-primary-foreground'
-                  : 'bg-foreground/5 text-foreground/50 hover:text-foreground/80 hover:bg-foreground/10 border border-foreground/10'
+                  : 'bg-foreground/5 text-muted-foreground hover:text-foreground/80 hover:bg-foreground/10 border border-foreground/10'
               )}
             >
               {tx(categoryLabels[cat])}
@@ -263,7 +264,7 @@ export default function ConnectPlatforms() {
 
         return (
           <div key={cat}>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground/50 mb-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">
               {tx(categoryLabels[cat])}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -280,7 +281,7 @@ export default function ConnectPlatforms() {
                     className={cn(
                       'group relative rounded-xl border transition-colors cursor-pointer hover:border-foreground/20',
                       status === 'connected'
-                        ? 'border-emerald-500/20 bg-emerald-500/[0.03]'
+                        ? 'border-success/20 bg-success/[0.03]'
                         : 'border-foreground/8 bg-foreground/[0.02] hover:bg-foreground/[0.04]'
                     )}
                     onClick={() => setSelectedPlatform(platform)}
@@ -288,12 +289,10 @@ export default function ConnectPlatforms() {
                     <div className="p-5">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
-                          <div className={cn('h-11 w-11 rounded-lg bg-gradient-to-br flex items-center justify-center shrink-0', platform.color)}>
-                            <span className="text-sm font-bold text-white">{platform.icon}</span>
-                          </div>
+                          <PlatformLogo platform={platform.name} fallback={platform.icon} className="h-[44px] w-[44px] text-sm" />
                           <div>
                             <h3 className="font-semibold text-sm">{tx(platform.name)}</h3>
-                            <p className="text-xs text-foreground/40">{tx(platform.subtitle)}</p>
+                            <p className="text-xs text-muted-foreground">{tx(platform.subtitle)}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -308,14 +307,14 @@ export default function ConnectPlatforms() {
 
                       {/* Credential count + auth method */}
                       <div className="flex items-center gap-3 mt-3">
-                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-foreground/5 text-foreground/40 border border-foreground/8">
+                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-foreground/5 text-muted-foreground border border-foreground/8">
                           {tx('{{count}} required fields', { count: platform.credentials.filter((c) => c.required).length })}
                         </span>
-                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-foreground/5 text-foreground/40 border border-foreground/8">
+                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-foreground/5 text-muted-foreground border border-foreground/8">
                           {platform.authMethod === 'oauth' ? tx('OAuth') : platform.authMethod === 'oauth+api-key' ? tx('OAuth + API') : platform.authMethod === 'webhook' ? tx('Webhook') : tx('API Key')}
                         </span>
                         {platform.capiEvents && platform.capiEvents.length > 0 && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-success/10 text-success border border-success/20">
                             {tx('CAPI')}
                           </span>
                         )}
@@ -323,7 +322,7 @@ export default function ConnectPlatforms() {
 
                       {/* Connected info for OAuth platforms */}
                       {isOAuth && status === 'connected' && connInfo && (
-                        <div className="flex items-center gap-4 mt-3 pt-3 border-t border-foreground/5 text-xs text-foreground/40">
+                        <div className="flex items-center gap-4 mt-3 pt-3 border-t border-foreground/5 text-xs text-muted-foreground">
                           <span>{tx('Accounts:')} <span className="text-foreground/70 font-medium">{connInfo.accountCount}</span></span>
                           <span>{tx('Since:')} <span className="text-foreground/70 font-medium">{connInfo.connectedAt || '—'}</span></span>
                         </div>
@@ -343,7 +342,7 @@ export default function ConnectPlatforms() {
                               </button>
                               <button
                                 onClick={() => handleDisconnect(platform.id)}
-                                className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg text-red-400 hover:bg-red-500/10 transition-colors"
+                                className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg text-danger hover:bg-danger/10 transition-colors"
                               >
                                 {tx('Disconnect')}
                               </button>
@@ -352,7 +351,7 @@ export default function ConnectPlatforms() {
                             <button
                               onClick={() => handleConnect(platform.id)}
                               disabled={connecting === platform.id}
-                              className="flex items-center gap-1.5 px-4 py-1.5 text-xs rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                              className="flex items-center gap-1.5 px-4 py-1.5 text-xs rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
                             >
                               {connecting === platform.id ? (
                                 <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
@@ -375,24 +374,24 @@ export default function ConnectPlatforms() {
 
       {/* Empty state */}
       {filteredPlatforms.length === 0 && (
-        <div className="text-center py-12 text-foreground/40">
+        <div className="text-center py-12 text-muted-foreground">
           <MagnifyingGlassIcon className="h-7 w-7 mx-auto mb-3 opacity-30" />
           <p className="text-sm">{tx('No integrations match your search.')}</p>
         </div>
       )}
 
       {/* Feature Support Matrix */}
-      <div className="rounded-xl border border-foreground/10 bg-foreground/[0.02] p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <h3 className="font-semibold mb-4">{tx('Ad Platform Feature Matrix')}</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-foreground/10 text-start">
-                <th className="pb-3 font-medium text-foreground/50">{tx('Feature')}</th>
-                <th className="pb-3 font-medium text-foreground/50 text-center">{tx('Meta')}</th>
-                <th className="pb-3 font-medium text-foreground/50 text-center">{tx('Google')}</th>
-                <th className="pb-3 font-medium text-foreground/50 text-center">{tx('TikTok')}</th>
-                <th className="pb-3 font-medium text-foreground/50 text-center">{tx('Snapchat')}</th>
+                <th className="pb-3 font-medium text-muted-foreground">{tx('Feature')}</th>
+                <th className="pb-3 font-medium text-muted-foreground text-center">{tx('Meta')}</th>
+                <th className="pb-3 font-medium text-muted-foreground text-center">{tx('Google')}</th>
+                <th className="pb-3 font-medium text-muted-foreground text-center">{tx('TikTok')}</th>
+                <th className="pb-3 font-medium text-muted-foreground text-center">{tx('Snapchat')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-foreground/5">
@@ -411,9 +410,9 @@ export default function ConnectPlatforms() {
                   {(platforms as (boolean | string)[]).map((v, j) => (
                     <td key={j} className="py-2.5 text-center">
                       {v === true ? (
-                        <span className="text-emerald-400 font-bold">&#10003;</span>
+                        <span className="text-success font-bold">&#10003;</span>
                       ) : (
-                        <span className="text-amber-400/70 text-xs font-medium">{tx('Planned')}</span>
+                        <span className="text-warning text-xs font-medium">{tx('Planned')}</span>
                       )}
                     </td>
                   ))}
@@ -425,9 +424,9 @@ export default function ConnectPlatforms() {
       </div>
 
       {/* Security info */}
-      <div className="rounded-xl border border-foreground/10 bg-foreground/[0.02] p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <h3 className="font-semibold mb-2">{tx('Security & Data Handling')}</h3>
-        <ul className="space-y-2 text-sm text-foreground/50">
+        <ul className="space-y-2 text-sm text-muted-foreground">
           <li>{tx('• OAuth tokens are AES-256 encrypted at rest and auto-refreshed before expiry')}</li>
           <li>{tx('• All PII data (emails, phone numbers) is SHA-256 hashed before sending to any platform')}</li>
           <li>{tx('• API keys and secrets are encrypted with Fernet symmetric encryption')}</li>

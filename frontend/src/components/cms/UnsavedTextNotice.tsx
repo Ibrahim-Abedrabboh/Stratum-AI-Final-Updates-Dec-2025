@@ -11,13 +11,13 @@ export function UnsavedTextNotice({ unsaved }: { unsaved: UnsavedText }) {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
+      className="flex flex-wrap items-center justify-between gap-3 border-b border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning"
     >
       <span>{tx('We brought back your unsaved text from {{time}}. It is not saved yet.', { time })}</span>
       <button
         type="button"
         onClick={unsaved.discard}
-        className="font-medium underline underline-offset-2 hover:text-white"
+        className="font-medium underline underline-offset-2 hover:text-foreground"
       >
         {tx('Discard it')}
       </button>

@@ -170,15 +170,15 @@ describe('ConnectorStatusCard', () => {
     expect(onConnect).toHaveBeenCalledOnce();
   });
 
-  it('renders platform initial when no custom icon provided', () => {
-    render(
+  it('renders the platform logo when no custom icon provided', () => {
+    const { container } = render(
       <ConnectorStatusCard
         platform="Meta Ads"
         status="connected"
         health="healthy"
       />
     );
-    expect(screen.getByText('M')).toBeInTheDocument();
+    expect(container.querySelector('svg path[fill="#FFFFFF"]')).toBeInTheDocument();
   });
 
   it('renders custom platform icon when provided', () => {

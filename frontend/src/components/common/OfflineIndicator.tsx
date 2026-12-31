@@ -51,8 +51,8 @@ export function OfflineIndicator({ className }: OfflineIndicatorProps) {
         'text-sm font-medium shadow-lg',
         'animate-slide-in-from-bottom',
         isOnline
-          ? 'bg-green-500/90 text-white backdrop-blur-sm'
-          : 'bg-red-500/90 text-white backdrop-blur-sm',
+          ? 'bg-success/90 text-white backdrop-blur-sm'
+          : 'bg-danger/90 text-white backdrop-blur-sm',
         className
       )}
     >

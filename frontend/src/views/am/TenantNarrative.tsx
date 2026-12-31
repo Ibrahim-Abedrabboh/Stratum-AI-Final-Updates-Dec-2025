@@ -141,7 +141,7 @@ export default function TenantNarrative() {
         <div className="flex items-center gap-4">
           <Link
             to="/dashboard/am/portfolio"
-            className="p-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
+            className="p-2 rounded-lg bg-surface-secondary border border-border text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeftIcon className="rtl-flip w-5 h-5" />
           </Link>
@@ -159,7 +159,7 @@ export default function TenantNarrative() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleScheduleCall}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-border text-muted-foreground hover:text-foreground transition-colors"
           >
             <CalendarIcon className="w-4 h-4" />
             {tx('Schedule Call')}
@@ -167,7 +167,7 @@ export default function TenantNarrative() {
           <button
             data-tour="export-pdf"
             onClick={handleExportPDF}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
             {tx('Export PDF')}
@@ -260,7 +260,7 @@ export default function TenantNarrative() {
             {heldActions.map((action) => (
               <div
                 key={action.id}
-                className="flex items-start gap-3 p-4 rounded-xl bg-surface-secondary border border-foreground/10"
+                className="flex items-start gap-3 p-4 rounded-xl bg-surface-secondary border border-border"
               >
                 <div className="p-2 rounded-lg bg-warning/10">
                   <XCircleIcon className="w-5 h-5 text-warning" />

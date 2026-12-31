@@ -370,7 +370,7 @@ function AnomalyPanel() {
                         className={cn(
                           'text-xs px-2 py-0.5 rounded-full font-medium',
                           rc.impact === 'high'
-                            ? 'bg-danger/15 text-danger'
+                            ? 'bg-danger/10 text-danger'
                             : rc.impact === 'positive'
                               ? 'bg-success/15 text-success'
                               : 'bg-warning/15 text-warning'
@@ -390,7 +390,7 @@ function AnomalyPanel() {
                 <ul className="space-y-2">
                   {result.contributing_factors.map((f, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <ChevronDownIcon className="w-4 h-4 mt-0.5 text-muted-foreground/60 rotate-[-90deg]" />
+                      <ChevronDownIcon className="w-4 h-4 mt-0.5 text-muted-foreground rotate-[-90deg]" />
                       {tx(f)}
                     </li>
                   ))}
@@ -402,7 +402,7 @@ function AnomalyPanel() {
                 <div className="space-y-2">
                   {result.recommended_actions.map((a, i) => (
                     <div key={i} className="flex items-start gap-2">
-                      <div className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                      <div className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                         {i + 1}
                       </div>
                       <span className="text-sm text-foreground">{tx(a)}</span>

@@ -168,12 +168,12 @@ export default function WhatsAppManager() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-[#25D366] to-[#128C7E]">
+          <div className="p-2 rounded-xl bg-whatsapp text-primary-foreground">
             <ChatBubbleLeftRightIcon className="w-6 h-6 text-foreground" />
           </div>
           <h1 className="text-2xl font-bold">{tx('WhatsApp Business Manager')}</h1>
         </div>
-        <p className="text-gray-400">{tx('Manage contacts, templates, and broadcast campaigns')}</p>
+        <p className="text-muted-foreground">{tx('Manage contacts, templates, and broadcast campaigns')}</p>
       </div>
 
       {/* Tab Navigation */}
@@ -188,8 +188,8 @@ export default function WhatsAppManager() {
               className={cn(
                 'flex items-center gap-2 px-4 py-3 rounded-xl transition-colors whitespace-nowrap',
                 isActive
-                  ? 'bg-gradient-to-r from-[#25D366] to-[#128C7E] text-foreground shadow-lg shadow-[#25D366]/20'
-                  : 'bg-muted/50 text-gray-400 hover:text-foreground hover:bg-card border border-foreground/5'
+                  ? 'bg-whatsapp text-primary-foreground  shadow-lg shadow-success/20'
+                  : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-card border border-foreground/5'
               )}
             >
               <Icon className="w-5 h-5" />
@@ -220,9 +220,12 @@ function OverviewDashboard({
   stats: typeof emptyStats;
   onNavigate: (tab: TabId) => void;
 }) {
-  const deliveryRate = ((stats.messagesDelivered / stats.messagesSent) * 100).toFixed(1);
-  const readRate = ((stats.messagesRead / stats.messagesDelivered) * 100).toFixed(1);
-  const optInRate = ((stats.optedIn / stats.totalContacts) * 100).toFixed(1);
+  // Nothing to divide by means no rate yet, not 0%.
+  const rate = (part: number, whole: number) =>
+    whole > 0 ? ((part / whole) * 100).toFixed(1) : null;
+  const deliveryRate = rate(stats.messagesDelivered, stats.messagesSent);
+  const readRate = rate(stats.messagesRead, stats.messagesDelivered);
+  const optInRate = rate(stats.optedIn, stats.totalContacts);
 
   return (
     <div className="space-y-6">
@@ -231,7 +234,9 @@ function OverviewDashboard({
         <StatCard
           title={tx('Total Contacts')}
           value={stats.totalContacts.toLocaleString()}
-          subtitle={tx('{{rate}}% opted in', { rate: optInRate })}
+          subtitle={
+            optInRate === null ? tx('No data yet') : tx('{{rate}}% opted in', { rate: optInRate })
+          }
           icon={UserGroupIcon}
           color="cyan"
           onClick={() => onNavigate('contacts')}
@@ -247,7 +252,11 @@ function OverviewDashboard({
         <StatCard
           title={tx('Messages Sent')}
           value={stats.messagesSent.toLocaleString()}
-          subtitle={tx('{{rate}}% delivered', { rate: deliveryRate })}
+          subtitle={
+            deliveryRate === null
+              ? tx('No data yet')
+              : tx('{{rate}}% delivered', { rate: deliveryRate })
+          }
           icon={PaperAirplaneIcon}
           color="green"
           onClick={() => onNavigate('messages')}
@@ -288,42 +297,42 @@ function OverviewDashboard({
       </div>
 
       {/* Message Stats */}
-      <div className="bg-muted/50 rounded-2xl border border-foreground/5 p-6">
+      <div className="bg-card rounded-2xl border border-border p-6">
         <h3 className="text-lg font-semibold mb-4">{tx('Message Delivery Performance')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-400">{tx('Delivery Rate')}</span>
-              <span className="text-success font-medium">{deliveryRate}%</span>
+              <span className="text-muted-foreground">{tx('Delivery Rate')}</span>
+              <span className="text-success font-medium">{deliveryRate === null ? '—' : `${deliveryRate}%`}</span>
             </div>
-            <div className="h-2 bg-card rounded-full overflow-hidden">
+            <div className="h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#25D366] to-[#128C7E] rounded-full"
-                style={{ width: `${deliveryRate}%` }}
+                className="h-full bg-whatsapp rounded-full"
+                style={{ width: `${deliveryRate ?? 0}%` }}
               />
             </div>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-400">{tx('Read Rate')}</span>
-              <span className="text-cyan-400 font-medium">{readRate}%</span>
+              <span className="text-muted-foreground">{tx('Read Rate')}</span>
+              <span className="text-info font-medium">{readRate === null ? '—' : `${readRate}%`}</span>
             </div>
-            <div className="h-2 bg-card rounded-full overflow-hidden">
+            <div className="h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-cyan-500 rounded-full"
-                style={{ width: `${readRate}%` }}
+                className="h-full bg-info rounded-full"
+                style={{ width: `${readRate ?? 0}%` }}
               />
             </div>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-400">{tx('Opt-in Rate')}</span>
-              <span className="text-purple-400 font-medium">{optInRate}%</span>
+              <span className="text-muted-foreground">{tx('Opt-in Rate')}</span>
+              <span className="text-primary font-medium">{optInRate === null ? '—' : `${optInRate}%`}</span>
             </div>
-            <div className="h-2 bg-card rounded-full overflow-hidden">
+            <div className="h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-purple-500 rounded-full"
-                style={{ width: `${optInRate}%` }}
+                className="h-full bg-primary rounded-full"
+                style={{ width: `${optInRate ?? 0}%` }}
               />
             </div>
           </div>
@@ -331,7 +340,7 @@ function OverviewDashboard({
       </div>
 
       {/* Template Status */}
-      <div className="bg-muted/50 rounded-2xl border border-foreground/5 p-6">
+      <div className="bg-card rounded-2xl border border-border p-6">
         <h3 className="text-lg font-semibold mb-4">{tx('Template Status')}</h3>
         <div className="space-y-3">
           <StatusRow
@@ -375,24 +384,24 @@ function StatCard({
   onClick: () => void;
 }) {
   const colorClasses = {
-    cyan: 'from-cyan-500/20 to-cyan-500/5 border-cyan-500/20',
-    purple: 'from-purple-500/20 to-purple-500/5 border-purple-500/20',
-    green: 'from-[#25D366]/20 to-[#25D366]/5 border-success/20',
-    orange: 'from-orange-500/20 to-orange-500/5 border-orange-500/20',
+    cyan: 'border-info/20',
+    purple: 'border-primary/20',
+    green: 'border-success/20',
+    orange: 'border-warning/20',
   };
 
   const iconColors = {
-    cyan: 'text-cyan-400',
-    purple: 'text-purple-400',
+    cyan: 'text-info',
+    purple: 'text-primary',
     green: 'text-success',
-    orange: 'text-orange-400',
+    orange: 'text-warning',
   };
 
   return (
     <button
       onClick={onClick}
       className={cn(
-        'bg-gradient-to-br rounded-2xl border p-6 text-start transition-transform transition-colors hover:scale-[1.02] hover:shadow-lg',
+        'rounded-2xl border border-border bg-card p-5 text-start transition-transform transition-colors',
         colorClasses[color]
       )}
     >
@@ -400,8 +409,8 @@ function StatCard({
         <Icon className={cn('w-6 h-6', iconColors[color])} />
       </div>
       <div className="text-3xl font-bold mb-1">{tx(value)}</div>
-      <div className="text-sm text-gray-400">{tx(title)}</div>
-      <div className="text-xs text-gray-500 mt-1">{tx(subtitle)}</div>
+      <div className="text-sm text-muted-foreground">{tx(title)}</div>
+      <div className="text-xs text-muted-foreground mt-1">{tx(subtitle)}</div>
     </button>
   );
 }
@@ -421,8 +430,8 @@ function QuickActionCard({
   color: 'cyan' | 'purple' | 'green';
 }) {
   const colorClasses = {
-    cyan: 'hover:border-cyan-500/30 group-hover:text-cyan-400',
-    purple: 'hover:border-purple-500/30 group-hover:text-purple-400',
+    cyan: 'hover:border-info/30 group-hover:text-info',
+    purple: 'hover:border-primary/30 group-hover:text-primary',
     green: 'hover:border-success/30 group-hover:text-success',
   };
 
@@ -430,13 +439,13 @@ function QuickActionCard({
     <button
       onClick={onClick}
       className={cn(
-        'group bg-muted/50 rounded-2xl border border-foreground/5 p-6 text-start transition-colors hover:bg-card',
+        'group bg-card rounded-2xl border border-border p-6 text-start transition-colors hover:bg-card',
         colorClasses[color]
       )}
     >
-      <Icon className="w-6 h-6 text-gray-400 group-hover:text-current transition-colors mb-4" />
+      <Icon className="w-6 h-6 text-muted-foreground group-hover:text-current transition-colors mb-4" />
       <h4 className="font-semibold mb-1">{tx(title)}</h4>
-      <p className="text-sm text-gray-500">{tx(description)}</p>
+      <p className="text-sm text-muted-foreground">{tx(description)}</p>
     </button>
   );
 }
@@ -454,16 +463,16 @@ function StatusRow({
   color: 'green' | 'yellow' | 'red';
 }) {
   const colorClasses = {
-    green: 'text-green-400',
-    yellow: 'text-yellow-400',
-    red: 'text-red-400',
+    green: 'text-success',
+    yellow: 'text-warning',
+    red: 'text-danger',
   };
 
   return (
     <div className="flex items-center justify-between py-2 border-b border-foreground/5 last:border-0">
       <div className="flex items-center gap-3">
         <Icon className={cn('w-5 h-5', colorClasses[color])} />
-        <span className="text-gray-300">{tx(label)}</span>
+        <span className="text-foreground">{tx(label)}</span>
       </div>
       <span className="font-medium">{tx(value)}</span>
     </div>

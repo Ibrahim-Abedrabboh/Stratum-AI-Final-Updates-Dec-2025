@@ -257,13 +257,13 @@ interface UpgradePromptProps {
 export function UpgradePrompt({ feature: _feature, requiredTier, className = '' }: UpgradePromptProps) {
   return (
     <div
-      className={`p-6 bg-gray-800/50 border border-orange-500/30 rounded-lg text-center ${className}`}
+      className={`p-6 bg-muted border border-warning/30 rounded-lg text-center ${className}`}
     >
-      <div className="text-orange-400 text-lg font-semibold mb-2">{tx('Upgrade Required')}</div>
-      <p className="text-gray-400 mb-4">{tx('This feature requires {{requiredTier}} tier.', { requiredTier: tx(requiredTier) || tx('a higher') })}</p>
+      <div className="text-warning text-lg font-semibold mb-2">{tx('Upgrade Required')}</div>
+      <p className="text-muted-foreground mb-4">{tx('This feature requires {{requiredTier}} tier.', { requiredTier: tx(requiredTier) || tx('a higher') })}</p>
       <a
         href="/settings/billing"
-        className="inline-block px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors"
+        className="inline-block px-4 py-2 bg-warning hover:bg-warning/90 text-primary-foreground rounded-lg transition-colors"
       >
         {tx('Upgrade Now')}
       </a>

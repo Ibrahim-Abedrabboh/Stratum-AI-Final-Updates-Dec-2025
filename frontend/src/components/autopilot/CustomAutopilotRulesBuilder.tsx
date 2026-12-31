@@ -902,7 +902,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
               >
                 <div
                   className={cn(
-                    'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                    'absolute w-4 h-4 rounded-full bg-card top-1 transition-colors',
                     formData.schedule.enabled ? 'start-[28px]' : 'start-1'
                   )}
                 />
@@ -995,14 +995,14 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
         {/* Safety & Trust Tab */}
         {activeTab === 'safety' && (
           <div className="space-y-6">
-            <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+            <div className="p-4 rounded-lg bg-warning/10 border border-warning/20">
               <div className="flex items-start gap-3">
-                <Shield className="w-5 h-5 text-amber-500 mt-0.5" />
+                <Shield className="w-5 h-5 text-warning mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-amber-700 dark:text-amber-400">
+                  <h4 className="font-medium text-warning">
                     {tx('Trust-Gated Execution')}
                   </h4>
-                  <p className="text-sm text-amber-600 dark:text-amber-300 mt-1">
+                  <p className="text-sm text-warning mt-1">
                     {tx('Actions are only executed when signal health meets the threshold. This protects against automation during data quality issues.')}
                   </p>
                 </div>
@@ -1030,7 +1030,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
               >
                 <div
                   className={cn(
-                    'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                    'absolute w-4 h-4 rounded-full bg-card top-1 transition-colors',
                     formData.trustGate.enabled ? 'start-[28px]' : 'start-1'
                   )}
                 />
@@ -1061,8 +1061,8 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                   />
                   <div className="flex justify-between text-xs text-muted-foreground mt-1">
                     <span>{tx('0 (No check)')}</span>
-                    <span className="text-amber-500">{tx('40 (Hold)')}</span>
-                    <span className="text-green-500">{tx('70 (Pass)')}</span>
+                    <span className="text-warning">{tx('40 (Hold)')}</span>
+                    <span className="text-success">{tx('70 (Pass)')}</span>
                     <span>100</span>
                   </div>
                 </div>
@@ -1091,7 +1091,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                   >
                     <div
                       className={cn(
-                        'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                        'absolute w-4 h-4 rounded-full bg-card top-1 transition-colors',
                         formData.trustGate.requireApproval ? 'start-[20px]' : 'start-1'
                       )}
                     />
@@ -1122,7 +1122,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
                   >
                     <div
                       className={cn(
-                        'absolute w-4 h-4 rounded-full bg-white top-1 transition-colors',
+                        'absolute w-4 h-4 rounded-full bg-card top-1 transition-colors',
                         formData.trustGate.dryRunFirst ? 'start-[20px]' : 'start-1'
                       )}
                     />
@@ -1156,7 +1156,7 @@ export function CustomAutopilotRulesBuilder({ rule, onSave, onCancel, isLoading 
           <button
             onClick={handleSubmit}
             disabled={isLoading || !formData.name}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />

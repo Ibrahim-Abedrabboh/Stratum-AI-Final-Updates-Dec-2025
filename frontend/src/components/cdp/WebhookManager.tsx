@@ -238,7 +238,7 @@ function WebhookForm({ webhook, onSave, onCancel }: WebhookFormProps) {
         <button
           onClick={handleSubmit}
           disabled={!isValid || isLoading}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {webhook ? tx('Update Webhook') : tx('Create Webhook')}
@@ -327,8 +327,8 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
             className={cn(
               'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               webhook.is_active
-                ? 'bg-green-500/10 text-green-500 hover:bg-green-500/20'
-                : 'bg-gray-500/10 text-gray-500 hover:bg-gray-500/20'
+                ? 'bg-success/10 text-success hover:bg-success/20'
+                : 'bg-muted-foreground/10 text-muted-foreground hover:bg-muted-foreground/20'
             )}
           >
             {webhook.is_active ? tx('Active') : tx('Inactive')}
@@ -346,7 +346,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
           <button
             onClick={handleTest}
             disabled={testMutation.isPending}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors"
           >
             {testMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -360,13 +360,13 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
           <div
             className={cn(
               'p-3 rounded-lg flex items-center gap-3',
-              testResult.success ? 'bg-green-500/10' : 'bg-red-500/10'
+              testResult.success ? 'bg-success/10' : 'bg-danger/10'
             )}
           >
             {testResult.success ? (
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
+              <CheckCircle2 className="w-5 h-5 text-success" />
             ) : (
-              <XCircle className="w-5 h-5 text-red-500" />
+              <XCircle className="w-5 h-5 text-danger" />
             )}
             <div>
               <div className="font-medium">
@@ -418,7 +418,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
             className="p-2 rounded-md hover:bg-muted transition-colors"
           >
             {copiedSecret ? (
-              <CheckCircle2 className="w-4 h-4 text-green-500" />
+              <CheckCircle2 className="w-4 h-4 text-success" />
             ) : (
               <Copy className="w-4 h-4" />
             )}
@@ -456,7 +456,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <div className="text-sm text-muted-foreground">{tx('Last Success')}</div>
-          <div className="font-semibold text-green-500">
+          <div className="font-semibold text-success">
             {webhook.last_success_at
               ? new Date(webhook.last_success_at).toLocaleDateString(dateLocale())
               : tx('Never')}
@@ -464,7 +464,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <div className="text-sm text-muted-foreground">{tx('Last Failure')}</div>
-          <div className="font-semibold text-red-500">
+          <div className="font-semibold text-danger">
             {webhook.last_failure_at
               ? new Date(webhook.last_failure_at).toLocaleDateString(dateLocale())
               : tx('Never')}
@@ -472,7 +472,7 @@ function WebhookDetail({ webhook, onBack, onRefresh }: WebhookDetailProps) {
         </div>
         <div className="p-4 rounded-xl border bg-card">
           <div className="text-sm text-muted-foreground">{tx('Failure Count')}</div>
-          <div className={cn('font-semibold', webhook.failure_count > 0 ? 'text-amber-500' : '')}>
+          <div className={cn('font-semibold', webhook.failure_count > 0 ? 'text-warning' : '')}>
             {webhook.failure_count}
           </div>
         </div>
@@ -544,15 +544,15 @@ export function WebhookManager() {
 
   const getStatusIndicator = (webhook: CDPWebhook) => {
     if (!webhook.is_active) {
-      return <span className="w-2 h-2 rounded-full bg-gray-400" />;
+      return <span className="w-2 h-2 rounded-full bg-muted" />;
     }
     if (webhook.failure_count > 5) {
-      return <span className="w-2 h-2 rounded-full bg-red-500" />;
+      return <span className="w-2 h-2 rounded-full bg-danger" />;
     }
     if (webhook.failure_count > 0) {
-      return <span className="w-2 h-2 rounded-full bg-amber-500" />;
+      return <span className="w-2 h-2 rounded-full bg-warning" />;
     }
-    return <span className="w-2 h-2 rounded-full bg-green-500" />;
+    return <span className="w-2 h-2 rounded-full bg-success" />;
   };
 
   if (viewingWebhook) {
@@ -614,7 +614,7 @@ export function WebhookManager() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
           {tx('New Webhook')}
@@ -647,7 +647,7 @@ export function WebhookManager() {
           </p>
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             {tx('Create Webhook')}
@@ -691,7 +691,7 @@ export function WebhookManager() {
                       <span
                         className={cn(
                           'text-xs font-medium',
-                          webhook.is_active ? 'text-green-500' : 'text-gray-500'
+                          webhook.is_active ? 'text-success' : 'text-muted-foreground'
                         )}
                       >
                         {webhook.is_active ? tx('Active') : tx('Inactive')}
@@ -737,7 +737,7 @@ export function WebhookManager() {
                       </button>
                       <button
                         onClick={() => handleDelete(webhook.id)}
-                        className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-500 transition-colors"
+                        className="p-1.5 rounded-md hover:bg-danger/10 text-muted-foreground hover:text-danger transition-colors"
                         title={tx('Delete')}
                       >
                         <Trash2 className="w-4 h-4" />

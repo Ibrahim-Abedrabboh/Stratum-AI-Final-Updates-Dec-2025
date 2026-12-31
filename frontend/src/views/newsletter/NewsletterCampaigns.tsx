@@ -41,12 +41,12 @@ const STATUS_OPTIONS: { value: CampaignStatus | ''; label: string }[] = [
 ];
 
 const STATUS_BADGE_STYLES: Record<CampaignStatus, string> = {
-  draft: 'bg-gray-500/20 text-gray-400',
-  scheduled: 'bg-blue-500/20 text-blue-400',
-  sending: 'bg-amber-500/20 text-amber-400',
-  sent: 'bg-green-500/20 text-green-400',
-  paused: 'bg-orange-500/20 text-orange-400',
-  cancelled: 'bg-red-500/20 text-red-400',
+  draft: 'bg-muted-foreground/20 text-muted-foreground',
+  scheduled: 'bg-info/20 text-info',
+  sending: 'bg-warning/20 text-warning',
+  sent: 'bg-success/20 text-success',
+  paused: 'bg-warning/20 text-warning',
+  cancelled: 'bg-danger/20 text-danger',
 };
 
 // ---------------------------------------------------------------------------
@@ -82,17 +82,17 @@ function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <div className="rounded-2xl bg-muted p-4 mb-4">
-        <EnvelopeIcon className="h-7 w-7 text-[rgba(245,245,247,0.35)]" />
+        <EnvelopeIcon className="h-7 w-7 text-muted-foreground" />
       </div>
-      <h3 className="text-lg font-semibold text-[rgba(245,245,247,0.92)] mb-1">
+      <h3 className="text-lg font-semibold text-foreground mb-1">
         {tx('No campaigns yet')}
       </h3>
-      <p className="text-sm text-[rgba(245,245,247,0.6)] mb-6 max-w-sm">
+      <p className="text-sm text-muted-foreground mb-6 max-w-sm">
         {tx('Create your first email campaign to start reaching your audience.')}
       </p>
       <Link
         to="/dashboard/newsletter/campaigns/new"
-        className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-black font-semibold rounded-xl px-4 py-2 transition-colors"
+        className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full px-4 py-2 transition-colors"
       >
         <PlusIcon className="h-5 w-5" />
         {tx('New Campaign')}
@@ -173,10 +173,10 @@ export default function NewsletterCampaigns() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[rgba(245,245,247,0.92)]">{tx('Campaigns')}</h1>
+        <h1 className="text-2xl font-bold text-foreground">{tx('Campaigns')}</h1>
         <Link
           to="/dashboard/newsletter/campaigns/new"
-          className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-black font-semibold rounded-xl px-4 py-2 transition-colors"
+          className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full px-4 py-2 transition-colors"
         >
           <PlusIcon className="h-5 w-5" />
           {tx('New Campaign')}
@@ -189,8 +189,8 @@ export default function NewsletterCampaigns() {
           value={statusFilter ?? ''}
           onChange={(e) => handleStatusChange(e.target.value)}
           className={cn(
-            'bg-muted border border-foreground/[0.08] rounded-xl',
-            'px-4 py-2 text-sm text-[rgba(245,245,247,0.92)]',
+            'bg-muted border border-border rounded-xl',
+            'px-4 py-2 text-sm text-foreground',
             'focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50',
             'appearance-none cursor-pointer',
           )}
@@ -204,11 +204,11 @@ export default function NewsletterCampaigns() {
       </div>
 
       {/* Campaign Table */}
-      <div className="bg-muted border border-foreground/[0.08] rounded-2xl overflow-hidden">
+      <div className="bg-muted border border-border rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="text-start text-xs font-medium text-[rgba(245,245,247,0.35)] uppercase tracking-wider">
+              <tr className="text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 <th scope="col" className="px-6 py-4">{tx('Campaign')}</th>
                 <th scope="col" className="px-6 py-4">{tx('Status')}</th>
                 <th scope="col" className="px-6 py-4">{tx('Recipients')}</th>
@@ -240,10 +240,10 @@ export default function NewsletterCampaigns() {
                   >
                     {/* Campaign name + subject */}
                     <td className="px-6 py-4 max-w-xs">
-                      <div className="font-semibold text-[rgba(245,245,247,0.92)] truncate">
+                      <div className="font-semibold text-foreground truncate">
                         {campaign.name}
                       </div>
-                      <div className="text-sm text-[rgba(245,245,247,0.35)] truncate mt-0.5">
+                      <div className="text-sm text-muted-foreground truncate mt-0.5">
                         {campaign.subject}
                       </div>
                     </td>
@@ -254,17 +254,17 @@ export default function NewsletterCampaigns() {
                     </td>
 
                     {/* Recipients */}
-                    <td className="px-6 py-4 text-sm text-[rgba(245,245,247,0.6)]">
+                    <td className="px-6 py-4 text-sm text-muted-foreground">
                       {formatNumber(campaign.total_recipients)}
                     </td>
 
                     {/* Open Rate */}
-                    <td className="px-6 py-4 text-sm text-[rgba(245,245,247,0.6)]">
+                    <td className="px-6 py-4 text-sm text-muted-foreground">
                       {formatRate(campaign.total_opened, campaign.total_sent)}
                     </td>
 
                     {/* Click Rate */}
-                    <td className="px-6 py-4 text-sm text-[rgba(245,245,247,0.6)]">
+                    <td className="px-6 py-4 text-sm text-muted-foreground">
                       {formatRate(campaign.total_clicked, campaign.total_sent)}
                     </td>
 
@@ -275,7 +275,7 @@ export default function NewsletterCampaigns() {
                         {campaign.status === 'draft' && (
                           <Link
                             to={`/dashboard/newsletter/campaigns/${campaign.id}/edit`}
-                            className="p-2 rounded-lg text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] transition-colors"
+                            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06] transition-colors"
                             title={tx('Edit')}
                           >
                             <PencilIcon className="h-4 w-4" />
@@ -286,7 +286,7 @@ export default function NewsletterCampaigns() {
                         <button
                           onClick={() => handleDuplicate(campaign)}
                           disabled={duplicateCampaign.isPending}
-                          className="p-2 rounded-lg text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] transition-colors disabled:opacity-40"
+                          className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06] transition-colors disabled:opacity-40"
                           title={tx('Duplicate')}
                         >
                           <DocumentDuplicateIcon className="h-4 w-4" />
@@ -296,7 +296,7 @@ export default function NewsletterCampaigns() {
                         {campaign.status === 'sent' && (
                           <Link
                             to={`/dashboard/newsletter/campaigns/${campaign.id}/analytics`}
-                            className="p-2 rounded-lg text-[rgba(245,245,247,0.6)] hover:text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] transition-colors"
+                            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06] transition-colors"
                             title={tx('Analytics')}
                           >
                             <ChartBarIcon className="h-4 w-4" />
@@ -320,7 +320,7 @@ export default function NewsletterCampaigns() {
                           <button
                             onClick={() => handleDelete(campaign)}
                             disabled={deleteCampaign.isPending}
-                            className="p-2 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors disabled:opacity-40"
+                            className="p-2 rounded-lg text-danger hover:text-danger hover:bg-danger/10 transition-colors disabled:opacity-40"
                             title={tx('Delete')}
                           >
                             <TrashIcon className="h-4 w-4" />
@@ -337,7 +337,7 @@ export default function NewsletterCampaigns() {
         {/* Pagination */}
         {!isLoading && total > PAGE_SIZE && (
           <div className="flex items-center justify-between border-t border-foreground/[0.06] px-6 py-3">
-            <span className="text-sm text-[rgba(245,245,247,0.35)]">
+            <span className="text-sm text-muted-foreground">
               {tx('Showing {{offset}}–{{offset2}} of {{total}} campaigns', { offset: offset + 1, offset2: Math.min(offset + PAGE_SIZE, total), total: formatNumber(total) })}
             </span>
             <div className="flex items-center gap-2">
@@ -347,8 +347,8 @@ export default function NewsletterCampaigns() {
                 className={cn(
                   'px-3 py-1.5 text-sm rounded-lg border transition-colors',
                   hasPrevPage
-                    ? 'border-foreground/[0.08] text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] cursor-pointer'
-                    : 'border-foreground/[0.04] text-[rgba(245,245,247,0.2)] cursor-not-allowed',
+                    ? 'border-foreground/[0.08] text-foreground hover:bg-foreground/[0.06] cursor-pointer'
+                    : 'border-foreground/[0.04] text-muted-foreground cursor-not-allowed',
                 )}
               >
                 {tx('Previous')}
@@ -359,8 +359,8 @@ export default function NewsletterCampaigns() {
                 className={cn(
                   'px-3 py-1.5 text-sm rounded-lg border transition-colors',
                   hasNextPage
-                    ? 'border-foreground/[0.08] text-[rgba(245,245,247,0.92)] hover:bg-foreground/[0.06] cursor-pointer'
-                    : 'border-foreground/[0.04] text-[rgba(245,245,247,0.2)] cursor-not-allowed',
+                    ? 'border-foreground/[0.08] text-foreground hover:bg-foreground/[0.06] cursor-pointer'
+                    : 'border-foreground/[0.04] text-muted-foreground cursor-not-allowed',
                 )}
               >
                 {tx('Next')}

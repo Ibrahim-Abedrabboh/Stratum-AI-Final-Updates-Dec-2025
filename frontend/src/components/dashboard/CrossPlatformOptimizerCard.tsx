@@ -25,13 +25,13 @@ const strategyConfig = {
 };
 
 const actionConfig = {
-  scale: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', icon: TrendingUp },
-  reduce: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', icon: TrendingDown },
-  maintain: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', icon: Minus },
+  scale: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', icon: TrendingUp },
+  reduce: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', icon: TrendingDown },
+  maintain: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', icon: Minus },
 };
 
 function EfficiencyBar({ score }: { score: number }) {
-  const color = score >= 70 ? 'bg-emerald-500' : score >= 50 ? 'bg-amber-500' : 'bg-red-500';
+  const color = score >= 70 ? 'bg-success' : score >= 50 ? 'bg-warning' : 'bg-danger';
   return (
     <div className="flex items-center gap-2">
       <div className="w-16 h-1.5 rounded-full bg-muted/30 overflow-hidden">
@@ -46,7 +46,7 @@ function PlatformRow({ platform }: { platform: PlatformEfficiency }) {
   return (
     <div className="flex items-center gap-3 px-3 py-2 rounded-lg border bg-background">
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <span className="w-5 h-5 rounded-md bg-blue-50 border border-blue-200 flex items-center justify-center text-[9px] font-bold text-blue-600">
+        <span className="w-5 h-5 rounded-md bg-info/10 border border-info/30 flex items-center justify-center text-[9px] font-bold text-info">
           #{platform.efficiency_rank}
         </span>
         <span className="text-sm font-semibold text-foreground truncate">{platform.platform}</span>
@@ -90,7 +90,7 @@ function RecommendationRow({ rec }: { rec: PlatformRecommendation }) {
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
             ${rec.current_spend.toLocaleString()} → ${rec.recommended_spend.toLocaleString()}
-            <span className={cn('ms-1.5 font-semibold', rec.change_pct > 0 ? 'text-emerald-600' : rec.change_pct < 0 ? 'text-red-600' : 'text-muted-foreground')}>
+            <span className={cn('ms-1.5 font-semibold', rec.change_pct > 0 ? 'text-success' : rec.change_pct < 0 ? 'text-danger' : 'text-muted-foreground')}>
               {rec.change_pct > 0 ? ltrSign('+') : ltrSign('')}{rec.change_pct.toFixed(1)}%
             </span>
           </p>
@@ -116,9 +116,9 @@ function RecommendationRow({ rec }: { rec: PlatformRecommendation }) {
 function ShiftRow({ shift }: { shift: AllocationShift }) {
   return (
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-background text-xs">
-      <span className="font-semibold text-red-600">{shift.from_platform}</span>
+      <span className="font-semibold text-danger">{shift.from_platform}</span>
       <ArrowRight className="rtl-flip w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-      <span className="font-semibold text-emerald-600">{shift.to_platform}</span>
+      <span className="font-semibold text-success">{shift.to_platform}</span>
       <span className="ms-auto text-muted-foreground">${shift.shift_amount.toLocaleString()}</span>
       <span className="text-[10px] text-muted-foreground">({shift.shift_pct}%)</span>
     </div>
@@ -131,7 +131,7 @@ function ScenarioCard({ scenario }: { scenario: OptimizationScenario }) {
     <div className="rounded-lg border bg-background p-3 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">{tx(scenario.name)}</span>
-        <span className={cn('text-xs font-bold', isPositive ? 'text-emerald-600' : 'text-muted-foreground')}>
+        <span className={cn('text-xs font-bold', isPositive ? 'text-success' : 'text-muted-foreground')}>
           {isPositive ? ltrSign('+') : ltrSign('')}{scenario.improvement_pct.toFixed(1)}%
         </span>
       </div>
@@ -158,15 +158,15 @@ export function CrossPlatformOptimizerCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="relative w-7 h-7 rounded-lg bg-purple-50 border border-purple-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Shuffle className="w-5 h-5 text-purple-500" />
+          <div className="relative w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <Shuffle className="w-5 h-5 text-primary" />
           </div>
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
                 {tx('Cross-Platform Optimizer')}
               </h2>
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 border border-purple-200 flex items-center gap-1">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30 flex items-center gap-1">
                 <Zap className="w-3 h-3" />{tx('AI-OPTIMIZED')}
               </span>
             </div>
@@ -195,15 +195,15 @@ export function CrossPlatformOptimizerCard() {
       <div className="px-6 pb-4">
         <div className="flex items-center gap-5 text-xs">
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
-            <Globe className="w-3.5 h-3.5 text-purple-500" />
+            <Globe className="w-3.5 h-3.5 text-primary" />
             {tx('{{platforms_count}} platforms', { platforms_count: data.platforms_count })}
           </span>
           <span className="flex items-center gap-1.5 text-foreground font-semibold">
-            <BarChart3 className="w-3.5 h-3.5 text-blue-500" />
+            <BarChart3 className="w-3.5 h-3.5 text-info" />
             {tx('{{current_roas}}x → {{optimized_roas}}x ROAS', { current_roas: data.current_roas.toFixed(2), optimized_roas: data.optimized_roas.toFixed(2) })}
           </span>
           {data.roas_improvement_pct > 0 && (
-            <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
+            <span className="flex items-center gap-1.5 text-success font-semibold">
               <TrendingUp className="w-3.5 h-3.5" />
               {tx('+{{roas_improvement_pct}}% improvement', { roas_improvement_pct: data.roas_improvement_pct.toFixed(1) })}
             </span>
@@ -213,7 +213,7 @@ export function CrossPlatformOptimizerCard() {
             {tx('${{total_budget}} total budget', { total_budget: data.total_budget.toLocaleString() })}
           </span>
           {data.reallocation_amount > 0 && (
-            <span className="flex items-center gap-1.5 text-amber-600 font-semibold">
+            <span className="flex items-center gap-1.5 text-warning font-semibold">
               <Shuffle className="w-3.5 h-3.5" />
               {tx('${{reallocation_amount}} reallocation', { reallocation_amount: data.reallocation_amount.toLocaleString() })}
             </span>
@@ -235,7 +235,7 @@ export function CrossPlatformOptimizerCard() {
               className={cn(
                 'flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 transition-colors',
                 activeSection === key
-                  ? 'border-purple-500 text-purple-600'
+                  ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >

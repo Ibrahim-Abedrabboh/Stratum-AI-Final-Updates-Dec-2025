@@ -27,10 +27,10 @@ interface Campaign {
 }
 
 const statusColors = {
-  active: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
-  paused: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  draft: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
-  ended: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  active: 'bg-success/15 text-success',
+  paused: 'bg-warning/15 text-warning',
+  draft: 'bg-muted text-foreground',
+  ended: 'bg-danger/10 text-danger',
 }
 
 export default function TenantCampaigns() {
@@ -86,7 +86,7 @@ export default function TenantCampaigns() {
         </div>
         <Link
           to={`/app/${tenantId}/campaigns/new`}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
         >
           <PlusIcon className="h-5 w-5" />
           {tx('Create Campaign')}

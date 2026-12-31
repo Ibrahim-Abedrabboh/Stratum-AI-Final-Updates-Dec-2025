@@ -3,18 +3,16 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 
-const cardVariants = cva('rounded-xl text-card-foreground', {
+const cardVariants = cva('rounded-2xl text-card-foreground', {
   variants: {
     variant: {
-      default: 'border bg-card shadow',
-      glass: 'glass',
-      'glass-strong': 'glass-strong',
-      '3d': 'border bg-card shadow card-3d',
-      'glass-3d': 'glass card-3d',
-      // NN/g Compliant: Solid background for data-heavy content
-      data: 'data-card',
-      // NN/g Compliant: Glass effect for modals/tooltips/dropdowns
-      overlay: 'overlay-card',
+      default: 'border bg-card',
+      glass: 'border bg-card',
+      'bg-popover': 'border bg-card',
+      '3d': 'border bg-card',
+      'glass-3d': 'border bg-card',
+      data: 'border bg-card',
+      overlay: 'border bg-popover shadow-elevated',
     },
   },
   defaultVariants: {

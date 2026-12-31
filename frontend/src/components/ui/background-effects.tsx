@@ -35,7 +35,7 @@ export function BackgroundEffects({ className, showOrbs = true }: BackgroundEffe
           <div
             className={cn(
               'absolute top-1/4 start-1/4 w-96 h-96',
-              'bg-[#8B5CF6]/10 rounded-full blur-3xl', // 2026 Electric violet
+              'bg-primary/10 rounded-full blur-3xl', // 2026 Electric violet
               'animate-morph motion-reduce:animate-none'
             )}
           />
@@ -54,7 +54,7 @@ export function BackgroundEffects({ className, showOrbs = true }: BackgroundEffe
           <div
             className={cn(
               'absolute top-1/2 end-1/3 w-64 h-64',
-              'bg-[#FF6B6B]/6 rounded-full blur-3xl', // 2026 Coral
+              'bg-danger/6 rounded-full blur-3xl', // 2026 Coral
               'animate-float motion-reduce:animate-none'
             )}
           />

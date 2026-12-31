@@ -28,8 +28,8 @@ describe('Badge', () => {
     render(<Badge variant="secondary">Secondary</Badge>);
 
     const badge = screen.getByText('Secondary');
-    expect(badge).toHaveClass('bg-secondary');
-    expect(badge).toHaveClass('text-secondary-foreground');
+    expect(badge).toHaveClass('bg-muted');
+    expect(badge).toHaveClass('text-foreground');
   });
 
   it('renders with destructive variant', () => {
@@ -71,7 +71,7 @@ describe('Badge', () => {
     const badge = screen.getByText('Base');
     expect(badge).toHaveClass('inline-flex');
     expect(badge).toHaveClass('items-center');
-    expect(badge).toHaveClass('rounded-md');
+    expect(badge).toHaveClass('rounded-full');
     expect(badge).toHaveClass('text-xs');
     expect(badge).toHaveClass('font-semibold');
   });

@@ -43,19 +43,19 @@ interface Message {
 
 
 const statusConfig = {
-  pending: { label: 'Pending', color: 'text-gray-400', bg: 'bg-gray-500/10', icon: ClockIcon },
-  sent: { label: 'Sent', color: 'text-blue-400', bg: 'bg-blue-500/10', icon: CheckIcon },
+  pending: { label: 'Pending', color: 'text-muted-foreground', bg: 'bg-muted-foreground/10', icon: ClockIcon },
+  sent: { label: 'Sent', color: 'text-info', bg: 'bg-info/10', icon: CheckIcon },
   delivered: {
     label: 'Delivered',
-    color: 'text-green-400',
-    bg: 'bg-green-500/10',
+    color: 'text-success',
+    bg: 'bg-success/10',
     icon: CheckCircleIcon,
   },
-  read: { label: 'Read', color: 'text-cyan-400', bg: 'bg-cyan-500/10', icon: EyeIcon },
+  read: { label: 'Read', color: 'text-info', bg: 'bg-info/10', icon: EyeIcon },
   failed: {
     label: 'Failed',
-    color: 'text-red-400',
-    bg: 'bg-red-500/10',
+    color: 'text-danger',
+    bg: 'bg-danger/10',
     icon: ExclamationCircleIcon,
   },
 };
@@ -139,22 +139,22 @@ export default function WhatsAppMessages() {
       {/* Stats Bar */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <MiniStat label={tx('Total')} value={totalMessages} />
-        <MiniStat label={tx('Sent')} value={sentMessages} color="text-blue-400" />
-        <MiniStat label={tx('Delivered')} value={deliveredMessages} color="text-green-400" />
-        <MiniStat label={tx('Read')} value={readMessages} color="text-cyan-400" />
-        <MiniStat label={tx('Failed')} value={failedMessages} color="text-red-400" />
+        <MiniStat label={tx('Sent')} value={sentMessages} color="text-info" />
+        <MiniStat label={tx('Delivered')} value={deliveredMessages} color="text-success" />
+        <MiniStat label={tx('Read')} value={readMessages} color="text-info" />
+        <MiniStat label={tx('Failed')} value={failedMessages} color="text-danger" />
       </div>
 
       {/* Search & Filters */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
             type="text"
             placeholder={tx('Search by name, phone, or content...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full ps-7 pe-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl focus:border-success/50 focus:outline-none"
+            className="w-full ps-7 pe-4 py-3 bg-muted/50 border border-border rounded-xl focus:border-success/50 focus:outline-none"
           />
         </div>
         <button
@@ -163,7 +163,7 @@ export default function WhatsAppMessages() {
             'flex items-center gap-2 px-4 py-3 rounded-xl border transition-colors',
             showFilters
               ? 'bg-success/10 border-success/30 text-success'
-              : 'bg-muted/50 border-foreground/10 text-gray-400 hover:text-foreground'
+              : 'bg-muted/50 border-foreground/10 text-muted-foreground hover:text-foreground'
           )}
         >
           <FunnelIcon className="w-5 h-5" />
@@ -172,7 +172,7 @@ export default function WhatsAppMessages() {
         <button
           onClick={fetchMessages}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-3 bg-muted/50 border border-foreground/10 rounded-xl text-gray-400 hover:text-foreground transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-3 bg-muted/50 border border-border rounded-xl text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
         >
           <ArrowPathIcon className={cn('w-5 h-5', loading && 'animate-spin')} />
           {tx('Refresh')}
@@ -185,10 +185,10 @@ export default function WhatsAppMessages() {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
-          className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-xl border border-foreground/5"
+          className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-xl border border-border"
         >
           <div>
-            <label className="block text-sm text-gray-400 mb-2">{tx('Status')}</label>
+            <label className="block text-sm text-muted-foreground mb-2">{tx('Status')}</label>
             <div className="flex gap-2">
               {['all', 'pending', 'sent', 'delivered', 'read', 'failed'].map((status) => (
                 <button
@@ -197,8 +197,8 @@ export default function WhatsAppMessages() {
                   className={cn(
                     'px-3 py-1.5 rounded-lg text-sm transition-colors',
                     statusFilter === status
-                      ? 'bg-success text-ink'
-                      : 'bg-card text-gray-400 hover:text-foreground'
+                      ? 'bg-whatsapp text-primary-foreground text-ink'
+                      : 'bg-card text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {status === 'all'
@@ -209,7 +209,7 @@ export default function WhatsAppMessages() {
             </div>
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-2">{tx('Direction')}</label>
+            <label className="block text-sm text-muted-foreground mb-2">{tx('Direction')}</label>
             <div className="flex gap-2">
               {['all', 'outbound', 'inbound'].map((dir) => (
                 <button
@@ -218,8 +218,8 @@ export default function WhatsAppMessages() {
                   className={cn(
                     'px-3 py-1.5 rounded-lg text-sm transition-colors',
                     directionFilter === dir
-                      ? 'bg-success text-ink'
-                      : 'bg-card text-gray-400 hover:text-foreground'
+                      ? 'bg-whatsapp text-primary-foreground text-ink'
+                      : 'bg-card text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {dir === 'all' ? tx('All') : dir === 'outbound' ? tx('Sent') : tx('Received')}
@@ -231,7 +231,7 @@ export default function WhatsAppMessages() {
       )}
 
       {/* Messages List */}
-      <div className="bg-muted/50 rounded-2xl border border-foreground/5 overflow-hidden">
+      <div className="bg-muted/50 rounded-2xl border border-border overflow-hidden">
         <div className="divide-y divide-foreground/5">
           {paginatedMessages.map((message) => {
             const status = statusConfig[message.status];
@@ -246,7 +246,7 @@ export default function WhatsAppMessages() {
                     className={cn(
                       'w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center font-medium',
                       message.direction === 'outbound'
-                        ? 'bg-gradient-to-br from-[#25D366] to-[#128C7E]'
+                        ? 'bg-whatsapp text-primary-foreground'
                         : 'bg-primary'
                     )}
                   >
@@ -257,30 +257,30 @@ export default function WhatsAppMessages() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-medium">{message.contact_name}</span>
-                      <span className="text-xs text-gray-500">{message.contact_phone}</span>
+                      <span className="text-xs text-muted-foreground">{message.contact_phone}</span>
                       {message.direction === 'outbound' ? (
-                        <PaperAirplaneIcon className="w-3.5 h-3.5 text-gray-400" title={tx('Sent')} />
+                        <PaperAirplaneIcon className="w-3.5 h-3.5 text-muted-foreground" title={tx('Sent')} />
                       ) : (
                         <ChatBubbleLeftRightIcon
-                          className="w-3.5 h-3.5 text-cyan-400"
+                          className="w-3.5 h-3.5 text-info"
                           title={tx('Received')}
                         />
                       )}
                     </div>
 
                     <div className="flex items-center gap-2 mb-2">
-                      <TypeIcon className="w-4 h-4 text-gray-400" />
+                      <TypeIcon className="w-4 h-4 text-muted-foreground" />
                       {message.template_name && (
-                        <span className="text-xs px-2 py-0.5 bg-purple-500/10 text-purple-400 rounded">
+                        <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded">
                           {message.template_name}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-sm text-gray-300 line-clamp-2">{tx(message.content)}</p>
+                    <p className="text-sm text-foreground line-clamp-2">{tx(message.content)}</p>
 
                     {message.error_message && (
-                      <p className="text-xs text-red-400 mt-1">{message.error_message}</p>
+                      <p className="text-xs text-danger mt-1">{message.error_message}</p>
                     )}
                   </div>
 
@@ -296,7 +296,7 @@ export default function WhatsAppMessages() {
                       <StatusIcon className="w-3.5 h-3.5" />
                       {tx(status.label)}
                     </span>
-                    <div className="text-xs text-gray-500 mt-2">
+                    <div className="text-xs text-muted-foreground mt-2">
                       {message.sent_at && new Date(message.sent_at).toLocaleString(dateLocale())}
                     </div>
 
@@ -319,7 +319,7 @@ export default function WhatsAppMessages() {
 
         {/* Pagination */}
         <div className="flex items-center justify-between p-4 border-t border-foreground/5">
-          <span className="text-sm text-gray-400">
+          <span className="text-sm text-muted-foreground">
             {tx('Showing {{currentPage}}-{{currentPage2}} of {{count}}', { currentPage: (currentPage - 1) * pageSize + 1, currentPage2: Math.min(currentPage * pageSize, filteredMessages.length), count: filteredMessages.length })}
           </span>
           <div className="flex gap-2">
@@ -354,9 +354,9 @@ function MiniStat({
   color?: string;
 }) {
   return (
-    <div className="bg-muted/50 rounded-xl border border-foreground/5 p-3 text-center">
+    <div className="bg-muted/50 rounded-xl border border-border p-3 text-center">
       <div className={cn('text-xl font-bold', color)}>{value}</div>
-      <div className="text-xs text-gray-500">{tx(label)}</div>
+      <div className="text-xs text-muted-foreground">{tx(label)}</div>
     </div>
   );
 }
@@ -364,12 +364,12 @@ function MiniStat({
 function TimelineDot({ active, label }: { active: boolean; label: string }) {
   return (
     <div
-      className={cn('w-2 h-2 rounded-full', active ? 'bg-success' : 'bg-gray-600')}
+      className={cn('w-2 h-2 rounded-full', active ? 'bg-whatsapp' : 'bg-muted')}
       title={tx(label)}
     />
   );
 }
 
 function TimelineLine({ active }: { active: boolean }) {
-  return <div className={cn('w-3 h-0.5', active ? 'bg-success' : 'bg-gray-600')} />;
+  return <div className={cn('w-3 h-0.5', active ? 'bg-whatsapp text-primary-foreground' : 'bg-muted')} />;
 }

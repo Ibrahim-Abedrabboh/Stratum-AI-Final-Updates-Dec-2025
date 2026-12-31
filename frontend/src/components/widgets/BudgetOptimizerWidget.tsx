@@ -39,8 +39,8 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
       <div className="px-6 py-4 border-b bg-card">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-violet-500/10 rounded-lg">
-              <Wallet className="w-5 h-5 text-violet-500" />
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Wallet className="w-5 h-5 text-primary" />
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{tx('Budget Optimizer')}</h3>
@@ -67,20 +67,20 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
           <>
             {/* Summary Stats */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-3 bg-green-500/10 rounded-lg">
+              <div className="p-3 bg-success/10 rounded-lg">
                 <div className="flex items-center gap-2 mb-1">
-                  <ArrowUpRight className="w-4 h-4 text-green-500" />
+                  <ArrowUpRight className="w-4 h-4 text-success" />
                   <span className="text-xs text-muted-foreground">{tx('Scale Up')}</span>
                 </div>
-                <div className="text-xl font-bold text-green-500">{increaseCount}</div>
+                <div className="text-xl font-bold text-success">{increaseCount}</div>
                 <div className="text-xs text-muted-foreground">{tx('campaigns')}</div>
               </div>
-              <div className="p-3 bg-amber-500/10 rounded-lg">
+              <div className="p-3 bg-warning/10 rounded-lg">
                 <div className="flex items-center gap-2 mb-1">
-                  <ArrowDownRight className="w-4 h-4 text-amber-500" />
+                  <ArrowDownRight className="w-4 h-4 text-warning" />
                   <span className="text-xs text-muted-foreground">{tx('Reduce')}</span>
                 </div>
-                <div className="text-xl font-bold text-amber-500">{decreaseCount}</div>
+                <div className="text-xl font-bold text-warning">{decreaseCount}</div>
                 <div className="text-xs text-muted-foreground">{tx('campaigns')}</div>
               </div>
             </div>
@@ -96,8 +96,8 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
                     key={`${item.campaign_id}-${index}`}
                     className={cn(
                       'p-3 rounded-lg transition-colors hover:shadow-md cursor-pointer',
-                      item.action === 'increase' ? 'bg-green-500/5 hover:bg-green-500/10' :
-                      item.action === 'decrease' ? 'bg-amber-500/5 hover:bg-amber-500/10' :
+                      item.action === 'increase' ? 'bg-success/5 hover:bg-success/10' :
+                      item.action === 'decrease' ? 'bg-warning/5 hover:bg-warning/10' :
                       'bg-muted/50 hover:bg-muted'
                     )}
                   >
@@ -105,13 +105,13 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
                       <div className="flex items-center gap-3 min-w-0">
                         <div className={cn(
                           'p-1.5 rounded-lg',
-                          item.action === 'increase' ? 'bg-green-500/10' :
-                          item.action === 'decrease' ? 'bg-amber-500/10' : 'bg-muted'
+                          item.action === 'increase' ? 'bg-success/10' :
+                          item.action === 'decrease' ? 'bg-warning/10' : 'bg-muted'
                         )}>
                           {item.action === 'increase' ? (
-                            <ArrowUpRight className="w-4 h-4 text-green-500" />
+                            <ArrowUpRight className="w-4 h-4 text-success" />
                           ) : item.action === 'decrease' ? (
-                            <ArrowDownRight className="w-4 h-4 text-amber-500" />
+                            <ArrowDownRight className="w-4 h-4 text-warning" />
                           ) : (
                             <MinusCircle className="w-4 h-4 text-muted-foreground" />
                           )}
@@ -125,8 +125,8 @@ export function BudgetOptimizerWidget({ className }: BudgetOptimizerWidgetProps)
                       <div className="text-end flex-shrink-0">
                         <div className={cn(
                           'text-sm font-semibold',
-                          item.action === 'increase' ? 'text-green-500' :
-                          item.action === 'decrease' ? 'text-amber-500' : 'text-muted-foreground'
+                          item.action === 'increase' ? 'text-success' :
+                          item.action === 'decrease' ? 'text-warning' : 'text-muted-foreground'
                         )}>
                           {item.change_percent > 0 ? ltrSign('+') : ltrSign('')}{item.change_percent.toFixed(0)}%
                         </div>

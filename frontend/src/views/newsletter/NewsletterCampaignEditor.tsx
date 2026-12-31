@@ -40,15 +40,15 @@ import { tx } from '@/i18n/tx';
 // ---------------------------------------------------------------------------
 
 const INPUT_CLASS =
-  'bg-muted border border-foreground/[0.08] rounded-xl px-4 py-2.5 text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/50 w-full';
+  'bg-muted border border-border rounded-xl px-4 py-2.5 text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/50 w-full';
 
 const BUTTON_PRIMARY =
-  'bg-primary hover:bg-primary/90 text-black font-semibold rounded-xl px-4 py-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+  'bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full px-4 py-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
 const BUTTON_SECONDARY =
-  'bg-muted border border-foreground/[0.08] hover:bg-muted text-foreground rounded-xl px-4 py-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+  'bg-muted border border-border hover:bg-muted text-foreground rounded-xl px-4 py-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
-const CARD_CLASS = 'bg-muted border border-foreground/[0.08] rounded-2xl p-6';
+const CARD_CLASS = 'bg-muted border border-border rounded-2xl p-6';
 
 const VARIABLE_TOKENS = [
   { label: 'First Name', token: '{{first_name}}' },
@@ -234,7 +234,7 @@ export default function NewsletterCampaignEditor() {
   // ---- Loading state ----
   if (isEditMode && campaignLoading) {
     return (
-      <div className="flex items-center justify-center h-96 text-foreground/50">
+      <div className="flex items-center justify-center h-96 text-muted-foreground">
         {tx('Loading campaign...')}
       </div>
     );
@@ -256,7 +256,7 @@ export default function NewsletterCampaignEditor() {
           <h1 className="text-2xl font-bold text-foreground">
             {isEditMode ? tx('Edit Campaign') : tx('Create Campaign')}
           </h1>
-          <p className="text-sm text-foreground/50 mt-0.5">
+          <p className="text-sm text-muted-foreground mt-0.5">
             {isEditMode
               ? tx('Update your campaign details and content')
               : tx('Set up a new email campaign')}
@@ -302,7 +302,7 @@ export default function NewsletterCampaignEditor() {
             <div className="space-y-1.5 mb-4">
               <label className="text-sm font-medium text-foreground/70">
                 {tx('Preheader Text')}{' '}
-                <span className="text-foreground/30 font-normal">{tx('(optional)')}</span>
+                <span className="text-muted-foreground font-normal">{tx('(optional)')}</span>
               </label>
               <input
                 type="text"
@@ -311,7 +311,7 @@ export default function NewsletterCampaignEditor() {
                 placeholder={tx('Preview text shown in inbox')}
                 className={INPUT_CLASS}
               />
-              <p className="text-xs text-foreground/30">
+              <p className="text-xs text-muted-foreground">
                 {tx('Appears after the subject line in most email clients. Keep it under 100 characters.')}
               </p>
             </div>
@@ -346,7 +346,7 @@ export default function NewsletterCampaignEditor() {
                     key={token}
                     type="button"
                     onClick={() => insertVariable(token)}
-                    className="text-xs bg-muted border border-foreground/[0.08] hover:bg-muted text-foreground/70 hover:text-foreground rounded-lg px-3 py-1.5 transition-colors font-mono"
+                    className="text-xs bg-muted border border-border hover:bg-muted text-foreground/70 hover:text-foreground rounded-lg px-3 py-1.5 transition-colors font-mono"
                   >
                     {tx(label)}
                   </button>
@@ -444,7 +444,7 @@ export default function NewsletterCampaignEditor() {
             {/* Live Audience Count */}
             <div className="pt-3 border-t border-foreground/[0.08]">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-foreground/50">{tx('Estimated audience')}</span>
+                <span className="text-sm text-muted-foreground">{tx('Estimated audience')}</span>
                 <span className="text-lg font-bold text-primary">
                   {canSend && audienceCount !== undefined
                     ? audienceCount.toLocaleString()
@@ -527,7 +527,7 @@ export default function NewsletterCampaignEditor() {
               {/* Refused send or schedule (B-071) */}
               {sendError && (
                 <p
-                  className="text-sm text-danger rounded-xl bg-red-500/10 px-3 py-2"
+                  className="text-sm text-danger rounded-xl bg-danger/10 px-3 py-2"
                   role="alert"
                 >
                   {tx(getApiErrorMessage(sendError))}
@@ -574,7 +574,7 @@ export default function NewsletterCampaignEditor() {
       {/* ------------------------------------------------------------------ */}
       {showScheduleModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-card border border-foreground/[0.08] rounded-2xl p-6 w-full max-w-md shadow-2xl">
+          <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-foreground">{tx('Schedule Campaign')}</h3>
               <button
@@ -624,7 +624,7 @@ export default function NewsletterCampaignEditor() {
       {/* ------------------------------------------------------------------ */}
       {showTestEmailModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-card border border-foreground/[0.08] rounded-2xl p-6 w-full max-w-md shadow-2xl">
+          <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-foreground">{tx('Send Test Email')}</h3>
               <button
@@ -648,7 +648,7 @@ export default function NewsletterCampaignEditor() {
                   rows={3}
                   className={INPUT_CLASS}
                 />
-                <p className="text-xs text-foreground/30">
+                <p className="text-xs text-muted-foreground">
                   {tx('Separate multiple email addresses with commas.')}
                 </p>
               </div>

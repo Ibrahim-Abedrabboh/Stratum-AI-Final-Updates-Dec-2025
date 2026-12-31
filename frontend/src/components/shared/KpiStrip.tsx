@@ -147,7 +147,7 @@ export function KpiStrip({
 
   return (
     <div className={cn(
-      'rounded-xl bg-surface-secondary border border-foreground/10',
+      'rounded-xl bg-surface-secondary border border-border',
       className
     )}>
       {/* Header with EMQ stamp */}

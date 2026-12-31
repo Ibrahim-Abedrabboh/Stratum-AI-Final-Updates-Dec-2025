@@ -182,7 +182,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
                 <button
                   onClick={onClose}
                   aria-label={tx('Close')}
-                  className="p-2 rounded-lg hover:bg-accent transition-colors"
+                  className="p-2 rounded-lg hover:bg-muted transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -201,7 +201,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
                       {category.shortcuts.map((shortcut, index) => (
                         <div
                           key={index}
-                          className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-accent/50 transition-colors"
+                          className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50 transition-colors"
                         >
                           <span className="text-sm">{tx(shortcut.description)}</span>
                           <div className="flex items-center gap-1">
@@ -224,8 +224,8 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
               {/* Vim Mode Hint */}
               <div className="mt-6 p-4 rounded-xl bg-primary/5 border">
                 <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-lg bg-purple-500/20 flex items-center justify-center shrink-0">
-                    <span className="text-purple-500 font-mono text-sm font-bold">{tx('vim')}</span>
+                  <div className="w-6 h-6 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
+                    <span className="text-primary font-mono text-sm font-bold">{tx('vim')}</span>
                   </div>
                   <div>
                     <h4 className="font-medium text-sm">{tx('Vim-style Navigation')}</h4>
@@ -244,7 +244,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
               </p>
               <button
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
+                className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
               >
                 {tx('Done')}
               </button>

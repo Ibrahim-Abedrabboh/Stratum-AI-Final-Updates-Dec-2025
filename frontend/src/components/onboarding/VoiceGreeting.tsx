@@ -179,7 +179,7 @@ export default function VoiceGreeting({
           )}
           dir={language === 'ar' ? 'rtl' : 'ltr'}
         >
-          <div className="relative max-w-sm bg-[#0b1215] border border-foreground/10 rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative max-w-sm bg-[#0b1215] border border-border rounded-2xl shadow-2xl overflow-hidden">
             {/* Gradient top border */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
 
@@ -187,7 +187,7 @@ export default function VoiceGreeting({
             <button
               onClick={handleDismiss}
               aria-label="Dismiss"
-              className="absolute top-3 right-3 p-1.5 rounded-full bg-foreground/5 hover:bg-foreground/10 text-gray-400 hover:text-white transition-colors z-10"
+              className="absolute top-3 right-3 p-1.5 rounded-full bg-foreground/5 hover:bg-foreground/10 text-muted-foreground hover:text-foreground transition-colors z-10"
             >
               <XMarkIcon className="w-4 h-4" />
             </button>
@@ -202,23 +202,23 @@ export default function VoiceGreeting({
                     transition={{ repeat: Infinity, duration: 1 }}
                     className="w-12 h-12 rounded-full bg-primary flex items-center justify-center"
                   >
-                    <SparklesIcon className="w-6 h-6 text-white" />
+                    <SparklesIcon className="w-6 h-6 text-primary-foreground" />
                   </motion.div>
                   {/* Speaking indicator */}
                   {isPlaying && (
                     <motion.div
                       animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
                       transition={{ repeat: Infinity, duration: 1.5 }}
-                      className="absolute inset-0 rounded-full border-2 border-cyan-500"
+                      className="absolute inset-0 rounded-full border-2 border-info"
                     />
                   )}
                 </div>
                 <div className="flex-1 pt-1">
-                  <h4 className="font-semibold text-white text-lg">{displayMessage}</h4>
+                  <h4 className="font-semibold text-foreground text-lg">{displayMessage}</h4>
                 </div>
               </div>
 
-              <p className="text-gray-400 text-sm mb-5 leading-relaxed">
+              <p className="text-muted-foreground text-sm mb-5 leading-relaxed">
                 {displaySubMessage}
               </p>
 
@@ -226,7 +226,7 @@ export default function VoiceGreeting({
               {audioSrc && (
                 <button
                   onClick={toggleAudio}
-                  className="flex items-center gap-2 text-xs text-gray-500 hover:text-gray-300 transition-colors mb-4"
+                  className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors mb-4"
                 >
                   {isPlaying ? (
                     <>
@@ -237,10 +237,10 @@ export default function VoiceGreeting({
                         animate={{ opacity: [1, 0.5, 1] }}
                         transition={{ repeat: Infinity, duration: 0.8 }}
                       >
-                        <span className="w-1 h-3 bg-cyan-500 rounded-full" />
-                        <span className="w-1 h-4 bg-cyan-500 rounded-full" />
-                        <span className="w-1 h-2 bg-cyan-500 rounded-full" />
-                        <span className="w-1 h-3 bg-cyan-500 rounded-full" />
+                        <span className="w-1 h-3 bg-info rounded-full" />
+                        <span className="w-1 h-4 bg-info rounded-full" />
+                        <span className="w-1 h-2 bg-info rounded-full" />
+                        <span className="w-1 h-3 bg-info rounded-full" />
                       </motion.div>
                     </>
                   ) : (
@@ -256,14 +256,14 @@ export default function VoiceGreeting({
               <div className="flex gap-3">
                 <button
                   onClick={handleStartChat}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-primary text-primary-foreground font-medium rounded-xl hover:opacity-90 transition-opacity"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-primary text-primary-foreground font-medium rounded-full hover:opacity-90 transition-opacity"
                 >
                   <ChatBubbleLeftRightIcon className="w-5 h-5" />
                   {texts.ctaText}
                 </button>
                 <button
                   onClick={handleDismiss}
-                  className="py-3 px-4 bg-foreground/5 text-gray-400 font-medium rounded-xl hover:bg-foreground/10 hover:text-white transition-colors"
+                  className="py-3 px-4 bg-foreground/5 text-muted-foreground font-medium rounded-xl hover:bg-foreground/10 hover:text-foreground transition-colors"
                 >
                   {texts.dismissText}
                 </button>

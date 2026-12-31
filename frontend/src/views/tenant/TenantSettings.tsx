@@ -174,7 +174,7 @@ export default function TenantSettings() {
               >
                 <span
                   className={cn(
-                    'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                    'inline-block h-4 w-4 transform rounded-full bg-card transition-transform',
                     settings.autoPublish ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
@@ -202,7 +202,7 @@ export default function TenantSettings() {
               >
                 <span
                   className={cn(
-                    'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                    'inline-block h-4 w-4 transform rounded-full bg-card transition-transform',
                     settings.emailNotifications ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
@@ -224,7 +224,7 @@ export default function TenantSettings() {
               >
                 <span
                   className={cn(
-                    'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                    'inline-block h-4 w-4 transform rounded-full bg-card transition-transform',
                     settings.slackNotifications ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
@@ -264,7 +264,7 @@ export default function TenantSettings() {
               >
                 <span
                   className={cn(
-                    'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
+                    'inline-block h-4 w-4 transform rounded-full bg-card transition-transform',
                     settings.approvalRequired ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'
                   )}
                 />
@@ -289,7 +289,7 @@ export default function TenantSettings() {
               </p>
               <button
                 onClick={() => navigate(`/app/${tenantId}/team`)}
-                className="mt-4 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+                className="mt-4 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
               >
                 {tx('Manage Team')}
               </button>
@@ -351,7 +351,7 @@ export default function TenantSettings() {
               onClick={handleSave}
               disabled={updateSettingsMutation.isPending}
               className={cn(
-                'px-6 py-2 rounded-lg bg-primary text-primary-foreground transition-opacity',
+                'px-6 py-2 rounded-full bg-primary text-primary-foreground transition-opacity',
                 updateSettingsMutation.isPending
                   ? 'opacity-50 cursor-not-allowed'
                   : 'hover:opacity-90'

@@ -5,6 +5,7 @@
  * Shows EMQ scores, event loss, data freshness, and API health.
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import React, { useState } from 'react'
 import {
   useSignalHealth,
@@ -31,27 +32,27 @@ interface SignalHealthPanelProps {
 
 const MetricCardComponent: React.FC<{ card: MetricCard }> = ({ card }) => {
   const statusColors: Record<string, string> = {
-    ok: 'border-green-200 bg-green-50',
-    risk: 'border-yellow-200 bg-yellow-50',
-    degraded: 'border-orange-200 bg-orange-50',
-    neutral: 'border-gray-200 bg-gray-50',
+    ok: 'border-success/30 bg-success/10',
+    risk: 'border-warning/30 bg-warning/10',
+    degraded: 'border-warning/30 bg-warning/10',
+    neutral: 'border-border bg-muted',
   }
 
   const valueColors: Record<string, string> = {
-    ok: 'text-green-700',
-    risk: 'text-yellow-700',
-    degraded: 'text-orange-700',
-    neutral: 'text-gray-700',
+    ok: 'text-success',
+    risk: 'text-warning',
+    degraded: 'text-warning',
+    neutral: 'text-muted-foreground',
   }
 
   return (
     <div className={`rounded-lg border p-4 ${statusColors[card.status]}`}>
-      <div className="text-sm font-medium text-gray-600">{tx(card.title)}</div>
+      <div className="text-sm font-medium text-muted-foreground">{tx(card.title)}</div>
       <div className={`text-2xl font-bold mt-1 ${valueColors[card.status]}`}>
         {card.value}
       </div>
       {card.description && (
-        <div className="text-xs text-gray-500 mt-1">{tx(card.description)}</div>
+        <div className="text-xs text-muted-foreground mt-1">{tx(card.description)}</div>
       )}
     </div>
   )
@@ -59,18 +60,11 @@ const MetricCardComponent: React.FC<{ card: MetricCard }> = ({ card }) => {
 
 const PlatformRow: React.FC<{ row: PlatformHealthRow }> = ({ row }) => {
   const statusColors: Record<string, string> = {
-    ok: 'bg-green-100 text-green-800',
-    risk: 'bg-yellow-100 text-yellow-800',
-    degraded: 'bg-orange-100 text-orange-800',
-    critical: 'bg-red-100 text-red-800',
-    no_data: 'bg-gray-100 text-gray-800',
-  }
-
-  const platformIcons: Record<string, string> = {
-    meta: '📘',
-    google: '🔴',
-    tiktok: '🎵',
-    snapchat: '👻',
+    ok: 'bg-success/15 text-success',
+    risk: 'bg-warning/15 text-warning',
+    degraded: 'bg-warning/15 text-warning',
+    critical: 'bg-danger/10 text-danger',
+    no_data: 'bg-muted text-foreground',
   }
 
   const getMetricStatus = (value: number | undefined, thresholds: { good: number; risk: number }, inverse = false) => {
@@ -86,14 +80,14 @@ const PlatformRow: React.FC<{ row: PlatformHealthRow }> = ({ row }) => {
   }
 
   return (
-    <tr className="border-b border-gray-100 hover:bg-gray-50">
+    <tr className="border-b border-border hover:bg-muted">
       <td className="py-3 px-4">
         <div className="flex items-center space-x-2 rtl:space-x-reverse">
-          <span className="text-lg">{platformIcons[row.platform] || '📊'}</span>
+          <PlatformLogo platform={row.platform} className="h-6 w-6" />
           <div>
-            <div className="font-medium text-gray-900 capitalize">{row.platform}</div>
+            <div className="font-medium text-foreground capitalize">{row.platform}</div>
             {row.account_id && (
-              <div className="text-xs text-gray-500">{row.account_id}</div>
+              <div className="text-xs text-muted-foreground">{row.account_id}</div>
             )}
           </div>
         </div>
@@ -102,60 +96,60 @@ const PlatformRow: React.FC<{ row: PlatformHealthRow }> = ({ row }) => {
         {row.emq_score !== undefined ? (
           <span className={`inline-flex items-center px-2 py-1 rounded text-sm font-medium ${
             getMetricStatus(row.emq_score, { good: 90, risk: 80 }) === 'ok'
-              ? 'bg-green-100 text-green-800'
+              ? 'bg-success/15 text-success'
               : getMetricStatus(row.emq_score, { good: 90, risk: 80 }) === 'risk'
-              ? 'bg-yellow-100 text-yellow-800'
-              : 'bg-orange-100 text-orange-800'
+              ? 'bg-warning/15 text-warning'
+              : 'bg-warning/15 text-warning'
           }`}>
             {row.emq_score.toFixed(0)}%
           </span>
         ) : (
-          <span className="text-gray-400">-</span>
+          <span className="text-muted-foreground">-</span>
         )}
       </td>
       <td className="py-3 px-4 text-center">
         {row.event_loss_pct !== undefined ? (
           <span className={`inline-flex items-center px-2 py-1 rounded text-sm font-medium ${
             getMetricStatus(row.event_loss_pct, { good: 5, risk: 10 }, true) === 'ok'
-              ? 'bg-green-100 text-green-800'
+              ? 'bg-success/15 text-success'
               : getMetricStatus(row.event_loss_pct, { good: 5, risk: 10 }, true) === 'risk'
-              ? 'bg-yellow-100 text-yellow-800'
-              : 'bg-orange-100 text-orange-800'
+              ? 'bg-warning/15 text-warning'
+              : 'bg-warning/15 text-warning'
           }`}>
             {row.event_loss_pct.toFixed(1)}%
           </span>
         ) : (
-          <span className="text-gray-400">-</span>
+          <span className="text-muted-foreground">-</span>
         )}
       </td>
       <td className="py-3 px-4 text-center">
         {row.freshness_minutes !== undefined ? (
           <span className={`inline-flex items-center px-2 py-1 rounded text-sm font-medium ${
             getMetricStatus(row.freshness_minutes, { good: 60, risk: 180 }, true) === 'ok'
-              ? 'bg-green-100 text-green-800'
+              ? 'bg-success/15 text-success'
               : getMetricStatus(row.freshness_minutes, { good: 60, risk: 180 }, true) === 'risk'
-              ? 'bg-yellow-100 text-yellow-800'
-              : 'bg-orange-100 text-orange-800'
+              ? 'bg-warning/15 text-warning'
+              : 'bg-warning/15 text-warning'
           }`}>
             {tx('{{freshness_minutes}} min', { freshness_minutes: row.freshness_minutes })}
           </span>
         ) : (
-          <span className="text-gray-400">-</span>
+          <span className="text-muted-foreground">-</span>
         )}
       </td>
       <td className="py-3 px-4 text-center">
         {row.api_error_rate !== undefined ? (
           <span className={`inline-flex items-center px-2 py-1 rounded text-sm font-medium ${
             getMetricStatus(row.api_error_rate, { good: 2, risk: 5 }, true) === 'ok'
-              ? 'bg-green-100 text-green-800'
+              ? 'bg-success/15 text-success'
               : getMetricStatus(row.api_error_rate, { good: 2, risk: 5 }, true) === 'risk'
-              ? 'bg-yellow-100 text-yellow-800'
-              : 'bg-orange-100 text-orange-800'
+              ? 'bg-warning/15 text-warning'
+              : 'bg-warning/15 text-warning'
           }`}>
             {(100 - row.api_error_rate).toFixed(1)}%
           </span>
         ) : (
-          <span className="text-gray-400">-</span>
+          <span className="text-muted-foreground">-</span>
         )}
       </td>
       <td className="py-3 px-4 text-center">
@@ -183,8 +177,8 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
 
   if (!canSignalHealth) {
     return (
-      <div className="bg-gray-50 rounded-lg border border-gray-200 p-6 text-center">
-        <div className="text-gray-500">
+      <div className="bg-muted rounded-lg border border-border p-6 text-center">
+        <div className="text-muted-foreground">
           {tx('Signal Health feature is not enabled for your plan.')}
         </div>
       </div>
@@ -195,10 +189,10 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
     return (
       <div className="bg-card rounded-lg border border-border p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-6 bg-gray-200 rounded w-1/4" />
+          <div className="h-6 bg-muted rounded w-1/4" />
           <div className="grid grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-24 bg-gray-200 rounded" />
+              <div key={i} className="h-24 bg-muted rounded" />
             ))}
           </div>
         </div>
@@ -208,11 +202,11 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
 
   if (error) {
     return (
-      <div className="bg-red-50 rounded-lg border border-red-200 p-6">
-        <div className="text-red-700">{tx('Failed to load signal health data.')}</div>
+      <div className="bg-danger/10 rounded-lg border border-danger/30 p-6">
+        <div className="text-danger">{tx('Failed to load signal health data.')}</div>
         <button
           onClick={() => refetch()}
-          className="mt-2 text-sm text-red-600 hover:text-red-800 underline"
+          className="mt-2 text-sm text-danger hover:text-danger underline"
         >
           {tx('Try again')}
         </button>
@@ -228,30 +222,30 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
     <div className="bg-card rounded-lg border border-border overflow-hidden">
       {/* Header */}
       <div
-        className="px-6 py-4 border-b border-gray-200 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+        className="px-6 py-4 border-b border-border flex items-center justify-between cursor-pointer hover:bg-muted"
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex items-center space-x-3 rtl:space-x-reverse">
-          <h3 className="text-lg font-semibold text-gray-900">{tx('Signal Health')}</h3>
+          <h3 className="text-lg font-semibold text-foreground">{tx('Signal Health')}</h3>
           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            data.status === 'ok' ? 'bg-green-100 text-green-800' :
-            data.status === 'risk' ? 'bg-yellow-100 text-yellow-800' :
-            data.status === 'degraded' ? 'bg-orange-100 text-orange-800' :
-            data.status === 'critical' ? 'bg-red-100 text-red-800' :
-            'bg-gray-100 text-gray-800'
+            data.status === 'ok' ? 'bg-success/15 text-success' :
+            data.status === 'risk' ? 'bg-warning/15 text-warning' :
+            data.status === 'degraded' ? 'bg-warning/15 text-warning' :
+            data.status === 'critical' ? 'bg-danger/10 text-danger' :
+            'bg-muted text-foreground'
           }`}>
             {tx(getStatusLabel(data.status))}
           </span>
           {data.automation_blocked && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-danger/10 text-danger">
               {tx('Automation Blocked')}
             </span>
           )}
         </div>
         <div className="flex items-center space-x-2 rtl:space-x-reverse">
-          <span className="text-sm text-gray-500">{data.date}</span>
+          <span className="text-sm text-muted-foreground">{data.date}</span>
           <svg
-            className={`w-5 h-5 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            className={`w-5 h-5 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`}
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -277,23 +271,23 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-200">
-                    <th scope="col" className="py-3 px-4 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <tr className="bg-muted border-b border-border">
+                    <th scope="col" className="py-3 px-4 text-start text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       {tx('Platform')}
                     </th>
-                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       {tx('EMQ Score')}
                     </th>
-                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       {tx('Event Loss')}
                     </th>
-                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       {tx('Freshness')}
                     </th>
-                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       {tx('API Health')}
                     </th>
-                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="py-3 px-4 text-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       {tx('Status')}
                     </th>
                   </tr>
@@ -311,11 +305,11 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
           {(data.issues.length > 0 || data.actions.length > 0) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {data.issues.length > 0 && (
-                <div className="bg-red-50 rounded-lg p-4">
-                  <h4 className="text-sm font-medium text-red-800 mb-2">{tx('Issues Detected')}</h4>
+                <div className="bg-danger/10 rounded-lg p-4">
+                  <h4 className="text-sm font-medium text-danger mb-2">{tx('Issues Detected')}</h4>
                   <ul className="space-y-1">
                     {data.issues.map((issue, index) => (
-                      <li key={index} className="text-sm text-red-700 flex items-start">
+                      <li key={index} className="text-sm text-danger flex items-start">
                         <span className="me-2">•</span>
                         {tx(issue)}
                       </li>
@@ -324,11 +318,11 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
                 </div>
               )}
               {data.actions.length > 0 && (
-                <div className="bg-blue-50 rounded-lg p-4">
-                  <h4 className="text-sm font-medium text-blue-800 mb-2">{tx('Recommended Actions')}</h4>
+                <div className="bg-info/10 rounded-lg p-4">
+                  <h4 className="text-sm font-medium text-info mb-2">{tx('Recommended Actions')}</h4>
                   <ul className="space-y-1">
                     {data.actions.map((action, index) => (
-                      <li key={index} className="text-sm text-blue-700 flex items-start">
+                      <li key={index} className="text-sm text-info flex items-start">
                         <span className="me-2">•</span>
                         {tx(action)}
                       </li>
@@ -342,9 +336,9 @@ export const SignalHealthPanel: React.FC<SignalHealthPanelProps> = ({
           {/* Empty State */}
           {data.platform_rows.length === 0 && data.cards.length === 0 && (
             <div className="text-center py-8">
-              <div className="text-gray-400 text-4xl mb-3">📊</div>
-              <div className="text-gray-600">{tx('No signal health data available for this date.')}</div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-muted-foreground text-4xl mb-3">📊</div>
+              <div className="text-muted-foreground">{tx('No signal health data available for this date.')}</div>
+              <div className="text-sm text-muted-foreground mt-1">
                 {tx('Data will appear after the daily sync runs.')}
               </div>
             </div>

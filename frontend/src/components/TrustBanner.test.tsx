@@ -223,8 +223,8 @@ describe('TrustBannerCompact', () => {
 
     render(<TrustBannerCompact tenantId={1} />);
     const banner = screen.getByLabelText('View trust status details');
-    expect(banner.className).toContain('bg-red-500/10');
-    expect(banner.className).not.toContain('bg-amber-500/10');
+    expect(banner.className).toContain('bg-danger/10');
+    expect(banner.className).not.toContain('bg-warning/10');
   });
 
   it('calls onViewDetails when compact banner is clicked', () => {

@@ -327,7 +327,7 @@ export default function TenantLayout() {
                     </div>
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors"
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-danger/10 transition-colors"
                     >
                       <ArrowRightOnRectangleIcon className="rtl-flip w-4 h-4" />
                       {t('common.logout')}

@@ -61,7 +61,7 @@ interface ConfirmDrawerProps {
 const VARIANT_CONFIRM: Record<ConfirmDrawerVariant, string> = {
   default: 'bg-primary text-primary-foreground hover:brightness-110',
   destructive: 'bg-danger text-white hover:brightness-110',
-  warning: 'bg-warning text-zinc-950 hover:brightness-110',
+  warning: 'bg-warning text-primary-foreground hover:brightness-110',
 };
 
 const VARIANT_BANNER: Record<ConfirmDrawerVariant, string> = {

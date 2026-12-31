@@ -20,11 +20,11 @@ import type { GoalProgress, PacingMilestone, GoalInsight } from '@/api/dashboard
 import { ltrSign, tx } from '@/i18n/tx';
 
 const pacingConfig = {
-  ahead: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', bar: 'bg-emerald-500', label: 'Ahead' },
-  on_track: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', bar: 'bg-blue-500', label: 'On Track' },
-  behind: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', bar: 'bg-amber-500', label: 'Behind' },
-  at_risk: { color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-200', bar: 'bg-orange-500', label: 'At Risk' },
-  critical: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', bar: 'bg-red-500', label: 'Critical' },
+  ahead: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', bar: 'bg-success', label: 'Ahead' },
+  on_track: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', bar: 'bg-info', label: 'On Track' },
+  behind: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', bar: 'bg-warning', label: 'Behind' },
+  at_risk: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', bar: 'bg-warning', label: 'At Risk' },
+  critical: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', bar: 'bg-danger', label: 'Critical' },
 };
 
 const trendIcons = {
@@ -34,10 +34,10 @@ const trendIcons = {
 };
 
 const severityConfig = {
-  positive: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', icon: CheckCircle },
-  info: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', icon: Target },
-  warning: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', icon: AlertTriangle },
-  critical: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', icon: XCircle },
+  positive: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', icon: CheckCircle },
+  info: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', icon: Target },
+  warning: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', icon: AlertTriangle },
+  critical: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', icon: XCircle },
 };
 
 function ProgressRing({ pct, status }: { pct: number; status: string }) {
@@ -88,7 +88,7 @@ function GoalRow({ goal }: { goal: GoalProgress }) {
             <span className={cn('text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded', cfg.bg, cfg.color)}>
               {tx(cfg.label)}
             </span>
-            <TrendIcon className={cn('w-3 h-3', goal.trend === 'improving' ? 'text-emerald-500' : goal.trend === 'declining' ? 'text-red-500' : 'text-muted-foreground')} />
+            <TrendIcon className={cn('w-3 h-3', goal.trend === 'improving' ? 'text-success' : goal.trend === 'declining' ? 'text-danger' : 'text-muted-foreground')} />
           </div>
           <div className="flex items-center gap-3 mt-0.5 text-xs">
             <span className="font-semibold text-foreground">{goal.formatted_current}</span>
@@ -141,8 +141,8 @@ function MilestoneTrack({ milestones }: { milestones: PacingMilestone[] }) {
     <div className="flex items-center gap-1">
       {milestones.map((m, i) => {
         const isLast = i === milestones.length - 1;
-        const statusColor = m.status === 'hit' ? 'bg-emerald-500' : m.status === 'missed' ? 'bg-red-500' : 'bg-muted/30';
-        const textColor = m.status === 'hit' ? 'text-emerald-600' : m.status === 'missed' ? 'text-red-600' : 'text-muted-foreground';
+        const statusColor = m.status === 'hit' ? 'bg-success' : m.status === 'missed' ? 'bg-danger' : 'bg-muted/30';
+        const textColor = m.status === 'hit' ? 'text-success' : m.status === 'missed' ? 'text-danger' : 'text-muted-foreground';
         return (
           <div key={i} className="flex items-center gap-1 flex-1">
             <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
@@ -192,15 +192,15 @@ export function GoalTrackingCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="relative w-7 h-7 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Target className="w-5 h-5 text-teal-500" />
+          <div className="relative w-7 h-7 rounded-lg bg-success/10 border border-success/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <Target className="w-5 h-5 text-success" />
           </div>
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
                 {tx('Goal Tracking')}
               </h2>
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-600 border border-teal-200 flex items-center gap-1">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/30 flex items-center gap-1">
                 <Zap className="w-3 h-3" />{tx('LIVE PACING')}
               </span>
               <span className={cn('text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border flex items-center gap-1', overallCfg.bg, overallCfg.color, overallCfg.border)}>
@@ -224,7 +224,7 @@ export function GoalTrackingCard() {
           <Clock className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
           <div className="flex-1 h-1.5 rounded-full bg-muted/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-teal-500 transition-[width]"
+              className="h-full rounded-full bg-success transition-[width]"
               style={{ width: `${Math.min(100, data.progress_pct)}%` }}
             />
           </div>
@@ -242,18 +242,18 @@ export function GoalTrackingCard() {
       {/* Stats bar */}
       <div className="px-6 pb-4">
         <div className="flex items-center gap-5 text-xs">
-          <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
+          <span className="flex items-center gap-1.5 text-success font-semibold">
             <CheckCircle className="w-3.5 h-3.5" />
             {tx('{{goals_on_track}} on track', { goals_on_track: data.goals_on_track })}
           </span>
           {data.goals_at_risk > 0 && (
-            <span className="flex items-center gap-1.5 text-orange-600 font-semibold">
+            <span className="flex items-center gap-1.5 text-warning font-semibold">
               <AlertTriangle className="w-3.5 h-3.5" />
               {tx('{{goals_at_risk}} at risk', { goals_at_risk: data.goals_at_risk })}
             </span>
           )}
           {data.goals_behind > 0 && (
-            <span className="flex items-center gap-1.5 text-red-600 font-semibold">
+            <span className="flex items-center gap-1.5 text-danger font-semibold">
               <XCircle className="w-3.5 h-3.5" />
               {tx('{{goals_behind}} behind', { goals_behind: data.goals_behind })}
             </span>
@@ -278,7 +278,7 @@ export function GoalTrackingCard() {
               className={cn(
                 'flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 transition-colors',
                 activeTab === key
-                  ? 'border-teal-500 text-teal-600'
+                  ? 'border-success text-success'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >

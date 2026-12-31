@@ -25,7 +25,7 @@ export function FormLabel({ children, htmlFor, required, className }: FormLabelP
     >
       {children}
       {required && (
-        <span className="text-red-500 ms-0.5" aria-hidden="true">
+        <span className="text-danger ms-0.5" aria-hidden="true">
           *
         </span>
       )}
@@ -50,7 +50,7 @@ export function FormError({ id, children, className }: FormErrorProps) {
     <p
       id={id}
       role="alert"
-      className={cn('mt-1.5 text-sm text-red-500 flex items-center gap-1', className)}
+      className={cn('mt-1.5 text-sm text-danger flex items-center gap-1', className)}
     >
       <svg
         className="w-4 h-4 flex-shrink-0"
@@ -81,7 +81,7 @@ export function FormSuccess({ children, className }: FormSuccessProps) {
   if (!children) return null;
 
   return (
-    <p className={cn('mt-1.5 text-sm text-green-500 flex items-center gap-1', className)}>
+    <p className={cn('mt-1.5 text-sm text-success flex items-center gap-1', className)}>
       <svg
         className="w-4 h-4 flex-shrink-0"
         fill="currentColor"
@@ -182,9 +182,9 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
               icon ? 'ps-12' : 'ps-4',
               endIcon ? 'pe-12' : 'pe-4',
               hasError
-                ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
+                ? 'border-danger focus:border-danger focus:ring-2 focus:ring-danger/20'
                 : hasSuccess
-                  ? 'border-green-500 focus:border-green-500 focus:ring-2 focus:ring-green-500/20'
+                  ? 'border-success focus:border-success focus:ring-2 focus:ring-success/20'
                   : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20',
               className
             )}
@@ -193,7 +193,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
           {endIcon && <div className="absolute end-4 top-1/2 -translate-y-1/2">{endIcon}</div>}
           {/* Inline validation indicator */}
           {hasSuccess && !endIcon && (
-            <div className="absolute end-4 top-1/2 -translate-y-1/2 text-green-500">
+            <div className="absolute end-4 top-1/2 -translate-y-1/2 text-success">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path
                   fillRule="evenodd"

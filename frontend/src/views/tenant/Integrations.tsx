@@ -59,13 +59,13 @@ export default function Integrations() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'connected':
-        return <CheckCircleIcon className="h-5 w-5 text-emerald-500" />
+        return <CheckCircleIcon className="h-5 w-5 text-success" />
       case 'error':
-        return <XCircleIcon className="h-5 w-5 text-red-500" />
+        return <XCircleIcon className="h-5 w-5 text-danger" />
       case 'syncing':
-        return <ArrowPathIcon className="h-5 w-5 text-blue-500 animate-spin" />
+        return <ArrowPathIcon className="h-5 w-5 text-info animate-spin" />
       default:
-        return <ExclamationTriangleIcon className="h-5 w-5 text-amber-500" />
+        return <ExclamationTriangleIcon className="h-5 w-5 text-warning" />
     }
   }
 
@@ -83,7 +83,7 @@ export default function Integrations() {
           <button
             onClick={() => triggerSync.mutate(hubspotConnection.id)}
             disabled={triggerSync.isPending}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             <ArrowPathIcon className={cn('h-4 w-4', triggerSync.isPending && 'animate-spin')} />
             {tx('Sync Now')}
@@ -122,8 +122,8 @@ export default function Integrations() {
             ) : hubspotConnection ? (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-lg bg-orange-100 dark:bg-orange-900/20">
-                    <LinkIcon className="h-6 w-6 text-orange-600" />
+                  <div className="p-3 rounded-lg bg-warning/15">
+                    <LinkIcon className="h-6 w-6 text-warning" />
                   </div>
                   <div>
                     <p className="font-medium">{tx('HubSpot')}</p>
@@ -143,7 +143,7 @@ export default function Integrations() {
               <div className="text-center py-8">
                 <LinkIcon className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
                 <p className="text-muted-foreground">{tx('No CRM connected')}</p>
-                <button className="mt-4 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
+                <button className="mt-4 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
                   {tx('Connect HubSpot')}
                 </button>
               </div>
@@ -155,8 +155,8 @@ export default function Integrations() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/20">
-                    <UserGroupIcon className="h-5 w-5 text-blue-600" />
+                  <div className="p-2 rounded-lg bg-info/15">
+                    <UserGroupIcon className="h-5 w-5 text-info" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{tx('Contacts (last sync)')}</p>
@@ -168,8 +168,8 @@ export default function Integrations() {
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/20">
-                    <CurrencyDollarIcon className="h-5 w-5 text-emerald-600" />
+                  <div className="p-2 rounded-lg bg-success/15">
+                    <CurrencyDollarIcon className="h-5 w-5 text-success" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{tx('Deals (last sync)')}</p>
@@ -181,8 +181,8 @@ export default function Integrations() {
               </div>
               <div className="rounded-xl border bg-card p-6 shadow-card">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/20">
-                    <ArrowPathIcon className="h-5 w-5 text-purple-600" />
+                  <div className="p-2 rounded-lg bg-primary/15">
+                    <ArrowPathIcon className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{tx('Last Sync')}</p>
@@ -251,7 +251,7 @@ export default function Integrations() {
                   </td>
                   <td className="px-4 py-3 text-sm">{contact.lead_source || '-'}</td>
                   <td className="px-4 py-3">
-                    <span className="px-2 py-1 rounded-full text-xs bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
+                    <span className="px-2 py-1 rounded-full text-xs bg-info/15 text-info">
                       {contact.lifecycle_stage || tx('Lead')}
                     </span>
                   </td>
@@ -293,10 +293,10 @@ export default function Integrations() {
                     <span
                       className={cn(
                         'px-2 py-1 rounded-full text-xs',
-                        deal.stage_normalized === 'won' && 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-                        deal.stage_normalized === 'lost' && 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300',
+                        deal.stage_normalized === 'won' && 'bg-success/15 text-success',
+                        deal.stage_normalized === 'lost' && 'bg-danger/10 text-danger',
                         !['won', 'lost'].includes(deal.stage_normalized ?? '') &&
-                          'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
+                          'bg-info/15 text-info'
                       )}
                     >
                       {tx(deal.stage_normalized) || deal.stage || '-'}
@@ -333,7 +333,7 @@ export default function Integrations() {
                   type="checkbox"
                   checked={writebackConfig?.enabled || false}
                   onChange={(e) => updateWriteback.mutate({ enabled: e.target.checked })}
-                  className="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary"
+                  className="w-5 h-5 rounded border-border text-primary focus:ring-primary"
                 />
                 <span className="text-sm font-medium">{tx('Enable Writeback')}</span>
               </label>
@@ -362,7 +362,7 @@ export default function Integrations() {
                 <div className="p-4 rounded-lg bg-muted/50">
                   <h3 className="font-medium mb-2">{tx('Sync Status')}</h3>
                   <div className="flex items-center gap-2">
-                    <CheckCircleIcon className="h-5 w-5 text-emerald-500" />
+                    <CheckCircleIcon className="h-5 w-5 text-success" />
                     <span className="text-sm">
                       {tx('Last synced: {{last_sync_at}}', { last_sync_at: writebackConfig.last_sync_at
                         ? new Date(writebackConfig.last_sync_at).toLocaleString(dateLocale())
@@ -370,7 +370,7 @@ export default function Integrations() {
                     </span>
                   </div>
                   {(writebackConfig.last_sync_errors ?? 0) > 0 && (
-                    <p className="text-sm text-amber-600 mt-2">
+                    <p className="text-sm text-warning mt-2">
                       {tx('{{last_sync_errors}} sync errors', { last_sync_errors: writebackConfig.last_sync_errors })}
                     </p>
                   )}

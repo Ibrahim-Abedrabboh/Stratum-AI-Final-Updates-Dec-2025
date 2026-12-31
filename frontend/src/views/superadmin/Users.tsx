@@ -45,11 +45,11 @@ interface User {
 }
 
 const roleColors: Record<string, string> = {
-  superadmin: 'bg-purple-600 text-purple-100',
-  admin: 'bg-blue-600 text-blue-100',
-  manager: 'bg-green-600 text-green-100',
-  analyst: 'bg-yellow-600 text-yellow-100',
-  viewer: 'bg-neutral-600 text-neutral-100',
+  superadmin: 'bg-primary text-primary',
+  admin: 'bg-info text-info',
+  manager: 'bg-success text-success',
+  analyst: 'bg-warning text-warning',
+  viewer: 'bg-muted text-foreground',
 };
 
 const roleLabels: Record<string, string> = {
@@ -196,15 +196,15 @@ export default function SuperAdminUsers() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <UserIcon className="w-7 h-7 text-purple-400" />
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
+            <UserIcon className="w-7 h-7 text-primary" />
             {tx('User Management')}
           </h1>
-          <p className="text-neutral-400 mt-1">{tx('Manage users and their permissions')}</p>
+          <p className="text-muted-foreground mt-1">{tx('Manage users and their permissions')}</p>
         </div>
         <button
           onClick={() => setShowInviteModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
           {tx('Invite User')}
@@ -214,19 +214,19 @@ export default function SuperAdminUsers() {
       {/* Filters */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1 max-w-md">
-          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
+          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
             type="text"
             placeholder={tx('Search by email or name...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full ps-7 pe-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
+            className="w-full ps-7 pe-4 py-2 bg-muted border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
           />
         </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-purple-500"
+          className="px-4 py-2 bg-muted border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
         >
           <option value="">{tx('All Roles')}</option>
           <option value="superadmin">{tx('Super Admin')}</option>
@@ -239,79 +239,79 @@ export default function SuperAdminUsers() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-          <div className="text-2xl font-bold text-white">{users.length}</div>
-          <div className="text-sm text-neutral-400">{tx('Total Users')}</div>
+        <div className="bg-card border border-border rounded-xl p-4">
+          <div className="text-2xl font-bold text-foreground">{users.length}</div>
+          <div className="text-sm text-muted-foreground">{tx('Total Users')}</div>
         </div>
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-          <div className="text-2xl font-bold text-green-400">
+        <div className="bg-card border border-border rounded-xl p-4">
+          <div className="text-2xl font-bold text-success">
             {users.filter((u) => u.is_active).length}
           </div>
-          <div className="text-sm text-neutral-400">{tx('Active')}</div>
+          <div className="text-sm text-muted-foreground">{tx('Active')}</div>
         </div>
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-          <div className="text-2xl font-bold text-purple-400">
+        <div className="bg-card border border-border rounded-xl p-4">
+          <div className="text-2xl font-bold text-primary">
             {users.filter((u) => u.role === 'superadmin' || u.role === 'admin').length}
           </div>
-          <div className="text-sm text-neutral-400">{tx('Admins')}</div>
+          <div className="text-sm text-muted-foreground">{tx('Admins')}</div>
         </div>
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-          <div className="text-2xl font-bold text-blue-400">
+        <div className="bg-card border border-border rounded-xl p-4">
+          <div className="text-2xl font-bold text-info">
             {users.filter((u) => u.is_verified).length}
           </div>
-          <div className="text-sm text-neutral-400">{tx('Verified')}</div>
+          <div className="text-sm text-muted-foreground">{tx('Verified')}</div>
         </div>
       </div>
 
       {/* Users Table */}
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-x-auto">
+      <div className="bg-card border border-border rounded-xl overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-neutral-800/50">
+          <thead className="bg-muted">
             <tr>
-              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+              <th className="text-start px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {tx('User')}
               </th>
-              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+              <th className="text-start px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {tx('Role')}
               </th>
-              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+              <th className="text-start px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {tx('Status')}
               </th>
-              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+              <th className="text-start px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {tx('Last Login')}
               </th>
-              <th className="text-start px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+              <th className="text-start px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {tx('Created')}
               </th>
-              <th className="text-end px-6 py-3 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+              <th className="text-end px-6 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {tx('Actions')}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-800">
+          <tbody className="divide-y divide-border">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-neutral-500">
+                <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
                   {tx('Loading users...')}
                 </td>
               </tr>
             ) : filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-neutral-500">
+                <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
                   {tx('No users found')}
                 </td>
               </tr>
             ) : (
               filteredUsers.map((user) => (
-                <tr key={user.id} className="hover:bg-neutral-800/30 transition-colors">
+                <tr key={user.id} className="hover:bg-muted transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 flex-shrink-0 rounded-full bg-neutral-700 flex items-center justify-center">
-                        <UserIcon className="w-5 h-5 text-neutral-400" />
+                      <div className="w-7 h-7 flex-shrink-0 rounded-full bg-muted flex items-center justify-center">
+                        <UserIcon className="w-5 h-5 text-muted-foreground" />
                       </div>
                       <div>
-                        <div className="text-white font-medium">{user.full_name || tx('No name')}</div>
-                        <div className="text-sm text-neutral-400">{user.email}</div>
+                        <div className="text-foreground font-medium">{user.full_name || tx('No name')}</div>
+                        <div className="text-sm text-muted-foreground">{user.email}</div>
                       </div>
                     </div>
                   </td>
@@ -319,7 +319,7 @@ export default function SuperAdminUsers() {
                     <span
                       className={cn(
                         'px-2 py-1 rounded-full text-xs font-medium',
-                        roleColors[user.role] || 'bg-neutral-600'
+                        roleColors[user.role] || 'bg-muted'
                       )}
                     >
                       {user.role === 'superadmin' && (
@@ -331,41 +331,41 @@ export default function SuperAdminUsers() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       {user.is_active ? (
-                        <span className="flex items-center gap-1 text-green-400 text-sm">
+                        <span className="flex items-center gap-1 text-success text-sm">
                           <CheckCircleIcon className="w-4 h-4" />
                           {tx('Active')}
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1 text-red-400 text-sm">
+                        <span className="flex items-center gap-1 text-danger text-sm">
                           <XCircleIcon className="w-4 h-4" />
                           {tx('Inactive')}
                         </span>
                       )}
                       {user.is_verified && (
-                        <span className="text-blue-400 text-xs">{tx('(Verified)')}</span>
+                        <span className="text-info text-xs">{tx('(Verified)')}</span>
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-neutral-400">
+                  <td className="px-6 py-4 text-sm text-muted-foreground">
                     {user.last_login_at
                       ? new Date(user.last_login_at).toLocaleDateString(dateLocale())
                       : tx('Never')}
                   </td>
-                  <td className="px-6 py-4 text-sm text-neutral-400">
+                  <td className="px-6 py-4 text-sm text-muted-foreground">
                     {new Date(user.created_at).toLocaleDateString(dateLocale())}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => handleEdit(user)}
-                        className="p-2 text-neutral-400 hover:text-white hover:bg-neutral-700 rounded-lg transition-colors"
+                        className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
                         title={tx('Edit user')}
                       >
                         <PencilIcon className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(user)}
-                        className="p-2 text-neutral-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                        className="p-2 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
                         title={tx('Delete user')}
                       >
                         <TrashIcon className="w-4 h-4" />
@@ -382,38 +382,38 @@ export default function SuperAdminUsers() {
       {/* Invite Modal */}
       {showInviteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 w-full max-w-md">
+          <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md">
             <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-              <EnvelopeIcon className="w-5 h-5 text-purple-400" />
+              <EnvelopeIcon className="w-5 h-5 text-primary" />
               {tx('Invite New User')}
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Email *')}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{tx('Email *')}</label>
                 <input
                   type="email"
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="user@example.com"
-                  className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
+                  className="w-full px-4 py-2 bg-muted border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Full Name')}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{tx('Full Name')}</label>
                 <input
                   type="text"
                   value={inviteName}
                   onChange={(e) => setInviteName(e.target.value)}
                   placeholder={tx('John Doe')}
-                  className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-purple-500"
+                  className="w-full px-4 py-2 bg-muted border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Role *')}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{tx('Role *')}</label>
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
-                  className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                  className="w-full px-4 py-2 bg-muted border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                 >
                   <option value="viewer">{tx('Viewer')}</option>
                   <option value="analyst">{tx('Analyst')}</option>
@@ -430,14 +430,14 @@ export default function SuperAdminUsers() {
                   setInviteEmail('');
                   setInviteName('');
                 }}
-                className="px-4 py-2 text-neutral-400 hover:text-white transition-colors"
+                className="px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {tx('Cancel')}
               </button>
               <button
                 onClick={handleInvite}
                 disabled={!inviteEmail || inviteUser.isPending}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50 transition-colors"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full disabled:opacity-50 transition-colors"
               >
                 {inviteUser.isPending ? tx('Inviting...') : tx('Send Invite')}
               </button>
@@ -449,16 +449,16 @@ export default function SuperAdminUsers() {
       {/* Edit Modal */}
       {showEditModal && selectedUser && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 w-full max-w-md">
+          <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md">
             <h3 className="text-lg font-semibold text-white mb-4">{tx('Edit User')}</h3>
-            <p className="text-neutral-400 text-sm mb-4">{selectedUser.email}</p>
+            <p className="text-muted-foreground text-sm mb-4">{selectedUser.email}</p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1">{tx('Role')}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{tx('Role')}</label>
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value)}
-                  className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                  className="w-full px-4 py-2 bg-muted border border-border rounded-lg text-foreground focus:outline-none focus:border-primary"
                 >
                   <option value="viewer">{tx('Viewer')}</option>
                   <option value="analyst">{tx('Analyst')}</option>
@@ -473,9 +473,9 @@ export default function SuperAdminUsers() {
                   id="editActive"
                   checked={editActive}
                   onChange={(e) => setEditActive(e.target.checked)}
-                  className="w-4 h-4 rounded border-neutral-600 text-purple-600 focus:ring-purple-500"
+                  className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
                 />
-                <label htmlFor="editActive" className="text-sm text-neutral-300">
+                <label htmlFor="editActive" className="text-sm text-foreground">
                   {tx('Active')}
                 </label>
               </div>
@@ -486,14 +486,14 @@ export default function SuperAdminUsers() {
                   setShowEditModal(false);
                   setSelectedUser(null);
                 }}
-                className="px-4 py-2 text-neutral-400 hover:text-white transition-colors"
+                className="px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {tx('Cancel')}
               </button>
               <button
                 onClick={handleSaveEdit}
                 disabled={updateUser.isPending}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg disabled:opacity-50 transition-colors"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full disabled:opacity-50 transition-colors"
               >
                 {updateUser.isPending ? tx('Saving...') : tx('Save Changes')}
               </button>

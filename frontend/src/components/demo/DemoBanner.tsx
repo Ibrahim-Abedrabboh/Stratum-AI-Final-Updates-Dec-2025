@@ -39,11 +39,11 @@ export function DemoBanner({ variant = 'top' }: DemoBannerProps) {
       <div className="fixed bottom-4 end-4 z-50 w-80 rounded-2xl bg-card border shadow-2xl overflow-hidden animate-in slide-in-from-bottom-5">
         {/* Header */}
         <div className="bg-primary text-primary-foreground px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-white">
+          <div className="flex items-center gap-2 text-primary-foreground">
             <Sparkles className="h-4 w-4" />
             <span className="font-semibold text-sm">{tx('Demo Mode Active')}</span>
           </div>
-          <button onClick={() => setIsMinimized(true)} aria-label={tx('Minimize demo banner')} className="text-foreground/70 hover:text-white">
+          <button onClick={() => setIsMinimized(true)} aria-label={tx('Minimize demo banner')} className="text-foreground/70 hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -57,7 +57,7 @@ export function DemoBanner({ variant = 'top' }: DemoBannerProps) {
           <div className="flex gap-2">
             <button
               onClick={() => navigate('/signup')}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
             >
               {tx('Start Free Trial')}
               <ArrowRight className="rtl-flip h-4 w-4" />
@@ -91,7 +91,7 @@ export function DemoBanner({ variant = 'top' }: DemoBannerProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/signup')}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-primary text-sm font-semibold hover:bg-white/90 transition-colors"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-card text-primary text-sm font-semibold hover:bg-foreground/90 transition-colors"
           >
             {tx('Start Free Trial')}
             <ArrowRight className="rtl-flip h-4 w-4" />
@@ -156,7 +156,7 @@ export function DemoCtaCard() {
 
         <button
           onClick={handleEnterDemo}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors shadow-lg"
+          className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors shadow-lg"
         >
           <Sparkles className="h-5 w-5" />
           {tx('Launch Interactive Demo')}

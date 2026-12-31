@@ -125,10 +125,10 @@ const TEAM_SIZES: { value: TeamSize; label: string }[] = [
 ];
 
 const PLATFORMS: { value: AdPlatform; label: string; color: string }[] = [
-  { value: 'meta', label: 'Meta (Facebook/Instagram)', color: 'bg-blue-500' },
-  { value: 'google', label: 'Google Ads', color: 'bg-red-500' },
-  { value: 'tiktok', label: 'TikTok Ads', color: 'bg-black' },
-  { value: 'snapchat', label: 'Snapchat Ads', color: 'bg-yellow-400' },
+  { value: 'meta', label: 'Meta (Facebook/Instagram)', color: 'bg-info' },
+  { value: 'google', label: 'Google Ads', color: 'bg-danger' },
+  { value: 'tiktok', label: 'TikTok Ads', color: 'bg-background' },
+  { value: 'snapchat', label: 'Snapchat Ads', color: 'bg-warning' },
 ];
 
 const KPIS: { value: PrimaryKPI; label: string; description: string }[] = [
@@ -600,7 +600,7 @@ export default function Onboarding() {
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          'w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center text-white',
+                          'w-7 h-7 flex-shrink-0 rounded-lg flex items-center justify-center text-foreground',
                           p.color
                         )}
                       >
@@ -793,7 +793,7 @@ export default function Onboarding() {
                             notificationEmail: e.target.checked,
                           }))
                         }
-                        className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                        className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
                       />
                       <span className="text-sm">{tx('Email notifications')}</span>
                     </label>
@@ -807,7 +807,7 @@ export default function Onboarding() {
                             notificationSlack: e.target.checked,
                           }))
                         }
-                        className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                        className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
                       />
                       <span className="text-sm">{tx('Slack notifications')}</span>
                     </label>
@@ -821,7 +821,7 @@ export default function Onboarding() {
                             notificationWhatsapp: e.target.checked,
                           }))
                         }
-                        className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+                        className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
                       />
                       <span className="text-sm">{tx('WhatsApp notifications')}</span>
                     </label>
@@ -978,7 +978,7 @@ export default function Onboarding() {
                 onClick={handleNext}
                 disabled={isSubmitting}
                 className={cn(
-                  'px-6 py-2 rounded-lg font-medium text-white  shadow-glow transition-colors',
+                  'px-6 py-2 rounded-lg font-medium text-foreground  shadow-glow transition-colors',
                   'hover:shadow-glow-lg hover:scale-[1.02]',
                   'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100',
                   'flex items-center gap-2'

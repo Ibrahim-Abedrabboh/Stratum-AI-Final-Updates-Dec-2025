@@ -111,9 +111,9 @@ function InsightDetailModal({
 
   const getTypeColor = (type: string) => {
     switch (type) {
-      case 'opportunity': return 'text-[#27C39D] bg-[#27C39D]/10'
-      case 'warning': return 'text-[#F5A623] bg-[#F5A623]/10'
-      case 'suggestion': return 'text-[#5B8DEF] bg-[#5B8DEF]/10'
+      case 'opportunity': return 'text-success bg-success/10'
+      case 'warning': return 'text-warning bg-warning/10'
+      case 'suggestion': return 'text-info bg-info/10'
       default: return 'text-primary bg-primary/10'
     }
   }
@@ -148,9 +148,9 @@ function InsightDetailModal({
               <div className="flex items-center gap-2 mt-1">
                 <span className={cn(
                   'px-2 py-0.5 rounded-full text-xs font-medium',
-                  insight.priority === 'high' ? 'bg-[#E85D5D]/10 text-[#E85D5D]' :
-                  insight.priority === 'medium' ? 'bg-[#F5A623]/10 text-[#F5A623]' :
-                  'bg-[#5B8DEF]/10 text-[#5B8DEF]'
+                  insight.priority === 'high' ? 'bg-danger/10 text-danger' :
+                  insight.priority === 'medium' ? 'bg-warning/10 text-warning' :
+                  'bg-info/10 text-info'
                 )}>
                   {tx('{{priority}} Priority', { priority: insight.priority.charAt(0).toUpperCase() + insight.priority.slice(1) })}
                 </span>
@@ -195,7 +195,7 @@ function InsightDetailModal({
               <span className="text-sm text-muted-foreground">{tx('Estimated Impact')}</span>
               <span className={cn(
                 'text-lg font-bold',
-                insight.impact.startsWith('+') ? 'text-[#27C39D]' : 'text-[#E85D5D]'
+                insight.impact.startsWith('+') ? 'text-success' : 'text-danger'
               )}>
                 {tx(insight.impact)}
               </span>
@@ -229,17 +229,17 @@ function InsightDetailModal({
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Conversion Rate')}</p>
                       <p className="text-lg font-semibold">{insight.metrics.conversionRate.current}%</p>
-                      <p className="text-xs text-[#27C39D]">{tx('+{{change}}% vs avg', { change: insight.metrics.conversionRate.change })}</p>
+                      <p className="text-xs text-success">{tx('+{{change}}% vs avg', { change: insight.metrics.conversionRate.change })}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Avg Order Value')}</p>
                       <p className="text-lg font-semibold">${insight.metrics.avgOrderValue?.current ?? 0}</p>
-                      <p className="text-xs text-[#27C39D]">{tx('+{{change}}% vs avg', { change: insight.metrics.avgOrderValue?.change ?? 0 })}</p>
+                      <p className="text-xs text-success">{tx('+{{change}}% vs avg', { change: insight.metrics.avgOrderValue?.change ?? 0 })}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Cost Per Acquisition')}</p>
                       <p className="text-lg font-semibold">${insight.metrics.cpa?.current ?? 0}</p>
-                      <p className="text-xs text-[#27C39D]">{tx('{{change}}% vs avg', { change: insight.metrics.cpa?.change ?? 0 })}</p>
+                      <p className="text-xs text-success">{tx('{{change}}% vs avg', { change: insight.metrics.cpa?.change ?? 0 })}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Audience Size')}</p>
@@ -253,12 +253,12 @@ function InsightDetailModal({
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Current CTR')}</p>
                       <p className="text-lg font-semibold">{insight.metrics.ctr.current}%</p>
-                      <p className="text-xs text-[#E85D5D]">{tx('{{change}}% decline', { change: insight.metrics.ctr.change })}</p>
+                      <p className="text-xs text-danger">{tx('{{change}}% decline', { change: insight.metrics.ctr.change })}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Frequency')}</p>
                       <p className="text-lg font-semibold">{insight.metrics.frequency?.current ?? 0}x</p>
-                      <p className="text-xs text-[#F5A623]">{tx('Optimal: {{optimal}}x', { optimal: insight.metrics.frequency?.optimal ?? 0 })}</p>
+                      <p className="text-xs text-warning">{tx('Optimal: {{optimal}}x', { optimal: insight.metrics.frequency?.optimal ?? 0 })}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Total Impressions')}</p>
@@ -267,7 +267,7 @@ function InsightDetailModal({
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Est. Weekly Loss')}</p>
-                      <p className="text-lg font-semibold text-[#E85D5D]">-${formatCompactNumber(insight.metrics.estimatedLoss ?? 0)}</p>
+                      <p className="text-lg font-semibold text-danger">-${formatCompactNumber(insight.metrics.estimatedLoss ?? 0)}</p>
                       <p className="text-xs text-muted-foreground">{tx('If unchanged')}</p>
                     </div>
                   </>
@@ -282,7 +282,7 @@ function InsightDetailModal({
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Off-Peak CPC')}</p>
                       <p className="text-lg font-semibold">${insight.metrics.cpcPeak.offPeak}</p>
-                      <p className="text-xs text-[#27C39D]">{tx('{{savings}}% savings', { savings: insight.metrics.cpcPeak.savings })}</p>
+                      <p className="text-xs text-success">{tx('{{savings}}% savings', { savings: insight.metrics.cpcPeak.savings })}</p>
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Optimal Hours')}</p>
@@ -291,7 +291,7 @@ function InsightDetailModal({
                     </div>
                     <div className="p-3 rounded-lg border bg-card">
                       <p className="text-xs text-muted-foreground">{tx('Monthly Savings')}</p>
-                      <p className="text-lg font-semibold text-[#27C39D]">+${insight.metrics.monthlySavings}</p>
+                      <p className="text-lg font-semibold text-success">+${insight.metrics.monthlySavings}</p>
                       <p className="text-xs text-muted-foreground">{tx('Estimated')}</p>
                     </div>
                   </>
@@ -343,7 +343,7 @@ function InsightDetailModal({
               <ul className="space-y-2">
                 {insight.recommendations.map((rec, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-[#27C39D] mt-0.5 flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-success mt-0.5 flex-shrink-0" />
                     <span>{tx(rec)}</span>
                   </li>
                 ))}
@@ -393,12 +393,12 @@ function AnomalyDetailModal({
         {/* Header */}
         <div className={cn(
           'sticky top-0 border-b px-6 py-4 flex items-start justify-between',
-          isPositive ? 'bg-[#27C39D]/5' : 'bg-[#E85D5D]/5'
+          isPositive ? 'bg-success/5' : 'bg-danger/5'
         )}>
           <div className="flex items-start gap-3">
             <div className={cn(
               'p-2 rounded-lg',
-              isPositive ? 'bg-[#27C39D]/10 text-[#27C39D]' : 'bg-[#E85D5D]/10 text-[#E85D5D]'
+              isPositive ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
             )}>
               {isPositive ? (
                 <TrendingUp className="w-5 h-5" />
@@ -413,15 +413,15 @@ function AnomalyDetailModal({
               <div className="flex items-center gap-2 mt-1">
                 <span className={cn(
                   'px-2 py-0.5 rounded-full text-xs font-medium',
-                  isPositive ? 'bg-[#27C39D]/10 text-[#27C39D]' : 'bg-[#E85D5D]/10 text-[#E85D5D]'
+                  isPositive ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
                 )}>
                   {tx('{{isPositive}} Anomaly', { isPositive: isPositive ? tx('Positive') : tx('Negative') })}
                 </span>
                 <span className={cn(
                   'px-2 py-0.5 rounded-full text-xs font-medium',
-                  anomaly.severity === 'critical' ? 'bg-[#E85D5D]/10 text-[#E85D5D]' :
-                  anomaly.severity === 'high' ? 'bg-[#F5A623]/10 text-[#F5A623]' :
-                  'bg-[#5B8DEF]/10 text-[#5B8DEF]'
+                  anomaly.severity === 'critical' ? 'bg-danger/10 text-danger' :
+                  anomaly.severity === 'high' ? 'bg-warning/10 text-warning' :
+                  'bg-info/10 text-info'
                 )}>
                   {tx('{{severity}}{{severity2}} Severity', { severity: anomaly.severity?.charAt(0).toUpperCase(), severity2: anomaly.severity?.slice(1) })}
                 </span>
@@ -465,13 +465,13 @@ function AnomalyDetailModal({
           {/* Metric Comparison */}
           <div className={cn(
             'p-4 rounded-lg border',
-            isPositive ? 'border-green-500/30 bg-[#27C39D]/5' : 'border-red-500/30 bg-[#E85D5D]/5'
+            isPositive ? 'border-success/30 bg-success/5' : 'border-danger/30 bg-danger/5'
           )}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-medium">{tx('{{metric}} Value', { metric: tx(anomaly.metric) })}</span>
               <span className={cn(
                 'text-2xl font-bold',
-                isPositive ? 'text-[#27C39D]' : 'text-[#E85D5D]'
+                isPositive ? 'text-success' : 'text-danger'
               )}>
                 {anomaly.deviation}
               </span>
@@ -496,7 +496,7 @@ function AnomalyDetailModal({
                   <div
                     className={cn(
                       'h-full rounded-full transition-[width]',
-                      isPositive ? 'bg-[#27C39D]' : 'bg-[#E85D5D]'
+                      isPositive ? 'bg-success' : 'bg-danger'
                     )}
                     style={{ width: `${anomaly.confidence}%` }}
                   />
@@ -571,7 +571,7 @@ function AnomalyDetailModal({
                     </p>
                     <p className={cn(
                       'text-xs',
-                      data.change > 0 ? 'text-[#27C39D]' : 'text-[#E85D5D]'
+                      data.change > 0 ? 'text-success' : 'text-danger'
                     )}>
                       {data.change > 0 ? ltrSign('+') : ltrSign('')}{data.change}%
                     </p>
@@ -585,7 +585,7 @@ function AnomalyDetailModal({
           {anomaly.possibleCauses && (
             <div>
               <h3 className="font-medium mb-3 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#F5A623]" />
+                <AlertTriangle className="w-4 h-4 text-warning" />
                 {tx('Possible Causes')}
               </h3>
               <ul className="space-y-2">
@@ -613,7 +613,7 @@ function AnomalyDetailModal({
                   <li key={idx} className="flex items-start gap-2 text-sm">
                     <CheckCircle2 className={cn(
                       'w-4 h-4 mt-0.5 flex-shrink-0',
-                      isPositive ? 'text-[#27C39D]' : 'text-[#F5A623]'
+                      isPositive ? 'text-success' : 'text-warning'
                     )} />
                     <span>{tx(action)}</span>
                   </li>
@@ -640,7 +640,7 @@ function AnomalyDetailModal({
           </button>
           <Link
             to="/dashboard/rules"
-            className="flex-1 px-4 py-2.5 rounded-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2.5 rounded-full font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
           >
             <Zap className="w-4 h-4" />
             {tx('Go to Rules')}
@@ -734,9 +734,9 @@ export function Stratum() {
   const getInsightIcon = (type: string) => {
     switch (type) {
       case 'opportunity':
-        return <Lightbulb className="w-5 h-5 text-[#27C39D]" />
+        return <Lightbulb className="w-5 h-5 text-success" />
       case 'warning':
-        return <AlertTriangle className="w-5 h-5 text-[#F5A623]" />
+        return <AlertTriangle className="w-5 h-5 text-warning" />
       case 'suggestion':
         return <Sparkles className="w-5 h-5 text-primary" />
       default:
@@ -746,9 +746,9 @@ export function Stratum() {
 
   const getPriorityBadge = (priority: string) => {
     const styles = {
-      high: 'bg-[#E85D5D]/10 text-[#E85D5D]',
-      medium: 'bg-[#F5A623]/10 text-[#F5A623]',
-      low: 'bg-[#5B8DEF]/10 text-[#5B8DEF]',
+      high: 'bg-danger/10 text-danger',
+      medium: 'bg-warning/10 text-warning',
+      low: 'bg-info/10 text-info',
     }
     return (
       <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', styles[priority as keyof typeof styles])}>
@@ -838,7 +838,7 @@ export function Stratum() {
                     <span
                       className={cn(
                         'text-xs font-medium',
-                        insight.impact.startsWith('+') ? 'text-[#27C39D]' : 'text-[#E85D5D]'
+                        insight.impact.startsWith('+') ? 'text-success' : 'text-danger'
                       )}
                     >
                       {tx(insight.impact)}
@@ -851,7 +851,7 @@ export function Stratum() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <Sparkles className="w-7 h-7 text-muted-foreground/40 mb-3" />
+            <Sparkles className="w-7 h-7 text-muted-foreground mb-3" />
             <p className="text-sm text-muted-foreground">{tx('No insights available yet.')}</p>
           </div>
         )}
@@ -875,7 +875,7 @@ export function Stratum() {
                 <span className="text-muted-foreground">{tx('Actual')}</span>
               </div>
               <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-[#27C39D]" />
+                <div className="w-2 h-2 rounded-full bg-success" />
                 <span className="text-muted-foreground">{tx('Predicted')}</span>
               </div>
             </div>
@@ -950,7 +950,7 @@ export function Stratum() {
               </ResponsiveContainer>
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-center p-6">
-                <TrendingUp className="w-7 h-7 text-muted-foreground/40 mb-3" />
+                <TrendingUp className="w-7 h-7 text-muted-foreground mb-3" />
                 <p className="text-sm text-muted-foreground max-w-xs">
                   {tx('No forecast data available yet. Connect your ad platforms to see AI-powered revenue predictions.')}
                 </p>
@@ -1045,7 +1045,7 @@ export function Stratum() {
             </div>
           ) : (
             <div className="h-48 flex flex-col items-center justify-center text-center p-6">
-              <Target className="w-7 h-7 text-muted-foreground/40 mb-3" />
+              <Target className="w-7 h-7 text-muted-foreground mb-3" />
               <p className="text-sm text-muted-foreground max-w-xs">
                 {tx('No attribution data available yet. Attribution insights will appear once campaign data is collected.')}
               </p>
@@ -1076,8 +1076,8 @@ export function Stratum() {
                     className={cn(
                       'p-3 rounded-lg border transition-colors',
                       anomaly.type === 'positive'
-                        ? 'bg-[#27C39D]/10 border-green-500'
-                        : 'bg-[#E85D5D]/10 border-red-500',
+                        ? 'bg-success/10 border-success'
+                        : 'bg-danger/10 border-danger',
                       isReviewed
                         ? 'opacity-60 cursor-default'
                         : 'cursor-pointer hover:shadow-md'
@@ -1088,9 +1088,9 @@ export function Stratum() {
                         {isReviewed ? (
                           <CheckCircle2 className="w-4 h-4 text-muted-foreground" />
                         ) : anomaly.type === 'positive' ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#27C39D]" />
+                          <CheckCircle2 className="w-4 h-4 text-success" />
                         ) : (
-                          <AlertTriangle className="w-4 h-4 text-[#E85D5D]" />
+                          <AlertTriangle className="w-4 h-4 text-danger" />
                         )}
                         <span className="font-medium text-sm">{tx(anomaly.metric)}</span>
                         {isReviewed && (
@@ -1116,7 +1116,7 @@ export function Stratum() {
                       <span
                         className={cn(
                           'font-semibold',
-                          anomaly.type === 'positive' ? 'text-[#27C39D]' : 'text-[#E85D5D]'
+                          anomaly.type === 'positive' ? 'text-success' : 'text-danger'
                         )}
                       >
                       {anomaly.deviation}
@@ -1128,7 +1128,7 @@ export function Stratum() {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <AlertTriangle className="w-7 h-7 text-muted-foreground/40 mb-3" />
+              <AlertTriangle className="w-7 h-7 text-muted-foreground mb-3" />
               <p className="text-sm text-muted-foreground">{tx('No anomalies detected recently.')}</p>
             </div>
           )}

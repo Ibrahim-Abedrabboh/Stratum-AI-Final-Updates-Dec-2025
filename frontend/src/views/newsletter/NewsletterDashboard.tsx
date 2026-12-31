@@ -35,7 +35,7 @@ const theme = {
   border: 'hsl(var(--border))',
   textPrimary: 'hsl(var(--foreground))',
   textSecondary: 'hsl(var(--muted-foreground))',
-  textMuted: 'hsl(var(--muted-foreground) / 0.6)',
+  textMuted: 'hsl(var(--muted-foreground))',
 };
 
 // ---------------------------------------------------------------------------
@@ -111,7 +111,7 @@ function StatCard({
             flexShrink: 0,
           }}
         >
-          <Icon style={{ height: '1.5rem', width: '1.5rem', color: theme.primary }} />
+          <Icon style={{ height: '1.5rem', width: '1.5rem', color: 'hsl(var(--primary-text))' }} />
         </div>
       </div>
     </div>
@@ -345,7 +345,7 @@ export default function NewsletterDashboard() {
               to="/dashboard/newsletter/campaigns"
               style={{
                 fontSize: '0.875rem',
-                color: theme.primary,
+                color: 'hsl(var(--primary-text))',
                 textDecoration: 'none',
               }}
             >
@@ -528,7 +528,7 @@ export default function NewsletterDashboard() {
                   padding: '0.75rem',
                   borderRadius: '0.75rem',
                   background: theme.primaryLight,
-                  color: theme.primary,
+                  color: 'hsl(var(--primary-text))',
                   textDecoration: 'none',
                   fontWeight: 500,
                   fontSize: '0.875rem',
@@ -649,7 +649,7 @@ export default function NewsletterDashboard() {
                     </p>
                     <p
                       style={{
-                        color: theme.primary,
+                        color: 'hsl(var(--primary-text))',
                         fontWeight: 600,
                         margin: '0.125rem 0 0',
                       }}

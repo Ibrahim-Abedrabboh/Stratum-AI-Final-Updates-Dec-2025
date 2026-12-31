@@ -39,26 +39,26 @@ const SEVERITY_CONFIG: Record<
 > = {
   low: {
     label: 'Low',
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-500/10',
+    color: 'text-info',
+    bgColor: 'bg-info/10',
     icon: <Info className="w-4 h-4" />,
   },
   medium: {
     label: 'Medium',
-    color: 'text-amber-500',
-    bgColor: 'bg-amber-500/10',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     icon: <AlertCircle className="w-4 h-4" />,
   },
   high: {
     label: 'High',
-    color: 'text-orange-500',
-    bgColor: 'bg-orange-500/10',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     icon: <AlertTriangle className="w-4 h-4" />,
   },
   critical: {
     label: 'Critical',
-    color: 'text-red-500',
-    bgColor: 'bg-red-500/10',
+    color: 'text-danger',
+    bgColor: 'bg-danger/10',
     icon: <XCircle className="w-4 h-4" />,
   },
 };
@@ -67,32 +67,32 @@ const SEVERITY_CONFIG: Record<
 const HEALTH_CONFIG = {
   healthy: {
     label: 'Healthy',
-    color: 'text-green-500',
-    bgColor: 'bg-green-500/10',
+    color: 'text-success',
+    bgColor: 'bg-success/10',
     icon: <CheckCircle2 className="w-5 h-5" />,
   },
   fair: {
     label: 'Fair',
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-500/10',
+    color: 'text-info',
+    bgColor: 'bg-info/10',
     icon: <Activity className="w-5 h-5" />,
   },
   degraded: {
     label: 'Degraded',
-    color: 'text-amber-500',
-    bgColor: 'bg-amber-500/10',
+    color: 'text-warning',
+    bgColor: 'bg-warning/10',
     icon: <AlertCircle className="w-5 h-5" />,
   },
   critical: {
     label: 'Critical',
-    color: 'text-red-500',
-    bgColor: 'bg-red-500/10',
+    color: 'text-danger',
+    bgColor: 'bg-danger/10',
     icon: <AlertTriangle className="w-5 h-5" />,
   },
   unknown: {
     label: 'Unknown',
-    color: 'text-gray-500',
-    bgColor: 'bg-gray-500/10',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted-foreground/10',
     icon: <Info className="w-5 h-5" />,
   },
 };
@@ -101,11 +101,11 @@ const HEALTH_CONFIG = {
 function TrendIcon({ trend }: { trend: 'increasing' | 'stable' | 'decreasing' }) {
   switch (trend) {
     case 'increasing':
-      return <TrendingUp className="w-4 h-4 text-green-500" />;
+      return <TrendingUp className="w-4 h-4 text-success" />;
     case 'decreasing':
-      return <TrendingDown className="w-4 h-4 text-red-500" />;
+      return <TrendingDown className="w-4 h-4 text-danger" />;
     default:
-      return <Minus className="w-4 h-4 text-gray-500" />;
+      return <Minus className="w-4 h-4 text-muted-foreground" />;
   }
 }
 
@@ -152,7 +152,7 @@ function AnomalyCard({ anomaly }: AnomalyCardProps) {
           <div
             className={cn(
               'text-2xl font-bold',
-              anomaly.pct_change >= 0 ? 'text-red-500' : 'text-green-500'
+              anomaly.pct_change >= 0 ? 'text-danger' : 'text-success'
             )}
           >
             {anomaly.pct_change >= 0 ? ltrSign('+') : ltrSign('')}
@@ -242,7 +242,7 @@ export function AnomalyDashboard() {
           <button
             onClick={handleRefresh}
             disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -352,7 +352,7 @@ export function AnomalyDashboard() {
                 <div
                   className={cn(
                     'text-2xl font-bold',
-                    summary.wow_change_pct >= 0 ? 'text-green-500' : 'text-red-500'
+                    summary.wow_change_pct >= 0 ? 'text-success' : 'text-danger'
                   )}
                 >
                   {summary.wow_change_pct >= 0 ? ltrSign('+') : ltrSign('')}
@@ -404,13 +404,13 @@ export function AnomalyDashboard() {
                 <div
                   className={cn(
                     'mb-4 p-4 rounded-lg flex items-center gap-3',
-                    anomalies.has_critical ? 'bg-red-500/10' : 'bg-orange-500/10'
+                    anomalies.has_critical ? 'bg-danger/10' : 'bg-warning/10'
                   )}
                 >
                   <AlertTriangle
                     className={cn(
                       'w-5 h-5',
-                      anomalies.has_critical ? 'text-red-500' : 'text-orange-500'
+                      anomalies.has_critical ? 'text-danger' : 'text-warning'
                     )}
                   />
                   <div>
@@ -428,7 +428,7 @@ export function AnomalyDashboard() {
 
               {anomalies.anomaly_count === 0 ? (
                 <div className="text-center py-12 bg-card border rounded-xl">
-                  <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                  <CheckCircle2 className="w-12 h-12 text-success mx-auto mb-4" />
                   <h3 className="font-semibold mb-2">{tx('No Anomalies Detected')}</h3>
                   <p className="text-sm text-muted-foreground">
                     {tx('All event volumes are within expected ranges for the past {{analysis_period_days}} days', { analysis_period_days: anomalies.analysis_period_days })}
@@ -480,16 +480,16 @@ export function AnomalyDashboard() {
                 <div className="font-medium mb-1">{tx('Severity Levels')}</div>
                 <ul className="text-muted-foreground space-y-1">
                   <li>
-                    <span className="text-red-500 font-medium">{tx('Critical:')}</span> {tx('Z-score > 4 (extremely unusual)')}
+                    <span className="text-danger font-medium">{tx('Critical:')}</span> {tx('Z-score > 4 (extremely unusual)')}
                   </li>
                   <li>
-                    <span className="text-orange-500 font-medium">{tx('High:')}</span> {tx('Z-score > 3 (very unusual)')}
+                    <span className="text-warning font-medium">{tx('High:')}</span> {tx('Z-score > 3 (very unusual)')}
                   </li>
                   <li>
-                    <span className="text-amber-500 font-medium">{tx('Medium:')}</span> {tx('Z-score > 2.5 (unusual)')}
+                    <span className="text-warning font-medium">{tx('Medium:')}</span> {tx('Z-score > 2.5 (unusual)')}
                   </li>
                   <li>
-                    <span className="text-blue-500 font-medium">{tx('Low:')}</span> {tx('Z-score > threshold (slightly unusual)')}
+                    <span className="text-info font-medium">{tx('Low:')}</span> {tx('Z-score > threshold (slightly unusual)')}
                   </li>
                 </ul>
               </div>

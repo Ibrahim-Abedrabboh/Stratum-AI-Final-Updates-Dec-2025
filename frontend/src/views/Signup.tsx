@@ -53,19 +53,17 @@ type SignupForm = z.infer<typeof signupSchema>;
 type SignupStep = 'details' | 'choose-method' | 'verify-email' | 'verify-phone' | 'success';
 
 const inputClass =
-  'w-full h-12 bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] rounded-[12px] ps-11 pe-4 text-sm text-white placeholder-[#6B6B6B] outline-none focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors';
+  'w-full h-12 bg-foreground/5 border border-border rounded-[12px] ps-11 pe-4 text-sm text-foreground placeholder-muted-foreground outline-none focus:ring-4 focus:ring-primary/[0.12] focus:border-primary/50 transition-colors';
 
-const labelClass = 'text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B] ms-1';
+const labelClass = 'text-[11px] uppercase tracking-[0.12em] text-muted-foreground ms-1';
 
 function Pill({ children }: { children: React.ReactNode }) {
   return (
     <span
-      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11.5px] uppercase tracking-[0.06em] font-medium text-[#ECECEC]"
-      style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid #1F1F1F' }}
+      className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[11.5px] uppercase tracking-[0.06em] font-medium text-foreground"
     >
       <span
-        className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]"
-        style={{ boxShadow: '0 0 8px #FF5A1F' }}
+        className="w-1.5 h-1.5 rounded-full bg-primary"
       />
       {children}
     </span>
@@ -76,8 +74,7 @@ function PrimaryButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLBu
   return (
     <button
       {...props}
-      className="w-full h-12 rounded-full bg-[#FF5A1F] text-primary-foreground font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
-      style={{ boxShadow: '0 4px 14px rgba(255,90,31,0.3)' }}
+      className="w-full h-12 rounded-full bg-primary text-primary-foreground font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-secondary hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
     >
       {children}
     </button>
@@ -86,17 +83,9 @@ function PrimaryButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLBu
 
 function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex bg-[#0B0B0B] text-white" style={{ fontFamily: FONT_STACK }}>
+    <div className="min-h-screen flex bg-background text-foreground" style={{ fontFamily: FONT_STACK }}>
       <AuthLeftPanel />
       <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative overflow-hidden">
-        <div
-          className="absolute inset-x-0 top-0 h-72 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(60% 60% at 50% 0%, rgba(255,90,31,0.16) 0%, rgba(255,90,31,0.04) 40%, transparent 70%)',
-          }}
-          aria-hidden="true"
-        />
         {children}
       </section>
     </div>
@@ -317,13 +306,13 @@ export default function Signup() {
       <AuthLayout>
         <div className="w-full max-w-[440px] relative z-10">
           <div className="mb-8">
-            <div className="w-12 h-12 rounded-[12px] bg-[rgba(255,90,31,0.08)] border border-[#FF5A1F]/30 flex items-center justify-center mb-6">
-              <Lock className="w-5 h-5 text-[#FF5A1F]" />
+            <div className="w-12 h-12 rounded-[12px] bg-primary/10 border border-primary/30 flex items-center justify-center mb-6">
+              <Lock className="w-5 h-5 text-primary" />
             </div>
             <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">
               {tx('Verify your identity')}
             </h2>
-            <p className="text-[14.5px] text-[#9A9A9A] mt-2">{tx('Choose how you\'d like to verify.')}</p>
+            <p className="text-[14.5px] text-muted-foreground mt-2">{tx('Choose how you\'d like to verify.')}</p>
           </div>
 
           {(sendEmailOTP.error || sendWhatsAppOTP.error) && (
@@ -337,16 +326,16 @@ export default function Signup() {
             <button
               onClick={handleChooseEmail}
               disabled={isSendingOTP}
-              className="w-full flex items-center gap-4 p-4 rounded-[14px] bg-[#141414] border border-[#1F1F1F] hover:border-[#FF5A1F]/40 transition-colors group disabled:opacity-50"
+              className="w-full flex items-center gap-4 p-4 rounded-[14px] bg-card border border-border hover:border-primary/40 transition-colors group disabled:opacity-50"
             >
-              <div className="w-11 h-11 rounded-[10px] bg-[rgba(255,90,31,0.08)] border border-[#FF5A1F]/30 flex items-center justify-center flex-shrink-0">
-                <Mail className="w-5 h-5 text-[#FF5A1F]" />
+              <div className="w-11 h-11 rounded-[10px] bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0">
+                <Mail className="w-5 h-5 text-primary" />
               </div>
               <div className="text-start flex-1">
-                <div className="text-sm font-medium text-white group-hover:text-[#FF5A1F] transition-colors">
+                <div className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                   {tx('Verify via Email')}
                 </div>
-                <div className="text-xs text-[#6B6B6B] mt-0.5">{tx('Send code to {{email}}', { email: formData?.email })}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{tx('Send code to {{email}}', { email: formData?.email })}</div>
               </div>
               {sendEmailOTP.isPending && spinner}
             </button>
@@ -354,16 +343,16 @@ export default function Signup() {
             <button
               onClick={handleChooseWhatsApp}
               disabled={isSendingOTP || !formData?.phone}
-              className="w-full flex items-center gap-4 p-4 rounded-[14px] bg-[#141414] border border-[#1F1F1F] hover:border-emerald-500/40 transition-colors group disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-full flex items-center gap-4 p-4 rounded-[14px] bg-card border border-border hover:border-emerald-500/40 transition-colors group disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <div className="w-11 h-11 rounded-[10px] bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
                 <Phone className="w-5 h-5 text-emerald-500" />
               </div>
               <div className="text-start flex-1">
-                <div className="text-sm font-medium text-white group-hover:text-emerald-500 transition-colors">
+                <div className="text-sm font-medium text-foreground group-hover:text-emerald-500 transition-colors">
                   {tx('Verify via WhatsApp')}
                 </div>
-                <div className="text-xs text-[#6B6B6B] mt-0.5">
+                <div className="text-xs text-muted-foreground mt-0.5">
                   {formData?.phone ? tx('Send code to {{phone}}', { phone: formData.phone }) : tx('No phone number provided')}
                 </div>
               </div>
@@ -374,7 +363,7 @@ export default function Signup() {
           <div className="flex justify-center mt-8">
             <button
               onClick={() => setStep('details')}
-              className="text-xs text-[#9A9A9A] hover:text-white transition-colors font-medium"
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
             >
               {tx('← Back to registration')}
             </button>
@@ -390,14 +379,14 @@ export default function Signup() {
       <AuthLayout>
         <div className="w-full max-w-[440px] relative z-10">
           <div className="mb-8">
-            <div className="w-12 h-12 rounded-[12px] bg-[rgba(255,90,31,0.08)] border border-[#FF5A1F]/30 flex items-center justify-center mb-6">
-              <Mail className="w-5 h-5 text-[#FF5A1F]" />
+            <div className="w-12 h-12 rounded-[12px] bg-primary/10 border border-primary/30 flex items-center justify-center mb-6">
+              <Mail className="w-5 h-5 text-primary" />
             </div>
             <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">
               {tx('Check your email')}
             </h2>
-            <p className="text-[14.5px] text-[#9A9A9A] mt-2 mb-1">{tx('We\'ve sent a 6-digit code to')}</p>
-            <p className="text-[#FF5A1F] text-sm font-medium">{formData?.email}</p>
+            <p className="text-[14.5px] text-muted-foreground mt-2 mb-1">{tx('We\'ve sent a 6-digit code to')}</p>
+            <p className="text-primary text-sm font-medium">{formData?.email}</p>
           </div>
 
           <div className="mb-6">
@@ -411,7 +400,7 @@ export default function Signup() {
               }}
               placeholder="000000"
               aria-label={tx('One-time password')}
-              className="w-full text-center text-2xl tracking-[0.5em] h-14 rounded-[12px] bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] text-white placeholder-[#6B6B6B] focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors outline-none"
+              className="w-full text-center text-2xl tracking-[0.5em] h-14 rounded-[12px] bg-foreground/5 border border-border text-foreground placeholder-muted-foreground focus:ring-4 focus:ring-primary/[0.12] focus:border-primary/50 transition-colors outline-none"
               style={{ fontFamily: MONO_STACK }}
               maxLength={6}
             />
@@ -437,7 +426,7 @@ export default function Signup() {
               <button
                 onClick={handleResendOTP}
                 disabled={otpCountdown > 0 || sendEmailOTP.isPending}
-                className="text-xs text-[#FF5A1F] hover:text-[#FF8A4A] transition-colors disabled:opacity-40 disabled:hover:text-[#FF5A1F] font-medium"
+                className="text-xs text-primary hover:text-secondary transition-colors disabled:opacity-40 disabled:hover:text-primary font-medium"
               >
                 {sendEmailOTP.isPending
                   ? tx('Sending...')
@@ -450,7 +439,7 @@ export default function Signup() {
             <div className="flex justify-center">
               <button
                 onClick={() => setStep('choose-method')}
-                className="text-xs text-[#9A9A9A] hover:text-white transition-colors font-medium"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
               >
                 {tx('← Try different method')}
               </button>
@@ -473,7 +462,7 @@ export default function Signup() {
             <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">
               {tx('Check your WhatsApp')}
             </h2>
-            <p className="text-[14.5px] text-[#9A9A9A] mt-2 mb-1">
+            <p className="text-[14.5px] text-muted-foreground mt-2 mb-1">
               {tx('We\'ve sent a 6-digit code to your WhatsApp')}
             </p>
             <p className="text-emerald-500 text-sm font-medium">{formData?.phone}</p>
@@ -490,7 +479,7 @@ export default function Signup() {
               }}
               placeholder="000000"
               aria-label={tx('One-time password')}
-              className="w-full text-center text-2xl tracking-[0.5em] h-14 rounded-[12px] bg-[rgba(255,255,255,0.015)] border border-[#1F1F1F] text-white placeholder-[#6B6B6B] focus:ring-4 focus:ring-[#FF5A1F]/[0.12] focus:border-[#FF5A1F]/50 transition-colors outline-none"
+              className="w-full text-center text-2xl tracking-[0.5em] h-14 rounded-[12px] bg-foreground/5 border border-border text-foreground placeholder-muted-foreground focus:ring-4 focus:ring-primary/[0.12] focus:border-primary/50 transition-colors outline-none"
               style={{ fontFamily: MONO_STACK }}
               maxLength={6}
             />
@@ -516,7 +505,7 @@ export default function Signup() {
               <button
                 onClick={handleResendOTP}
                 disabled={otpCountdown > 0 || sendWhatsAppOTP.isPending}
-                className="text-xs text-[#FF5A1F] hover:text-[#FF8A4A] transition-colors disabled:opacity-40 disabled:hover:text-[#FF5A1F] font-medium"
+                className="text-xs text-primary hover:text-secondary transition-colors disabled:opacity-40 disabled:hover:text-primary font-medium"
               >
                 {sendWhatsAppOTP.isPending
                   ? tx('Sending...')
@@ -529,7 +518,7 @@ export default function Signup() {
             <div className="flex justify-center">
               <button
                 onClick={() => setStep('choose-method')}
-                className="text-xs text-[#9A9A9A] hover:text-white transition-colors font-medium"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
               >
                 {tx('← Try different method')}
               </button>
@@ -553,25 +542,25 @@ export default function Signup() {
             <CheckCircle className="w-6 h-6 text-emerald-400" />
           </div>
           <h2 className="text-[28px] leading-[1.1] tracking-tight font-medium">{tx('Account created')}</h2>
-          <p className="text-[14.5px] text-[#9A9A9A] mt-3 mb-6">
+          <p className="text-[14.5px] text-muted-foreground mt-3 mb-6">
             {tx('Your profile is ready and your')}{' '}
-            <span className="text-[#FF5A1F] font-medium">{tx('14-day Starter trial')}</span> {tx('is now active.')}
+            <span className="text-primary font-medium">{tx('14-day Starter trial')}</span> {tx('is now active.')}
           </p>
 
-          <div className="rounded-[14px] border border-[#1F1F1F] bg-[#141414] p-5 mb-6 text-start">
+          <div className="rounded-[14px] border border-border bg-card p-5 mb-6 text-start">
             <p
-              className="text-[11px] text-[#FF5A1F] font-medium uppercase tracking-[0.12em] mb-2"
+              className="text-[11px] text-primary font-medium uppercase tracking-[0.12em] mb-2"
               style={{ fontFamily: MONO_STACK }}
             >
               {tx('Starter Trial · 14 days')}
             </p>
-            <p className="text-[13px] text-[#9A9A9A] leading-relaxed">
-              {tx('Full Starter access for 14 days — campaigns, autopilot, audiences, trust engine. Upgrade any time to')} <span className="text-white font-medium">{tx('Professional')}</span> {tx('or')}{' '}
-              <span className="text-white font-medium">{tx('Enterprise')}</span> {tx('for unlimited campaigns, advanced automation, and priority support.')}
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
+              {tx('Full Starter access for 14 days — campaigns, autopilot, audiences, trust engine. Upgrade any time to')} <span className="text-foreground font-medium">{tx('Professional')}</span> {tx('or')}{' '}
+              <span className="text-foreground font-medium">{tx('Enterprise')}</span> {tx('for unlimited campaigns, advanced automation, and priority support.')}
             </p>
             <button
               onClick={() => navigate('/login', { state: { registered: true, showUpgrade: true } })}
-              className="mt-4 text-xs text-[#FF5A1F] hover:text-[#FF8A4A] transition-colors font-medium"
+              className="mt-4 text-xs text-primary hover:text-secondary transition-colors font-medium"
             >
               {tx('View plans →')}
             </button>
@@ -591,23 +580,15 @@ export default function Signup() {
     <>
       <SEO {...pageSEO.signup} url="https://stratum-ai.com/signup" />
 
-      <div className="min-h-screen flex bg-[#0B0B0B] text-white" style={{ fontFamily: FONT_STACK }}>
+      <div className="min-h-screen flex bg-background text-foreground" style={{ fontFamily: FONT_STACK }}>
         <AuthLeftPanel />
 
         <section className="w-full lg:w-3/5 flex flex-col items-center justify-center p-6 lg:p-12 relative overflow-hidden">
-          <div
-            className="absolute inset-x-0 top-0 h-72 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(60% 60% at 50% 0%, rgba(255,90,31,0.16) 0%, rgba(255,90,31,0.04) 40%, transparent 70%)',
-            }}
-            aria-hidden="true"
-          />
 
           {/* Mobile wordmark */}
           <div className="lg:hidden mb-8 self-start">
             <a href="/" className="inline-flex">
-              <Logo className="text-white" />
+              <Logo className="text-foreground" />
             </a>
           </div>
 
@@ -618,7 +599,7 @@ export default function Signup() {
               <h1 className="text-[32px] leading-[1.1] tracking-tight font-medium mt-5">
                 {tx('Start in under a minute.')}
               </h1>
-              <p className="text-[14.5px] text-[#9A9A9A] mt-2">{tx('Provision your secure workspace.')}</p>
+              <p className="text-[14.5px] text-muted-foreground mt-2">{tx('Provision your secure workspace.')}</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -639,7 +620,7 @@ export default function Signup() {
                   {tx('Full name')}
                 </label>
                 <div className="relative">
-                  <User className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <User className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground pointer-events-none" />
                   <input
                     {...register('name')}
                     id="signup-name"
@@ -663,7 +644,7 @@ export default function Signup() {
                   {tx('Email')}
                 </label>
                 <div className="relative">
-                  <Mail className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Mail className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground pointer-events-none" />
                   <input
                     {...register('email')}
                     id="signup-email"
@@ -684,10 +665,10 @@ export default function Signup() {
                   className={labelClass}
                   style={{ fontFamily: MONO_STACK }}
                 >
-                  {tx('Phone')} <span className="normal-case text-[#6B6B6B]">{tx('(optional)')}</span>
+                  {tx('Phone')} <span className="normal-case text-muted-foreground">{tx('(optional)')}</span>
                 </label>
                 <div className="relative">
-                  <Phone className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Phone className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground pointer-events-none" />
                   <input
                     {...register('phone')}
                     id="signup-phone"
@@ -696,7 +677,7 @@ export default function Signup() {
                     className={inputClass}
                   />
                 </div>
-                <p className="text-xs text-[#6B6B6B] ms-1">
+                <p className="text-xs text-muted-foreground ms-1">
                   {tx('Include country code to enable WhatsApp verification')}
                 </p>
                 {errors.phone && (
@@ -714,7 +695,7 @@ export default function Signup() {
                   {tx('Password')}
                 </label>
                 <div className="relative">
-                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground pointer-events-none" />
                   <input
                     {...register('password')}
                     id="signup-password"
@@ -724,7 +705,7 @@ export default function Signup() {
                   />
                   <button
                     type="button"
-                    className="absolute end-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? tx('Hide password') : tx('Show password')}
                   >
@@ -746,7 +727,7 @@ export default function Signup() {
                   {tx('Confirm password')}
                 </label>
                 <div className="relative">
-                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#6B6B6B] pointer-events-none" />
+                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted-foreground pointer-events-none" />
                   <input
                     {...register('confirmPassword')}
                     id="signup-confirm-password"
@@ -756,7 +737,7 @@ export default function Signup() {
                   />
                   <button
                     type="button"
-                    className="absolute end-4 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-white transition-colors"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? tx('Hide password') : tx('Show password')}
                   >
@@ -778,20 +759,20 @@ export default function Signup() {
                   {...register('acceptTerms')}
                   type="checkbox"
                   id="terms"
-                  className="mt-0.5 w-4 h-4 rounded border border-[#262626] bg-[#141414] accent-[#FF5A1F] cursor-pointer flex-shrink-0"
+                  className="mt-0.5 w-4 h-4 rounded border border-border bg-card accent-primary cursor-pointer flex-shrink-0"
                 />
-                <span className="text-[13px] text-[#9A9A9A] leading-relaxed">
+                <span className="text-[13px] text-muted-foreground leading-relaxed">
                   {tx('I accept the')}{' '}
                   <a
                     href="/terms"
-                    className="text-white hover:text-[#FF5A1F] transition-colors font-medium"
+                    className="text-foreground hover:text-primary transition-colors font-medium"
                   >
                     {tx('Terms')}
                   </a>{' '}
                   {tx('and')}{' '}
                   <a
                     href="/privacy"
-                    className="text-white hover:text-[#FF5A1F] transition-colors font-medium"
+                    className="text-foreground hover:text-primary transition-colors font-medium"
                   >
                     {tx('Privacy Policy')}
                   </a>
@@ -818,27 +799,27 @@ export default function Signup() {
             </form>
 
             {/* Footer */}
-            <div className="mt-10 pt-6 border-t border-[#1F1F1F]">
-              <p className="text-[13px] text-[#9A9A9A]">
+            <div className="mt-10 pt-6 border-t border-border">
+              <p className="text-[13px] text-muted-foreground">
                 {tx('Already have an account?')}
                 <Link
                   to="/login"
-                  className="text-white hover:text-[#FF5A1F] transition-colors font-medium ms-1"
+                  className="text-foreground hover:text-primary transition-colors font-medium ms-1"
                 >
                   {tx('Sign in')}
                 </Link>
               </p>
               <div
-                className="mt-6 flex items-center gap-5 text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B]"
+                className="mt-6 flex items-center gap-5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
                 style={{ fontFamily: MONO_STACK }}
               >
-                <a href="/privacy" className="hover:text-white transition-colors">
+                <a href="/privacy" className="hover:text-foreground transition-colors">
                   {tx('Privacy')}
                 </a>
-                <a href="/terms" className="hover:text-white transition-colors">
+                <a href="/terms" className="hover:text-foreground transition-colors">
                   {tx('Terms')}
                 </a>
-                <a href="/contact" className="hover:text-white transition-colors">
+                <a href="/contact" className="hover:text-foreground transition-colors">
                   {tx('Support')}
                 </a>
               </div>

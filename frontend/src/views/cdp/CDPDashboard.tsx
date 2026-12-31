@@ -59,14 +59,14 @@ function StatCard({
           {change !== undefined && (
             <div className="flex items-center gap-1 mt-2">
               {change >= 0 ? (
-                <ArrowTrendingUpIcon className="h-4 w-4 text-green-500" />
+                <ArrowTrendingUpIcon className="h-4 w-4 text-success" />
               ) : (
-                <ArrowTrendingDownIcon className="h-4 w-4 text-red-500" />
+                <ArrowTrendingDownIcon className="h-4 w-4 text-danger" />
               )}
               <span
                 className={cn(
                   'text-sm font-medium',
-                  change >= 0 ? 'text-green-500' : 'text-red-500'
+                  change >= 0 ? 'text-success' : 'text-danger'
                 )}
               >
                 {change >= 0 ? ltrSign('+') : ltrSign('')}
@@ -93,18 +93,18 @@ function StatCard({
 function HealthBadge({ status }: { status: string }) {
   const config = {
     healthy: {
-      color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+      color: 'bg-success/15 text-success',
       icon: CheckCircleIcon,
     },
     degraded: {
-      color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+      color: 'bg-warning/15 text-warning',
       icon: ExclamationTriangleIcon,
     },
     unhealthy: {
-      color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      color: 'bg-danger/10 text-danger',
       icon: ExclamationTriangleIcon,
     },
-  }[status] || { color: 'bg-gray-100 text-gray-800', icon: CheckCircleIcon };
+  }[status] || { color: 'bg-muted text-foreground', icon: CheckCircleIcon };
 
   return (
     <span
@@ -122,10 +122,10 @@ function HealthBadge({ status }: { status: string }) {
 // Lifecycle Distribution Chart
 function LifecycleChart({ data }: { data: Record<string, number> }) {
   const stages = [
-    { key: 'anonymous', label: 'Anonymous', color: 'bg-gray-400' },
-    { key: 'known', label: 'Known', color: 'bg-blue-400' },
-    { key: 'customer', label: 'Customer', color: 'bg-green-400' },
-    { key: 'churned', label: 'Churned', color: 'bg-red-400' },
+    { key: 'anonymous', label: 'Anonymous', color: 'bg-muted' },
+    { key: 'known', label: 'Known', color: 'bg-info' },
+    { key: 'customer', label: 'Customer', color: 'bg-success' },
+    { key: 'churned', label: 'Churned', color: 'bg-danger' },
   ];
 
   const total = Object.values(data).reduce((a, b) => a + b, 0);
@@ -339,8 +339,8 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/profiles"
           className="metric-card info p-4 flex items-center gap-4"
         >
-          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-blue-500/10 flex items-center justify-center">
-            <UserGroupIcon className="h-5 w-5 text-blue-500" />
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-info/10 flex items-center justify-center">
+            <UserGroupIcon className="h-5 w-5 text-info" />
           </div>
           <div>
             <p className="font-medium">{tx('View Profiles')}</p>
@@ -351,8 +351,8 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/segments"
           className="metric-card premium p-4 flex items-center gap-4"
         >
-          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-purple-500/10 flex items-center justify-center">
-            <TagIcon className="h-5 w-5 text-purple-500" />
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
+            <TagIcon className="h-5 w-5 text-primary" />
           </div>
           <div>
             <p className="font-medium">{tx('Build Segments')}</p>
@@ -363,8 +363,8 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/events"
           className="metric-card success p-4 flex items-center gap-4"
         >
-          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-green-500/10 flex items-center justify-center">
-            <ClockIcon className="h-5 w-5 text-green-500" />
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-success/10 flex items-center justify-center">
+            <ClockIcon className="h-5 w-5 text-success" />
           </div>
           <div>
             <p className="font-medium">{tx('Event Timeline')}</p>
@@ -375,8 +375,8 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/identity"
           className="metric-card warning p-4 flex items-center gap-4"
         >
-          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-orange-500/10 flex items-center justify-center">
-            <ShareIcon className="h-5 w-5 text-orange-500" />
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-warning/10 flex items-center justify-center">
+            <ShareIcon className="h-5 w-5 text-warning" />
           </div>
           <div>
             <p className="font-medium">{tx('Identity Graph')}</p>
@@ -387,8 +387,8 @@ export default function CDPDashboard() {
           to="/dashboard/cdp/audience-sync"
           className="metric-card active p-4 flex items-center gap-4"
         >
-          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-pink-500/10 flex items-center justify-center">
-            <ArrowUpOnSquareIcon className="h-5 w-5 text-pink-500" />
+          <div className="h-7 w-7 flex-shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
+            <ArrowUpOnSquareIcon className="h-5 w-5 text-primary" />
           </div>
           <div>
             <p className="font-medium">{tx('Audience Sync')}</p>
@@ -399,12 +399,12 @@ export default function CDPDashboard() {
 
       {/* Anomaly Alerts */}
       {anomalySummary && anomalySummary.health_status !== 'healthy' && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
+        <div className="bg-warning/10 border border-warning/30 rounded-xl p-4">
           <div className="flex items-start gap-3">
-            <ExclamationTriangleIcon className="h-5 w-5 text-yellow-600 dark:text-yellow-400 mt-0.5" />
+            <ExclamationTriangleIcon className="h-5 w-5 text-warning mt-0.5" />
             <div>
-              <p className="font-medium text-yellow-800 dark:text-yellow-200">{tx('Data Quality Alert')}</p>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
+              <p className="font-medium text-warning">{tx('Data Quality Alert')}</p>
+              <p className="text-sm text-warning mt-1">
                 {tx('Event volume has changed by {{wow_change_pct}}% compared to last week. Current trend: {{volume_trend}}.', { wow_change_pct: anomalySummary.wow_change_pct?.toFixed(1), volume_trend: tx(anomalySummary.volume_trend) })}
               </p>
             </div>

@@ -34,10 +34,10 @@ interface PublishLog {
 }
 
 const statusConfig: Record<PublishStatus, { icon: React.ComponentType<{ className?: string }>; label: string; color: string }> = {
-  success: { icon: CheckCircleIcon, label: 'Published', color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30' },
-  failed: { icon: XCircleIcon, label: 'Failed', color: 'text-red-600 bg-red-100 dark:bg-red-900/30' },
-  pending: { icon: ClockIcon, label: 'Pending', color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/30' },
-  retrying: { icon: ArrowPathIcon, label: 'Retrying', color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/30' },
+  success: { icon: CheckCircleIcon, label: 'Published', color: 'text-success bg-success/15' },
+  failed: { icon: XCircleIcon, label: 'Failed', color: 'text-danger bg-danger/15' },
+  pending: { icon: ClockIcon, label: 'Pending', color: 'text-warning bg-warning/15' },
+  retrying: { icon: ArrowPathIcon, label: 'Retrying', color: 'text-info bg-info/15' },
 }
 
 export default function PublishLogs() {
@@ -222,7 +222,7 @@ export default function PublishLogs() {
               {selectedLog.errorMessage && (
                 <div>
                   <p className="text-sm text-muted-foreground">{tx('Error Message')}</p>
-                  <p className="text-sm text-danger bg-red-50 dark:bg-red-950/20 p-3 rounded-lg">
+                  <p className="text-sm text-danger bg-danger/10 p-3 rounded-lg">
                     {tx(selectedLog.errorMessage)}
                   </p>
                 </div>

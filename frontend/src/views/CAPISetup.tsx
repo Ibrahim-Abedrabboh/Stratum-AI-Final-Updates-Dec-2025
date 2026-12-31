@@ -3,6 +3,7 @@
  * No-code platform connection wizard for streaming first-party data
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -31,7 +32,6 @@ const PLATFORMS = [
     id: 'meta',
     name: 'Meta (Facebook)',
     logo: '/platforms/meta.svg',
-    color: 'bg-blue-500',
     description: 'Facebook & Instagram Conversion API',
     credentials: [
       { field: 'pixel_id', label: 'Pixel ID', placeholder: '123456789012345', help: 'Found in Events Manager > Data Sources' },
@@ -42,7 +42,6 @@ const PLATFORMS = [
     id: 'google',
     name: 'Google Ads',
     logo: '/platforms/google.svg',
-    color: 'bg-red-500',
     description: 'Enhanced Conversions for Web',
     credentials: [
       { field: 'customer_id', label: 'Customer ID', placeholder: '123-456-7890', help: 'Google Ads Customer ID' },
@@ -54,7 +53,6 @@ const PLATFORMS = [
     id: 'tiktok',
     name: 'TikTok',
     logo: '/platforms/tiktok.svg',
-    color: 'bg-black',
     description: 'TikTok Events API',
     credentials: [
       { field: 'pixel_code', label: 'Pixel Code', placeholder: 'CXXXXXXXXXX', help: 'Found in TikTok Ads Manager > Events' },
@@ -65,7 +63,6 @@ const PLATFORMS = [
     id: 'snapchat',
     name: 'Snapchat',
     logo: '/platforms/snapchat.svg',
-    color: 'bg-yellow-400',
     description: 'Snapchat Conversion API',
     credentials: [
       { field: 'pixel_id', label: 'Pixel ID', placeholder: '', help: 'Found in Snap Pixel setup' },
@@ -76,7 +73,6 @@ const PLATFORMS = [
     id: 'whatsapp',
     name: 'WhatsApp Business',
     logo: '/platforms/whatsapp.svg',
-    color: 'bg-green-500',
     description: 'WhatsApp Business Cloud API',
     credentials: [
       { field: 'phone_number_id', label: 'Phone Number ID', placeholder: '1234567890123456', help: 'From WhatsApp Business Manager > Phone Numbers' },
@@ -251,7 +247,7 @@ export function CAPISetup() {
             <button
               onClick={handleTestConnections}
               disabled={isTesting}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full transition-colors disabled:opacity-50"
             >
               {isTesting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -281,13 +277,13 @@ export function CAPISetup() {
                 key={result.platform}
                 className={cn(
                   'flex items-center gap-3 p-3 rounded-lg border',
-                  result.status === 'success' ? 'bg-green-500/5 border-green-500/20' : 'bg-red-500/5 border-red-500/20'
+                  result.status === 'success' ? 'bg-success/5 border-success/20' : 'bg-danger/5 border-danger/20'
                 )}
               >
                 {result.status === 'success' ? (
-                  <Check className="w-5 h-5 text-green-500" />
+                  <Check className="w-5 h-5 text-success" />
                 ) : (
-                  <X className="w-5 h-5 text-red-500" />
+                  <X className="w-5 h-5 text-danger" />
                 )}
                 <div>
                   <span className="font-medium capitalize">{result.platform}</span>
@@ -300,11 +296,11 @@ export function CAPISetup() {
       )}
 
       {/* Benefits Banner */}
-      <div className="bg-gradient-to-r from-primary/10 via-purple-500/10 to-pink-500/10 rounded-xl p-6 border">
+      <div className="bg-gradient-to-r from-primary/10 via-primary/10 to-primary/10 rounded-xl p-6 border">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="flex items-start gap-3">
-            <div className="p-2 bg-green-500/10 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-green-500" />
+            <div className="p-2 bg-success/10 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-success" />
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{tx('70-90% Match Rates')}</h3>
@@ -312,8 +308,8 @@ export function CAPISetup() {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="p-2 bg-blue-500/10 rounded-lg">
-              <Shield className="w-5 h-5 text-blue-500" />
+            <div className="p-2 bg-info/10 rounded-lg">
+              <Shield className="w-5 h-5 text-info" />
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{tx('Privacy-Compliant')}</h3>
@@ -321,8 +317,8 @@ export function CAPISetup() {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="p-2 bg-purple-500/10 rounded-lg">
-              <Zap className="w-5 h-5 text-purple-500" />
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Zap className="w-5 h-5 text-primary" />
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{tx('No Code Required')}</h3>
@@ -334,7 +330,7 @@ export function CAPISetup() {
 
       {/* Success/Error Messages */}
       {success && (
-        <div className="flex items-center gap-3 p-4 bg-green-500/10 border border-green-500/20 rounded-lg text-green-600">
+        <div className="flex items-center gap-3 p-4 bg-success/10 border border-success/20 rounded-lg text-success">
           <Check className="w-5 h-5" />
           <span>{success}</span>
           <button onClick={() => setSuccess(null)} aria-label={tx('Dismiss')} className="ms-auto">
@@ -344,7 +340,7 @@ export function CAPISetup() {
       )}
 
       {error && (
-        <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-600">
+        <div className="flex items-center gap-3 p-4 bg-danger/10 border border-danger/20 rounded-lg text-danger">
           <AlertCircle className="w-5 h-5" />
           <span>{tx(error)}</span>
           <button onClick={() => setError(null)} aria-label={tx('Dismiss')} className="ms-auto">
@@ -365,7 +361,7 @@ export function CAPISetup() {
               className={cn(
                 'relative rounded-xl border p-5 transition-colors cursor-pointer',
                 status?.connected
-                  ? 'border-green-500/50 bg-green-500/5'
+                  ? 'border-success/50 bg-success/5'
                   : isSelected
                   ? 'border-primary bg-primary/5'
                   : 'border-border hover:border-primary/50 hover:bg-muted/50'
@@ -374,16 +370,14 @@ export function CAPISetup() {
             >
               {/* Connection Status Badge */}
               {status?.connected && (
-                <div className="absolute top-3 end-3 flex items-center gap-1 px-2 py-1 bg-green-500/10 rounded-full">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                  <span className="text-xs font-medium text-green-600">{tx('Connected')}</span>
+                <div className="absolute top-3 end-3 flex items-center gap-1 px-2 py-1 bg-success/10 rounded-full">
+                  <div className="w-2 h-2 bg-success rounded-full animate-pulse" />
+                  <span className="text-xs font-medium text-success">{tx('Connected')}</span>
                 </div>
               )}
 
               <div className="flex items-start gap-4">
-                <div className={cn('w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg', platform.color)}>
-                  {platform.name.charAt(0)}
-                </div>
+                <PlatformLogo platform={platform.id} className="h-[48px] w-[48px]" />
                 <div className="flex-1">
                   <h3 className="font-semibold text-foreground">{tx(platform.name)}</h3>
                   <p className="text-sm text-muted-foreground">{tx(platform.description)}</p>
@@ -422,7 +416,7 @@ export function CAPISetup() {
                   <button
                     onClick={handleConnect}
                     disabled={connecting || platform.credentials.some(c => !credentials[c.field])}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {connecting ? (
                       <>
@@ -448,7 +442,7 @@ export function CAPISetup() {
                   </div>
                   <button
                     onClick={() => handleDisconnect(platform.id)}
-                    className="text-sm text-red-500 hover:text-red-600 hover:underline"
+                    className="text-sm text-danger hover:text-danger hover:underline"
                   >
                     {tx('Disconnect')}
                   </button>
@@ -466,7 +460,7 @@ export function CAPISetup() {
           <div className="flex-1">
             <div className="h-3 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-primary to-green-500 transition-[width] duration-500"
+                className="h-full bg-gradient-to-r from-primary to-success transition-[width] duration-500"
                 style={{ width: `${(connectedCount / PLATFORMS.length) * 100}%` }}
               />
             </div>
@@ -490,7 +484,7 @@ export function CAPISetup() {
         )}
 
         {connectedCount === PLATFORMS.length && (
-          <div className="mt-4 flex items-center gap-2 text-green-600">
+          <div className="mt-4 flex items-center gap-2 text-success">
             <Check className="w-5 h-5" />
             <span className="text-sm font-medium">{tx('All platforms connected!')}</span>
           </div>
@@ -522,8 +516,8 @@ export function CAPISetup() {
           className="flex items-center justify-between p-4 rounded-xl border bg-card hover:bg-muted/50 transition-colors"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-500/10 rounded-lg">
-              <ExternalLink className="w-5 h-5 text-blue-500" />
+            <div className="p-2 bg-info/10 rounded-lg">
+              <ExternalLink className="w-5 h-5 text-info" />
             </div>
             <div>
               <h3 className="font-medium text-foreground">{tx('Documentation')}</h3>

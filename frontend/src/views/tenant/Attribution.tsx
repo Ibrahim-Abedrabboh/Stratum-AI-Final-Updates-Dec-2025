@@ -291,7 +291,7 @@ export default function Attribution() {
           {/* Model Info */}
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-start gap-3">
-              <LightBulbIcon className="h-5 w-5 text-amber-500 mt-0.5" />
+              <LightBulbIcon className="h-5 w-5 text-warning mt-0.5" />
               <div>
                 <h3 className="font-medium">{tx('About {{value}}', { value: tx(modelLabels[selectedModel]) })}</h3>
                 <p className="text-sm text-muted-foreground mt-1">
@@ -316,8 +316,8 @@ export default function Attribution() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-xl border bg-card p-6 shadow-card">
               <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/20">
-                  <BeakerIcon className="h-5 w-5 text-purple-600" />
+                <div className="p-2 rounded-lg bg-primary/15">
+                  <BeakerIcon className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <h3 className="font-medium">{tx('Markov Chain Model')}</h3>
@@ -329,7 +329,7 @@ export default function Attribution() {
               <button
                 onClick={() => trainMarkov.mutate(dateRange)}
                 disabled={trainMarkov.isPending}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {trainMarkov.isPending ? (
                   <ArrowPathIcon className="h-4 w-4 animate-spin" />
@@ -342,8 +342,8 @@ export default function Attribution() {
 
             <div className="rounded-xl border bg-card p-6 shadow-card">
               <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/20">
-                  <ChartPieIcon className="h-5 w-5 text-blue-600" />
+                <div className="p-2 rounded-lg bg-info/15">
+                  <ChartPieIcon className="h-5 w-5 text-info" />
                 </div>
                 <div>
                   <h3 className="font-medium">{tx('Shapley Value Model')}</h3>
@@ -355,7 +355,7 @@ export default function Attribution() {
               <button
                 onClick={() => trainShapley.mutate(dateRange)}
                 disabled={trainShapley.isPending}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-info text-primary-foreground hover:bg-info/90 disabled:opacity-50"
               >
                 {trainShapley.isPending ? (
                   <ArrowPathIcon className="h-4 w-4 animate-spin" />
@@ -416,9 +416,9 @@ export default function Attribution() {
                         <span
                           className={cn(
                             'px-2 py-1 rounded-full text-xs',
-                            model.status === 'active' && 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300',
-                            model.status === 'training' && 'bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
-                            model.status === 'failed' && 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300'
+                            model.status === 'active' && 'bg-success/15 text-success',
+                            model.status === 'training' && 'bg-info/15 text-info',
+                            model.status === 'failed' && 'bg-danger/10 text-danger'
                           )}
                         >
                           {tx(model.status)}

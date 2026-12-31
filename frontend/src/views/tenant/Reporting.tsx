@@ -80,7 +80,7 @@ export default function Reporting() {
           >
             <ArrowPathIcon className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
             <PlusIcon className="h-4 w-4" />
             {tx('New Template')}
           </button>
@@ -203,11 +203,11 @@ export default function Reporting() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     {schedule.isActive ? (
-                      <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
+                      <span className="px-2 py-1 rounded-full text-xs bg-success/15 text-success">
                         {tx('Active')}
                       </span>
                     ) : (
-                      <span className="px-2 py-1 rounded-full text-xs bg-gray-100 dark:bg-gray-900/20 text-foreground">
+                      <span className="px-2 py-1 rounded-full text-xs bg-muted text-foreground">
                         {tx('Paused')}
                       </span>
                     )}
@@ -280,17 +280,17 @@ export default function Reporting() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     {execution.status === 'completed' ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-success/15 text-success">
                         <CheckCircleIcon className="h-3 w-3" />
                         {tx('Completed')}
                       </span>
                     ) : execution.status === 'failed' ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-danger/10 text-danger">
                         <XCircleIcon className="h-3 w-3" />
                         {tx('Failed')}
                       </span>
                     ) : (
-                      <span className="px-2 py-1 rounded-full text-xs bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
+                      <span className="px-2 py-1 rounded-full text-xs bg-info/15 text-info">
                         {tx(execution.status)}
                       </span>
                     )}
@@ -322,8 +322,8 @@ export default function Reporting() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/20">
-                  <EnvelopeIcon className="h-5 w-5 text-blue-600" />
+                <div className="p-2 rounded-lg bg-info/15">
+                  <EnvelopeIcon className="h-5 w-5 text-info" />
                 </div>
                 <div>
                   <h3 className="font-medium">{tx('Email Delivery')}</h3>
@@ -336,8 +336,8 @@ export default function Reporting() {
                 className={cn(
                   'px-2 py-1 rounded-full text-xs',
                   deliveryConfigs?.find((c) => c.channel === 'email')?.isActive
-                    ? 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
+                    ? 'bg-success/15 text-success'
+                    : 'bg-muted text-foreground'
                 )}
               >
                 {deliveryConfigs?.find((c) => c.channel === 'email')?.isActive ? tx('Enabled') : tx('Disabled')}
@@ -354,8 +354,8 @@ export default function Reporting() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/20">
-                  <ChatBubbleLeftIcon className="h-5 w-5 text-purple-600" />
+                <div className="p-2 rounded-lg bg-primary/15">
+                  <ChatBubbleLeftIcon className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <h3 className="font-medium">{tx('Slack Delivery')}</h3>
@@ -368,8 +368,8 @@ export default function Reporting() {
                 className={cn(
                   'px-2 py-1 rounded-full text-xs',
                   deliveryConfigs?.find((c) => c.channel === 'slack')?.isActive
-                    ? 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
+                    ? 'bg-success/15 text-success'
+                    : 'bg-muted text-foreground'
                 )}
               >
                 {deliveryConfigs?.find((c) => c.channel === 'slack')?.isActive ? tx('Enabled') : tx('Disabled')}
@@ -386,8 +386,8 @@ export default function Reporting() {
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/20">
-                  <ChatBubbleLeftIcon className="h-5 w-5 text-emerald-600" />
+                <div className="p-2 rounded-lg bg-success/15">
+                  <ChatBubbleLeftIcon className="h-5 w-5 text-success" />
                 </div>
                 <div>
                   <h3 className="font-medium">{tx('WhatsApp Delivery')}</h3>
@@ -400,8 +400,8 @@ export default function Reporting() {
                 className={cn(
                   'px-2 py-1 rounded-full text-xs',
                   deliveryConfigs?.find((c) => (c.channel as string) === 'whatsapp')?.isActive
-                    ? 'bg-emerald-100 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-gray-100 dark:bg-gray-900/20 text-foreground'
+                    ? 'bg-success/15 text-success'
+                    : 'bg-muted text-foreground'
                 )}
               >
                 {deliveryConfigs?.find((c) => (c.channel as string) === 'whatsapp')?.isActive ? tx('Enabled') : tx('Disabled')}

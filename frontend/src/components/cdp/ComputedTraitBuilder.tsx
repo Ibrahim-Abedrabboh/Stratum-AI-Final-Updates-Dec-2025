@@ -128,7 +128,7 @@ export function ComputedTraitBuilder() {
           </button>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2"
+            className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             {tx('New Trait')}
@@ -284,7 +284,7 @@ export function ComputedTraitBuilder() {
               <button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {createMutation.isPending ? tx('Creating...') : tx('Create Trait')}
               </button>
@@ -362,7 +362,7 @@ export function ComputedTraitBuilder() {
                     className={cn(
                       'px-2 py-1 rounded-full text-xs',
                       trait.is_active
-                        ? 'bg-green-500/10 text-green-600'
+                        ? 'bg-success/10 text-success'
                         : 'bg-muted text-muted-foreground'
                     )}
                   >

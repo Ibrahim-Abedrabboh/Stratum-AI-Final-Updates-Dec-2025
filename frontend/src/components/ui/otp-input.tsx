@@ -133,7 +133,7 @@ export function OTPInput({
           className={cn(
             'w-[40px] h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-semibold',
             'rounded-xl border-2',
-            'text-white placeholder-text-muted',
+            'text-foreground placeholder-text-muted',
             'transition-colors duration-200 outline-none',
             disabled && 'opacity-50 cursor-not-allowed'
           )}

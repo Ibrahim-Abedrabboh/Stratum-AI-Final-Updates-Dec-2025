@@ -64,9 +64,9 @@ const widgetTypeIcons: Record<WidgetType, React.ReactNode> = {
 };
 
 const brandingBadgeColors: Record<BrandingLevel, string> = {
-  full: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-  minimal: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  none: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+  full: 'bg-warning/20 text-warning border-warning/30',
+  minimal: 'bg-info/20 text-info border-info/30',
+  none: 'bg-primary/10 text-primary border-primary/30',
 };
 
 export default function EmbedWidgets() {
@@ -185,8 +185,8 @@ export default function EmbedWidgets() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">{tx('Embed Widgets')}</h1>
-          <p className="text-gray-400 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">{tx('Embed Widgets')}</h1>
+          <p className="text-muted-foreground mt-1">
             {tx('Create embeddable widgets for external dashboards and reports')}
           </p>
         </div>
@@ -207,27 +207,27 @@ export default function EmbedWidgets() {
 
       {/* Tier Info Card */}
       {tierInfo && (
-        <Card className="bg-gradient-to-r from-gray-900/50 to-gray-800/50 border-foreground/10">
+        <Card className="bg-muted border-foreground/10">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-6">
                 <div>
-                  <div className="text-sm text-gray-500">{tx('Widgets Used')}</div>
-                  <div className="text-2xl font-bold text-white">
+                  <div className="text-sm text-muted-foreground">{tx('Widgets Used')}</div>
+                  <div className="text-2xl font-bold text-foreground">
                     {widgets.length} / {tierInfo.limits.max_widgets}
                   </div>
                 </div>
                 <Separator orientation="vertical" className="h-12 bg-foreground/10" />
                 <div>
-                  <div className="text-sm text-gray-500">{tx('Domains Whitelisted')}</div>
-                  <div className="text-2xl font-bold text-white">
+                  <div className="text-sm text-muted-foreground">{tx('Domains Whitelisted')}</div>
+                  <div className="text-2xl font-bold text-foreground">
                     {domains.length} / {tierInfo.limits.max_domains}
                   </div>
                 </div>
                 <Separator orientation="vertical" className="h-12 bg-foreground/10" />
                 <div>
-                  <div className="text-sm text-gray-500">{tx('Branding Level')}</div>
-                  <div className="text-lg font-semibold text-white capitalize">
+                  <div className="text-sm text-muted-foreground">{tx('Branding Level')}</div>
+                  <div className="text-lg font-semibold text-foreground capitalize">
                     {tierInfo.branding_level === 'none' ? tx('White Label') : tx(tierInfo.branding_level)}
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export default function EmbedWidgets() {
               {!tierInfo.features.white_label && (
                 <Button
                   variant="outline"
-                  className="text-purple-400 border-purple-500/30 hover:bg-purple-500/10"
+                  className="text-primary border-primary/30 hover:bg-primary/10"
                 >
                   {tx('Upgrade for White Label')}
                 </Button>
@@ -247,7 +247,7 @@ export default function EmbedWidgets() {
 
       {/* Main Content Tabs */}
       <Tabs defaultValue="widgets" className="space-y-6">
-        <TabsList className="bg-gray-900/50">
+        <TabsList className="bg-card">
           <TabsTrigger value="widgets">{tx('Widgets')}</TabsTrigger>
           <TabsTrigger value="domains">{tx('Domain Whitelist')}</TabsTrigger>
         </TabsList>
@@ -255,11 +255,11 @@ export default function EmbedWidgets() {
         {/* Widgets Tab */}
         <TabsContent value="widgets" className="space-y-4">
           {widgets.length === 0 ? (
-            <Card className="bg-gray-900/30 border-foreground/5">
+            <Card className="bg-card border-foreground/5">
               <CardContent className="p-12 text-center">
-                <CodeBracketIcon className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-white mb-2">{tx('No widgets yet')}</h3>
-                <p className="text-gray-500 mb-4">{tx('Create your first embeddable widget')}</p>
+                <CodeBracketIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-foreground mb-2">{tx('No widgets yet')}</h3>
+                <p className="text-muted-foreground mb-4">{tx('Create your first embeddable widget')}</p>
                 <Button onClick={() => setShowCreateDialog(true)}>
                   <PlusIcon className="w-4 h-4 me-2" />
                   {tx('Create Widget')}
@@ -271,7 +271,7 @@ export default function EmbedWidgets() {
               {widgets.map((widget) => (
                 <Card
                   key={widget.id}
-                  className="bg-gray-900/30 border-foreground/5 hover:border-foreground/10 transition-colors"
+                  className="bg-card border-foreground/5 hover:border-foreground/10 transition-colors"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
@@ -280,7 +280,7 @@ export default function EmbedWidgets() {
                           {widgetTypeIcons[widget.widget_type]}
                         </div>
                         <div>
-                          <CardTitle className="text-base text-white">{tx(widget.name)}</CardTitle>
+                          <CardTitle className="text-base text-foreground">{tx(widget.name)}</CardTitle>
                           <CardDescription className="text-xs">
                             {tx(WIDGET_TYPE_INFO[widget.widget_type].label)}
                           </CardDescription>
@@ -290,8 +290,8 @@ export default function EmbedWidgets() {
                         variant="outline"
                         className={
                           widget.is_active
-                            ? 'text-green-400 border-green-500/30'
-                            : 'text-gray-500 border-gray-600'
+                            ? 'text-success border-success/30'
+                            : 'text-muted-foreground border-border'
                         }
                       >
                         {widget.is_active ? tx('Active') : tx('Inactive')}
@@ -300,11 +300,11 @@ export default function EmbedWidgets() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-500">{tx('Size')}</span>
-                      <span className="text-gray-300 capitalize">{tx(widget.widget_size)}</span>
+                      <span className="text-muted-foreground">{tx('Size')}</span>
+                      <span className="text-foreground capitalize">{tx(widget.widget_size)}</span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-500">{tx('Branding')}</span>
+                      <span className="text-muted-foreground">{tx('Branding')}</span>
                       <Badge
                         variant="outline"
                         className={brandingBadgeColors[widget.branding_level]}
@@ -313,8 +313,8 @@ export default function EmbedWidgets() {
                       </Badge>
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-500">{tx('Total Views')}</span>
-                      <span className="text-gray-300">{widget.total_views.toLocaleString()}</span>
+                      <span className="text-muted-foreground">{tx('Total Views')}</span>
+                      <span className="text-foreground">{widget.total_views.toLocaleString()}</span>
                     </div>
                     <Separator className="bg-foreground/5" />
                     <div className="flex items-center gap-2">
@@ -336,7 +336,7 @@ export default function EmbedWidgets() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                        className="text-danger hover:text-danger hover:bg-danger/10"
                       >
                         <TrashIcon className="w-4 h-4" />
                       </Button>
@@ -351,7 +351,7 @@ export default function EmbedWidgets() {
         {/* Domains Tab */}
         <TabsContent value="domains" className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted-foreground">
               {tx('Domains must be whitelisted before they can be used with embed tokens.')}
             </p>
             <Button variant="outline" onClick={() => setShowDomainDialog(true)}>
@@ -361,11 +361,11 @@ export default function EmbedWidgets() {
           </div>
 
           {domains.length === 0 ? (
-            <Card className="bg-gray-900/30 border-foreground/5">
+            <Card className="bg-card border-foreground/5">
               <CardContent className="p-12 text-center">
-                <GlobeAltIcon className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-white mb-2">{tx('No domains whitelisted')}</h3>
-                <p className="text-gray-500 mb-4">
+                <GlobeAltIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-foreground mb-2">{tx('No domains whitelisted')}</h3>
+                <p className="text-muted-foreground mb-4">
                   {tx('Add domains where your widgets will be embedded')}
                 </p>
                 <Button onClick={() => setShowDomainDialog(true)}>
@@ -377,33 +377,33 @@ export default function EmbedWidgets() {
           ) : (
             <div className="space-y-2">
               {domains.map((domain) => (
-                <Card key={domain.id} className="bg-gray-900/30 border-foreground/5">
+                <Card key={domain.id} className="bg-card border-foreground/5">
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <GlobeAltIcon className="w-5 h-5 text-gray-500" />
+                        <GlobeAltIcon className="w-5 h-5 text-muted-foreground" />
                         <div>
-                          <div className="font-mono text-white">{domain.domain_pattern}</div>
+                          <div className="font-mono text-foreground">{domain.domain_pattern}</div>
                           {domain.description && (
-                            <div className="text-sm text-gray-500">{tx(domain.description)}</div>
+                            <div className="text-sm text-muted-foreground">{tx(domain.description)}</div>
                           )}
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
                         {domain.is_verified ? (
-                          <Badge variant="outline" className="text-green-400 border-green-500/30">
+                          <Badge variant="outline" className="text-success border-success/30">
                             <CheckIcon className="w-3 h-3 me-1" />
                             {tx('Verified')}
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-yellow-400 border-yellow-500/30">
+                          <Badge variant="outline" className="text-warning border-warning/30">
                             {tx('Pending')}
                           </Badge>
                         )}
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                          className="text-danger hover:text-danger hover:bg-danger/10"
                         >
                           <TrashIcon className="w-4 h-4" />
                         </Button>
@@ -419,9 +419,9 @@ export default function EmbedWidgets() {
 
       {/* Create Widget Dialog */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="bg-gray-900 border-foreground/10">
+        <DialogContent className="bg-card border-foreground/10">
           <DialogHeader>
-            <DialogTitle className="text-white">{tx('Create Embed Widget')}</DialogTitle>
+            <DialogTitle className="text-foreground">{tx('Create Embed Widget')}</DialogTitle>
             <DialogDescription>
               {tx('Create a new embeddable widget. Your current branding level will be applied automatically.')}
             </DialogDescription>
@@ -429,37 +429,37 @@ export default function EmbedWidgets() {
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <label className="text-sm text-gray-400">{tx('Widget Name')}</label>
+              <label className="text-sm text-muted-foreground">{tx('Widget Name')}</label>
               <Input
                 placeholder={tx('e.g., Client Dashboard Signal Health')}
                 value={newWidget.name}
                 onChange={(e) => setNewWidget({ ...newWidget, name: e.target.value })}
-                className="bg-gray-800 border-foreground/10"
+                className="bg-muted border-foreground/10"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-gray-400">{tx('Description (optional)')}</label>
+              <label className="text-sm text-muted-foreground">{tx('Description (optional)')}</label>
               <Input
                 placeholder={tx('Brief description of where this widget will be used')}
                 value={newWidget.description}
                 onChange={(e) => setNewWidget({ ...newWidget, description: e.target.value })}
-                className="bg-gray-800 border-foreground/10"
+                className="bg-muted border-foreground/10"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-gray-400">{tx('Widget Type')}</label>
+              <label className="text-sm text-muted-foreground">{tx('Widget Type')}</label>
               <Select
                 value={newWidget.widget_type}
                 onValueChange={(value: WidgetType) =>
                   setNewWidget({ ...newWidget, widget_type: value })
                 }
               >
-                <SelectTrigger className="bg-gray-800 border-foreground/10">
+                <SelectTrigger className="bg-muted border-foreground/10">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-gray-800 border-foreground/10">
+                <SelectContent className="bg-muted border-foreground/10">
                   {Object.entries(WIDGET_TYPE_INFO).map(([type, info]) => (
                     <SelectItem key={type} value={type}>
                       <div className="flex items-center gap-2">
@@ -470,23 +470,23 @@ export default function EmbedWidgets() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 {tx(WIDGET_TYPE_INFO[newWidget.widget_type].description)}
               </p>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-gray-400">{tx('Widget Size')}</label>
+              <label className="text-sm text-muted-foreground">{tx('Widget Size')}</label>
               <Select
                 value={newWidget.widget_size}
                 onValueChange={(value: WidgetSize) =>
                   setNewWidget({ ...newWidget, widget_size: value })
                 }
               >
-                <SelectTrigger className="bg-gray-800 border-foreground/10">
+                <SelectTrigger className="bg-muted border-foreground/10">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-gray-800 border-foreground/10">
+                <SelectContent className="bg-muted border-foreground/10">
                   <SelectItem value="badge">{tx('Badge (120x40)')}</SelectItem>
                   <SelectItem value="compact">{tx('Compact (200x100)')}</SelectItem>
                   <SelectItem value="standard">{tx('Standard (300x200)')}</SelectItem>
@@ -509,9 +509,9 @@ export default function EmbedWidgets() {
 
       {/* Add Domain Dialog */}
       <Dialog open={showDomainDialog} onOpenChange={setShowDomainDialog}>
-        <DialogContent className="bg-gray-900 border-foreground/10">
+        <DialogContent className="bg-card border-foreground/10">
           <DialogHeader>
-            <DialogTitle className="text-white">{tx('Add Domain to Whitelist')}</DialogTitle>
+            <DialogTitle className="text-foreground">{tx('Add Domain to Whitelist')}</DialogTitle>
             <DialogDescription>
               {tx('Add a domain where your widgets will be embedded. Supports wildcards like *.example.com')}
             </DialogDescription>
@@ -519,23 +519,23 @@ export default function EmbedWidgets() {
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <label className="text-sm text-gray-400">{tx('Domain Pattern')}</label>
+              <label className="text-sm text-muted-foreground">{tx('Domain Pattern')}</label>
               <Input
                 placeholder={tx('e.g., dashboard.example.com or *.example.com')}
                 value={newDomain.domain_pattern}
                 onChange={(e) => setNewDomain({ ...newDomain, domain_pattern: e.target.value })}
-                className="bg-gray-800 border-foreground/10 font-mono"
+                className="bg-muted border-foreground/10 font-mono"
               />
-              <p className="text-xs text-gray-500">{tx('Use *.domain.com to allow all subdomains')}</p>
+              <p className="text-xs text-muted-foreground">{tx('Use *.domain.com to allow all subdomains')}</p>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm text-gray-400">{tx('Description (optional)')}</label>
+              <label className="text-sm text-muted-foreground">{tx('Description (optional)')}</label>
               <Input
                 placeholder={tx('e.g., Client reporting portal')}
                 value={newDomain.description}
                 onChange={(e) => setNewDomain({ ...newDomain, description: e.target.value })}
-                className="bg-gray-800 border-foreground/10"
+                className="bg-muted border-foreground/10"
               />
             </div>
           </div>
@@ -553,9 +553,9 @@ export default function EmbedWidgets() {
 
       {/* Embed Code Dialog */}
       <Dialog open={showEmbedCodeDialog} onOpenChange={setShowEmbedCodeDialog}>
-        <DialogContent className="bg-gray-900 border-foreground/10 max-w-2xl">
+        <DialogContent className="bg-card border-foreground/10 max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-white">{tx('Embed Code')}</DialogTitle>
+            <DialogTitle className="text-foreground">{tx('Embed Code')}</DialogTitle>
             <DialogDescription>
               {tx('Copy the embed code to add this widget to your site. Replace {YOUR_TOKEN} with your actual token.')}
             </DialogDescription>
@@ -563,14 +563,14 @@ export default function EmbedWidgets() {
 
           {selectedWidget && (
             <Tabs defaultValue="iframe" className="mt-4">
-              <TabsList className="bg-gray-800">
+              <TabsList className="bg-muted">
                 <TabsTrigger value="iframe">{tx('Iframe')}</TabsTrigger>
                 <TabsTrigger value="script">{tx('Script')}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="iframe" className="space-y-3">
                 <div className="relative">
-                  <pre className="p-4 bg-gray-800 rounded-lg text-sm text-gray-300 overflow-x-auto">
+                  <pre className="p-4 bg-muted rounded-lg text-sm text-foreground overflow-x-auto">
                     {generateIframeCode(selectedWidget)}
                   </pre>
                   <Button
@@ -580,20 +580,20 @@ export default function EmbedWidgets() {
                     onClick={() => handleCopyCode(generateIframeCode(selectedWidget), 'iframe')}
                   >
                     {copiedCode === 'iframe' ? (
-                      <CheckIcon className="w-4 h-4 text-green-400" />
+                      <CheckIcon className="w-4 h-4 text-success" />
                     ) : (
                       <ClipboardIcon className="w-4 h-4" />
                     )}
                   </Button>
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {tx('Simple iframe embed. Best for basic integration.')}
                 </p>
               </TabsContent>
 
               <TabsContent value="script" className="space-y-3">
                 <div className="relative">
-                  <pre className="p-4 bg-gray-800 rounded-lg text-sm text-gray-300 overflow-x-auto">
+                  <pre className="p-4 bg-muted rounded-lg text-sm text-foreground overflow-x-auto">
                     {generateScriptCode(selectedWidget)}
                   </pre>
                   <Button
@@ -603,25 +603,25 @@ export default function EmbedWidgets() {
                     onClick={() => handleCopyCode(generateScriptCode(selectedWidget), 'script')}
                   >
                     {copiedCode === 'script' ? (
-                      <CheckIcon className="w-4 h-4 text-green-400" />
+                      <CheckIcon className="w-4 h-4 text-success" />
                     ) : (
                       <ClipboardIcon className="w-4 h-4" />
                     )}
                   </Button>
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {tx('Script embed with automatic loading. More flexible for styling.')}
                 </p>
               </TabsContent>
             </Tabs>
           )}
 
-          <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+          <div className="mt-4 p-4 bg-warning/10 border border-warning/30 rounded-lg">
             <div className="flex items-start gap-3">
-              <KeyIcon className="w-5 h-5 text-yellow-400 mt-0.5" />
+              <KeyIcon className="w-5 h-5 text-warning mt-0.5" />
               <div>
-                <div className="text-sm font-medium text-yellow-400">{tx('Token Required')}</div>
-                <div className="text-xs text-yellow-400/70 mt-1">
+                <div className="text-sm font-medium text-warning">{tx('Token Required')}</div>
+                <div className="text-xs text-warning mt-1">
                   {tx('Create an embed token in the Tokens section and replace {YOUR_TOKEN} with the actual token value. Tokens are domain-bound for security.')}
                 </div>
               </div>

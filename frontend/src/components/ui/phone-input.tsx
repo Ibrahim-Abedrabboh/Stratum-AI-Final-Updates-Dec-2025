@@ -143,7 +143,7 @@ export function PhoneInput({
           disabled={disabled}
           className={cn(
             'flex items-center gap-1.5 px-3 py-3',
-            'text-white hover:bg-foreground/5 transition-colors rounded-s-xl',
+            'text-foreground hover:bg-foreground/5 transition-colors rounded-s-xl',
             disabled && 'cursor-not-allowed'
           )}
           style={{ borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}
@@ -165,7 +165,7 @@ export function PhoneInput({
           aria-label={tx('Phone number')}
           className={cn(
             'flex-1 px-3 py-3 bg-transparent outline-none focus:ring-2 focus:ring-primary',
-            'text-white placeholder-text-muted text-body',
+            'text-foreground placeholder-text-muted text-body',
             'rounded-e-xl'
           )}
         />
@@ -189,7 +189,7 @@ export function PhoneInput({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tx('Search country...')}
               autoFocus
-              className="w-full px-3 py-2 rounded-lg text-white placeholder-foreground/40 text-sm outline-none transition-[width]"
+              className="w-full px-3 py-2 rounded-lg text-foreground placeholder-foreground/40 text-sm outline-none transition-[width]"
               style={{
                 background: 'rgba(255, 255, 255, 0.06)',
                 border: '1px solid rgba(255, 255, 255, 0.12)',
@@ -224,7 +224,7 @@ export function PhoneInput({
                   }}
                 >
                   <span className="text-lg">{country.flag}</span>
-                  <span className="flex-1 text-sm text-white">{tx(country.name)}</span>
+                  <span className="flex-1 text-sm text-foreground">{tx(country.name)}</span>
                   <span className="text-sm" style={{ color: 'hsl(var(--foreground) / 0.5)' }}>
                     {country.code}
                   </span>

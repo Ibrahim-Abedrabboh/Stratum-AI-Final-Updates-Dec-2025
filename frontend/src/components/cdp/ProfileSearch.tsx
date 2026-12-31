@@ -39,10 +39,10 @@ import { dateLocale, tx } from '@/i18n/tx';
 
 // Lifecycle stages
 const LIFECYCLE_STAGES: { value: LifecycleStage; label: string; color: string }[] = [
-  { value: 'anonymous', label: 'Anonymous', color: 'bg-gray-500' },
-  { value: 'known', label: 'Known', color: 'bg-blue-500' },
-  { value: 'customer', label: 'Customer', color: 'bg-green-500' },
-  { value: 'churned', label: 'Churned', color: 'bg-red-500' },
+  { value: 'anonymous', label: 'Anonymous', color: 'bg-muted' },
+  { value: 'known', label: 'Known', color: 'bg-info' },
+  { value: 'customer', label: 'Customer', color: 'bg-success' },
+  { value: 'churned', label: 'Churned', color: 'bg-danger' },
 ];
 
 // RFM segments for filtering
@@ -365,7 +365,7 @@ function ProfileCard({ profile, onView }: ProfileCardProps) {
             </div>
             <div className="flex items-center gap-2">
               <span
-                className={cn('w-2 h-2 rounded-full', lifecycleConfig?.color || 'bg-gray-500')}
+                className={cn('w-2 h-2 rounded-full', lifecycleConfig?.color || 'bg-muted')}
               />
               <span className="text-xs text-muted-foreground capitalize">
                 {tx(profile.lifecycle_stage)}
@@ -513,7 +513,7 @@ export function ProfileSearch() {
           </button>
           <div className="relative">
             <button
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               onClick={() => handleExport('json')}
               disabled={exportMutation.isPending}
             >
@@ -728,7 +728,7 @@ export function ProfileSearch() {
                       className={cn(
                         'px-2 py-0.5 rounded-full text-xs font-medium',
                         LIFECYCLE_STAGES.find((s) => s.value === selectedProfile.lifecycle_stage)
-                          ?.color || 'bg-gray-500',
+                          ?.color || 'bg-muted',
                         'text-white'
                       )}
                     >

@@ -256,7 +256,7 @@ export default function OfflineConversions() {
         <button
           onClick={runUpload}
           disabled={parsed.length === 0 || upload.isPending}
-          className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+          className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-6 py-2 rounded-full font-medium flex items-center gap-2 transition-colors"
         >
           {upload.isPending ? (
             <ArrowPathIcon className="w-5 h-5 animate-spin" />

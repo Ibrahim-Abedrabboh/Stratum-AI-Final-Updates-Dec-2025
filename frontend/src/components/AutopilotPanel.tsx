@@ -7,6 +7,7 @@
  * - Autopilot status and configuration
  */
 
+import { PlatformLogo } from '@/components/primitives/PlatformLogo';
 import React, { useState } from 'react'
 import {
   useAutopilotStatus,
@@ -19,7 +20,6 @@ import {
   ActionStatus,
   getActionTypeLabel,
   getActionStatusLabel,
-  getPlatformIcon,
 } from '@/api/autopilot'
 import { useAutopilotLevel } from '@/stores/featureFlagsStore'
 import { useOptionalAuth } from '@/contexts/AuthContext'
@@ -54,11 +54,11 @@ interface ActionRowProps {
 
 const StatusBadge: React.FC<{ status: ActionStatus }> = ({ status }) => {
   const colorClasses: Record<ActionStatus, string> = {
-    queued: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-    pending_approval: 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
-    approved: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
-    applied: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-    failed: 'bg-red-500/15 text-red-700 dark:text-red-400',
+    queued: 'bg-warning/15 text-warning',
+    pending_approval: 'bg-warning/15 text-warning',
+    approved: 'bg-info/15 text-info',
+    applied: 'bg-success/15 text-success',
+    failed: 'bg-danger/10 text-danger',
     dismissed: 'bg-muted text-muted-foreground',
   }
 
@@ -93,7 +93,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
         aria-label={`${tx(getActionTypeLabel(action.action_type))} - ${action.entity_name || action.entity_id}`}
       >
         <div className="flex items-center space-x-3 rtl:space-x-reverse">
-          <span className="text-lg" aria-hidden="true">{getPlatformIcon(action.platform)}</span>
+          <PlatformLogo platform={action.platform} className="h-6 w-6" />
           <div className="text-start">
             <div className="font-medium text-foreground">
               {tx(getActionTypeLabel(action.action_type))}
@@ -112,7 +112,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
               <button
                 onClick={() => onApprove(action.id)}
                 disabled={isProcessing}
-                className="px-3 py-1 text-sm font-medium text-white bg-emerald-600 rounded hover:bg-emerald-700 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                className="px-3 py-1 text-sm font-medium text-primary-foreground bg-success rounded hover:bg-success/90 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
                 aria-label={tx('Approve action: {{action_type}}', { action_type: tx(getActionTypeLabel(action.action_type)) })}
               >
                 {tx('Approve')}
@@ -134,7 +134,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
               <button
                 onClick={() => onConfirm(action.id)}
                 disabled={isProcessing}
-                className="px-3 py-1 text-sm font-medium text-white bg-orange-600 rounded hover:bg-orange-700 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                className="px-3 py-1 text-sm font-medium text-primary-foreground bg-warning rounded hover:bg-warning/90 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-warning focus-visible:ring-offset-2"
                 aria-label={tx('Confirm and execute soft-blocked action: {{action_type}}', { action_type: tx(getActionTypeLabel(action.action_type)) })}
               >
                 {tx('Confirm & Execute')}
@@ -222,7 +222,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
             )}
 
             {action.error && (
-              <div className="mt-2 p-2 bg-red-500/10 border border-red-500/30 rounded" role="alert">
+              <div className="mt-2 p-2 bg-danger/10 border border-danger/30 rounded" role="alert">
                 <span className="text-danger font-medium">{tx('Error:')}</span>
                 <span className="ms-2 text-danger">{tx(action.error)}</span>
               </div>
@@ -237,7 +237,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
 const AutopilotLevelIndicator: React.FC<{ level: number; name: string }> = ({ level, name }) => {
   const colors = {
     0: 'bg-muted text-muted-foreground',
-    1: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+    1: 'bg-info/15 text-info',
     2: 'bg-primary/15 text-primary',
   }
 
@@ -347,7 +347,7 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
               <button
                 onClick={() => approveAll.mutate(queuedActions.map((a) => a.id))}
                 disabled={isProcessing}
-                className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                className="px-4 py-2 text-sm font-medium text-primary-foreground bg-success rounded-lg hover:bg-success/90 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
                 aria-label={tx('Approve all {{count}} pending actions', { count: queuedActions.length })}
               >
                 {tx('Approve All ({{count}})', { count: queuedActions.length })}
@@ -389,7 +389,7 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
       {/* Refused or failed action (B-071) */}
       {failedMutation && (
         <div
-          className="px-6 py-3 bg-red-500/10 border-b border-red-500/30 text-sm text-red-700 dark:text-red-400"
+          className="px-6 py-3 bg-danger/10 border-b border-danger/30 text-sm text-danger"
           role="alert"
           aria-label={tx('Action failed')}
         >
@@ -408,12 +408,12 @@ export const AutopilotPanel: React.FC<AutopilotPanelProps> = ({
 
       {/* Pending Actions Alert */}
       {status && status.pending_actions > 0 && (
-        <div className="px-6 py-3 bg-amber-500/10 border-b border-amber-500/30" role="alert">
+        <div className="px-6 py-3 bg-warning/10 border-b border-warning/30" role="alert">
           <div className="flex items-center">
-            <svg className="w-5 h-5 text-amber-500 me-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <svg className="w-5 h-5 text-warning me-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
-            <span className="text-amber-700 dark:text-amber-400 font-medium">
+            <span className="text-warning font-medium">
               {tx('{{pending_actions}} action{{s}} pending approval', { pending_actions: status.pending_actions, s: status.pending_actions > 1 ? 's' : '' })}
             </span>
           </div>

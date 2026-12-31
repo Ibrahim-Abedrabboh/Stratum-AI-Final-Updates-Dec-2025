@@ -32,15 +32,15 @@ interface BannerAlertProps {
 
 const BannerAlert: React.FC<BannerAlertProps> = ({ banner, onDismiss }) => {
   const bgColors = {
-    info: 'bg-blue-500/10 border-blue-500/30 dark:bg-blue-500/10 dark:border-blue-500/20',
-    warning: 'bg-amber-500/10 border-amber-500/30 dark:bg-amber-500/10 dark:border-amber-500/20',
-    error: 'bg-red-500/10 border-red-500/30 dark:bg-red-500/10 dark:border-red-500/20',
+    info: 'bg-info/10 border-info/30',
+    warning: 'bg-warning/10 border-warning/30',
+    error: 'bg-danger/10 border-danger/30',
   }
 
   const iconColors = {
-    info: 'text-blue-500 dark:text-blue-400',
-    warning: 'text-amber-500 dark:text-amber-400',
-    error: 'text-red-500 dark:text-red-400',
+    info: 'text-info',
+    warning: 'text-warning',
+    error: 'text-danger',
   }
 
   const icons = {
@@ -101,26 +101,26 @@ const BannerAlert: React.FC<BannerAlertProps> = ({ banner, onDismiss }) => {
 
 const StatusIndicator: React.FC<{ status: string; label: string }> = ({ status, label }) => {
   const colorClasses: Record<string, string> = {
-    ok: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-    healthy: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-    risk: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-    minor_variance: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-    degraded: 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
-    moderate_variance: 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
-    critical: 'bg-red-500/15 text-red-700 dark:text-red-400',
-    high_variance: 'bg-red-500/15 text-red-700 dark:text-red-400',
+    ok: 'bg-success/15 text-success',
+    healthy: 'bg-success/15 text-success',
+    risk: 'bg-warning/15 text-warning',
+    minor_variance: 'bg-warning/15 text-warning',
+    degraded: 'bg-warning/15 text-warning',
+    moderate_variance: 'bg-warning/15 text-warning',
+    critical: 'bg-danger/10 text-danger',
+    high_variance: 'bg-danger/10 text-danger',
     no_data: 'bg-muted text-muted-foreground',
   }
 
   const dotColors: Record<string, string> = {
-    ok: 'bg-emerald-500',
-    healthy: 'bg-emerald-500',
-    risk: 'bg-amber-500',
-    minor_variance: 'bg-amber-500',
-    degraded: 'bg-orange-500',
-    moderate_variance: 'bg-orange-500',
-    critical: 'bg-red-500',
-    high_variance: 'bg-red-500',
+    ok: 'bg-success',
+    healthy: 'bg-success',
+    risk: 'bg-warning',
+    minor_variance: 'bg-warning',
+    degraded: 'bg-warning',
+    moderate_variance: 'bg-warning',
+    critical: 'bg-danger',
+    high_variance: 'bg-danger',
     no_data: 'bg-muted-foreground',
   }
 
@@ -212,7 +212,7 @@ export const TrustBanner: React.FC<TrustBannerProps> = ({
           <div className="flex items-center space-x-4 rtl:space-x-reverse">
             {!trustStatus.automation_allowed && (
               <span
-                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/15 text-red-700 dark:text-red-400"
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger/10 text-danger"
                 role="alert"
                 aria-label={tx('Automation is blocked due to trust status')}
               >
@@ -284,10 +284,10 @@ export const TrustBannerCompact: React.FC<TrustBannerProps> = ({
       className={`w-full rounded-lg px-4 py-2 flex items-center justify-between cursor-pointer hover:opacity-90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         // No signal data blocks automation like critical does (B-082).
         trustStatus.overall_status === 'critical' || trustStatus.overall_status === 'no_data'
-          ? 'bg-red-500/10 border border-red-500/30 dark:border-red-500/20'
+          ? 'bg-danger/10 border border-danger/30'
           : trustStatus.overall_status === 'degraded'
-          ? 'bg-orange-500/10 border border-orange-500/30 dark:border-orange-500/20'
-          : 'bg-amber-500/10 border border-amber-500/30 dark:border-amber-500/20'
+          ? 'bg-warning/10 border border-warning/30'
+          : 'bg-warning/10 border border-warning/30'
       }`}
       onClick={onViewDetails}
       aria-label={tx('View trust status details')}

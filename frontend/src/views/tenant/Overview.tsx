@@ -259,14 +259,14 @@ export default function TenantOverview() {
         <div className="flex items-center gap-3">
           <button
             onClick={handleDateRangeChange}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-foreground/10 text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-border text-muted-foreground hover:text-foreground transition-colors"
           >
             <CalendarIcon className="w-4 h-4" />
             {tx(dateRangeLabel)}
           </button>
           <button
             onClick={handleExportReport}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
             {tx('Export Report')}

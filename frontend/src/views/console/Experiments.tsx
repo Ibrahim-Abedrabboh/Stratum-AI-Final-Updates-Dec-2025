@@ -180,7 +180,7 @@ export default function Experiments() {
         </div>
         <button
           onClick={() => setShowCreate((v) => !v)}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-full font-medium flex items-center gap-2 transition-colors"
         >
           <PlusIcon className="w-4 h-4" />
           {tx('New experiment')}
@@ -285,7 +285,7 @@ export default function Experiments() {
             <button
               onClick={submitCreate}
               disabled={!canCreate || create.isPending}
-              className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-6 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+              className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-6 py-2 rounded-full font-medium flex items-center gap-2 transition-colors"
             >
               {create.isPending ? (
                 <ArrowPathIcon className="w-5 h-5 animate-spin" />

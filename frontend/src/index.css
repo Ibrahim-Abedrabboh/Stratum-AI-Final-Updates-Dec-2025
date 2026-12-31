@@ -91,7 +91,7 @@
 
     /* Platform colors — kept for ad-platform badges */
     --meta: 214 89% 52%;
-    --google: 4 90% 58%;
+    --google: 217 89% 61%; /* #4285F4 */
     --tiktok: 180 100% 30%;
     --snapchat: 54 100% 50%;
     --whatsapp: 142 70% 45%;
@@ -268,7 +268,8 @@
 
 @layer components {
   /* Card surface with subtle border and hover lift */
-  .surface-card {
+  .surface-card,
+  .metric-card {
     @apply bg-card border border-border rounded-2xl;
     @apply transition-colors duration-200;
     @apply hover:border-primary/30;

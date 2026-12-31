@@ -21,17 +21,17 @@ import type { AnomalyNarrative, CorrelationInsight } from '@/api/dashboard';
 import { ltrSign, tx } from '@/i18n/tx';
 
 const severityConfig = {
-  critical: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', dot: 'bg-red-500', label: 'Critical' },
-  high: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', dot: 'bg-amber-500', label: 'High' },
-  medium: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', dot: 'bg-blue-500', label: 'Medium' },
-  low: { color: 'text-muted-foreground', bg: 'bg-muted/30', border: 'border-border', dot: 'bg-slate-400', label: 'Low' },
+  critical: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', dot: 'bg-danger', label: 'Critical' },
+  high: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', dot: 'bg-warning', label: 'High' },
+  medium: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', dot: 'bg-info', label: 'Medium' },
+  low: { color: 'text-muted-foreground', bg: 'bg-muted/30', border: 'border-border', dot: 'bg-muted', label: 'Low' },
 };
 
 const riskConfig = {
-  low: { color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', label: 'Low Risk' },
-  moderate: { color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', label: 'Moderate' },
-  elevated: { color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', label: 'Elevated' },
-  high: { color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', label: 'High Risk' },
+  low: { color: 'text-success', bg: 'bg-success/10', border: 'border-success/30', label: 'Low Risk' },
+  moderate: { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', label: 'Moderate' },
+  elevated: { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', label: 'Elevated' },
+  high: { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', label: 'High Risk' },
 };
 
 const categoryIcons = {
@@ -54,12 +54,12 @@ function NarrativeCard({ narrative }: { narrative: AnomalyNarrative }) {
         onClick={() => setExpanded(!expanded)}
         className="w-full p-4 flex items-start gap-3 text-start"
       >
-        <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-emerald-50' : 'bg-red-50')}>
-          {isUp ? <TrendingUp className="w-4.5 h-4.5 text-emerald-600" /> : <TrendingDown className="w-4.5 h-4.5 text-red-500" />}
+        <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0', isUp ? 'bg-success/10' : 'bg-danger/10')}>
+          {isUp ? <TrendingUp className="w-4.5 h-4.5 text-success" /> : <TrendingDown className="w-4.5 h-4.5 text-danger" />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <Icon className="w-3.5 h-3.5 text-muted-foreground/60" />
+            <Icon className="w-3.5 h-3.5 text-muted-foreground" />
             <span className="text-sm font-semibold text-foreground">{tx(narrative.title)}</span>
             <span className={cn('text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded', sev.bg, sev.color)}>
               {tx(sev.label)}
@@ -67,7 +67,7 @@ function NarrativeCard({ narrative }: { narrative: AnomalyNarrative }) {
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{tx(narrative.summary)}</p>
           <div className="flex items-center gap-3 mt-2">
-            <span className={cn('text-xs font-bold', isUp ? 'text-emerald-600' : 'text-red-500')}>
+            <span className={cn('text-xs font-bold', isUp ? 'text-success' : 'text-danger')}>
               {isUp ? ltrSign('+') : ltrSign('-')}{narrative.change_percent}%
             </span>
             <span className="text-[10px] text-muted-foreground">
@@ -85,7 +85,7 @@ function NarrativeCard({ narrative }: { narrative: AnomalyNarrative }) {
           {/* Likely Causes */}
           <div className="pt-3">
             <div className="flex items-center gap-1.5 mb-2">
-              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+              <Lightbulb className="w-3.5 h-3.5 text-warning" />
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tx('Likely Causes')}</span>
             </div>
             <ul className="space-y-1.5">
@@ -101,7 +101,7 @@ function NarrativeCard({ narrative }: { narrative: AnomalyNarrative }) {
           {/* Recommended Actions */}
           <div>
             <div className="flex items-center gap-1.5 mb-2">
-              <ArrowRight className="rtl-flip w-3.5 h-3.5 text-blue-500" />
+              <ArrowRight className="rtl-flip w-3.5 h-3.5 text-info" />
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{tx('Recommended Actions')}</span>
             </div>
             <ul className="space-y-1.5">
@@ -161,8 +161,8 @@ export function AnomalyNarrativesCard() {
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="w-7 h-7 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <AlertTriangle className="w-5 h-5 text-red-500" />
+          <div className="w-7 h-7 rounded-lg bg-danger/10 border border-danger/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <AlertTriangle className="w-5 h-5 text-danger" />
           </div>
           <div>
             <h2 className="text-lg font-display font-bold text-foreground tracking-tight">
@@ -193,14 +193,14 @@ export function AnomalyNarrativesCard() {
       <div className="px-6 pb-4">
         <div className="flex items-center gap-6 text-xs">
           {data.critical_count > 0 && (
-            <div className="flex items-center gap-1.5 text-red-600 font-semibold">
-              <div className="w-2 h-2 rounded-full bg-red-500" />
+            <div className="flex items-center gap-1.5 text-danger font-semibold">
+              <div className="w-2 h-2 rounded-full bg-danger" />
               {tx('{{critical_count}} critical', { critical_count: data.critical_count })}
             </div>
           )}
           {data.high_count > 0 && (
-            <div className="flex items-center gap-1.5 text-amber-600 font-semibold">
-              <div className="w-2 h-2 rounded-full bg-amber-500" />
+            <div className="flex items-center gap-1.5 text-warning font-semibold">
+              <div className="w-2 h-2 rounded-full bg-warning" />
               {tx('{{high_count}} high', { high_count: data.high_count })}
             </div>
           )}

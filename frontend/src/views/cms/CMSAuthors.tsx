@@ -123,14 +123,14 @@ export default function CMSAuthors() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">{tx('Authors')}</h1>
+          <h1 className="text-2xl font-bold text-foreground">{tx('Authors')}</h1>
           <p className="text-foreground/60 mt-1">
             {tx('{{count}} author{{s}}', { count: authors.length, s: authors.length !== 1 ? 's' : '' })}
           </p>
         </div>
         <button
           onClick={() => openEditor()}
-          className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium transition-colors"
         >
           <PlusIcon className="w-5 h-5" />
           {tx('New Author')}
@@ -140,15 +140,15 @@ export default function CMSAuthors() {
       {/* Authors Grid */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full" />
+          <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
         </div>
       ) : authors.length === 0 ? (
-        <div className="rounded-2xl bg-foreground/5 border border-foreground/10 text-center py-20">
-          <UserCircleIcon className="w-12 h-12 text-foreground/20 mx-auto mb-4" />
+        <div className="rounded-2xl bg-card border border-border text-center py-20">
+          <UserCircleIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <p className="text-foreground/60 mb-4">{tx('No authors yet')}</p>
           <button
             onClick={() => openEditor()}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-colors"
           >
             <PlusIcon className="w-4 h-4" />
             {tx('Add your first author')}
@@ -159,7 +159,7 @@ export default function CMSAuthors() {
           {authors.map((author) => (
             <div
               key={author.id}
-              className="rounded-2xl bg-foreground/5 border border-foreground/10 p-6 hover:border-foreground/20 transition-colors group"
+              className="rounded-2xl bg-card border border-border p-6 hover:border-foreground/20 transition-colors group"
             >
               <div className="flex items-start gap-4">
                 {author.avatar_url ? (
@@ -177,38 +177,38 @@ export default function CMSAuthors() {
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-white font-semibold truncate">{author.name}</h3>
+                    <h3 className="text-foreground font-semibold truncate">{author.name}</h3>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => openEditor(author)}
-                        className="p-1 text-foreground/40 hover:text-white"
+                        className="p-1 text-muted-foreground hover:text-foreground"
                       >
                         <PencilSquareIcon className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteConfirm(author.id)}
-                        className="p-1 text-foreground/40 hover:text-red-400"
+                        className="p-1 text-muted-foreground hover:text-danger"
                       >
                         <TrashIcon className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                   {author.job_title && (
-                    <p className="text-sm text-foreground/50">
+                    <p className="text-sm text-muted-foreground">
                       {author.job_title}
                       {author.company && tx(' at {{company}}', { company: author.company })}
                     </p>
                   )}
                   {author.bio && (
-                    <p className="text-sm text-foreground/40 mt-2 line-clamp-2">{author.bio}</p>
+                    <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{author.bio}</p>
                   )}
                 </div>
               </div>
 
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-foreground/5 text-xs text-foreground/40">
+              <div className="flex items-center justify-between mt-4 pt-4 border-t border-foreground/5 text-xs text-muted-foreground">
                 <span>{author.email || tx('No email')}</span>
                 <span
-                  className={`px-2 py-0.5 rounded-full ${author.is_active ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}`}
+                  className={`px-2 py-0.5 rounded-full ${author.is_active ? 'bg-success/20 text-success' : 'bg-muted-foreground/20 text-muted-foreground'}`}
                 >
                   {author.is_active ? tx('Active') : tx('Inactive')}
                 </span>
@@ -221,14 +221,14 @@ export default function CMSAuthors() {
       {/* Editor Modal */}
       {showEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-neutral-900 border border-foreground/10 rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-4 border-b border-foreground/10 sticky top-0 bg-neutral-900 z-10">
+          <div className="bg-card border border-border rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-4 border-b border-foreground/10 sticky top-0 bg-card z-10">
               <h2 className="text-lg font-semibold text-white">
                 {editingAuthor ? tx('Edit Author') : tx('New Author')}
               </h2>
               <button
                 onClick={() => setShowEditor(false)}
-                className="p-2 text-foreground/40 hover:text-white"
+                className="p-2 text-muted-foreground hover:text-foreground"
               >
                 <XMarkIcon className="w-5 h-5" />
               </button>
@@ -249,7 +249,7 @@ export default function CMSAuthors() {
                       slug: f.slug || generateSlug(name),
                     }));
                   }}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder={tx('Author name')}
                 />
               </div>
@@ -260,7 +260,7 @@ export default function CMSAuthors() {
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData((f) => ({ ...f, slug: e.target.value }))}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder={tx('author-slug')}
                 />
               </div>
@@ -271,7 +271,7 @@ export default function CMSAuthors() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder="author@example.com"
                 />
               </div>
@@ -282,7 +282,7 @@ export default function CMSAuthors() {
                   value={formData.bio}
                   onChange={(e) => setFormData((f) => ({ ...f, bio: e.target.value }))}
                   rows={3}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50 resize-none"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50 resize-none"
                   placeholder={tx('Short bio...')}
                 />
               </div>
@@ -295,7 +295,7 @@ export default function CMSAuthors() {
                   type="url"
                   value={formData.avatar_url}
                   onChange={(e) => setFormData((f) => ({ ...f, avatar_url: e.target.value }))}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder="https://..."
                 />
               </div>
@@ -309,7 +309,7 @@ export default function CMSAuthors() {
                     type="text"
                     value={formData.job_title}
                     onChange={(e) => setFormData((f) => ({ ...f, job_title: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                     placeholder={tx('Content Writer')}
                   />
                 </div>
@@ -321,7 +321,7 @@ export default function CMSAuthors() {
                     type="text"
                     value={formData.company}
                     onChange={(e) => setFormData((f) => ({ ...f, company: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                     placeholder={tx('Stratum AI')}
                   />
                 </div>
@@ -336,7 +336,7 @@ export default function CMSAuthors() {
                     onChange={(e) =>
                       setFormData((f) => ({ ...f, twitter_handle: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                     placeholder={tx('@handle')}
                   />
                 </div>
@@ -348,7 +348,7 @@ export default function CMSAuthors() {
                     onChange={(e) =>
                       setFormData((f) => ({ ...f, github_handle: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                    className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                     placeholder={tx('username')}
                   />
                 </div>
@@ -362,7 +362,7 @@ export default function CMSAuthors() {
                   type="url"
                   value={formData.linkedin_url}
                   onChange={(e) => setFormData((f) => ({ ...f, linkedin_url: e.target.value }))}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder="https://linkedin.com/in/..."
                 />
               </div>
@@ -373,7 +373,7 @@ export default function CMSAuthors() {
                   type="url"
                   value={formData.website_url}
                   onChange={(e) => setFormData((f) => ({ ...f, website_url: e.target.value }))}
-                  className="w-full px-4 py-2.5 bg-foreground/5 border border-foreground/10 rounded-lg text-white placeholder-foreground/30 focus:outline-none focus:border-purple-500/50"
+                  className="w-full px-4 py-2.5 bg-card border border-border rounded-lg text-foreground placeholder-foreground/30 focus:outline-none focus:border-primary/50"
                   placeholder="https://..."
                 />
               </div>
@@ -383,16 +383,16 @@ export default function CMSAuthors() {
                   type="checkbox"
                   checked={formData.is_active}
                   onChange={(e) => setFormData((f) => ({ ...f, is_active: e.target.checked }))}
-                  className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-purple-600 focus:ring-purple-500"
+                  className="w-4 h-4 rounded bg-foreground/5 border-foreground/20 text-primary focus:ring-primary"
                 />
                 <span className="text-sm text-foreground/70">{tx('Active author')}</span>
               </label>
             </div>
 
-            <div className="flex justify-end gap-3 p-4 border-t border-foreground/10 sticky bottom-0 bg-neutral-900">
+            <div className="flex justify-end gap-3 p-4 border-t border-foreground/10 sticky bottom-0 bg-card">
               <button
                 onClick={() => setShowEditor(false)}
-                className="px-4 py-2 text-foreground/60 hover:text-white transition-colors"
+                className="px-4 py-2 text-foreground/60 hover:text-foreground transition-colors"
               >
                 {tx('Cancel')}
               </button>
@@ -401,7 +401,7 @@ export default function CMSAuthors() {
                 disabled={
                   !formData.name || createMutation.isPending || updateMutation.isPending
                 }
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full font-medium transition-colors disabled:opacity-50"
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? tx('Saving...')
@@ -417,7 +417,7 @@ export default function CMSAuthors() {
       {/* Delete Confirmation */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-neutral-900 border border-foreground/10 rounded-xl p-6 max-w-md w-full mx-4">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold text-white mb-2">{tx('Delete Author')}</h3>
             <p className="text-foreground/60 mb-6">
               {tx('Posts by this author will become unassigned.')}
@@ -425,14 +425,14 @@ export default function CMSAuthors() {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 text-foreground/60 hover:text-white"
+                className="px-4 py-2 text-foreground/60 hover:text-foreground"
               >
                 {tx('Cancel')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deleteMutation.isPending}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50"
+                className="px-4 py-2 bg-danger hover:bg-danger/90 text-white rounded-lg font-medium disabled:opacity-50"
               >
                 {deleteMutation.isPending ? tx('Deleting...') : tx('Delete')}
               </button>

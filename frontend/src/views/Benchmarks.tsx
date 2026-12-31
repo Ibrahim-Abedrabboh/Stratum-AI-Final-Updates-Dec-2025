@@ -288,7 +288,7 @@ export function Benchmarks() {
             <RefreshCw className={cn('w-4 h-4', isRefreshing && 'animate-spin')} />
           </button>
 
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
             <Download className="w-4 h-4" />
             {t('common.export')}
           </button>
@@ -335,7 +335,7 @@ export function Benchmarks() {
                 <div
                   className={cn(
                     'flex items-center gap-1 text-sm font-medium',
-                    isAboveAvg ? 'text-green-500' : 'text-red-500'
+                    isAboveAvg ? 'text-success' : 'text-danger'
                   )}
                 >
                   {isAboveAvg ? (
@@ -350,7 +350,7 @@ export function Benchmarks() {
                 <div
                   className={cn(
                     'h-full rounded-full transition-[width]',
-                    isAboveAvg ? 'bg-green-500' : 'bg-red-500'
+                    isAboveAvg ? 'bg-success' : 'bg-danger'
                   )}
                   style={{ width: `${metric.percentile}%` }}
                 />
@@ -374,7 +374,7 @@ export function Benchmarks() {
           </div>
           <Link
             to="/dashboard/competitors"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             {tx('Add Competitor')}
@@ -412,7 +412,7 @@ export function Benchmarks() {
                     href={getMetaAdsLibraryUrl(competitor.name || competitor.domain, 'SA')}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 px-2 py-1 rounded text-xs bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 transition-colors"
+                    className="flex items-center gap-1 px-2 py-1 rounded text-xs bg-info/10 text-info hover:bg-info/20 transition-colors"
                   >
                     <span className="font-bold">M</span>
                     {tx('Meta')}
@@ -422,7 +422,7 @@ export function Benchmarks() {
                     href={getGoogleTransparencyUrl(competitor.name || competitor.domain)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 px-2 py-1 rounded text-xs bg-green-500/10 text-green-600 hover:bg-green-500/20 transition-colors"
+                    className="flex items-center gap-1 px-2 py-1 rounded text-xs bg-success/10 text-success hover:bg-success/20 transition-colors"
                   >
                     <span className="font-bold">G</span>
                     {tx('Google')}
@@ -455,7 +455,7 @@ export function Benchmarks() {
             <p className="text-sm text-muted-foreground">
               {tx('Competitor ROAS, CTR and CPC are not available.')}
             </p>
-            <p className="text-xs text-muted-foreground/70 max-w-sm">
+            <p className="text-xs text-muted-foreground max-w-sm">
               {tx('These need an ad-intelligence provider. What we can observe about a competitor — their Meta Ad Library activity and site metadata — is on the Competitors page.')}
             </p>
             <Link
@@ -514,7 +514,7 @@ export function Benchmarks() {
                   <span className="text-sm text-muted-foreground">{tx('Your percentile')}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-gray-400" />
+                  <div className="w-3 h-3 rounded-full bg-muted" />
                   <span className="text-sm text-muted-foreground">{tx('Industry median (50th percentile)')}</span>
                 </div>
               </div>
@@ -680,7 +680,7 @@ export function Benchmarks() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">{tx('ROAS')}</span>
-                    <span className="font-semibold text-green-500">{region.roas ? tx('{{roas}}x', { roas: region.roas.toFixed(1) }) : '—'}</span>
+                    <span className="font-semibold text-success">{region.roas ? tx('{{roas}}x', { roas: region.roas.toFixed(1) }) : '—'}</span>
                   </div>
                 </div>
               </div>

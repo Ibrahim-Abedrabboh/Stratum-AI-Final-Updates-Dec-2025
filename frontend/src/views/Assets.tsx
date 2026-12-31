@@ -64,10 +64,10 @@ const TypeIcon = memo(function TypeIcon({ type }: { type: AssetType }) {
 
 const StatusBadge = memo(function StatusBadge({ status }: { status: AssetStatus }) {
   const config: Record<AssetStatus, { color: string; icon: React.ComponentType<{ className?: string }>; label: string }> = {
-    active: { color: 'bg-green-500/10 text-green-500', icon: CheckCircle2, label: 'Active' },
-    paused: { color: 'bg-amber-500/10 text-amber-500', icon: Clock, label: 'Paused' },
-    fatigued: { color: 'bg-red-500/10 text-red-500', icon: AlertTriangle, label: 'Fatigued' },
-    draft: { color: 'bg-gray-500/10 text-gray-500', icon: FileText, label: 'Draft' },
+    active: { color: 'bg-success/10 text-success', icon: CheckCircle2, label: 'Active' },
+    paused: { color: 'bg-warning/10 text-warning', icon: Clock, label: 'Paused' },
+    fatigued: { color: 'bg-danger/10 text-danger', icon: AlertTriangle, label: 'Fatigued' },
+    draft: { color: 'bg-muted-foreground/10 text-muted-foreground', icon: FileText, label: 'Draft' },
   }
   const { color, icon: Icon, label } = config[status]
   return (
@@ -79,9 +79,9 @@ const StatusBadge = memo(function StatusBadge({ status }: { status: AssetStatus 
 })
 
 function getFatigueColor(score: number) {
-  if (score >= 70) return 'text-red-500 bg-red-500'
-  if (score >= 40) return 'text-amber-500 bg-amber-500'
-  return 'text-green-500 bg-green-500'
+  if (score >= 70) return 'text-danger bg-danger'
+  if (score >= 40) return 'text-warning bg-warning'
+  return 'text-success bg-success'
 }
 
 function handleCopyLink(asset: Asset) {
@@ -372,7 +372,7 @@ export function Assets() {
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={uploadAsset.isPending}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
           {uploadAsset.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
           <span>{t('assets.uploadAsset')}</span>
@@ -472,7 +472,7 @@ export function Assets() {
           </p>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Upload className="w-4 h-4" />
             <span>{t('assets.uploadAsset')}</span>
@@ -505,7 +505,7 @@ export function Assets() {
             <button
               onClick={handleBulkDelete}
               disabled={bulkDelete.isPending}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-colors text-sm disabled:opacity-50"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-danger/10 text-danger hover:bg-danger/20 transition-colors text-sm disabled:opacity-50"
             >
               {bulkDelete.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
               {t('assets.actions.delete')}

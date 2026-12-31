@@ -91,13 +91,13 @@ export class ErrorBoundary extends Component<Props, State> {
                 tx('We encountered an error while rendering this component. Please try again.')}
           </p>
           {this.state.error && (
-            <p className="text-xs text-muted-foreground/60 text-center mb-4 max-w-md font-mono break-all">
+            <p className="text-xs text-muted-foreground text-center mb-4 max-w-md font-mono break-all">
               {tx(this.state.error.message)}
             </p>
           )}
           <button
             onClick={isChunkError ? () => window.location.reload() : this.handleRetry}
-            className="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center px-4 py-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <RefreshCw className="w-4 h-4 me-2" />
             {isChunkError ? tx('Reload Page') : tx('Try Again')}
@@ -123,8 +123,8 @@ export function ChartErrorFallback({
       className="flex flex-col items-center justify-center rounded-xl border bg-card"
       style={{ height }}
     >
-      <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center mb-3">
-        <AlertTriangle className="w-5 h-5 text-amber-500" />
+      <div className="w-7 h-7 rounded-full bg-warning/10 flex items-center justify-center mb-3">
+        <AlertTriangle className="w-5 h-5 text-warning" />
       </div>
       <p className="text-sm font-medium text-foreground mb-1">{tx('Chart unavailable')}</p>
       <p className="text-xs text-muted-foreground mb-3">{tx('Failed to render chart data')}</p>
