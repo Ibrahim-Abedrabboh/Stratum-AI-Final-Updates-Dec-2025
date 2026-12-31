@@ -1,5 +1,7 @@
 # Figma Theme — Stratum AI
 
+> **The design master is now [`DESIGN.md`](../../../DESIGN.md).** This page documents the theme as it is implemented today, until the app moves to the master.
+
 The dashboard, auth flow, and marketing surfaces all read from the figma
 theme system, designed dual-mode with semantic CSS variables in
 `frontend/src/index.css` and Tailwind aliases in

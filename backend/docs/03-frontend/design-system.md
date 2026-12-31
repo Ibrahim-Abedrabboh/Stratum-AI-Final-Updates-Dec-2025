@@ -1,5 +1,7 @@
 # Design System
 
+> **Replaced by [`DESIGN.md`](../../../DESIGN.md).** Kept as history. Do not take colours, fonts or components from this page.
+
 ## Overview
 
 Stratum AI's design system is built on Tailwind CSS with custom design tokens for consistent branding.
