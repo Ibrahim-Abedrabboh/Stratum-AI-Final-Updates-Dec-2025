@@ -72,7 +72,7 @@ function ConfirmDialog({
   const variantStyles = {
     danger: 'bg-danger hover:bg-danger/80 text-white',
     warning: 'bg-warning hover:bg-warning/80 text-zinc-950',
-    primary: 'bg-stratum-500 hover:bg-stratum-600 text-white',
+    primary: 'bg-stratum-500 hover:bg-stratum-600 text-primary-foreground',
   };
 
   return (
@@ -315,7 +315,7 @@ export default function TenantProfile() {
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-foreground">{tenantName}</h1>
               {tenantData && (
-                <span className="px-2 py-1 rounded-full text-xs capitalize bg-stratum-500/10 text-stratum-400">
+                <span className="px-2 py-1 rounded-full text-xs capitalize bg-stratum-500/10 text-primary">
                   {tenantData.plan}
                 </span>
               )}
@@ -378,7 +378,7 @@ export default function TenantProfile() {
             {enabledFeatures.map((feature) => (
               <span
                 key={feature}
-                className="px-2 py-1 rounded bg-stratum-500/10 text-stratum-400 text-xs"
+                className="px-2 py-1 rounded bg-stratum-500/10 text-primary text-xs"
               >
                 {tx(feature)}
               </span>
@@ -399,7 +399,7 @@ export default function TenantProfile() {
             className={cn(
               'px-4 py-2 rounded-lg transition-colors',
               activeTab === tab.id
-                ? 'bg-stratum-500/10 text-stratum-400'
+                ? 'bg-stratum-500/10 text-primary'
                 : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
             )}
           >
@@ -529,7 +529,7 @@ export default function TenantProfile() {
                   className={cn(
                     'px-4 py-2 rounded-lg border transition-colors disabled:opacity-50',
                     autopilotMode === mode
-                      ? 'bg-stratum-500/10 border-stratum-500 text-stratum-400'
+                      ? 'bg-stratum-500/10 border-stratum-500 text-primary'
                       : 'bg-surface-tertiary border-foreground/10 text-muted-foreground hover:text-foreground'
                   )}
                 >

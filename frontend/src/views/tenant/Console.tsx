@@ -128,7 +128,7 @@ export default function Console() {
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-lg transition-colors',
                 activeTab === tab.id
-                  ? 'bg-stratum-500/10 text-stratum-400'
+                  ? 'bg-stratum-500/10 text-primary'
                   : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
               )}
             >

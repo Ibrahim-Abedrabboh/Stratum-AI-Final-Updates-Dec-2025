@@ -69,7 +69,7 @@ const typeConfig: Record<ActionType, {
   },
   recommendation: {
     icon: SparklesIcon,
-    color: 'text-stratum-400',
+    color: 'text-primary',
     bgColor: 'bg-stratum-500/10',
     label: 'AI Recommendation',
   },

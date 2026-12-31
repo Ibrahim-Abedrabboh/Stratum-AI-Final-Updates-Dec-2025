@@ -209,7 +209,7 @@ export default function CMSLayout() {
       {/* User section */}
       <div className="p-4 border-t border-foreground/10">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-7 h-7 flex-shrink-0 rounded-full bg-primary flex items-center justify-center text-foreground font-medium">
+          <div className="w-7 h-7 flex-shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-medium">
             {user?.name?.charAt(0) || user?.email?.charAt(0) || 'A'}
           </div>
           <div className="flex-1 min-w-0">

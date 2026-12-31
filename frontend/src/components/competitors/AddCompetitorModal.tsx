@@ -341,7 +341,7 @@ export function AddCompetitorModal({ isOpen, onClose, onSuccess }: AddCompetitor
               <button
                 onClick={handleScan}
                 disabled={isScanning}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {isScanning ? (
                   <>

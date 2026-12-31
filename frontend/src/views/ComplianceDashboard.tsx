@@ -79,7 +79,7 @@ export default function ComplianceDashboard() {
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
-                activeTab === tab.id ? 'bg-primary text-white' : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
+                activeTab === tab.id ? 'bg-primary text-primary-foreground' : 'bg-foreground/[0.03] text-gray-400 hover:bg-foreground/[0.06]'
               )}
             >
               <tab.icon className="w-5 h-5" />
@@ -175,7 +175,7 @@ function AuditLogPanel() {
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={search} disabled={loading} className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-white px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors">
+          <button onClick={search} disabled={loading} className="bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors">
             {loading ? <ArrowPathIcon className="w-4 h-4 animate-spin" /> : <MagnifyingGlassIcon className="w-4 h-4" />}
             {tx('Search')}
           </button>
@@ -436,7 +436,7 @@ function GDPRPanel() {
           />
           <label className="text-sm text-gray-300">{tx('Enable automated purge')}</label>
         </div>
-        <button onClick={savePolicy} className="mt-4 bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">
+        <button onClick={savePolicy} className="mt-4 bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2 rounded-lg text-sm font-medium transition-colors">
           {tx('Save Policy')}
         </button>
       </div>

@@ -201,7 +201,7 @@ export function EmqTimeline({
         </div>
 
         {events.length > maxEvents && (
-          <button className="mt-4 text-sm text-stratum-400 hover:text-stratum-300 transition-colors">
+          <button className="mt-4 text-sm text-primary hover:text-stratum-300 transition-colors">
             {tx('View all {{count}} events', { count: events.length })}
           </button>
         )}

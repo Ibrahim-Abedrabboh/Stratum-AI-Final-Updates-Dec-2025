@@ -256,7 +256,7 @@ export default function VoiceGreeting({
               <div className="flex gap-3">
                 <button
                   onClick={handleStartChat}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-primary text-white font-medium rounded-xl hover:opacity-90 transition-opacity"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-primary text-primary-foreground font-medium rounded-xl hover:opacity-90 transition-opacity"
                 >
                   <ChatBubbleLeftRightIcon className="w-5 h-5" />
                   {texts.ctaText}

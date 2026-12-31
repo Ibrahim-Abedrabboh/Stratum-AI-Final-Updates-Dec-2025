@@ -140,7 +140,7 @@ export function TrustStatusHeader({
           {onViewDetails && (
             <button
               onClick={onViewDetails}
-              className="flex items-center gap-1 text-sm text-stratum-400 hover:text-stratum-300 transition-colors"
+              className="flex items-center gap-1 text-sm text-primary hover:text-stratum-300 transition-colors"
             >
               {tx('View details')}
               <ChevronRightIcon className="rtl-flip w-4 h-4" />

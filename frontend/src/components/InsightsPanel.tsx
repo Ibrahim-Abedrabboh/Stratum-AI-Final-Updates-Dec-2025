@@ -179,7 +179,7 @@ const InsightCard: React.FC<{
             {recommendation.roas_impact && (
               <div className="flex items-center gap-1.5">
                 <Zap className="h-4 w-4 text-amber-500" />
-                <span className="text-sm font-medium text-amber-600 dark:text-amber-400">
+                <span className="text-sm font-medium text-warning">
                   {tx('+{{roas_impact}}% ROAS', { roas_impact: (recommendation.roas_impact * 100).toFixed(0) })}
                 </span>
               </div>

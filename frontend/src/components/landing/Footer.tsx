@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useLandingPages } from '@/api/landingCms';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 export function Footer() {
   const { data: pagesData } = useLandingPages({ navigation_only: true });
@@ -67,11 +68,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2">
             <Link to="/" className="inline-flex items-center gap-2 mb-4">
-              <img
-                src="/images/stratum-logo.png"
-                alt={tx('Stratum AI')}
-                className="h-7"
-              />
+              <Logo />
             </Link>
             <p className="text-body text-muted-foreground mb-6 max-w-xs">
               {tx('Your AI Partner for Ad Growth. Unify, optimize, and scale with intelligence you can trust.')}

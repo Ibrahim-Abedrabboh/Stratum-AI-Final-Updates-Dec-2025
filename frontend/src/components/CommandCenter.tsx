@@ -79,7 +79,7 @@ const ScoreBar: React.FC<{ score: number }> = ({ score }) => {
       </div>
       <span
         className={`text-sm font-medium ${
-          isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+          isPositive ? 'text-success' : 'text-danger'
         }`}
       >
         {score >= 0 ? ltrSign('+') : ltrSign('')}
@@ -208,19 +208,19 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
           {/* Summary badges */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
-              <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <TrendingUp className="h-4 w-4 text-success" />
               <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
                 {tx('{{scale}} Scale', { scale: data?.summary?.scale || 0 })}
               </span>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/20">
-              <Eye className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <Eye className="h-4 w-4 text-warning" />
               <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
                 {tx('{{watch}} Watch', { watch: data?.summary?.watch || 0 })}
               </span>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/20">
-              <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
+              <TrendingDown className="h-4 w-4 text-danger" />
               <span className="text-sm font-medium text-red-700 dark:text-red-300">
                 {tx('{{fix}} Fix', { fix: data?.summary?.fix || 0 })}
               </span>
@@ -308,9 +308,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                     <span
                       className={`font-medium ${
                         item.roas >= 2
-                          ? 'text-emerald-600 dark:text-emerald-400'
+                          ? 'text-success'
                           : item.roas < 1
-                          ? 'text-red-600 dark:text-red-400'
+                          ? 'text-danger'
                           : 'text-foreground'
                       }`}
                     >

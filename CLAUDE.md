@@ -151,13 +151,14 @@ Respect `fail_under` in `backend/.coveragerc`. Never lower the ratchet to make a
 
 ## Design contract
 
-Stratum should feel bold, intelligent, premium, and restrained: high information density, clear hierarchy, quiet authority, and action-first workflows.
+**[`DESIGN.md`](DESIGN.md) is the master design file for everything a person sees.** Read it before any visual change. It replaces the older design documents under `backend/docs/03-frontend/`.
 
-- Use the ink-and-ember theme and Geist/Geist Mono defined in `backend/docs/03-frontend/figma-theme.md`.
-- Dark, light, and system themes are first-class; so are RTL and accessibility.
-- Avoid generic enterprise gray, decorative glassmorphism, and one-off visual systems.
+- Its colours and typeface are live; primitives and older screens are still moving over. Use semantic tokens, shared primitives and the `Logo` component; never hardcode hex values or a font into one page.
+- Change tokens and fonts centrally, following "Moving the app" in that file.
+- Dark, light, and system themes are first-class; so are Arabic, RTL and accessibility.
 - Reuse `frontend/src/components/primitives/` before creating bespoke cards, KPIs, statuses, charts, tables, drawers, navigation, or theme controls.
 - Prefer intervention queues and clear next actions over passive decoration.
+- After editing `DESIGN.md`, run `npx @google/design.md lint DESIGN.md`.
 
 ## Git and delivery
 
@@ -171,7 +172,8 @@ Stratum should feel bold, intelligent, premium, and restrained: high information
 - [Trust Engine](backend/docs/architecture/trust-engine.md)
 - [Integration guide](backend/docs/integrations/README.md)
 - [Glossary](backend/docs/00-overview/glossary.md)
-- [Frontend theme](backend/docs/03-frontend/figma-theme.md)
+- [Master design file](DESIGN.md)
+- [Current theme implementation](backend/docs/03-frontend/figma-theme.md)
 - [Launch scope](backend/docs/06-deploy/launch-scope-decisions.md)
 - [Paddle cutover](backend/docs/05-operations/paddle-cutover.md)
 - [Server deployment](SERVER_DEPLOYMENT_GUIDE.md)

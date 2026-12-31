@@ -29,9 +29,10 @@ import {
 import { pageSEO, SEO } from '@/components/common/SEO';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
-const FONT_STACK = 'Geist, Cairo, system-ui, sans-serif';
-const MONO_STACK = 'Geist Mono, Cairo, monospace';
+const FONT_STACK = 'Bricolage Grotesque, Cairo, system-ui, sans-serif';
+const MONO_STACK = 'Bricolage Grotesque, Cairo, system-ui, sans-serif';
 
 const signupSchema = z
   .object({
@@ -75,7 +76,7 @@ function PrimaryButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLBu
   return (
     <button
       {...props}
-      className="w-full h-12 rounded-full bg-[#FF5A1F] text-white font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+      className="w-full h-12 rounded-full bg-[#FF5A1F] text-primary-foreground font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
       style={{ boxShadow: '0 4px 14px rgba(255,90,31,0.3)' }}
     >
       {children}
@@ -605,8 +606,8 @@ export default function Signup() {
 
           {/* Mobile wordmark */}
           <div className="lg:hidden mb-8 self-start">
-            <a href="/landing.html" className="text-[18px] font-medium tracking-tight text-white">
-              stratum.ai
+            <a href="/landing.html" className="inline-flex">
+              <Logo className="text-white" />
             </a>
           </div>
 

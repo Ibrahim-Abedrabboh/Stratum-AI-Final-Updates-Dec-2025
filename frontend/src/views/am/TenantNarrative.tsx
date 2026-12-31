@@ -149,7 +149,7 @@ export default function TenantNarrative() {
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-foreground">{tenantName}</h1>
               {tenantData && (
-                <span className="px-2 py-1 rounded-full text-xs capitalize bg-stratum-500/10 text-stratum-400">
+                <span className="px-2 py-1 rounded-full text-xs capitalize bg-stratum-500/10 text-primary">
                   {tenantData.plan}
                 </span>
               )}
@@ -195,7 +195,7 @@ export default function TenantNarrative() {
             className={cn(
               'px-4 py-2 rounded-lg transition-colors',
               activeTab === tab.id
-                ? 'bg-stratum-500/10 text-stratum-400'
+                ? 'bg-stratum-500/10 text-primary'
                 : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
             )}
           >

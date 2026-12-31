@@ -7,6 +7,7 @@ import { CTA } from '../components/landing/CTA';
 import { Footer } from '../components/landing/Footer';
 import { useLandingPages } from '@/api/landingCms';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 export default function Landing() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -53,11 +54,7 @@ export default function Landing() {
           <nav className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3">
-              <img
-                src="/images/stratum-logo.png"
-                alt={tx('Stratum AI')}
-                className="h-7"
-              />
+              <Logo />
             </Link>
 
             {/* Desktop Links */}
@@ -210,7 +207,7 @@ export default function Landing() {
                     {[...Array(5)].map((_, j) => (
                       <svg
                         key={j}
-                        className="w-4 h-4 text-stratum-400"
+                        className="w-4 h-4 text-primary"
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >

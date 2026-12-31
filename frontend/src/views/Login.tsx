@@ -10,9 +10,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { pageSEO, SEO } from '@/components/common/SEO';
 import AuthLeftPanel from '@/components/auth/AuthLeftPanel';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
-const FONT_STACK = 'Geist, Cairo, system-ui, sans-serif';
-const MONO_STACK = 'Geist Mono, Cairo, monospace';
+const FONT_STACK = 'Bricolage Grotesque, Cairo, system-ui, sans-serif';
+const MONO_STACK = 'Bricolage Grotesque, Cairo, system-ui, sans-serif';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -177,8 +178,8 @@ export default function Login() {
 
           {/* Mobile wordmark */}
           <div className="lg:hidden mb-8 self-start">
-            <a href="/landing.html" className="text-[18px] font-medium tracking-tight text-white">
-              stratum.ai
+            <a href="/landing.html" className="inline-flex">
+              <Logo className="text-white" />
             </a>
           </div>
 
@@ -241,7 +242,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-12 rounded-full bg-[#FF5A1F] text-white font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                  className="w-full h-12 rounded-full bg-[#FF5A1F] text-primary-foreground font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
                   style={{ boxShadow: '0 4px 14px rgba(255,90,31,0.3)' }}
                 >
                   {isLoading ? tx('Verifying...') : tx('Verify')}
@@ -402,7 +403,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={isLoading || isLockedOut}
-                className="w-full h-12 rounded-full bg-[#FF5A1F] text-white font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                className="w-full h-12 rounded-full bg-[#FF5A1F] text-primary-foreground font-medium text-[14px] flex items-center justify-center gap-2 transition-all hover:bg-[#FF6E3A] hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
                 style={{ boxShadow: '0 4px 14px rgba(255,90,31,0.3)' }}
               >
                 {isLockedOut ? (

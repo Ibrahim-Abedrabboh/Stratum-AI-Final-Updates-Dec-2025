@@ -21,63 +21,72 @@
   :root,
   .dark {
     /* ═══════════════════════════════════════════════════════════════
-       STRATUM AI — FIGMA THEME (DARK, default)
-       Bloomberg-density · Apple restraint · ember warmth
+       STRATUM AI — DARK (default). Values follow DESIGN.md.
+       Ink pages · cream text · one ember accent
        ═══════════════════════════════════════════════════════════════ */
 
     /* Surfaces */
     --background: 0 0% 4.3%; /* #0B0B0B ink */
-    --foreground: 0 0% 100%; /* #FFFFFF */
+    --foreground: 33.7 47.1% 93.3%; /* #F6EFE6 */
 
     --card: 0 0% 7.8%; /* #141414 surface */
-    --card-foreground: 0 0% 100%;
+    --card-foreground: 33.7 47.1% 93.3%; /* #F6EFE6 */
 
     --popover: 0 0% 7.8%;
-    --popover-foreground: 0 0% 100%;
+    --popover-foreground: 33.7 47.1% 93.3%; /* #F6EFE6 */
 
     /* Primary — ember (CTA, accent, focus ring) */
     --primary: 15 100% 56%; /* #FF5A1F */
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 6.7 29% 6.1%; /* #140C0B */
 
     /* Secondary — ember-2 (gradient stop, hover) */
     --secondary: 21 100% 64%; /* #FF8A4A */
-    --secondary-foreground: 0 0% 4.3%;
+    --secondary-foreground: 6.7 29% 6.1%; /* #140C0B */
 
     /* Muted — line2 surface for subtle fills */
-    --muted: 0 0% 15%; /* #262626 */
-    --muted-foreground: 0 0% 60%; /* #9A9A9A */
+    --muted: 30 8.6% 13.7%; /* #262320 */
+    --muted-foreground: 28.2 8.5% 60.6%; /* #A39A92 */
 
     /* Accent — info cyan (multi-series charts, neutral signals) */
     --accent: 187 95% 43%; /* #06B6D4 */
     --accent-foreground: 0 0% 100%;
 
     /* Destructive */
-    --destructive: 0 84% 60%; /* #EF4444 */
+    --destructive: 0 72.2% 50.6%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
 
     /* Borders / inputs / focus ring */
-    --border: 0 0% 12%; /* #1F1F1F line */
-    --input: 0 0% 12%;
+    --border: 30 4.8% 16.5%; /* #2C2A28 */
+    --input: 30 4.8% 16.5%; /* #2C2A28 */
     --ring: 15 100% 56%; /* ember */
 
     --radius: 1rem; /* 16px (rounded-2xl) */
 
+    /* The same roles as words. Fills can be bright; text has to be readable.
+       Tailwind's `text-*` classes use these (see textColor in tailwind.config.js). */
+    --primary-text: 21.2 100% 64.5%; /* #FF8A4A */
+    --secondary-text: 21.2 100% 64.5%; /* #FF8A4A */
+    --success-text: 160.1 84.1% 39.4%; /* #10B981 */
+    --warning-text: 37.7 92.1% 50.2%; /* #F59E0B */
+    --danger-text: 0 84.2% 60.2%; /* #EF4444 */
+    --info-text: 187.9 85.7% 53.3%; /* #22D3EE */
+
     /* Status — semantic */
     --success: 158 80% 39%; /* #10B981 healthy */
     --warning: 38 92% 50%; /* #F59E0B hold / degraded */
-    --danger: 0 84% 60%; /* #EF4444 block / unhealthy */
+    --danger: 0 72.2% 50.6%; /* #DC2626 */
     --info: 187 95% 43%; /* #06B6D4 insight */
     --insight: 21 100% 64%; /* ember-2 */
 
     /* Status (legacy aliases used by widgets) */
     --status-healthy: 158 80% 39%;
-    --status-critical: 0 84% 60%;
+    --status-critical: 0 72.2% 50.6%; /* #DC2626 */
 
     /* Surface tier (cards, panels, elevated surfaces) */
     --surface-primary: 0 0% 4.3%; /* page bg */
     --surface-secondary: 0 0% 7.8%; /* card bg */
     --surface-tertiary: 0 0% 10.2%; /* #1A1A1A elevated */
-    --surface-elevated: 0 0% 12%; /* line tier */
+    --surface-elevated: 30 6.9% 11.4%; /* #1F1D1B */
 
     /* Platform colors — kept for ad-platform badges */
     --meta: 214 89% 52%;
@@ -115,51 +124,60 @@
 
   .light {
     /* ═══════════════════════════════════════════════════════════════
-       STRATUM AI — FIGMA THEME (LIGHT, designed coherent)
-       Warm off-white surfaces · charcoal text · desaturated ember
+       STRATUM AI — LIGHT. Values follow DESIGN.md.
+       Cream pages · ink text · one ember accent
        ═══════════════════════════════════════════════════════════════ */
 
-    --background: 60 12% 97%; /* #FAFAF7 warm off-white */
-    --foreground: 0 0% 10%; /* #1A1A1A charcoal */
+    --background: 36.7 47.4% 92.5%; /* #F5EEE3 */
+    --foreground: 6.7 29% 6.1%; /* #140C0B */
 
-    --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 0 0% 10%;
+    --card: 38.6 100% 97.3%; /* #FFFAF1 */
+    --card-foreground: 6.7 29% 6.1%; /* #140C0B */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover: 38.6 100% 97.3%; /* #FFFAF1 */
+    --popover-foreground: 6.7 29% 6.1%; /* #140C0B */
 
-    --primary: 15 87% 51%; /* #E84F1F slightly desaturated ember */
-    --primary-foreground: 0 0% 100%;
+    --primary: 15.8 100% 56.1%; /* #FF5A1F */
+    --primary-foreground: 6.7 29% 6.1%; /* #140C0B */
 
-    --secondary: 21 100% 64%; /* ember-2 */
-    --secondary-foreground: 0 0% 10%;
+    --secondary: 21.2 100% 64.5%; /* #FF8A4A */
+    --secondary-foreground: 6.7 29% 6.1%; /* #140C0B */
 
-    --muted: 60 14% 92%; /* #F0EFE8 */
-    --muted-foreground: 0 0% 35%; /* #5A5A55 */
+    --muted: 36.9 39.4% 87.1%; /* #EBE1D1 */
+    --muted-foreground: 23.5 12% 37.5%; /* #6B5D54 */
 
     --accent: 187 95% 35%; /* #0891B2 darker cyan */
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 75% 50%; /* #DC2626 */
+    --destructive: 0 73.7% 41.8%; /* #B91C1C */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 60 14% 87%; /* #E8E8E0 */
-    --input: 60 14% 87%;
-    --ring: 15 87% 51%;
+    --border: 36.3 35.2% 78.8%; /* #DCCDB6 */
+    --input: 36.3 35.2% 78.8%; /* #DCCDB6 */
+    --ring: 15.8 100% 56.1%; /* #FF5A1F */
+
+    /* The same roles as words. Fills can be bright; text has to be readable.
+       Tailwind's `text-*` classes use these (see textColor in tailwind.config.js). */
+    --primary-text: 14.2 87.6% 37.8%; /* #B5340C */
+    --secondary-text: 14.2 87.6% 37.8%; /* #B5340C */
+    --success-text: 162.7 92.9% 22%; /* #046C4E */
+    --warning-text: 22.7 82.5% 31.4%; /* #92400E */
+    --danger-text: 0 73.7% 41.8%; /* #B91C1C */
+    --info-text: 191.4 78.9% 26.1%; /* #0E6377 */
 
     --success: 158 84% 31%; /* #059669 */
     --warning: 30 95% 44%; /* #D97706 */
-    --danger: 0 75% 50%; /* #DC2626 */
+    --danger: 0 73.7% 41.8%; /* #B91C1C */
     --info: 187 95% 35%;
     --insight: 21 90% 55%;
 
     --status-healthy: 158 84% 31%;
-    --status-critical: 0 75% 50%;
+    --status-critical: 0 73.7% 41.8%; /* #B91C1C */
 
-    --surface-primary: 60 12% 97%;
-    --surface-secondary: 0 0% 100%;
-    --surface-tertiary: 60 14% 92%;
-    --surface-elevated: 0 0% 100%;
+    --surface-primary: 36.7 47.4% 92.5%; /* #F5EEE3 */
+    --surface-secondary: 38.6 100% 97.3%; /* #FFFAF1 */
+    --surface-tertiary: 36.9 39.4% 87.1%; /* #EBE1D1 */
+    --surface-elevated: 38.6 100% 97.3%; /* #FFFAF1 */
 
     --glow-brand: 15 87% 51% / 0.1;
     --glow-insight: 21 90% 55% / 0.1;
@@ -195,14 +213,24 @@
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: 'ss01', 'cv11';
     font-family:
-      'Geist',
+      'Bricolage Grotesque',
       'Cairo',
       system-ui,
       -apple-system,
       BlinkMacSystemFont,
       sans-serif;
+  }
+
+  /* One typeface: numbers line up through its fixed-width figures. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Real code keeps a monospaced face. */
+  :is(pre, code, kbd, samp),
+  :is(pre, code, kbd, samp).font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   /* Arabic letters join, so letter-spacing breaks words apart. */

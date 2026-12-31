@@ -223,8 +223,8 @@ const ActionRow: React.FC<ActionRowProps> = ({
 
             {action.error && (
               <div className="mt-2 p-2 bg-red-500/10 border border-red-500/30 rounded" role="alert">
-                <span className="text-red-600 dark:text-red-400 font-medium">{tx('Error:')}</span>
-                <span className="ms-2 text-red-600 dark:text-red-400">{tx(action.error)}</span>
+                <span className="text-danger font-medium">{tx('Error:')}</span>
+                <span className="ms-2 text-danger">{tx(action.error)}</span>
               </div>
             )}
           </div>

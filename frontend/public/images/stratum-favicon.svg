@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-labelledby="fav-title">
-  <title id="fav-title">Stratum AI</title>
-  <defs>
-    <linearGradient id="fav-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF75B0"/>
-      <stop offset="100%" stop-color="#FF1F6D"/>
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="6" fill="#080C14"/>
-  <!-- Mini strata symbol -->
-  <path d="M6,24 L16,28 L26,24 L16,20Z" fill="#1A2238"/>
-  <path d="M8,17 L16,20 L24,17 L16,14Z" fill="#242B3D"/>
-  <path d="M10,10 L16,12 L22,10 L16,7Z" fill="url(#fav-gold)"/>
-  <path d="M10,10 L16,7 L22,10" fill="none" stroke="#FF75B0" stroke-width="0.6" opacity="0.8"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Stratum AI"><rect width="64" height="64" rx="14" fill="#0B0B0B"/><g transform="translate(9.6 9.6) scale(.7)"><path fill="#FF5A1F" d="M22 7H60L52 21H14Z"/><path fill="#FFFFFF" d="M17 25H55L47 39H9Z"/><path fill="#FFFFFF" opacity=".45" d="M12 43H50L42 57H4Z"/></g></svg>

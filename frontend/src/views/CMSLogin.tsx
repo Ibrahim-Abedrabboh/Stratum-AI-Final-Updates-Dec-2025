@@ -219,7 +219,7 @@ export default function CMSLogin() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-primary hover:from-purple-600 hover:to-cyan-600 text-foreground font-semibold"
+              className="w-full bg-primary hover:from-purple-600 hover:to-cyan-600 text-primary-foreground font-semibold"
             >
               {isLoading ? (
                 <span className="flex items-center gap-2">

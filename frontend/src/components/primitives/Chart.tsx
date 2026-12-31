@@ -75,7 +75,7 @@ const tooltipStyle = {
   padding: '8px 12px',
   fontSize: '12px',
   color: 'hsl(var(--foreground))',
-  fontFamily: 'Geist Mono, Cairo, monospace',
+  fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif',
   letterSpacing: '0.02em',
   boxShadow: '0 8px 24px rgba(0, 0, 0, 0.32)',
 };
@@ -83,7 +83,7 @@ const tooltipStyle = {
 const axisTickStyle = {
   fill: 'hsl(var(--muted-foreground))',
   fontSize: 10.5,
-  fontFamily: 'Geist Mono, Cairo, monospace',
+  fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif',
   letterSpacing: '0.06em',
 };
 
@@ -255,7 +255,7 @@ export function LineChart<T extends object>({
               iconSize={8}
               wrapperStyle={{
                 fontSize: 11.5,
-                fontFamily: 'Geist Mono, Cairo, monospace',
+                fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif',
                 color: 'hsl(var(--muted-foreground))',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
@@ -376,7 +376,7 @@ export function AreaChart<T extends object>({
               iconSize={8}
               wrapperStyle={{
                 fontSize: 11.5,
-                fontFamily: 'Geist Mono, Cairo, monospace',
+                fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif',
                 color: 'hsl(var(--muted-foreground))',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',

@@ -197,7 +197,7 @@ export default function WhatsAppMessages() {
                   className={cn(
                     'px-3 py-1.5 rounded-lg text-sm transition-colors',
                     statusFilter === status
-                      ? 'bg-success text-foreground'
+                      ? 'bg-success text-ink'
                       : 'bg-card text-gray-400 hover:text-foreground'
                   )}
                 >
@@ -218,7 +218,7 @@ export default function WhatsAppMessages() {
                   className={cn(
                     'px-3 py-1.5 rounded-lg text-sm transition-colors',
                     directionFilter === dir
-                      ? 'bg-success text-foreground'
+                      ? 'bg-success text-ink'
                       : 'bg-card text-gray-400 hover:text-foreground'
                   )}
                 >

@@ -113,7 +113,7 @@ const UserRow = memo(function UserRow({ user, onUpdateRole, onEdit, onRemove }: 
           ) : (
             <>
               <XCircleIcon className="h-5 w-5 text-red-500" />
-              <span className="text-sm text-red-600 dark:text-red-400">{tx('Inactive')}</span>
+              <span className="text-sm text-danger">{tx('Inactive')}</span>
             </>
           )}
         </div>

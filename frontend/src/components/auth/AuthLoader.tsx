@@ -9,7 +9,7 @@ export default function AuthLoader() {
   return (
     <div
       className="min-h-screen flex items-center justify-center bg-[#0B0B0B] text-white"
-      style={{ fontFamily: 'Geist, Cairo, system-ui, sans-serif' }}
+      style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
     >
       <div
         className="absolute inset-x-0 top-0 h-72 pointer-events-none"
@@ -27,7 +27,7 @@ export default function AuthLoader() {
         />
         <span
           className="text-[11px] uppercase tracking-[0.12em] text-[#6B6B6B]"
-          style={{ fontFamily: 'Geist Mono, Cairo, monospace' }}
+          style={{ fontFamily: 'Bricolage Grotesque, Cairo, system-ui, sans-serif' }}
         >
           {tx('Loading')}
         </span>

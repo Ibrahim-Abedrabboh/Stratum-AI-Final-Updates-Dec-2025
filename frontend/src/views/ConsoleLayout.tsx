@@ -27,6 +27,7 @@ import { Sidebar } from '@/components/primitives/nav/Sidebar';
 import { ThemeToggle } from '@/components/primitives/theme/ThemeToggle';
 import { consoleNavGroups } from '@/components/primitives/nav/consoleNav';
 import { tx } from '@/i18n/tx';
+import { Logo } from '@/components/primitives/Logo';
 
 export default function ConsoleLayout() {
   const { t } = useTranslation();
@@ -55,13 +56,7 @@ export default function ConsoleLayout() {
 
   const brand = (
     <div className="flex items-center gap-3">
-      <img
-        src="/images/stratum-logo.png"
-        alt={tx('Stratum AI')}
-        className="h-7"
-        loading="lazy"
-        decoding="async"
-      />
+      <Logo />
       <span
         className={cn(
           'text-[10px] font-mono uppercase tracking-[0.12em]',

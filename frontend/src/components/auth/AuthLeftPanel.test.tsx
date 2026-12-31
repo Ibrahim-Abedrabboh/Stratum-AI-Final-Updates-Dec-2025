@@ -29,13 +29,12 @@ describe('AuthLeftPanel', () => {
     expect(container.firstChild).toBeInTheDocument();
   });
 
-  it('renders the stratum.ai wordmark linking to the figma landing', () => {
+  it('renders the logo linking to the figma landing', () => {
     render(<AuthLeftPanel />);
-    const wordmark = screen.getAllByText('stratum.ai')[0];
-    expect(wordmark).toBeInTheDocument();
+    const logo = screen.getByRole('img', { name: 'Stratum AI' });
     // Plain <a> (not React Router Link) so the browser does a full page
     // load and lands on the figma marketing page, not the SPA route.
-    expect(wordmark.closest('a')).toHaveAttribute('href', '/landing.html');
+    expect(logo.closest('a')).toHaveAttribute('href', '/landing.html');
   });
 
   it('states what the product does', () => {
