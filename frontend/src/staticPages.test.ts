@@ -9,10 +9,6 @@
 import { describe, expect, it } from 'vitest';
 import appSource from './App.tsx?raw';
 
-// Still hides /glossary: it has terms the app's glossary page lacks. Remove this
-// entry once those are moved or dropped.
-const KNOWN_CONFLICTS = ['/glossary'];
-
 const staticPages = Object.keys(import.meta.glob('/public/**/*.html'));
 const routes = [...appSource.matchAll(/path="(\/[^"]*)"/g)].map((match) => match[1]);
 
@@ -27,8 +23,6 @@ describe('static pages', () => {
       file.replace(/^\/public/, '').replace(/(\/index)?\.html$/, '')
     );
 
-    expect(addresses.filter((address) => routes.includes(address || '/'))).toEqual(
-      KNOWN_CONFLICTS
-    );
+    expect(addresses.filter((address) => routes.includes(address || '/'))).toEqual([]);
   });
 });

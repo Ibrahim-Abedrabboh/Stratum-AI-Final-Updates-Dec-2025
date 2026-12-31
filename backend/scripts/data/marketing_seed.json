@@ -1070,6 +1070,10 @@
             {
               "term": "Consent Type",
               "definition": "User permission categories for data processing compliance."
+            },
+            {
+              "term": "Identity Graph",
+              "definition": "Map of how the identifiers of one customer connect across devices and channels."
             }
           ]
         },
@@ -1174,6 +1178,18 @@
             {
               "term": "Creative Fatigue",
               "definition": "Decline in performance as audiences see the same creative repeatedly."
+            },
+            {
+              "term": "CPC",
+              "definition": "Cost Per Click. Average cost of each click on your ads. CPC = Spend / Clicks."
+            },
+            {
+              "term": "Engagement Rate",
+              "definition": "Interactions divided by reach or impressions. Engagement rate = Engagements / Reach × 100."
+            },
+            {
+              "term": "Creative Lifecycle",
+              "definition": "Stages an ad creative moves through: testing, scaling, mature, fatigued and retired."
             }
           ]
         },
@@ -1226,6 +1242,14 @@
             {
               "term": "Attribution Model",
               "definition": "Method for assigning conversion credit to marketing touchpoints."
+            },
+            {
+              "term": "MQL",
+              "definition": "Marketing Qualified Lead. A lead that meets the marketing criteria for handing over to sales."
+            },
+            {
+              "term": "SQL",
+              "definition": "Sales Qualified Lead. A lead that sales has checked and considers ready for direct contact."
             }
           ]
         },
@@ -1246,6 +1270,10 @@
             {
               "term": "Control/Variant",
               "definition": "Control is the baseline (original), Variant is the test version being compared."
+            },
+            {
+              "term": "Bayesian A/B Testing",
+              "definition": "Testing method that reports the probability that a variant is the best, rather than only a p-value."
             }
           ]
         },
@@ -1270,6 +1298,26 @@
             {
               "term": "Webhook",
               "definition": "HTTP callback that sends real-time notifications when events occur."
+            },
+            {
+              "term": "API",
+              "definition": "Application Programming Interface. Rules that let one piece of software communicate with another."
+            },
+            {
+              "term": "Multi-Tenancy",
+              "definition": "One running system that serves many customers while keeping the data of each one separate."
+            },
+            {
+              "term": "Row-Level Security (RLS)",
+              "definition": "Database rules that limit which rows each user or customer can read and change."
+            },
+            {
+              "term": "OAuth",
+              "definition": "Open Authorization. Lets you give an app limited access to an account without sharing your password."
+            },
+            {
+              "term": "JWT",
+              "definition": "JSON Web Token. A compact, signed token that carries claims, often used to prove that a user is signed in."
             }
           ]
         },
@@ -1298,6 +1346,86 @@
             {
               "term": "Lookalike/Similar Audience",
               "definition": "Platform-generated audience of users similar to your custom audience."
+            }
+          ]
+        },
+        {
+          "id": "business",
+          "name": "Business & Revenue",
+          "iconName": "CurrencyDollarIcon",
+          "color": "#FF5A1F",
+          "terms": [
+            {
+              "term": "ARR",
+              "definition": "Annual Recurring Revenue. Yearly value of active subscriptions. ARR = MRR × 12."
+            },
+            {
+              "term": "MRR",
+              "definition": "Monthly Recurring Revenue. Monthly value of all active subscriptions, with annual plans divided by 12."
+            },
+            {
+              "term": "Churn Rate",
+              "definition": "Percentage of customers or revenue lost over a period. Churn = Lost / Starting × 100."
+            },
+            {
+              "term": "NRR",
+              "definition": "Net Revenue Retention. Share of recurring revenue kept from existing customers, including upgrades. NRR = (Starting + Expansion − Downgrades − Churn) / Starting × 100."
+            },
+            {
+              "term": "ARPU",
+              "definition": "Average Revenue Per User. Average monthly revenue per active user. ARPU = MRR / Active users."
+            },
+            {
+              "term": "CAC Payback Period",
+              "definition": "Months needed to recover the cost of acquiring a customer. Payback = CAC / (ARPU × Gross margin)."
+            },
+            {
+              "term": "Gross Margin",
+              "definition": "Share of revenue left after the cost of goods sold. Gross margin = (Revenue − Cost of goods sold) / Revenue × 100."
+            }
+          ]
+        },
+        {
+          "id": "ai",
+          "name": "AI & Machine Learning",
+          "iconName": "CpuChipIcon",
+          "color": "#FF5A1F",
+          "terms": [
+            {
+              "term": "Model Accuracy",
+              "definition": "Percentage of predictions that a model gets right. Accuracy = Correct / Total × 100."
+            },
+            {
+              "term": "Precision",
+              "definition": "Of the cases predicted positive, the share that really were. Precision = TP / (TP + FP)."
+            },
+            {
+              "term": "Recall",
+              "definition": "Also called sensitivity. Of the cases that really were positive, the share the model found. Recall = TP / (TP + FN)."
+            },
+            {
+              "term": "F1 Score",
+              "definition": "Harmonic mean of precision and recall. F1 = 2 × (Precision × Recall) / (Precision + Recall)."
+            },
+            {
+              "term": "AUC-ROC",
+              "definition": "Area Under the ROC Curve. How well a model separates two classes: 0.5 is no better than chance, 1.0 is perfect."
+            },
+            {
+              "term": "RMSE",
+              "definition": "Root Mean Square Error. Typical size of the errors in predicted numbers. Lower is better."
+            },
+            {
+              "term": "SHAP",
+              "definition": "Method that shows how much each input pushed a prediction up or down."
+            },
+            {
+              "term": "Anomaly Detection",
+              "definition": "Finding results far outside the usual pattern, measured in standard deviations from the average. Z = (Value − Mean) / Standard deviation."
+            },
+            {
+              "term": "LTV Prediction",
+              "definition": "Machine learning estimate of the revenue a customer will bring over the whole relationship."
             }
           ]
         }
